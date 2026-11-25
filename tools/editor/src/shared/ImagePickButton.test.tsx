@@ -8,8 +8,7 @@ import { atlasIconDestination, shipTreeIconDestination } from './imageFolders.ts
 import { ImagePickButton } from './ImagePickButton.tsx';
 
 const SOURCE_ICON = 'graphics/exiledSector/campaign/abilities/outer_reach_atlas.png';
-const CIRCULAR_POOL_ICON = 'art/atlas_unused_circular/rat_grid_splice.png';
-const UNCIRCLED_POOL_ICON = 'art/atlas_unused/accelerated_shields.png';
+const CIRCULAR_ICON = 'art/unused/circular/rat_grid_splice.png';
 const UNUSED_ART_ICON = 'art/unused/spare_icon.png';
 
 let server: TestServer;
@@ -26,8 +25,7 @@ function projectFileExists(relativePath: string): boolean {
 
 beforeAll(() => {
   server = startTestServer([SOURCE_ICON]);
-  placeCopy(CIRCULAR_POOL_ICON);
-  placeCopy(UNCIRCLED_POOL_ICON);
+  placeCopy(CIRCULAR_ICON);
   placeCopy(UNUSED_ART_ICON);
 });
 
@@ -36,40 +34,16 @@ afterAll(async () => {
 });
 
 describe('image pick button', () => {
-  it('opens Atlas Tree pickers on the circular pool with the steps explained', async () => {
-    renderWithProviders(<ImagePickButton destination={atlasIconDestination('travel_catalysts')} onPicked={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Select image' }));
-
-    expect(await screen.findByText('Picking an Atlas Tree icon')).toBeTruthy();
-    expect(await screen.findByTitle(CIRCULAR_POOL_ICON)).toBeTruthy();
-    expect(screen.queryByTitle(UNCIRCLED_POOL_ICON)).toBeNull();
-    expect(screen.queryByTitle(SOURCE_ICON)).toBeNull();
-  });
-
-  it('moves a circular pool icon into the Atlas Tree folder under the type id, keeping its mod prefix', async () => {
+  it('moves unshipped art into the Atlas Tree folder under the type id, keeping its mod prefix', async () => {
     const onPicked = vi.fn();
     renderWithProviders(<ImagePickButton destination={atlasIconDestination('travel_catalysts')} onPicked={onPicked} />);
     fireEvent.click(screen.getByRole('button', { name: 'Select image' }));
-    fireEvent.click(await screen.findByTitle(CIRCULAR_POOL_ICON));
+    fireEvent.click(await screen.findByTitle(CIRCULAR_ICON));
 
     const placed = 'graphics/exiledSector/tree/atlas/rat_travel_catalysts.png';
     await waitFor(() => expect(onPicked).toHaveBeenCalledWith(placed));
     expect(projectFileExists(placed)).toBe(true);
-    expect(projectFileExists(CIRCULAR_POOL_ICON)).toBe(false);
-  });
-
-  it('refuses an Atlas pool icon that has not been made circular yet', async () => {
-    const onPicked = vi.fn();
-    renderWithProviders(<ImagePickButton destination={atlasIconDestination('travel_boss_star_charts')} onPicked={onPicked} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Select image' }));
-    fireEvent.change(await screen.findByPlaceholderText('Filter by path...'), { target: { value: 'accelerated' } });
-    fireEvent.click(screen.getByRole('textbox', { name: 'Folder' }));
-    fireEvent.click(await screen.findByRole('option', { name: /^All folders/ }));
-    fireEvent.click(await screen.findByTitle(UNCIRCLED_POOL_ICON));
-
-    expect(await screen.findByText(/make art\/atlas_unused\/accelerated_shields.png circular on the Images page first/)).toBeTruthy();
-    expect(onPicked).not.toHaveBeenCalled();
-    expect(projectFileExists(UNCIRCLED_POOL_ICON)).toBe(true);
+    expect(projectFileExists(CIRCULAR_ICON)).toBe(false);
   });
 
   it('moves unshipped art into the ship tree folder under the type id and leaves shipped images where they are', async () => {

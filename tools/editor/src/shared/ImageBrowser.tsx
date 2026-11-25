@@ -19,8 +19,6 @@ interface ImageBrowserProps {
   onSelect: (path: string) => void;
   height?: number | string;
   usage?: ImageUsage;
-  initialFolder?: string;
-  initialUsageFilter?: UsageFilter;
   intro?: ReactNode;
 }
 
@@ -44,19 +42,18 @@ function usageSummary(usage: ImageUsage, path: string): string {
   return `${uses.length} ${uses.length === 1 ? 'use' : 'uses'}${atlasMark}`;
 }
 
-export function ImageBrowser({ paths, selectedPath, onSelect, height = 480, usage, initialFolder = '', initialUsageFilter = 'all', intro }: ImageBrowserProps) {
-  const [folder, setFolder] = useState(initialFolder);
+export function ImageBrowser({ paths, selectedPath, onSelect, height = 480, usage, intro }: ImageBrowserProps) {
+  const [folder, setFolder] = useState('');
   const [filterText, setFilterText] = useState('');
-  const [usageFilter, setUsageFilter] = useState<UsageFilter>(initialUsageFilter);
+  const [usageFilter, setUsageFilter] = useState<UsageFilter>('all');
 
-  const folderOptions = useMemo(() => {
-    const counts = folderCounts(paths);
-    const emptyInitialFolder = initialFolder && !counts.some(({ folder: name }) => name === initialFolder) ? [{ folder: initialFolder, count: 0 }] : [];
-    return [
+  const folderOptions = useMemo(
+    () => [
       { value: '', label: `All folders (${paths.length})` },
-      ...[...emptyInitialFolder, ...counts].map(({ folder: name, count }) => ({ value: name, label: `${name || '(root)'} (${count})` })),
-    ];
-  }, [paths, initialFolder]);
+      ...folderCounts(paths).map(({ folder: name, count }) => ({ value: name, label: `${name || '(root)'} (${count})` })),
+    ],
+    [paths],
+  );
 
   const shownPaths = useMemo(() => {
     const needle = filterText.trim().toLowerCase();
