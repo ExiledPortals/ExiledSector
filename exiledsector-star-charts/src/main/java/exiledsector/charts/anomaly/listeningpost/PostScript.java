@@ -59,11 +59,14 @@ public final class PostScript extends AnomalyRunScript implements FleetEventList
 
     @Override
     protected void check(SectorAPI sector, ChartRun run, float days) {
+        SectorEntityToken post = post();
+        if (post != null) {
+            stations.forEach(station -> station.follow(post.getLocation()));
+        }
         PostState state = PostState.of(run);
         if (state == null || state.taken()) {
             return;
         }
-        SectorEntityToken post = post();
         if (state.alarm()) {
             if (!purgeHeld(run)) {
                 PostState.record(run, state.withVault(ListeningPostRules.vaultAfter(state.vaultShare(), days, purgeReduction(run))));
@@ -71,9 +74,6 @@ public final class PostScript extends AnomalyRunScript implements FleetEventList
             mergeArrivals(post);
             keepHunting(post);
             return;
-        }
-        if (post != null) {
-            stations.forEach(station -> station.follow(post.getLocation()));
         }
         if (!playerInSystem()) {
             PostState.record(run, state.withSuspicion(ListeningPostRules.suspicionAfter(state.suspicion(), false, days)));

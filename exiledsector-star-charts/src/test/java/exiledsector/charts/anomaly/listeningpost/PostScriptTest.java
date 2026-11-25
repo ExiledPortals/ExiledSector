@@ -82,6 +82,28 @@ class PostScriptTest {
     }
 
     @Test
+    void picketStationsMoveWithThePostBeforeAndAfterItsVaultIsTaken() {
+        Vector2f postAt = postSystem.post().getLocation();
+
+        postAt.translate(500f, -300f);
+        script.check(mockSector.sector, run, ListeningPostRules.CHECK_DAYS);
+        assertStationsAround(postAt);
+
+        PostState.record(run, state().asTaken());
+        postAt.translate(-800f, 200f);
+        script.check(mockSector.sector, run, ListeningPostRules.CHECK_DAYS);
+        assertStationsAround(postAt);
+    }
+
+    private void assertStationsAround(Vector2f postAt) {
+        for (PicketStation station : script.stations()) {
+            Vector2f expected = station.around(postAt);
+            assertEquals(expected.x, station.point().getLocation().x, EPSILON);
+            assertEquals(expected.y, station.point().getLocation().y, EPSILON);
+        }
+    }
+
+    @Test
     void fullSuspicionRaisesTheAlarm() {
         seenBy(script.livingPickets().get(0), VisibilityLevel.SENSOR_CONTACT);
 
