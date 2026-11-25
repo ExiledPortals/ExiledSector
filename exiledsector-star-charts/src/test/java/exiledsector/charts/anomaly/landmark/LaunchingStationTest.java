@@ -28,6 +28,7 @@ import exiledsector.charts.loot.ChartFleetLoot;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunBound;
 import exiledsector.charts.run.ChartRuns;
+import exiledsector.compat.VariantsLibCompat;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
@@ -214,6 +215,28 @@ class LaunchingStationTest {
         assertEquals(1, manager.fleetsLost());
         assertTrue(engine.fleetParams.get(1).combatPts > engine.fleetParams.get(0).combatPts);
         assertFalse(first.getMemoryWithoutUpdate().contains(ChartIds.START_DP_MEMORY_KEY));
+    }
+
+    @Test
+    void launchedFleetsAndTheirStationsOptOutOfVariantsLibBeforeTheyAreAdded() {
+        List<CampaignFleetAPI> addedWithoutOptOut = new ArrayList<>();
+        doAnswer(invocation -> {
+            if (invocation.getArgument(0) instanceof CampaignFleetAPI fleet
+                    && !fleet.getMemoryWithoutUpdate().contains(VariantsLibCompat.FLEET_EDITED_KEY)) {
+                addedWithoutOptOut.add(fleet);
+            }
+            return null;
+        }).when(system).addEntity(any());
+        run(6);
+        placed(RemnantNexusStation.INSTANCE, 6);
+        placed(DomainMothership.INSTANCE, 6);
+
+        CampaignFleetAPI fromNexus = ((NexusFleetManager) systemScripts.get(0)).spawnFleet();
+        CampaignFleetAPI fromMothership = ((MothershipFleetManager) systemScripts.get(1)).spawnFleet();
+
+        verify(system).addEntity(fromNexus);
+        verify(system).addEntity(fromMothership);
+        assertEquals(List.of(), addedWithoutOptOut);
     }
 
     @Test

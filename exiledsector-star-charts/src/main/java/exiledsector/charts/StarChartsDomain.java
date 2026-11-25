@@ -29,6 +29,7 @@ import exiledsector.compat.DiyPlanetsCompat;
 import exiledsector.compat.FoilerCompat;
 import exiledsector.compat.RuthlessSectorCompat;
 import exiledsector.compat.UnknownSkiesCompat;
+import exiledsector.compat.VariantsLibCompat;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
 import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.effects.PlayerEngagementPipeline;
@@ -237,6 +238,6 @@ public final class StarChartsDomain implements ExiledSectorDomain {
     @Override
     public List<CompatTarget> compatTargets() {
         return List.of(VaultsOfKnowledgeCompat.TARGET, FoilerCompat.TERRAIN_FX, FoilerCompat.HYDROFOIL, UnknownSkiesCompat.TARGET,
-                RuthlessSectorCompat.TARGET, DiyPlanetsCompat.TARGET);
+                RuthlessSectorCompat.TARGET, DiyPlanetsCompat.TARGET, VariantsLibCompat.TARGET);
     }
 }
