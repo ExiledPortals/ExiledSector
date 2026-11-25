@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getJson, postJson, type PostResult } from './client.ts';
-import { ATLAS_POOL_FOLDER, destinationPath, displacementFolder, isInFolder, isSourceArtPath, type ImageDestination } from '../shared/imageFolders.ts';
+import { UNUSED_ART_FOLDER, destinationPath, isSourceArtPath, type ImageDestination } from '../shared/imageFolders.ts';
 
 export const ALL_IMAGES_QUERY_KEY = ['images', 'all'];
 export const STATIC_IMAGES_QUERY_KEY = ['images', 'static'];
@@ -54,14 +54,11 @@ export async function placePickedImage(pickedPath: string, destination: ImageDes
   if (!isSourceArtPath(pickedPath)) {
     return { path: pickedPath };
   }
-  if (destination.atlas && isInFolder(pickedPath, ATLAS_POOL_FOLDER)) {
-    return { error: `Image not changed - make ${pickedPath} circular on the Images page first; that moves it into the circular Atlas pool.` };
-  }
   const target = destinationPath(pickedPath, destination);
   const result = await postJson<{ path?: string; displaced?: string }>('/api/images/place', {
     from: pickedPath,
     to: target,
-    displaceTo: displacementFolder(destination),
+    displaceTo: UNUSED_ART_FOLDER,
     replacing: currentPath,
   });
   if (!result.ok) {

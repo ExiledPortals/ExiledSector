@@ -1876,8 +1876,8 @@
 			]
 		},
 		{
-			"id": "converted_fighter_bay",
-			"name": "Converted Fighter Bay",
+			"id": "converted_fighter_bay_cargo",
+			"name": "Converted Fighter Bay - Cargo",
 			"icon": "graphics/exiledSector/tree/base/converted_fighter_bay.png",
 			"tier": "KEYSTONE",
 			"effects": [
@@ -1929,6 +1929,121 @@
 				"req_strikecraft_bays",
 				"campaign_only",
 				"logistics_cap"
+			]
+		},
+		{
+			"id": "converted_fighter_bay_fuel",
+			"name": "Converted Fighter Bay - Fuel",
+			"icon": "graphics/exiledSector/tree/base/converted_fighter_bay.png",
+			"tier": "KEYSTONE",
+			"effects": [
+				{
+					"effect": "REMOVE_ALL_FIGHTER_BAYS"
+				},
+				{
+					"effect": "MIN_CREW_PERCENT_PER_FIGHTER_BAY",
+					"magnitude": -20
+				},
+				{
+					"effect": "FUEL_CAPACITY_PER_FIGHTER_BAY",
+					"magnitude": 50
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "REMOVE_ALL_FIGHTER_BAYS"
+					},
+					{
+						"effect": "MIN_CREW_PERCENT_PER_FIGHTER_BAY",
+						"magnitude": -20
+					},
+					{
+						"effect": "FUEL_CAPACITY_PER_FIGHTER_BAY",
+						"magnitude": 50
+					},
+					{
+						"effect": "SUPPLIES_PER_MONTH_PERCENT_PER_FIGHTER_BAY",
+						"magnitude": -15
+					}
+				]
+			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "hullmod",
+					"id": "converted_fighterbay"
+				}
+			],
+			"exclusiveHullMods": [
+				"converted_fighterbay"
+			],
+			"exclusiveSkillTypes": [
+				"converted_fighter_bay_missile"
+			],
+			"flavour": "The built-in bays are stripped of launch rails and chassis forges, and the hollowed decks are refitted as fuel bunkers.",
+			"tags": [
+				"fuel",
+				"crew",
+				"req_strikecraft_bays",
+				"campaign_only",
+				"logistics_cap"
+			]
+		},
+		{
+			"id": "converted_fighter_bay_missile",
+			"name": "Converted Fighter Bay - Missile",
+			"icon": "graphics/exiledSector/tree/base/converted_fighter_bay_missile.png",
+			"tier": "KEYSTONE",
+			"effects": [
+				{
+					"effect": "REMOVE_ALL_FIGHTER_BAYS"
+				},
+				{
+					"effect": "MIN_CREW_PERCENT_PER_FIGHTER_BAY",
+					"magnitude": -20
+				},
+				{
+					"effect": "MISSILE_WEAPON_AMMO_PERCENT_PER_FIGHTER_BAY",
+					"magnitude": 30
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "REMOVE_ALL_FIGHTER_BAYS"
+					},
+					{
+						"effect": "MIN_CREW_PERCENT_PER_FIGHTER_BAY",
+						"magnitude": -20
+					},
+					{
+						"effect": "MISSILE_WEAPON_AMMO_PERCENT_PER_FIGHTER_BAY",
+						"magnitude": 30
+					},
+					{
+						"effect": "SUPPLIES_PER_MONTH_PERCENT_PER_FIGHTER_BAY",
+						"magnitude": -15
+					}
+				]
+			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "hullmod",
+					"id": "converted_fighterbay"
+				}
+			],
+			"exclusiveHullMods": [
+				"converted_fighterbay"
+			],
+			"flavour": "The built-in bays are stripped of launch rails and chassis forges, and the empty decks are racked with spare missile reloads.",
+			"tags": [
+				"missile",
+				"ammo",
+				"crew",
+				"req_strikecraft_bays",
+				"req_missile"
 			]
 		},
 		{
@@ -3944,7 +4059,7 @@
 			"id": "efficiency_overhaul",
 			"name": "Efficiency Overhaul",
 			"icon": "graphics/exiledSector/tree/base/efficiency_overhaul.png",
-			"tier": "KEYSTONE",
+			"tier": "NOTABLE",
 			"effects": [
 				{
 					"effect": "MIN_CREW_MULT",
@@ -5239,42 +5354,18 @@
 			]
 		},
 		{
-			"id": "shield_raise_rate",
-			"name": "Shield Raise Rate",
+			"id": "shield_raise_and_turn_rate",
+			"name": "Shield Raise and Turn Rate",
 			"icon": "graphics/exiledSector/tree/base/shield_raise_rate.png",
 			"effects": [
 				{
 					"effect": "SHIELD_RAISE_RATE_PERCENT",
 					"magnitude": 25
-				}
-			],
-			"tags": [
-				"shield",
-				"req_shields"
-			]
-		},
-		{
-			"id": "shield_turn_rate",
-			"name": "Shield Turn Rate",
-			"icon": "graphics/exiledSector/tree/base/shield_turn_rate.png",
-			"effects": [
+				},
 				{
 					"effect": "SHIELD_TURN_RATE_PERCENT",
 					"magnitude": 25
 				}
-			],
-			"tags": [
-				"omni_shield",
-				"req_shields"
-			]
-		},
-		{
-			"id": "shield_raise_rate_or_shield_turn_rate",
-			"name": "Shield Raise Rate or Shield Turn Rate",
-			"icon": "graphics/exiledSector/tree/base/shield_raise_rate_or_shield_turn_rate.png",
-			"options": [
-				"shield_raise_rate",
-				"shield_turn_rate"
 			],
 			"tags": [
 				"shield",

@@ -969,6 +969,8 @@
     "effect.REPAIR_TIME_MULT.increases": "<bad>{value}%</bad> more weapon and engine repair time.",
 
     "stat.cargoCapacityPerFighterBay": "cargo capacity per strikecraft bay",
+    "stat.fuelCapacityPerFighterBay": "fuel capacity per strikecraft bay",
+    "stat.missileWeaponAmmoCapacityPerFighterBay": "missile weapon ammo capacity per strikecraft bay",
     "stat.maximumCombatReadiness": "maximum combat readiness",
     "stat.minimumCrewRequiredPerFighterBay": "minimum crew required per strikecraft bay",
     "stat.minimumCrewPerBay": "minimum crew required per strikecraft bay, up to <hl>80%</hl> in total",

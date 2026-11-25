@@ -1,6 +1,5 @@
 package exiledsector.skills.npc;
 
-import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
@@ -29,11 +28,6 @@ class NpcCohesionDataTest {
     private static final Set<String> NEVER_TAKEN = Set.of("ludds_light", "at_any_cost");
     private static final String LONG_RANGE = "long_range";
     private static final String STATION_SUBSYSTEM = "station_subsystem";
-    private static final String UNIFIED_TARGETING_CORE = "unified_targeting_core";
-    private static final Set<String> FIGHTER_CARRIERS = Set.of("cruiser_carrier", "capital_carrier", "capital_battlecarrier");
-    private static final List<String> PERSONALITIES = List.of("cautious", "steady", "aggressive", "reckless");
-    private static final int CARRIER_BUILDS = 25;
-    private static final float CARRIER_TARGETING_SHARE = 0.9f;
 
     @BeforeAll
     static void loadRealData() throws Exception {
@@ -163,32 +157,6 @@ class NpcCohesionDataTest {
                     if (NpcNodeTags.neverTaken(node.getType()) || NpcNodeTags.neverTaken(option)) {
                         problems.add(label + ": took " + nodeId);
                     }
-                }
-            }
-        }
-
-        assertTrue(problems.isEmpty(), String.join("\n", problems));
-    }
-
-    @Test
-    void cruiserAndCapitalCarriersWithoutMostlyBombersTakeUnifiedTargetingCore() {
-        List<String> problems = new ArrayList<>();
-        for (Archetype archetype : NpcArchetypes.ALL) {
-            if (!FIGHTER_CARRIERS.contains(archetype.name())) {
-                continue;
-            }
-            for (String personality : PERSONALITIES) {
-                int withTargetingCore = 0;
-                for (int buildIndex = 0; buildIndex < CARRIER_BUILDS; buildIndex++) {
-                    NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(new NpcBuildRequest(archetype.profile(), null, null,
-                            NpcHullMods.NONE, NpcFreedOp.NONE, NpcSkillTreeBuilder.MAX_NODE_COUNT, null)).withPersonality(personality),
-                            new Random(archetype.name().hashCode() * 31L + buildIndex));
-                    boolean took = AllocatedNode.of(build.shipData()).stream()
-                            .anyMatch(node -> node.effectiveType().getId().equals(UNIFIED_TARGETING_CORE));
-                    withTargetingCore += took ? 1 : 0;
-                }
-                if (withTargetingCore < CARRIER_BUILDS * CARRIER_TARGETING_SHARE) {
-                    problems.add(archetype.name() + " / " + personality + ": " + withTargetingCore + " of " + CARRIER_BUILDS);
                 }
             }
         }

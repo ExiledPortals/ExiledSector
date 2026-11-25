@@ -1,13 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  ATLAS_POOL_FOLDER,
-  SHIPPED_IMAGE_ROOT,
-  SOURCE_ART_ROOT,
-  circularCopyFolder,
-  processedCopyFolder,
-} from '../../src/shared/imageFolders.ts';
+import { CIRCULAR_ART_FOLDER, SHIPPED_IMAGE_ROOT, SOURCE_ART_ROOT, processedCopyFolder } from '../../src/shared/imageFolders.ts';
 import { hueShiftImage, makeCircularImage, rotateImage, transformPng, type RgbaImage } from '../imageOps.ts';
 import { scanImageUsage } from '../imageUsage.ts';
 import { existingProjectFile, existingVanillaFile, resolveProjectPath, toProjectRelative, type ProjectPaths } from '../paths.ts';
@@ -27,7 +21,6 @@ interface ImageCopyOperation<TParameters extends NumberParameters> {
   destinationFolder: (sourceFolder: string) => string;
   parameterDefaults: TParameters;
   transform: (image: RgbaImage, parameters: TParameters) => RgbaImage;
-  consumesSourceFrom?: string;
 }
 
 interface ImageSource {
@@ -162,24 +155,20 @@ function registerImageCopy<TParameters extends NumberParameters>(app: FastifyIns
       return reply.code(400).send({ ok: false, message: 'Source image not found.' });
     }
     const sourceFolder = path.posix.dirname(source.relativePath);
-    const consumesSource = operation.consumesSourceFrom !== undefined && `${sourceFolder}/` === operation.consumesSourceFrom;
     const suffix = validSuffix(body.suffix);
-    if (!suffix && !consumesSource) {
+    if (!suffix) {
       return reply.code(400).send({ ok: false, message: 'Suffix is required and cannot contain path separators.' });
     }
     const destinationDir = path.join(paths.projectRoot, operation.destinationFolder(sourceFolder));
     const sourceName = path.parse(source.fullPath).name;
-    const destination = path.join(destinationDir, `${consumesSource ? sourceName : `${sourceName}_${suffix}`}${IMAGE_EXTENSION}`);
+    const destination = path.join(destinationDir, `${sourceName}_${suffix}${IMAGE_EXTENSION}`);
     if (refuseExisting(paths, destination, body.overwrite, reply)) {
       return reply;
     }
     const parameters = readParameters(body, operation.parameterDefaults);
     fs.mkdirSync(destinationDir, { recursive: true });
     transformPng(source.fullPath, destination, (image) => operation.transform(image, parameters));
-    if (consumesSource) {
-      fs.rmSync(source.fullPath);
-    }
-    return { ok: true, path: toProjectRelative(paths, destination), ...(consumesSource ? { consumed: source.relativePath } : {}) };
+    return { ok: true, path: toProjectRelative(paths, destination) };
   });
 }
 
@@ -218,10 +207,9 @@ export function registerImageRoutes(app: FastifyInstance, paths: ProjectPaths): 
   });
 
   registerImageCopy(app, paths, '/api/images/circular', {
-    destinationFolder: circularCopyFolder,
+    destinationFolder: () => CIRCULAR_ART_FOLDER,
     parameterDefaults: {},
     transform: (image) => makeCircularImage(image),
-    consumesSourceFrom: ATLAS_POOL_FOLDER,
   });
 
   registerImageCopy(app, paths, '/api/images/rotate', {

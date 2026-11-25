@@ -175,6 +175,18 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
             MissilePrefabrication.stock(ship, magnitude);
         }
     },
+    MISSILE_WEAPON_AMMO_PERCENT_PER_FIGHTER_BAY {
+        @Override
+        public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
+            float bays = stats.getNumFighterBays().getBaseValue();
+            stats.getMissileAmmoBonus().modifyPercent(modId, bays * magnitude);
+        }
+
+        @Override
+        public StyledText description(float magnitude) {
+            return PERCENT.describeStat(magnitude, "stat.missileWeaponAmmoCapacityPerFighterBay");
+        }
+    },
     WEAPON_MALFUNCTION_PERCENT(statEffect(PERCENT, new StatTarget.PercentagePoints(MutableShipStatsAPI::getWeaponMalfunctionChance),
             "stat.weaponMalfunctionChance", true)),
     PD_IGNORES_DECOY_FLARES(flag(Stats.PD_IGNORES_FLARES)),

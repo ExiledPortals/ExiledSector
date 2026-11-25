@@ -1,9 +1,8 @@
 import { Alert, Box, Button, Center, Divider, Group, Image, List, Loader, NumberInput, Paper, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core';
-import { IconAlertTriangle, IconArrowRight, IconCircle, IconColorSwatch, IconRotateClockwise, IconTrash } from '@tabler/icons-react';
+import { IconAlertTriangle, IconCircle, IconColorSwatch, IconRotateClockwise, IconTrash } from '@tabler/icons-react';
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   deleteImage,
-  moveImage,
   postImageCopy,
   useImageListing,
   useImageUsage,
@@ -15,8 +14,8 @@ import {
 } from '../../api/images.ts';
 import { confirmAction, notifyError, notifySuccess } from '../../shared/dialogs.tsx';
 import { ImageBrowser } from '../../shared/ImageBrowser.tsx';
-import { ATLAS_CIRCULAR_POOL_FOLDER, ATLAS_ICON_FOLDER, ATLAS_POOL_FOLDER, CIRCULAR_ART_FOLDER, UNUSED_ART_FOLDER, isInFolder } from '../../shared/imageFolders.ts';
-import { fileUrl, imageFileName, isUnshippedImagePath } from '../../shared/imagePaths.ts';
+import { CIRCULAR_ART_FOLDER, UNUSED_ART_FOLDER } from '../../shared/imageFolders.ts';
+import { fileUrl, isUnshippedImagePath } from '../../shared/imagePaths.ts';
 
 const DETAIL_WIDTH = 320;
 const DEFAULT_HUE_SHIFT = 240;
@@ -99,39 +98,6 @@ function UsageList({ uses }: { uses: ImageUse[] | undefined }) {
   );
 }
 
-function AtlasPoolNote({ path, busy, onMoved }: { path: string; busy: boolean; onMoved: (path: string) => void }) {
-  const moveAsIs = async () => {
-    const result = await moveImage(path, ATLAS_CIRCULAR_POOL_FOLDER + imageFileName(path));
-    if (!result.ok) {
-      notifyError(`Could not move: ${result.message}`);
-      return;
-    }
-    const moved = result.data.path ?? ATLAS_CIRCULAR_POOL_FOLDER + imageFileName(path);
-    notifySuccess(`Moved to ${moved}`);
-    onMoved(moved);
-  };
-  if (isInFolder(path, ATLAS_CIRCULAR_POOL_FOLDER)) {
-    return (
-      <Alert color="cyan" p="xs" title="Ready for the Atlas Tree">
-        <Text size="xs">Pick this icon for an Atlas Tree type in its icon picker; it moves to {ATLAS_ICON_FOLDER} under the type's id.</Text>
-      </Alert>
-    );
-  }
-  return (
-    <Alert color="cyan" p="xs" title="Atlas icon pool">
-      <Stack gap={6}>
-        <Text size="xs">
-          Make a circular copy below to move this icon into {ATLAS_CIRCULAR_POOL_FOLDER}, where the Atlas Tree icon picker finds it. If it is already circular, move it
-          as it is.
-        </Text>
-        <Button size="xs" variant="default" leftSection={<IconArrowRight size={14} />} loading={busy} onClick={() => void moveAsIs()}>
-          Move to the circular pool as it is
-        </Button>
-      </Stack>
-    </Alert>
-  );
-}
-
 interface ImageDetailProps {
   path: string;
   vanilla: boolean;
@@ -152,10 +118,8 @@ function ImageDetail({ path, vanilla, uses, onCreated, onDeleted }: ImageDetailP
     rotate: { degrees },
   };
 
-  const inAtlasPool = isInFolder(path, ATLAS_POOL_FOLDER);
-
   const runCopy = async (operation: ImageCopyOperation) => {
-    if (!suffix.trim() && !(operation === 'circular' && inAtlasPool)) {
+    if (!suffix.trim()) {
       notifyError('Suffix is required.');
       return;
     }
@@ -211,7 +175,6 @@ function ImageDetail({ path, vanilla, uses, onCreated, onDeleted }: ImageDetailP
         </Text>
       )}
       <UsageList uses={uses} />
-      {isInFolder(path, ATLAS_POOL_FOLDER) || isInFolder(path, ATLAS_CIRCULAR_POOL_FOLDER) ? <AtlasPoolNote path={path} busy={busy} onMoved={onCreated} /> : null}
       <TextInput label="New file suffix" value={suffix} onChange={(event) => setSuffix(event.currentTarget.value)} />
       <Divider label="Colour shift" labelPosition="left" />
       <OperationPreview>
@@ -232,11 +195,11 @@ function ImageDetail({ path, vanilla, uses, onCreated, onDeleted }: ImageDetailP
         <img src={fileUrl(path)} alt={`${path} circular`} style={{ ...PREVIEW_IMAGE_STYLE, borderRadius: '50%' }} />
       </OperationPreview>
       <Button variant="default" leftSection={<IconCircle size={16} />} loading={busy} onClick={() => void runCopy('circular')}>
-        {inAtlasPool ? 'Make circular and move to the circular pool' : 'Make circular copy'}
+        Make circular copy
       </Button>
       <Text size="xs" c="dimmed">
         Copies of images under art/ stay in their folder; copies of shipped or vanilla images go to {UNUSED_ART_FOLDER}, named name_suffix.png. Circular copies go to{' '}
-        {CIRCULAR_ART_FOLDER}, except icons in {ATLAS_POOL_FOLDER}, which move to {ATLAS_CIRCULAR_POOL_FOLDER} under the same name. Quarter turns are lossless; other
+        {CIRCULAR_ART_FOLDER}. Quarter turns are lossless; other
         angles keep the image size and clip the corners. Picking an art/ image as an icon moves it into graphics/.
       </Text>
       {!vanilla && (
@@ -302,7 +265,7 @@ export function ImagesPage() {
             />
           ) : (
             <Text c="dimmed" size="sm">
-              Select an image to see where it is used, or to recolour, rotate, make a circular copy of or delete it. For Atlas Tree icons, start in {ATLAS_POOL_FOLDER}.
+              Select an image to see where it is used, or to recolour, rotate, make a circular copy of or delete it.
             </Text>
           )}
         </Box>

@@ -49,6 +49,18 @@ public enum LogisticsSkillEffect implements BackedSkillEffect {
             return StatMode.FLAT.describeStat(magnitude, "stat.cargoCapacityPerFighterBay");
         }
     },
+    FUEL_CAPACITY_PER_FIGHTER_BAY {
+        @Override
+        public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
+            float bays = stats.getNumFighterBays().getBaseValue();
+            stats.getFuelMod().modifyFlat(modId, bays * magnitude);
+        }
+
+        @Override
+        public StyledText description(float magnitude) {
+            return StatMode.FLAT.describeStat(magnitude, "stat.fuelCapacityPerFighterBay");
+        }
+    },
     CREW_CAPACITY_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getMaxCrewMod), "stat.crewCapacity", false)),
     CREW_CAPACITY_MULT(statEffect(MULT, bonus(MutableShipStatsAPI::getMaxCrewMod), "stat.crewCapacity", false)),
     CREW_CAPACITY_FLAT(statEffect(FLAT, bonus(MutableShipStatsAPI::getMaxCrewMod), "stat.crewCapacity", false)),

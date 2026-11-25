@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { atlasIconDestination, circularCopyFolder, destinationPath, isInFolder, itemIconDestination, modPrefixOf, processedCopyFolder } from './imageFolders.ts';
+import { atlasIconDestination, destinationPath, isInFolder, itemIconDestination, modPrefixOf, processedCopyFolder } from './imageFolders.ts';
 
 describe('image folders', () => {
   it('names a picked image after its user and keeps the mod prefix that marks other mods art', () => {
-    expect(destinationPath('art/atlas_unused_circular/rat_exo_tech_grid_splice.png', atlasIconDestination('travel_catalysts'))).toBe(
+    expect(destinationPath('art/unused/circular/rat_exo_tech_grid_splice.png', atlasIconDestination('travel_catalysts'))).toBe(
       'graphics/exiledSector/tree/atlas/rat_travel_catalysts.png',
     );
     expect(destinationPath('art/unused/plain.png', itemIconDestination('hull_items', 'na_bolter'))).toBe('graphics/exiledSector/items/hull_items/na_bolter.png');
@@ -19,14 +19,12 @@ describe('image folders', () => {
   it('sends processed copies of shipped images to art/unused and keeps copies of source art in place', () => {
     expect(processedCopyFolder('graphics/exiledSector/tree/base')).toBe('art/unused/');
     expect(processedCopyFolder('graphics/icons/cargo')).toBe('art/unused/');
-    expect(processedCopyFolder('art/atlas_unused')).toBe('art/atlas_unused/');
-    expect(circularCopyFolder('art/atlas_unused')).toBe('art/atlas_unused_circular/');
-    expect(circularCopyFolder('graphics/exiledSector/items/crafting')).toBe('art/unused/circular/');
+    expect(processedCopyFolder('art/unused/circular')).toBe('art/unused/circular/');
   });
 
   it('only counts direct children as being in a folder', () => {
-    expect(isInFolder('art/atlas_unused/a.png', 'art/atlas_unused/')).toBe(true);
-    expect(isInFolder('art/atlas_unused/deeper/a.png', 'art/atlas_unused/')).toBe(false);
-    expect(isInFolder('art/atlas_unused_circular/a.png', 'art/atlas_unused/')).toBe(false);
+    expect(isInFolder('art/unused/a.png', 'art/unused/')).toBe(true);
+    expect(isInFolder('art/unused/deeper/a.png', 'art/unused/')).toBe(false);
+    expect(isInFolder('art/unused_other/a.png', 'art/unused/')).toBe(false);
   });
 });

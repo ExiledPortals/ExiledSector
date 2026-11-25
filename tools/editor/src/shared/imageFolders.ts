@@ -2,8 +2,6 @@ export const SHIPPED_IMAGE_ROOT = 'graphics/';
 export const SOURCE_ART_ROOT = 'art/';
 export const UNUSED_ART_FOLDER = 'art/unused/';
 export const CIRCULAR_ART_FOLDER = 'art/unused/circular/';
-export const ATLAS_POOL_FOLDER = 'art/atlas_unused/';
-export const ATLAS_CIRCULAR_POOL_FOLDER = 'art/atlas_unused_circular/';
 export const ATLAS_ICON_FOLDER = 'graphics/exiledSector/tree/atlas/';
 export const SHIP_TREE_ICON_FOLDER = 'graphics/exiledSector/tree/base/';
 export const DOCTRINE_TYPE_ICON_FOLDER = 'graphics/exiledSector/tree/doctrine/';
@@ -15,7 +13,6 @@ const MOD_PREFIX_PATTERN = /^(rat|na|nskr|tania|aotd|mhm|vice)_/;
 export interface ImageDestination {
   folder: string;
   name?: string;
-  atlas?: boolean;
 }
 
 function fileNameOf(path: string): string {
@@ -49,14 +46,6 @@ export function destinationPath(pickedPath: string, destination: ImageDestinatio
   return destination.folder + name + extensionOf(fileName);
 }
 
-export function displacementFolder(destination: ImageDestination): string {
-  return destination.atlas ? ATLAS_CIRCULAR_POOL_FOLDER : UNUSED_ART_FOLDER;
-}
-
-export function circularCopyFolder(sourceFolder: string): string {
-  return sourceFolder + '/' === ATLAS_POOL_FOLDER ? ATLAS_CIRCULAR_POOL_FOLDER : CIRCULAR_ART_FOLDER;
-}
-
 export function processedCopyFolder(sourceFolder: string): string {
   return isSourceArtPath(sourceFolder + '/') ? sourceFolder + '/' : UNUSED_ART_FOLDER;
 }
@@ -70,7 +59,7 @@ export function doctrineTypeIconDestination(typeId: string): ImageDestination {
 }
 
 export function atlasIconDestination(typeId: string): ImageDestination {
-  return { folder: ATLAS_ICON_FOLDER, name: typeId, atlas: true };
+  return { folder: ATLAS_ICON_FOLDER, name: typeId };
 }
 
 export function itemIconDestination(itemFolder: string, itemId: string): ImageDestination {

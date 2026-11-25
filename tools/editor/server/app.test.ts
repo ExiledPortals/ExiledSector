@@ -240,7 +240,7 @@ describe('images', () => {
     writePng('graphics/exiledSector/tree/base/armor.png', 1, 1, [0, 0, 0, 255]);
     writePng('graphics/exiledSector/items/charts/star_chart.png', 1, 1, [0, 0, 0, 255]);
     writePng('graphics/exiledSector/items/schematics/refit_schematic_frigate.png', 1, 1, [0, 0, 0, 255]);
-    writePng('art/atlas_unused/spare.png', 1, 1, [0, 0, 0, 255]);
+    writePng('art/unused/spare.png', 1, 1, [0, 0, 0, 255]);
     writeProjectFile(
       'data/skilltrees/skill_types.json',
       JSON.stringify({ skillTypes: [{ id: 'armor', name: 'Armor', icon: 'graphics/exiledSector/tree/base/armor.png' }] }),
@@ -265,7 +265,7 @@ describe('images', () => {
     expect(usage['graphics/exiledSector/items/schematics/refit_schematic_frigate.png']).toEqual([
       { file: 'exiledsector-core/src/main/java/exiledsector/Schematic.java', detail: 'Schematic', atlas: false },
     ]);
-    expect(usage['art/atlas_unused/spare.png']).toBeUndefined();
+    expect(usage['art/unused/spare.png']).toBeUndefined();
   });
 
   it('saves colour-shifted and circular copies to art and refuses to overwrite unless asked', async () => {
@@ -286,16 +286,6 @@ describe('images', () => {
     expect(readPixel(circularPath, 0, 0)[3]).toBe(0);
     expect(readPixel(circularPath, 4, 4)).toEqual([255, 0, 0, 255]);
     expect(fs.existsSync(path.join(projectRoot, 'graphics/exiledSector/tree/base/red.png'))).toBe(true);
-  });
-
-  it('moves an Atlas pool icon into the circular pool under its own name when made circular', async () => {
-    writePng('art/atlas_unused/rat_grid.png', 8, 8, [255, 0, 0, 255]);
-
-    const circular = await post('/api/images/circular', { path: 'art/atlas_unused/rat_grid.png', suffix: '' });
-
-    expect(circular.json()).toEqual({ ok: true, path: 'art/atlas_unused_circular/rat_grid.png', consumed: 'art/atlas_unused/rat_grid.png' });
-    expect(fs.existsSync(path.join(projectRoot, 'art/atlas_unused/rat_grid.png'))).toBe(false);
-    expect(readPixel(path.join(projectRoot, 'art/atlas_unused_circular/rat_grid.png'), 0, 0)[3]).toBe(0);
   });
 
   it('saves rotated copies of shipped images to art/unused', async () => {
@@ -377,21 +367,21 @@ describe('images', () => {
     expect(fs.existsSync(path.join(projectRoot, 'data/config/outside.png'))).toBe(true);
   });
 
-  it('places a picked icon, returning the icon it replaces to the pool only when nothing else uses it', async () => {
-    writePng('art/atlas_unused_circular/first.png', 1, 1, [1, 0, 0, 255]);
-    writePng('art/atlas_unused_circular/second.png', 1, 1, [2, 0, 0, 255]);
-    writePng('art/atlas_unused_circular/third.png', 1, 1, [3, 0, 0, 255]);
+  it('places a picked icon, returning the icon it replaces to art/unused only when nothing else uses it', async () => {
+    writePng('art/unused/circular/first.png', 1, 1, [1, 0, 0, 255]);
+    writePng('art/unused/circular/second.png', 1, 1, [2, 0, 0, 255]);
+    writePng('art/unused/circular/third.png', 1, 1, [3, 0, 0, 255]);
     const target = 'graphics/exiledSector/tree/atlas/charts.png';
-    const place = (from: string) => post('/api/images/place', { from, to: target, displaceTo: 'art/atlas_unused_circular/', replacing: target });
+    const place = (from: string) => post('/api/images/place', { from, to: target, displaceTo: 'art/unused/', replacing: target });
 
-    expect((await place('art/atlas_unused_circular/first.png')).json()).toEqual({ ok: true, path: target });
+    expect((await place('art/unused/circular/first.png')).json()).toEqual({ ok: true, path: target });
     writeProjectFile('data/skilltrees/atlas_tree_types.json', JSON.stringify({ skillTypes: [{ id: 'charts', name: 'Charts', icon: target }] }));
-    expect((await place('art/atlas_unused_circular/second.png')).json()).toEqual({ ok: true, path: target, displaced: 'art/atlas_unused_circular/charts.png' });
+    expect((await place('art/unused/circular/second.png')).json()).toEqual({ ok: true, path: target, displaced: 'art/unused/charts.png' });
     expect(readPixel(path.join(projectRoot, target), 0, 0)[0]).toBe(2);
-    expect(readPixel(path.join(projectRoot, 'art/atlas_unused_circular/charts.png'), 0, 0)[0]).toBe(1);
+    expect(readPixel(path.join(projectRoot, 'art/unused/charts.png'), 0, 0)[0]).toBe(1);
 
     writeProjectFile('data/campaign/special_items.csv', `name,id,icon\r\nChart,chart,${target}\r\n`);
-    expect((await place('art/atlas_unused_circular/third.png')).json()).toEqual({ ok: true, path: 'graphics/exiledSector/tree/atlas/charts_2.png' });
+    expect((await place('art/unused/circular/third.png')).json()).toEqual({ ok: true, path: 'graphics/exiledSector/tree/atlas/charts_2.png' });
     expect(readPixel(path.join(projectRoot, target), 0, 0)[0]).toBe(2);
   });
 });

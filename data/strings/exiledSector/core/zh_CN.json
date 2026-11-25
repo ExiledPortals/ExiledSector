@@ -1444,6 +1444,8 @@
     "effect.REPAIR_TIME_MULT.increases": "武器和引擎维修时间提高<bad>{value}%</bad>（乘算）。",
 
     "stat.cargoCapacityPerFighterBay": "每个机库提供的货舱容量",
+    "stat.fuelCapacityPerFighterBay": "每个机库提供的燃料容量",
+    "stat.missileWeaponAmmoCapacityPerFighterBay": "每个机库提供的导弹武器弹药容量",
     "stat.maximumCombatReadiness": "最大战备值",
     "stat.minimumCrewRequiredPerFighterBay": "每个机库的最低船员需求",
     "stat.minimumCrewPerBay": "每个机库的最低船员需求，总计最多<hl>80%</hl>",

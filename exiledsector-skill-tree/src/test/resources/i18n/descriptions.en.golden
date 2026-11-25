@@ -1684,6 +1684,12 @@ effect|FUEL_CAPACITY_PERCENT|12.5	0	<good>12.5%</good> increased fuel capacity.
 effect|FUEL_CAPACITY_PERCENT|100.0	0	<good>100%</good> increased fuel capacity.
 effect|FUEL_CAPACITY_PERCENT|-10.0	0	<bad>10%</bad> reduced fuel capacity.
 effect|FUEL_CAPACITY_PERCENT|-12.5	0	<bad>12.5%</bad> reduced fuel capacity.
+effect|FUEL_CAPACITY_PER_FIGHTER_BAY|1.0	0	<good>+1</good> to fuel capacity per strikecraft bay.
+effect|FUEL_CAPACITY_PER_FIGHTER_BAY|10.0	0	<good>+10</good> to fuel capacity per strikecraft bay.
+effect|FUEL_CAPACITY_PER_FIGHTER_BAY|12.5	0	<good>+12.5</good> to fuel capacity per strikecraft bay.
+effect|FUEL_CAPACITY_PER_FIGHTER_BAY|100.0	0	<good>+100</good> to fuel capacity per strikecraft bay.
+effect|FUEL_CAPACITY_PER_FIGHTER_BAY|-10.0	0	<bad>-10</bad> to fuel capacity per strikecraft bay.
+effect|FUEL_CAPACITY_PER_FIGHTER_BAY|-12.5	0	<bad>-12.5</bad> to fuel capacity per strikecraft bay.
 effect|FUEL_USE_MULT|1.0	1	<good>1%</good> more fuel consumption rate.
 effect|FUEL_USE_MULT|10.0	1	<good>10%</good> more fuel consumption rate.
 effect|FUEL_USE_MULT|12.5	1	<good>12.5%</good> more fuel consumption rate.
@@ -2296,6 +2302,12 @@ effect|MISSILE_WEAPON_AMMO_PERCENT|12.5	0	<good>12.5%</good> increased missile w
 effect|MISSILE_WEAPON_AMMO_PERCENT|100.0	0	<good>100%</good> increased missile weapon ammo capacity.
 effect|MISSILE_WEAPON_AMMO_PERCENT|-10.0	0	<bad>10%</bad> reduced missile weapon ammo capacity.
 effect|MISSILE_WEAPON_AMMO_PERCENT|-12.5	0	<bad>12.5%</bad> reduced missile weapon ammo capacity.
+effect|MISSILE_WEAPON_AMMO_PERCENT_PER_FIGHTER_BAY|1.0	0	<good>1%</good> increased missile weapon ammo capacity per strikecraft bay.
+effect|MISSILE_WEAPON_AMMO_PERCENT_PER_FIGHTER_BAY|10.0	0	<good>10%</good> increased missile weapon ammo capacity per strikecraft bay.
+effect|MISSILE_WEAPON_AMMO_PERCENT_PER_FIGHTER_BAY|12.5	0	<good>12.5%</good> increased missile weapon ammo capacity per strikecraft bay.
+effect|MISSILE_WEAPON_AMMO_PERCENT_PER_FIGHTER_BAY|100.0	0	<good>100%</good> increased missile weapon ammo capacity per strikecraft bay.
+effect|MISSILE_WEAPON_AMMO_PERCENT_PER_FIGHTER_BAY|-10.0	0	<bad>10%</bad> reduced missile weapon ammo capacity per strikecraft bay.
+effect|MISSILE_WEAPON_AMMO_PERCENT_PER_FIGHTER_BAY|-12.5	0	<bad>12.5%</bad> reduced missile weapon ammo capacity per strikecraft bay.
 effect|MISSILE_WEAPON_AMMO_REGEN_MULT|1.0	0	<good>1%</good> more missile weapon ammo regeneration rate.
 effect|MISSILE_WEAPON_AMMO_REGEN_MULT|10.0	0	<good>10%</good> more missile weapon ammo regeneration rate.
 effect|MISSILE_WEAPON_AMMO_REGEN_MULT|12.5	0	<good>12.5%</good> more missile weapon ammo regeneration rate.
@@ -6241,82 +6253,234 @@ integrated|concussion_shells|CRUISER|2	0	Medium ballistic weapon hits on an enem
 integrated|concussion_shells|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|concussion_shells|CAPITAL_SHIP|1	0	Large ballistic weapon hits on an enemy ship's armor or hull have a <good>10%</good> chance for every second between the weapon's shots to disable the weapon or engine nearest the impact.
 integrated|concussion_shells|CAPITAL_SHIP|2	0	Medium ballistic weapon hits on an enemy ship's armor or hull have a <builtIn>10%</builtIn> chance for every second between the weapon's shots to disable the weapon or engine nearest the impact.
-flavour|converted_fighter_bay	0	The built-in bays are stripped of launch rails and chassis forges, leaving a great deal of oddly shaped cargo space.
-type|converted_fighter_bay|null|0	0	Removes all of this ship's strikecraft bays.
-type|converted_fighter_bay|null|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
-type|converted_fighter_bay|null|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
-type-detail|converted_fighter_bay|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n• <hullmod>Converted Fighter Bay</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Converted Hangar</node>
-type|converted_fighter_bay|FRIGATE|0	0	Removes all of this ship's strikecraft bays.
-type|converted_fighter_bay|FRIGATE|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
-type|converted_fighter_bay|FRIGATE|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
-type-detail|converted_fighter_bay|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n• <hullmod>Converted Fighter Bay</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Converted Hangar</node>
-type|converted_fighter_bay|DESTROYER|0	0	Removes all of this ship's strikecraft bays.
-type|converted_fighter_bay|DESTROYER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
-type|converted_fighter_bay|DESTROYER|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
-type-detail|converted_fighter_bay|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n• <hullmod>Converted Fighter Bay</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Converted Hangar</node>
-type|converted_fighter_bay|CRUISER|0	0	Removes all of this ship's strikecraft bays.
-type|converted_fighter_bay|CRUISER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
-type|converted_fighter_bay|CRUISER|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
-type-detail|converted_fighter_bay|CRUISER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n• <hullmod>Converted Fighter Bay</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Converted Hangar</node>
-type|converted_fighter_bay|CAPITAL_SHIP|0	0	Removes all of this ship's strikecraft bays.
-type|converted_fighter_bay|CAPITAL_SHIP|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
-type|converted_fighter_bay|CAPITAL_SHIP|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
-type-detail|converted_fighter_bay|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n• <hullmod>Converted Fighter Bay</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Converted Hangar</node>
-integrable|converted_fighter_bay|null|0	0	Removes all of this ship's strikecraft bays.
-integrable|converted_fighter_bay|null|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
-integrable|converted_fighter_bay|null|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
-integrable|converted_fighter_bay|null|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|converted_fighter_bay|null|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|converted_fighter_bay|null|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
-integrable|converted_fighter_bay|FRIGATE|0	0	Removes all of this ship's strikecraft bays.
-integrable|converted_fighter_bay|FRIGATE|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
-integrable|converted_fighter_bay|FRIGATE|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
-integrable|converted_fighter_bay|FRIGATE|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|converted_fighter_bay|FRIGATE|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|converted_fighter_bay|FRIGATE|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
-integrable|converted_fighter_bay|DESTROYER|0	0	Removes all of this ship's strikecraft bays.
-integrable|converted_fighter_bay|DESTROYER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
-integrable|converted_fighter_bay|DESTROYER|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
-integrable|converted_fighter_bay|DESTROYER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|converted_fighter_bay|DESTROYER|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|converted_fighter_bay|DESTROYER|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
-integrable|converted_fighter_bay|CRUISER|0	0	Removes all of this ship's strikecraft bays.
-integrable|converted_fighter_bay|CRUISER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
-integrable|converted_fighter_bay|CRUISER|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
-integrable|converted_fighter_bay|CRUISER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|converted_fighter_bay|CRUISER|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|converted_fighter_bay|CRUISER|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
-integrable|converted_fighter_bay|CAPITAL_SHIP|0	0	Removes all of this ship's strikecraft bays.
-integrable|converted_fighter_bay|CAPITAL_SHIP|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
-integrable|converted_fighter_bay|CAPITAL_SHIP|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
-integrable|converted_fighter_bay|CAPITAL_SHIP|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|converted_fighter_bay|CAPITAL_SHIP|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|converted_fighter_bay|CAPITAL_SHIP|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
-integrated|converted_fighter_bay|null|0	0	<builtIn>Integrated</builtIn>
-integrated|converted_fighter_bay|null|1	0	Removes all of this ship's strikecraft bays.
-integrated|converted_fighter_bay|null|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
-integrated|converted_fighter_bay|null|3	0	<good>+50</good> to cargo capacity per strikecraft bay.
-integrated|converted_fighter_bay|null|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
-integrated|converted_fighter_bay|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|converted_fighter_bay|FRIGATE|1	0	Removes all of this ship's strikecraft bays.
-integrated|converted_fighter_bay|FRIGATE|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
-integrated|converted_fighter_bay|FRIGATE|3	0	<good>+50</good> to cargo capacity per strikecraft bay.
-integrated|converted_fighter_bay|FRIGATE|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
-integrated|converted_fighter_bay|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|converted_fighter_bay|DESTROYER|1	0	Removes all of this ship's strikecraft bays.
-integrated|converted_fighter_bay|DESTROYER|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
-integrated|converted_fighter_bay|DESTROYER|3	0	<good>+50</good> to cargo capacity per strikecraft bay.
-integrated|converted_fighter_bay|DESTROYER|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
-integrated|converted_fighter_bay|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|converted_fighter_bay|CRUISER|1	0	Removes all of this ship's strikecraft bays.
-integrated|converted_fighter_bay|CRUISER|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
-integrated|converted_fighter_bay|CRUISER|3	0	<good>+50</good> to cargo capacity per strikecraft bay.
-integrated|converted_fighter_bay|CRUISER|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
-integrated|converted_fighter_bay|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|converted_fighter_bay|CAPITAL_SHIP|1	0	Removes all of this ship's strikecraft bays.
-integrated|converted_fighter_bay|CAPITAL_SHIP|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
-integrated|converted_fighter_bay|CAPITAL_SHIP|3	0	<good>+50</good> to cargo capacity per strikecraft bay.
-integrated|converted_fighter_bay|CAPITAL_SHIP|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+flavour|converted_fighter_bay_cargo	0	The built-in bays are stripped of launch rails and chassis forges, leaving a great deal of oddly shaped cargo space.
+type|converted_fighter_bay_cargo|null|0	0	Removes all of this ship's strikecraft bays.
+type|converted_fighter_bay_cargo|null|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+type|converted_fighter_bay_cargo|null|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
+type-detail|converted_fighter_bay_cargo|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n• <hullmod>Converted Fighter Bay</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Hangar</node>\n• <node>Converted Fighter Bay - Fuel</node>\n• <node>Converted Fighter Bay - Missile</node>
+type|converted_fighter_bay_cargo|FRIGATE|0	0	Removes all of this ship's strikecraft bays.
+type|converted_fighter_bay_cargo|FRIGATE|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+type|converted_fighter_bay_cargo|FRIGATE|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
+type-detail|converted_fighter_bay_cargo|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n• <hullmod>Converted Fighter Bay</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Hangar</node>\n• <node>Converted Fighter Bay - Fuel</node>\n• <node>Converted Fighter Bay - Missile</node>
+type|converted_fighter_bay_cargo|DESTROYER|0	0	Removes all of this ship's strikecraft bays.
+type|converted_fighter_bay_cargo|DESTROYER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+type|converted_fighter_bay_cargo|DESTROYER|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
+type-detail|converted_fighter_bay_cargo|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n• <hullmod>Converted Fighter Bay</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Hangar</node>\n• <node>Converted Fighter Bay - Fuel</node>\n• <node>Converted Fighter Bay - Missile</node>
+type|converted_fighter_bay_cargo|CRUISER|0	0	Removes all of this ship's strikecraft bays.
+type|converted_fighter_bay_cargo|CRUISER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+type|converted_fighter_bay_cargo|CRUISER|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
+type-detail|converted_fighter_bay_cargo|CRUISER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n• <hullmod>Converted Fighter Bay</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Hangar</node>\n• <node>Converted Fighter Bay - Fuel</node>\n• <node>Converted Fighter Bay - Missile</node>
+type|converted_fighter_bay_cargo|CAPITAL_SHIP|0	0	Removes all of this ship's strikecraft bays.
+type|converted_fighter_bay_cargo|CAPITAL_SHIP|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+type|converted_fighter_bay_cargo|CAPITAL_SHIP|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
+type-detail|converted_fighter_bay_cargo|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n• <hullmod>Converted Fighter Bay</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Hangar</node>\n• <node>Converted Fighter Bay - Fuel</node>\n• <node>Converted Fighter Bay - Missile</node>
+integrable|converted_fighter_bay_cargo|null|0	0	Removes all of this ship's strikecraft bays.
+integrable|converted_fighter_bay_cargo|null|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_cargo|null|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
+integrable|converted_fighter_bay_cargo|null|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|converted_fighter_bay_cargo|null|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|converted_fighter_bay_cargo|null|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_cargo|FRIGATE|0	0	Removes all of this ship's strikecraft bays.
+integrable|converted_fighter_bay_cargo|FRIGATE|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_cargo|FRIGATE|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
+integrable|converted_fighter_bay_cargo|FRIGATE|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|converted_fighter_bay_cargo|FRIGATE|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|converted_fighter_bay_cargo|FRIGATE|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_cargo|DESTROYER|0	0	Removes all of this ship's strikecraft bays.
+integrable|converted_fighter_bay_cargo|DESTROYER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_cargo|DESTROYER|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
+integrable|converted_fighter_bay_cargo|DESTROYER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|converted_fighter_bay_cargo|DESTROYER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|converted_fighter_bay_cargo|DESTROYER|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_cargo|CRUISER|0	0	Removes all of this ship's strikecraft bays.
+integrable|converted_fighter_bay_cargo|CRUISER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_cargo|CRUISER|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
+integrable|converted_fighter_bay_cargo|CRUISER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|converted_fighter_bay_cargo|CRUISER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|converted_fighter_bay_cargo|CRUISER|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_cargo|CAPITAL_SHIP|0	0	Removes all of this ship's strikecraft bays.
+integrable|converted_fighter_bay_cargo|CAPITAL_SHIP|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_cargo|CAPITAL_SHIP|2	0	<good>+50</good> to cargo capacity per strikecraft bay.
+integrable|converted_fighter_bay_cargo|CAPITAL_SHIP|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|converted_fighter_bay_cargo|CAPITAL_SHIP|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|converted_fighter_bay_cargo|CAPITAL_SHIP|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_cargo|null|0	0	<builtIn>Integrated</builtIn>
+integrated|converted_fighter_bay_cargo|null|1	0	Removes all of this ship's strikecraft bays.
+integrated|converted_fighter_bay_cargo|null|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_cargo|null|3	0	<good>+50</good> to cargo capacity per strikecraft bay.
+integrated|converted_fighter_bay_cargo|null|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_cargo|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|converted_fighter_bay_cargo|FRIGATE|1	0	Removes all of this ship's strikecraft bays.
+integrated|converted_fighter_bay_cargo|FRIGATE|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_cargo|FRIGATE|3	0	<good>+50</good> to cargo capacity per strikecraft bay.
+integrated|converted_fighter_bay_cargo|FRIGATE|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_cargo|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|converted_fighter_bay_cargo|DESTROYER|1	0	Removes all of this ship's strikecraft bays.
+integrated|converted_fighter_bay_cargo|DESTROYER|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_cargo|DESTROYER|3	0	<good>+50</good> to cargo capacity per strikecraft bay.
+integrated|converted_fighter_bay_cargo|DESTROYER|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_cargo|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|converted_fighter_bay_cargo|CRUISER|1	0	Removes all of this ship's strikecraft bays.
+integrated|converted_fighter_bay_cargo|CRUISER|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_cargo|CRUISER|3	0	<good>+50</good> to cargo capacity per strikecraft bay.
+integrated|converted_fighter_bay_cargo|CRUISER|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_cargo|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|converted_fighter_bay_cargo|CAPITAL_SHIP|1	0	Removes all of this ship's strikecraft bays.
+integrated|converted_fighter_bay_cargo|CAPITAL_SHIP|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_cargo|CAPITAL_SHIP|3	0	<good>+50</good> to cargo capacity per strikecraft bay.
+integrated|converted_fighter_bay_cargo|CAPITAL_SHIP|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+flavour|converted_fighter_bay_fuel	0	The built-in bays are stripped of launch rails and chassis forges, and the hollowed decks are refitted as fuel bunkers.
+type|converted_fighter_bay_fuel|null|0	0	Removes all of this ship's strikecraft bays.
+type|converted_fighter_bay_fuel|null|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+type|converted_fighter_bay_fuel|null|2	0	<good>+50</good> to fuel capacity per strikecraft bay.
+type-detail|converted_fighter_bay_fuel|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Hangar</node>\n• <node>Converted Fighter Bay - Cargo</node>\n• <node>Converted Fighter Bay - Missile</node>
+type|converted_fighter_bay_fuel|FRIGATE|0	0	Removes all of this ship's strikecraft bays.
+type|converted_fighter_bay_fuel|FRIGATE|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+type|converted_fighter_bay_fuel|FRIGATE|2	0	<good>+50</good> to fuel capacity per strikecraft bay.
+type-detail|converted_fighter_bay_fuel|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Hangar</node>\n• <node>Converted Fighter Bay - Cargo</node>\n• <node>Converted Fighter Bay - Missile</node>
+type|converted_fighter_bay_fuel|DESTROYER|0	0	Removes all of this ship's strikecraft bays.
+type|converted_fighter_bay_fuel|DESTROYER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+type|converted_fighter_bay_fuel|DESTROYER|2	0	<good>+50</good> to fuel capacity per strikecraft bay.
+type-detail|converted_fighter_bay_fuel|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Hangar</node>\n• <node>Converted Fighter Bay - Cargo</node>\n• <node>Converted Fighter Bay - Missile</node>
+type|converted_fighter_bay_fuel|CRUISER|0	0	Removes all of this ship's strikecraft bays.
+type|converted_fighter_bay_fuel|CRUISER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+type|converted_fighter_bay_fuel|CRUISER|2	0	<good>+50</good> to fuel capacity per strikecraft bay.
+type-detail|converted_fighter_bay_fuel|CRUISER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Hangar</node>\n• <node>Converted Fighter Bay - Cargo</node>\n• <node>Converted Fighter Bay - Missile</node>
+type|converted_fighter_bay_fuel|CAPITAL_SHIP|0	0	Removes all of this ship's strikecraft bays.
+type|converted_fighter_bay_fuel|CAPITAL_SHIP|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+type|converted_fighter_bay_fuel|CAPITAL_SHIP|2	0	<good>+50</good> to fuel capacity per strikecraft bay.
+type-detail|converted_fighter_bay_fuel|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Hangar</node>\n• <node>Converted Fighter Bay - Cargo</node>\n• <node>Converted Fighter Bay - Missile</node>
+integrable|converted_fighter_bay_fuel|null|0	0	Removes all of this ship's strikecraft bays.
+integrable|converted_fighter_bay_fuel|null|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_fuel|null|2	0	<good>+50</good> to fuel capacity per strikecraft bay.
+integrable|converted_fighter_bay_fuel|null|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|converted_fighter_bay_fuel|null|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|converted_fighter_bay_fuel|null|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_fuel|FRIGATE|0	0	Removes all of this ship's strikecraft bays.
+integrable|converted_fighter_bay_fuel|FRIGATE|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_fuel|FRIGATE|2	0	<good>+50</good> to fuel capacity per strikecraft bay.
+integrable|converted_fighter_bay_fuel|FRIGATE|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|converted_fighter_bay_fuel|FRIGATE|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|converted_fighter_bay_fuel|FRIGATE|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_fuel|DESTROYER|0	0	Removes all of this ship's strikecraft bays.
+integrable|converted_fighter_bay_fuel|DESTROYER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_fuel|DESTROYER|2	0	<good>+50</good> to fuel capacity per strikecraft bay.
+integrable|converted_fighter_bay_fuel|DESTROYER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|converted_fighter_bay_fuel|DESTROYER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|converted_fighter_bay_fuel|DESTROYER|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_fuel|CRUISER|0	0	Removes all of this ship's strikecraft bays.
+integrable|converted_fighter_bay_fuel|CRUISER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_fuel|CRUISER|2	0	<good>+50</good> to fuel capacity per strikecraft bay.
+integrable|converted_fighter_bay_fuel|CRUISER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|converted_fighter_bay_fuel|CRUISER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|converted_fighter_bay_fuel|CRUISER|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_fuel|CAPITAL_SHIP|0	0	Removes all of this ship's strikecraft bays.
+integrable|converted_fighter_bay_fuel|CAPITAL_SHIP|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_fuel|CAPITAL_SHIP|2	0	<good>+50</good> to fuel capacity per strikecraft bay.
+integrable|converted_fighter_bay_fuel|CAPITAL_SHIP|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|converted_fighter_bay_fuel|CAPITAL_SHIP|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|converted_fighter_bay_fuel|CAPITAL_SHIP|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_fuel|null|0	0	<builtIn>Integrated</builtIn>
+integrated|converted_fighter_bay_fuel|null|1	0	Removes all of this ship's strikecraft bays.
+integrated|converted_fighter_bay_fuel|null|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_fuel|null|3	0	<good>+50</good> to fuel capacity per strikecraft bay.
+integrated|converted_fighter_bay_fuel|null|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_fuel|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|converted_fighter_bay_fuel|FRIGATE|1	0	Removes all of this ship's strikecraft bays.
+integrated|converted_fighter_bay_fuel|FRIGATE|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_fuel|FRIGATE|3	0	<good>+50</good> to fuel capacity per strikecraft bay.
+integrated|converted_fighter_bay_fuel|FRIGATE|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_fuel|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|converted_fighter_bay_fuel|DESTROYER|1	0	Removes all of this ship's strikecraft bays.
+integrated|converted_fighter_bay_fuel|DESTROYER|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_fuel|DESTROYER|3	0	<good>+50</good> to fuel capacity per strikecraft bay.
+integrated|converted_fighter_bay_fuel|DESTROYER|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_fuel|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|converted_fighter_bay_fuel|CRUISER|1	0	Removes all of this ship's strikecraft bays.
+integrated|converted_fighter_bay_fuel|CRUISER|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_fuel|CRUISER|3	0	<good>+50</good> to fuel capacity per strikecraft bay.
+integrated|converted_fighter_bay_fuel|CRUISER|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_fuel|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|converted_fighter_bay_fuel|CAPITAL_SHIP|1	0	Removes all of this ship's strikecraft bays.
+integrated|converted_fighter_bay_fuel|CAPITAL_SHIP|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_fuel|CAPITAL_SHIP|3	0	<good>+50</good> to fuel capacity per strikecraft bay.
+integrated|converted_fighter_bay_fuel|CAPITAL_SHIP|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+flavour|converted_fighter_bay_missile	0	The built-in bays are stripped of launch rails and chassis forges, and the empty decks are racked with spare missile reloads.
+type|converted_fighter_bay_missile|null|0	0	Removes all of this ship's strikecraft bays.
+type|converted_fighter_bay_missile|null|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+type|converted_fighter_bay_missile|null|2	0	<good>30%</good> increased missile weapon ammo capacity per strikecraft bay.
+type-detail|converted_fighter_bay_missile|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Hangar</node>\n• <node>Converted Fighter Bay - Cargo</node>\n• <node>Converted Fighter Bay - Fuel</node>
+type|converted_fighter_bay_missile|FRIGATE|0	0	Removes all of this ship's strikecraft bays.
+type|converted_fighter_bay_missile|FRIGATE|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+type|converted_fighter_bay_missile|FRIGATE|2	0	<good>30%</good> increased missile weapon ammo capacity per strikecraft bay.
+type-detail|converted_fighter_bay_missile|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Hangar</node>\n• <node>Converted Fighter Bay - Cargo</node>\n• <node>Converted Fighter Bay - Fuel</node>
+type|converted_fighter_bay_missile|DESTROYER|0	0	Removes all of this ship's strikecraft bays.
+type|converted_fighter_bay_missile|DESTROYER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+type|converted_fighter_bay_missile|DESTROYER|2	0	<good>30%</good> increased missile weapon ammo capacity per strikecraft bay.
+type-detail|converted_fighter_bay_missile|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Hangar</node>\n• <node>Converted Fighter Bay - Cargo</node>\n• <node>Converted Fighter Bay - Fuel</node>
+type|converted_fighter_bay_missile|CRUISER|0	0	Removes all of this ship's strikecraft bays.
+type|converted_fighter_bay_missile|CRUISER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+type|converted_fighter_bay_missile|CRUISER|2	0	<good>30%</good> increased missile weapon ammo capacity per strikecraft bay.
+type-detail|converted_fighter_bay_missile|CRUISER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Hangar</node>\n• <node>Converted Fighter Bay - Cargo</node>\n• <node>Converted Fighter Bay - Fuel</node>
+type|converted_fighter_bay_missile|CAPITAL_SHIP|0	0	Removes all of this ship's strikecraft bays.
+type|converted_fighter_bay_missile|CAPITAL_SHIP|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+type|converted_fighter_bay_missile|CAPITAL_SHIP|2	0	<good>30%</good> increased missile weapon ammo capacity per strikecraft bay.
+type-detail|converted_fighter_bay_missile|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n• <hullmod>Strikecraft</hullmod>\n• <hullmod>Converted Missile Holds</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Hangar</node>\n• <node>Converted Fighter Bay - Cargo</node>\n• <node>Converted Fighter Bay - Fuel</node>
+integrable|converted_fighter_bay_missile|null|0	0	Removes all of this ship's strikecraft bays.
+integrable|converted_fighter_bay_missile|null|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_missile|null|2	0	<good>30%</good> increased missile weapon ammo capacity per strikecraft bay.
+integrable|converted_fighter_bay_missile|null|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|converted_fighter_bay_missile|null|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|converted_fighter_bay_missile|null|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_missile|FRIGATE|0	0	Removes all of this ship's strikecraft bays.
+integrable|converted_fighter_bay_missile|FRIGATE|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_missile|FRIGATE|2	0	<good>30%</good> increased missile weapon ammo capacity per strikecraft bay.
+integrable|converted_fighter_bay_missile|FRIGATE|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|converted_fighter_bay_missile|FRIGATE|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|converted_fighter_bay_missile|FRIGATE|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_missile|DESTROYER|0	0	Removes all of this ship's strikecraft bays.
+integrable|converted_fighter_bay_missile|DESTROYER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_missile|DESTROYER|2	0	<good>30%</good> increased missile weapon ammo capacity per strikecraft bay.
+integrable|converted_fighter_bay_missile|DESTROYER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|converted_fighter_bay_missile|DESTROYER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|converted_fighter_bay_missile|DESTROYER|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_missile|CRUISER|0	0	Removes all of this ship's strikecraft bays.
+integrable|converted_fighter_bay_missile|CRUISER|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_missile|CRUISER|2	0	<good>30%</good> increased missile weapon ammo capacity per strikecraft bay.
+integrable|converted_fighter_bay_missile|CRUISER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|converted_fighter_bay_missile|CRUISER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|converted_fighter_bay_missile|CRUISER|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_missile|CAPITAL_SHIP|0	0	Removes all of this ship's strikecraft bays.
+integrable|converted_fighter_bay_missile|CAPITAL_SHIP|1	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrable|converted_fighter_bay_missile|CAPITAL_SHIP|2	0	<good>30%</good> increased missile weapon ammo capacity per strikecraft bay.
+integrable|converted_fighter_bay_missile|CAPITAL_SHIP|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|converted_fighter_bay_missile|CAPITAL_SHIP|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|converted_fighter_bay_missile|CAPITAL_SHIP|5	0	In addition, grants <builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_missile|null|0	0	<builtIn>Integrated</builtIn>
+integrated|converted_fighter_bay_missile|null|1	0	Removes all of this ship's strikecraft bays.
+integrated|converted_fighter_bay_missile|null|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_missile|null|3	0	<good>30%</good> increased missile weapon ammo capacity per strikecraft bay.
+integrated|converted_fighter_bay_missile|null|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_missile|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|converted_fighter_bay_missile|FRIGATE|1	0	Removes all of this ship's strikecraft bays.
+integrated|converted_fighter_bay_missile|FRIGATE|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_missile|FRIGATE|3	0	<good>30%</good> increased missile weapon ammo capacity per strikecraft bay.
+integrated|converted_fighter_bay_missile|FRIGATE|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_missile|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|converted_fighter_bay_missile|DESTROYER|1	0	Removes all of this ship's strikecraft bays.
+integrated|converted_fighter_bay_missile|DESTROYER|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_missile|DESTROYER|3	0	<good>30%</good> increased missile weapon ammo capacity per strikecraft bay.
+integrated|converted_fighter_bay_missile|DESTROYER|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_missile|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|converted_fighter_bay_missile|CRUISER|1	0	Removes all of this ship's strikecraft bays.
+integrated|converted_fighter_bay_missile|CRUISER|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_missile|CRUISER|3	0	<good>30%</good> increased missile weapon ammo capacity per strikecraft bay.
+integrated|converted_fighter_bay_missile|CRUISER|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_missile|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|converted_fighter_bay_missile|CAPITAL_SHIP|1	0	Removes all of this ship's strikecraft bays.
+integrated|converted_fighter_bay_missile|CAPITAL_SHIP|2	1	<bad>20%</bad> reduced minimum crew required per strikecraft bay, up to <hl>80%</hl> in total.
+integrated|converted_fighter_bay_missile|CAPITAL_SHIP|3	0	<good>30%</good> increased missile weapon ammo capacity per strikecraft bay.
+integrated|converted_fighter_bay_missile|CAPITAL_SHIP|4	0	<builtIn>15%</builtIn> reduced supply use for maintenance per strikecraft bay, up to <hl>80%</hl> in total.
 type|converted_hangar|null|0	0	<good>+1</good> to number of strikecraft bays, plus any extra bays from Vast Hangar.
 type|converted_hangar|null|1	1	<good>50%</good> more strikecraft refit time.
 type|converted_hangar|null|2	0	The strikecraft replacement rate both decays and recovers <bad>50%</bad> more slowly.
@@ -6325,7 +6489,7 @@ type|converted_hangar|null|4	1	<good>+20</good> to minimum crew required.
 type|converted_hangar|null|5	1	<good>+1</good> to deployment points and supplies to recover for every <hl>6</hl> ordnance points of strikecraft wings, at least <good>+1</good>. Combat readiness lost per deployment rises with it.
 type-detail|converted_hangar|null|0	0	Unallocating it returns any strikecraft wing in the bay it adds to your cargo.
 type-detail|converted_hangar|null|1	0	Restricted to <hl>hull sizes</hl>: Destroyer, Cruiser, Capital.
-type-detail|converted_hangar|null|2	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>Cataphract LSM</hullmod>\n• <hullmod>Cataphract S-II</hullmod>\n• <hullmod>Sentinel Retrofit</hullmod>\n• <hullmod>Trinity Worlds Retrofit</hullmod>\n• <hullmod>Fighter Clamps</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Converted Fighter Bay</node>
+type-detail|converted_hangar|null|2	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>Cataphract LSM</hullmod>\n• <hullmod>Cataphract S-II</hullmod>\n• <hullmod>Sentinel Retrofit</hullmod>\n• <hullmod>Trinity Worlds Retrofit</hullmod>\n• <hullmod>Fighter Clamps</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Fighter Bay - Cargo</node>\n• <node>Converted Fighter Bay - Fuel</node>\n• <node>Converted Fighter Bay - Missile</node>
 type|converted_hangar|FRIGATE|0	0	<good>+1</good> to number of strikecraft bays, plus any extra bays from Vast Hangar.
 type|converted_hangar|FRIGATE|1	1	<good>50%</good> more strikecraft refit time.
 type|converted_hangar|FRIGATE|2	0	The strikecraft replacement rate both decays and recovers <bad>50%</bad> more slowly.
@@ -6334,7 +6498,7 @@ type|converted_hangar|FRIGATE|4	1	<good>+20</good> to minimum crew required.
 type|converted_hangar|FRIGATE|5	1	<good>+1</good> to deployment points and supplies to recover for every <hl>6</hl> ordnance points of strikecraft wings, at least <good>+1</good>. Combat readiness lost per deployment rises with it.
 type-detail|converted_hangar|FRIGATE|0	0	Unallocating it returns any strikecraft wing in the bay it adds to your cargo.
 type-detail|converted_hangar|FRIGATE|1	0	Restricted to <hl>hull sizes</hl>: Destroyer, Cruiser, Capital.
-type-detail|converted_hangar|FRIGATE|2	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>Cataphract LSM</hullmod>\n• <hullmod>Cataphract S-II</hullmod>\n• <hullmod>Sentinel Retrofit</hullmod>\n• <hullmod>Trinity Worlds Retrofit</hullmod>\n• <hullmod>Fighter Clamps</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Converted Fighter Bay</node>
+type-detail|converted_hangar|FRIGATE|2	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>Cataphract LSM</hullmod>\n• <hullmod>Cataphract S-II</hullmod>\n• <hullmod>Sentinel Retrofit</hullmod>\n• <hullmod>Trinity Worlds Retrofit</hullmod>\n• <hullmod>Fighter Clamps</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Fighter Bay - Cargo</node>\n• <node>Converted Fighter Bay - Fuel</node>\n• <node>Converted Fighter Bay - Missile</node>
 type|converted_hangar|DESTROYER|0	0	<good>+1</good> to number of strikecraft bays, plus any extra bays from Vast Hangar.
 type|converted_hangar|DESTROYER|1	1	<good>50%</good> more strikecraft refit time.
 type|converted_hangar|DESTROYER|2	0	The strikecraft replacement rate both decays and recovers <bad>50%</bad> more slowly.
@@ -6343,7 +6507,7 @@ type|converted_hangar|DESTROYER|4	1	<good>+20</good> to minimum crew required.
 type|converted_hangar|DESTROYER|5	1	<good>+1</good> to deployment points and supplies to recover for every <hl>6</hl> ordnance points of strikecraft wings, at least <good>+1</good>. Combat readiness lost per deployment rises with it.
 type-detail|converted_hangar|DESTROYER|0	0	Unallocating it returns any strikecraft wing in the bay it adds to your cargo.
 type-detail|converted_hangar|DESTROYER|1	0	Restricted to <hl>hull sizes</hl>: Destroyer, Cruiser, Capital.
-type-detail|converted_hangar|DESTROYER|2	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>Cataphract LSM</hullmod>\n• <hullmod>Cataphract S-II</hullmod>\n• <hullmod>Sentinel Retrofit</hullmod>\n• <hullmod>Trinity Worlds Retrofit</hullmod>\n• <hullmod>Fighter Clamps</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Converted Fighter Bay</node>
+type-detail|converted_hangar|DESTROYER|2	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>Cataphract LSM</hullmod>\n• <hullmod>Cataphract S-II</hullmod>\n• <hullmod>Sentinel Retrofit</hullmod>\n• <hullmod>Trinity Worlds Retrofit</hullmod>\n• <hullmod>Fighter Clamps</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Fighter Bay - Cargo</node>\n• <node>Converted Fighter Bay - Fuel</node>\n• <node>Converted Fighter Bay - Missile</node>
 type|converted_hangar|CRUISER|0	0	<good>+1</good> to number of strikecraft bays, plus any extra bays from Vast Hangar.
 type|converted_hangar|CRUISER|1	1	<good>50%</good> more strikecraft refit time.
 type|converted_hangar|CRUISER|2	0	The strikecraft replacement rate both decays and recovers <bad>50%</bad> more slowly.
@@ -6352,7 +6516,7 @@ type|converted_hangar|CRUISER|4	1	<good>+20</good> to minimum crew required.
 type|converted_hangar|CRUISER|5	1	<good>+1</good> to deployment points and supplies to recover for every <hl>6</hl> ordnance points of strikecraft wings, at least <good>+1</good>. Combat readiness lost per deployment rises with it.
 type-detail|converted_hangar|CRUISER|0	0	Unallocating it returns any strikecraft wing in the bay it adds to your cargo.
 type-detail|converted_hangar|CRUISER|1	0	Restricted to <hl>hull sizes</hl>: Destroyer, Cruiser, Capital.
-type-detail|converted_hangar|CRUISER|2	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>Cataphract LSM</hullmod>\n• <hullmod>Cataphract S-II</hullmod>\n• <hullmod>Sentinel Retrofit</hullmod>\n• <hullmod>Trinity Worlds Retrofit</hullmod>\n• <hullmod>Fighter Clamps</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Converted Fighter Bay</node>
+type-detail|converted_hangar|CRUISER|2	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>Cataphract LSM</hullmod>\n• <hullmod>Cataphract S-II</hullmod>\n• <hullmod>Sentinel Retrofit</hullmod>\n• <hullmod>Trinity Worlds Retrofit</hullmod>\n• <hullmod>Fighter Clamps</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Fighter Bay - Cargo</node>\n• <node>Converted Fighter Bay - Fuel</node>\n• <node>Converted Fighter Bay - Missile</node>
 type|converted_hangar|CAPITAL_SHIP|0	0	<good>+1</good> to number of strikecraft bays, plus any extra bays from Vast Hangar.
 type|converted_hangar|CAPITAL_SHIP|1	1	<good>50%</good> more strikecraft refit time.
 type|converted_hangar|CAPITAL_SHIP|2	0	The strikecraft replacement rate both decays and recovers <bad>50%</bad> more slowly.
@@ -6361,7 +6525,7 @@ type|converted_hangar|CAPITAL_SHIP|4	1	<good>+20</good> to minimum crew required
 type|converted_hangar|CAPITAL_SHIP|5	1	<good>+1</good> to deployment points and supplies to recover for every <hl>6</hl> ordnance points of strikecraft wings, at least <good>+1</good>. Combat readiness lost per deployment rises with it.
 type-detail|converted_hangar|CAPITAL_SHIP|0	0	Unallocating it returns any strikecraft wing in the bay it adds to your cargo.
 type-detail|converted_hangar|CAPITAL_SHIP|1	0	Restricted to <hl>hull sizes</hl>: Destroyer, Cruiser, Capital.
-type-detail|converted_hangar|CAPITAL_SHIP|2	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>Cataphract LSM</hullmod>\n• <hullmod>Cataphract S-II</hullmod>\n• <hullmod>Sentinel Retrofit</hullmod>\n• <hullmod>Trinity Worlds Retrofit</hullmod>\n• <hullmod>Fighter Clamps</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Converted Fighter Bay</node>
+type-detail|converted_hangar|CAPITAL_SHIP|2	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Converted Fighter Bay</hullmod>\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>Cataphract LSM</hullmod>\n• <hullmod>Cataphract S-II</hullmod>\n• <hullmod>Sentinel Retrofit</hullmod>\n• <hullmod>Trinity Worlds Retrofit</hullmod>\n• <hullmod>Fighter Clamps</hullmod>\n• <hullmod>Converted Hangar</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Converted Fighter Bay - Cargo</node>\n• <node>Converted Fighter Bay - Fuel</node>\n• <node>Converted Fighter Bay - Missile</node>
 integrable|converted_hangar|null|0	0	<good>+1</good> to number of strikecraft bays, plus any extra bays from Vast Hangar.
 integrable|converted_hangar|null|1	1	<good>50%</good> more strikecraft refit time.
 integrable|converted_hangar|null|2	0	The strikecraft replacement rate both decays and recovers <bad>50%</bad> more slowly.
@@ -15189,11 +15353,16 @@ type|shield_flux_damage_reduction|FRIGATE|0	1	<bad>5%</bad> less damage taken by
 type|shield_flux_damage_reduction|DESTROYER|0	1	<bad>5%</bad> less damage taken by shields.
 type|shield_flux_damage_reduction|CRUISER|0	1	<bad>5%</bad> less damage taken by shields.
 type|shield_flux_damage_reduction|CAPITAL_SHIP|0	1	<bad>5%</bad> less damage taken by shields.
-type|shield_raise_rate|null|0	0	<good>25%</good> increased shield raise rate.
-type|shield_raise_rate|FRIGATE|0	0	<good>25%</good> increased shield raise rate.
-type|shield_raise_rate|DESTROYER|0	0	<good>25%</good> increased shield raise rate.
-type|shield_raise_rate|CRUISER|0	0	<good>25%</good> increased shield raise rate.
-type|shield_raise_rate|CAPITAL_SHIP|0	0	<good>25%</good> increased shield raise rate.
+type|shield_raise_and_turn_rate|null|0	0	<good>25%</good> increased shield raise rate.
+type|shield_raise_and_turn_rate|null|1	0	<good>25%</good> increased shield turn rate.
+type|shield_raise_and_turn_rate|FRIGATE|0	0	<good>25%</good> increased shield raise rate.
+type|shield_raise_and_turn_rate|FRIGATE|1	0	<good>25%</good> increased shield turn rate.
+type|shield_raise_and_turn_rate|DESTROYER|0	0	<good>25%</good> increased shield raise rate.
+type|shield_raise_and_turn_rate|DESTROYER|1	0	<good>25%</good> increased shield turn rate.
+type|shield_raise_and_turn_rate|CRUISER|0	0	<good>25%</good> increased shield raise rate.
+type|shield_raise_and_turn_rate|CRUISER|1	0	<good>25%</good> increased shield turn rate.
+type|shield_raise_and_turn_rate|CAPITAL_SHIP|0	0	<good>25%</good> increased shield raise rate.
+type|shield_raise_and_turn_rate|CAPITAL_SHIP|1	0	<good>25%</good> increased shield turn rate.
 type|shield_shunt|null|0	0	<good>15%</good> increased armor.
 type|shield_shunt|null|1	0	Removes this ship's shield.
 type-detail|shield_shunt|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Conversion - Front</hullmod>\n• <hullmod>Shield Conversion - Omni</hullmod>\n• <hullmod>Makeshift Shield Generator</hullmod>\n• <hullmod>Perfect Vengeance Core</hullmod>\n• <hullmod>IFF Override</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n• <hullmod>Lostech Engineering</hullmod>\n• <hullmod>Shield Shunt</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Makeshift Shield Generator</node>\n• <node>Shield Conversion - Front</node>\n• <node>Shield Conversion - Omni</node>
@@ -15254,11 +15423,6 @@ integrated|shield_shunt|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|shield_shunt|CAPITAL_SHIP|1	0	<good>15%</good> increased armor.
 integrated|shield_shunt|CAPITAL_SHIP|2	0	Removes this ship's shield.
 integrated|shield_shunt|CAPITAL_SHIP|3	0	<builtIn>15%</builtIn> increased armor.
-type|shield_turn_rate|null|0	0	<good>25%</good> increased shield turn rate.
-type|shield_turn_rate|FRIGATE|0	0	<good>25%</good> increased shield turn rate.
-type|shield_turn_rate|DESTROYER|0	0	<good>25%</good> increased shield turn rate.
-type|shield_turn_rate|CRUISER|0	0	<good>25%</good> increased shield turn rate.
-type|shield_turn_rate|CAPITAL_SHIP|0	0	<good>25%</good> increased shield turn rate.
 type|shield_upkeep_reduction|null|0	1	<bad>10%</bad> less shield flux upkeep.
 type|shield_upkeep_reduction|FRIGATE|0	1	<bad>10%</bad> less shield flux upkeep.
 type|shield_upkeep_reduction|DESTROYER|0	1	<bad>10%</bad> less shield flux upkeep.

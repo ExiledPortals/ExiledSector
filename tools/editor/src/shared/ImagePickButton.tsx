@@ -1,10 +1,10 @@
-import { Alert, Button, Center, Loader, Modal, Text, type ButtonProps } from '@mantine/core';
+import { Button, Center, Loader, Modal, Text, type ButtonProps } from '@mantine/core';
 import { IconPhoto } from '@tabler/icons-react';
 import { useState } from 'react';
 import { placePickedImage, useAllImages, useImageUsage, useRefreshImages } from '../api/images.ts';
 import { notifyError, notifyInfo } from './dialogs.tsx';
 import { ImageBrowser } from './ImageBrowser.tsx';
-import { ATLAS_CIRCULAR_POOL_FOLDER, ATLAS_POOL_FOLDER, destinationPath, type ImageDestination } from './imageFolders.ts';
+import { destinationPath, type ImageDestination } from './imageFolders.ts';
 
 interface ImagePickButtonProps extends ButtonProps {
   destination: ImageDestination | null;
@@ -18,17 +18,6 @@ function PickerIntro({ destination }: { destination: ImageDestination | null }) 
     return null;
   }
   const example = destinationPath('example.png', destination);
-  if (destination.atlas) {
-    return (
-      <Alert color="cyan" title="Picking an Atlas Tree icon" p="xs">
-        <Text size="xs">
-          1. Find an icon in {ATLAS_POOL_FOLDER} (icons copied from the ship tree and items, not yet used in the Atlas Tree). 2. Make it circular on the
-          Images page; that moves it into {ATLAS_CIRCULAR_POOL_FOLDER}. 3. Pick it here: it moves to {example} and becomes this type's icon. Mod prefixes
-          such as rat_ stay on the name.
-        </Text>
-      </Alert>
-    );
-  }
   return (
     <Text size="xs" c="dimmed">
       Images under art/ are not deployed. Picking one moves it to {example}, keeping any mod prefix.
@@ -68,8 +57,6 @@ export function ImagePickButton({ destination, currentPath, onPicked, label = 'S
             usage={usage.data}
             onSelect={(path) => void pick(path)}
             height="60vh"
-            initialFolder={destination?.atlas ? ATLAS_CIRCULAR_POOL_FOLDER.replace(/\/$/, '') : ''}
-            initialUsageFilter={destination?.atlas ? 'notAtlas' : 'all'}
             intro={<PickerIntro destination={destination} />}
           />
         ) : (

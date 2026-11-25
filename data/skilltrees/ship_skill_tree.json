@@ -5,13 +5,12 @@
 			"type": "flux_capacity",
 			"connectedTo": [
 				"flux_capacity_3",
-				"affinity_6",
-				"flux_capacity_2"
+				"affinity_6"
 			],
-			"x": 1464,
-			"y": -3996,
+			"x": 1573,
+			"y": -3934,
 			"orbitAnchorId": "anchor_8",
-			"orbitAngle": 270,
+			"orbitAngle": -116.44597219809677,
 			"tags": [
 				"core"
 			]
@@ -53,8 +52,8 @@
 				"beam_weapon_damage_5",
 				"beam_weapon_damage_3"
 			],
-			"x": -3789,
-			"y": -572,
+			"x": -3928,
+			"y": -581,
 			"orbitAnchorId": "anchor_58",
 			"orbitAngle": 180,
 			"tags": [
@@ -95,13 +94,12 @@
 			"id": "flux_coil_adjunct_1",
 			"type": "flux_coil_adjunct",
 			"connectedTo": [
-				"flux_capacity_3",
-				"flux_capacity_2"
+				"flux_capacity_3"
 			],
-			"x": 1464,
-			"y": -3636,
+			"x": 1712,
+			"y": -3603,
 			"orbitAnchorId": "anchor_8",
-			"orbitAngle": 90,
+			"orbitAngle": 70.72655205041337,
 			"tags": [
 				"core"
 			]
@@ -202,8 +200,8 @@
 				"increased_vent_rate_1",
 				"less_emp_damage_taken_1"
 			],
-			"x": 1196,
-			"y": -3426,
+			"x": 1238,
+			"y": -3431,
 			"orbitAnchorId": "anchor_60",
 			"orbitAngle": 270,
 			"tags": [
@@ -214,13 +212,12 @@
 			"id": "automated_repair_unit_1",
 			"type": "automated_repair_unit",
 			"connectedTo": [
-				"repair_time_3",
-				"repair_time_2"
+				"repair_time_3"
 			],
-			"x": -1479,
-			"y": -1188,
+			"x": -1413,
+			"y": -1401,
 			"orbitAnchorId": "anchor_28",
-			"orbitAngle": 0,
+			"orbitAngle": -43.88136816605688,
 			"tags": [
 				"core"
 			]
@@ -230,28 +227,12 @@
 			"type": "repair_time",
 			"connectedTo": [
 				"repair_time_3",
-				"repair_time_2",
 				"affinity_102"
 			],
-			"x": -1839,
-			"y": -1188,
+			"x": -1693,
+			"y": -1177,
 			"orbitAnchorId": "anchor_28",
-			"orbitAngle": 180,
-			"tags": [
-				"core"
-			]
-		},
-		{
-			"id": "repair_time_2",
-			"type": "repair_time",
-			"connectedTo": [
-				"automated_repair_unit_1",
-				"repair_time_1"
-			],
-			"x": -1659,
-			"y": -1368,
-			"orbitAnchorId": "anchor_28",
-			"orbitAngle": 270,
+			"orbitAngle": 146.45198330998963,
 			"tags": [
 				"core"
 			]
@@ -274,8 +255,7 @@
 			"id": "advanced_turret_gyros_1",
 			"type": "advanced_turret_gyros",
 			"connectedTo": [
-				"weapon_turn_rate_2",
-				"weapon_turn_rate_3"
+				"weapon_turn_rate_2"
 			],
 			"x": -1760,
 			"y": 1850,
@@ -290,8 +270,7 @@
 			"type": "weapon_turn_rate",
 			"connectedTo": [
 				"weapon_turn_rate_2",
-				"affinity_45",
-				"weapon_turn_rate_3"
+				"affinity_45"
 			],
 			"x": -1760,
 			"y": 1490,
@@ -424,8 +403,8 @@
 			"connectedTo": [
 				"beam_weapon_damage_5"
 			],
-			"x": -3400,
-			"y": -953,
+			"x": -3539,
+			"y": -962,
 			"tags": [
 				"core"
 			]
@@ -452,8 +431,8 @@
 			"connectedTo": [
 				"beam_weapon_damage_5"
 			],
-			"x": -3784,
-			"y": -953,
+			"x": -3923,
+			"y": -962,
 			"tags": [
 				"core"
 			]
@@ -464,8 +443,8 @@
 			"connectedTo": [
 				"ballistic_and_energy_weapon_range_3"
 			],
-			"x": 3511,
-			"y": 429,
+			"x": 3610,
+			"y": 547,
 			"orbitAnchorId": "anchor_125",
 			"orbitAngle": 90,
 			"tags": [
@@ -478,8 +457,8 @@
 			"connectedTo": [
 				"ballistic_and_energy_weapon_range_1"
 			],
-			"x": -2659,
-			"y": -2471,
+			"x": -3006,
+			"y": -2643,
 			"orbitAnchorId": "anchor_25",
 			"orbitAngle": -156.39999999999995,
 			"tags": [
@@ -492,8 +471,8 @@
 			"connectedTo": [
 				"ecm_resistance_2"
 			],
-			"x": 2614,
-			"y": -2326,
+			"x": 2825,
+			"y": -2414,
 			"orbitAnchorId": "anchor_15",
 			"orbitAngle": -135.79999999999998,
 			"tags": [
@@ -504,10 +483,10 @@
 			"id": "defensive_targeting_array_1",
 			"type": "defensive_targeting_array",
 			"connectedTo": [
-				"affinity_36"
+				"affinity_19"
 			],
-			"x": -1364,
-			"y": 3160,
+			"x": -4798,
+			"y": 1454,
 			"ringBeltPath": "graphics/planets/aurorae.png",
 			"ringBeltColor": "#99ffb3",
 			"tags": [
@@ -518,8 +497,7 @@
 			"id": "accelerated_shields_1",
 			"type": "accelerated_shields",
 			"connectedTo": [
-				"shield_raise_rate_1",
-				"shield_turn_rate_1"
+				"shield_raise_and_turn_rate_2"
 			],
 			"x": -702,
 			"y": -2140,
@@ -577,8 +555,8 @@
 			"connectedTo": [
 				"armor_4"
 			],
-			"x": 601,
-			"y": 3560,
+			"x": 628,
+			"y": 3580,
 			"orbitAnchorId": "anchor_10",
 			"orbitAngle": 49.99999999999996,
 			"tags": [
@@ -702,11 +680,10 @@
 			"id": "additional_berthing_1",
 			"type": "additional_berthing",
 			"connectedTo": [
-				"crew_capacity_2",
-				"crew_capacity_9"
+				"crew_capacity_2"
 			],
-			"x": -2136,
-			"y": 483,
+			"x": -2187,
+			"y": 300,
 			"orbitAnchorId": "additional_berthing_anchor",
 			"orbitAngle": -39.310778125162074,
 			"tags": [
@@ -719,10 +696,10 @@
 			"connectedTo": [
 				"affinity_94"
 			],
-			"x": 2836,
-			"y": -2970,
+			"x": 2732,
+			"y": -2824,
 			"orbitAnchorId": "augmented_drive_field_anchor_1",
-			"orbitAngle": -24.429017166525966,
+			"orbitAngle": 83.87119211204755,
 			"tags": [
 				"core"
 			]
@@ -733,8 +710,8 @@
 			"connectedTo": [
 				"fuel_1"
 			],
-			"x": 2716,
-			"y": 2548,
+			"x": 2703,
+			"y": 2695,
 			"orbitAnchorId": "flat_fuel_anchor",
 			"orbitAngle": -174.00351584298858,
 			"tags": [
@@ -745,12 +722,42 @@
 			"id": "efficiency_overhaul_1",
 			"type": "efficiency_overhaul",
 			"connectedTo": [
-				"affinity_102"
+				"fuel_or_cargo_capacity_4"
 			],
-			"x": -2281,
-			"y": -516,
-			"ringBeltPath": "graphics/planets/aurorae.png",
-			"ringBeltColor": "#d2bcdc",
+			"x": -2552,
+			"y": -226,
+			"orbitAnchorId": "efficiency_overhaul_anchor",
+			"orbitAngle": 142.7,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "fuel_or_cargo_capacity_3",
+			"type": "fuel_or_cargo_capacity",
+			"connectedTo": [
+				"affinity_102",
+				"fuel_or_cargo_capacity_4"
+			],
+			"x": -2250,
+			"y": -456,
+			"orbitAnchorId": "efficiency_overhaul_anchor",
+			"orbitAngle": -37.3,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "fuel_or_cargo_capacity_4",
+			"type": "fuel_or_cargo_capacity",
+			"connectedTo": [
+				"fuel_or_cargo_capacity_3",
+				"efficiency_overhaul_1"
+			],
+			"x": -2516,
+			"y": -492,
+			"orbitAnchorId": "efficiency_overhaul_anchor",
+			"orbitAngle": 232.7,
 			"tags": [
 				"core"
 			]
@@ -789,8 +796,8 @@
 			"connectedTo": [
 				"engine_durability_and_sensor_profile_1"
 			],
-			"x": -1073,
-			"y": 3715,
+			"x": -956,
+			"y": 3751,
 			"orbitAnchorId": "insulated_engine_assembly_anchor",
 			"orbitAngle": -96.9958383940866,
 			"tags": [
@@ -803,8 +810,8 @@
 			"connectedTo": [
 				"affinity_87"
 			],
-			"x": -2294,
-			"y": 3022,
+			"x": -1600,
+			"y": 3402,
 			"orbitAnchorId": "militarized_subsystems_anchor",
 			"orbitAngle": 150.9683982383117,
 			"tags": [
@@ -854,15 +861,43 @@
 			]
 		},
 		{
-			"id": "converted_fighter_bay_1",
-			"type": "converted_fighter_bay",
+			"id": "converted_fighter_bay_cargo_1",
+			"type": "converted_fighter_bay_cargo",
 			"connectedTo": [
 				"affinity_101"
 			],
-			"x": 1934,
-			"y": -1207,
+			"x": 2292,
+			"y": -1139,
 			"ringBeltPath": "graphics/planets/aurorae.png",
 			"ringBeltColor": "#ffca80",
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "converted_fighter_bay_fuel_1",
+			"type": "converted_fighter_bay_fuel",
+			"connectedTo": [
+				"affinity_101"
+			],
+			"x": 1919,
+			"y": -1096,
+			"ringBeltPath": "graphics/planets/aurorae.png",
+			"ringBeltColor": "#ffe680",
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "converted_fighter_bay_missile_1",
+			"type": "converted_fighter_bay_missile",
+			"connectedTo": [
+				"affinity_167"
+			],
+			"x": 5456,
+			"y": 969,
+			"ringBeltPath": "graphics/planets/aurorae.png",
+			"ringBeltColor": "#ff8a80",
 			"tags": [
 				"core"
 			]
@@ -873,8 +908,8 @@
 			"connectedTo": [
 				"strikecraft_replacement_1"
 			],
-			"x": -2160,
-			"y": 35,
+			"x": -2461,
+			"y": 4658,
 			"orbitAnchorId": "anchor_23",
 			"orbitAngle": 0,
 			"tags": [
@@ -901,8 +936,8 @@
 			"connectedTo": [
 				"affinity_14"
 			],
-			"x": 1439,
-			"y": 3625,
+			"x": 1465,
+			"y": 3933,
 			"ringBeltPath": "graphics/planets/aurorae.png",
 			"ringBeltColor": "#7d67fe",
 			"tags": [
@@ -932,8 +967,8 @@
 				"high_scatter_amplifier_1",
 				"advanced_optics_1"
 			],
-			"x": -3609,
-			"y": -752,
+			"x": -3748,
+			"y": -761,
 			"orbitAnchorId": "anchor_58",
 			"orbitAngle": 270,
 			"tags": [
@@ -979,7 +1014,7 @@
 				"affinity_14",
 				"affinity_35",
 				"affinity_86",
-				"weapon_turn_rate_4"
+				"affinity_173"
 			],
 			"x": 0,
 			"y": 4500,
@@ -1197,7 +1232,7 @@
 				"affinity_4",
 				"shield_arc_1",
 				"root_high_tech_1",
-				"shield_raise_rate_or_shield_turn_rate_1"
+				"shield_raise_and_turn_rate_1"
 			],
 			"x": 0,
 			"y": -2277,
@@ -1232,10 +1267,10 @@
 				"flux_coil_adjunct_1",
 				"flux_capacity_1"
 			],
-			"x": 1284,
-			"y": -3816,
+			"x": 1497,
+			"y": -3682,
 			"orbitAnchorId": "anchor_8",
-			"orbitAngle": 180,
+			"orbitAngle": 149.7730900195735,
 			"tags": [
 				"core"
 			]
@@ -1336,10 +1371,10 @@
 				"affinity_95",
 				"augmented_drive_field_1"
 			],
-			"x": 2596,
-			"y": -3059,
+			"x": 2892,
+			"y": -3022,
 			"orbitAnchorId": "augmented_drive_field_anchor_1",
-			"orbitAngle": -115,
+			"orbitAngle": -6.099788050718726,
 			"tags": [
 				"core"
 			]
@@ -1348,13 +1383,13 @@
 			"id": "affinity_95",
 			"type": "affinity",
 			"connectedTo": [
-				"affinity_26",
-				"affinity_94"
+				"affinity_94",
+				"affinity_7"
 			],
-			"x": 2508,
-			"y": -2822,
+			"x": 2693,
+			"y": -3182,
 			"orbitAnchorId": "augmented_drive_field_anchor_1",
-			"orbitAngle": 155.5709828334741,
+			"orbitAngle": -96.26574934534425,
 			"tags": [
 				"core"
 			]
@@ -1364,11 +1399,10 @@
 			"type": "crew_capacity",
 			"connectedTo": [
 				"affinity_39",
-				"crew_capacity_2",
-				"crew_capacity_9"
+				"crew_capacity_2"
 			],
-			"x": -2414,
-			"y": 711,
+			"x": -2465,
+			"y": 528,
 			"orbitAnchorId": "additional_berthing_anchor",
 			"orbitAngle": 140.68922187483793,
 			"tags": [
@@ -1382,8 +1416,8 @@
 				"crew_capacity_1",
 				"additional_berthing_1"
 			],
-			"x": -2388,
-			"y": 457,
+			"x": -2439,
+			"y": 274,
 			"orbitAnchorId": "additional_berthing_anchor",
 			"orbitAngle": -129,
 			"tags": [
@@ -1397,8 +1431,8 @@
 				"affinity_88",
 				"militarized_subsystems_1"
 			],
-			"x": -2224,
-			"y": 2778,
+			"x": -1530,
+			"y": 3158,
 			"orbitAnchorId": "militarized_subsystems_anchor",
 			"orbitAngle": -119,
 			"tags": [
@@ -1409,11 +1443,11 @@
 			"id": "affinity_88",
 			"type": "affinity",
 			"connectedTo": [
-				"affinity_37",
-				"affinity_87"
+				"affinity_87",
+				"affinity_36"
 			],
-			"x": -1980,
-			"y": 2848,
+			"x": -1286,
+			"y": 3228,
 			"orbitAnchorId": "militarized_subsystems_anchor",
 			"orbitAngle": -29.031601761688307,
 			"tags": [
@@ -1427,8 +1461,8 @@
 				"engine_durability_and_sensor_profile_2",
 				"insulated_engine_assembly_1"
 			],
-			"x": -1230,
-			"y": 3916,
+			"x": -1113,
+			"y": 3952,
 			"orbitAnchorId": "insulated_engine_assembly_anchor",
 			"orbitAngle": 173,
 			"tags": [
@@ -1442,8 +1476,8 @@
 				"affinity_16",
 				"engine_durability_and_sensor_profile_1"
 			],
-			"x": -1029,
-			"y": 4073,
+			"x": -912,
+			"y": 4109,
 			"orbitAnchorId": "insulated_engine_assembly_anchor",
 			"orbitAngle": 83.0041616059134,
 			"tags": [
@@ -1486,8 +1520,8 @@
 			"connectedTo": [
 				"affinity_93"
 			],
-			"x": 731,
-			"y": 3883,
+			"x": 674,
+			"y": 3887,
 			"orbitAnchorId": "augmented_drive_field_anchor_2",
 			"orbitAngle": 270,
 			"tags": [
@@ -1501,8 +1535,8 @@
 				"augmented_drive_field_2",
 				"affinity_96"
 			],
-			"x": 551,
-			"y": 4063,
+			"x": 494,
+			"y": 4067,
 			"orbitAnchorId": "augmented_drive_field_anchor_2",
 			"orbitAngle": 180,
 			"tags": [
@@ -1516,8 +1550,8 @@
 				"affinity_93",
 				"affinity_14"
 			],
-			"x": 731,
-			"y": 4243,
+			"x": 674,
+			"y": 4247,
 			"orbitAnchorId": "augmented_drive_field_anchor_2",
 			"orbitAngle": 90,
 			"tags": [
@@ -1531,8 +1565,8 @@
 				"fuel_2",
 				"auxiliary_fuel_tanks_1"
 			],
-			"x": 2876,
-			"y": 2746,
+			"x": 2863,
+			"y": 2893,
 			"orbitAnchorId": "flat_fuel_anchor",
 			"orbitAngle": 96,
 			"tags": [
@@ -1546,8 +1580,8 @@
 				"affinity_12",
 				"fuel_1"
 			],
-			"x": 3074,
-			"y": 2586,
+			"x": 3061,
+			"y": 2733,
 			"orbitAnchorId": "flat_fuel_anchor",
 			"orbitAngle": 5.996484157011423,
 			"tags": [
@@ -1596,7 +1630,8 @@
 				"affinity_6",
 				"affinity_26",
 				"affinity_8",
-				"affinity_190"
+				"affinity_190",
+				"affinity_95"
 			],
 			"x": 2645,
 			"y": -3641,
@@ -1631,7 +1666,8 @@
 				"affinity_9",
 				"affinity_11",
 				"missile_autoloader_1",
-				"affinity_166"
+				"affinity_166",
+				"vent_rate_and_emp_damage_2"
 			],
 			"x": 4500,
 			"y": 0,
@@ -1686,7 +1722,7 @@
 				"affinity_12",
 				"affinity_14",
 				"affinity_170",
-				"non_beam_energy_weapon_damage_9"
+				"ammo_capacity_4"
 			],
 			"x": 2645,
 			"y": 3641,
@@ -1703,8 +1739,7 @@
 				"affinity_13",
 				"affinity_15",
 				"affinity_96",
-				"operations_center_1",
-				"ammo_capacity_4"
+				"operations_center_1"
 			],
 			"x": 1391,
 			"y": 4280,
@@ -1777,7 +1812,7 @@
 				"affinity_39",
 				"armor_2",
 				"midline_wormhole_1",
-				"fuel_or_cargo_capacity_1"
+				"defensive_targeting_array_1"
 			],
 			"x": -4280,
 			"y": 1391,
@@ -1828,7 +1863,6 @@
 				"affinity_24",
 				"affinity_43",
 				"affinity_22",
-				"reduced_monthly_supplies_1",
 				"affinity_184"
 			],
 			"x": -2645,
@@ -1887,61 +1921,31 @@
 			]
 		},
 		{
-			"id": "shield_raise_rate_1",
-			"type": "shield_raise_rate",
+			"id": "shield_raise_and_turn_rate_1",
+			"type": "shield_raise_and_turn_rate",
 			"connectedTo": [
-				"shield_raise_rate_2",
+				"affinity_1",
+				"shield_raise_and_turn_rate_2"
+			],
+			"x": -342,
+			"y": -2140,
+			"orbitAnchorId": "anchor_2",
+			"orbitAngle": 0,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "shield_raise_and_turn_rate_2",
+			"type": "shield_raise_and_turn_rate",
+			"connectedTo": [
+				"shield_raise_and_turn_rate_1",
 				"accelerated_shields_1"
 			],
-			"x": -612,
-			"y": -2296,
+			"x": -522,
+			"y": -1960,
 			"orbitAnchorId": "anchor_2",
-			"orbitAngle": -120.01154431327004,
-			"tags": [
-				"core"
-			]
-		},
-		{
-			"id": "shield_raise_rate_2",
-			"type": "shield_raise_rate",
-			"connectedTo": [
-				"shield_raise_rate_1",
-				"shield_raise_rate_or_shield_turn_rate_1"
-			],
-			"x": -433,
-			"y": -2297,
-			"orbitAnchorId": "anchor_2",
-			"orbitAngle": -60.4890690424344,
-			"tags": [
-				"core"
-			]
-		},
-		{
-			"id": "shield_turn_rate_1",
-			"type": "shield_turn_rate",
-			"connectedTo": [
-				"shield_turn_rate_2",
-				"accelerated_shields_1"
-			],
-			"x": -618,
-			"y": -1988,
-			"orbitAnchorId": "anchor_2",
-			"orbitAngle": 122.17456480888697,
-			"tags": [
-				"core"
-			]
-		},
-		{
-			"id": "shield_turn_rate_2",
-			"type": "shield_turn_rate",
-			"connectedTo": [
-				"shield_turn_rate_1",
-				"shield_raise_rate_or_shield_turn_rate_1"
-			],
-			"x": -426,
-			"y": -1988,
-			"orbitAnchorId": "anchor_2",
-			"orbitAngle": 57.8815746546377,
+			"orbitAngle": 90,
 			"tags": [
 				"core"
 			]
@@ -1969,8 +1973,7 @@
 				"affinity_25",
 				"affinity_7",
 				"affinity_27",
-				"shield_arc_4",
-				"affinity_95"
+				"shield_arc_4"
 			],
 			"x": 1745,
 			"y": -2440,
@@ -2118,22 +2121,6 @@
 			]
 		},
 		{
-			"id": "shield_raise_rate_or_shield_turn_rate_1",
-			"type": "shield_raise_rate_or_shield_turn_rate",
-			"connectedTo": [
-				"shield_raise_rate_2",
-				"shield_turn_rate_2",
-				"affinity_1"
-			],
-			"x": -342,
-			"y": -2140,
-			"orbitAnchorId": "anchor_2",
-			"orbitAngle": 0,
-			"tags": [
-				"core"
-			]
-		},
-		{
 			"id": "missile_weapon_damage_2",
 			"type": "missile_weapon_damage",
 			"connectedTo": [
@@ -2174,7 +2161,7 @@
 			"connectedTo": [
 				"affinity_35",
 				"affinity_37",
-				"defensive_targeting_array_1"
+				"affinity_88"
 			],
 			"x": -1015,
 			"y": 2823,
@@ -2191,7 +2178,7 @@
 				"affinity_36",
 				"affinity_38",
 				"non_beam_energy_weapon_damage_2",
-				"affinity_88"
+				"ballistic_and_energy_weapon_range_8"
 			],
 			"x": -1762,
 			"y": 2428,
@@ -2245,7 +2232,6 @@
 			"connectedTo": [
 				"affinity_39",
 				"affinity_41",
-				"strikecraft_replacement_2",
 				"beam_weapon_damage_3"
 			],
 			"x": -3000,
@@ -2409,8 +2395,8 @@
 				"ballistic_and_energy_weapon_range_2",
 				"integrated_targeting_unit_1"
 			],
-			"x": -2327,
-			"y": -2509,
+			"x": -2674,
+			"y": -2681,
 			"orbitAnchorId": "anchor_25",
 			"orbitAngle": -36.400000000000055,
 			"tags": [
@@ -2424,8 +2410,8 @@
 				"ballistic_and_energy_weapon_range_1",
 				"affinity_42"
 			],
-			"x": -2460,
-			"y": -2202,
+			"x": -2807,
+			"y": -2374,
 			"orbitAnchorId": "anchor_25",
 			"orbitAngle": 83.60000000000001,
 			"tags": [
@@ -2439,8 +2425,8 @@
 				"ballistic_and_energy_weapon_range_4",
 				"dedicated_targeting_core_1"
 			],
-			"x": 3662,
-			"y": 167,
+			"x": 3761,
+			"y": 285,
 			"orbitAnchorId": "anchor_125",
 			"orbitAngle": -30.399999999999974,
 			"tags": [
@@ -2454,8 +2440,8 @@
 				"ballistic_and_energy_weapon_range_3",
 				"affinity_29"
 			],
-			"x": 3359,
-			"y": 170,
+			"x": 3458,
+			"y": 288,
 			"orbitAnchorId": "anchor_125",
 			"orbitAngle": -150.39999999999998,
 			"tags": [
@@ -2469,8 +2455,8 @@
 				"armor_5",
 				"shield_shunt_1"
 			],
-			"x": 308,
-			"y": 3453,
+			"x": 335,
+			"y": 3473,
 			"orbitAnchorId": "anchor_10",
 			"orbitAngle": 170,
 			"tags": [
@@ -2484,8 +2470,8 @@
 				"affinity_33",
 				"armor_4"
 			],
-			"x": 547,
-			"y": 3253,
+			"x": 574,
+			"y": 3273,
 			"orbitAnchorId": "anchor_10",
 			"orbitAngle": -70,
 			"tags": [
@@ -2649,8 +2635,8 @@
 				"vent_rate_and_emp_damage_1",
 				"resistant_flux_conduits_1"
 			],
-			"x": 1016,
-			"y": -3246,
+			"x": 1058,
+			"y": -3251,
 			"orbitAnchorId": "anchor_60",
 			"orbitAngle": 180,
 			"tags": [
@@ -2664,8 +2650,8 @@
 				"vent_rate_and_emp_damage_1",
 				"resistant_flux_conduits_1"
 			],
-			"x": 1376,
-			"y": -3246,
+			"x": 1418,
+			"y": -3251,
 			"orbitAnchorId": "anchor_60",
 			"orbitAngle": 0,
 			"tags": [
@@ -2680,8 +2666,8 @@
 				"increased_vent_rate_1",
 				"affinity_25"
 			],
-			"x": 1196,
-			"y": -3066,
+			"x": 1238,
+			"y": -3071,
 			"orbitAnchorId": "anchor_60",
 			"orbitAngle": 90,
 			"tags": [
@@ -2695,8 +2681,8 @@
 				"beam_weapon_damage_1",
 				"affinity_40"
 			],
-			"x": -3609,
-			"y": -392,
+			"x": -3748,
+			"y": -401,
 			"orbitAnchorId": "anchor_58",
 			"orbitAngle": 90,
 			"tags": [
@@ -2995,8 +2981,8 @@
 				"strikecraft_replacement_2",
 				"expanded_deck_crew_1"
 			],
-			"x": -2340,
-			"y": -145,
+			"x": -2641,
+			"y": 4478,
 			"orbitAnchorId": "anchor_23",
 			"orbitAngle": 270,
 			"tags": [
@@ -3008,10 +2994,10 @@
 			"type": "strikecraft_replacement",
 			"connectedTo": [
 				"strikecraft_replacement_1",
-				"affinity_40"
+				"affinity_176"
 			],
-			"x": -2520,
-			"y": 35,
+			"x": -2821,
+			"y": 4658,
 			"orbitAnchorId": "anchor_23",
 			"orbitAngle": 180,
 			"tags": [
@@ -3022,13 +3008,13 @@
 			"id": "reduced_monthly_supplies_1",
 			"type": "reduced_monthly_supplies",
 			"connectedTo": [
-				"affinity_23",
-				"reduced_monthly_supplies_2"
+				"reduced_monthly_supplies_2",
+				"affinity_180"
 			],
-			"x": -2927,
-			"y": -2975,
+			"x": -5447,
+			"y": -346,
 			"orbitAnchorId": "anchor_24",
-			"orbitAngle": -95.99648415701142,
+			"orbitAngle": 151.85570517696976,
 			"tags": [
 				"core"
 			]
@@ -3039,10 +3025,10 @@
 			"connectedTo": [
 				"reduced_monthly_supplies_2"
 			],
-			"x": -2889,
-			"y": -2617,
+			"x": -5133,
+			"y": -523,
 			"orbitAnchorId": "anchor_24",
-			"orbitAngle": 84.00351584298858,
+			"orbitAngle": -30.757334186087284,
 			"tags": [
 				"core"
 			]
@@ -3054,10 +3040,10 @@
 				"reduced_monthly_supplies_1",
 				"rationing_1"
 			],
-			"x": -3087,
-			"y": -2777,
+			"x": -5190,
+			"y": -280,
 			"orbitAnchorId": "anchor_24",
-			"orbitAngle": 174,
+			"orbitAngle": 57.046815639265986,
 			"tags": [
 				"core"
 			]
@@ -5147,8 +5133,8 @@
 				"affinity_27",
 				"ecm_resistance_2"
 			],
-			"x": 2699,
-			"y": -2026,
+			"x": 2910,
+			"y": -2114,
 			"orbitAnchorId": "anchor_15",
 			"orbitAngle": 104.19999999999996,
 			"tags": [
@@ -5162,8 +5148,8 @@
 				"ecm_resistance_1",
 				"ecm_package_1"
 			],
-			"x": 2916,
-			"y": -2250,
+			"x": 3127,
+			"y": -2338,
 			"orbitAnchorId": "anchor_15",
 			"orbitAngle": -15.800000000000018,
 			"tags": [
@@ -5177,10 +5163,10 @@
 				"automated_repair_unit_1",
 				"repair_time_1"
 			],
-			"x": -1659,
-			"y": -1008,
+			"x": -1442,
+			"y": -1127,
 			"orbitAnchorId": "anchor_28",
-			"orbitAngle": 90,
+			"orbitAngle": 55.80274961911183,
 			"tags": [
 				"core"
 			]
@@ -5258,8 +5244,7 @@
 				"affinity_9",
 				"affinity_7",
 				"point_defense_damage_to_missiles_and_fighters_4",
-				"affinity_82",
-				"vent_rate_and_emp_damage_2"
+				"affinity_82"
 			],
 			"x": 3641,
 			"y": -2645,
@@ -5527,7 +5512,8 @@
 			"connectedTo": [
 				"affinity_84",
 				"affinity_28",
-				"converted_fighter_bay_1",
+				"converted_fighter_bay_cargo_1",
+				"converted_fighter_bay_fuel_1",
 				"maneuverability_9"
 			],
 			"x": 2145,
@@ -5542,7 +5528,7 @@
 			"connectedTo": [
 				"affinity_91",
 				"affinity_41",
-				"efficiency_overhaul_1",
+				"fuel_or_cargo_capacity_3",
 				"repair_time_1"
 			],
 			"x": -2055,
@@ -6873,10 +6859,10 @@
 			"connectedTo": [
 				"affinity_78"
 			],
-			"x": -3272,
-			"y": -2221,
+			"x": -3544,
+			"y": -1811,
 			"orbitAnchorId": "anchor_81",
-			"orbitAngle": 0,
+			"orbitAngle": 90,
 			"tags": [
 				"core"
 			]
@@ -6923,10 +6909,10 @@
 			"connectedTo": [
 				"affinity_85"
 			],
-			"x": 3234,
-			"y": -2304,
+			"x": 3850,
+			"y": -3117,
 			"orbitAnchorId": "anchor_83",
-			"orbitAngle": 90,
+			"orbitAngle": -118.09554624835931,
 			"tags": [
 				"core"
 			]
@@ -6937,40 +6923,10 @@
 			"connectedTo": [
 				"affinity_89"
 			],
-			"x": -241,
-			"y": 4018,
+			"x": 659,
+			"y": 4841,
 			"orbitAnchorId": "anchor_84",
-			"orbitAngle": 270,
-			"tags": [
-				"core"
-			]
-		},
-		{
-			"id": "weapon_turn_rate_3",
-			"type": "weapon_turn_rate",
-			"connectedTo": [
-				"weapon_turn_rate_1",
-				"advanced_turret_gyros_1"
-			],
-			"x": -1940,
-			"y": 1670,
-			"orbitAnchorId": "anchor_30",
-			"orbitAngle": 180,
-			"tags": [
-				"core"
-			]
-		},
-		{
-			"id": "crew_capacity_9",
-			"type": "crew_capacity",
-			"connectedTo": [
-				"crew_capacity_1",
-				"additional_berthing_1"
-			],
-			"x": -2161,
-			"y": 737,
-			"orbitAnchorId": "additional_berthing_anchor",
-			"orbitAngle": 50.88738060708632,
+			"orbitAngle": 0,
 			"tags": [
 				"core"
 			]
@@ -6982,10 +6938,10 @@
 				"affinity_78",
 				"affinity_22"
 			],
-			"x": -3572,
-			"y": -2221,
+			"x": -3544,
+			"y": -2111,
 			"orbitAnchorId": "anchor_81",
-			"orbitAngle": 180,
+			"orbitAngle": 270,
 			"tags": [
 				"core"
 			]
@@ -6997,10 +6953,10 @@
 				"affinity_77",
 				"subroutine_socket_12"
 			],
-			"x": -3422,
-			"y": -2071,
+			"x": -3394,
+			"y": -1961,
 			"orbitAnchorId": "anchor_81",
-			"orbitAngle": 90,
+			"orbitAngle": 0,
 			"tags": [
 				"core"
 			]
@@ -7012,10 +6968,10 @@
 				"affinity_8",
 				"affinity_85"
 			],
-			"x": 3234,
-			"y": -2604,
+			"x": 4014,
+			"y": -2867,
 			"orbitAnchorId": "anchor_83",
-			"orbitAngle": 270,
+			"orbitAngle": 51.68086564451357,
 			"tags": [
 				"core"
 			]
@@ -7027,10 +6983,10 @@
 				"affinity_82",
 				"subroutine_socket_19"
 			],
-			"x": 3084,
-			"y": -2454,
+			"x": 4041,
+			"y": -3075,
 			"orbitAnchorId": "anchor_83",
-			"orbitAngle": 180,
+			"orbitAngle": -36.6578696633813,
 			"tags": [
 				"core"
 			]
@@ -7042,10 +6998,10 @@
 				"affinity_15",
 				"affinity_89"
 			],
-			"x": -241,
-			"y": 4318,
+			"x": 359,
+			"y": 4841,
 			"orbitAnchorId": "anchor_84",
-			"orbitAngle": 90,
+			"orbitAngle": 180,
 			"tags": [
 				"core"
 			]
@@ -7057,10 +7013,10 @@
 				"affinity_86",
 				"subroutine_socket_20"
 			],
-			"x": -391,
-			"y": 4168,
+			"x": 492,
+			"y": 4990,
 			"orbitAnchorId": "anchor_84",
-			"orbitAngle": 180,
+			"orbitAngle": 96.53344483166605,
 			"tags": [
 				"core"
 			]
@@ -9498,21 +9454,6 @@
 			]
 		},
 		{
-			"id": "flux_capacity_2",
-			"type": "flux_capacity",
-			"connectedTo": [
-				"flux_capacity_1",
-				"flux_coil_adjunct_1"
-			],
-			"x": 1644,
-			"y": -3816,
-			"orbitAnchorId": "anchor_8",
-			"orbitAngle": 0,
-			"tags": [
-				"core"
-			]
-		},
-		{
 			"id": "affinity_157",
 			"type": "affinity",
 			"connectedTo": [
@@ -10110,7 +10051,8 @@
 			"type": "affinity",
 			"connectedTo": [
 				"affinity_166",
-				"affinity_168"
+				"affinity_168",
+				"converted_fighter_bay_missile_1"
 			],
 			"x": 5834,
 			"y": 1401,
@@ -10172,7 +10114,8 @@
 			"type": "affinity",
 			"connectedTo": [
 				"affinity_170",
-				"affinity_172"
+				"affinity_172",
+				"more_hull_12"
 			],
 			"x": 2440,
 			"y": 5481,
@@ -10188,7 +10131,7 @@
 			"connectedTo": [
 				"affinity_171",
 				"affinity_173",
-				"more_hull_12"
+				"weapon_turn_rate_4"
 			],
 			"x": 1247,
 			"y": 5869,
@@ -10203,7 +10146,8 @@
 			"type": "affinity",
 			"connectedTo": [
 				"affinity_172",
-				"affinity_174"
+				"affinity_174",
+				"affinity_15"
 			],
 			"x": 0,
 			"y": 6000,
@@ -10250,7 +10194,8 @@
 			"connectedTo": [
 				"affinity_175",
 				"affinity_177",
-				"affinity_17"
+				"affinity_17",
+				"strikecraft_replacement_2"
 			],
 			"x": -3527,
 			"y": 4854,
@@ -10296,7 +10241,8 @@
 			"type": "affinity",
 			"connectedTo": [
 				"affinity_178",
-				"affinity_180"
+				"affinity_180",
+				"fuel_or_cargo_capacity_1"
 			],
 			"x": -5834,
 			"y": 1401,
@@ -10312,7 +10258,8 @@
 			"connectedTo": [
 				"affinity_179",
 				"affinity_181",
-				"affinity_20"
+				"affinity_20",
+				"reduced_monthly_supplies_1"
 			],
 			"x": -6000,
 			"y": 0,
@@ -10438,7 +10385,7 @@
 			"connectedTo": [
 				"affinity_187",
 				"affinity_189",
-				"ballistic_and_energy_weapon_range_8"
+				"non_beam_energy_weapon_damage_9"
 			],
 			"x": 1247,
 			"y": -5869,
@@ -10535,8 +10482,8 @@
 				"affinity_11",
 				"ballistic_or_energy_weapon_damage_2"
 			],
-			"x": 4818,
-			"y": 1446,
+			"x": 4883,
+			"y": 1598,
 			"orbitAnchorId": "anti_armor_ammunition_anchor",
 			"orbitAngle": 166.6,
 			"tags": [
@@ -10550,8 +10497,8 @@
 				"ballistic_or_energy_weapon_damage_1",
 				"anti_armor_ammunition_1"
 			],
-			"x": 4959,
-			"y": 1217,
+			"x": 5024,
+			"y": 1369,
 			"orbitAnchorId": "anti_armor_ammunition_anchor",
 			"orbitAngle": 256.6,
 			"tags": [
@@ -10564,8 +10511,8 @@
 			"connectedTo": [
 				"ballistic_or_energy_weapon_damage_2"
 			],
-			"x": 5188,
-			"y": 1358,
+			"x": 5253,
+			"y": 1510,
 			"orbitAnchorId": "anti_armor_ammunition_anchor",
 			"orbitAngle": 346.6,
 			"tags": [
@@ -10664,11 +10611,11 @@
 			"id": "ammo_capacity_4",
 			"type": "ammo_capacity",
 			"connectedTo": [
-				"affinity_14",
-				"ammo_capacity_5"
+				"ammo_capacity_5",
+				"affinity_13"
 			],
-			"x": 2095,
-			"y": 4634,
+			"x": 2543,
+			"y": 4232,
 			"orbitAnchorId": "reloader_anchor",
 			"orbitAngle": 290.1,
 			"tags": [
@@ -10682,8 +10629,8 @@
 				"ammo_capacity_4",
 				"reloader_1"
 			],
-			"x": 1856,
-			"y": 4834,
+			"x": 2304,
+			"y": 4432,
 			"orbitAnchorId": "reloader_anchor",
 			"orbitAngle": 170.1,
 			"tags": [
@@ -10696,8 +10643,8 @@
 			"connectedTo": [
 				"ammo_capacity_5"
 			],
-			"x": 2148,
-			"y": 4941,
+			"x": 2596,
+			"y": 4539,
 			"orbitAnchorId": "reloader_anchor",
 			"orbitAngle": 50.1,
 			"tags": [
@@ -10709,10 +10656,10 @@
 			"type": "more_hull",
 			"connectedTo": [
 				"more_hull_13",
-				"affinity_172"
+				"affinity_171"
 			],
-			"x": 1161,
-			"y": 5270,
+			"x": 1731,
+			"y": 5146,
 			"orbitAnchorId": "hullfoam_dispenser_anchor",
 			"orbitAngle": 57.5,
 			"tags": [
@@ -10726,8 +10673,8 @@
 				"more_hull_12",
 				"hullfoam_dispenser_1"
 			],
-			"x": 899,
-			"y": 5212,
+			"x": 1469,
+			"y": 5088,
 			"orbitAnchorId": "hullfoam_dispenser_anchor",
 			"orbitAngle": 147.5,
 			"tags": [
@@ -10740,8 +10687,8 @@
 			"connectedTo": [
 				"more_hull_13"
 			],
-			"x": 957,
-			"y": 4950,
+			"x": 1527,
+			"y": 4826,
 			"orbitAnchorId": "hullfoam_dispenser_anchor",
 			"orbitAngle": 237.5,
 			"tags": [
@@ -10755,8 +10702,8 @@
 				"armor_21",
 				"affinity_193"
 			],
-			"x": 5300,
-			"y": -912,
+			"x": 5412,
+			"y": -965,
 			"orbitAnchorId": "integrated_armor_anchor",
 			"orbitAngle": 270,
 			"tags": [
@@ -10770,10 +10717,10 @@
 				"armor_19",
 				"integrated_armor_1"
 			],
-			"x": 5480,
-			"y": -732,
+			"x": 5232,
+			"y": -785,
 			"orbitAnchorId": "integrated_armor_anchor",
-			"orbitAngle": 0,
+			"orbitAngle": 180,
 			"tags": [
 				"core"
 			]
@@ -10784,8 +10731,8 @@
 			"connectedTo": [
 				"armor_21"
 			],
-			"x": 5300,
-			"y": -552,
+			"x": 5412,
+			"y": -605,
 			"orbitAnchorId": "integrated_armor_anchor",
 			"orbitAngle": 90,
 			"tags": [
@@ -10799,8 +10746,8 @@
 				"shield_flux_damage_reduction_6",
 				"affinity_174"
 			],
-			"x": -1156,
-			"y": 5371,
+			"x": -742,
+			"y": 5300,
 			"orbitAnchorId": "unstable_shields_anchor",
 			"orbitAngle": 125.4,
 			"tags": [
@@ -10814,8 +10761,8 @@
 				"shield_flux_damage_reduction_5",
 				"unstable_shields_1"
 			],
-			"x": -891,
-			"y": 5326,
+			"x": -477,
+			"y": 5255,
 			"orbitAnchorId": "unstable_shields_anchor",
 			"orbitAngle": 35.4,
 			"tags": [
@@ -10828,8 +10775,8 @@
 			"connectedTo": [
 				"shield_flux_damage_reduction_6"
 			],
-			"x": -936,
-			"y": 5061,
+			"x": -522,
+			"y": 4990,
 			"orbitAnchorId": "unstable_shields_anchor",
 			"orbitAngle": 305.4,
 			"tags": [
@@ -10843,8 +10790,8 @@
 				"affinity_16",
 				"crew_capacity_11"
 			],
-			"x": -2185,
-			"y": 4625,
+			"x": -1968,
+			"y": 4653,
 			"orbitAnchorId": "bombardment_package_anchor",
 			"orbitAngle": 249.9,
 			"tags": [
@@ -10858,8 +10805,8 @@
 				"crew_capacity_10",
 				"bombardment_package_1"
 			],
-			"x": -1946,
-			"y": 4825,
+			"x": -1729,
+			"y": 4853,
 			"orbitAnchorId": "bombardment_package_anchor",
 			"orbitAngle": 9.9,
 			"tags": [
@@ -10872,8 +10819,8 @@
 			"connectedTo": [
 				"crew_capacity_11"
 			],
-			"x": -2238,
-			"y": 4932,
+			"x": -2021,
+			"y": 4960,
 			"orbitAnchorId": "bombardment_package_anchor",
 			"orbitAngle": 129.9,
 			"tags": [
@@ -10887,8 +10834,8 @@
 				"affinity_18",
 				"fuel_8"
 			],
-			"x": -3901,
-			"y": 3157,
+			"x": -4102,
+			"y": 2931,
 			"orbitAnchorId": "fuel_additive_anchor",
 			"orbitAngle": 332,
 			"tags": [
@@ -10902,8 +10849,8 @@
 				"fuel_7",
 				"fuel_additive_1"
 			],
-			"x": -4213,
-			"y": 3147,
+			"x": -4414,
+			"y": 2921,
 			"orbitAnchorId": "fuel_additive_anchor",
 			"orbitAngle": 212,
 			"tags": [
@@ -10916,8 +10863,8 @@
 			"connectedTo": [
 				"fuel_8"
 			],
-			"x": -4066,
-			"y": 3422,
+			"x": -4267,
+			"y": 3196,
 			"orbitAnchorId": "fuel_additive_anchor",
 			"orbitAngle": 92,
 			"tags": [
@@ -10972,13 +10919,13 @@
 			"id": "fuel_or_cargo_capacity_1",
 			"type": "fuel_or_cargo_capacity",
 			"connectedTo": [
-				"affinity_19",
-				"fuel_or_cargo_capacity_2"
+				"fuel_or_cargo_capacity_2",
+				"affinity_179"
 			],
-			"x": -4932,
-			"y": 1013,
+			"x": -5332,
+			"y": 839,
 			"orbitAnchorId": "exploration_refit_anchor",
-			"orbitAngle": 13.9,
+			"orbitAngle": 180,
 			"tags": [
 				"core"
 			]
@@ -10990,10 +10937,10 @@
 				"fuel_or_cargo_capacity_1",
 				"exploration_refit_1"
 			],
-			"x": -5070,
-			"y": 783,
+			"x": -5142,
+			"y": 649,
 			"orbitAnchorId": "exploration_refit_anchor",
-			"orbitAngle": 283.9,
+			"orbitAngle": 270,
 			"tags": [
 				"core"
 			]
@@ -11004,10 +10951,10 @@
 			"connectedTo": [
 				"fuel_or_cargo_capacity_2"
 			],
-			"x": -5300,
-			"y": 921,
+			"x": -4952,
+			"y": 839,
 			"orbitAnchorId": "exploration_refit_anchor",
-			"orbitAngle": 193.9,
+			"orbitAngle": 0,
 			"tags": [
 				"core"
 			]
@@ -11019,8 +10966,8 @@
 				"missile_weapon_damage_12",
 				"affinity_181"
 			],
-			"x": -5339,
-			"y": -783,
+			"x": -5265,
+			"y": -1099,
 			"orbitAnchorId": "missile_prefabricator_anchor",
 			"orbitAngle": 180,
 			"tags": [
@@ -11034,8 +10981,8 @@
 				"missile_weapon_damage_11",
 				"missile_prefabricator_1"
 			],
-			"x": -5149,
-			"y": -593,
+			"x": -5075,
+			"y": -909,
 			"orbitAnchorId": "missile_prefabricator_anchor",
 			"orbitAngle": 90,
 			"tags": [
@@ -11048,8 +10995,8 @@
 			"connectedTo": [
 				"missile_weapon_damage_12"
 			],
-			"x": -4959,
-			"y": -783,
+			"x": -4885,
+			"y": -1099,
 			"orbitAnchorId": "missile_prefabricator_anchor",
 			"orbitAngle": 0,
 			"tags": [
@@ -11063,10 +11010,10 @@
 				"affinity_21",
 				"missile_top_speed_4"
 			],
-			"x": -4689,
-			"y": -1572,
+			"x": -4830,
+			"y": -1643,
 			"orbitAnchorId": "torpedo_spec_anchor",
-			"orbitAngle": 39.9,
+			"orbitAngle": 111.29555115635084,
 			"tags": [
 				"core"
 			]
@@ -11078,10 +11025,10 @@
 				"missile_top_speed_3",
 				"torpedo_spec_1"
 			],
-			"x": -4713,
-			"y": -1840,
+			"x": -4584,
+			"y": -1751,
 			"orbitAnchorId": "torpedo_spec_anchor",
-			"orbitAngle": 309.9,
+			"orbitAngle": 21.20033853073197,
 			"tags": [
 				"core"
 			]
@@ -11092,10 +11039,10 @@
 			"connectedTo": [
 				"missile_top_speed_4"
 			],
-			"x": -4981,
-			"y": -1816,
+			"x": -4681,
+			"y": -1992,
 			"orbitAnchorId": "torpedo_spec_anchor",
-			"orbitAngle": 219.9,
+			"orbitAngle": -64.96735073926263,
 			"tags": [
 				"core"
 			]
@@ -11108,8 +11055,8 @@
 				"weapon_fire_rate_5",
 				"affinity_182"
 			],
-			"x": -4781,
-			"y": -2653,
+			"x": -4735,
+			"y": -2594,
 			"orbitAnchorId": "split_chamber_anchor",
 			"orbitAngle": 185.1,
 			"tags": [
@@ -11123,8 +11070,8 @@
 				"weapon_fire_rate_3",
 				"split_chamber_1"
 			],
-			"x": -4618,
-			"y": -2458,
+			"x": -4572,
+			"y": -2399,
 			"orbitAnchorId": "split_chamber_anchor",
 			"orbitAngle": 95.1,
 			"tags": [
@@ -11138,8 +11085,8 @@
 				"weapon_fire_rate_3",
 				"split_chamber_1"
 			],
-			"x": -4586,
-			"y": -2816,
+			"x": -4540,
+			"y": -2757,
 			"orbitAnchorId": "split_chamber_anchor",
 			"orbitAngle": 275.1,
 			"tags": [
@@ -11153,8 +11100,8 @@
 				"weapon_fire_rate_4",
 				"weapon_fire_rate_5"
 			],
-			"x": -4423,
-			"y": -2621,
+			"x": -4377,
+			"y": -2562,
 			"orbitAnchorId": "split_chamber_anchor",
 			"orbitAngle": 5.1,
 			"tags": [
@@ -11301,7 +11248,7 @@
 				"affinity_187"
 			],
 			"x": -1,
-			"y": -5501,
+			"y": -5400,
 			"orbitAnchorId": "high_tech_mastery_anchor",
 			"orbitAngle": 270,
 			"tags": [
@@ -11316,7 +11263,7 @@
 				"high_tech_mastery_1"
 			],
 			"x": 156,
-			"y": -5236,
+			"y": -5135,
 			"orbitAnchorId": "high_tech_mastery_anchor",
 			"orbitAngle": 29.400000000000066,
 			"tags": [
@@ -11330,7 +11277,7 @@
 				"greater_high_tech_affinity_4"
 			],
 			"x": -156,
-			"y": -5232,
+			"y": -5131,
 			"orbitAnchorId": "high_tech_mastery_anchor",
 			"orbitAngle": 149.40000000000006,
 			"tags": [
@@ -11429,13 +11376,13 @@
 			"id": "vent_rate_and_emp_damage_2",
 			"type": "vent_rate_and_emp_damage",
 			"connectedTo": [
-				"affinity_8",
-				"vent_rate_and_emp_damage_3"
+				"vent_rate_and_emp_damage_3",
+				"affinity_10"
 			],
-			"x": 3999,
-			"y": -2944,
+			"x": 4922,
+			"y": 417,
 			"orbitAnchorId": "emergency_venting_system_anchor",
-			"orbitAngle": 161.7,
+			"orbitAngle": -142.29999999999995,
 			"tags": [
 				"core"
 			]
@@ -11447,10 +11394,10 @@
 				"vent_rate_and_emp_damage_2",
 				"emergency_venting_system_1"
 			],
-			"x": 4304,
-			"y": -2881,
+			"x": 5040,
+			"y": 705,
 			"orbitAnchorId": "emergency_venting_system_anchor",
-			"orbitAngle": 41.7,
+			"orbitAngle": 97.6999999999999,
 			"tags": [
 				"core"
 			]
@@ -11461,10 +11408,10 @@
 			"connectedTo": [
 				"vent_rate_and_emp_damage_3"
 			],
-			"x": 4207,
-			"y": -3177,
+			"x": 5231,
+			"y": 459,
 			"orbitAnchorId": "emergency_venting_system_anchor",
-			"orbitAngle": 281.7,
+			"orbitAngle": -22.29999999999996,
 			"tags": [
 				"core"
 			]
@@ -11562,12 +11509,12 @@
 			"type": "weapon_turn_rate",
 			"connectedTo": [
 				"weapon_turn_rate_5",
-				"affinity_15"
+				"affinity_172"
 			],
-			"x": 0,
-			"y": 4947,
+			"x": 899,
+			"y": 5600,
 			"orbitAnchorId": "stiff_mounts_anchor",
-			"orbitAngle": 306.4,
+			"orbitAngle": 90,
 			"tags": [
 				"core"
 			]
@@ -11579,10 +11526,10 @@
 				"weapon_turn_rate_4",
 				"stiff_mounts_1"
 			],
-			"x": 40,
-			"y": 5213,
+			"x": 709,
+			"y": 5410,
 			"orbitAnchorId": "stiff_mounts_anchor",
-			"orbitAngle": 36.4,
+			"orbitAngle": 180,
 			"tags": [
 				"core"
 			]
@@ -11593,10 +11540,10 @@
 			"connectedTo": [
 				"weapon_turn_rate_5"
 			],
-			"x": -226,
-			"y": 5253,
+			"x": 899,
+			"y": 5220,
 			"orbitAnchorId": "stiff_mounts_anchor",
-			"orbitAngle": 126.4,
+			"orbitAngle": 270,
 			"tags": [
 				"core"
 			]
@@ -11606,10 +11553,10 @@
 			"type": "ballistic_and_energy_weapon_range",
 			"connectedTo": [
 				"ballistic_and_energy_weapon_range_9",
-				"affinity_188"
+				"affinity_37"
 			],
-			"x": 978,
-			"y": -5420,
+			"x": -2050,
+			"y": 2789,
 			"orbitAnchorId": "unified_targeting_core_anchor",
 			"orbitAngle": 300.9,
 			"tags": [
@@ -11623,8 +11570,8 @@
 				"ballistic_and_energy_weapon_range_8",
 				"unified_targeting_core_1"
 			],
-			"x": 717,
-			"y": -5355,
+			"x": -2311,
+			"y": 2854,
 			"orbitAnchorId": "unified_targeting_core_anchor",
 			"orbitAngle": 210.9,
 			"tags": [
@@ -11637,8 +11584,8 @@
 			"connectedTo": [
 				"ballistic_and_energy_weapon_range_9"
 			],
-			"x": 782,
-			"y": -5094,
+			"x": -2246,
+			"y": 3115,
 			"orbitAnchorId": "unified_targeting_core_anchor",
 			"orbitAngle": 120.9,
 			"tags": [
@@ -11696,8 +11643,8 @@
 				"strikecraft_weapon_damage_11",
 				"affinity_17"
 			],
-			"x": -3279,
-			"y": 3750,
+			"x": -3450,
+			"y": 3675,
 			"orbitAnchorId": "modular_fleet_override_anchor",
 			"orbitAngle": 350.3,
 			"tags": [
@@ -11711,8 +11658,8 @@
 				"strikecraft_weapon_damage_10",
 				"modular_fleet_override_1"
 			],
-			"x": -3434,
-			"y": 3969,
+			"x": -3605,
+			"y": 3894,
 			"orbitAnchorId": "modular_fleet_override_anchor",
 			"orbitAngle": 80.3,
 			"tags": [
@@ -11725,8 +11672,8 @@
 			"connectedTo": [
 				"strikecraft_weapon_damage_11"
 			],
-			"x": -3653,
-			"y": 3814,
+			"x": -3824,
+			"y": 3739,
 			"orbitAnchorId": "modular_fleet_override_anchor",
 			"orbitAngle": 170.3,
 			"tags": [
@@ -11738,10 +11685,10 @@
 			"type": "non_beam_energy_weapon_damage",
 			"connectedTo": [
 				"non_beam_energy_weapon_damage_10",
-				"affinity_13"
+				"affinity_188"
 			],
-			"x": 2718,
-			"y": 4122,
+			"x": 853,
+			"y": -5446,
 			"orbitAnchorId": "modular_bolt_coherer_anchor",
 			"orbitAngle": 261.4,
 			"tags": [
@@ -11755,8 +11702,8 @@
 				"non_beam_energy_weapon_damage_9",
 				"modular_bolt_coherer_1"
 			],
-			"x": 2558,
-			"y": 4340,
+			"x": 693,
+			"y": -5228,
 			"orbitAnchorId": "modular_bolt_coherer_anchor",
 			"orbitAngle": 170.79444896941905,
 			"tags": [
@@ -11770,8 +11717,8 @@
 				"non_beam_energy_weapon_damage_10",
 				"attuned_emitter_diodes_1"
 			],
-			"x": 2774,
-			"y": 4498,
+			"x": 909,
+			"y": -5070,
 			"orbitAnchorId": "modular_bolt_coherer_anchor",
 			"orbitAngle": 81.4,
 			"tags": [
@@ -11784,8 +11731,8 @@
 			"connectedTo": [
 				"modular_bolt_coherer_1"
 			],
-			"x": 2942,
-			"y": 4770,
+			"x": 1039,
+			"y": -4811,
 			"tags": [
 				"core"
 			]
@@ -12049,16 +11996,16 @@
 			"controlY": -2297
 		},
 		{
-			"a": "shield_raise_rate_1",
-			"b": "shield_raise_rate_2",
-			"controlX": -523,
-			"controlY": -2320
+			"a": "shield_raise_and_turn_rate_1",
+			"b": "shield_raise_and_turn_rate_2",
+			"controlX": -395,
+			"controlY": -2013
 		},
 		{
-			"a": "shield_turn_rate_1",
-			"b": "shield_turn_rate_2",
-			"controlX": -522,
-			"controlY": -1960
+			"a": "accelerated_shields_1",
+			"b": "shield_raise_and_turn_rate_2",
+			"controlX": -649,
+			"controlY": -2013
 		},
 		{
 			"a": "affinity_25",
@@ -12207,32 +12154,14 @@
 		{
 			"a": "flux_capacity_1",
 			"b": "flux_capacity_3",
-			"controlX": 1337,
-			"controlY": -3943
+			"controlX": 1481,
+			"controlY": -3825
 		},
 		{
 			"a": "flux_capacity_3",
 			"b": "flux_coil_adjunct_1",
-			"controlX": 1337,
-			"controlY": -3689
-		},
-		{
-			"a": "shield_raise_rate_2",
-			"b": "shield_raise_rate_or_shield_turn_rate_1",
-			"controlX": -367,
-			"controlY": -2231
-		},
-		{
-			"a": "accelerated_shields_1",
-			"b": "shield_raise_rate_1",
-			"controlX": -678,
-			"controlY": -2230
-		},
-		{
-			"a": "accelerated_shields_1",
-			"b": "shield_turn_rate_1",
-			"controlX": -680,
-			"controlY": -2053
+			"controlX": 1591,
+			"controlY": -3604
 		},
 		{
 			"a": "shield_arc_3",
@@ -12283,12 +12212,6 @@
 			"controlY": -3269
 		},
 		{
-			"a": "shield_raise_rate_or_shield_turn_rate_1",
-			"b": "shield_turn_rate_2",
-			"controlX": -364,
-			"controlY": -2053
-		},
-		{
 			"a": "missile_weapon_damage_3",
 			"b": "missile_weapon_damage_4",
 			"controlX": -3013,
@@ -12333,14 +12256,14 @@
 		{
 			"a": "strikecraft_replacement_1",
 			"b": "strikecraft_replacement_2",
-			"controlX": -2467,
-			"controlY": -92
+			"controlX": -2768,
+			"controlY": 4531
 		},
 		{
 			"a": "expanded_deck_crew_1",
 			"b": "strikecraft_replacement_1",
-			"controlX": -2213,
-			"controlY": -92
+			"controlX": -2514,
+			"controlY": 4531
 		},
 		{
 			"a": "strikecraft_weapon_damage_2",
@@ -12873,26 +12796,26 @@
 		{
 			"a": "ecm_resistance_1",
 			"b": "ecm_resistance_2",
-			"controlX": 2808,
-			"controlY": -2138
+			"controlX": 3019,
+			"controlY": -2226
 		},
 		{
 			"a": "ecm_package_1",
 			"b": "ecm_resistance_2",
-			"controlX": 2765,
-			"controlY": -2288
+			"controlX": 2976,
+			"controlY": -2376
 		},
 		{
 			"a": "automated_repair_unit_1",
 			"b": "repair_time_3",
-			"controlX": -1532,
-			"controlY": -1061
+			"controlX": -1364,
+			"controlY": -1257
 		},
 		{
 			"a": "repair_time_1",
 			"b": "repair_time_3",
-			"controlX": -1786,
-			"controlY": -1061
+			"controlX": -1578,
+			"controlY": -1099
 		},
 		{
 			"a": "weapon_durability_3",
@@ -12919,12 +12842,6 @@
 			"controlY": -31333
 		},
 		{
-			"a": "automated_repair_unit_1",
-			"b": "repair_time_2",
-			"controlX": -1532,
-			"controlY": -1315
-		},
-		{
 			"a": "ballistic_weapon_damage_4",
 			"b": "ballistic_weapon_damage_5",
 			"controlX": -803,
@@ -12943,12 +12860,6 @@
 			"controlY": 1855
 		},
 		{
-			"a": "repair_time_1",
-			"b": "repair_time_2",
-			"controlX": -1786,
-			"controlY": -1315
-		},
-		{
 			"a": "top_speed_1",
 			"b": "top_speed_2",
 			"controlX": -3081,
@@ -12957,14 +12868,14 @@
 		{
 			"a": "beam_weapon_damage_1",
 			"b": "beam_weapon_damage_3",
-			"controlX": -3736,
-			"controlY": -445
+			"controlX": -3875,
+			"controlY": -454
 		},
 		{
 			"a": "beam_weapon_damage_1",
 			"b": "beam_weapon_damage_5",
-			"controlX": -3736,
-			"controlY": -699
+			"controlX": -3875,
+			"controlY": -708
 		},
 		{
 			"a": "affinity_50",
@@ -13143,14 +13054,14 @@
 		{
 			"a": "reduced_monthly_supplies_1",
 			"b": "reduced_monthly_supplies_2",
-			"controlX": -3048,
-			"controlY": -2909
+			"controlX": -5333,
+			"controlY": -257
 		},
 		{
 			"a": "rationing_1",
 			"b": "reduced_monthly_supplies_2",
-			"controlX": -3021,
-			"controlY": -2656
+			"controlX": -5113,
+			"controlY": -390
 		},
 		{
 			"a": "sensor_strength_1",
@@ -13167,14 +13078,14 @@
 		{
 			"a": "affinity_94",
 			"b": "affinity_95",
-			"controlX": 2503,
-			"controlY": -2958
+			"controlX": 2826,
+			"controlY": -3143
 		},
 		{
 			"a": "augmented_drive_field_1",
 			"b": "affinity_94",
-			"controlX": 2734,
-			"controlY": -3065
+			"controlX": 2853,
+			"controlY": -2890
 		},
 		{
 			"a": "survey_cost_reduction_2",
@@ -13191,56 +13102,56 @@
 		{
 			"a": "augmented_drive_field_2",
 			"b": "affinity_93",
-			"controlX": 604,
-			"controlY": 3936
+			"controlX": 547,
+			"controlY": 3940
 		},
 		{
 			"a": "fuel_1",
 			"b": "fuel_2",
-			"controlX": 3008,
-			"controlY": 2707
+			"controlX": 2995,
+			"controlY": 2854
 		},
 		{
 			"a": "auxiliary_fuel_tanks_1",
 			"b": "fuel_1",
-			"controlX": 2755,
-			"controlY": 2680
+			"controlX": 2742,
+			"controlY": 2827
 		},
 		{
 			"a": "engine_durability_and_sensor_profile_1",
 			"b": "engine_durability_and_sensor_profile_2",
-			"controlX": -1162,
-			"controlY": 4036
+			"controlX": -1045,
+			"controlY": 4072
 		},
 		{
 			"a": "engine_durability_and_sensor_profile_1",
 			"b": "insulated_engine_assembly_1",
-			"controlX": -1193,
-			"controlY": 3783
+			"controlX": -1076,
+			"controlY": 3819
 		},
 		{
 			"a": "affinity_87",
 			"b": "affinity_88",
-			"controlX": -2087,
-			"controlY": 2762
+			"controlX": -1393,
+			"controlY": 3142
 		},
 		{
 			"a": "militarized_subsystems_1",
 			"b": "affinity_87",
-			"controlX": -2310,
-			"controlY": 2885
+			"controlX": -1616,
+			"controlY": 3265
 		},
 		{
 			"a": "crew_capacity_1",
 			"b": "crew_capacity_2",
-			"controlX": -2454,
-			"controlY": 579
+			"controlX": -2505,
+			"controlY": 396
 		},
 		{
 			"a": "additional_berthing_1",
 			"b": "crew_capacity_2",
-			"controlX": -2257,
-			"controlY": 418
+			"controlX": -2308,
+			"controlY": 235
 		},
 		{
 			"a": "flux_distributor_1",
@@ -13275,14 +13186,14 @@
 		{
 			"a": "armor_4",
 			"b": "armor_5",
-			"controlX": 427,
-			"controlY": 3353
+			"controlX": 454,
+			"controlY": 3373
 		},
 		{
 			"a": "affinity_93",
 			"b": "affinity_96",
-			"controlX": 604,
-			"controlY": 4190
+			"controlX": 547,
+			"controlY": 4194
 		},
 		{
 			"a": "flux_dissipation_1",
@@ -13305,26 +13216,26 @@
 		{
 			"a": "less_emp_damage_taken_1",
 			"b": "vent_rate_and_emp_damage_1",
-			"controlX": 1106,
-			"controlY": -3156
+			"controlX": 1148,
+			"controlY": -3161
 		},
 		{
 			"a": "increased_vent_rate_1",
 			"b": "vent_rate_and_emp_damage_1",
-			"controlX": 1286,
-			"controlY": -3156
+			"controlX": 1328,
+			"controlY": -3161
 		},
 		{
 			"a": "resistant_flux_conduits_1",
 			"b": "increased_vent_rate_1",
-			"controlX": 1286,
-			"controlY": -3336
+			"controlX": 1328,
+			"controlY": -3341
 		},
 		{
 			"a": "less_emp_damage_taken_1",
 			"b": "resistant_flux_conduits_1",
-			"controlX": 1106,
-			"controlY": -3336
+			"controlX": 1148,
+			"controlY": -3341
 		},
 		{
 			"a": "ballistic_and_energy_weapon_range_while_escorting_1",
@@ -13395,8 +13306,8 @@
 		{
 			"a": "armor_4",
 			"b": "shield_shunt_1",
-			"controlX": 454,
-			"controlY": 3507
+			"controlX": 481,
+			"controlY": 3527
 		},
 		{
 			"a": "energy_weapon_flux_cost_3",
@@ -13663,64 +13574,40 @@
 			"controlY": 15492
 		},
 		{
-			"a": "weapon_turn_rate_1",
-			"b": "weapon_turn_rate_3",
-			"controlX": -1887,
-			"controlY": 1543
-		},
-		{
-			"a": "advanced_turret_gyros_1",
-			"b": "weapon_turn_rate_3",
-			"controlX": -1887,
-			"controlY": 1797
-		},
-		{
-			"a": "crew_capacity_1",
-			"b": "crew_capacity_9",
-			"controlX": -2293,
-			"controlY": 776
-		},
-		{
-			"a": "additional_berthing_1",
-			"b": "crew_capacity_9",
-			"controlX": -2096,
-			"controlY": 615
-		},
-		{
 			"a": "affinity_77",
 			"b": "affinity_78",
-			"controlX": -3528,
-			"controlY": -2115
+			"controlX": -3438,
+			"controlY": -2067
 		},
 		{
 			"a": "subroutine_socket_12",
 			"b": "affinity_78",
-			"controlX": -3316,
-			"controlY": -2115
+			"controlX": -3438,
+			"controlY": -1855
 		},
 		{
 			"a": "affinity_82",
 			"b": "affinity_85",
-			"controlX": 3128,
-			"controlY": -2560
+			"controlX": 4070,
+			"controlY": -2965
 		},
 		{
 			"a": "subroutine_socket_19",
 			"b": "affinity_85",
-			"controlX": 3128,
-			"controlY": -2348
+			"controlX": 3954,
+			"controlY": -3131
 		},
 		{
 			"a": "affinity_86",
 			"b": "affinity_89",
-			"controlX": -347,
-			"controlY": 4274
+			"controlX": 397,
+			"controlY": 4941
 		},
 		{
 			"a": "subroutine_socket_20",
 			"b": "affinity_89",
-			"controlX": -347,
-			"controlY": 4062
+			"controlX": 609,
+			"controlY": 4953
 		},
 		{
 			"a": "affinity_130",
@@ -13903,40 +13790,28 @@
 			"controlY": -1434
 		},
 		{
-			"a": "flux_capacity_1",
-			"b": "flux_capacity_2",
-			"controlX": 1591,
-			"controlY": -3943
-		},
-		{
-			"a": "flux_capacity_2",
-			"b": "flux_coil_adjunct_1",
-			"controlX": 1591,
-			"controlY": -3689
-		},
-		{
 			"a": "ballistic_and_energy_weapon_range_1",
 			"b": "ballistic_and_energy_weapon_range_2",
-			"controlX": -2394,
-			"controlY": -2355
+			"controlX": -2741,
+			"controlY": -2527
 		},
 		{
 			"a": "ballistic_and_energy_weapon_range_1",
 			"b": "integrated_targeting_unit_1",
-			"controlX": -2493,
-			"controlY": -2490
+			"controlX": -2840,
+			"controlY": -2662
 		},
 		{
 			"a": "ballistic_and_energy_weapon_range_3",
 			"b": "ballistic_and_energy_weapon_range_4",
-			"controlX": 3510,
-			"controlY": 169
+			"controlX": 3609,
+			"controlY": 287
 		},
 		{
 			"a": "ballistic_and_energy_weapon_range_3",
 			"b": "dedicated_targeting_core_1",
-			"controlX": 3587,
-			"controlY": 299
+			"controlX": 3686,
+			"controlY": 417
 		},
 		{
 			"a": "affinity_46",
@@ -14811,14 +14686,14 @@
 		{
 			"a": "ballistic_or_energy_weapon_damage_1",
 			"b": "ballistic_or_energy_weapon_damage_2",
-			"controlX": 4841,
-			"controlY": 1302
+			"controlX": 4906,
+			"controlY": 1454
 		},
 		{
 			"a": "ballistic_or_energy_weapon_damage_2",
 			"b": "anti_armor_ammunition_1",
-			"controlX": 5103,
-			"controlY": 1240
+			"controlX": 5168,
+			"controlY": 1392
 		},
 		{
 			"a": "greater_low_tech_affinity_1",
@@ -14847,74 +14722,74 @@
 		{
 			"a": "ammo_capacity_4",
 			"b": "ammo_capacity_5",
-			"controlX": 1975,
-			"controlY": 4734
+			"controlX": 2423,
+			"controlY": 4332
 		},
 		{
 			"a": "ammo_capacity_5",
 			"b": "reloader_1",
-			"controlX": 2002,
-			"controlY": 4888
+			"controlX": 2450,
+			"controlY": 4486
 		},
 		{
 			"a": "more_hull_12",
 			"b": "more_hull_13",
-			"controlX": 1018,
-			"controlY": 5295
+			"controlX": 1588,
+			"controlY": 5171
 		},
 		{
 			"a": "more_hull_13",
 			"b": "hullfoam_dispenser_1",
-			"controlX": 874,
-			"controlY": 5069
+			"controlX": 1444,
+			"controlY": 4945
 		},
 		{
 			"a": "armor_19",
 			"b": "armor_21",
-			"controlX": 5390,
-			"controlY": -822
+			"controlX": 5322,
+			"controlY": -875
 		},
 		{
 			"a": "armor_21",
 			"b": "integrated_armor_1",
-			"controlX": 5390,
-			"controlY": -642
+			"controlX": 5322,
+			"controlY": -695
 		},
 		{
 			"a": "shield_flux_damage_reduction_5",
 			"b": "shield_flux_damage_reduction_6",
-			"controlX": -1014,
-			"controlY": 5403
+			"controlX": -600,
+			"controlY": 5332
 		},
 		{
 			"a": "shield_flux_damage_reduction_6",
 			"b": "unstable_shields_1",
-			"controlX": -859,
-			"controlY": 5184
+			"controlX": -445,
+			"controlY": 5113
 		},
 		{
 			"a": "crew_capacity_10",
 			"b": "crew_capacity_11",
-			"controlX": -2065,
-			"controlY": 4725
+			"controlX": -1848,
+			"controlY": 4753
 		},
 		{
 			"a": "crew_capacity_11",
 			"b": "bombardment_package_1",
-			"controlX": -2092,
-			"controlY": 4879
+			"controlX": -1875,
+			"controlY": 4907
 		},
 		{
 			"a": "fuel_7",
 			"b": "fuel_8",
-			"controlX": -4057,
-			"controlY": 3152
+			"controlX": -4258,
+			"controlY": 2926
 		},
 		{
 			"a": "fuel_8",
 			"b": "fuel_additive_1",
-			"controlX": -4139,
-			"controlY": 3284
+			"controlX": -4340,
+			"controlY": 3058
 		},
 		{
 			"a": "greater_midline_affinity_1",
@@ -14931,62 +14806,62 @@
 		{
 			"a": "fuel_or_cargo_capacity_1",
 			"b": "fuel_or_cargo_capacity_2",
-			"controlX": -4953,
-			"controlY": 869
+			"controlX": -5276,
+			"controlY": 705
 		},
 		{
 			"a": "fuel_or_cargo_capacity_2",
 			"b": "exploration_refit_1",
-			"controlX": -5214,
-			"controlY": 804
+			"controlX": -5008,
+			"controlY": 705
 		},
 		{
 			"a": "missile_weapon_damage_11",
 			"b": "missile_weapon_damage_12",
-			"controlX": -5283,
-			"controlY": -649
+			"controlX": -5209,
+			"controlY": -965
 		},
 		{
 			"a": "missile_weapon_damage_12",
 			"b": "missile_prefabricator_1",
-			"controlX": -5015,
-			"controlY": -649
+			"controlX": -4941,
+			"controlY": -965
 		},
 		{
 			"a": "missile_top_speed_3",
 			"b": "missile_top_speed_4",
-			"controlX": -4646,
-			"controlY": -1711
+			"controlX": -4684,
+			"controlY": -1646
 		},
 		{
 			"a": "missile_top_speed_4",
 			"b": "torpedo_spec_1",
-			"controlX": -4852,
-			"controlY": -1883
+			"controlX": -4585,
+			"controlY": -1891
 		},
 		{
 			"a": "weapon_fire_rate_3",
 			"b": "weapon_fire_rate_4",
-			"controlX": -4700,
-			"controlY": -2556
+			"controlX": -4654,
+			"controlY": -2496
 		},
 		{
 			"a": "weapon_fire_rate_4",
 			"b": "split_chamber_1",
-			"controlX": -4521,
-			"controlY": -2539
+			"controlX": -4474,
+			"controlY": -2480
 		},
 		{
 			"a": "weapon_fire_rate_3",
 			"b": "weapon_fire_rate_5",
-			"controlX": -4683,
-			"controlY": -2735
+			"controlX": -4638,
+			"controlY": -2676
 		},
 		{
 			"a": "weapon_fire_rate_5",
 			"b": "split_chamber_1",
-			"controlX": -4504,
-			"controlY": -2718
+			"controlX": -4458,
+			"controlY": -2660
 		},
 		{
 			"a": "beam_weapon_damage_9",
@@ -15051,14 +14926,14 @@
 		{
 			"a": "vent_rate_and_emp_damage_2",
 			"b": "vent_rate_and_emp_damage_3",
-			"controlX": 4152,
-			"controlY": -2913
+			"controlX": 4981,
+			"controlY": 561
 		},
 		{
 			"a": "vent_rate_and_emp_damage_3",
 			"b": "emergency_venting_system_1",
-			"controlX": 4255,
-			"controlY": -3029
+			"controlX": 5135,
+			"controlY": 582
 		},
 		{
 			"a": "top_speed_12",
@@ -15081,14 +14956,14 @@
 		{
 			"a": "weapon_turn_rate_4",
 			"b": "weapon_turn_rate_5",
-			"controlX": 75,
-			"controlY": 5072
+			"controlX": 765,
+			"controlY": 5544
 		},
 		{
 			"a": "weapon_turn_rate_5",
 			"b": "stiff_mounts_1",
-			"controlX": -85,
-			"controlY": 5288
+			"controlX": 765,
+			"controlY": 5276
 		},
 		{
 			"a": "hyper_engine_upgrade_1",
@@ -15268,25 +15143,61 @@
 			"a": "greater_high_tech_affinity_3",
 			"b": "greater_high_tech_affinity_4",
 			"controlX": 77,
-			"controlY": -5369
+			"controlY": -5268
 		},
 		{
 			"a": "greater_high_tech_affinity_4",
 			"b": "high_tech_mastery_1",
 			"controlX": 0,
-			"controlY": -5234
+			"controlY": -5133
 		},
 		{
 			"a": "non_beam_energy_weapon_damage_10",
 			"b": "non_beam_energy_weapon_damage_9",
-			"controlX": 2592,
-			"controlY": 4198
+			"controlX": 727,
+			"controlY": -5370
 		},
 		{
 			"a": "modular_bolt_coherer_1",
 			"b": "non_beam_energy_weapon_damage_10",
-			"controlX": 2634,
-			"controlY": 4464
+			"controlX": 769,
+			"controlY": -5104
+		},
+		{
+			"a": "ballistic_and_energy_weapon_range_8",
+			"b": "ballistic_and_energy_weapon_range_9",
+			"controlX": -2194,
+			"controlY": 2768
+		},
+		{
+			"a": "ballistic_and_energy_weapon_range_9",
+			"b": "unified_targeting_core_1",
+			"controlX": -2332,
+			"controlY": 2998
+		},
+		{
+			"a": "strikecraft_weapon_damage_10",
+			"b": "strikecraft_weapon_damage_11",
+			"controlX": -3482,
+			"controlY": 3817
+		},
+		{
+			"a": "modular_fleet_override_1",
+			"b": "strikecraft_weapon_damage_11",
+			"controlX": -3747,
+			"controlY": 3862
+		},
+		{
+			"a": "efficiency_overhaul_1",
+			"b": "fuel_or_cargo_capacity_4",
+			"controlX": -2589,
+			"controlY": -366
+		},
+		{
+			"a": "fuel_or_cargo_capacity_3",
+			"b": "fuel_or_cargo_capacity_4",
+			"controlX": -2376,
+			"controlY": -529
 		}
 	],
 	"hiddenConnectors": [
@@ -15306,8 +15217,8 @@
 	"orbitAnchors": [
 		{
 			"id": "augmented_drive_field_anchor_1",
-			"x": 2672,
-			"y": -2896,
+			"x": 2713,
+			"y": -3003,
 			"radius": 180
 		},
 		{
@@ -15324,20 +15235,20 @@
 		},
 		{
 			"id": "additional_berthing_anchor",
-			"x": -2275,
-			"y": 597,
+			"x": -2326,
+			"y": 414,
 			"radius": 180
 		},
 		{
 			"id": "militarized_subsystems_anchor",
-			"x": -2137,
-			"y": 2935,
+			"x": -1443,
+			"y": 3315,
 			"radius": 180
 		},
 		{
 			"id": "insulated_engine_assembly_anchor",
-			"x": -1051,
-			"y": 3894,
+			"x": -934,
+			"y": 3930,
 			"radius": 180
 		},
 		{
@@ -15348,14 +15259,14 @@
 		},
 		{
 			"id": "augmented_drive_field_anchor_2",
-			"x": 731,
-			"y": 4063,
+			"x": 674,
+			"y": 4067,
 			"radius": 180
 		},
 		{
 			"id": "flat_fuel_anchor",
-			"x": 2895,
-			"y": 2567,
+			"x": 2882,
+			"y": 2714,
 			"radius": 180
 		},
 		{
@@ -15421,8 +15332,8 @@
 		},
 		{
 			"id": "anchor_8",
-			"x": 1464,
-			"y": -3816,
+			"x": 1653,
+			"y": -3773,
 			"radius": 180
 		},
 		{
@@ -15433,8 +15344,8 @@
 		},
 		{
 			"id": "anchor_10",
-			"x": 485,
-			"y": 3422,
+			"x": 512,
+			"y": 3442,
 			"radius": 180,
 			"shape": "triangle",
 			"rotation": 140
@@ -15459,8 +15370,8 @@
 		},
 		{
 			"id": "anchor_15",
-			"x": 2743,
-			"y": -2201,
+			"x": 2954,
+			"y": -2289,
 			"radius": 180,
 			"shape": "triangle",
 			"rotation": 74.2
@@ -15500,14 +15411,14 @@
 		},
 		{
 			"id": "anchor_23",
-			"x": -2340,
-			"y": 35,
+			"x": -2641,
+			"y": 4658,
 			"radius": 180
 		},
 		{
 			"id": "anchor_24",
-			"x": -2908,
-			"y": -2796,
+			"x": -5288,
+			"y": -431,
 			"radius": 180
 		},
 		{
@@ -15524,8 +15435,8 @@
 		},
 		{
 			"id": "anchor_28",
-			"x": -1659,
-			"y": -1188,
+			"x": -1543,
+			"y": -1276,
 			"radius": 180
 		},
 		{
@@ -15740,8 +15651,8 @@
 		},
 		{
 			"id": "anchor_58",
-			"x": -3609,
-			"y": -572,
+			"x": -3748,
+			"y": -581,
 			"radius": 180
 		},
 		{
@@ -15752,8 +15663,8 @@
 		},
 		{
 			"id": "anchor_60",
-			"x": 1196,
-			"y": -3246,
+			"x": 1238,
+			"y": -3251,
 			"radius": 180,
 			"shape": "square",
 			"rotation": 44.9
@@ -15852,20 +15763,20 @@
 		},
 		{
 			"id": "anchor_81",
-			"x": -3422,
-			"y": -2221,
+			"x": -3544,
+			"y": -1961,
 			"radius": 150
 		},
 		{
 			"id": "anchor_83",
-			"x": 3234,
-			"y": -2454,
+			"x": 3921,
+			"y": -2985,
 			"radius": 150
 		},
 		{
 			"id": "anchor_84",
-			"x": -241,
-			"y": 4168,
+			"x": 509,
+			"y": 4841,
 			"radius": 150
 		},
 		{
@@ -15966,16 +15877,16 @@
 		},
 		{
 			"id": "anchor_25",
-			"x": -2482,
-			"y": -2394,
+			"x": -2829,
+			"y": -2566,
 			"radius": 193,
 			"shape": "triangle",
 			"rotation": 53.6
 		},
 		{
 			"id": "anchor_125",
-			"x": 3511,
-			"y": 256,
+			"x": 3610,
+			"y": 374,
 			"radius": 175,
 			"shape": "triangle",
 			"rotation": 59.6
@@ -16000,8 +15911,8 @@
 		},
 		{
 			"id": "anti_armor_ammunition_anchor",
-			"x": 5003,
-			"y": 1402,
+			"x": 5068,
+			"y": 1554,
 			"radius": 190
 		},
 		{
@@ -16022,44 +15933,44 @@
 		},
 		{
 			"id": "reloader_anchor",
-			"x": 2033,
-			"y": 4803,
+			"x": 2481,
+			"y": 4401,
 			"radius": 180,
 			"shape": "triangle",
 			"rotation": 140.1
 		},
 		{
 			"id": "hullfoam_dispenser_anchor",
-			"x": 1059,
-			"y": 5110,
+			"x": 1629,
+			"y": 4986,
 			"radius": 190
 		},
 		{
 			"id": "integrated_armor_anchor",
-			"x": 5300,
-			"y": -732,
+			"x": 5412,
+			"y": -785,
 			"radius": 180,
 			"shape": "square",
 			"rotation": 135
 		},
 		{
 			"id": "unstable_shields_anchor",
-			"x": -1046,
-			"y": 5216,
+			"x": -632,
+			"y": 5145,
 			"radius": 190
 		},
 		{
 			"id": "bombardment_package_anchor",
-			"x": -2123,
-			"y": 4794,
+			"x": -1906,
+			"y": 4822,
 			"radius": 180,
 			"shape": "triangle",
 			"rotation": 219.9
 		},
 		{
 			"id": "fuel_additive_anchor",
-			"x": -4060,
-			"y": 3242,
+			"x": -4261,
+			"y": 3016,
 			"radius": 180,
 			"shape": "triangle",
 			"rotation": 182
@@ -16074,26 +15985,32 @@
 		},
 		{
 			"id": "exploration_refit_anchor",
-			"x": -5116,
-			"y": 967,
+			"x": -5142,
+			"y": 839,
+			"radius": 190
+		},
+		{
+			"id": "efficiency_overhaul_anchor",
+			"x": -2401,
+			"y": -341,
 			"radius": 190
 		},
 		{
 			"id": "missile_prefabricator_anchor",
-			"x": -5149,
-			"y": -783,
+			"x": -5075,
+			"y": -1099,
 			"radius": 190
 		},
 		{
 			"id": "torpedo_spec_anchor",
-			"x": -4835,
-			"y": -1694,
+			"x": -4761,
+			"y": -1820,
 			"radius": 190
 		},
 		{
 			"id": "split_chamber_anchor",
-			"x": -4602,
-			"y": -2637,
+			"x": -4556,
+			"y": -2578,
 			"radius": 180,
 			"shape": "square",
 			"rotation": 50.2
@@ -16121,7 +16038,7 @@
 		{
 			"id": "high_tech_mastery_anchor",
 			"x": -1,
-			"y": -5324,
+			"y": -5223,
 			"radius": 180,
 			"shape": "triangle",
 			"rotation": 239.4
@@ -16140,11 +16057,11 @@
 		},
 		{
 			"id": "emergency_venting_system_anchor",
-			"x": 4170,
-			"y": -3001,
+			"x": 5064,
+			"y": 527,
 			"radius": 180,
 			"shape": "triangle",
-			"rotation": 11.7
+			"rotation": 67.7
 		},
 		{
 			"id": "hyper_engine_upgrade_anchor",
@@ -16162,14 +16079,14 @@
 		},
 		{
 			"id": "stiff_mounts_anchor",
-			"x": -113,
-			"y": 5100,
+			"x": 899,
+			"y": 5410,
 			"radius": 190
 		},
 		{
 			"id": "unified_targeting_core_anchor",
-			"x": 880,
-			"y": -5257,
+			"x": -2148,
+			"y": 2952,
 			"radius": 190
 		},
 		{
@@ -16180,14 +16097,14 @@
 		},
 		{
 			"id": "modular_fleet_override_anchor",
-			"x": -3466,
-			"y": 3782,
+			"x": -3637,
+			"y": 3707,
 			"radius": 190
 		},
 		{
 			"id": "modular_bolt_coherer_anchor",
-			"x": 2746,
-			"y": 4310,
+			"x": 881,
+			"y": -5258,
 			"radius": 190
 		}
 	],
