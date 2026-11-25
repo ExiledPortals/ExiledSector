@@ -13,6 +13,7 @@
 	"ruleCommandPackages":[
 		"exiledsector.charts.run",
 		"exiledsector.ui.chart",
+		"exiledsector.ui.anchor",
 	],
 	"graphics":{
 		"illustrations":{

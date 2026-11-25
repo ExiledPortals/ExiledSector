@@ -11,3 +11,6 @@ $market.isSurveyed",ExiledSectorExcavationOption,,,"Offers a Star Chart excavati
 exiledSector_excavationSel,DialogOptionSelected,$option == exiledSector_excavation,ExiledSectorExcavationOption open,,,
 exiledSector_officerGreeting,OpenCommLink,$entity.exiledSector_officerFleet score:20000,"ShowDefaultVisual
 ExiledSectorOfficerGreeting",,,"An atlas officer greets the player with their latest history, then cuts the link, since chart fleets ignore comms"
+exiledSector_midnightAnchorOption,PopulateOptions,"$isPerson
+$id == nex_dissonant",ExiledSectorAnchorSaleOption wormhole_anchor_redacted FRIENDLY,,,"Nexerelin's Midnight Dissonant at Prism Freeport sells [REDACTED] anchors at the price in wormhole_anchors.csv; greyed out until she is Friendly toward the player; the command checks the skill tree switch and whether the anchor can be obtained yet"
+exiledSector_midnightAnchorSel,DialogOptionSelected,$option == exiledSector_buyAnchor_wormhole_anchor_redacted,ExiledSectorAnchorSaleOption wormhole_anchor_redacted FRIENDLY buy,,,
