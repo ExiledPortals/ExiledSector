@@ -27,6 +27,21 @@ class DescribedEffectsTest {
     }
 
     @Test
+    void solarisOverdriveListsItsBonusesUnderTheDurationAndEndsOnTheCooldown() {
+        List<String> lines = plainLines(new SkillTypeEffect(WeaponSkillEffect.SOLARIS_OVERDRIVE_SECONDS_FLAT, 4f),
+                new SkillTypeEffect(WeaponSkillEffect.SOLARIS_OVERDRIVE_PROJECTILE_SPEED_PERCENT, 50f),
+                new SkillTypeEffect(WeaponSkillEffect.SOLARIS_OVERDRIVE_RATE_OF_FIRE_PERCENT, 25f));
+
+        assertEquals(List.of("""
+                For 4 seconds after this ship's system activates:
+                • Weapons cost no flux to fire
+                • 50% increased weapon projectile speed
+                • 25% increased weapon rate of fire
+
+                Cooldown: 60s"""), lines);
+    }
+
+    @Test
     void aCompanionWithoutItsParentKeepsItsOwnLine() {
         List<String> lines = plainLines(new SkillTypeEffect(WeaponSkillEffect.PIRATE_FRENZY_SECONDS_FLAT, 5f));
 

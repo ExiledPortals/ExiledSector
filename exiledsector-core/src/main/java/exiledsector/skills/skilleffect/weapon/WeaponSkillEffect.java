@@ -24,6 +24,8 @@ import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.StatTarget;
 import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import static exiledsector.skills.skilleffect.Backings.flag;
@@ -257,13 +259,39 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
     SOLARIS_OVERDRIVE_SECONDS_FLAT(listener(SolarisOverdriveListener.SECONDS_KEY, SolarisOverdriveListener.class, SolarisOverdriveListener::new)) {
         @Override
         public StyledText description(float magnitude) {
-            return EffectText.msg(this).arg("value", magnitude).arg("cooldown", SolarisOverdriveListener.COOLDOWN_SECONDS).styled();
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            List<StyledText> lines = new ArrayList<>();
+            lines.add(EffectText.msg(this).arg("value", magnitude).styled());
+            lines.add(EffectText.msg(this, "noFlux").styled());
+            for (SkillEffect bonus : List.of(SOLARIS_OVERDRIVE_PROJECTILE_SPEED_PERCENT, SOLARIS_OVERDRIVE_RATE_OF_FIRE_PERCENT)) {
+                float bonusMagnitude = context.magnitudeOf(bonus);
+                if (bonusMagnitude != 0f) {
+                    lines.add(EffectText.msg(bonus, "bullet").arg("value", bonusMagnitude).styled());
+                }
+            }
+            lines.add(StyledText.EMPTY);
+            lines.add(EffectText.msg(this, "cooldown").arg("cooldown", SolarisOverdriveListener.COOLDOWN_SECONDS).styled());
+            return StyledText.join(StyledText.of("\n"), lines);
         }
     },
     SOLARIS_OVERDRIVE_PROJECTILE_SPEED_PERCENT(listener(SolarisOverdriveListener.PROJECTILE_SPEED_PERCENT_KEY, SolarisOverdriveListener.class,
-            SolarisOverdriveListener::new)),
+            SolarisOverdriveListener::new)) {
+        @Override
+        public Set<SkillEffect> refines() {
+            return Set.of(SOLARIS_OVERDRIVE_SECONDS_FLAT);
+        }
+    },
     SOLARIS_OVERDRIVE_RATE_OF_FIRE_PERCENT(listener(SolarisOverdriveListener.RATE_OF_FIRE_PERCENT_KEY, SolarisOverdriveListener.class,
-            SolarisOverdriveListener::new)),
+            SolarisOverdriveListener::new)) {
+        @Override
+        public Set<SkillEffect> refines() {
+            return Set.of(SOLARIS_OVERDRIVE_SECONDS_FLAT);
+        }
+    },
     SHROUDED_LENS_DAMAGE_PERCENT(listener(ShroudedDamageListener.LENS_DAMAGE_PERCENT_KEY, ShroudedDamageListener.class,
             ShroudedDamageListener::new)),
     RIFT_LIGHTNING_DAMAGE_PERCENT(listener(ShroudedDamageListener.RIFT_LIGHTNING_DAMAGE_PERCENT_KEY, ShroudedDamageListener.class,

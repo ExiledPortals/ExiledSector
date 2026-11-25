@@ -3652,12 +3652,12 @@ effect|SOLARIS_OVERDRIVE_RATE_OF_FIRE_PERCENT|12.5	0	<good>12.5%</good> increase
 effect|SOLARIS_OVERDRIVE_RATE_OF_FIRE_PERCENT|100.0	0	<good>100%</good> increased weapon rate of fire for those seconds.
 effect|SOLARIS_OVERDRIVE_RATE_OF_FIRE_PERCENT|-10.0	0	<good>-10%</good> increased weapon rate of fire for those seconds.
 effect|SOLARIS_OVERDRIVE_RATE_OF_FIRE_PERCENT|-12.5	0	<good>-12.5%</good> increased weapon rate of fire for those seconds.
-effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|1.0	0	Weapons cost no flux to fire for <good>1</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|10.0	0	Weapons cost no flux to fire for <good>10</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|12.5	0	Weapons cost no flux to fire for <good>12.5</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|100.0	0	Weapons cost no flux to fire for <good>100</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|-10.0	0	Weapons cost no flux to fire for <good>-10</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|-12.5	0	Weapons cost no flux to fire for <good>-12.5</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
+effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|1.0	0	For <good>1</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n\nCooldown: <hl>60</hl>s
+effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|10.0	0	For <good>10</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n\nCooldown: <hl>60</hl>s
+effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|12.5	0	For <good>12.5</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n\nCooldown: <hl>60</hl>s
+effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|100.0	0	For <good>100</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n\nCooldown: <hl>60</hl>s
+effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|-10.0	0	For <good>-10</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n\nCooldown: <hl>60</hl>s
+effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|-12.5	0	For <good>-12.5</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n\nCooldown: <hl>60</hl>s
 effect|STARDUST_MOTE_DAMAGE_FLAT|1.0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>1</good> energy damage and <good>1</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
 effect|STARDUST_MOTE_DAMAGE_FLAT|10.0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>10</good> energy damage and <good>10</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
 effect|STARDUST_MOTE_DAMAGE_FLAT|12.5	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>12.5</good> energy damage and <good>12.5</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
@@ -16368,71 +16368,41 @@ integrated|tania_rise_from_the_ashes|CAPITAL_SHIP|1	0	Once per battle, the hit t
 integrated|tania_rise_from_the_ashes|CAPITAL_SHIP|2	0	Surviving that hit restores <good>50%</good> of maximum armor to every armor cell.
 integrated|tania_rise_from_the_ashes|CAPITAL_SHIP|3	0	<builtIn>75%</builtIn> less damage taken for <hl>6</hl> seconds after surviving that hit.
 flavour|tania_solaris_overdrive	0	The Aracari is a prime example of antique thermo-dynamic engineering, with its Solaris Phalanx system allowing weapons to fire without directly drawing from the main flux grid. By analyzing old Farige databanks, your crew is now able to mimic its functionality in a small scale basis.
-type|tania_solaris_overdrive|null|0	0	Weapons cost no flux to fire for <good>4</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-type|tania_solaris_overdrive|null|1	0	<good>50%</good> increased weapon projectile speed for those seconds.
-type|tania_solaris_overdrive|null|2	0	<good>25%</good> increased weapon rate of fire for those seconds.
-type|tania_solaris_overdrive|FRIGATE|0	0	Weapons cost no flux to fire for <good>4</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-type|tania_solaris_overdrive|FRIGATE|1	0	<good>50%</good> increased weapon projectile speed for those seconds.
-type|tania_solaris_overdrive|FRIGATE|2	0	<good>25%</good> increased weapon rate of fire for those seconds.
-type|tania_solaris_overdrive|DESTROYER|0	0	Weapons cost no flux to fire for <good>4</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-type|tania_solaris_overdrive|DESTROYER|1	0	<good>50%</good> increased weapon projectile speed for those seconds.
-type|tania_solaris_overdrive|DESTROYER|2	0	<good>25%</good> increased weapon rate of fire for those seconds.
-type|tania_solaris_overdrive|CRUISER|0	0	Weapons cost no flux to fire for <good>4</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-type|tania_solaris_overdrive|CRUISER|1	0	<good>50%</good> increased weapon projectile speed for those seconds.
-type|tania_solaris_overdrive|CRUISER|2	0	<good>25%</good> increased weapon rate of fire for those seconds.
-type|tania_solaris_overdrive|CAPITAL_SHIP|0	0	Weapons cost no flux to fire for <good>4</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-type|tania_solaris_overdrive|CAPITAL_SHIP|1	0	<good>50%</good> increased weapon projectile speed for those seconds.
-type|tania_solaris_overdrive|CAPITAL_SHIP|2	0	<good>25%</good> increased weapon rate of fire for those seconds.
-integrable|tania_solaris_overdrive|null|0	0	Weapons cost no flux to fire for <good>4</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-integrable|tania_solaris_overdrive|null|1	0	<good>50%</good> increased weapon projectile speed for those seconds.
-integrable|tania_solaris_overdrive|null|2	0	<good>25%</good> increased weapon rate of fire for those seconds.
-integrable|tania_solaris_overdrive|null|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|tania_solaris_overdrive|null|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|tania_solaris_overdrive|null|5	0	Instead grants: Weapons cost no flux to fire for <builtIn>6</builtIn> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-integrable|tania_solaris_overdrive|FRIGATE|0	0	Weapons cost no flux to fire for <good>4</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-integrable|tania_solaris_overdrive|FRIGATE|1	0	<good>50%</good> increased weapon projectile speed for those seconds.
-integrable|tania_solaris_overdrive|FRIGATE|2	0	<good>25%</good> increased weapon rate of fire for those seconds.
-integrable|tania_solaris_overdrive|FRIGATE|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|tania_solaris_overdrive|FRIGATE|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|tania_solaris_overdrive|FRIGATE|5	0	Instead grants: Weapons cost no flux to fire for <builtIn>6</builtIn> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-integrable|tania_solaris_overdrive|DESTROYER|0	0	Weapons cost no flux to fire for <good>4</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-integrable|tania_solaris_overdrive|DESTROYER|1	0	<good>50%</good> increased weapon projectile speed for those seconds.
-integrable|tania_solaris_overdrive|DESTROYER|2	0	<good>25%</good> increased weapon rate of fire for those seconds.
-integrable|tania_solaris_overdrive|DESTROYER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|tania_solaris_overdrive|DESTROYER|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|tania_solaris_overdrive|DESTROYER|5	0	Instead grants: Weapons cost no flux to fire for <builtIn>6</builtIn> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-integrable|tania_solaris_overdrive|CRUISER|0	0	Weapons cost no flux to fire for <good>4</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-integrable|tania_solaris_overdrive|CRUISER|1	0	<good>50%</good> increased weapon projectile speed for those seconds.
-integrable|tania_solaris_overdrive|CRUISER|2	0	<good>25%</good> increased weapon rate of fire for those seconds.
-integrable|tania_solaris_overdrive|CRUISER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|tania_solaris_overdrive|CRUISER|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|tania_solaris_overdrive|CRUISER|5	0	Instead grants: Weapons cost no flux to fire for <builtIn>6</builtIn> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-integrable|tania_solaris_overdrive|CAPITAL_SHIP|0	0	Weapons cost no flux to fire for <good>4</good> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-integrable|tania_solaris_overdrive|CAPITAL_SHIP|1	0	<good>50%</good> increased weapon projectile speed for those seconds.
-integrable|tania_solaris_overdrive|CAPITAL_SHIP|2	0	<good>25%</good> increased weapon rate of fire for those seconds.
-integrable|tania_solaris_overdrive|CAPITAL_SHIP|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|tania_solaris_overdrive|CAPITAL_SHIP|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|tania_solaris_overdrive|CAPITAL_SHIP|5	0	Instead grants: Weapons cost no flux to fire for <builtIn>6</builtIn> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
+type|tania_solaris_overdrive|null|0	0	For <good>4</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
+type|tania_solaris_overdrive|FRIGATE|0	0	For <good>4</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
+type|tania_solaris_overdrive|DESTROYER|0	0	For <good>4</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
+type|tania_solaris_overdrive|CRUISER|0	0	For <good>4</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
+type|tania_solaris_overdrive|CAPITAL_SHIP|0	0	For <good>4</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
+integrable|tania_solaris_overdrive|null|0	0	For <good>4</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
+integrable|tania_solaris_overdrive|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|tania_solaris_overdrive|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|tania_solaris_overdrive|null|3	0	Instead grants: For <builtIn>6</builtIn> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
+integrable|tania_solaris_overdrive|FRIGATE|0	0	For <good>4</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
+integrable|tania_solaris_overdrive|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|tania_solaris_overdrive|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|tania_solaris_overdrive|FRIGATE|3	0	Instead grants: For <builtIn>6</builtIn> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
+integrable|tania_solaris_overdrive|DESTROYER|0	0	For <good>4</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
+integrable|tania_solaris_overdrive|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|tania_solaris_overdrive|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|tania_solaris_overdrive|DESTROYER|3	0	Instead grants: For <builtIn>6</builtIn> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
+integrable|tania_solaris_overdrive|CRUISER|0	0	For <good>4</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
+integrable|tania_solaris_overdrive|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|tania_solaris_overdrive|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|tania_solaris_overdrive|CRUISER|3	0	Instead grants: For <builtIn>6</builtIn> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
+integrable|tania_solaris_overdrive|CAPITAL_SHIP|0	0	For <good>4</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
+integrable|tania_solaris_overdrive|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|tania_solaris_overdrive|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|tania_solaris_overdrive|CAPITAL_SHIP|3	0	Instead grants: For <builtIn>6</builtIn> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
 integrated|tania_solaris_overdrive|null|0	0	<builtIn>Integrated</builtIn>
-integrated|tania_solaris_overdrive|null|1	0	Weapons cost no flux to fire for <builtIn>6</builtIn> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-integrated|tania_solaris_overdrive|null|2	0	<good>50%</good> increased weapon projectile speed for those seconds.
-integrated|tania_solaris_overdrive|null|3	0	<good>25%</good> increased weapon rate of fire for those seconds.
+integrated|tania_solaris_overdrive|null|1	0	For <builtIn>6</builtIn> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
 integrated|tania_solaris_overdrive|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|tania_solaris_overdrive|FRIGATE|1	0	Weapons cost no flux to fire for <builtIn>6</builtIn> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-integrated|tania_solaris_overdrive|FRIGATE|2	0	<good>50%</good> increased weapon projectile speed for those seconds.
-integrated|tania_solaris_overdrive|FRIGATE|3	0	<good>25%</good> increased weapon rate of fire for those seconds.
+integrated|tania_solaris_overdrive|FRIGATE|1	0	For <builtIn>6</builtIn> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
 integrated|tania_solaris_overdrive|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|tania_solaris_overdrive|DESTROYER|1	0	Weapons cost no flux to fire for <builtIn>6</builtIn> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-integrated|tania_solaris_overdrive|DESTROYER|2	0	<good>50%</good> increased weapon projectile speed for those seconds.
-integrated|tania_solaris_overdrive|DESTROYER|3	0	<good>25%</good> increased weapon rate of fire for those seconds.
+integrated|tania_solaris_overdrive|DESTROYER|1	0	For <builtIn>6</builtIn> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
 integrated|tania_solaris_overdrive|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|tania_solaris_overdrive|CRUISER|1	0	Weapons cost no flux to fire for <builtIn>6</builtIn> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-integrated|tania_solaris_overdrive|CRUISER|2	0	<good>50%</good> increased weapon projectile speed for those seconds.
-integrated|tania_solaris_overdrive|CRUISER|3	0	<good>25%</good> increased weapon rate of fire for those seconds.
+integrated|tania_solaris_overdrive|CRUISER|1	0	For <builtIn>6</builtIn> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
 integrated|tania_solaris_overdrive|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|tania_solaris_overdrive|CAPITAL_SHIP|1	0	Weapons cost no flux to fire for <builtIn>6</builtIn> seconds after this ship's system activates, at most once every <hl>60</hl> seconds.
-integrated|tania_solaris_overdrive|CAPITAL_SHIP|2	0	<good>50%</good> increased weapon projectile speed for those seconds.
-integrated|tania_solaris_overdrive|CAPITAL_SHIP|3	0	<good>25%</good> increased weapon rate of fire for those seconds.
+integrated|tania_solaris_overdrive|CAPITAL_SHIP|1	0	For <builtIn>6</builtIn> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n• <good>50%</good> increased weapon projectile speed\n• <good>25%</good> increased weapon rate of fire\n\nCooldown: <hl>60</hl>s
 flavour|tania_thermo_accelerator	0	The legendary NTS Endurance, an Aetos Class Destroyer, managed to nail down multiple enemy frigates at once, protecting its fleet from terrific flankers, thanks to its Thermo-Accelerator system. By understanding the tactics employed by its captain and the ship's overengineered ammo feeders, your crew is now able to draw power from hardpoint weapon mounts so its turret weapons fire cooler in a similar fashion.
 type|tania_thermo_accelerator|null|0	0	Turret weapons have <good>50%</good> reduced flux cost. Hardpoint weapons can't fire.
 type|tania_thermo_accelerator|FRIGATE|0	0	Turret weapons have <good>50%</good> reduced flux cost. Hardpoint weapons can't fire.
