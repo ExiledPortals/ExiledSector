@@ -96,6 +96,20 @@ public enum OnHitSkillEffect implements BackedSkillEffect {
             return RiftStrike.describe(EffectText.msg(this).arg("value", magnitude));
         }
     },
+    DAWNSTAR_REWIRED_BEAMS(listener(DawnstarRewiringListener.BONUS_PERCENT_KEY, DawnstarRewiringListener.class, DawnstarRewiringListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("proton",DawnstarRewiringListener.scaled(DawnstarRewiringListener.PROTON_DAMAGE, magnitude))
+                    .arg("neutron", DawnstarRewiringListener.scaled(DawnstarRewiringListener.NEUTRON_DAMAGE, magnitude))
+                    .arg("electron", DawnstarRewiringListener.scaled(DawnstarRewiringListener.ELECTRON_EMP, magnitude)).styled();
+        }
+    },
+    MISSILE_HIT_FOCAL_BURST_SHARE_PERCENT(listener(FocalLensListener.SHARE_PERCENT_KEY, FocalLensListener.class, FocalLensListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("range", FocalLensListener.RANGE).styled();
+        }
+    },
     MISSILE_HIT_RIFT_SERIES_CHANCE_PERCENT(listener(ResonatorPayloadListener.CHANCE_PERCENT_KEY, ResonatorPayloadListener.class,
             ResonatorPayloadListener::new)) {
         @Override

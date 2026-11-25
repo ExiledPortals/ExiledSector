@@ -19,6 +19,7 @@ public enum ModCredit {
     RANDOM_ASSORTMENT(VolumeToggles.RANDOM_ASSORTMENT_VOLUMES, "node.modCredit.randomAssortment"),
     NIGHTCROSS(VolumeToggles.NIGHTCROSS_VOLUMES, "node.modCredit.nightcross"),
     TANIA(VolumeToggles.TANIA_VOLUMES, "node.modCredit.tania"),
+    IX_BATTLEGROUP(VolumeToggles.IX_BATTLEGROUP_VOLUMES, "node.modCredit.ixBattlegroup"),
     MORE_HULLMODS("mhmods_", "node.modCredit.moreHullmods"),
     EMERGENT_THREATS("vice_", "node.modCredit.emergentThreats");
 

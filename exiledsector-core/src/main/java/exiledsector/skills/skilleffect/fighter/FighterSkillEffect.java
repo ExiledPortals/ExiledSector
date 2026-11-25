@@ -294,6 +294,13 @@ public enum FighterSkillEffect implements BackedSkillEffect {
             }
         }
     },
+    FIGHTER_RELAY_ARC_DAMAGE_FLAT(listener(TerminusRelayListener.ARC_DAMAGE_KEY, TerminusRelayListener.class, TerminusRelayListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("seconds", TerminusRelayListener.INTERVAL_SECONDS).arg("range", TerminusRelayListener.RANGE)
+                    .arg("value", magnitude).styled();
+        }
+    },
     AUTOFORGE_ESCORT_DRONES_FLAT(listener(AutoforgeEscortsListener.DRONES_KEY, AutoforgeEscortsListener.class, AutoforgeEscortsListener::new)) {
         @Override
         public StyledText description(float magnitude) {

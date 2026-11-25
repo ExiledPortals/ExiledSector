@@ -179,6 +179,13 @@ class ExiledSectorSettingsTest {
     }
 
     @Test
+    void registersTheIxBattlegroupAreaToggleDefaultingToAuto() {
+        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addRadio(eq("exiledSector"),
+                eq(VolumeToggles.IX_BATTLEGROUP_FIELD_ID), anyString(), anyString(), eq(VolumeToggles.AUTO),
+                eq(String.join(",", VolumeToggles.REQUIRED_MOD_OPTIONS)), eq(SkillTreeSettings.skillTreeTab())));
+    }
+
+    @Test
     void registersTheRefitButtonToggleDefaultingToTheButtonUnderTheHullMods() {
         settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addBoolean(eq("exiledSector"),
                 eq(RefitButtonConfig.FIELD_ID), anyString(), anyString(), eq(true), eq("")));

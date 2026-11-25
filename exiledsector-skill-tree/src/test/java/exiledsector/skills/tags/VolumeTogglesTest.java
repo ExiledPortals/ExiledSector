@@ -55,6 +55,15 @@ class VolumeTogglesTest {
     }
 
     @Test
+    void theIxBattlegroupVolumeNeedsIxRevivalAndCanStillBeSwitchedOff() {
+        Set<String> ix = VolumeToggles.IX_BATTLEGROUP_VOLUMES;
+        assertEquals(Set.of(), VolumeToggles.disabledRequiredModVolumes(ix, VolumeToggles.AUTO, true));
+        assertEquals(ix, VolumeToggles.disabledRequiredModVolumes(ix, VolumeToggles.AUTO, false));
+        assertEquals(ix, VolumeToggles.disabledRequiredModVolumes(ix, VolumeToggles.ON, false));
+        assertEquals(ix, VolumeToggles.disabledRequiredModVolumes(ix, VolumeToggles.OFF, true));
+    }
+
+    @Test
     void everyToggledVolumeIsARealVolume() {
         for (Set<String> toggleGroup : VolumeToggles.TOGGLED_VOLUMES) {
             for (String volume : toggleGroup) {

@@ -202,7 +202,30 @@ public enum AuraSkillEffect implements BackedSkillEffect {
         }
     },
     CREW_STEAL_RANGE_FLAT(listener(CrewStealListener.RANGE_KEY, CrewStealListener.class, CrewStealListener::new)),
-    CREW_STEAL_SKELETON_CREW_PERCENT(listener(CrewStealListener.SKELETON_CREW_PERCENT_KEY, CrewStealListener.class, CrewStealListener::new));
+    CREW_STEAL_SKELETON_CREW_PERCENT(listener(CrewStealListener.SKELETON_CREW_PERCENT_KEY, CrewStealListener.class, CrewStealListener::new)),
+    WEAPON_RANGE_PERCENT_PER_MESHED_ALLY(listener(PanopticMeshListener.RANGE_PERCENT_KEY, PanopticMeshListener.class, PanopticMeshListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("max", PanopticMeshListener.MAX_MESHED_SHIPS).styled();
+        }
+    },
+    CR_LOSS_PER_SECOND_PERCENT_PER_MESHED_ALLY(listener(PanopticMeshListener.CR_LOSS_PERCENT_KEY, PanopticMeshListener.class,
+            PanopticMeshListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("max", PanopticMeshListener.MAX_MESHED_SHIPS).styled();
+        }
+
+        @Override
+        public boolean lowerIsBetter() {
+            return true;
+        }
+
+        @Override
+        public boolean invertsDescriptionColours() {
+            return false;
+        }
+    };
 
     private static StyledText escortDescription(AuraSkillEffect effect, float magnitude) {
         return EffectText.msg(effect).arg("range", EscortListener.ESCORT_RANGE).arg("fade", EscortListener.PROXIMITY_FADE_DISTANCE)

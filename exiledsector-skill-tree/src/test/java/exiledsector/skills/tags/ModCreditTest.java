@@ -78,6 +78,7 @@ class ModCreditTest {
     void everyModVolumeHasACreditAndOtherVolumesHaveNone() {
         VolumeToggles.TOGGLED_VOLUMES.forEach(volumes -> volumes.forEach(volume -> assertNotNull(ModCredit.forVolume(volume), volume)));
         assertEquals(ModCredit.TANIA, ModCredit.forVolume("tania"));
+        assertEquals(ModCredit.IX_BATTLEGROUP, ModCredit.forVolume("ix_battlegroup"));
         assertEquals(ModCredit.LOST_SECTOR, ModCredit.forVolume("kesteven"));
         assertNull(ModCredit.forVolume("luddic"));
         assertNull(ModCredit.forVolume(null));

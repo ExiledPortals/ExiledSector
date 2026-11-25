@@ -358,6 +358,12 @@ effect|BALLISTIC_WEAPON_RATE_OF_FIRE_PERCENT|12.5	0	<good>12.5%</good> increased
 effect|BALLISTIC_WEAPON_RATE_OF_FIRE_PERCENT|100.0	0	<good>100%</good> increased ballistic weapon rate of fire.
 effect|BALLISTIC_WEAPON_RATE_OF_FIRE_PERCENT|-10.0	0	<bad>10%</bad> reduced ballistic weapon rate of fire.
 effect|BALLISTIC_WEAPON_RATE_OF_FIRE_PERCENT|-12.5	0	<bad>12.5%</bad> reduced ballistic weapon rate of fire.
+effect|BEAM_DAMAGE_TAKEN_MULT|1.0	1	<good>1%</good> more damage taken from beams.
+effect|BEAM_DAMAGE_TAKEN_MULT|10.0	1	<good>10%</good> more damage taken from beams.
+effect|BEAM_DAMAGE_TAKEN_MULT|12.5	1	<good>12.5%</good> more damage taken from beams.
+effect|BEAM_DAMAGE_TAKEN_MULT|100.0	1	<good>100%</good> more damage taken from beams.
+effect|BEAM_DAMAGE_TAKEN_MULT|-10.0	1	<bad>10%</bad> less damage taken from beams.
+effect|BEAM_DAMAGE_TAKEN_MULT|-12.5	1	<bad>12.5%</bad> less damage taken from beams.
 effect|BEAM_ENERGY_TO_HIGH_EXPLOSIVE|1.0	0	Energy damage from beam weapons is converted to high explosive damage.
 effect|BEAM_ENERGY_TO_HIGH_EXPLOSIVE|10.0	0	Energy damage from beam weapons is converted to high explosive damage.
 effect|BEAM_ENERGY_TO_HIGH_EXPLOSIVE|12.5	0	Energy damage from beam weapons is converted to high explosive damage.
@@ -766,6 +772,12 @@ effect|CR_LOSS_PER_SECOND_PERCENT|12.5	1	<good>12.5%</good> increased rate of co
 effect|CR_LOSS_PER_SECOND_PERCENT|100.0	1	<good>100%</good> increased rate of combat readiness loss from extended deployment.
 effect|CR_LOSS_PER_SECOND_PERCENT|-10.0	1	<bad>10%</bad> reduced rate of combat readiness loss from extended deployment.
 effect|CR_LOSS_PER_SECOND_PERCENT|-12.5	1	<bad>12.5%</bad> reduced rate of combat readiness loss from extended deployment.
+effect|CR_LOSS_PER_SECOND_PERCENT_PER_MESHED_ALLY|1.0	0	<bad>1%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+effect|CR_LOSS_PER_SECOND_PERCENT_PER_MESHED_ALLY|10.0	0	<bad>10%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+effect|CR_LOSS_PER_SECOND_PERCENT_PER_MESHED_ALLY|12.5	0	<bad>12.5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+effect|CR_LOSS_PER_SECOND_PERCENT_PER_MESHED_ALLY|100.0	0	<bad>100%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+effect|CR_LOSS_PER_SECOND_PERCENT_PER_MESHED_ALLY|-10.0	0	<bad>-10%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+effect|CR_LOSS_PER_SECOND_PERCENT_PER_MESHED_ALLY|-12.5	0	<bad>-12.5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
 effect|CR_RECOVERY_RATE_PERCENT|1.0	0	<good>1%</good> increased combat readiness recovery rate.
 effect|CR_RECOVERY_RATE_PERCENT|10.0	0	<good>10%</good> increased combat readiness recovery rate.
 effect|CR_RECOVERY_RATE_PERCENT|12.5	0	<good>12.5%</good> increased combat readiness recovery rate.
@@ -904,6 +916,12 @@ effect|DAMAGE_TO_SLOWER_SHIP_PERCENT|12.5	0	<good>12.5%</good> increased damage 
 effect|DAMAGE_TO_SLOWER_SHIP_PERCENT|100.0	0	<good>100%</good> increased damage to ships with a lower top speed than this one.
 effect|DAMAGE_TO_SLOWER_SHIP_PERCENT|-10.0	0	<bad>10%</bad> reduced damage to ships with a lower top speed than this one.
 effect|DAMAGE_TO_SLOWER_SHIP_PERCENT|-12.5	0	<bad>12.5%</bad> reduced damage to ships with a lower top speed than this one.
+effect|DAWNSTAR_REWIRED_BEAMS|1.0	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>1.2</good> high explosive damage to armor and hull.\nNeutron: <good>0.3</good> kinetic damage to shields.\nElectron: an arc dealing <good>1.5</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+effect|DAWNSTAR_REWIRED_BEAMS|10.0	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>12</good> high explosive damage to armor and hull.\nNeutron: <good>3</good> kinetic damage to shields.\nElectron: an arc dealing <good>15</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+effect|DAWNSTAR_REWIRED_BEAMS|12.5	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>15</good> high explosive damage to armor and hull.\nNeutron: <good>3.75</good> kinetic damage to shields.\nElectron: an arc dealing <good>18.75</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+effect|DAWNSTAR_REWIRED_BEAMS|100.0	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>120</good> high explosive damage to armor and hull.\nNeutron: <good>30</good> kinetic damage to shields.\nElectron: an arc dealing <good>150</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+effect|DAWNSTAR_REWIRED_BEAMS|-10.0	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>-12</good> high explosive damage to armor and hull.\nNeutron: <good>-3</good> kinetic damage to shields.\nElectron: an arc dealing <good>-15</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+effect|DAWNSTAR_REWIRED_BEAMS|-12.5	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>-15</good> high explosive damage to armor and hull.\nNeutron: <good>-3.75</good> kinetic damage to shields.\nElectron: an arc dealing <good>-18.75</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
 effect|DEATH_ON_COLLISION|1.0	0	Touching another ship's hull, however slightly, is instantly fatal to this ship. Strikecraft, wrecks and asteroids don't count.
 effect|DEATH_ON_COLLISION|10.0	0	Touching another ship's hull, however slightly, is instantly fatal to this ship. Strikecraft, wrecks and asteroids don't count.
 effect|DEATH_ON_COLLISION|12.5	0	Touching another ship's hull, however slightly, is instantly fatal to this ship. Strikecraft, wrecks and asteroids don't count.
@@ -1378,6 +1396,12 @@ effect|FIGHTER_RELAUNCH_TIME_FLAT|12.5	1	<good>+12.5%</good> of base refit time 
 effect|FIGHTER_RELAUNCH_TIME_FLAT|100.0	1	<good>+100%</good> of base refit time to strikecraft relaunch time.
 effect|FIGHTER_RELAUNCH_TIME_FLAT|-10.0	1	<bad>-10%</bad> of base refit time to strikecraft relaunch time.
 effect|FIGHTER_RELAUNCH_TIME_FLAT|-12.5	1	<bad>-12.5%</bad> of base refit time to strikecraft relaunch time.
+effect|FIGHTER_RELAY_ARC_DAMAGE_FLAT|1.0	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>1</good> energy and <good>1</good> EMP damage.
+effect|FIGHTER_RELAY_ARC_DAMAGE_FLAT|10.0	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>10</good> energy and <good>10</good> EMP damage.
+effect|FIGHTER_RELAY_ARC_DAMAGE_FLAT|12.5	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>12.5</good> energy and <good>12.5</good> EMP damage.
+effect|FIGHTER_RELAY_ARC_DAMAGE_FLAT|100.0	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>100</good> energy and <good>100</good> EMP damage.
+effect|FIGHTER_RELAY_ARC_DAMAGE_FLAT|-10.0	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>-10</good> energy and <good>-10</good> EMP damage.
+effect|FIGHTER_RELAY_ARC_DAMAGE_FLAT|-12.5	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>-12.5</good> energy and <good>-12.5</good> EMP damage.
 effect|FIGHTER_REPLACEMENT_DECAY_PERCENT|1.0	1	<good>1%</good> increased rate at which the strikecraft replacement rate decreases due to strikecraft losses.
 effect|FIGHTER_REPLACEMENT_DECAY_PERCENT|10.0	1	<good>10%</good> increased rate at which the strikecraft replacement rate decreases due to strikecraft losses.
 effect|FIGHTER_REPLACEMENT_DECAY_PERCENT|12.5	1	<good>12.5%</good> increased rate at which the strikecraft replacement rate decreases due to strikecraft losses.
@@ -1576,6 +1600,12 @@ effect|FLUX_DISSIPATION_PER_FLUX_VENT_FLAT|12.5	0	<good>+12.5</good> to flux dis
 effect|FLUX_DISSIPATION_PER_FLUX_VENT_FLAT|100.0	0	<good>+100</good> to flux dissipation per flux vent.
 effect|FLUX_DISSIPATION_PER_FLUX_VENT_FLAT|-10.0	0	<bad>-10</bad> to flux dissipation per flux vent.
 effect|FLUX_DISSIPATION_PER_FLUX_VENT_FLAT|-12.5	0	<bad>-12.5</bad> to flux dissipation per flux vent.
+effect|FLUX_DISSIPATION_WHILE_HIT_BY_BEAM_PERCENT|1.0	0	<good>1%</good> increased flux dissipation while being hit by an enemy beam.
+effect|FLUX_DISSIPATION_WHILE_HIT_BY_BEAM_PERCENT|10.0	0	<good>10%</good> increased flux dissipation while being hit by an enemy beam.
+effect|FLUX_DISSIPATION_WHILE_HIT_BY_BEAM_PERCENT|12.5	0	<good>12.5%</good> increased flux dissipation while being hit by an enemy beam.
+effect|FLUX_DISSIPATION_WHILE_HIT_BY_BEAM_PERCENT|100.0	0	<good>100%</good> increased flux dissipation while being hit by an enemy beam.
+effect|FLUX_DISSIPATION_WHILE_HIT_BY_BEAM_PERCENT|-10.0	0	<good>-10%</good> increased flux dissipation while being hit by an enemy beam.
+effect|FLUX_DISSIPATION_WHILE_HIT_BY_BEAM_PERCENT|-12.5	0	<good>-12.5%</good> increased flux dissipation while being hit by an enemy beam.
 effect|FLUX_DISSIPATION_WHILE_PHASED_PERCENT|1.0	0	<good>1%</good> increased flux dissipation while phased.
 effect|FLUX_DISSIPATION_WHILE_PHASED_PERCENT|10.0	0	<good>10%</good> increased flux dissipation while phased.
 effect|FLUX_DISSIPATION_WHILE_PHASED_PERCENT|12.5	0	<good>12.5%</good> increased flux dissipation while phased.
@@ -2224,6 +2254,12 @@ effect|MISSILE_EJECTION_CHANCE_PERCENT|12.5	0	<good>12.5%</good> chance for miss
 effect|MISSILE_EJECTION_CHANCE_PERCENT|100.0	0	<good>100%</good> chance for missiles about to hit armor or hull to be ejected into p-space, dealing no damage.
 effect|MISSILE_EJECTION_CHANCE_PERCENT|-10.0	0	<good>-10%</good> chance for missiles about to hit armor or hull to be ejected into p-space, dealing no damage.
 effect|MISSILE_EJECTION_CHANCE_PERCENT|-12.5	0	<good>-12.5%</good> chance for missiles about to hit armor or hull to be ejected into p-space, dealing no damage.
+effect|MISSILE_HIT_FOCAL_BURST_SHARE_PERCENT|1.0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>1%</good> of the missile's damage as energy damage.
+effect|MISSILE_HIT_FOCAL_BURST_SHARE_PERCENT|10.0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>10%</good> of the missile's damage as energy damage.
+effect|MISSILE_HIT_FOCAL_BURST_SHARE_PERCENT|12.5	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>12.5%</good> of the missile's damage as energy damage.
+effect|MISSILE_HIT_FOCAL_BURST_SHARE_PERCENT|100.0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>100%</good> of the missile's damage as energy damage.
+effect|MISSILE_HIT_FOCAL_BURST_SHARE_PERCENT|-10.0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>-10%</good> of the missile's damage as energy damage.
+effect|MISSILE_HIT_FOCAL_BURST_SHARE_PERCENT|-12.5	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>-12.5%</good> of the missile's damage as energy damage.
 effect|MISSILE_HIT_RIFT_SERIES_CHANCE_PERCENT|1.0	0	Missile hits have a <good>1%</good> chance to trigger a series of <hl>4</hl> rift explosions, each dealing energy damage equal to <hl>10%</hl> of the missile's base damage, up to a maximum of <hl>100</hl>.
 effect|MISSILE_HIT_RIFT_SERIES_CHANCE_PERCENT|10.0	0	Missile hits have a <good>10%</good> chance to trigger a series of <hl>4</hl> rift explosions, each dealing energy damage equal to <hl>10%</hl> of the missile's base damage, up to a maximum of <hl>100</hl>.
 effect|MISSILE_HIT_RIFT_SERIES_CHANCE_PERCENT|12.5	0	Missile hits have a <good>12.5%</good> chance to trigger a series of <hl>4</hl> rift explosions, each dealing energy damage equal to <hl>10%</hl> of the missile's base damage, up to a maximum of <hl>100</hl>.
@@ -2686,6 +2722,12 @@ effect|OPENING_WEAPON_DAMAGE_PERCENT|12.5	0	<good>12.5%</good> increased weapon 
 effect|OPENING_WEAPON_DAMAGE_PERCENT|100.0	0	<good>100%</good> increased weapon damage for the first <hl>30</hl> seconds after this ship deploys.
 effect|OPENING_WEAPON_DAMAGE_PERCENT|-10.0	0	<good>-10%</good> increased weapon damage for the first <hl>30</hl> seconds after this ship deploys.
 effect|OPENING_WEAPON_DAMAGE_PERCENT|-12.5	0	<good>-12.5%</good> increased weapon damage for the first <hl>30</hl> seconds after this ship deploys.
+effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|1.0	0	Each time this ship overloads, a backup shield absorbs the first <good>1</good> damage it takes during the overload.
+effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|10.0	0	Each time this ship overloads, a backup shield absorbs the first <good>10</good> damage it takes during the overload.
+effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|12.5	0	Each time this ship overloads, a backup shield absorbs the first <good>12.5</good> damage it takes during the overload.
+effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|100.0	0	Each time this ship overloads, a backup shield absorbs the first <good>100</good> damage it takes during the overload.
+effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|-10.0	0	Each time this ship overloads, a backup shield absorbs the first <good>-10</good> damage it takes during the overload.
+effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|-12.5	0	Each time this ship overloads, a backup shield absorbs the first <good>-12.5</good> damage it takes during the overload.
 effect|OVERLOAD_DURATION_PERCENT|1.0	1	<good>1%</good> increased overload duration.
 effect|OVERLOAD_DURATION_PERCENT|10.0	1	<good>10%</good> increased overload duration.
 effect|OVERLOAD_DURATION_PERCENT|12.5	1	<good>12.5%</good> increased overload duration.
@@ -3820,6 +3862,18 @@ effect|SWARM_OVERFLOW_ARMOR_REPAIR_PERCENT|12.5	0	Each fragment this ship's frag
 effect|SWARM_OVERFLOW_ARMOR_REPAIR_PERCENT|100.0	0	Each fragment this ship's fragment swarm would regrow while full instead repairs <good>100%</good> of this ship's total armor on its most damaged armor cell, up to <hl>10%</hl> of its total armor per deployment.
 effect|SWARM_OVERFLOW_ARMOR_REPAIR_PERCENT|-10.0	0	Each fragment this ship's fragment swarm would regrow while full instead repairs <good>-10%</good> of this ship's total armor on its most damaged armor cell, up to <hl>10%</hl> of its total armor per deployment.
 effect|SWARM_OVERFLOW_ARMOR_REPAIR_PERCENT|-12.5	0	Each fragment this ship's fragment swarm would regrow while full instead repairs <good>-12.5%</good> of this ship's total armor on its most damaged armor cell, up to <hl>10%</hl> of its total armor per deployment.
+effect|SYSTEM_ACTIVATION_HARD_FLUX_VENTED_PERCENT|1.0	0	When this ship's system activates:\n• Vents <good>1%</good> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+effect|SYSTEM_ACTIVATION_HARD_FLUX_VENTED_PERCENT|10.0	0	When this ship's system activates:\n• Vents <good>10%</good> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+effect|SYSTEM_ACTIVATION_HARD_FLUX_VENTED_PERCENT|12.5	0	When this ship's system activates:\n• Vents <good>12.5%</good> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+effect|SYSTEM_ACTIVATION_HARD_FLUX_VENTED_PERCENT|100.0	0	When this ship's system activates:\n• Vents <good>100%</good> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+effect|SYSTEM_ACTIVATION_HARD_FLUX_VENTED_PERCENT|-10.0	0	When this ship's system activates:\n• Vents <good>-10%</good> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+effect|SYSTEM_ACTIVATION_HARD_FLUX_VENTED_PERCENT|-12.5	0	When this ship's system activates:\n• Vents <good>-12.5%</good> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+effect|SYSTEM_ACTIVATION_SOFT_FLUX_VENTED_PERCENT|1.0	0	When this ship's system activates:\n• Vents <good>1%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+effect|SYSTEM_ACTIVATION_SOFT_FLUX_VENTED_PERCENT|10.0	0	When this ship's system activates:\n• Vents <good>10%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+effect|SYSTEM_ACTIVATION_SOFT_FLUX_VENTED_PERCENT|12.5	0	When this ship's system activates:\n• Vents <good>12.5%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+effect|SYSTEM_ACTIVATION_SOFT_FLUX_VENTED_PERCENT|100.0	0	When this ship's system activates:\n• Vents <good>100%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+effect|SYSTEM_ACTIVATION_SOFT_FLUX_VENTED_PERCENT|-10.0	0	When this ship's system activates:\n• Vents <good>-10%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+effect|SYSTEM_ACTIVATION_SOFT_FLUX_VENTED_PERCENT|-12.5	0	When this ship's system activates:\n• Vents <good>-12.5%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
 effect|SYSTEM_ACTIVATION_TIMEFLOW_PERCENT|1.0	0	When this ship activates its ship system, it gains <good>1%</good> increased time flow, tapering off over <hl>4</hl> seconds, and leaves a trail of rift explosions behind its engines, each dealing <hl>100</hl> energy damage, at most once every <hl>30</hl> seconds.
 effect|SYSTEM_ACTIVATION_TIMEFLOW_PERCENT|10.0	0	When this ship activates its ship system, it gains <good>10%</good> increased time flow, tapering off over <hl>4</hl> seconds, and leaves a trail of rift explosions behind its engines, each dealing <hl>100</hl> energy damage, at most once every <hl>30</hl> seconds.
 effect|SYSTEM_ACTIVATION_TIMEFLOW_PERCENT|12.5	0	When this ship activates its ship system, it gains <good>12.5%</good> increased time flow, tapering off over <hl>4</hl> seconds, and leaves a trail of rift explosions behind its engines, each dealing <hl>100</hl> energy damage, at most once every <hl>30</hl> seconds.
@@ -4204,6 +4258,12 @@ effect|WEAPON_RANGE_PERCENT_PER_AFFINITY|12.5	0	<good>12.5%</good> increased wea
 effect|WEAPON_RANGE_PERCENT_PER_AFFINITY|100.0	0	<good>100%</good> increased weapon range for every <hl>10</hl> affinity.
 effect|WEAPON_RANGE_PERCENT_PER_AFFINITY|-10.0	0	<bad>10%</bad> reduced weapon range for every <hl>10</hl> affinity.
 effect|WEAPON_RANGE_PERCENT_PER_AFFINITY|-12.5	0	<bad>12.5%</bad> reduced weapon range for every <hl>10</hl> affinity.
+effect|WEAPON_RANGE_PERCENT_PER_MESHED_ALLY|1.0	0	<good>1%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+effect|WEAPON_RANGE_PERCENT_PER_MESHED_ALLY|10.0	0	<good>10%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+effect|WEAPON_RANGE_PERCENT_PER_MESHED_ALLY|12.5	0	<good>12.5%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+effect|WEAPON_RANGE_PERCENT_PER_MESHED_ALLY|100.0	0	<good>100%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+effect|WEAPON_RANGE_PERCENT_PER_MESHED_ALLY|-10.0	0	<good>-10%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+effect|WEAPON_RANGE_PERCENT_PER_MESHED_ALLY|-12.5	0	<good>-12.5%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
 effect|WEAPON_RANGE_THRESHOLD_FLAT|1.0	0	<good>+1</good> to range before falloff effectiveness applies.
 effect|WEAPON_RANGE_THRESHOLD_FLAT|10.0	0	<good>+10</good> to range before falloff effectiveness applies.
 effect|WEAPON_RANGE_THRESHOLD_FLAT|12.5	0	<good>+12.5</good> to range before falloff effectiveness applies.
@@ -5680,6 +5740,43 @@ integrated|beautiful_nightmare|CAPITAL_SHIP|1	0	When its hull drops below <hl>25
 integrated|beautiful_nightmare|CAPITAL_SHIP|2	0	<good>15%</good> increased flux dissipation during Terminal Descent.
 integrated|beautiful_nightmare|CAPITAL_SHIP|3	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
 integrated|beautiful_nightmare|CAPITAL_SHIP|4	0	No longer grants <bad>10%</bad> increased damage taken by shields during Terminal Descent.
+flavour|bereaver_focal_lens	0	Every IX Bereaver missile carries a single-use Daythorn emitter behind a focal lens. Picking through unexploded duds after an engagement with the Battlegroup, your crew recovers enough lenses to fit to the warheads of this ship's missiles. Without the emitter they are a crude imitation, but they still sharpen the blast.
+flavourAutomated|bereaver_focal_lens	0	Every IX Bereaver missile carries a single-use Daythorn emitter behind a focal lens. The ship's core logs the lenses in unexploded duds and has the refit crew fit them to the warheads of this ship's missiles. Without the emitter they are a crude imitation. The core accepts the trade.
+type|bereaver_focal_lens|null|0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>25%</good> of the missile's damage as energy damage.
+type|bereaver_focal_lens|FRIGATE|0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>25%</good> of the missile's damage as energy damage.
+type|bereaver_focal_lens|DESTROYER|0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>25%</good> of the missile's damage as energy damage.
+type|bereaver_focal_lens|CRUISER|0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>25%</good> of the missile's damage as energy damage.
+type|bereaver_focal_lens|CAPITAL_SHIP|0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>25%</good> of the missile's damage as energy damage.
+integrable|bereaver_focal_lens|null|0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>25%</good> of the missile's damage as energy damage.
+integrable|bereaver_focal_lens|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|bereaver_focal_lens|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|bereaver_focal_lens|null|3	0	Instead grants: Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <builtIn>35%</builtIn> of the missile's damage as energy damage.
+integrable|bereaver_focal_lens|FRIGATE|0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>25%</good> of the missile's damage as energy damage.
+integrable|bereaver_focal_lens|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|bereaver_focal_lens|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|bereaver_focal_lens|FRIGATE|3	0	Instead grants: Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <builtIn>35%</builtIn> of the missile's damage as energy damage.
+integrable|bereaver_focal_lens|DESTROYER|0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>25%</good> of the missile's damage as energy damage.
+integrable|bereaver_focal_lens|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|bereaver_focal_lens|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|bereaver_focal_lens|DESTROYER|3	0	Instead grants: Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <builtIn>35%</builtIn> of the missile's damage as energy damage.
+integrable|bereaver_focal_lens|CRUISER|0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>25%</good> of the missile's damage as energy damage.
+integrable|bereaver_focal_lens|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|bereaver_focal_lens|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|bereaver_focal_lens|CRUISER|3	0	Instead grants: Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <builtIn>35%</builtIn> of the missile's damage as energy damage.
+integrable|bereaver_focal_lens|CAPITAL_SHIP|0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>25%</good> of the missile's damage as energy damage.
+integrable|bereaver_focal_lens|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|bereaver_focal_lens|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|bereaver_focal_lens|CAPITAL_SHIP|3	0	Instead grants: Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <builtIn>35%</builtIn> of the missile's damage as energy damage.
+integrated|bereaver_focal_lens|null|0	0	<builtIn>Integrated</builtIn>
+integrated|bereaver_focal_lens|null|1	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <builtIn>35%</builtIn> of the missile's damage as energy damage.
+integrated|bereaver_focal_lens|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|bereaver_focal_lens|FRIGATE|1	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <builtIn>35%</builtIn> of the missile's damage as energy damage.
+integrated|bereaver_focal_lens|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|bereaver_focal_lens|DESTROYER|1	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <builtIn>35%</builtIn> of the missile's damage as energy damage.
+integrated|bereaver_focal_lens|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|bereaver_focal_lens|CRUISER|1	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <builtIn>35%</builtIn> of the missile's damage as energy damage.
+integrated|bereaver_focal_lens|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|bereaver_focal_lens|CAPITAL_SHIP|1	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <builtIn>35%</builtIn> of the missile's damage as energy damage.
 type|blast_doors|null|0	0	<good>20%</good> increased hull points.
 type|blast_doors|null|1	1	<bad>60%</bad> less crew casualties.
 type-detail|blast_doors|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Blast Doors</hullmod>
@@ -6805,6 +6902,43 @@ type|damage_to_slower_ships|FRIGATE|0	0	<good>4%</good> increased damage to ship
 type|damage_to_slower_ships|DESTROYER|0	0	<good>4%</good> increased damage to ships with a lower top speed than this one.
 type|damage_to_slower_ships|CRUISER|0	0	<good>4%</good> increased damage to ships with a lower top speed than this one.
 type|damage_to_slower_ships|CAPITAL_SHIP|0	0	<good>4%</good> increased damage to ships with a lower top speed than this one.
+flavour|dawnstar_rewiring	0	After lengthy analysis of a recovered Dawnstar emitter, your science team manage to hotwire a replica into the weapon mounts of this hull. While it will never reach the full potential of IX Battlegroup designs, it's better than nothing.
+flavourAutomated|dawnstar_rewiring	0	The ship's core spends long cycles on a recovered Dawnstar emitter before the refit crew hotwires a replica into the weapon mounts of this hull. It will never reach the full potential of IX Battlegroup designs. The core files it as an acceptable loss of efficiency.
+type|dawnstar_rewiring|null|0	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>120</good> high explosive damage to armor and hull.\nNeutron: <good>30</good> kinetic damage to shields.\nElectron: an arc dealing <good>150</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+type|dawnstar_rewiring|FRIGATE|0	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>120</good> high explosive damage to armor and hull.\nNeutron: <good>30</good> kinetic damage to shields.\nElectron: an arc dealing <good>150</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+type|dawnstar_rewiring|DESTROYER|0	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>120</good> high explosive damage to armor and hull.\nNeutron: <good>30</good> kinetic damage to shields.\nElectron: an arc dealing <good>150</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+type|dawnstar_rewiring|CRUISER|0	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>120</good> high explosive damage to armor and hull.\nNeutron: <good>30</good> kinetic damage to shields.\nElectron: an arc dealing <good>150</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+type|dawnstar_rewiring|CAPITAL_SHIP|0	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>120</good> high explosive damage to armor and hull.\nNeutron: <good>30</good> kinetic damage to shields.\nElectron: an arc dealing <good>150</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+integrable|dawnstar_rewiring|null|0	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>120</good> high explosive damage to armor and hull.\nNeutron: <good>30</good> kinetic damage to shields.\nElectron: an arc dealing <good>150</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+integrable|dawnstar_rewiring|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|dawnstar_rewiring|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|dawnstar_rewiring|null|3	0	Instead grants: Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <builtIn>180</builtIn> high explosive damage to armor and hull.\nNeutron: <builtIn>45</builtIn> kinetic damage to shields.\nElectron: an arc dealing <builtIn>225</builtIn> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+integrable|dawnstar_rewiring|FRIGATE|0	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>120</good> high explosive damage to armor and hull.\nNeutron: <good>30</good> kinetic damage to shields.\nElectron: an arc dealing <good>150</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+integrable|dawnstar_rewiring|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|dawnstar_rewiring|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|dawnstar_rewiring|FRIGATE|3	0	Instead grants: Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <builtIn>180</builtIn> high explosive damage to armor and hull.\nNeutron: <builtIn>45</builtIn> kinetic damage to shields.\nElectron: an arc dealing <builtIn>225</builtIn> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+integrable|dawnstar_rewiring|DESTROYER|0	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>120</good> high explosive damage to armor and hull.\nNeutron: <good>30</good> kinetic damage to shields.\nElectron: an arc dealing <good>150</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+integrable|dawnstar_rewiring|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|dawnstar_rewiring|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|dawnstar_rewiring|DESTROYER|3	0	Instead grants: Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <builtIn>180</builtIn> high explosive damage to armor and hull.\nNeutron: <builtIn>45</builtIn> kinetic damage to shields.\nElectron: an arc dealing <builtIn>225</builtIn> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+integrable|dawnstar_rewiring|CRUISER|0	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>120</good> high explosive damage to armor and hull.\nNeutron: <good>30</good> kinetic damage to shields.\nElectron: an arc dealing <good>150</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+integrable|dawnstar_rewiring|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|dawnstar_rewiring|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|dawnstar_rewiring|CRUISER|3	0	Instead grants: Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <builtIn>180</builtIn> high explosive damage to armor and hull.\nNeutron: <builtIn>45</builtIn> kinetic damage to shields.\nElectron: an arc dealing <builtIn>225</builtIn> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+integrable|dawnstar_rewiring|CAPITAL_SHIP|0	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <good>120</good> high explosive damage to armor and hull.\nNeutron: <good>30</good> kinetic damage to shields.\nElectron: an arc dealing <good>150</good> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+integrable|dawnstar_rewiring|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|dawnstar_rewiring|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|dawnstar_rewiring|CAPITAL_SHIP|3	0	Instead grants: Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <builtIn>180</builtIn> high explosive damage to armor and hull.\nNeutron: <builtIn>45</builtIn> kinetic damage to shields.\nElectron: an arc dealing <builtIn>225</builtIn> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+integrated|dawnstar_rewiring|null|0	0	<builtIn>Integrated</builtIn>
+integrated|dawnstar_rewiring|null|1	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <builtIn>180</builtIn> high explosive damage to armor and hull.\nNeutron: <builtIn>45</builtIn> kinetic damage to shields.\nElectron: an arc dealing <builtIn>225</builtIn> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+integrated|dawnstar_rewiring|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|dawnstar_rewiring|FRIGATE|1	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <builtIn>180</builtIn> high explosive damage to armor and hull.\nNeutron: <builtIn>45</builtIn> kinetic damage to shields.\nElectron: an arc dealing <builtIn>225</builtIn> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+integrated|dawnstar_rewiring|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|dawnstar_rewiring|DESTROYER|1	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <builtIn>180</builtIn> high explosive damage to armor and hull.\nNeutron: <builtIn>45</builtIn> kinetic damage to shields.\nElectron: an arc dealing <builtIn>225</builtIn> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+integrated|dawnstar_rewiring|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|dawnstar_rewiring|CRUISER|1	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <builtIn>180</builtIn> high explosive damage to armor and hull.\nNeutron: <builtIn>45</builtIn> kinetic damage to shields.\nElectron: an arc dealing <builtIn>225</builtIn> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
+integrated|dawnstar_rewiring|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|dawnstar_rewiring|CAPITAL_SHIP|1	0	Continuous beams other than Dawnstar and Daythorn emitters use this ship's Dawnstar Generator mode, once per second while hitting a ship:\nProton: <builtIn>180</builtIn> high explosive damage to armor and hull.\nNeutron: <builtIn>45</builtIn> kinetic damage to shields.\nElectron: an arc dealing <builtIn>225</builtIn> EMP damage, which may pierce shields at high hard flux.\nRequires a Dawnstar emitter.
 type-detail|dedicated_targeting_core|null|0	0	Restricted to <hl>hull sizes</hl>: Cruiser, Capital.
 type-detail|dedicated_targeting_core|null|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Integrated Targeting Unit</hullmod>\n• <hullmod>Advanced Targeting Core</hullmod>\n• <hullmod>Distributed Fire Control</hullmod>\n• <hullmod>Unified Targeting Core</hullmod>\n• <hullmod>Carrier Gunships</hullmod>\n• <hullmod>Optimized Targeting Core</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Centralized Targeting Core</hullmod>\n• <hullmod>Dedicated Targeting Core</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Integrated Targeting Unit</node>\n• <node>Unified Targeting Core</node>
 type-detail|dedicated_targeting_core|FRIGATE|0	0	Restricted to <hl>hull sizes</hl>: Cruiser, Capital.
@@ -9816,6 +9950,43 @@ integrated|flux_overdrive|CRUISER|2	0	Up to <bad>30%</bad> more ballistic and en
 integrated|flux_overdrive|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|flux_overdrive|CAPITAL_SHIP|1	0	Up to <builtIn>45%</builtIn> more ballistic and energy weapon damage, scaling with flux level.
 integrated|flux_overdrive|CAPITAL_SHIP|2	0	Up to <bad>30%</bad> more ballistic and energy weapon flux cost, scaling with flux level.
+flavour|flux_shunt_coupling	0	Fleet warships vent excess flux through a dedicated shunt that locks out every weapon while it runs. Your engineers piece together a smaller shunt from a captured IX hull and couple it to this ship's system trigger. It vents far less than the original, but the guns stay online.
+flavourAutomated|flux_shunt_coupling	0	Fleet warships vent excess flux through a dedicated shunt that locks out every weapon while it runs. The ship's core measures one on a captured IX hull and has the refit crew couple a smaller copy to its own system trigger. The core sees no reason for its guns to fall silent.
+type|flux_shunt_coupling|null|0	0	When this ship's system activates:\n• Vents <good>25%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+type|flux_shunt_coupling|FRIGATE|0	0	When this ship's system activates:\n• Vents <good>25%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+type|flux_shunt_coupling|DESTROYER|0	0	When this ship's system activates:\n• Vents <good>25%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+type|flux_shunt_coupling|CRUISER|0	0	When this ship's system activates:\n• Vents <good>25%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+type|flux_shunt_coupling|CAPITAL_SHIP|0	0	When this ship's system activates:\n• Vents <good>25%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+integrable|flux_shunt_coupling|null|0	0	When this ship's system activates:\n• Vents <good>25%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+integrable|flux_shunt_coupling|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|flux_shunt_coupling|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|flux_shunt_coupling|null|3	0	Instead grants: When this ship's system activates:\n• Vents <builtIn>25%</builtIn> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+integrable|flux_shunt_coupling|FRIGATE|0	0	When this ship's system activates:\n• Vents <good>25%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+integrable|flux_shunt_coupling|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|flux_shunt_coupling|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|flux_shunt_coupling|FRIGATE|3	0	Instead grants: When this ship's system activates:\n• Vents <builtIn>25%</builtIn> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+integrable|flux_shunt_coupling|DESTROYER|0	0	When this ship's system activates:\n• Vents <good>25%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+integrable|flux_shunt_coupling|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|flux_shunt_coupling|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|flux_shunt_coupling|DESTROYER|3	0	Instead grants: When this ship's system activates:\n• Vents <builtIn>25%</builtIn> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+integrable|flux_shunt_coupling|CRUISER|0	0	When this ship's system activates:\n• Vents <good>25%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+integrable|flux_shunt_coupling|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|flux_shunt_coupling|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|flux_shunt_coupling|CRUISER|3	0	Instead grants: When this ship's system activates:\n• Vents <builtIn>25%</builtIn> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+integrable|flux_shunt_coupling|CAPITAL_SHIP|0	0	When this ship's system activates:\n• Vents <good>25%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+integrable|flux_shunt_coupling|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|flux_shunt_coupling|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|flux_shunt_coupling|CAPITAL_SHIP|3	0	Instead grants: When this ship's system activates:\n• Vents <builtIn>25%</builtIn> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+integrated|flux_shunt_coupling|null|0	0	<builtIn>Integrated</builtIn>
+integrated|flux_shunt_coupling|null|1	0	When this ship's system activates:\n• Vents <builtIn>25%</builtIn> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+integrated|flux_shunt_coupling|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|flux_shunt_coupling|FRIGATE|1	0	When this ship's system activates:\n• Vents <builtIn>25%</builtIn> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+integrated|flux_shunt_coupling|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|flux_shunt_coupling|DESTROYER|1	0	When this ship's system activates:\n• Vents <builtIn>25%</builtIn> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+integrated|flux_shunt_coupling|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|flux_shunt_coupling|CRUISER|1	0	When this ship's system activates:\n• Vents <builtIn>25%</builtIn> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
+integrated|flux_shunt_coupling|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|flux_shunt_coupling|CAPITAL_SHIP|1	0	When this ship's system activates:\n• Vents <builtIn>25%</builtIn> of current hard flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
 flavour|fragment_coordinator	0	Processing units taken from Threat wrecks let the ship's swarm hold together in far greater numbers.
 itemCost|fragment_coordinator	0	Costs 1 threat_processing_unit to allocate, returned when unallocated.
 type|fragment_coordinator|null|0	0	<good>60%</good> increased fragment swarm size.
@@ -13515,6 +13686,58 @@ integrated|operations_center|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|operations_center|CRUISER|1	0	<builtIn>400%</builtIn> increased command point recovery rate while this ship is the flagship.
 integrated|operations_center|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|operations_center|CAPITAL_SHIP|1	0	<builtIn>400%</builtIn> increased command point recovery rate while this ship is the flagship.
+flavour|panoptic_mesh	0	The fragments of Panopticon Core machinations unravelled by your science team give the refit crew enough substance to implement fire control routines that link to this ship's neighbours.
+flavourAutomated|panoptic_mesh	0	The ship's core sifts through fragments of Panopticon Core machinations on its own. From them it writes fire control routines that link to this ship's neighbours. It does not share what else it found.
+type|panoptic_mesh|null|0	0	<good>5%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+type|panoptic_mesh|null|1	0	<bad>5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+type|panoptic_mesh|FRIGATE|0	0	<good>5%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+type|panoptic_mesh|FRIGATE|1	0	<bad>5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+type|panoptic_mesh|DESTROYER|0	0	<good>5%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+type|panoptic_mesh|DESTROYER|1	0	<bad>5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+type|panoptic_mesh|CRUISER|0	0	<good>5%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+type|panoptic_mesh|CRUISER|1	0	<bad>5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+type|panoptic_mesh|CAPITAL_SHIP|0	0	<good>5%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+type|panoptic_mesh|CAPITAL_SHIP|1	0	<bad>5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrable|panoptic_mesh|null|0	0	<good>5%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrable|panoptic_mesh|null|1	0	<bad>5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrable|panoptic_mesh|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|panoptic_mesh|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|panoptic_mesh|null|4	0	Instead grants <builtIn>7%</builtIn> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrable|panoptic_mesh|FRIGATE|0	0	<good>5%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrable|panoptic_mesh|FRIGATE|1	0	<bad>5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrable|panoptic_mesh|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|panoptic_mesh|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|panoptic_mesh|FRIGATE|4	0	Instead grants <builtIn>7%</builtIn> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrable|panoptic_mesh|DESTROYER|0	0	<good>5%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrable|panoptic_mesh|DESTROYER|1	0	<bad>5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrable|panoptic_mesh|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|panoptic_mesh|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|panoptic_mesh|DESTROYER|4	0	Instead grants <builtIn>7%</builtIn> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrable|panoptic_mesh|CRUISER|0	0	<good>5%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrable|panoptic_mesh|CRUISER|1	0	<bad>5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrable|panoptic_mesh|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|panoptic_mesh|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|panoptic_mesh|CRUISER|4	0	Instead grants <builtIn>7%</builtIn> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrable|panoptic_mesh|CAPITAL_SHIP|0	0	<good>5%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrable|panoptic_mesh|CAPITAL_SHIP|1	0	<bad>5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrable|panoptic_mesh|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|panoptic_mesh|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|panoptic_mesh|CAPITAL_SHIP|4	0	Instead grants <builtIn>7%</builtIn> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrated|panoptic_mesh|null|0	0	<builtIn>Integrated</builtIn>
+integrated|panoptic_mesh|null|1	0	<builtIn>7%</builtIn> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrated|panoptic_mesh|null|2	0	<bad>5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrated|panoptic_mesh|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|panoptic_mesh|FRIGATE|1	0	<builtIn>7%</builtIn> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrated|panoptic_mesh|FRIGATE|2	0	<bad>5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrated|panoptic_mesh|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|panoptic_mesh|DESTROYER|1	0	<builtIn>7%</builtIn> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrated|panoptic_mesh|DESTROYER|2	0	<bad>5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrated|panoptic_mesh|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|panoptic_mesh|CRUISER|1	0	<builtIn>7%</builtIn> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrated|panoptic_mesh|CRUISER|2	0	<bad>5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrated|panoptic_mesh|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|panoptic_mesh|CAPITAL_SHIP|1	0	<builtIn>7%</builtIn> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+integrated|panoptic_mesh|CAPITAL_SHIP|2	0	<bad>5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
 flavour|particle_accelerator	0	The crew wraps the barrels and emitters in salvaged accelerator rings, so every shot leaves faster than its specs allow.
 flavourAutomated|particle_accelerator	0	The ship's core retunes its own barrel coils between volleys and records the travel time each shot loses.
 type|particle_accelerator|null|0	0	<good>30%</good> increased projectile speed.
@@ -16485,6 +16708,43 @@ type|temporary_maneuverability|CRUISER|0	0	<good>50%</good> increased maneuverab
 type|temporary_maneuverability|CRUISER|1	0	These effects only last for the first <hl>90</hl> seconds after the ship is deployed.
 type|temporary_maneuverability|CAPITAL_SHIP|0	0	<good>50%</good> increased maneuverability.
 type|temporary_maneuverability|CAPITAL_SHIP|1	0	These effects only last for the first <hl>90</hl> seconds after the ship is deployed.
+flavour|terminus_relay	0	IX carriers launch Terminus drones that relay a particle stream from the mothership into the nearest enemy. Your flight crews study gun camera footage of the drones for weeks before rigging a similar relay into the strike craft of this ship. The arcs are less precise than the Fleet's. The pilots are assured the static is harmless.
+flavourAutomated|terminus_relay	0	IX carriers launch Terminus drones that relay a particle stream from the mothership into the nearest enemy. The ship's core records the drones over several engagements and has the refit crew rig a similar relay into its strike craft. The arcs are less precise than the Fleet's. The core considers this within tolerance.
+type|terminus_relay|null|0	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>200</good> energy and <good>200</good> EMP damage.
+type|terminus_relay|FRIGATE|0	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>200</good> energy and <good>200</good> EMP damage.
+type|terminus_relay|DESTROYER|0	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>200</good> energy and <good>200</good> EMP damage.
+type|terminus_relay|CRUISER|0	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>200</good> energy and <good>200</good> EMP damage.
+type|terminus_relay|CAPITAL_SHIP|0	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>200</good> energy and <good>200</good> EMP damage.
+integrable|terminus_relay|null|0	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>200</good> energy and <good>200</good> EMP damage.
+integrable|terminus_relay|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|terminus_relay|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|terminus_relay|null|3	0	Instead grants: Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <builtIn>300</builtIn> energy and <builtIn>300</builtIn> EMP damage.
+integrable|terminus_relay|FRIGATE|0	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>200</good> energy and <good>200</good> EMP damage.
+integrable|terminus_relay|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|terminus_relay|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|terminus_relay|FRIGATE|3	0	Instead grants: Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <builtIn>300</builtIn> energy and <builtIn>300</builtIn> EMP damage.
+integrable|terminus_relay|DESTROYER|0	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>200</good> energy and <good>200</good> EMP damage.
+integrable|terminus_relay|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|terminus_relay|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|terminus_relay|DESTROYER|3	0	Instead grants: Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <builtIn>300</builtIn> energy and <builtIn>300</builtIn> EMP damage.
+integrable|terminus_relay|CRUISER|0	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>200</good> energy and <good>200</good> EMP damage.
+integrable|terminus_relay|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|terminus_relay|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|terminus_relay|CRUISER|3	0	Instead grants: Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <builtIn>300</builtIn> energy and <builtIn>300</builtIn> EMP damage.
+integrable|terminus_relay|CAPITAL_SHIP|0	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <good>200</good> energy and <good>200</good> EMP damage.
+integrable|terminus_relay|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|terminus_relay|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|terminus_relay|CAPITAL_SHIP|3	0	Instead grants: Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <builtIn>300</builtIn> energy and <builtIn>300</builtIn> EMP damage.
+integrated|terminus_relay|null|0	0	<builtIn>Integrated</builtIn>
+integrated|terminus_relay|null|1	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <builtIn>300</builtIn> energy and <builtIn>300</builtIn> EMP damage.
+integrated|terminus_relay|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|terminus_relay|FRIGATE|1	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <builtIn>300</builtIn> energy and <builtIn>300</builtIn> EMP damage.
+integrated|terminus_relay|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|terminus_relay|DESTROYER|1	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <builtIn>300</builtIn> energy and <builtIn>300</builtIn> EMP damage.
+integrated|terminus_relay|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|terminus_relay|CRUISER|1	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <builtIn>300</builtIn> energy and <builtIn>300</builtIn> EMP damage.
+integrated|terminus_relay|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|terminus_relay|CAPITAL_SHIP|1	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <builtIn>300</builtIn> energy and <builtIn>300</builtIn> EMP damage.
 flavour|terrifying_presence	0	Sensor logs from fights with Remnant fleets show how the drones flood the spectrum with false returns, and rebuilding the ship's ECM suite around those recordings feeds enemy fire control a target that is never quite where it seems.
 type|terrifying_presence|null|0	0	Enemy ships within <hl>1000</hl> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 type|terrifying_presence|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
@@ -16689,6 +16949,43 @@ integrated|tripad_backdoor|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|tripad_backdoor|CRUISER|1	0	<builtIn>200%</builtIn> more combat objective capture rate.
 integrated|tripad_backdoor|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|tripad_backdoor|CAPITAL_SHIP|1	0	<builtIn>200%</builtIn> more combat objective capture rate.
+flavour|undershield_fallback	0	The Ninth Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. After deconstructing a wreck, your crew attempts the same design here.
+flavourAutomated|undershield_fallback	0	The Ninth Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. The ship's core maps every circuit of a deconstructed wreck, then directs the refit crew to attempt the same design here.
+type|undershield_fallback|null|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
+type|undershield_fallback|FRIGATE|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
+type|undershield_fallback|DESTROYER|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
+type|undershield_fallback|CRUISER|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
+type|undershield_fallback|CAPITAL_SHIP|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
+integrable|undershield_fallback|null|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
+integrable|undershield_fallback|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|undershield_fallback|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|undershield_fallback|null|3	0	Instead grants: Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
+integrable|undershield_fallback|FRIGATE|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
+integrable|undershield_fallback|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|undershield_fallback|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|undershield_fallback|FRIGATE|3	0	Instead grants: Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
+integrable|undershield_fallback|DESTROYER|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
+integrable|undershield_fallback|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|undershield_fallback|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|undershield_fallback|DESTROYER|3	0	Instead grants: Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
+integrable|undershield_fallback|CRUISER|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
+integrable|undershield_fallback|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|undershield_fallback|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|undershield_fallback|CRUISER|3	0	Instead grants: Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
+integrable|undershield_fallback|CAPITAL_SHIP|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
+integrable|undershield_fallback|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|undershield_fallback|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|undershield_fallback|CAPITAL_SHIP|3	0	Instead grants: Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
+integrated|undershield_fallback|null|0	0	<builtIn>Integrated</builtIn>
+integrated|undershield_fallback|null|1	0	Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
+integrated|undershield_fallback|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|undershield_fallback|FRIGATE|1	0	Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
+integrated|undershield_fallback|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|undershield_fallback|DESTROYER|1	0	Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
+integrated|undershield_fallback|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|undershield_fallback|CRUISER|1	0	Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
+integrated|undershield_fallback|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|undershield_fallback|CAPITAL_SHIP|1	0	Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
 flavour|unified_targeting_core	0	A specialised targeting core that serves the weapons of both a carrier and its fighters.
 type-detail|unified_targeting_core|null|0	0	Restricted to <hl>hull sizes</hl>: Cruiser, Capital.
 type-detail|unified_targeting_core|null|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Dedicated Targeting Core</hullmod>\n• <hullmod>Integrated Targeting Unit</hullmod>\n• <hullmod>Advanced Targeting Core</hullmod>\n• <hullmod>Distributed Fire Control</hullmod>\n• <hullmod>Optimized Targeting Core</hullmod>\n• <hullmod>Unified Targeting Core</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Dedicated Targeting Core</node>\n• <node>Integrated Targeting Unit</node>
@@ -17090,3 +17387,60 @@ integrated|xiv_torpedo_doctrine|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|xiv_torpedo_doctrine|CAPITAL_SHIP|1	0	<good>30%</good> increased missile weapon projectile speed.
 integrated|xiv_torpedo_doctrine|CAPITAL_SHIP|2	0	<bad>30%</bad> reduced missile maneuverability.
 integrated|xiv_torpedo_doctrine|CAPITAL_SHIP|3	0	<builtIn>10%</builtIn> increased missile weapon damage.
+flavour|zorya_glare_plating	0	Engineers who worked on Vertex Station spoke highly of the hull plating used to withstand the full brunt of Zorya. They help the refit crew layer plate on this hull that can better resist a beam's burning rays.
+flavourAutomated|zorya_glare_plating	0	Vertex Station's hull plating was made to withstand the full brunt of Zorya. The ship's core studies the plating on a salvaged IX hull. It has the refit crew layer the same plate on this hull to better resist a beam's burning rays.
+type|zorya_glare_plating|null|0	1	<bad>25%</bad> less damage taken from beams.
+type|zorya_glare_plating|null|1	0	<good>10%</good> increased flux dissipation while being hit by an enemy beam.
+type|zorya_glare_plating|FRIGATE|0	1	<bad>25%</bad> less damage taken from beams.
+type|zorya_glare_plating|FRIGATE|1	0	<good>10%</good> increased flux dissipation while being hit by an enemy beam.
+type|zorya_glare_plating|DESTROYER|0	1	<bad>25%</bad> less damage taken from beams.
+type|zorya_glare_plating|DESTROYER|1	0	<good>10%</good> increased flux dissipation while being hit by an enemy beam.
+type|zorya_glare_plating|CRUISER|0	1	<bad>25%</bad> less damage taken from beams.
+type|zorya_glare_plating|CRUISER|1	0	<good>10%</good> increased flux dissipation while being hit by an enemy beam.
+type|zorya_glare_plating|CAPITAL_SHIP|0	1	<bad>25%</bad> less damage taken from beams.
+type|zorya_glare_plating|CAPITAL_SHIP|1	0	<good>10%</good> increased flux dissipation while being hit by an enemy beam.
+integrable|zorya_glare_plating|null|0	1	<bad>25%</bad> less damage taken from beams.
+integrable|zorya_glare_plating|null|1	0	<good>10%</good> increased flux dissipation while being hit by an enemy beam.
+integrable|zorya_glare_plating|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|zorya_glare_plating|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|zorya_glare_plating|null|4	1	Instead grants <builtIn>35%</builtIn> less damage taken from beams.
+integrable|zorya_glare_plating|null|5	0	Instead grants <builtIn>15%</builtIn> increased flux dissipation while being hit by an enemy beam.
+integrable|zorya_glare_plating|FRIGATE|0	1	<bad>25%</bad> less damage taken from beams.
+integrable|zorya_glare_plating|FRIGATE|1	0	<good>10%</good> increased flux dissipation while being hit by an enemy beam.
+integrable|zorya_glare_plating|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|zorya_glare_plating|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|zorya_glare_plating|FRIGATE|4	1	Instead grants <builtIn>35%</builtIn> less damage taken from beams.
+integrable|zorya_glare_plating|FRIGATE|5	0	Instead grants <builtIn>15%</builtIn> increased flux dissipation while being hit by an enemy beam.
+integrable|zorya_glare_plating|DESTROYER|0	1	<bad>25%</bad> less damage taken from beams.
+integrable|zorya_glare_plating|DESTROYER|1	0	<good>10%</good> increased flux dissipation while being hit by an enemy beam.
+integrable|zorya_glare_plating|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|zorya_glare_plating|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|zorya_glare_plating|DESTROYER|4	1	Instead grants <builtIn>35%</builtIn> less damage taken from beams.
+integrable|zorya_glare_plating|DESTROYER|5	0	Instead grants <builtIn>15%</builtIn> increased flux dissipation while being hit by an enemy beam.
+integrable|zorya_glare_plating|CRUISER|0	1	<bad>25%</bad> less damage taken from beams.
+integrable|zorya_glare_plating|CRUISER|1	0	<good>10%</good> increased flux dissipation while being hit by an enemy beam.
+integrable|zorya_glare_plating|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|zorya_glare_plating|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|zorya_glare_plating|CRUISER|4	1	Instead grants <builtIn>35%</builtIn> less damage taken from beams.
+integrable|zorya_glare_plating|CRUISER|5	0	Instead grants <builtIn>15%</builtIn> increased flux dissipation while being hit by an enemy beam.
+integrable|zorya_glare_plating|CAPITAL_SHIP|0	1	<bad>25%</bad> less damage taken from beams.
+integrable|zorya_glare_plating|CAPITAL_SHIP|1	0	<good>10%</good> increased flux dissipation while being hit by an enemy beam.
+integrable|zorya_glare_plating|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|zorya_glare_plating|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|zorya_glare_plating|CAPITAL_SHIP|4	1	Instead grants <builtIn>35%</builtIn> less damage taken from beams.
+integrable|zorya_glare_plating|CAPITAL_SHIP|5	0	Instead grants <builtIn>15%</builtIn> increased flux dissipation while being hit by an enemy beam.
+integrated|zorya_glare_plating|null|0	0	<builtIn>Integrated</builtIn>
+integrated|zorya_glare_plating|null|1	1	<builtIn>35%</builtIn> less damage taken from beams.
+integrated|zorya_glare_plating|null|2	0	<builtIn>15%</builtIn> increased flux dissipation while being hit by an enemy beam.
+integrated|zorya_glare_plating|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|zorya_glare_plating|FRIGATE|1	1	<builtIn>35%</builtIn> less damage taken from beams.
+integrated|zorya_glare_plating|FRIGATE|2	0	<builtIn>15%</builtIn> increased flux dissipation while being hit by an enemy beam.
+integrated|zorya_glare_plating|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|zorya_glare_plating|DESTROYER|1	1	<builtIn>35%</builtIn> less damage taken from beams.
+integrated|zorya_glare_plating|DESTROYER|2	0	<builtIn>15%</builtIn> increased flux dissipation while being hit by an enemy beam.
+integrated|zorya_glare_plating|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|zorya_glare_plating|CRUISER|1	1	<builtIn>35%</builtIn> less damage taken from beams.
+integrated|zorya_glare_plating|CRUISER|2	0	<builtIn>15%</builtIn> increased flux dissipation while being hit by an enemy beam.
+integrated|zorya_glare_plating|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|zorya_glare_plating|CAPITAL_SHIP|1	1	<builtIn>35%</builtIn> less damage taken from beams.
+integrated|zorya_glare_plating|CAPITAL_SHIP|2	0	<builtIn>15%</builtIn> increased flux dissipation while being hit by an enemy beam.

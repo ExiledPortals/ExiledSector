@@ -120,6 +120,8 @@ public final class SkillTreeSettings {
                 VolumeToggles.REQUIRED_MOD_OPTIONS);
         treePage.radioSetting(VolumeToggles.NIGHTCROSS_FIELD_ID, "settings.volumes.nightcross", VolumeToggles.AUTO, VolumeToggles.OPTIONS);
         treePage.radioSetting(VolumeToggles.TANIA_FIELD_ID, "settings.volumes.tania", VolumeToggles.AUTO, VolumeToggles.REQUIRED_MOD_OPTIONS);
+        treePage.radioSetting(VolumeToggles.IX_BATTLEGROUP_FIELD_ID, "settings.volumes.ixBattlegroup", VolumeToggles.AUTO,
+                VolumeToggles.REQUIRED_MOD_OPTIONS);
     }
 
     private static void registerNpc() {

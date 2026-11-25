@@ -15,6 +15,8 @@ import exiledsector.skills.skilleffect.StatTarget;
 import exiledsector.skills.skilleffect.PerDModMultEffect;
 import exiledsector.skills.skilleffect.special.PerShroudedPercentEffect;
 
+import java.util.List;
+
 import static exiledsector.skills.skilleffect.Backings.listener;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
@@ -98,6 +100,24 @@ public enum FluxSkillEffect implements BackedSkillEffect {
     },
     OVERLOAD_HARD_FLUX_DISSIPATION_PERCENT(listener(OverloadHullDamageListener.HARD_FLUX_DISSIPATION_PERCENT_KEY,
             OverloadHullDamageListener.class, OverloadHullDamageListener::new)),
+    OVERLOAD_DAMAGE_ABSORBED_FLAT(listener(UndershieldFallbackListener.ABSORBED_DAMAGE_KEY, UndershieldFallbackListener.class,
+            UndershieldFallbackListener::new)),
+    FLUX_DISSIPATION_WHILE_HIT_BY_BEAM_PERCENT(listener(BeamGlareListener.DISSIPATION_PERCENT_KEY, BeamGlareListener.class,
+            BeamGlareListener::new)),
+    SYSTEM_ACTIVATION_SOFT_FLUX_VENTED_PERCENT(listener(FluxShuntCouplingListener.SOFT_FLUX_VENTED_PERCENT_KEY,
+            FluxShuntCouplingListener.class, FluxShuntCouplingListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return systemActivationVentDescription(this, magnitude);
+        }
+    },
+    SYSTEM_ACTIVATION_HARD_FLUX_VENTED_PERCENT(listener(FluxShuntCouplingListener.HARD_FLUX_VENTED_PERCENT_KEY,
+            FluxShuntCouplingListener.class, FluxShuntCouplingListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return systemActivationVentDescription(this, magnitude);
+        }
+    },
     FLUX_DISSIPATION_WITHOUT_HARD_FLUX_PERCENT(new ConditionalStatEffect(PERCENT, stat(MutableShipStatsAPI::getFluxDissipation),
             "stat.fluxDissipationWithoutHardFlux", ship -> ship.getFluxTracker().getHardFlux() <= 0f)),
     FLUX_DISSIPATION_PER_FLUX_VENT_FLAT {
@@ -203,6 +223,14 @@ public enum FluxSkillEffect implements BackedSkillEffect {
     private static float fluxPerCapacitor() {
         SettingsAPI settings = Global.getSettings();
         return settings == null ? DEFAULT_FLUX_PER_CAPACITOR : settings.getFloat(FLUX_PER_CAPACITOR_SETTING);
+    }
+
+    private static StyledText systemActivationVentDescription(FluxSkillEffect effect, float magnitude) {
+        return StyledText.join(StyledText.of("\n"), List.of(
+                EffectText.msg(effect).styled(),
+                EffectText.msg(effect, "bullet").arg("value", magnitude).arg("seconds", FluxShuntCouplingListener.VENT_SECONDS).styled(),
+                StyledText.EMPTY,
+                EffectText.msg(effect, "cooldown").arg("cooldown", FluxShuntCouplingListener.COOLDOWN_SECONDS).styled()));
     }
 
     private final EffectBacking backing;

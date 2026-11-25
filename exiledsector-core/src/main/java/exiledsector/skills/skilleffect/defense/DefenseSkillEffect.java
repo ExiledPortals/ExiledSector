@@ -175,6 +175,8 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
     },
     EMP_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getEmpDamageTakenMult), "stat.empDamageTaken", true)),
     EMP_DAMAGE_TAKEN_MULT(statEffect(MULT, liveStat(MutableShipStatsAPI::getEmpDamageTakenMult), "stat.empDamageTaken", true)),
+    BEAM_DAMAGE_TAKEN_MULT(statEffect(MULT, all(liveStat(MutableShipStatsAPI::getBeamDamageTakenMult),
+            liveStat(MutableShipStatsAPI::getBeamShieldDamageTakenMult)), "stat.beamDamageTaken", true)),
     ENERGY_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, all(liveStat(MutableShipStatsAPI::getEnergyDamageTakenMult),
             liveStat(MutableShipStatsAPI::getEnergyShieldDamageTakenMult)),
             "stat.energyDamageTaken", true)),

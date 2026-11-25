@@ -10953,6 +10953,216 @@
 				"missile",
 				"station_subsystem"
 			]
+		},
+		{
+			"id": "undershield_fallback",
+			"name": "Undershield Fallback",
+			"icon": "graphics/exiledSector/tree/ix_battlegroup/ix_undershield_fallback.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "OVERLOAD_DAMAGE_ABSORBED_FLAT",
+					"magnitude": 1000
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "OVERLOAD_DAMAGE_ABSORBED_FLAT",
+						"magnitude": 1500
+					}
+				]
+			},
+			"flavour": "The Ninth Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. After deconstructing a wreck, your crew attempts the same design here.",
+			"flavourAutomated": "The Ninth Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. The ship's core maps every circuit of a deconstructed wreck, then directs the refit crew to attempt the same design here.",
+			"tags": [
+				"shield",
+				"damage_taken",
+				"req_shields"
+			]
+		},
+		{
+			"id": "panoptic_mesh",
+			"name": "Panoptic Mesh",
+			"icon": "graphics/exiledSector/tree/ix_battlegroup/ix_panoptic_mesh.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "WEAPON_RANGE_PERCENT_PER_MESHED_ALLY",
+					"magnitude": 5
+				},
+				{
+					"effect": "CR_LOSS_PER_SECOND_PERCENT_PER_MESHED_ALLY",
+					"magnitude": 5
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "WEAPON_RANGE_PERCENT_PER_MESHED_ALLY",
+						"magnitude": 7
+					},
+					{
+						"effect": "CR_LOSS_PER_SECOND_PERCENT_PER_MESHED_ALLY",
+						"magnitude": 5
+					}
+				]
+			},
+			"flavour": "The fragments of Panopticon Core machinations unravelled by your science team give the refit crew enough substance to implement fire control routines that link to this ship's neighbours.",
+			"flavourAutomated": "The ship's core sifts through fragments of Panopticon Core machinations on its own. From them it writes fire control routines that link to this ship's neighbours. It does not share what else it found.",
+			"tags": [
+				"range",
+				"combat_readiness",
+				"nearby_ships"
+			]
+		},
+		{
+			"id": "zorya_glare_plating",
+			"name": "Zorya Glare Plating",
+			"icon": "graphics/exiledSector/tree/ix_battlegroup/ix_zorya_glare_plating.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "BEAM_DAMAGE_TAKEN_MULT",
+					"magnitude": -25
+				},
+				{
+					"effect": "FLUX_DISSIPATION_WHILE_HIT_BY_BEAM_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "BEAM_DAMAGE_TAKEN_MULT",
+						"magnitude": -35
+					},
+					{
+						"effect": "FLUX_DISSIPATION_WHILE_HIT_BY_BEAM_PERCENT",
+						"magnitude": 15
+					}
+				]
+			},
+			"flavour": "Engineers who worked on Vertex Station spoke highly of the hull plating used to withstand the full brunt of Zorya. They help the refit crew layer plate on this hull that can better resist a beam's burning rays.",
+			"flavourAutomated": "Vertex Station's hull plating was made to withstand the full brunt of Zorya. The ship's core studies the plating on a salvaged IX hull. It has the refit crew layer the same plate on this hull to better resist a beam's burning rays.",
+			"tags": [
+				"damage_taken",
+				"beam",
+				"flux"
+			]
+		},
+		{
+			"id": "dawnstar_rewiring",
+			"name": "Dawnstar Rewiring",
+			"icon": "graphics/exiledSector/tree/ix_battlegroup/ix_dawnstar_rewiring.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "DAWNSTAR_REWIRED_BEAMS",
+					"magnitude": 100
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "DAWNSTAR_REWIRED_BEAMS",
+						"magnitude": 150
+					}
+				]
+			},
+			"flavour": "After lengthy analysis of a recovered Dawnstar emitter, your science team manage to hotwire a replica into the weapon mounts of this hull. While it will never reach the full potential of IX Battlegroup designs, it's better than nothing.",
+			"flavourAutomated": "The ship's core spends long cycles on a recovered Dawnstar emitter before the refit crew hotwires a replica into the weapon mounts of this hull. It will never reach the full potential of IX Battlegroup designs. The core files it as an acceptable loss of efficiency.",
+			"tags": [
+				"beam",
+				"req_beam",
+				"damage",
+				"on_hit",
+				"emp"
+			]
+		},
+		{
+			"id": "bereaver_focal_lens",
+			"name": "Bereaver Focal Lens",
+			"icon": "graphics/exiledSector/tree/ix_battlegroup/ix_bereaver_focal_lens.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "MISSILE_HIT_FOCAL_BURST_SHARE_PERCENT",
+					"magnitude": 25
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "MISSILE_HIT_FOCAL_BURST_SHARE_PERCENT",
+						"magnitude": 35
+					}
+				]
+			},
+			"flavour": "Every IX Bereaver missile carries a single-use Daythorn emitter behind a focal lens. Picking through unexploded duds after an engagement with the Battlegroup, your crew recovers enough lenses to fit to the warheads of this ship's missiles. Without the emitter they are a crude imitation, but they still sharpen the blast.",
+			"flavourAutomated": "Every IX Bereaver missile carries a single-use Daythorn emitter behind a focal lens. The ship's core logs the lenses in unexploded duds and has the refit crew fit them to the warheads of this ship's missiles. Without the emitter they are a crude imitation. The core accepts the trade.",
+			"tags": [
+				"missile",
+				"req_missile",
+				"on_hit",
+				"damage",
+				"energy_damage"
+			]
+		},
+		{
+			"id": "terminus_relay",
+			"name": "Terminus Relay",
+			"icon": "graphics/exiledSector/tree/ix_battlegroup/ix_terminus_relay.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "FIGHTER_RELAY_ARC_DAMAGE_FLAT",
+					"magnitude": 200
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "FIGHTER_RELAY_ARC_DAMAGE_FLAT",
+						"magnitude": 300
+					}
+				]
+			},
+			"flavour": "IX carriers launch Terminus drones that relay a particle stream from the mothership into the nearest enemy. Your flight crews study gun camera footage of the drones for weeks before rigging a similar relay into the strike craft of this ship. The arcs are less precise than the Fleet's. The pilots are assured the static is harmless.",
+			"flavourAutomated": "IX carriers launch Terminus drones that relay a particle stream from the mothership into the nearest enemy. The ship's core records the drones over several engagements and has the refit crew rig a similar relay into its strike craft. The arcs are less precise than the Fleet's. The core considers this within tolerance.",
+			"tags": [
+				"strikecraft",
+				"req_strikecraft_bays",
+				"damage",
+				"energy_damage",
+				"emp"
+			]
+		},
+		{
+			"id": "flux_shunt_coupling",
+			"name": "Flux Shunt Coupling",
+			"icon": "graphics/exiledSector/tree/ix_battlegroup/ix_flux_shunt_coupling.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "SYSTEM_ACTIVATION_SOFT_FLUX_VENTED_PERCENT",
+					"magnitude": 25
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "SYSTEM_ACTIVATION_HARD_FLUX_VENTED_PERCENT",
+						"magnitude": 25
+					}
+				]
+			},
+			"flavour": "Fleet warships vent excess flux through a dedicated shunt that locks out every weapon while it runs. Your engineers piece together a smaller shunt from a captured IX hull and couple it to this ship's system trigger. It vents far less than the original, but the guns stay online.",
+			"flavourAutomated": "Fleet warships vent excess flux through a dedicated shunt that locks out every weapon while it runs. The ship's core measures one on a captured IX hull and has the refit crew couple a smaller copy to its own system trigger. The core sees no reason for its guns to fall silent.",
+			"tags": [
+				"flux",
+				"ship_system"
+			]
 		}
 	]
 }

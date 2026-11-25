@@ -48,6 +48,12 @@ By vicegrip. Emergent Threats is licensed under [Creative Commons Attribution-No
 
 Files: everything prefixed `vice_` under `graphics/exiledSector`, which covers the circular copies of its hull mod icons in `graphics/exiledSector/tree/emergent_threats`. The Emergent Threats nodes are modelled on its hull mods, but their code is Exiled Sector's own and is covered by the GPL.
 
+## Emergent Threats: IX Revival
+
+By vicegrip, originally by Inventor Raccoon. Emergent Threats: IX Revival is licensed under [Creative Commons Attribution-NonCommercial-ShareAlike 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), and so are the IX Revival files here and our changes to them. The IX Battlegroup volume carries a note on each node that it comes from IX Revival.
+
+Files: everything prefixed `ix_` under `graphics/exiledSector`, which covers the circular copies of its hull mod icons in `graphics/exiledSector/tree/ix_battlegroup` and the IX Battlegroup crest `graphics/exiledSector/scenery/logos/ix_battlegroup_logo.png` (a copy with its black background made transparent). The IX Battlegroup nodes are a homage to its ships and systems, but their code is Exiled Sector's own and is covered by the GPL.
+
 ## Path of Exile
 
 The loot alert sounds are from Path of Exile and are copyright Grinding Gear Games.

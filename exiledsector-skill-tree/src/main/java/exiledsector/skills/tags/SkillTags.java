@@ -23,7 +23,7 @@ public final class SkillTags {
 
     public static final List<String> VOLUME = List.of(
             CORE_VOLUME, "luddic", "tritachyon", "hegemony", "sindrian_dictat", "pirate", REDACTED_VOLUME, OMEGA_VOLUME, "persean_league", "enigma", "kesteven",
-            EXOTECH_VOLUME, ABYSS_VOLUME, "nightcross", "stargazer", "tania", DOMAIN_DRONES_VOLUME);
+            EXOTECH_VOLUME, ABYSS_VOLUME, "nightcross", "stargazer", "tania", DOMAIN_DRONES_VOLUME, "ix_battlegroup");
 
     public static final List<String> HULL_REQUIREMENT = NodeRequirements.HULL_TAGS;
 

@@ -1,6 +1,7 @@
 package exiledsector.skills.tags;
 
 import exiledsector.ModSettings;
+import exiledsector.compat.IxBattlegroupCompat;
 import exiledsector.compat.LostSectorCompat;
 import exiledsector.compat.NightcrossCompat;
 import exiledsector.compat.RandomAssortmentCompat;
@@ -21,7 +22,10 @@ public final class VolumeToggles {
     public static final Set<String> NIGHTCROSS_VOLUMES = Set.of("nightcross", "stargazer");
     public static final String TANIA_FIELD_ID = "exiledSector_taniaArea";
     public static final Set<String> TANIA_VOLUMES = Set.of("tania");
-    public static final List<Set<String>> TOGGLED_VOLUMES = List.of(LOST_SECTOR_VOLUMES, RANDOM_ASSORTMENT_VOLUMES, NIGHTCROSS_VOLUMES, TANIA_VOLUMES);
+    public static final String IX_BATTLEGROUP_FIELD_ID = "exiledSector_ixBattlegroupArea";
+    public static final Set<String> IX_BATTLEGROUP_VOLUMES = Set.of("ix_battlegroup");
+    public static final List<Set<String>> TOGGLED_VOLUMES = List.of(LOST_SECTOR_VOLUMES, RANDOM_ASSORTMENT_VOLUMES, NIGHTCROSS_VOLUMES, TANIA_VOLUMES,
+            IX_BATTLEGROUP_VOLUMES);
     public static final String AUTO = "Auto";
     public static final String ON = "On";
     public static final String OFF = "Off";
@@ -56,6 +60,8 @@ public final class VolumeToggles {
                 RandomAssortmentCompat.isModEnabled()));
         disabled.addAll(disabledNightcrossVolumes(ModSettings.stringOr(NIGHTCROSS_FIELD_ID, AUTO), NightcrossCompat.isModEnabled()));
         disabled.addAll(disabledTaniaVolumes(ModSettings.stringOr(TANIA_FIELD_ID, AUTO), TaniaCompat.isModEnabled()));
+        disabled.addAll(disabledRequiredModVolumes(IX_BATTLEGROUP_VOLUMES, ModSettings.stringOr(IX_BATTLEGROUP_FIELD_ID, AUTO),
+                IxBattlegroupCompat.isModEnabled()));
         return Set.copyOf(disabled);
     }
 
@@ -68,6 +74,9 @@ public final class VolumeToggles {
         }
         if (NIGHTCROSS_VOLUMES.contains(volume)) {
             return NightcrossCompat.isModEnabled();
+        }
+        if (IX_BATTLEGROUP_VOLUMES.contains(volume)) {
+            return IxBattlegroupCompat.isModEnabled();
         }
         return !TANIA_VOLUMES.contains(volume) || TaniaCompat.isModEnabled();
     }
@@ -85,7 +94,11 @@ public final class VolumeToggles {
     }
 
     static Set<String> disabledTaniaVolumes(String taniaSetting, boolean taniaInstalled) {
-        return taniaInstalled && !OFF.equals(taniaSetting) ? Set.of() : TANIA_VOLUMES;
+        return disabledRequiredModVolumes(TANIA_VOLUMES, taniaSetting, taniaInstalled);
+    }
+
+    static Set<String> disabledRequiredModVolumes(Set<String> volumes, String volumeSetting, boolean modInstalled) {
+        return modInstalled && !OFF.equals(volumeSetting) ? Set.of() : volumes;
     }
 
     private static boolean isShown(String volumeSetting, boolean modInstalled) {

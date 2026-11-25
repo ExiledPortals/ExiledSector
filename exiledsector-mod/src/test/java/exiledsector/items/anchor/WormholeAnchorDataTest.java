@@ -58,6 +58,7 @@ class WormholeAnchorDataTest {
             Map.entry("stargazer", "stargazer_wormhole_1"),
             Map.entry("abyss", "rat_abyss_wormhole_1"),
             Map.entry("tania", "tania_wormhole_1"),
+            Map.entry("ix_battlegroup", "ix_battlegroup_wormhole_1"),
             Map.entry("domain_drones", "domain_drones_wormhole_1"),
             Map.entry("exotech", "exoship"));
     // TODO bake the Explorarium anchor icon with tools/WormholeAnchorIcons.java once its colour is approved
