@@ -34,6 +34,7 @@ public final class RefitButtonColumn {
     static final float GAP_BETWEEN_BUTTONS = 3f;
     static final float X_ALIGN_OFFSET = -5f;
     static final float HIDDEN_OFFSET = -10000f;
+    static final String MAGICLIB_PAINTJOB_BUTTON_ID = "PAINTJOB_BUTTON";
     private static final Logger LOG = Logger.getLogger(RefitButtonColumn.class);
     private static final DomainContributions<ButtonSpec> DOMAIN_BUTTONS = DomainContributions.fromEveryDomain(domain -> domain.refitButtons().stream()
             .map(button -> new ButtonSpec(button.id(), button.labelKey(), button.hotkey(),
@@ -60,8 +61,9 @@ public final class RefitButtonColumn {
                 for (CustomPanelAPI container : attachedContainers) {
                     changed |= ((ColumnButton) container.getPlugin()).showWanted(container);
                 }
-                if (changed && call(widget, "getPerm") instanceof ButtonAPI buildIn) {
-                    stack(attachedContainers, buildIn);
+                if (call(widget, "getPerm") instanceof ButtonAPI buildIn) {
+                    if (changed) stack(attachedContainers, buildIn);
+                    placeMagicLibPaintjobButton(widget, attachedContainers, buildIn);
                 }
                 return;
             }
@@ -78,6 +80,7 @@ public final class RefitButtonColumn {
                 containers.add(container);
             }
             stack(containers, buildIn);
+            placeMagicLibPaintjobButton(widget, containers, buildIn);
         } catch (Throwable e) {
             disable(e);
         }
@@ -99,6 +102,22 @@ public final class RefitButtonColumn {
         for (CustomPanelAPI container : containers) {
             ColumnButton plugin = (ColumnButton) container.getPlugin();
             if (plugin.placement != null && !plugin.buttonShown) plugin.placement.inTL(HIDDEN_OFFSET, HIDDEN_OFFSET);
+        }
+    }
+
+    static void placeMagicLibPaintjobButton(UIPanelAPI widget, List<CustomPanelAPI> containers, ButtonAPI buildIn) throws Throwable {
+        CustomPanelAPI lowestShown = null;
+        for (CustomPanelAPI container : containers) {
+            if (((ColumnButton) container.getPlugin()).buttonShown) lowestShown = container;
+        }
+        for (Object child : UiReflection.children(widget)) {
+            if (child instanceof ButtonAPI paintjobButton && MAGICLIB_PAINTJOB_BUTTON_ID.equals(paintjobButton.getCustomData())) {
+                if (lowestShown != null) {
+                    paintjobButton.getPosition().belowMid(lowestShown, GAP_BETWEEN_BUTTONS).setXAlignOffset(0f);
+                } else {
+                    paintjobButton.getPosition().belowMid(buildIn, gapBelowBuildIn(buildIn.getPosition().getHeight())).setXAlignOffset(X_ALIGN_OFFSET);
+                }
+            }
         }
     }
 

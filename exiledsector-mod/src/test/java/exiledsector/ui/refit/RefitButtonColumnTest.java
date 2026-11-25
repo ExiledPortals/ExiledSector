@@ -373,6 +373,53 @@ class RefitButtonColumnTest {
         verify(benchButton).setEnabled(false);
     }
 
+    @Test
+    void magicLibsPaintjobButtonAddedBeforeOursMovesBelowTheCraftingBenchButton() {
+        PositionAPI paintjobPosition = addPaintjobButton();
+
+        RefitButtonColumn.attach(widget);
+
+        verify(paintjobPosition).belowMid(benchContainer, RefitButtonColumn.GAP_BETWEEN_BUTTONS);
+        verify(paintjobPosition).setXAlignOffset(0f);
+    }
+
+    @Test
+    void magicLibsPaintjobButtonAddedAfterOursMovesBelowThemOnTheNextPass() {
+        RefitButtonColumn.attach(widget);
+        widget.children.add(container);
+        widget.children.add(hullUpgradesContainer);
+        widget.children.add(benchContainer);
+        PositionAPI paintjobPosition = addPaintjobButton();
+
+        RefitButtonColumn.attach(widget);
+
+        verify(paintjobPosition).belowMid(benchContainer, RefitButtonColumn.GAP_BETWEEN_BUTTONS);
+    }
+
+    @Test
+    void withEveryButtonHiddenMagicLibsPaintjobButtonTakesTheSlotBelowBuildIn() {
+        RefitButtonColumn.attach(widget);
+        widget.children.add(container);
+        widget.children.add(hullUpgradesContainer);
+        widget.children.add(benchContainer);
+        PositionAPI paintjobPosition = addPaintjobButton();
+        buttonUnderHullMods(false);
+
+        RefitButtonColumn.attach(widget);
+
+        verify(paintjobPosition).belowMid(buildIn, RefitButtonColumn.GAP_BELOW_BUILD_IN);
+        verify(paintjobPosition).setXAlignOffset(RefitButtonColumn.X_ALIGN_OFFSET);
+    }
+
+    private PositionAPI addPaintjobButton() {
+        ButtonAPI paintjobButton = mock(ButtonAPI.class);
+        PositionAPI paintjobPosition = mock(PositionAPI.class, Mockito.RETURNS_SELF);
+        when(paintjobButton.getCustomData()).thenReturn(RefitButtonColumn.MAGICLIB_PAINTJOB_BUTTON_ID);
+        when(paintjobButton.getPosition()).thenReturn(paintjobPosition);
+        widget.children.add(paintjobButton);
+        return paintjobPosition;
+    }
+
     private void buttonUnderHullMods(boolean value) {
         lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", RefitButtonConfig.FIELD_ID)).thenReturn(value);
     }
