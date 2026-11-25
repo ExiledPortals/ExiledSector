@@ -44,14 +44,15 @@ final class StationFleets {
         if (fleet == null) {
             return null;
         }
-        location.addEntity(fleet);
-        fleet.setLocation(source.getLocation().x, source.getLocation().y);
-        fleet.setFacing(random.nextFloat() * 360f);
+        float facing = random.nextFloat() * 360f;
         launch.dress().accept(random, fleet);
         ChartAnomalyFleets.prepare(fleet, runId, runTier, fleetSeed, false, context);
         fleet.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_NO_JUMP, true);
         fleet.getMemoryWithoutUpdate().set(SOURCE_ID_KEY, source.getId());
         fleet.getMemoryWithoutUpdate().set(ChartIds.FEEDSTOCK_ONLY_MEMORY_KEY, true);
+        location.addEntity(fleet);
+        fleet.setLocation(source.getLocation().x, source.getLocation().y);
+        fleet.setFacing(facing);
         if (location instanceof StarSystemAPI system) {
             fleet.addScript(new RemnantAssignmentAI(fleet, system, source));
         }

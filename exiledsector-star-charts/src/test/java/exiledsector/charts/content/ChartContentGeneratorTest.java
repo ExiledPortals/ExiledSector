@@ -39,6 +39,7 @@ import exiledsector.charts.loot.ChartLoot;
 import exiledsector.charts.loot.ChartVanillaLoot;
 import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.officer.turn.Intent;
+import exiledsector.compat.VariantsLibCompat;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
@@ -309,6 +310,33 @@ class ChartContentGeneratorTest {
             assertFalse(guard.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_ALLOW_LONG_PURSUIT));
             assertTrue(guard.getMemoryWithoutUpdate().getBoolean(ChartIds.BOSS_MEMORY_KEY));
             assertEquals(ChartContentGenerator.GUARD_OFFSET, Vector2f.sub(guard.getLocation(), station.getLocation(), new Vector2f()).length(), 1f);
+        } finally {
+            ChartBosses.resetForTests();
+        }
+    }
+
+    @Test
+    void everyFleetAndStationOptsOutOfVariantsLibBeforeItIsAdded() {
+        useStationBosses();
+        List<CampaignFleetAPI> addedWithoutOptOut = new ArrayList<>();
+        List<CampaignFleetAPI> added = new ArrayList<>();
+        doAnswer(invocation -> {
+            SectorEntityToken entity = invocation.getArgument(0);
+            if (entity instanceof CampaignFleetAPI fleet) {
+                added.add(fleet);
+                if (!fleet.getMemoryWithoutUpdate().contains(VariantsLibCompat.FLEET_EDITED_KEY)) {
+                    addedWithoutOptOut.add(fleet);
+                }
+            }
+            return inSystem.add(entity);
+        }).when(system).addEntity(any());
+        try {
+            generate(11L, 8);
+
+            assertEquals(1, engine.stations.size());
+            assertTrue(added.containsAll(engine.fleets));
+            assertTrue(added.contains(engine.stations.get(0)));
+            assertEquals(List.of(), addedWithoutOptOut);
         } finally {
             ChartBosses.resetForTests();
         }

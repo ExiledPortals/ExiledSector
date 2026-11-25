@@ -22,6 +22,7 @@ import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.layout.ChartGeometry;
 import exiledsector.charts.layout.NebulaCentre;
 import exiledsector.compat.FirstFailureLog;
+import exiledsector.compat.VariantsLibCompat;
 import exiledsector.charts.effect.ChartEnemyShipEffects;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.ChartIds;
@@ -277,6 +278,7 @@ public final class ChartContentGenerator {
         memory.set(ChartIds.TIER_MEMORY_KEY, tier);
         memory.set(ChartIds.SEED_MEMORY_KEY, Long.toString(fleetSeed, Character.MAX_RADIX));
         memory.set(ChartIds.fleetRunKey(runId), true);
+        VariantsLibCompat.leaveFleetAlone(fleet);
         ChartFleetLedger.recordStart(fleet);
         fleet.setNoAutoDespawn(true);
         tagContent(fleet, runId);
