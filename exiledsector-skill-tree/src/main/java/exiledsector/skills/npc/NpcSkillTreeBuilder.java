@@ -22,11 +22,15 @@ import exiledsector.skills.SkillType;
 import exiledsector.skills.TreeSearch;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.SkillTags;
+import exiledsector.skills.tags.ThemeTags;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -38,8 +42,19 @@ import java.util.function.Predicate;
 public final class NpcSkillTreeBuilder {
 
     public static final int MAX_NODE_COUNT = 60;
-    static final float NOTABLE_WEIGHT = 3f;
-    static final float KEYSTONE_WEIGHT = 4f;
+    static final int SECONDARY_ROLE_NODE_COUNT = 40;
+    static final float SECONDARY_ROLE_SHARE = 0.5f;
+    static final float DIRECTION_SHARE = 2f / 3f;
+    static final float PAYOFF_WEIGHT = 3f;
+    static final float GOAL_SHARPNESS = 2f;
+    static final float FACTION_BONUS = 1.5f;
+    static final float FACTION_CAP_SHARE = 0.5f;
+    static final float FACTION_ROLE_LEAN = 1.25f;
+    static final int FACTION_NODES_FOR_FULL_LEAN = 3;
+    static final float SYNERGY_THRESHOLD = 1.2f;
+    static final float ON_THEME_STEP_COST = 0.7f;
+    static final float OFF_THEME_STEP_COST = 1f;
+    private static final float UNBIASED = 1f;
     private static final String SHIELD_THEME = "shield";
     private static final String SHIELD_REQUIREMENT = "req_shields";
     static final Map<String, String> ROOT_TYPE_BY_DESIGN_TYPE = Map.of(
@@ -58,7 +73,7 @@ public final class NpcSkillTreeBuilder {
         }
         Generation generation = new Generation(request, shipData, targetNodeCount, random);
         generation.run();
-        return new NpcTreeBuild(shipData, generation.steps);
+        return new NpcTreeBuild(shipData, generation.steps, generation.roleId(), generation.integrationPriority());
     }
 
     public static boolean hasRootFor(String designType) {
@@ -111,6 +126,10 @@ public final class NpcSkillTreeBuilder {
         };
     }
 
+    static boolean isGoalTier(SkillTier tier) {
+        return tier == SkillTier.NOTABLE || tier == SkillTier.KEYSTONE;
+    }
+
     private record State(AllocationCheck gate, boolean shieldInvested) {
     }
 
@@ -133,8 +152,12 @@ public final class NpcSkillTreeBuilder {
             return treeSearch.reaches(nodeId) && !treeSearch.isSeed(nodeId) && !treeSearch.isJump(nodeId);
         }
 
-        int cost(String nodeId) {
+        int nodesTo(String nodeId) {
             return reaches(nodeId) ? treeSearch.distance(nodeId) : Integer.MAX_VALUE;
+        }
+
+        double travel(String nodeId) {
+            return reaches(nodeId) ? treeSearch.cost(nodeId) : Double.MAX_VALUE;
         }
 
         String parent(String nodeId) {
@@ -150,33 +173,44 @@ public final class NpcSkillTreeBuilder {
 
         private final ShipSkillData shipData;
         private final ShipProfile profile;
+        private final NpcWeaponShare weaponShare;
         private final String factionVolume;
         private final NpcHullMods hullMods;
         private final NpcFreedOp freedOp;
         private final int freeNodeCount;
         private final int maxNodes;
         private final Random random;
-        private final NpcRelevance relevance;
+        private final NpcRelevance shipRelevance;
+        private final Map<String, Float> roleBias;
         private final SkillTreeTopology topology = SkillTree.topology();
+        private final NpcMomentum momentum;
         private final Set<String> installedHullModIds;
-        private final Map<String, SkillType> chosenOptions = new HashMap<>();
+        private final Map<String, Float> tagScoreByChoice = new HashMap<>();
         private final Set<String> rejectedNodeIds = new HashSet<>();
         private final List<NpcBuildStep> steps = new ArrayList<>();
         private final List<String> strippedHullModIds = new ArrayList<>();
         private final Predicate<SkillType> lockedWormhole;
         private final String factionAnchorItemId;
-        private String factionExitId;
-        private String anchorSocketId;
-        private int nodeBudget;
-        private int nodesSpent;
+        private final Set<SkillEffect> rootAffinities;
         private final String hullId;
         private final List<String> grantedNodeIds;
+        private NpcRelevance relevance;
+        private NpcRole primaryRole;
+        private Set<String> roleFocusKeys = Set.of();
+        private String payoffNodeId;
+        private String factionExitId;
+        private String anchorSocketId;
+        private int factionNodesTaken;
+        private int nodeBudget;
+        private boolean budgetSettled;
+        private int nodesSpent;
 
         Generation(NpcBuildRequest request, ShipSkillData shipData, int targetNodeCount, Random random) {
             this.shipData = shipData;
             this.hullId = request.hullId();
             this.grantedNodeIds = request.grantedNodeIds();
             this.profile = request.profile();
+            this.weaponShare = request.weaponShare();
             this.factionVolume = request.factionVolume() != null && SkillTags.FACTION_VOLUMES.contains(request.factionVolume())
                     ? request.factionVolume() : null;
             this.hullMods = request.hullMods();
@@ -184,13 +218,28 @@ public final class NpcSkillTreeBuilder {
             this.freeNodeCount = targetNodeCount;
             this.maxNodes = Math.min(freedOp.maxNodeCount(), MAX_NODE_COUNT);
             this.random = random;
-            this.relevance = NpcRelevance.of(profile, hullMods.permanent(), request.focusSources());
+            this.shipRelevance = NpcRelevance.of(profile, weaponShare, hullMods.permanent(), focusSourcesOf(request));
+            this.relevance = shipRelevance;
+            this.roleBias = request.roleBias();
+            this.momentum = NpcMomentum.over(topology);
             this.installedHullModIds = new TreeSet<>(hullMods.installed());
             this.nodeBudget = Math.min(targetNodeCount, maxNodes);
             Predicate<SkillType> lockedTypes = request.lockedTypes();
             this.lockedWormhole = type -> type.getTier().isWormhole() && lockedTypes.test(type);
             this.factionAnchorItemId = request.factionAnchorItemId();
             this.factionExitId = openableExitOf(topology, factionVolume, factionAnchorItemId, lockedWormhole);
+            SkillNode root = topology.node(ShipTrees.resolveStartingRootId(shipData));
+            this.rootAffinities = root == null ? Set.of() : affinitiesOf(root.getType());
+        }
+
+        private static List<Map<String, Float>> focusSourcesOf(NpcBuildRequest request) {
+            Map<String, Float> personalityFocus = NpcFocus.ofPersonality(request.personality());
+            if (personalityFocus.isEmpty()) {
+                return request.focusSources();
+            }
+            List<Map<String, Float>> focusSources = new ArrayList<>(request.focusSources());
+            focusSources.add(personalityFocus);
+            return focusSources;
         }
 
         private static String openableExitOf(SkillTreeTopology topology, String volume, String anchorItemId,
@@ -205,9 +254,39 @@ public final class NpcSkillTreeBuilder {
         void run() {
             placeGrants();
             convertHullMods();
+            chooseRoles();
+            anchorAllocatedSocket();
+            pursuePayoff();
+            pursueFirstGoals();
             tasteFactionVolume();
-            closeUnusedFactionVolume();
             pursueGoals();
+            if (closeUnusedFactionVolume()) {
+                pursueGoals();
+            }
+        }
+
+        String roleId() {
+            return primaryRole == null ? null : primaryRole.id();
+        }
+
+        List<String> integrationPriority() {
+            List<String> priority = new ArrayList<>();
+            if (payoffNodeId != null && shipData.isAllocated(payoffNodeId)) {
+                priority.add(payoffNodeId);
+            }
+            Map<String, Double> scoreByNodeId = new HashMap<>();
+            for (String nodeId : shipData.getAllocatedNodeIds()) {
+                SkillNode node = topology.node(nodeId);
+                if (node == null || nodeId.equals(payoffNodeId) || shipData.isFleetGranted(nodeId) || !isGoalTier(node.getType().getTier())) {
+                    continue;
+                }
+                String optionId = shipData.getChoiceSelection(nodeId);
+                scoreByNodeId.put(nodeId, score(node, optionId == null ? null : SkillTree.getType(optionId)));
+            }
+            List<String> ranked = new ArrayList<>(scoreByNodeId.keySet());
+            ranked.sort(Comparator.comparing((String nodeId) -> -scoreByNodeId.get(nodeId)).thenComparing(Comparator.naturalOrder()));
+            priority.addAll(ranked);
+            return priority;
         }
 
         private void placeGrants() {
@@ -225,6 +304,7 @@ public final class NpcSkillTreeBuilder {
                     continue;
                 }
                 ShipTrees.allocateFleetGrant(shipData, node);
+                momentum.record(AllocatedNode.planned(node, null).effectiveType());
                 strippedHullModIds.addAll(strippable);
                 steps.add(new NpcBuildStep(nodeId, NpcBuildStep.GRANTED));
             }
@@ -249,7 +329,7 @@ public final class NpcSkillTreeBuilder {
         }
 
         private boolean affordable(Search search, String nodeId, int allowance) {
-            return search.cost(nodeId) <= allowance && pathSize(search, nodeId) <= slotsLeft();
+            return search.nodesTo(nodeId) <= allowance && pathSize(search, nodeId) <= slotsLeft();
         }
 
         private void convertHullMods() {
@@ -270,7 +350,7 @@ public final class NpcSkillTreeBuilder {
                     for (SkillNode node : equivalentsByHullMod.get(hullModId)) {
                         String nodeId = node.getId();
                         if (search.reaches(nodeId) && !rejectedNodeIds.contains(nodeId) && affordable(search, nodeId, allowance)
-                                && (bestNodeId == null || search.cost(nodeId) < bestSearch.cost(bestNodeId))) {
+                                && (bestNodeId == null || search.nodesTo(nodeId) < bestSearch.nodesTo(bestNodeId))) {
                             bestHullModId = hullModId;
                             bestNodeId = nodeId;
                             bestSearch = search;
@@ -293,6 +373,8 @@ public final class NpcSkillTreeBuilder {
                 steps.add(new NpcBuildStep(equivalentsByHullMod.get(hullModId).get(0).getId(), NpcBuildStep.HULLMOD_KEPT + hullModId));
             }
             nodeBudget = Math.min(freeNodeCount + convertedOp / freedOp.opCostPerNode(), maxNodes);
+            budgetSettled = true;
+            passHalfwayIfReached();
         }
 
         private int opCost(String hullModId) {
@@ -317,100 +399,172 @@ public final class NpcSkillTreeBuilder {
             return remainingInstalled;
         }
 
-        private void tasteFactionVolume() {
-            if (factionVolume == null || remaining() <= 0) {
+        private void chooseRoles() {
+            if (remaining() <= 0) {
                 return;
             }
-            anchorAllocatedSocket();
-            Search search = search(currentInstalled());
-            List<String> candidates = new ArrayList<>();
-            for (String nodeId : search.reached()) {
-                SkillNode node = topology.node(nodeId);
-                SkillTier tier = node.getType().getTier();
-                if ((tier == SkillTier.NOTABLE || tier == SkillTier.KEYSTONE) && factionVolume.equals(node.getVolume())
-                        && !rejectedNodeIds.contains(nodeId) && !wastedOnStation(search, nodeId) && affordable(search, nodeId, remaining())) {
-                    candidates.add(nodeId);
+            Map<NpcRole, Float> weightByRole = new LinkedHashMap<>();
+            for (NpcRole role : NpcRoles.all()) {
+                weightByRole.put(role, roleWeight(role));
+            }
+            primaryRole = WeightedPick.pick(weightByRole, random);
+            if (primaryRole == null) {
+                return;
+            }
+            String rootId = ShipTrees.resolveStartingRootId(shipData);
+            relevance = shipRelevance.withRoleFocus(primaryRole.focus(), 1f);
+            Set<String> focusKeys = new LinkedHashSet<>(primaryRole.focusKeys());
+            steps.add(new NpcBuildStep(rootId, NpcBuildStep.ROLE_CHOSEN + primaryRole.id()));
+            if (nodeBudget >= SECONDARY_ROLE_NODE_COUNT) {
+                weightByRole.remove(primaryRole);
+                NpcRole secondaryRole = WeightedPick.pick(weightByRole, random);
+                if (secondaryRole != null) {
+                    relevance = relevance.withRoleFocus(secondaryRole.focus(), SECONDARY_ROLE_SHARE);
+                    focusKeys.addAll(secondaryRole.focusKeys());
+                    steps.add(new NpcBuildStep(rootId, NpcBuildStep.SECONDARY_ROLE_CHOSEN + secondaryRole.id()));
                 }
             }
-            String goalNodeId = WeightedPick.pickOrUniform(candidates, id -> nodeRelevance(search, id) * tierWeight(id), random);
+            roleFocusKeys = Set.copyOf(focusKeys);
+            tagScoreByChoice.clear();
+        }
+
+        private float roleWeight(NpcRole role) {
+            float fit = role.fitFor(profile, weaponShare);
+            if (fit <= 0f) {
+                return 0f;
+            }
+            Set<String> expandedFocus = new HashSet<>(ThemeTags.allWithAncestors(role.focusKeys()));
+            float focusMultiplier = shipRelevance.focusWeights().multiplier(expandedFocus);
+            return fit * focusMultiplier * momentum.strongestKeyMultiplier(role.focusKeys()) * factionLean(role)
+                    * roleBias.getOrDefault(role.id(), UNBIASED);
+        }
+
+        private float factionLean(NpcRole role) {
+            if (factionExitId == null) {
+                return UNBIASED;
+            }
+            int servingNodes = 0;
+            for (SkillNode node : topology.sortedById()) {
+                SkillType type = node.getType();
+                if (factionVolume.equals(node.getVolume()) && isGoalTier(type.getTier()) && !neverTaken(type)
+                        && !NpcMomentum.doesNothingInBattle(type) && momentum.sharesKey(type, role.focusKeys())) {
+                    servingNodes++;
+                }
+            }
+            return UNBIASED + (FACTION_ROLE_LEAN - UNBIASED) * Math.min(1f, servingNodes / (float) FACTION_NODES_FOR_FULL_LEAN);
+        }
+
+        private void pursuePayoff() {
+            if (primaryRole == null || remaining() <= 0 || slotsLeft() <= 0) {
+                return;
+            }
+            Search search = search(currentInstalled());
+            int allowance = (int) Math.ceil(remaining() * DIRECTION_SHARE);
+            List<String> candidates = goalCandidates(search, allowance);
+            String pickedNodeId = WeightedPick.pickOrUniform(candidates, nodeId -> sharpened(payoffWeight(search, nodeId)), random);
+            if (pickedNodeId == null) {
+                return;
+            }
+            if (allocatePath(search, pickedNodeId, NpcBuildStep.PAYOFF, NpcBuildStep.PATH_TO_PAYOFF)) {
+                payoffNodeId = pickedNodeId;
+            } else {
+                rejectedNodeIds.add(pickedNodeId);
+            }
+        }
+
+        private double payoffWeight(Search search, String nodeId) {
+            SkillNode node = topology.node(nodeId);
+            SkillType option = search.options().get(nodeId);
+            boolean named = primaryRole.isPayoff(node.getType().getId()) || option != null && primaryRole.isPayoff(option.getId());
+            return score(node, option) * (named ? PAYOFF_WEIGHT : UNBIASED);
+        }
+
+        private void pursueFirstGoals() {
+            while (remaining() > 0 && slotsLeft() > 0) {
+                Search search = search(currentInstalled());
+                List<String> candidates = new ArrayList<>(goalCandidates(search, remaining()));
+                candidates.removeIf(nodeId -> !takenFirst(search, nodeId));
+                String goalNodeId = WeightedPick.pickOrUniform(candidates, nodeId -> sharpened(value(search, nodeId)), random);
+                if (goalNodeId == null) {
+                    return;
+                }
+                if (!allocatePath(search, goalNodeId, NpcBuildStep.GOAL, NpcBuildStep.PATH_TO_GOAL)) {
+                    rejectedNodeIds.add(goalNodeId);
+                }
+            }
+        }
+
+        private boolean takenFirst(Search search, String nodeId) {
+            SkillType option = search.options().get(nodeId);
+            return NpcNodeTags.takenFirstBy(topology.node(nodeId).getType(), profile, weaponShare)
+                    || NpcNodeTags.takenFirstBy(option, profile, weaponShare);
+        }
+
+        private void tasteFactionVolume() {
+            if (factionExitId == null || remaining() <= 0 || slotsLeft() <= 0 || takesFactionGoal()) {
+                return;
+            }
+            Search search = search(currentInstalled());
+            List<String> candidates = new ArrayList<>(goalCandidates(search, remaining()));
+            candidates.removeIf(nodeId -> !factionGoal(nodeId));
+            String goalNodeId = WeightedPick.pickOrUniform(candidates, nodeId -> sharpened(value(search, nodeId)), random);
             if (goalNodeId != null && !allocatePath(search, goalNodeId, NpcBuildStep.FACTION_GOAL, NpcBuildStep.PATH_TO_GOAL)) {
                 rejectedNodeIds.add(goalNodeId);
             }
         }
 
+        private boolean takesFactionGoal() {
+            for (String nodeId : shipData.getAllocatedNodeIds()) {
+                SkillNode node = topology.node(nodeId);
+                if (node != null && !shipData.isFleetGranted(nodeId) && factionGoal(nodeId) && isGoalTier(node.getType().getTier())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private void pursueGoals() {
-            List<String> chosenGoals = new ArrayList<>();
             while (remaining() > 0 && slotsLeft() > 0) {
                 Search search = search(currentInstalled());
-                chosenGoals.removeIf(id -> !search.reaches(id));
-                List<String> affordableGoals = affordableGoals(search, chosenGoals);
-                if (affordableGoals.isEmpty()) {
-                    drawGoals(search, chosenGoals);
-                    affordableGoals = affordableGoals(search, chosenGoals);
-                }
-                if (!affordableGoals.isEmpty()) {
-                    String goalNodeId = affordableGoals.get(0);
-                    for (String nodeId : affordableGoals) {
-                        if (search.cost(nodeId) < search.cost(goalNodeId)) {
-                            goalNodeId = nodeId;
-                        }
+                List<String> goals = goalCandidates(search, remaining());
+                if (goals.isEmpty()) {
+                    if (!fillOne(search)) {
+                        return;
                     }
-                    chosenGoals.remove(goalNodeId);
-                    if (!allocatePath(search, goalNodeId, NpcBuildStep.GOAL, NpcBuildStep.PATH_TO_GOAL)) {
-                        rejectedNodeIds.add(goalNodeId);
-                    }
-                } else if (!fillOne(search)) {
-                    return;
-                }
-            }
-        }
-
-        private List<String> affordableGoals(Search search, List<String> chosenGoals) {
-            List<String> affordableNodeIds = new ArrayList<>();
-            for (String nodeId : chosenGoals) {
-                if (affordable(search, nodeId, remaining())) {
-                    affordableNodeIds.add(nodeId);
-                }
-            }
-            return affordableNodeIds;
-        }
-
-        private void drawGoals(Search search, List<String> chosenGoals) {
-            List<String> goalPool = new ArrayList<>();
-            for (String nodeId : search.reached()) {
-                SkillTier tier = topology.node(nodeId).getType().getTier();
-                if ((tier == SkillTier.NOTABLE || tier == SkillTier.KEYSTONE) && !chosenGoals.contains(nodeId) && !rejectedNodeIds.contains(nodeId)
-                        && !wastedOnStation(search, nodeId) && affordable(search, nodeId, remaining())) {
-                    goalPool.add(nodeId);
-                }
-            }
-            int coveredCost = 0;
-            while (coveredCost < remaining() && !goalPool.isEmpty()) {
-                String goalNodeId = WeightedPick.pickOrUniform(goalPool, id -> nodeRelevance(search, id) * tierWeight(id), random);
-                goalPool.remove(goalNodeId);
-                chosenGoals.add(goalNodeId);
-                coveredCost += search.cost(goalNodeId);
-            }
-        }
-
-        private boolean fillOne(Search search) {
-            int nearestCost = Integer.MAX_VALUE;
-            List<String> candidates = new ArrayList<>();
-            for (String nodeId : search.reached()) {
-                if (!isFillTier(topology.node(nodeId).getType().getTier()) || rejectedNodeIds.contains(nodeId) || wastedOnStation(search, nodeId)
-                        || !affordable(search, nodeId, remaining())) {
                     continue;
                 }
-                int nodeCost = search.cost(nodeId);
-                if (nodeCost < nearestCost) {
-                    nearestCost = nodeCost;
-                    candidates.clear();
+                String goalNodeId = WeightedPick.pickOrUniform(goals, nodeId -> sharpened(value(search, nodeId)), random);
+                if (!allocatePath(search, goalNodeId, factionGoal(goalNodeId) ? NpcBuildStep.FACTION_GOAL : NpcBuildStep.GOAL,
+                        NpcBuildStep.PATH_TO_GOAL)) {
+                    rejectedNodeIds.add(goalNodeId);
                 }
-                if (nodeCost == nearestCost) {
+            }
+        }
+
+        private boolean factionGoal(String nodeId) {
+            return factionVolume != null && factionVolume.equals(topology.node(nodeId).getVolume());
+        }
+
+        private List<String> goalCandidates(Search search, int allowance) {
+            List<String> candidates = new ArrayList<>();
+            for (String nodeId : search.reached()) {
+                if (isGoalTier(topology.node(nodeId).getType().getTier()) && !rejectedNodeIds.contains(nodeId)
+                        && !wastedOnStation(search, nodeId) && affordable(search, nodeId, allowance)) {
                     candidates.add(nodeId);
                 }
             }
-            String pickedNodeId = WeightedPick.pickOrUniform(candidates, id -> nodeRelevance(search, id), random);
+            return candidates;
+        }
+
+        private boolean fillOne(Search search) {
+            List<String> candidates = new ArrayList<>();
+            for (String nodeId : search.reached()) {
+                if (isFillTier(topology.node(nodeId).getType().getTier()) && !rejectedNodeIds.contains(nodeId) && !wastedOnStation(search, nodeId)
+                        && affordable(search, nodeId, remaining())) {
+                    candidates.add(nodeId);
+                }
+            }
+            String pickedNodeId = WeightedPick.pickOrUniform(candidates, nodeId -> sharpened(value(search, nodeId)), random);
             if (pickedNodeId == null) {
                 return false;
             }
@@ -418,6 +572,14 @@ public final class NpcSkillTreeBuilder {
                 rejectedNodeIds.add(pickedNodeId);
             }
             return true;
+        }
+
+        private static double sharpened(double weight) {
+            return Math.pow(Math.max(0d, weight), GOAL_SHARPNESS);
+        }
+
+        private double value(Search search, String nodeId) {
+            return score(topology.node(nodeId), search.options().get(nodeId)) / Math.max(ON_THEME_STEP_COST, search.travel(nodeId));
         }
 
         private static boolean isFillTier(SkillTier tier) {
@@ -428,13 +590,35 @@ public final class NpcSkillTreeBuilder {
             return NpcStationNodes.isWasted(AllocatedNode.planned(topology.node(nodeId), search.options().get(nodeId)).effectiveType(), profile);
         }
 
-        private float tierWeight(String nodeId) {
-            return topology.node(nodeId).getType().getTier() == SkillTier.KEYSTONE ? KEYSTONE_WEIGHT : NOTABLE_WEIGHT;
+        private double score(SkillNode node, SkillType option) {
+            SkillType effectiveType = AllocatedNode.planned(node, option).effectiveType();
+            if (effectiveType == null) {
+                return NpcRelevance.UNTHEMED;
+            }
+            return tagScore(node, option, effectiveType) * momentum.multiplier(effectiveType) * factionBonus(node, effectiveType);
         }
 
-        private double nodeRelevance(Search search, String nodeId) {
-            SkillNode node = topology.node(nodeId);
-            return relevance.of(node.effectiveTags(search.options().get(nodeId)));
+        private float tagScore(SkillNode node, SkillType option, SkillType effectiveType) {
+            String choiceKey = option == null ? node.getId() : node.getId() + "=" + option.getId();
+            return tagScoreByChoice.computeIfAbsent(choiceKey, key -> relevance.of(node.effectiveTags(option), NpcNodeTags.of(effectiveType)));
+        }
+
+        private float factionBonus(SkillNode node, SkillType effectiveType) {
+            if (factionVolume == null || !factionVolume.equals(node.getVolume()) || node.getType().getTier().isWormhole()
+                    || NpcMomentum.doesNothingInBattle(effectiveType) || factionNodesTaken >= factionNodeCap()) {
+                return UNBIASED;
+            }
+            boolean synergises = momentum.sharesKey(effectiveType, roleFocusKeys) || momentum.linksTo(effectiveType, SYNERGY_THRESHOLD);
+            return synergises ? FACTION_BONUS : UNBIASED;
+        }
+
+        private int factionNodeCap() {
+            return Math.max(1, Math.round(nodeBudget * DIRECTION_SHARE * FACTION_CAP_SHARE));
+        }
+
+        private float stepCost(SkillNode node, SkillType option) {
+            float onTheme = (float) Math.min(1d, score(node, option) / NpcRelevance.FOCUS);
+            return OFF_THEME_STEP_COST - (OFF_THEME_STEP_COST - ON_THEME_STEP_COST) * onTheme;
         }
 
         private Search search(Set<String> fitInstalled) {
@@ -442,9 +626,10 @@ public final class NpcSkillTreeBuilder {
             Map<String, SkillType> searchOptions = new HashMap<>();
             Set<String> seeds = new TreeSet<>(shipData.getAllocatedNodeIds());
             seeds.removeAll(ShipTrees.grantOnlyNodeIds(shipData, topology, ShipTrees.resolveStartingRootId(shipData)));
-            return Search.of(TreeSearch.from(topology, seeds,
+            return Search.of(TreeSearch.weighted(topology, seeds,
                     candidate -> traversable(candidate, fitState, searchOptions),
-                    this::jumpTarget), fitInstalled, searchOptions);
+                    this::jumpTarget,
+                    candidate -> stepCost(candidate, searchOptions.get(candidate.getId()))), fitInstalled, searchOptions);
         }
 
         private State state(Set<String> fitInstalled) {
@@ -476,7 +661,7 @@ public final class NpcSkillTreeBuilder {
             if (shipData.isAllocated(node.getId()) || !volumeAllowed(node.getVolume())) {
                 return false;
             }
-            if (node.getType().getTier().isWormhole()) {
+            if (node.getType().getTier().isWormhole() || neverTaken(node.getType())) {
                 return false;
             }
             SkillType chosenOption = option(node, fitState, searchOptions);
@@ -486,8 +671,16 @@ public final class NpcSkillTreeBuilder {
             return stillLegal(node, chosenOption, fitState);
         }
 
+        private boolean neverTaken(SkillType type) {
+            return NpcNodeTags.neverTakenBy(type, profile, weaponShare);
+        }
+
         private boolean stillLegal(SkillNode node, SkillType chosenOption, State fitState) {
-            if (fitState.shieldInvested() && removesShield(AllocatedNode.planned(node, chosenOption).effectiveType())) {
+            SkillType effectiveType = AllocatedNode.planned(node, chosenOption).effectiveType();
+            if (fitState.shieldInvested() && removesShield(effectiveType)) {
+                return false;
+            }
+            if (isGoalTier(node.getType().getTier()) && momentum.conflicts(effectiveType)) {
                 return false;
             }
             return usable(node, chosenOption, fitState);
@@ -522,15 +715,10 @@ public final class NpcSkillTreeBuilder {
             if (searchOption != null) {
                 return searchOption;
             }
-            SkillType preferredOption = chosenOptions.get(node.getId());
-            if (preferredOption != null && usable(node, preferredOption, fitState)) {
-                searchOptions.put(node.getId(), preferredOption);
-                return preferredOption;
-            }
             List<SkillType> options = new ArrayList<>();
             for (String optionId : node.getType().getChoiceOptionIds()) {
                 SkillType optionType = SkillTree.getType(optionId);
-                if (optionType != null && optionSkipReason(node.getType(), optionId) == null
+                if (optionType != null && optionSkipReason(node.getType(), optionId) == null && !neverTaken(optionType)
                         && optionType.allowsHullSize(profile.hullSize()) && usable(node, optionType, fitState)) {
                     options.add(optionType);
                 }
@@ -538,25 +726,18 @@ public final class NpcSkillTreeBuilder {
             if (options.stream().anyMatch(optionType -> !NpcStationNodes.isWasted(optionType, profile))) {
                 options.removeIf(optionType -> NpcStationNodes.isWasted(optionType, profile));
             }
-            SkillType rootAffinityOption = rootAffinityOption(options);
-            SkillType pickedOption = rootAffinityOption != null ? rootAffinityOption
-                    : WeightedPick.pickOrUniform(options, optionType -> relevance.of(optionType.getTags()), random);
+            if (options.stream().anyMatch(this::sharesRootAffinity)) {
+                options.removeIf(optionType -> !sharesRootAffinity(optionType));
+            }
+            SkillType pickedOption = WeightedPick.pickOrUniform(options, optionType -> score(node, optionType), random);
             if (pickedOption != null) {
                 searchOptions.put(node.getId(), pickedOption);
-                chosenOptions.put(node.getId(), pickedOption);
             }
             return pickedOption;
         }
 
-        private SkillType rootAffinityOption(List<SkillType> options) {
-            SkillNode root = topology.node(ShipTrees.resolveStartingRootId(shipData));
-            Set<SkillEffect> rootAffinities = root == null ? Set.of() : affinitiesOf(root.getType());
-            for (SkillType option : options) {
-                if (!Collections.disjoint(affinitiesOf(option), rootAffinities)) {
-                    return option;
-                }
-            }
-            return null;
+        private boolean sharesRootAffinity(SkillType option) {
+            return !Collections.disjoint(affinitiesOf(option), rootAffinities);
         }
 
         private static Set<SkillEffect> affinitiesOf(SkillType type) {
@@ -570,7 +751,7 @@ public final class NpcSkillTreeBuilder {
         }
 
         private void anchorAllocatedSocket() {
-            if (factionExitId == null || anchorSocketId != null || slotsLeft() <= 0) {
+            if (factionExitId == null || anchorSocketId != null || slotsLeft() <= 0 || remaining() <= 0) {
                 return;
             }
             String socketId = emptyAllocatedSocket();
@@ -601,16 +782,18 @@ public final class NpcSkillTreeBuilder {
             anchorSocketId = null;
         }
 
-        private void closeUnusedFactionVolume() {
+        private boolean closeUnusedFactionVolume() {
             if (factionExitId == null || allocatesFactionVolumeNode()) {
-                return;
+                return false;
             }
-            if (anchorSocketId != null) {
+            boolean released = anchorSocketId != null;
+            if (released) {
                 steps.removeIf(step -> step.nodeId().equals(factionExitId) && NpcBuildStep.WORMHOLE_EXIT.equals(step.outcome()));
                 steps.add(new NpcBuildStep(factionExitId, NpcBuildStep.ANCHOR_REMOVED));
                 releaseAnchor(anchorSocketId);
             }
             factionExitId = null;
+            return released;
         }
 
         private boolean allocatesFactionVolumeNode() {
@@ -665,7 +848,7 @@ public final class NpcSkillTreeBuilder {
                 return false;
             }
             int stepsBefore = steps.size();
-            List<SkillNode> placedNodes = new ArrayList<>();
+            List<PathStep> placedSteps = new ArrayList<>();
             boolean anchoredInPath = false;
             for (int i = 0; i < pathSteps.size(); i++) {
                 PathStep step = pathSteps.get(i);
@@ -673,7 +856,7 @@ public final class NpcSkillTreeBuilder {
                 if (step.wormholeExit()) {
                     if (!shipData.isAllocated(step.node().getId())) {
                         if (!socketAnchor(search.parent(step.node().getId()))) {
-                            undoPath(placedNodes, stepsBefore, anchoredInPath);
+                            undoPath(placedSteps, stepsBefore, anchoredInPath);
                             return false;
                         }
                         anchoredInPath = true;
@@ -681,11 +864,11 @@ public final class NpcSkillTreeBuilder {
                     steps.add(new NpcBuildStep(step.node().getId(), NpcBuildStep.WORMHOLE_EXIT));
                     continue;
                 }
-                if (!placedNodes.isEmpty() && !placeable(step, state(search.fitInstalled()))) {
-                    undoPath(placedNodes, stepsBefore, anchoredInPath);
+                if (!placedSteps.isEmpty() && !placeable(step, state(search.fitInstalled()))) {
+                    undoPath(placedSteps, stepsBefore, anchoredInPath);
                     return false;
                 }
-                placedNodes.add(step.node());
+                placedSteps.add(step);
                 if (step.option() != null) {
                     ShipTrees.selectOption(shipData, step.node(), step.option(), freedOp.opCostPerNode());
                 } else {
@@ -694,12 +877,29 @@ public final class NpcSkillTreeBuilder {
                 nodesSpent++;
                 steps.add(new NpcBuildStep(step.node().getId(), nodesSpent > freeNodeCount ? outcome + NpcBuildStep.FREED_OP_SUFFIX : outcome));
             }
+            commit(placedSteps);
             return true;
         }
 
-        private void undoPath(List<SkillNode> placedNodes, int stepsBefore, boolean anchoredInPath) {
-            for (int i = placedNodes.size() - 1; i >= 0; i--) {
-                ShipTrees.deallocate(shipData, placedNodes.get(i));
+        private void commit(List<PathStep> placedSteps) {
+            for (PathStep step : placedSteps) {
+                momentum.record(AllocatedNode.planned(step.node(), step.option()).effectiveType());
+                if (factionVolume != null && factionVolume.equals(step.node().getVolume())) {
+                    factionNodesTaken++;
+                }
+            }
+            passHalfwayIfReached();
+        }
+
+        private void passHalfwayIfReached() {
+            if (budgetSettled && !momentum.isPastHalfway() && nodeBudget > 0 && nodesSpent * 2 >= nodeBudget) {
+                momentum.passHalfway();
+            }
+        }
+
+        private void undoPath(List<PathStep> placedSteps, int stepsBefore, boolean anchoredInPath) {
+            for (int i = placedSteps.size() - 1; i >= 0; i--) {
+                ShipTrees.deallocate(shipData, placedSteps.get(i).node());
                 nodesSpent--;
             }
             if (anchoredInPath && anchorSocketId != null) {
@@ -708,12 +908,19 @@ public final class NpcSkillTreeBuilder {
             steps.subList(stepsBefore, steps.size()).clear();
         }
 
+        private static boolean opposedGoals(PathStep earlierStep, AllocatedNode earlier, PathStep laterStep, AllocatedNode later) {
+            return isGoalTier(earlierStep.node().getType().getTier()) && isGoalTier(laterStep.node().getType().getTier())
+                    && NpcNodeTags.opposed(earlier.effectiveType(), later.effectiveType());
+        }
+
         private static boolean hasInternalConflict(List<PathStep> pathSteps) {
             for (int i = 0; i < pathSteps.size(); i++) {
                 for (int j = i + 1; j < pathSteps.size(); j++) {
                     PathStep earlierStep = pathSteps.get(i);
                     PathStep laterStep = pathSteps.get(j);
-                    if (AllocatedNode.planned(earlierStep.node(), earlierStep.option()).isExclusiveWith(AllocatedNode.planned(laterStep.node(), laterStep.option()))) {
+                    AllocatedNode earlier = AllocatedNode.planned(earlierStep.node(), earlierStep.option());
+                    AllocatedNode later = AllocatedNode.planned(laterStep.node(), laterStep.option());
+                    if (earlier.isExclusiveWith(later) || opposedGoals(earlierStep, earlier, laterStep, later)) {
                         return true;
                     }
                 }

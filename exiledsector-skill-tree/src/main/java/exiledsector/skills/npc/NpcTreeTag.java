@@ -32,6 +32,7 @@ public final class NpcTreeTag {
     static final String GRANTED_MARKER = "granted:";
     static final String INTEGRATED_MARKER = "integrated:";
     static final String STATION_MARKER = "station:";
+    static final String ROLE_MARKER = "role:";
     private static final int MIN_FIELDS = 3;
     private static final int MAX_FIELDS = 8;
     private static final String[] NO_FIELDS = new String[0];
@@ -40,6 +41,10 @@ public final class NpcTreeTag {
     }
 
     public static String encode(ShipSkillData shipData) {
+        return encode(shipData, null);
+    }
+
+    public static String encode(ShipSkillData shipData, String roleId) {
         List<String> nodeEntries = new ArrayList<>();
         for (String nodeId : shipData.getAllocatedNodeIds()) {
             if (shipData.isFleetGranted(nodeId) || ResearchStationNodes.isStationNodeId(nodeId)) {
@@ -67,7 +72,25 @@ public final class NpcTreeTag {
         }
         List<String> integratedNodeIds = new ArrayList<>(shipData.getIntegratedNodeIds());
         integratedNodeIds.removeIf(ResearchStationNodes::isStationNodeId);
-        return integratedNodeIds.isEmpty() ? tag : tag + FIELD_SEPARATOR + INTEGRATED_MARKER + String.join(NODE_SEPARATOR, integratedNodeIds);
+        if (!integratedNodeIds.isEmpty()) {
+            tag += FIELD_SEPARATOR + INTEGRATED_MARKER + String.join(NODE_SEPARATOR, integratedNodeIds);
+        }
+        return isRoleId(roleId) ? tag + FIELD_SEPARATOR + ROLE_MARKER + roleId : tag;
+    }
+
+    private static boolean isRoleId(String roleId) {
+        return roleId != null && !roleId.isEmpty() && !roleId.contains(FIELD_SEPARATOR) && !roleId.contains(NODE_SEPARATOR);
+    }
+
+    public static String roleId(String tag) {
+        String[] tagFields = fields(tag);
+        for (int fieldIndex = MIN_FIELDS; fieldIndex < tagFields.length; fieldIndex++) {
+            if (tagFields[fieldIndex].startsWith(ROLE_MARKER)) {
+                String roleId = tagFields[fieldIndex].substring(ROLE_MARKER.length());
+                return roleId.isEmpty() ? null : roleId;
+            }
+        }
+        return null;
     }
 
     public static String find(ShipVariantAPI variant) {

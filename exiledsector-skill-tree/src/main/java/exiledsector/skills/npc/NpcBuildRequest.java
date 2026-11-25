@@ -9,7 +9,8 @@ import java.util.function.Predicate;
 
 public record NpcBuildRequest(ShipProfile profile, String designType, String factionVolume, NpcHullMods hullMods,
                               NpcFreedOp freedOp, int nodeCount, String factionAnchorItemId, Predicate<SkillType> lockedTypes, String hullId,
-                              List<Map<String, Float>> focusSources, List<String> grantedNodeIds) {
+                              List<Map<String, Float>> focusSources, List<String> grantedNodeIds, NpcWeaponShare weaponShare,
+                              Map<String, Float> roleBias, String personality) {
 
     private static final Predicate<SkillType> NOTHING_LOCKED = type -> false;
 
@@ -19,6 +20,15 @@ public record NpcBuildRequest(ShipProfile profile, String designType, String fac
         lockedTypes = lockedTypes == null ? NOTHING_LOCKED : lockedTypes;
         focusSources = focusSources == null ? List.of() : List.copyOf(focusSources);
         grantedNodeIds = grantedNodeIds == null ? List.of() : List.copyOf(grantedNodeIds);
+        weaponShare = weaponShare != null ? weaponShare : profile == null ? NpcWeaponShare.NONE : NpcWeaponShare.presenceOf(profile.weaponKinds());
+        roleBias = roleBias == null ? Map.of() : Map.copyOf(roleBias);
+    }
+
+    public NpcBuildRequest(ShipProfile profile, String designType, String factionVolume, NpcHullMods hullMods, NpcFreedOp freedOp,
+                           int nodeCount, String factionAnchorItemId, Predicate<SkillType> lockedTypes, String hullId,
+                           List<Map<String, Float>> focusSources, List<String> grantedNodeIds) {
+        this(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId, focusSources,
+                grantedNodeIds, null, null, null);
     }
 
     public NpcBuildRequest(ShipProfile profile, String designType, String factionVolume, NpcHullMods hullMods, NpcFreedOp freedOp,
@@ -44,5 +54,15 @@ public record NpcBuildRequest(ShipProfile profile, String designType, String fac
     public NpcBuildRequest(ShipProfile profile, String designType, String factionVolume, NpcHullMods hullMods, NpcFreedOp freedOp,
                            int nodeCount) {
         this(profile, designType, factionVolume, hullMods, freedOp, nodeCount, null, null, null, null);
+    }
+
+    public NpcBuildRequest withFleetBuild(NpcWeaponShare fittedWeaponShare, Map<String, Float> fleetRoleBias) {
+        return new NpcBuildRequest(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId,
+                focusSources, grantedNodeIds, fittedWeaponShare, fleetRoleBias, personality);
+    }
+
+    public NpcBuildRequest withPersonality(String personalityId) {
+        return new NpcBuildRequest(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId,
+                focusSources, grantedNodeIds, weaponShare, roleBias, personalityId);
     }
 }

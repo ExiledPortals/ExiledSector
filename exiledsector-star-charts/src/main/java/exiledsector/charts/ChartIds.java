@@ -27,6 +27,7 @@ public final class ChartIds {
     public static final String TWIN_BOSS_FLAGSHIP_MEMORY_KEY = "$exiledSector_chartTwinBossFlagship";
     public static final String TWIN_BOSS_CHARTS_GIVEN_MEMORY_KEY = "$exiledSector_chartTwinBossChartsGiven";
     public static final String ENEMY_EFFECTS_MEMORY_KEY = "$exiledSector_chartEnemyEffects";
+    public static final String NPC_FOCUS_MEMORY_KEY = "$exiledSector_chartNpcFocus";
     public static final String START_DP_MEMORY_KEY = "$exiledSector_chartStartDp";
     public static final String START_FP_MEMORY_KEY = "$exiledSector_chartStartFp";
     public static final String FEEDSTOCK_ONLY_MEMORY_KEY = "$exiledSector_chartFeedstockOnly";

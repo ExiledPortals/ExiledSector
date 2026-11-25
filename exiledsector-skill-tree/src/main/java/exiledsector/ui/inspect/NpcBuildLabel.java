@@ -1,5 +1,6 @@
 package exiledsector.ui.inspect;
 
+import exiledsector.i18n.Translation;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -14,8 +15,17 @@ import java.util.Map;
 final class NpcBuildLabel {
 
     static final int THEMES_SHOWN = 2;
+    static final String ROLE_KEY_PREFIX = "npcRole.";
 
     private NpcBuildLabel() {
+    }
+
+    static String name(String roleId, List<String> themes) {
+        String roleKey = roleId == null ? null : ROLE_KEY_PREFIX + roleId;
+        if (roleKey != null && Translation.has(roleKey)) {
+            return Translation.text(roleKey);
+        }
+        return name(themes);
     }
 
     static String name(List<String> themes) {

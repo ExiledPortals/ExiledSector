@@ -6,6 +6,7 @@ import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;
 
 import java.util.List;
+import java.util.Map;
 
 public final class FleetDifficulties {
 
@@ -52,5 +53,13 @@ public final class FleetDifficulties {
 
     public static List<String> grantedNodeIds(MemoryAPI fleetMemory) {
         return DIFFICULTIES.firstOr(difficulty -> difficulty.grantedNodeIds(fleetMemory), List.of());
+    }
+
+    public static Map<String, Float> npcFocus(MemoryAPI fleetMemory) {
+        return DIFFICULTIES.firstOr(difficulty -> difficulty.npcFocus(fleetMemory), Map.of());
+    }
+
+    public static String commanderIntent(MemoryAPI fleetMemory) {
+        return DIFFICULTIES.first(difficulty -> difficulty.commanderIntent(fleetMemory));
     }
 }

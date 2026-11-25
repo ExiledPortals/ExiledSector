@@ -9,6 +9,7 @@ import exiledsector.loot.FleetDifficulty;
 import exiledsector.loot.FleetLevelRange;
 
 import java.util.List;
+import java.util.Map;
 
 public final class ChartFleetDifficulty implements FleetDifficulty {
 
@@ -41,5 +42,16 @@ public final class ChartFleetDifficulty implements FleetDifficulty {
     public List<String> grantedNodeIds(MemoryAPI fleetMemory) {
         List<String> nodeIds = ChartEnemyShipEffects.grantedNodeIds(fleetMemory);
         return nodeIds.isEmpty() ? null : nodeIds;
+    }
+
+    @Override
+    public Map<String, Float> npcFocus(MemoryAPI fleetMemory) {
+        Map<String, Float> focus = ChartNpcFocus.of(fleetMemory);
+        return focus.isEmpty() ? null : focus;
+    }
+
+    @Override
+    public String commanderIntent(MemoryAPI fleetMemory) {
+        return OfficerFleets.declaredIntentOf(fleetMemory);
     }
 }

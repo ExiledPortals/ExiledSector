@@ -22,6 +22,8 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.officer.scar.HullFacts;
 import exiledsector.charts.officer.scar.ScarMemory;
 import exiledsector.charts.officer.scar.Scars;
+import exiledsector.charts.officer.turn.Intent;
+import exiledsector.charts.officer.turn.OfficerTurn;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 
@@ -64,6 +66,20 @@ public final class OfficerFleets {
     private static AtlasOfficer record(int recordId) {
         AtlasState state = AtlasState.getIfCreated(Global.getSector());
         return state == null ? null : state.officer(recordId);
+    }
+
+    public static String declaredIntentOf(MemoryAPI fleetMemory) {
+        AtlasOfficer officer = officerOf(fleetMemory);
+        AtlasState state = officer == null ? null : AtlasState.getIfCreated(Global.getSector());
+        if (state == null) {
+            return null;
+        }
+        for (Intent intent : OfficerTurn.decodeIntents(state.declaredIntents())) {
+            if (intent.officerRecordId() == officer.recordId()) {
+                return intent.kind().id();
+            }
+        }
+        return null;
     }
 
     public static Integer recordIdOf(AtlasRunNode node) {

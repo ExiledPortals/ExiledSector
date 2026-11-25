@@ -35,11 +35,24 @@ public final class NpcIntegratedNodes {
     }
 
     public static void mark(ShipSkillData shipData, int count, Random random) {
+        mark(shipData, count, List.of(), random);
+    }
+
+    public static void mark(ShipSkillData shipData, int count, List<String> priorityNodeIds, Random random) {
         if (shipData == null || count <= 0) {
             return;
         }
-        List<String> candidateNodeIds = integrableNodeIds(shipData);
-        Collections.shuffle(candidateNodeIds, random);
+        List<String> integrableNodeIds = integrableNodeIds(shipData);
+        List<String> candidateNodeIds = new ArrayList<>();
+        for (String nodeId : priorityNodeIds) {
+            if (integrableNodeIds.contains(nodeId) && !candidateNodeIds.contains(nodeId)) {
+                candidateNodeIds.add(nodeId);
+            }
+        }
+        List<String> otherNodeIds = new ArrayList<>(integrableNodeIds);
+        otherNodeIds.removeAll(candidateNodeIds);
+        Collections.shuffle(otherNodeIds, random);
+        candidateNodeIds.addAll(otherNodeIds);
         candidateNodeIds.subList(0, Math.min(count, candidateNodeIds.size())).forEach(shipData::integrate);
     }
 

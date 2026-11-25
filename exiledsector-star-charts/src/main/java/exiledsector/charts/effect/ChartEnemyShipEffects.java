@@ -55,6 +55,7 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
         if (fleet == null || context == null) {
             return;
         }
+        ChartNpcFocus.grant(fleet, context);
         String encoded = encode(context);
         if (encoded.isEmpty()) {
             return;

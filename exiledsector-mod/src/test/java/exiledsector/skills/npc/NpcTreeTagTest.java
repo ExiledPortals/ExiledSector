@@ -207,6 +207,20 @@ class NpcTreeTagTest {
     }
 
     @Test
+    void theBuildRoleRidesAlongWithoutChangingTheDecodedTree() {
+        ShipSkillData built = build(3);
+        String plainTag = NpcTreeTag.encode(built);
+
+        String tag = NpcTreeTag.encode(built, "brawler");
+
+        assertEquals(plainTag + "|role:brawler", tag);
+        assertEquals("brawler", NpcTreeTag.roleId(tag));
+        assertNull(NpcTreeTag.roleId(plainTag));
+        assertEquals(List.copyOf(built.getAllocatedNodeIds()), List.copyOf(NpcTreeTag.decode(tag).getAllocatedNodeIds()));
+        assertEquals(plainTag, NpcTreeTag.encode(built, "bad|role"));
+    }
+
+    @Test
     void decodingRestoresTheExactTreeTheBuilderMade() {
         ShipSkillData built = build(5);
 

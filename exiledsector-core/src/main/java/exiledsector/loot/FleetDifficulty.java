@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 
 import java.util.List;
+import java.util.Map;
 
 public interface FleetDifficulty {
 
@@ -36,6 +37,14 @@ public interface FleetDifficulty {
     }
 
     default List<String> grantedNodeIds(MemoryAPI fleetMemory) {
+        return null;
+    }
+
+    default Map<String, Float> npcFocus(MemoryAPI fleetMemory) {
+        return null;
+    }
+
+    default String commanderIntent(MemoryAPI fleetMemory) {
         return null;
     }
 }

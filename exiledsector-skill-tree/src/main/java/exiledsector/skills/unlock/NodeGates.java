@@ -112,11 +112,16 @@ public final class NodeGates {
     }
 
     public static boolean isUnseen(SkillNode node, ShipSkillData shipData) {
-        return SkillTypeUnlockStatus.isHidden(node.getType(), shipData) || isHidden(node, shipData);
+        return !isAllocated(node, shipData) && (SkillTypeUnlockStatus.isHidden(node.getType(), shipData) || isHidden(node, shipData));
     }
 
     public static boolean isConcealed(SkillNode node, ShipSkillData shipData) {
-        return lockingGateTag(node, shipData, Gate::concealed) != null && !HiddenNodeDisplayConfig.showHiddenNodesByDefault();
+        return !isAllocated(node, shipData) && lockingGateTag(node, shipData, Gate::concealed) != null
+                && !HiddenNodeDisplayConfig.showHiddenNodesByDefault();
+    }
+
+    private static boolean isAllocated(SkillNode node, ShipSkillData shipData) {
+        return node != null && shipData != null && shipData.isAllocated(node.getId());
     }
 
     private static String lockingGateTag(SkillNode node, ShipSkillData shipData, Predicate<Gate> gateFilter) {

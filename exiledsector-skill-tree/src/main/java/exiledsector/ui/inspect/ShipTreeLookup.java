@@ -16,7 +16,12 @@ import java.util.List;
 public final class ShipTreeLookup {
 
     public record ShipTree(ShipSkillData skillData, List<String> buildThemes, float bonusScale, ShipVariantAPI variant,
-                           StatBaseline statBaseline) {
+                           StatBaseline statBaseline, String buildRoleId) {
+
+        public ShipTree(ShipSkillData skillData, List<String> buildThemes, float bonusScale, ShipVariantAPI variant,
+                        StatBaseline statBaseline) {
+            this(skillData, buildThemes, bonusScale, variant, statBaseline, null);
+        }
 
         public ShipTree(ShipSkillData skillData, List<String> buildThemes) {
             this(skillData, buildThemes, 1f);
@@ -59,7 +64,7 @@ public final class ShipTreeLookup {
     private static ShipTree npcTree(FleetMemberAPI member, ShipVariantAPI variant) {
         ShipSkillData skillData = SkillDataResolver.resolve(member, variant);
         return new ShipTree(skillData, NpcBuildLabel.mainThemes(skillData), NpcBonusScale.forShip(member, variant),
-                variant, StatBaseline.of(variant));
+                variant, StatBaseline.of(variant), NpcTreeTag.roleId(NpcTreeTag.find(variant)));
     }
 
     private static boolean isInPlayerFleet(FleetMemberAPI member) {

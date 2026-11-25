@@ -84,8 +84,9 @@ public final class ShipTreeSummaryRenderer {
 
         List<String> headerParts = new ArrayList<>();
         headerParts.add(Translation.msg("summary.level").arg("level", bonusSummary.level()).text());
-        if (!shipTree.buildThemes().isEmpty()) {
-            headerParts.add(Translation.msg("summary.build").arg("layout", NpcBuildLabel.name(shipTree.buildThemes())).text());
+        String buildName = NpcBuildLabel.name(shipTree.buildRoleId(), shipTree.buildThemes());
+        if (!buildName.isEmpty()) {
+            headerParts.add(Translation.msg("summary.build").arg("layout", buildName).text());
         }
         if (bonusSummary.root() != null) {
             headerParts.add(Translation.msg("summary.start").arg("root", bonusSummary.root().getDisplayName()).text());

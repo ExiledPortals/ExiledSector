@@ -120,6 +120,27 @@ class NodeGatesTest {
     }
 
     @Test
+    void anAllocatedNodeIsShownEvenWhileItsGateOrUnlockIsStillClosed() throws Exception {
+        NodeGates.register(new JSONObject("{\"" + GATE_TAG + "\": {\"concealed\": true, \"unlockConditions\": [{\"type\": \"memoryFlag\", \"key\": \""
+                + FLAG + "\"}]}}"));
+        SkillType lockedType = new SkillType.Builder("locked", "Locked", "a.png", SkillTier.NOTABLE)
+                .unlockConditions(List.of(UnlockCondition.memoryFlag(FLAG))).build();
+        SkillNode lockedNode = new SkillNode("node", lockedType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of());
+        SkillNode concealed = node("omega", GATE_TAG);
+        ShipSkillData recovered = new ShipSkillData();
+
+        assertTrue(NodeGates.isUnseen(lockedNode, recovered));
+        assertTrue(NodeGates.isConcealed(concealed, recovered));
+
+        recovered.getAllocatedNodeIds().add("node");
+
+        assertFalse(NodeGates.isUnseen(lockedNode, recovered));
+        assertFalse(NodeGates.isUnseen(concealed, recovered));
+        assertFalse(NodeGates.isConcealed(concealed, recovered));
+        assertTrue(SkillTypeUnlockStatus.isLocked(lockedType, recovered));
+    }
+
+    @Test
     void theShowHiddenNodesSettingAlsoRevealsAConcealedNode() throws Exception {
         lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", "exiledSector_showHiddenNodesByDefault")).thenReturn(true);
         NodeGates.register(new JSONObject("{\"" + GATE_TAG + "\": {\"concealed\": true, \"unlockConditions\": [{\"type\": \"memoryFlag\", \"key\": \""
