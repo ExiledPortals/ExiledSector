@@ -231,6 +231,8 @@
     "settings.crafting.header": "Crafting",
     "settings.hullItems.itemAnimations.name": "Item Animations",
     "settings.hullItems.itemAnimations.tooltip": "How hull items and nanoswarms look in cargo. Full adds glows and sparks, Calm keeps a steady glow and Off shows plain icons.",
+    "settings.arachnophobiaMode.name": "Arachnophobia Mode",
+    "settings.arachnophobiaMode.tooltip": "Shows nanoswarms with their old icons instead of spiders.",
     "settings.hullItems.otherModDrops.name": "Drops From Other Mods' Sites",
     "settings.hullItems.otherModDrops.tooltip": "Lets hull items drop from salvage sites added by supported mods.",
     "settings.hullItems.storeMaterials.name": "Keep Feedstock and Nanoswarms in Hull Item Storage",
