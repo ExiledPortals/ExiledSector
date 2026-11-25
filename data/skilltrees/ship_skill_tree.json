@@ -979,7 +979,7 @@
 				"affinity_14",
 				"affinity_35",
 				"affinity_86",
-				"armor_19"
+				"weapon_turn_rate_4"
 			],
 			"x": 0,
 			"y": 4500,
@@ -10518,7 +10518,7 @@
 			"connectedTo": [
 				"affinity_192",
 				"affinity_166",
-				"weapon_turn_rate_4"
+				"armor_19"
 			],
 			"x": 5834,
 			"y": -1401,
@@ -10752,29 +10752,13 @@
 			"id": "armor_19",
 			"type": "armor",
 			"connectedTo": [
-				"affinity_15",
-				"armor_20",
-				"armor_21"
+				"armor_21",
+				"affinity_193"
 			],
-			"x": 0,
-			"y": 4946,
+			"x": 5300,
+			"y": -912,
 			"orbitAnchorId": "integrated_armor_anchor",
 			"orbitAngle": 270,
-			"tags": [
-				"core"
-			]
-		},
-		{
-			"id": "armor_20",
-			"type": "armor",
-			"connectedTo": [
-				"armor_19",
-				"integrated_armor_1"
-			],
-			"x": -180,
-			"y": 5126,
-			"orbitAnchorId": "integrated_armor_anchor",
-			"orbitAngle": 180,
 			"tags": [
 				"core"
 			]
@@ -10786,8 +10770,8 @@
 				"armor_19",
 				"integrated_armor_1"
 			],
-			"x": 180,
-			"y": 5126,
+			"x": 5480,
+			"y": -732,
 			"orbitAnchorId": "integrated_armor_anchor",
 			"orbitAngle": 0,
 			"tags": [
@@ -10798,11 +10782,10 @@
 			"id": "integrated_armor_1",
 			"type": "integrated_armor",
 			"connectedTo": [
-				"armor_20",
 				"armor_21"
 			],
-			"x": 0,
-			"y": 5306,
+			"x": 5300,
+			"y": -552,
 			"orbitAnchorId": "integrated_armor_anchor",
 			"orbitAngle": 90,
 			"tags": [
@@ -11579,10 +11562,10 @@
 			"type": "weapon_turn_rate",
 			"connectedTo": [
 				"weapon_turn_rate_5",
-				"affinity_193"
+				"affinity_15"
 			],
-			"x": 5462,
-			"y": -987,
+			"x": 0,
+			"y": 4947,
 			"orbitAnchorId": "stiff_mounts_anchor",
 			"orbitAngle": 306.4,
 			"tags": [
@@ -11596,8 +11579,8 @@
 				"weapon_turn_rate_4",
 				"stiff_mounts_1"
 			],
-			"x": 5502,
-			"y": -721,
+			"x": 40,
+			"y": 5213,
 			"orbitAnchorId": "stiff_mounts_anchor",
 			"orbitAngle": 36.4,
 			"tags": [
@@ -11610,8 +11593,8 @@
 			"connectedTo": [
 				"weapon_turn_rate_5"
 			],
-			"x": 5236,
-			"y": -681,
+			"x": -226,
+			"y": 5253,
 			"orbitAnchorId": "stiff_mounts_anchor",
 			"orbitAngle": 126.4,
 			"tags": [
@@ -11773,9 +11756,9 @@
 				"modular_bolt_coherer_1"
 			],
 			"x": 2558,
-			"y": 4338,
+			"y": 4340,
 			"orbitAnchorId": "modular_bolt_coherer_anchor",
-			"orbitAngle": 171.4,
+			"orbitAngle": 170.79444896941905,
 			"tags": [
 				"core"
 			]
@@ -14887,27 +14870,15 @@
 		},
 		{
 			"a": "armor_19",
-			"b": "armor_20",
-			"controlX": -90,
-			"controlY": 5036
-		},
-		{
-			"a": "armor_20",
-			"b": "integrated_armor_1",
-			"controlX": -90,
-			"controlY": 5216
-		},
-		{
-			"a": "armor_19",
 			"b": "armor_21",
-			"controlX": 90,
-			"controlY": 5036
+			"controlX": 5390,
+			"controlY": -822
 		},
 		{
 			"a": "armor_21",
 			"b": "integrated_armor_1",
-			"controlX": 90,
-			"controlY": 5216
+			"controlX": 5390,
+			"controlY": -642
 		},
 		{
 			"a": "shield_flux_damage_reduction_5",
@@ -15110,14 +15081,14 @@
 		{
 			"a": "weapon_turn_rate_4",
 			"b": "weapon_turn_rate_5",
-			"controlX": 5537,
-			"controlY": -862
+			"controlX": 75,
+			"controlY": 5072
 		},
 		{
 			"a": "weapon_turn_rate_5",
 			"b": "stiff_mounts_1",
-			"controlX": 5377,
-			"controlY": -646
+			"controlX": -85,
+			"controlY": 5288
 		},
 		{
 			"a": "hyper_engine_upgrade_1",
@@ -15304,6 +15275,18 @@
 			"b": "high_tech_mastery_1",
 			"controlX": 0,
 			"controlY": -5234
+		},
+		{
+			"a": "non_beam_energy_weapon_damage_10",
+			"b": "non_beam_energy_weapon_damage_9",
+			"controlX": 2592,
+			"controlY": 4198
+		},
+		{
+			"a": "modular_bolt_coherer_1",
+			"b": "non_beam_energy_weapon_damage_10",
+			"controlX": 2634,
+			"controlY": 4464
 		}
 	],
 	"hiddenConnectors": [
@@ -16053,8 +16036,8 @@
 		},
 		{
 			"id": "integrated_armor_anchor",
-			"x": 0,
-			"y": 5126,
+			"x": 5300,
+			"y": -732,
 			"radius": 180,
 			"shape": "square",
 			"rotation": 135
@@ -16179,8 +16162,8 @@
 		},
 		{
 			"id": "stiff_mounts_anchor",
-			"x": 5349,
-			"y": -834,
+			"x": -113,
+			"y": 5100,
 			"radius": 190
 		},
 		{
