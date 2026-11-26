@@ -2728,12 +2728,12 @@ effect|OPENING_WEAPON_DAMAGE_PERCENT|12.5	0	<good>12.5%</good> increased weapon 
 effect|OPENING_WEAPON_DAMAGE_PERCENT|100.0	0	<good>100%</good> increased weapon damage for the first <hl>30</hl> seconds after this ship deploys.
 effect|OPENING_WEAPON_DAMAGE_PERCENT|-10.0	0	<good>-10%</good> increased weapon damage for the first <hl>30</hl> seconds after this ship deploys.
 effect|OPENING_WEAPON_DAMAGE_PERCENT|-12.5	0	<good>-12.5%</good> increased weapon damage for the first <hl>30</hl> seconds after this ship deploys.
-effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|1.0	0	Each time this ship overloads, a backup shield absorbs the first <good>1</good> damage it takes during the overload.
-effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|10.0	0	Each time this ship overloads, a backup shield absorbs the first <good>10</good> damage it takes during the overload.
-effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|12.5	0	Each time this ship overloads, a backup shield absorbs the first <good>12.5</good> damage it takes during the overload.
-effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|100.0	0	Each time this ship overloads, a backup shield absorbs the first <good>100</good> damage it takes during the overload.
-effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|-10.0	0	Each time this ship overloads, a backup shield absorbs the first <good>-10</good> damage it takes during the overload.
-effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|-12.5	0	Each time this ship overloads, a backup shield absorbs the first <good>-12.5</good> damage it takes during the overload.
+effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|1.0	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>1</good> damage in total per deployment.
+effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|10.0	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>10</good> damage in total per deployment.
+effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|12.5	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>12.5</good> damage in total per deployment.
+effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|100.0	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>100</good> damage in total per deployment.
+effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|-10.0	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>-10</good> damage in total per deployment.
+effect|OVERLOAD_DAMAGE_ABSORBED_FLAT|-12.5	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>-12.5</good> damage in total per deployment.
 effect|OVERLOAD_DURATION_PERCENT|1.0	1	<good>1%</good> increased overload duration.
 effect|OVERLOAD_DURATION_PERCENT|10.0	1	<good>10%</good> increased overload duration.
 effect|OVERLOAD_DURATION_PERCENT|12.5	1	<good>12.5%</good> increased overload duration.
@@ -16994,41 +16994,41 @@ integrated|tripad_backdoor|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|tripad_backdoor|CAPITAL_SHIP|1	0	<builtIn>200%</builtIn> more combat objective capture rate.
 flavour|undershield_fallback	0	The IX Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. After deconstructing a wreck, your crew attempts the same design here.
 flavourAutomated|undershield_fallback	0	The IX Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. The ship's core maps every circuit of a deconstructed wreck, then directs the refit crew to attempt the same design here.
-type|undershield_fallback|null|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
-type|undershield_fallback|FRIGATE|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
-type|undershield_fallback|DESTROYER|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
-type|undershield_fallback|CRUISER|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
-type|undershield_fallback|CAPITAL_SHIP|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
-integrable|undershield_fallback|null|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
+type|undershield_fallback|null|0	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>1000</good> damage in total per deployment.
+type|undershield_fallback|FRIGATE|0	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>1000</good> damage in total per deployment.
+type|undershield_fallback|DESTROYER|0	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>1000</good> damage in total per deployment.
+type|undershield_fallback|CRUISER|0	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>1000</good> damage in total per deployment.
+type|undershield_fallback|CAPITAL_SHIP|0	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>1000</good> damage in total per deployment.
+integrable|undershield_fallback|null|0	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>1000</good> damage in total per deployment.
 integrable|undershield_fallback|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|undershield_fallback|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|undershield_fallback|null|3	0	Instead grants: Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
-integrable|undershield_fallback|FRIGATE|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
+integrable|undershield_fallback|null|3	0	Instead grants: A backup shield absorbs damage taken while this ship is overloaded, up to <builtIn>1500</builtIn> damage in total per deployment.
+integrable|undershield_fallback|FRIGATE|0	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>1000</good> damage in total per deployment.
 integrable|undershield_fallback|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|undershield_fallback|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|undershield_fallback|FRIGATE|3	0	Instead grants: Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
-integrable|undershield_fallback|DESTROYER|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
+integrable|undershield_fallback|FRIGATE|3	0	Instead grants: A backup shield absorbs damage taken while this ship is overloaded, up to <builtIn>1500</builtIn> damage in total per deployment.
+integrable|undershield_fallback|DESTROYER|0	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>1000</good> damage in total per deployment.
 integrable|undershield_fallback|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|undershield_fallback|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|undershield_fallback|DESTROYER|3	0	Instead grants: Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
-integrable|undershield_fallback|CRUISER|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
+integrable|undershield_fallback|DESTROYER|3	0	Instead grants: A backup shield absorbs damage taken while this ship is overloaded, up to <builtIn>1500</builtIn> damage in total per deployment.
+integrable|undershield_fallback|CRUISER|0	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>1000</good> damage in total per deployment.
 integrable|undershield_fallback|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|undershield_fallback|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|undershield_fallback|CRUISER|3	0	Instead grants: Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
-integrable|undershield_fallback|CAPITAL_SHIP|0	0	Each time this ship overloads, a backup shield absorbs the first <good>1000</good> damage it takes during the overload.
+integrable|undershield_fallback|CRUISER|3	0	Instead grants: A backup shield absorbs damage taken while this ship is overloaded, up to <builtIn>1500</builtIn> damage in total per deployment.
+integrable|undershield_fallback|CAPITAL_SHIP|0	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>1000</good> damage in total per deployment.
 integrable|undershield_fallback|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|undershield_fallback|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|undershield_fallback|CAPITAL_SHIP|3	0	Instead grants: Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
+integrable|undershield_fallback|CAPITAL_SHIP|3	0	Instead grants: A backup shield absorbs damage taken while this ship is overloaded, up to <builtIn>1500</builtIn> damage in total per deployment.
 integrated|undershield_fallback|null|0	0	<builtIn>Integrated</builtIn>
-integrated|undershield_fallback|null|1	0	Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
+integrated|undershield_fallback|null|1	0	A backup shield absorbs damage taken while this ship is overloaded, up to <builtIn>1500</builtIn> damage in total per deployment.
 integrated|undershield_fallback|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|undershield_fallback|FRIGATE|1	0	Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
+integrated|undershield_fallback|FRIGATE|1	0	A backup shield absorbs damage taken while this ship is overloaded, up to <builtIn>1500</builtIn> damage in total per deployment.
 integrated|undershield_fallback|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|undershield_fallback|DESTROYER|1	0	Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
+integrated|undershield_fallback|DESTROYER|1	0	A backup shield absorbs damage taken while this ship is overloaded, up to <builtIn>1500</builtIn> damage in total per deployment.
 integrated|undershield_fallback|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|undershield_fallback|CRUISER|1	0	Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
+integrated|undershield_fallback|CRUISER|1	0	A backup shield absorbs damage taken while this ship is overloaded, up to <builtIn>1500</builtIn> damage in total per deployment.
 integrated|undershield_fallback|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|undershield_fallback|CAPITAL_SHIP|1	0	Each time this ship overloads, a backup shield absorbs the first <builtIn>1500</builtIn> damage it takes during the overload.
+integrated|undershield_fallback|CAPITAL_SHIP|1	0	A backup shield absorbs damage taken while this ship is overloaded, up to <builtIn>1500</builtIn> damage in total per deployment.
 flavour|unified_targeting_core	0	A specialised targeting core that serves the weapons of both a carrier and its fighters.
 type-detail|unified_targeting_core|null|0	0	Restricted to <hl>hull sizes</hl>: Cruiser, Capital.
 type-detail|unified_targeting_core|null|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Dedicated Targeting Core</hullmod>\n• <hullmod>Integrated Targeting Unit</hullmod>\n• <hullmod>Advanced Targeting Core</hullmod>\n• <hullmod>Distributed Fire Control</hullmod>\n• <hullmod>Optimized Targeting Core</hullmod>\n• <hullmod>Unified Targeting Core</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Dedicated Targeting Core</node>\n• <node>Integrated Targeting Unit</node>

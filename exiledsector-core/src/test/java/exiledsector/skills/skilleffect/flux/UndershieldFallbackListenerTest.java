@@ -7,7 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -57,22 +59,43 @@ class UndershieldFallbackListenerTest {
     }
 
     @Test
-    void thePoolRefillsOnlyWhenANewOverloadStarts() {
+    void onePoolLastsTheWholeDeploymentAcrossOverloads() {
         ShipAPI ship = ship(1000f);
         when(ship.getFluxTracker().isOverloaded()).thenReturn(true);
         UndershieldFallbackListener listener = new UndershieldFallbackListener(ship);
         listener.advance(0.1f);
         take(listener, ship, hit(600f));
-        listener.advance(0.1f);
         assertEquals(400f, listener.poolLeft(), 1e-4f);
 
         when(ship.getFluxTracker().isOverloaded()).thenReturn(false);
         listener.advance(0.1f);
-        assertEquals(0f, listener.poolLeft(), 1e-4f);
+        assertEquals(400f, listener.poolLeft(), 1e-4f);
         assertNull(take(listener, ship, hit(100f)));
 
         when(ship.getFluxTracker().isOverloaded()).thenReturn(true);
         listener.advance(0.1f);
-        assertEquals(1000f, listener.poolLeft(), 1e-4f);
+        assertEquals(400f, listener.poolLeft(), 1e-4f);
+        assertEquals(0.4f, listener.poolShare(), 1e-4f);
+    }
+
+    @Test
+    void theBubbleIsRaisedOnlyWhileOverloadedWithPoolLeft() {
+        ShipAPI ship = ship(500f);
+        when(ship.getFluxTracker().isOverloaded()).thenReturn(false);
+        UndershieldFallbackListener listener = new UndershieldFallbackListener(ship);
+        listener.advance(0.1f);
+        assertFalse(listener.bubbleRaised());
+
+        when(ship.getFluxTracker().isOverloaded()).thenReturn(true);
+        assertTrue(listener.bubbleRaised());
+
+        UndershieldBubble bubble = new UndershieldBubble(ship, listener);
+        bubble.advance(UndershieldBubble.FADE_SECONDS);
+        assertEquals(1f, bubble.presence(), 1e-4f);
+
+        take(listener, ship, hit(500f));
+        assertFalse(listener.bubbleRaised());
+        bubble.advance(UndershieldBubble.FADE_SECONDS);
+        assertEquals(0f, bubble.presence(), 1e-4f);
     }
 }

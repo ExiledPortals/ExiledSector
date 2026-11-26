@@ -832,7 +832,7 @@
     "effect.STRIKECRAFT_DAMAGE_PER_LOST_STRIKECRAFT_PERCENT": "Strikecraft launched from this ship deal <good>{value}%</good> increased damage for each strikecraft this ship lost in the last <hl>{seconds}</hl> seconds, up to a maximum of <hl>{max}</hl> strikecraft.",
     "effect.AUTOFORGE_ESCORT_DRONES_FLAT": "This ship launches <good>{value}</good> escort drones that stay close to it when it deploys. A destroyed drone is rebuilt after <hl>{seconds}</hl> seconds.",
     "effect.STRIKECRAFT_SHARE_OF_CARRIER_WEAPON_BONUSES_PERCENT": "Strikecraft launched from this ship gain <good>{value}%</good> of this ship's increased weapon damage and rate of fire at launch.",
-    "effect.OVERLOAD_DAMAGE_ABSORBED_FLAT": "Each time this ship overloads, a backup shield absorbs the first <good>{value}</good> damage it takes during the overload.",
+    "effect.OVERLOAD_DAMAGE_ABSORBED_FLAT": "A backup shield absorbs damage taken while this ship is overloaded, up to <good>{value}</good> damage in total per deployment.",
     "effect.FLUX_DISSIPATION_WHILE_HIT_BY_BEAM_PERCENT": "<good>{value}%</good> increased flux dissipation while being hit by an enemy beam.",
     "effect.SYSTEM_ACTIVATION_SOFT_FLUX_VENTED_PERCENT": "When this ship's system activates:",
     "effect.SYSTEM_ACTIVATION_SOFT_FLUX_VENTED_PERCENT.bullet": "• Vents <good>{value}%</good> of current soft flux over <hl>{seconds}</hl> seconds",

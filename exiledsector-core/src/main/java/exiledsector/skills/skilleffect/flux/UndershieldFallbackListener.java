@@ -1,8 +1,9 @@
 package exiledsector.skills.skilleffect.flux;
 
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
-import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
@@ -10,17 +11,15 @@ import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
 
-import java.awt.Color;
-
 final class UndershieldFallbackListener extends ShipCombatListener implements DamageTakenModifier, AdvanceableListener {
 
     static final String ABSORBED_DAMAGE_KEY = "exiledSector_undershieldFallbackDamage";
     private static final String MOD_ID = "exiledSector_undershieldFallback";
-    private static final Color FALLBACK_JITTER = new Color(60, 200, 60, 90);
-    private static final float JITTER_RANGE = 4f;
 
-    private boolean wasOverloaded;
+    private boolean poolFilled;
+    private float poolSize;
     private float poolLeft;
+    private UndershieldBubble bubble;
 
     UndershieldFallbackListener(ShipAPI ownerShip) {
         super(ownerShip);
@@ -30,28 +29,37 @@ final class UndershieldFallbackListener extends ShipCombatListener implements Da
         return poolLeft;
     }
 
-    @Override
-    public void advance(float amount) {
-        boolean overloaded = ownerShip.getFluxTracker() != null && ownerShip.getFluxTracker().isOverloaded();
-        if (overloaded && !wasOverloaded) {
-            poolLeft = Math.max(0f, magnitude(ABSORBED_DAMAGE_KEY));
-        } else if (!overloaded) {
-            poolLeft = 0f;
-        }
-        wasOverloaded = overloaded;
-        if (overloaded && poolLeft > 0f && ownerIsAliveNotHulk()) {
-            ownerShip.setJitterUnder(MOD_ID, jitterColour(), 1f, 3, 0f, JITTER_RANGE);
-        }
+    float poolShare() {
+        return poolSize <= 0f ? 0f : poolLeft / poolSize;
     }
 
-    private Color jitterColour() {
-        ShieldAPI shield = ownerShip.getShield();
-        return shield == null ? FALLBACK_JITTER : shield.getInnerColor();
+    boolean bubbleRaised() {
+        return poolLeft > 0f && overloaded() && ownerIsAliveNotHulk();
+    }
+
+    private boolean overloaded() {
+        return ownerShip.getFluxTracker() != null && ownerShip.getFluxTracker().isOverloaded();
+    }
+
+    @Override
+    public void advance(float amount) {
+        if (!poolFilled) {
+            poolFilled = true;
+            poolSize = Math.max(0f, magnitude(ABSORBED_DAMAGE_KEY));
+            poolLeft = poolSize;
+        }
+        if (bubble == null && bubbleRaised()) {
+            CombatEngineAPI engine = Global.getCombatEngine();
+            if (engine != null) {
+                bubble = new UndershieldBubble(ownerShip, this);
+                engine.addLayeredRenderingPlugin(bubble);
+            }
+        }
     }
 
     @Override
     public String modifyDamageTaken(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
-        if (target != ownerShip || poolLeft <= 0f || ownerShip.getFluxTracker() == null || !ownerShip.getFluxTracker().isOverloaded()) {
+        if (target != ownerShip || poolLeft <= 0f || !overloaded()) {
             return null;
         }
         float hitDamage = CombatQueries.hitDamage(damage);

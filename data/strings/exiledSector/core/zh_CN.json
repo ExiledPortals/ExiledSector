@@ -1304,7 +1304,7 @@
     "effect.STRIKECRAFT_DEATH_SHROUD_BURST_DAMAGE_FLAT": "本舰放出的战机被摧毁时会坍缩为一团暗幕，对<hl>{range}</hl> su内的敌方舰船和战机造成<good>{value}</good>点能量伤害。",
     "effect.STRIKECRAFT_DAMAGE_PER_LOST_STRIKECRAFT_PERCENT": "本舰在过去<hl>{seconds}</hl>秒内每损失一架战机，本舰放出的战机造成的伤害便提高<good>{value}%</good>，最多计<hl>{max}</hl>架。",
     "effect.AUTOFORGE_ESCORT_DRONES_FLAT": "本舰部署时放出<good>{value}</good>架紧随本舰的护航无人机。被摧毁的无人机在<hl>{seconds}</hl>秒后重建。",
-    "effect.OVERLOAD_DAMAGE_ABSORBED_FLAT": "本舰每次过载时，备用护盾会吸收过载期间受到的前<good>{value}</good>点伤害。",
+    "effect.OVERLOAD_DAMAGE_ABSORBED_FLAT": "备用护盾会吸收本舰过载期间受到的伤害，每次部署总计最多<good>{value}</good>点。",
     "effect.FLUX_DISSIPATION_WHILE_HIT_BY_BEAM_PERCENT": "受到敌方光束照射时，幅能耗散提高<good>{value}%</good>。",
     "effect.SYSTEM_ACTIVATION_SOFT_FLUX_VENTED_PERCENT": "本舰战术系统启动时：",
     "effect.SYSTEM_ACTIVATION_SOFT_FLUX_VENTED_PERCENT.bullet": "• 在<hl>{seconds}</hl>秒内排出当前软幅能的<good>{value}%</good>",
