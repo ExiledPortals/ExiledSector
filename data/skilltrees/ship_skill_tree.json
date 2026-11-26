@@ -11902,9 +11902,7 @@
 			"type": "wormhole_exit",
 			"connectedTo": [
 				"affinity_194",
-				"affinity_195",
-				"affinity_196",
-				"affinity_197"
+				"affinity_199"
 			],
 			"x": 21213,
 			"y": 21213,
@@ -11919,11 +11917,96 @@
 			"id": "affinity_194",
 			"type": "affinity",
 			"connectedTo": [
+				"affinity_195",
+				"affinity_196",
 				"ix_battlegroup_wormhole_1",
+				"affinity_200"
+			],
+			"x": 21213,
+			"y": 20463,
+			"orbitAnchorId": "ix_battlegroup_inner",
+			"orbitAngle": -90,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "affinity_195",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_194",
+				"affinity_198",
 				"beam_weapon_damage_13"
 			],
-			"x": 21628,
-			"y": 20798,
+			"x": 21695,
+			"y": 20638,
+			"orbitAnchorId": "ix_battlegroup_inner",
+			"orbitAngle": -50,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "affinity_196",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_194",
+				"affinity_197",
+				"missile_weapon_damage_13"
+			],
+			"x": 20731,
+			"y": 20638,
+			"orbitAnchorId": "ix_battlegroup_inner",
+			"orbitAngle": -130,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "affinity_197",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_196",
+				"affinity_199",
+				"strikecraft_weapon_damage_12"
+			],
+			"x": 20731,
+			"y": 21788,
+			"orbitAnchorId": "ix_battlegroup_inner",
+			"orbitAngle": 130,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "affinity_198",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_199",
+				"affinity_195",
+				"ballistic_and_energy_weapon_range_10"
+			],
+			"x": 21695,
+			"y": 21788,
+			"orbitAnchorId": "ix_battlegroup_inner",
+			"orbitAngle": 50,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "affinity_199",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_197",
+				"affinity_198",
+				"ix_battlegroup_wormhole_1",
+				"affinity_201"
+			],
+			"x": 21213,
+			"y": 21963,
+			"orbitAnchorId": "ix_battlegroup_inner",
+			"orbitAngle": 90,
 			"tags": [
 				"ix_battlegroup"
 			]
@@ -11932,11 +12015,11 @@
 			"id": "beam_weapon_damage_13",
 			"type": "beam_weapon_damage",
 			"connectedTo": [
-				"affinity_194",
+				"affinity_195",
 				"beam_weapon_damage_14"
 			],
-			"x": 21749,
-			"y": 20436,
+			"x": 21917,
+			"y": 20172,
 			"tags": [
 				"ix_battlegroup"
 			]
@@ -11946,23 +12029,10 @@
 			"type": "beam_weapon_damage",
 			"connectedTo": [
 				"beam_weapon_damage_13",
-				"beam_weapon_damage_15"
-			],
-			"x": 22137,
-			"y": 20503,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "beam_weapon_damage_15",
-			"type": "beam_weapon_damage",
-			"connectedTo": [
-				"beam_weapon_damage_14",
 				"dawnstar_rewiring_1"
 			],
-			"x": 22258,
-			"y": 20141,
+			"x": 22027,
+			"y": 20526,
 			"tags": [
 				"ix_battlegroup"
 			]
@@ -11971,27 +12041,10 @@
 			"id": "dawnstar_rewiring_1",
 			"type": "dawnstar_rewiring",
 			"connectedTo": [
-				"beam_weapon_damage_15",
-				"flux_shunt_coupling_1",
-				"affinity_200"
+				"beam_weapon_damage_14"
 			],
-			"x": 22486,
-			"y": 19940,
-			"orbitAnchorId": "ix_battlegroup_ring",
-			"orbitAngle": -45,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "affinity_195",
-			"type": "affinity",
-			"connectedTo": [
-				"ix_battlegroup_wormhole_1",
-				"missile_weapon_damage_13"
-			],
-			"x": 20798,
-			"y": 20798,
+			"x": 22338,
+			"y": 19872,
 			"tags": [
 				"ix_battlegroup"
 			]
@@ -12000,11 +12053,11 @@
 			"id": "missile_weapon_damage_13",
 			"type": "missile_weapon_damage",
 			"connectedTo": [
-				"affinity_195",
+				"affinity_196",
 				"missile_weapon_damage_14"
 			],
-			"x": 20436,
-			"y": 20677,
+			"x": 20509,
+			"y": 20172,
 			"tags": [
 				"ix_battlegroup"
 			]
@@ -12014,23 +12067,10 @@
 			"type": "missile_weapon_damage",
 			"connectedTo": [
 				"missile_weapon_damage_13",
-				"missile_weapon_damage_15"
-			],
-			"x": 20503,
-			"y": 20289,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "missile_weapon_damage_15",
-			"type": "missile_weapon_damage",
-			"connectedTo": [
-				"missile_weapon_damage_14",
 				"bereaver_focal_lens_1"
 			],
-			"x": 20141,
-			"y": 20168,
+			"x": 20399,
+			"y": 20526,
 			"tags": [
 				"ix_battlegroup"
 			]
@@ -12039,27 +12079,10 @@
 			"id": "bereaver_focal_lens_1",
 			"type": "bereaver_focal_lens",
 			"connectedTo": [
-				"missile_weapon_damage_15",
-				"affinity_199",
-				"flux_shunt_coupling_1"
+				"missile_weapon_damage_14"
 			],
-			"x": 19940,
-			"y": 19940,
-			"orbitAnchorId": "ix_battlegroup_ring",
-			"orbitAngle": -135,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "affinity_196",
-			"type": "affinity",
-			"connectedTo": [
-				"ix_battlegroup_wormhole_1",
-				"strikecraft_weapon_damage_12"
-			],
-			"x": 20798,
-			"y": 21628,
+			"x": 20088,
+			"y": 19872,
 			"tags": [
 				"ix_battlegroup"
 			]
@@ -12068,11 +12091,11 @@
 			"id": "strikecraft_weapon_damage_12",
 			"type": "strikecraft_weapon_damage",
 			"connectedTo": [
-				"affinity_196",
+				"affinity_197",
 				"strikecraft_weapon_damage_13"
 			],
-			"x": 20677,
-			"y": 21990,
+			"x": 20509,
+			"y": 22254,
 			"tags": [
 				"ix_battlegroup"
 			]
@@ -12082,23 +12105,10 @@
 			"type": "strikecraft_weapon_damage",
 			"connectedTo": [
 				"strikecraft_weapon_damage_12",
-				"strikecraft_weapon_damage_14"
-			],
-			"x": 20289,
-			"y": 21923,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "strikecraft_weapon_damage_14",
-			"type": "strikecraft_weapon_damage",
-			"connectedTo": [
-				"strikecraft_weapon_damage_13",
 				"terminus_relay_1"
 			],
-			"x": 20168,
-			"y": 22285,
+			"x": 20399,
+			"y": 21900,
 			"tags": [
 				"ix_battlegroup"
 			]
@@ -12107,27 +12117,272 @@
 			"id": "terminus_relay_1",
 			"type": "terminus_relay",
 			"connectedTo": [
-				"strikecraft_weapon_damage_14",
-				"affinity_198",
-				"affinity_199"
+				"strikecraft_weapon_damage_13"
 			],
-			"x": 19940,
-			"y": 22486,
-			"orbitAnchorId": "ix_battlegroup_ring",
-			"orbitAngle": 135,
+			"x": 20088,
+			"y": 22554,
 			"tags": [
 				"ix_battlegroup"
 			]
 		},
 		{
-			"id": "affinity_197",
+			"id": "ballistic_and_energy_weapon_range_10",
+			"type": "ballistic_and_energy_weapon_range",
+			"connectedTo": [
+				"affinity_198",
+				"ballistic_and_energy_weapon_range_11"
+			],
+			"x": 21917,
+			"y": 22254,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "ballistic_and_energy_weapon_range_11",
+			"type": "ballistic_and_energy_weapon_range",
+			"connectedTo": [
+				"ballistic_and_energy_weapon_range_10",
+				"panoptic_mesh_1"
+			],
+			"x": 22027,
+			"y": 21900,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "panoptic_mesh_1",
+			"type": "panoptic_mesh",
+			"connectedTo": [
+				"ballistic_and_energy_weapon_range_11"
+			],
+			"x": 22338,
+			"y": 22554,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "affinity_200",
 			"type": "affinity",
 			"connectedTo": [
-				"ix_battlegroup_wormhole_1",
+				"affinity_194",
+				"affinity_202",
+				"affinity_203"
+			],
+			"x": 21213,
+			"y": 18513,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": -90,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "affinity_201",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_199",
+				"affinity_204",
+				"affinity_205"
+			],
+			"x": 21213,
+			"y": 23913,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": 90,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "affinity_202",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_200",
+				"flux_dissipation_3"
+			],
+			"x": 22025,
+			"y": 18638,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": -72.5,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "flux_dissipation_3",
+			"type": "flux_dissipation",
+			"connectedTo": [
+				"affinity_202",
+				"flux_dissipation_4"
+			],
+			"x": 22762,
+			"y": 19001,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": -55,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "flux_dissipation_4",
+			"type": "flux_dissipation",
+			"connectedTo": [
+				"flux_dissipation_3",
+				"zorya_glare_plating_1"
+			],
+			"x": 23355,
+			"y": 19569,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": -37.5,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "zorya_glare_plating_1",
+			"type": "zorya_glare_plating",
+			"connectedTo": [
+				"flux_dissipation_4"
+			],
+			"x": 23750,
+			"y": 20290,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": -20,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "affinity_203",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_200",
+				"ship_system_cooldown_5"
+			],
+			"x": 20401,
+			"y": 18638,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": -107.5,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "ship_system_cooldown_5",
+			"type": "ship_system_cooldown",
+			"connectedTo": [
+				"affinity_203",
+				"ship_system_cooldown_6"
+			],
+			"x": 19664,
+			"y": 19001,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": -125,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "ship_system_cooldown_6",
+			"type": "ship_system_cooldown",
+			"connectedTo": [
+				"ship_system_cooldown_5",
+				"flux_shunt_coupling_1"
+			],
+			"x": 19071,
+			"y": 19569,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": -142.5,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "flux_shunt_coupling_1",
+			"type": "flux_shunt_coupling",
+			"connectedTo": [
+				"ship_system_cooldown_6"
+			],
+			"x": 18676,
+			"y": 20290,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": -160,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "affinity_204",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_201",
+				"fuel_or_cargo_capacity_5"
+			],
+			"x": 20401,
+			"y": 23788,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": 107.5,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "fuel_or_cargo_capacity_5",
+			"type": "fuel_or_cargo_capacity",
+			"connectedTo": [
+				"affinity_204",
+				"fuel_or_cargo_capacity_6"
+			],
+			"x": 19664,
+			"y": 23425,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": 125,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "fuel_or_cargo_capacity_6",
+			"type": "fuel_or_cargo_capacity",
+			"connectedTo": [
+				"fuel_or_cargo_capacity_5",
+				"invasion_conversion_1"
+			],
+			"x": 19071,
+			"y": 22857,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": 142.5,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "invasion_conversion_1",
+			"type": "invasion_conversion",
+			"connectedTo": [
+				"fuel_or_cargo_capacity_6"
+			],
+			"x": 18676,
+			"y": 22136,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": 160,
+			"tags": [
+				"ix_battlegroup"
+			]
+		},
+		{
+			"id": "affinity_205",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_201",
 				"shield_raise_and_turn_rate_3"
 			],
-			"x": 21628,
-			"y": 21628,
+			"x": 22025,
+			"y": 23788,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": 72.5,
 			"tags": [
 				"ix_battlegroup"
 			]
@@ -12136,11 +12391,13 @@
 			"id": "shield_raise_and_turn_rate_3",
 			"type": "shield_raise_and_turn_rate",
 			"connectedTo": [
-				"affinity_197",
+				"affinity_205",
 				"shield_raise_and_turn_rate_4"
 			],
-			"x": 21990,
-			"y": 21749,
+			"x": 22762,
+			"y": 23425,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": 55,
 			"tags": [
 				"ix_battlegroup"
 			]
@@ -12150,23 +12407,12 @@
 			"type": "shield_raise_and_turn_rate",
 			"connectedTo": [
 				"shield_raise_and_turn_rate_3",
-				"shield_raise_and_turn_rate_5"
-			],
-			"x": 21923,
-			"y": 22137,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "shield_raise_and_turn_rate_5",
-			"type": "shield_raise_and_turn_rate",
-			"connectedTo": [
-				"shield_raise_and_turn_rate_4",
 				"undershield_fallback_1"
 			],
-			"x": 22285,
-			"y": 22258,
+			"x": 23355,
+			"y": 22857,
+			"orbitAnchorId": "ix_battlegroup_ring",
+			"orbitAngle": 37.5,
 			"tags": [
 				"ix_battlegroup"
 			]
@@ -12175,156 +12421,12 @@
 			"id": "undershield_fallback_1",
 			"type": "undershield_fallback",
 			"connectedTo": [
-				"shield_raise_and_turn_rate_5",
-				"affinity_200",
-				"affinity_198"
+				"shield_raise_and_turn_rate_4"
 			],
-			"x": 22486,
-			"y": 22486,
+			"x": 23750,
+			"y": 22136,
 			"orbitAnchorId": "ix_battlegroup_ring",
-			"orbitAngle": 45,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "flux_shunt_coupling_1",
-			"type": "flux_shunt_coupling",
-			"connectedTo": [
-				"bereaver_focal_lens_1",
-				"dawnstar_rewiring_1"
-			],
-			"x": 21213,
-			"y": 19413,
-			"orbitAnchorId": "ix_battlegroup_ring",
-			"orbitAngle": -90,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "affinity_198",
-			"type": "affinity",
-			"connectedTo": [
-				"undershield_fallback_1",
-				"terminus_relay_1"
-			],
-			"x": 21213,
-			"y": 23013,
-			"orbitAnchorId": "ix_battlegroup_ring",
-			"orbitAngle": 90,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "affinity_199",
-			"type": "affinity",
-			"connectedTo": [
-				"ballistic_and_energy_weapon_range_10",
-				"ballistic_and_energy_weapon_range_11",
-				"terminus_relay_1",
-				"bereaver_focal_lens_1"
-			],
-			"x": 19413,
-			"y": 21213,
-			"orbitAnchorId": "ix_battlegroup_ring",
-			"orbitAngle": 180,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "ballistic_and_energy_weapon_range_10",
-			"type": "ballistic_and_energy_weapon_range",
-			"connectedTo": [
-				"affinity_199",
-				"panoptic_mesh_1"
-			],
-			"x": 20095,
-			"y": 20758,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "ballistic_and_energy_weapon_range_11",
-			"type": "ballistic_and_energy_weapon_range",
-			"connectedTo": [
-				"affinity_199",
-				"panoptic_mesh_1"
-			],
-			"x": 20095,
-			"y": 21668,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "panoptic_mesh_1",
-			"type": "panoptic_mesh",
-			"connectedTo": [
-				"ballistic_and_energy_weapon_range_10",
-				"ballistic_and_energy_weapon_range_11"
-			],
-			"x": 20095,
-			"y": 21213,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "affinity_200",
-			"type": "affinity",
-			"connectedTo": [
-				"flux_dissipation_3",
-				"flux_dissipation_4",
-				"undershield_fallback_1",
-				"dawnstar_rewiring_1"
-			],
-			"x": 23013,
-			"y": 21213,
-			"orbitAnchorId": "ix_battlegroup_ring",
-			"orbitAngle": 0,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "flux_dissipation_3",
-			"type": "flux_dissipation",
-			"connectedTo": [
-				"affinity_200",
-				"zorya_glare_plating_1"
-			],
-			"x": 22331,
-			"y": 20758,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "flux_dissipation_4",
-			"type": "flux_dissipation",
-			"connectedTo": [
-				"affinity_200",
-				"zorya_glare_plating_1"
-			],
-			"x": 22331,
-			"y": 21668,
-			"tags": [
-				"ix_battlegroup"
-			]
-		},
-		{
-			"id": "zorya_glare_plating_1",
-			"type": "zorya_glare_plating",
-			"connectedTo": [
-				"flux_dissipation_3",
-				"flux_dissipation_4"
-			],
-			"x": 22331,
-			"y": 21213,
+			"orbitAngle": 20,
 			"tags": [
 				"ix_battlegroup"
 			]
@@ -15632,52 +15734,136 @@
 			"controlY": -529
 		},
 		{
-			"a": "affinity_200",
-			"b": "undershield_fallback_1",
-			"controlX": 23013,
-			"controlY": 21959
+			"a": "affinity_195",
+			"b": "affinity_194",
+			"controlX": 21470,
+			"controlY": 20508
 		},
 		{
-			"a": "undershield_fallback_1",
-			"b": "affinity_198",
-			"controlX": 21959,
-			"controlY": 23013
+			"a": "affinity_194",
+			"b": "affinity_196",
+			"controlX": 20956,
+			"controlY": 20508
 		},
 		{
-			"a": "affinity_198",
-			"b": "terminus_relay_1",
-			"controlX": 20467,
-			"controlY": 23013
+			"a": "affinity_196",
+			"b": "affinity_197",
+			"controlX": 20463,
+			"controlY": 21213
 		},
 		{
-			"a": "terminus_relay_1",
+			"a": "affinity_197",
 			"b": "affinity_199",
-			"controlX": 19413,
-			"controlY": 21959
+			"controlX": 20956,
+			"controlY": 21918
 		},
 		{
 			"a": "affinity_199",
-			"b": "bereaver_focal_lens_1",
-			"controlX": 19413,
-			"controlY": 20467
+			"b": "affinity_198",
+			"controlX": 21470,
+			"controlY": 21918
 		},
 		{
-			"a": "bereaver_focal_lens_1",
+			"a": "affinity_198",
+			"b": "affinity_195",
+			"controlX": 21963,
+			"controlY": 21213
+		},
+		{
+			"a": "affinity_200",
+			"b": "affinity_202",
+			"controlX": 21624,
+			"controlY": 18544
+		},
+		{
+			"a": "affinity_202",
+			"b": "flux_dissipation_3",
+			"controlX": 22407,
+			"controlY": 18791
+		},
+		{
+			"a": "flux_dissipation_3",
+			"b": "flux_dissipation_4",
+			"controlX": 23080,
+			"controlY": 19263
+		},
+		{
+			"a": "flux_dissipation_4",
+			"b": "zorya_glare_plating_1",
+			"controlX": 23580,
+			"controlY": 19914
+		},
+		{
+			"a": "affinity_200",
+			"b": "affinity_203",
+			"controlX": 20802,
+			"controlY": 18544
+		},
+		{
+			"a": "affinity_203",
+			"b": "ship_system_cooldown_5",
+			"controlX": 20019,
+			"controlY": 18791
+		},
+		{
+			"a": "ship_system_cooldown_5",
+			"b": "ship_system_cooldown_6",
+			"controlX": 19346,
+			"controlY": 19263
+		},
+		{
+			"a": "ship_system_cooldown_6",
 			"b": "flux_shunt_coupling_1",
-			"controlX": 20467,
-			"controlY": 19413
+			"controlX": 18846,
+			"controlY": 19914
 		},
 		{
-			"a": "flux_shunt_coupling_1",
-			"b": "dawnstar_rewiring_1",
-			"controlX": 21959,
-			"controlY": 19413
+			"a": "affinity_201",
+			"b": "affinity_204",
+			"controlX": 20802,
+			"controlY": 23882
 		},
 		{
-			"a": "dawnstar_rewiring_1",
-			"b": "affinity_200",
-			"controlX": 23013,
-			"controlY": 20467
+			"a": "affinity_204",
+			"b": "fuel_or_cargo_capacity_5",
+			"controlX": 20019,
+			"controlY": 23635
+		},
+		{
+			"a": "fuel_or_cargo_capacity_5",
+			"b": "fuel_or_cargo_capacity_6",
+			"controlX": 19346,
+			"controlY": 23163
+		},
+		{
+			"a": "fuel_or_cargo_capacity_6",
+			"b": "invasion_conversion_1",
+			"controlX": 18846,
+			"controlY": 22512
+		},
+		{
+			"a": "affinity_201",
+			"b": "affinity_205",
+			"controlX": 21624,
+			"controlY": 23882
+		},
+		{
+			"a": "affinity_205",
+			"b": "shield_raise_and_turn_rate_3",
+			"controlX": 22407,
+			"controlY": 23635
+		},
+		{
+			"a": "shield_raise_and_turn_rate_3",
+			"b": "shield_raise_and_turn_rate_4",
+			"controlX": 23080,
+			"controlY": 23163
+		},
+		{
+			"a": "shield_raise_and_turn_rate_4",
+			"b": "undershield_fallback_1",
+			"controlX": 23580,
+			"controlY": 22512
 		}
 	],
 	"hiddenConnectors": [
@@ -16588,10 +16774,16 @@
 			"radius": 190
 		},
 		{
+			"id": "ix_battlegroup_inner",
+			"x": 21213,
+			"y": 21213,
+			"radius": 750
+		},
+		{
 			"id": "ix_battlegroup_ring",
 			"x": 21213,
 			"y": 21213,
-			"radius": 1800
+			"radius": 2700
 		}
 	],
 	"decorations": [
@@ -16786,7 +16978,8 @@
 			"color": "#3cc83c",
 			"overlayPath": "graphics/exiledSector/scenery/logos/ix_battlegroup_logo.png",
 			"overlaySize": 0.95,
-			"overlayAlpha": 0.45,
+			"overlayAlpha": 1,
+			"overlayColor": "#ffffff",
 			"tags": [
 				"ix_battlegroup"
 			]

@@ -82,7 +82,7 @@ function paintOverlay(context: PaintContext, star: StarDecoration, spec: PlanetS
   const overlayHeight = (overlayWidth * texture.imageHeight) / texture.imageWidth;
   if (isOnCanvas(viewport, centerX, centerY, Math.max(overlayWidth, overlayHeight) / 2)) {
     context.gl.use(texture, 'normal');
-    context.gl.colour(starColour(star, spec.planetColor), star.overlayAlpha ?? 1);
+    context.gl.colour(star.overlayColor ? starTinted(star.overlayColor, WHITE) : starColour(star, spec.planetColor), star.overlayAlpha ?? 1);
     context.gl.quadAtCenter(centerX, centerY, overlayWidth, overlayHeight, 0);
   }
 }

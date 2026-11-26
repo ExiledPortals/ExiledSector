@@ -79,7 +79,8 @@ public final class DecorationLoader {
     static Star parseStar(JSONObject starJson, Predicate<String> isVolume) throws JSONException {
         String overlayPath = starJson.optString("overlayPath", null);
         Star.Overlay overlay = overlayPath == null || overlayPath.isEmpty() ? null
-                : new Star.Overlay(overlayPath, (float) starJson.optDouble("overlaySize", 1.0), (float) starJson.optDouble("overlayAlpha", 1.0));
+                : new Star.Overlay(overlayPath, (float) starJson.optDouble("overlaySize", 1.0), (float) starJson.optDouble("overlayAlpha", 1.0),
+                        starJson.optString("overlayColor", null));
         return new Star(
                 starJson.getString("id"),
                 (float) starJson.getDouble("x"),

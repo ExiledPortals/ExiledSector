@@ -26,7 +26,7 @@ final class DawnstarRewiringListener extends ShipCombatListener implements Advan
 
     static final String BONUS_PERCENT_KEY = "exiledSector_dawnstarRewiringPercent";
     static final float PULSE_SECONDS = 1f;
-    static final float PROTON_DAMAGE = 120f;
+    static final float PROTON_DAMAGE = 30f;
     static final float NEUTRON_DAMAGE = 30f;
     static final float ELECTRON_EMP = 150f;
     static final Set<String> IX_PARTICLE_BEAM_IDS = Set.of("dawnstar_lcpb_ix", "dawnstar_hcpb_ix", "daythorn_mapb_ix", "daythorn_tapb_ix");

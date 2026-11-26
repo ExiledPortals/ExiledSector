@@ -17,6 +17,7 @@ export interface StarDecoration extends DecorationBase {
   overlayPath?: string;
   overlaySize?: number;
   overlayAlpha?: number;
+  overlayColor?: string;
 }
 
 export interface ImageDecoration extends DecorationBase {
@@ -287,6 +288,7 @@ const STAR: DecorationKindSpec<'star'> = {
     overlayPath: typeof json.overlayPath === 'string' && json.overlayPath !== '' ? json.overlayPath : undefined,
     overlaySize: optionalNumber(json.overlaySize),
     overlayAlpha: optionalNumber(json.overlayAlpha),
+    overlayColor: typeof json.overlayColor === 'string' && json.overlayColor !== '' ? json.overlayColor : undefined,
   }),
   serialize: (star) => {
     const out: JsonRecord = { radius: star.radius, starType: star.starType || 'star_yellow' };
@@ -295,6 +297,7 @@ const STAR: DecorationKindSpec<'star'> = {
       out.overlayPath = star.overlayPath;
       putIf(out, 'overlaySize', star.overlaySize, star.overlaySize !== undefined);
       putIf(out, 'overlayAlpha', star.overlayAlpha, star.overlayAlpha !== undefined);
+      putIf(out, 'overlayColor', star.overlayColor, Boolean(star.overlayColor));
     }
     return out;
   },

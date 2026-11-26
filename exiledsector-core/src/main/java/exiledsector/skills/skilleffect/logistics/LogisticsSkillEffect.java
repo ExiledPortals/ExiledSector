@@ -252,6 +252,7 @@ public enum LogisticsSkillEffect implements BackedSkillEffect {
         }
     },
     GROUND_SUPPORT_PER_MAX_CREW_PERCENT(new DerivedStatEffect(LogisticsSkillEffect::applyCrewGroundSupport, null, false)),
+    GROUND_SUPPORT_PER_CARGO_AND_FUEL_PERCENT(new DerivedStatEffect(LogisticsSkillEffect::applyHoldGroundSupport, null, false)),
     CORONA_RESISTANCE_MULT(statEffect(MULT, dynamicStat(Stats.CORONA_EFFECT_MULT),
             "stat.coronaAndStormCrLoss", true)),
     FLEET_CORONA_RESISTANCE_MULT(anyFleetContribution(FleetWideEffects.CORONA_RESISTANCE_CONTRIBUTION_KEY)),
@@ -325,6 +326,7 @@ public enum LogisticsSkillEffect implements BackedSkillEffect {
     };
 
     private static final String CREW_GROUND_SUPPORT_SUFFIX = "_crewGroundSupport";
+    private static final String HOLD_GROUND_SUPPORT_SUFFIX = "_holdGroundSupport";
     private static final String YOUR_FLEET = "subject.yourFleet";
 
     private final EffectBacking backing;
@@ -342,6 +344,14 @@ public enum LogisticsSkillEffect implements BackedSkillEffect {
         if (variant == null || variant.getHullSpec() == null) return;
         float maxCrew = (int) stats.getMaxCrewMod().computeEffective(variant.getHullSpec().getMaxCrew());
         stats.getDynamic().getMod(Stats.FLEET_GROUND_SUPPORT).modifyFlat(modId + CREW_GROUND_SUPPORT_SUFFIX, maxCrew * magnitude / 100f);
+    }
+
+    private static void applyHoldGroundSupport(MutableShipStatsAPI stats, String modId, float magnitude) {
+        ShipVariantAPI variant = stats.getVariant();
+        if (variant == null || variant.getHullSpec() == null) return;
+        float cargo = (int) stats.getCargoMod().computeEffective(variant.getHullSpec().getCargo());
+        float fuel = (int) stats.getFuelMod().computeEffective(variant.getHullSpec().getFuel());
+        stats.getDynamic().getMod(Stats.FLEET_GROUND_SUPPORT).modifyFlat(modId + HOLD_GROUND_SUPPORT_SUFFIX, (cargo + fuel) * magnitude / 100f);
     }
 
     @Override

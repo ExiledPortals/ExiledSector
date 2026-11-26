@@ -62,6 +62,26 @@ class LogisticsSkillEffectTest {
     }
 
     @Test
+    void holdBasedGroundSupportAddsAShareOfCombinedCargoAndFuelCapacity() {
+        ShipVariantAPI variant = mock(ShipVariantAPI.class);
+        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
+        when(hullSpec.getCargo()).thenReturn(300f);
+        when(hullSpec.getFuel()).thenReturn(100f);
+        when(variant.getHullSpec()).thenReturn(hullSpec);
+        when(stats.getVariant()).thenReturn(variant);
+        StatBonus cargo = new StatBonus();
+        cargo.modifyFlat("other", 100f);
+        when(stats.getCargoMod()).thenReturn(cargo);
+        when(stats.getFuelMod()).thenReturn(new StatBonus());
+        StatBonus groundSupport = realDynamicMod(Stats.FLEET_GROUND_SUPPORT);
+
+        LogisticsSkillEffect.GROUND_SUPPORT_PER_CARGO_AND_FUEL_PERCENT.apply(stats, "mod_id", 10f);
+
+        assertEquals(50f, groundSupport.getFlatBonus(), EPSILON);
+        assertTrue(LogisticsSkillEffect.GROUND_SUPPORT_PER_CARGO_AND_FUEL_PERCENT.appliesAfterOtherEffects());
+    }
+
+    @Test
     void crewBasedGroundSupportDoesNothingWithoutAHullSpec() {
         StatBonus groundSupport = realDynamicMod(Stats.FLEET_GROUND_SUPPORT);
 

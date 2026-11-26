@@ -88,7 +88,7 @@ class DawnstarRewiringListenerTest {
 
     @Test
     void bonusesScaleWithTheMagnitudePercent() {
-        assertEquals(120f, DawnstarRewiringListener.scaled(DawnstarRewiringListener.PROTON_DAMAGE, 100f), 1e-4f);
+        assertEquals(30f, DawnstarRewiringListener.scaled(DawnstarRewiringListener.PROTON_DAMAGE, 100f), 1e-4f);
         assertEquals(225f, DawnstarRewiringListener.scaled(DawnstarRewiringListener.ELECTRON_EMP, 150f), 1e-4f);
     }
 
@@ -116,7 +116,7 @@ class DawnstarRewiringListenerTest {
         listener.advance(0.6f);
         listener.advance(1f);
 
-        verify(engine, times(2)).applyDamage(eq(target), any(), eq(120f), eq(DamageType.HIGH_EXPLOSIVE), eq(0f), eq(false), eq(false), eq(owner));
+        verify(engine, times(2)).applyDamage(eq(target), any(), eq(30f), eq(DamageType.HIGH_EXPLOSIVE), eq(0f), eq(false), eq(false), eq(owner));
     }
 
     @Test

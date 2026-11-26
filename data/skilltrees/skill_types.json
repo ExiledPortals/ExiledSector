@@ -10973,8 +10973,8 @@
 					}
 				]
 			},
-			"flavour": "The Ninth Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. After deconstructing a wreck, your crew attempts the same design here.",
-			"flavourAutomated": "The Ninth Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. The ship's core maps every circuit of a deconstructed wreck, then directs the refit crew to attempt the same design here.",
+			"flavour": "The IX Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. After deconstructing a wreck, your crew attempts the same design here.",
+			"flavourAutomated": "The IX Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. The ship's core maps every circuit of a deconstructed wreck, then directs the refit crew to attempt the same design here.",
 			"tags": [
 				"shield",
 				"damage_taken",
@@ -11117,14 +11117,14 @@
 			"effects": [
 				{
 					"effect": "FIGHTER_RELAY_ARC_DAMAGE_FLAT",
-					"magnitude": 200
+					"magnitude": 50
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "FIGHTER_RELAY_ARC_DAMAGE_FLAT",
-						"magnitude": 300
+						"magnitude": 75
 					}
 				]
 			},
@@ -11162,6 +11162,34 @@
 			"tags": [
 				"flux",
 				"ship_system"
+			]
+		},
+		{
+			"id": "invasion_conversion",
+			"name": "Invasion Conversion",
+			"icon": "graphics/exiledSector/tree/ix_battlegroup/invasion_conversion.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "GROUND_SUPPORT_PER_CARGO_AND_FUEL_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "GROUND_SUPPORT_PER_CARGO_AND_FUEL_PERCENT",
+						"magnitude": 20
+					}
+				]
+			},
+			"flavour": "The IX Battlegroup find ways to turn any resource into an advantage in battle.",
+			"flavourAutomated": "The IX Battlegroup find ways to turn any resource into an advantage in battle.",
+			"tags": [
+				"cargo",
+				"fuel",
+				"campaign_only",
+				"logistics_cap"
 			]
 		}
 	]

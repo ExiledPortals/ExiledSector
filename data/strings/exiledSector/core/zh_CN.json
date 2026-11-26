@@ -1450,6 +1450,7 @@
     "stat.logisticsDModEffects": "每个D插（最多计<hl>5</hl>个）使后勤类D插的负面效果",
     "stat.combatDModEffects": "每个D插（最多计<hl>5</hl>个）使战斗类D插的负面效果",
     "effect.GROUND_SUPPORT_PER_MAX_CREW_PERCENT": "你的舰队获得相当于本舰最大船员容量<good>{value}%</good>的行星突袭有效强度（不超过舰队中陆战队的总数）。",
+    "effect.GROUND_SUPPORT_PER_CARGO_AND_FUEL_PERCENT": "你的舰队获得相当于本舰货舱与燃料总容量<good>{value}%</good>的行星突袭有效强度（不超过舰队中陆战队的总数）。",
     "effect.BALLISTIC_WEAPON_DAMAGE_PER_BURN_LEVEL_MULT": "本舰航速每比船体默认值高1级，实弹武器伤害提高<good>{value}%</good>（乘算）。",
     "effect.MISSILE_RELOAD_PERCENT_PER_MINUTE": "无法自行恢复弹药的导弹武器在战斗中每分钟装填其基础弹药的<good>{value}%</good>。",
     "effect.ENERGY_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT": "本舰每有1点传感器强度，能量武器射程<good>+{value}</good>。",

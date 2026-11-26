@@ -31,6 +31,7 @@ public class SkillTreeStarRenderer implements DecorationRenderer {
     private float mapAmount;
     private Set<String> starIdsHiddenOnMap = Set.of();
     private final Map<String, Map<Color, Color>> resolvedColors = new HashMap<>();
+    private final Map<String, Color> overlayTints = new HashMap<>();
     private final List<Star> stars;
 
     SkillTreeStarRenderer(List<Star> stars) {
@@ -99,9 +100,15 @@ public class SkillTreeStarRenderer implements DecorationRenderer {
         if (!viewport.isVisible(screenX, screenY, Math.max(overlayWidth, overlayHeight) / 2f)) {
             return;
         }
+        SpriteDraw.drawAtCenter(sprite, screenX, screenY, overlayWidth, overlayHeight, overlayTint(star, overlay), alphaMult * overlay.alpha(), 0f);
+    }
+
+    private Color overlayTint(Star star, Star.Overlay overlay) {
+        if (overlay.color() != null) {
+            return overlayTints.computeIfAbsent(star.getId(), id -> ColorUtil.parseHexColor(overlay.color(), Color.WHITE));
+        }
         PlanetSpecAPI spec = resolveSpec(star.getStarType());
-        Color tint = spec == null ? Color.WHITE : resolveColor(star, spec.getPlanetColor());
-        SpriteDraw.drawAtCenter(sprite, screenX, screenY, overlayWidth, overlayHeight, tint, alphaMult * overlay.alpha(), 0f);
+        return spec == null ? Color.WHITE : resolveColor(star, spec.getPlanetColor());
     }
 
     private void renderStarDisc(Star star, TreeViewport viewport, float zoom, float alphaMult) {

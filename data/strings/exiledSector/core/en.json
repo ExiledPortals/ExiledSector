@@ -975,6 +975,7 @@
     "stat.logisticsDModEffects": "negative effects from logistics d-mods for each d-mod, up to a maximum of <hl>5</hl> d-mods",
     "stat.combatDModEffects": "negative effects from combat d-mods for each d-mod, up to a maximum of <hl>5</hl> d-mods",
     "effect.GROUND_SUPPORT_PER_MAX_CREW_PERCENT": "Your fleet gains effective planetary raid strength equal to <good>{value}%</good> of this ship's maximum crew capacity, up to the total number of marines in the fleet.",
+    "effect.GROUND_SUPPORT_PER_CARGO_AND_FUEL_PERCENT": "Your fleet gains effective planetary raid strength equal to <good>{value}%</good> of this ship's combined cargo and fuel capacity, up to the total number of marines in the fleet.",
     "effect.BALLISTIC_WEAPON_DAMAGE_PER_BURN_LEVEL_MULT": "<good>{value}%</good> more ballistic weapon damage for every burn level this ship has above its hull's default.",
     "effect.MISSILE_RELOAD_PERCENT_PER_MINUTE": "Missile weapons that cannot regenerate ammo reload <good>{value}%</good> of their base ammo every minute in combat.",
     "effect.ENERGY_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT": "<good>+{value}</good> to energy weapon range for every point of this ship's sensor strength.",

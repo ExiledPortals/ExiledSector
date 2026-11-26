@@ -300,6 +300,7 @@
     {"name": "GRAVITY_DRAG_PHASED_TIMEFLOW_MULT", "statMode": null, "lowerIsBetter": false},
     {"name": "GRAVITY_DRAG_TIMEFLOW_MULT", "statMode": null, "lowerIsBetter": false},
     {"name": "GROUND_SUPPORT_FLAT", "statMode": "FLAT", "lowerIsBetter": false},
+    {"name": "GROUND_SUPPORT_PER_CARGO_AND_FUEL_PERCENT", "statMode": null, "lowerIsBetter": false},
     {"name": "GROUND_SUPPORT_PER_MAX_CREW_PERCENT", "statMode": null, "lowerIsBetter": false},
     {"name": "HARDLIGHT_FOCUS_BEAM_DAMAGE_MULT", "statMode": null, "lowerIsBetter": false},
     {"name": "HARDLIGHT_MARKING_DAMAGE_PERCENT_PER_HIT", "statMode": null, "lowerIsBetter": false},

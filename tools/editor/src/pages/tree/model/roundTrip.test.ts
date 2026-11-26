@@ -128,10 +128,10 @@ describe('decoration serialisation', () => {
 
   it('keeps a star overlay after the colour and leaves it out of stars without one', () => {
     const out = serializedDecorations([
-      { kind: 'star', id: 'crest_star', x: 0, y: 0, radius: 400, starType: 'star_orange', color: '#f08a3c', overlayPath: 'graphics/fx/crest.png', overlaySize: 0.95, overlayAlpha: 0.45, tags: ['tania'] },
+      { kind: 'star', id: 'crest_star', x: 0, y: 0, radius: 400, starType: 'star_orange', color: '#f08a3c', overlayPath: 'graphics/fx/crest.png', overlaySize: 0.95, overlayAlpha: 0.45, overlayColor: '#ffffff', tags: ['tania'] },
       { kind: 'star', id: 'plain_star', x: 1, y: 1, radius: 200, starType: 'star_yellow' },
     ]);
-    expect(Object.keys(out[0])).toEqual(['kind', 'id', 'x', 'y', 'radius', 'starType', 'color', 'overlayPath', 'overlaySize', 'overlayAlpha', 'tags']);
+    expect(Object.keys(out[0])).toEqual(['kind', 'id', 'x', 'y', 'radius', 'starType', 'color', 'overlayPath', 'overlaySize', 'overlayAlpha', 'overlayColor', 'tags']);
     expect(out[1]).toEqual({ kind: 'star', id: 'plain_star', x: 1, y: 1, radius: 200, starType: 'star_yellow' });
   });
 

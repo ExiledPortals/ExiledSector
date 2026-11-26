@@ -9,7 +9,7 @@ public class Star extends Decoration {
     private final String color;
     private final Overlay overlay;
 
-    public record Overlay(String path, float size, float alpha) {
+    public record Overlay(String path, float size, float alpha, String color) {
     }
 
     public Star(String id, float x, float y, float radius, String starType, String color, TreeTags tags) {
