@@ -7,6 +7,7 @@ import org.lwjgl.util.vector.Vector2f;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -30,6 +31,37 @@ class SlipstreamSkyTest {
 
         assertEquals(0, plans.get());
         assertFalse(sky.isActive());
+    }
+
+    @Test
+    void aViewSeenFromAfarIsNeverUsedToPlanARoute() {
+        AtomicInteger plans = new AtomicInteger();
+        SlipstreamSky sky = new SlipstreamSky((view, random) -> {
+            plans.incrementAndGet();
+            return ROUTE;
+        }, PACE, new Random(1));
+        sky.renderFromAfar(VIEWPORT, 0f);
+
+        advance(sky, 10f);
+
+        assertEquals(0, plans.get());
+        assertFalse(sky.isActive());
+    }
+
+    @Test
+    void routesArePlannedInTheLastCloseViewWhileTheSkyIsSeenFromAfar() {
+        AtomicReference<ViewWindow> planned = new AtomicReference<>();
+        SlipstreamSky sky = new SlipstreamSky((view, random) -> {
+            planned.set(view);
+            return ROUTE;
+        }, PACE, new Random(1));
+        TreeViewport farViewport = new TreeViewport(500f, 400f, 0.01f, 0f, 0f, 1000f, 800f);
+        sky.render(VIEWPORT, 0f);
+        sky.renderFromAfar(farViewport, 0f);
+
+        advance(sky, 5.1f);
+
+        assertEquals(ViewWindow.of(VIEWPORT), planned.get());
     }
 
     @Test

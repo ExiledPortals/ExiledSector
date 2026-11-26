@@ -17,8 +17,13 @@ public final class SlipstreamDecoration implements DecorationRenderer {
 
     @Override
     public void render(DecorationScene scene, DecorationDepth depth) {
-        if (depth == DecorationDepth.SLIPSTREAMS) {
-            sky.render(scene.viewport(), scene.sceneryAlpha() * scene.treeAlpha());
+        if (depth != DecorationDepth.SLIPSTREAMS) {
+            return;
+        }
+        if (scene.treeAlpha() >= 1f) {
+            sky.render(scene.viewport(), scene.sceneryAlpha());
+        } else {
+            sky.renderFromAfar(scene.viewport(), scene.sceneryAlpha());
         }
     }
 }

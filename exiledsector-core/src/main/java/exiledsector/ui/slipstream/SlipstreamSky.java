@@ -63,6 +63,14 @@ public final class SlipstreamSky {
 
     public void render(SlipstreamProjection projection, float alphaMult) {
         lastView = ViewWindow.of(projection.view());
+        paint(projection, alphaMult);
+    }
+
+    public void renderFromAfar(TreeViewport viewport, float alphaMult) {
+        paint(SlipstreamProjection.flat(viewport), alphaMult);
+    }
+
+    private void paint(SlipstreamProjection projection, float alphaMult) {
         if (event != null) {
             event.render(painter, projection, alphaMult);
         }
