@@ -16974,7 +16974,7 @@
 			"color": "#3cc83c",
 			"overlayPath": "graphics/exiledSector/scenery/logos/ix_battlegroup_logo.png",
 			"overlaySize": 0.95,
-			"overlayAlpha": 1,
+			"overlayAlpha": 0.7,
 			"overlayColor": "#ffffff",
 			"tags": [
 				"ix_battlegroup"
