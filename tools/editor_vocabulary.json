@@ -752,8 +752,8 @@
   ],
   "tags": {
     "theme": ["weapon", "ballistic", "energy", "non_beam_energy", "beam", "missile", "point_defense", "damage", "range", "rate_of_fire", "ammo", "damage_type", "kinetic", "high_explosive", "fragmentation", "energy_damage", "emp", "defence", "armour", "hull", "shield", "shieldless", "damage_taken", "front_shield", "omni_shield", "flux", "phase", "ship_system", "mobility", "combat_readiness", "repair", "d_mods", "strikecraft", "fleet", "fleet_support", "electronic_warfare", "logistics", "sensors", "cargo", "fuel", "crew", "supplies", "salvage", "affinity", "low_tech", "midline", "high_tech", "conditional", "while_phased", "flux_level", "low_hull", "on_hit", "on_kill", "nearby_ships"],
-    "volume": ["core", "luddic", "tritachyon", "hegemony", "sindrian_dictat", "pirate", "REDACTED", "omega", "persean_league", "enigma", "kesteven", "exotech", "abyss", "nightcross", "stargazer", "tania", "domain_drones", "ix_battlegroup"],
-    "requirement": ["req_shields", "req_no_shields", "req_front_shield", "req_omni_shield", "req_phase", "req_strikecraft_bays", "req_no_strikecraft_bays", "req_ballistic", "req_missile", "req_energy", "req_beam", "req_offensive_beam", "req_non_beam_energy", "req_flagship", "req_crewed", "req_automated", "req_unscripted_hull", "campaign_only", "player_only", "req_civilian_hull", "req_non_phase_hull", "req_system_charges", "req_modules"],
+    "volume": ["core", "luddic", "tritachyon", "hegemony", "sindrian_dictat", "pirate", "REDACTED", "omega", "persean_league", "enigma", "kesteven", "exotech", "abyss", "nightcross", "stargazer", "tania", "domain_drones", "ix_battlegroup", "melodic"],
+    "requirement": ["req_shields", "req_no_shields", "req_front_shield", "req_omni_shield", "req_phase", "req_strikecraft_bays", "req_no_strikecraft_bays", "req_ballistic", "req_missile", "req_energy", "req_beam", "req_offensive_beam", "req_non_beam_energy", "req_flagship", "req_crewed", "req_automated", "req_unscripted_hull", "campaign_only", "player_only", "req_civilian_hull", "req_non_phase_hull", "req_system_charges", "req_modules", "req_phase_concord"],
     "gate": ["gate_singularity_defeated", "gate_pascal_visited", "gate_existential_threat_defeated", "gate_ancient_prototype_found", "gate_frozen_heart_visited", "gate_remnant_fought", "gate_omega_found", "gate_blood_trail_defeated", "gate_frost_fire_defeated", "gate_last_strive_completed", "gate_mothership_defeated"],
     "rule": ["logistics_cap", "ai_subsystem_integration", "station_subsystem"]
   },
@@ -840,7 +840,7 @@
   "uniqueSourceKinds": ["faction", "site"],
   "hullItemMechanics": ["one_of"],
   "hullItemCrew": ["crewed", "automated"],
-  "itemVolumes": ["abyss", "enigma", "exotech", "ix_battlegroup", "kesteven", "nightcross", "stargazer", "tania"],
+  "itemVolumes": ["abyss", "enigma", "exotech", "ix_battlegroup", "kesteven", "melodic", "nightcross", "stargazer", "tania"],
   "itemUnlocks": ["found_onslaught_mk1", "found_gate_hauler", "found_planetkiller", "defeated_ziggurat", "rat_player_exoship"],
   "clearedChartTierPrefix": "cleared_chart_tier_",
   "chartTierRange": [1, 15],

@@ -59,11 +59,13 @@ class WormholeAnchorDataTest {
             Map.entry("abyss", "rat_abyss_wormhole_1"),
             Map.entry("tania", "tania_wormhole_1"),
             Map.entry("ix_battlegroup", "ix_battlegroup_wormhole_1"),
+            Map.entry("melodic", "melodic_wormhole_1"),
             Map.entry("domain_drones", "domain_drones_wormhole_1"),
             Map.entry("exotech", "exoship"));
-    // TODO bake the Explorarium anchor icon with tools/WormholeAnchorIcons.java once its colour is approved
+    // TODO bake the Explorarium and Melodic anchor icons with tools/WormholeAnchorIcons.java once their colours are approved
     private static final Map<String, String> PLACEHOLDER_ICONS = Map.of(
-            "domain_drones", "graphics/exiledSector/items/anchors/wormhole_anchor_threat.png");
+            "domain_drones", "graphics/exiledSector/items/anchors/wormhole_anchor_threat.png",
+            "melodic", "graphics/exiledSector/items/anchors/wormhole_anchor_shrouded.png");
 
     @AfterEach
     void tearDown() {

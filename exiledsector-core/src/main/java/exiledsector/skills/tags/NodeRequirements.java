@@ -2,6 +2,7 @@ package exiledsector.skills.tags;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
+import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.skills.ShipFacts;
 
 import java.util.Collection;
@@ -14,7 +15,8 @@ public final class NodeRequirements {
     public static final String AUTOMATED = "req_automated";
     public static final String UNSCRIPTED_HULL = "req_unscripted_hull";
 
-    public static final List<String> HULL_TAGS = List.of("req_civilian_hull", "req_non_phase_hull", "req_system_charges", "req_modules");
+    public static final List<String> HULL_TAGS = List.of("req_civilian_hull", "req_non_phase_hull", "req_system_charges", "req_modules",
+            "req_phase_concord");
 
     public static final List<String> TAGS = Stream.of(List.of(
             "req_shields", "req_no_shields", "req_front_shield", "req_omni_shield", "req_phase", "req_strikecraft_bays", "req_no_strikecraft_bays",
@@ -60,6 +62,7 @@ public final class NodeRequirements {
             case "req_non_phase_hull" -> !shipFacts.phaseHull();
             case "req_system_charges" -> shipFacts.limitedSystemCharges();
             case "req_modules" -> shipFacts.hasModules();
+            case "req_phase_concord" -> SecretsOfTheFrontierCompat.hasPhaseConcord(shipFacts.hasFixedHullMod());
             default -> false;
         };
     }

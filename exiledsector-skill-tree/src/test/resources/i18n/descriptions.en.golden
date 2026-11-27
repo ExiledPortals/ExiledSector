@@ -6328,6 +6328,69 @@ integrated|comsec_discipline|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|comsec_discipline|CAPITAL_SHIP|1	1	<bad>25%</bad> reduced electronic warfare penalty against this ship's weapon range.
 integrated|comsec_discipline|CAPITAL_SHIP|2	0	<good>15%</good> increased this ship's sensor strength.
 integrated|comsec_discipline|CAPITAL_SHIP|3	0	<builtIn>+1</builtIn> to ECM rating.
+flavour|concord_fervor	0	"Any perceived increase in music tempo is actually caused by a degradation in your capacity to correctly perceive the passing of time. It definitely fits the atmosphere, though."
+flavourAutomated|concord_fervor	0	"Any perceived increase in music tempo is actually caused by a degradation in your capacity to correctly perceive the passing of time. It definitely fits the atmosphere, though."
+type-detail|concord_fervor|null|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_fervor|null|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Fervor</hullmod>
+type-detail|concord_fervor|FRIGATE|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_fervor|FRIGATE|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Fervor</hullmod>
+type-detail|concord_fervor|DESTROYER|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_fervor|DESTROYER|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Fervor</hullmod>
+type-detail|concord_fervor|CRUISER|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_fervor|CRUISER|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Fervor</hullmod>
+type-detail|concord_fervor|CAPITAL_SHIP|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_fervor|CAPITAL_SHIP|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Fervor</hullmod>
+flavour|concord_serenity	0	"Just... take a deep breath. In, and out. Get comfy, and enjoy the show."
+flavourAutomated|concord_serenity	0	"Just... take a deep breath. In, and out. Get comfy, and enjoy the show."
+type-detail|concord_serenity|null|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_serenity|null|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Serenity</hullmod>
+type-detail|concord_serenity|FRIGATE|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_serenity|FRIGATE|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Serenity</hullmod>
+type-detail|concord_serenity|DESTROYER|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_serenity|DESTROYER|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Serenity</hullmod>
+type-detail|concord_serenity|CRUISER|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_serenity|CRUISER|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Serenity</hullmod>
+type-detail|concord_serenity|CAPITAL_SHIP|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_serenity|CAPITAL_SHIP|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Serenity</hullmod>
+flavour|concord_soulbond	0	"Where I go, won't you still follow?~ Into the darkness, into the hollow?~"
+flavourAutomated|concord_soulbond	0	"Where I go, won't you still follow?~ Into the darkness, into the hollow?~"
+type|concord_soulbond|null|0	0	The flagship gains the Soulbond subsystem, which drags this ship to the flagship through p-space, or the flagship to this ship while this ship is its target.
+type|concord_soulbond|null|1	0	Each use builds hard flux on this ship equal to <hl>30%</hl> of its base flux capacity, and the subsystem recharges for <hl>45</hl> seconds.
+type|concord_soulbond|null|2	0	Capital ships can't be dragged.
+type-detail|concord_soulbond|null|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_soulbond|null|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Soulbond</hullmod>
+type|concord_soulbond|FRIGATE|0	0	The flagship gains the Soulbond subsystem, which drags this ship to the flagship through p-space, or the flagship to this ship while this ship is its target.
+type|concord_soulbond|FRIGATE|1	0	Each use builds hard flux on this ship equal to <hl>30%</hl> of its base flux capacity, and the subsystem recharges for <hl>45</hl> seconds.
+type|concord_soulbond|FRIGATE|2	0	Capital ships can't be dragged.
+type-detail|concord_soulbond|FRIGATE|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_soulbond|FRIGATE|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Soulbond</hullmod>
+type|concord_soulbond|DESTROYER|0	0	The flagship gains the Soulbond subsystem, which drags this ship to the flagship through p-space, or the flagship to this ship while this ship is its target.
+type|concord_soulbond|DESTROYER|1	0	Each use builds hard flux on this ship equal to <hl>30%</hl> of its base flux capacity, and the subsystem recharges for <hl>45</hl> seconds.
+type|concord_soulbond|DESTROYER|2	0	Capital ships can't be dragged.
+type-detail|concord_soulbond|DESTROYER|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_soulbond|DESTROYER|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Soulbond</hullmod>
+type|concord_soulbond|CRUISER|0	0	The flagship gains the Soulbond subsystem, which drags this ship to the flagship through p-space, or the flagship to this ship while this ship is its target.
+type|concord_soulbond|CRUISER|1	0	Each use builds hard flux on this ship equal to <hl>30%</hl> of its base flux capacity, and the subsystem recharges for <hl>45</hl> seconds.
+type|concord_soulbond|CRUISER|2	0	Capital ships can't be dragged.
+type-detail|concord_soulbond|CRUISER|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_soulbond|CRUISER|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Soulbond</hullmod>
+type|concord_soulbond|CAPITAL_SHIP|0	0	The flagship gains the Soulbond subsystem, which drags this ship to the flagship through p-space, or the flagship to this ship while this ship is its target.
+type|concord_soulbond|CAPITAL_SHIP|1	0	Each use builds hard flux on this ship equal to <hl>30%</hl> of its base flux capacity, and the subsystem recharges for <hl>45</hl> seconds.
+type|concord_soulbond|CAPITAL_SHIP|2	0	Capital ships can't be dragged.
+type-detail|concord_soulbond|CAPITAL_SHIP|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_soulbond|CAPITAL_SHIP|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Soulbond</hullmod>
+flavour|concord_wispersong	0	"Life and death are siblings in cycle. Where there is one, the other will follow."
+flavourAutomated|concord_wispersong	0	"Life and death are siblings in cycle. Where there is one, the other will follow."
+type-detail|concord_wispersong|null|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_wispersong|null|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Wispersong</hullmod>
+type-detail|concord_wispersong|FRIGATE|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_wispersong|FRIGATE|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Wispersong</hullmod>
+type-detail|concord_wispersong|DESTROYER|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_wispersong|DESTROYER|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Wispersong</hullmod>
+type-detail|concord_wispersong|CRUISER|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_wispersong|CRUISER|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Wispersong</hullmod>
+type-detail|concord_wispersong|CAPITAL_SHIP|0	0	Can only be allocated on ships with a Phase Concord.
+type-detail|concord_wispersong|CAPITAL_SHIP|1	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Wispersong</hullmod>
 flavour|concussion_shells	0	Planetary defense batteries on Eventide fire heavy shells with a delayed charge that bursts just inside the plating, shaking loose whatever is mounted nearby. A retired battery sergeant teaches the crew to pack them in exchange for passage off-world.
 flavourAutomated|concussion_shells	0	Planetary defense batteries on Eventide fire heavy shells with a delayed charge that bursts just inside the plating, shaking loose whatever is mounted nearby. The ship's core copies the fusing tables from a salvaged battery fire-control unit, and the refit crew packs the shells to match.
 type|concussion_shells|null|0	0	Large ballistic weapon hits on an enemy ship's armor or hull have a <good>10%</good> chance for every second between the weapon's shots to disable the weapon or engine nearest the impact.
@@ -6787,6 +6850,43 @@ integrated|countless_cycles|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|countless_cycles|CRUISER|1	1	<builtIn>3%</builtIn> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrated|countless_cycles|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|countless_cycles|CAPITAL_SHIP|1	1	<builtIn>3%</builtIn> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
+flavour|crescendo	0	"The fray won't wait for you to take a breather. Keep - in - time!"
+flavourAutomated|crescendo	0	"The fray won't wait for you to take a breather. Keep - in - time!"
+type|crescendo|null|0	0	<good>2%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>20%</hl>. Resets when this ship overloads or vents.
+type|crescendo|FRIGATE|0	0	<good>2%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>20%</hl>. Resets when this ship overloads or vents.
+type|crescendo|DESTROYER|0	0	<good>2%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>20%</hl>. Resets when this ship overloads or vents.
+type|crescendo|CRUISER|0	0	<good>2%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>20%</hl>. Resets when this ship overloads or vents.
+type|crescendo|CAPITAL_SHIP|0	0	<good>2%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>20%</hl>. Resets when this ship overloads or vents.
+integrable|crescendo|null|0	0	<good>2%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>20%</hl>. Resets when this ship overloads or vents.
+integrable|crescendo|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|crescendo|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|crescendo|null|3	0	Instead grants <builtIn>3%</builtIn> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <builtIn>30%</builtIn>. Resets when this ship overloads or vents.
+integrable|crescendo|FRIGATE|0	0	<good>2%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>20%</hl>. Resets when this ship overloads or vents.
+integrable|crescendo|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|crescendo|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|crescendo|FRIGATE|3	0	Instead grants <builtIn>3%</builtIn> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <builtIn>30%</builtIn>. Resets when this ship overloads or vents.
+integrable|crescendo|DESTROYER|0	0	<good>2%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>20%</hl>. Resets when this ship overloads or vents.
+integrable|crescendo|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|crescendo|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|crescendo|DESTROYER|3	0	Instead grants <builtIn>3%</builtIn> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <builtIn>30%</builtIn>. Resets when this ship overloads or vents.
+integrable|crescendo|CRUISER|0	0	<good>2%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>20%</hl>. Resets when this ship overloads or vents.
+integrable|crescendo|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|crescendo|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|crescendo|CRUISER|3	0	Instead grants <builtIn>3%</builtIn> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <builtIn>30%</builtIn>. Resets when this ship overloads or vents.
+integrable|crescendo|CAPITAL_SHIP|0	0	<good>2%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>20%</hl>. Resets when this ship overloads or vents.
+integrable|crescendo|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|crescendo|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|crescendo|CAPITAL_SHIP|3	0	Instead grants <builtIn>3%</builtIn> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <builtIn>30%</builtIn>. Resets when this ship overloads or vents.
+integrated|crescendo|null|0	0	<builtIn>Integrated</builtIn>
+integrated|crescendo|null|1	0	<builtIn>3%</builtIn> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <builtIn>30%</builtIn>. Resets when this ship overloads or vents.
+integrated|crescendo|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|crescendo|FRIGATE|1	0	<builtIn>3%</builtIn> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <builtIn>30%</builtIn>. Resets when this ship overloads or vents.
+integrated|crescendo|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|crescendo|DESTROYER|1	0	<builtIn>3%</builtIn> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <builtIn>30%</builtIn>. Resets when this ship overloads or vents.
+integrated|crescendo|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|crescendo|CRUISER|1	0	<builtIn>3%</builtIn> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <builtIn>30%</builtIn>. Resets when this ship overloads or vents.
+integrated|crescendo|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|crescendo|CAPITAL_SHIP|1	0	<builtIn>3%</builtIn> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <builtIn>30%</builtIn>. Resets when this ship overloads or vents.
 type|crew_capacity|FRIGATE|0	0	<good>+5</good> to crew capacity.
 type|crew_capacity|DESTROYER|0	0	<good>+15</good> to crew capacity.
 type|crew_capacity|CRUISER|0	0	<good>+25</good> to crew capacity.
@@ -10390,6 +10490,43 @@ integrated|fuel_additive|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|fuel_additive|CAPITAL_SHIP|1	0	<builtIn>+2</builtIn> to max burn level.
 integrated|fuel_additive|CAPITAL_SHIP|2	1	<bad>25%</bad> less fuel consumption rate.
 integrated|fuel_additive|CAPITAL_SHIP|3	1	<good>15%</good> more supply use for maintenance.
+flavour|grand_entrance	0	"The stage is set, and so my dance begins."
+flavourAutomated|grand_entrance	0	"The stage is set, and so my dance begins."
+type|grand_entrance|null|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+type|grand_entrance|FRIGATE|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+type|grand_entrance|DESTROYER|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+type|grand_entrance|CRUISER|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+type|grand_entrance|CAPITAL_SHIP|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrable|grand_entrance|null|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrable|grand_entrance|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|grand_entrance|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|grand_entrance|null|3	0	Instead grants: When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrable|grand_entrance|FRIGATE|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrable|grand_entrance|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|grand_entrance|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|grand_entrance|FRIGATE|3	0	Instead grants: When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrable|grand_entrance|DESTROYER|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrable|grand_entrance|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|grand_entrance|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|grand_entrance|DESTROYER|3	0	Instead grants: When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrable|grand_entrance|CRUISER|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrable|grand_entrance|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|grand_entrance|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|grand_entrance|CRUISER|3	0	Instead grants: When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrable|grand_entrance|CAPITAL_SHIP|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrable|grand_entrance|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|grand_entrance|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|grand_entrance|CAPITAL_SHIP|3	0	Instead grants: When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrated|grand_entrance|null|0	0	<builtIn>Integrated</builtIn>
+integrated|grand_entrance|null|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrated|grand_entrance|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|grand_entrance|FRIGATE|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrated|grand_entrance|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|grand_entrance|DESTROYER|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrated|grand_entrance|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|grand_entrance|CRUISER|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrated|grand_entrance|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|grand_entrance|CAPITAL_SHIP|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
 flavour|greater_high_tech_affinity	0	Flux lattices stripped from Remnant drones are a generation ahead of anything in the Tri-Tachyon catalogue. Tri-Tachyon is said to disagree.
 type|greater_high_tech_affinity|null|0	0	<good>+10</good> to High Tech Affinity.
 type|greater_high_tech_affinity|FRIGATE|0	0	<good>+10</good> to High Tech Affinity.
@@ -10644,6 +10781,43 @@ integrated|hardlight_marking|CRUISER|2	0	Strikecraft marks grant up to a maximum
 integrated|hardlight_marking|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|hardlight_marking|CAPITAL_SHIP|1	0	Each hit by a strikecraft launched from this ship marks the enemy ship it hits, which then takes <good>2%</good> increased damage from this ship's strikecraft for each mark. The marks clear <hl>2</hl> seconds after the last hit. Each second of beam contact counts as one hit.
 integrated|hardlight_marking|CAPITAL_SHIP|2	0	Strikecraft marks grant up to a maximum of <builtIn>35%</builtIn> increased damage taken.
+flavour|harmonic_tuning	0	"I could try manually tuning a vessel's coils to match my Concord's - 'harmonic tuning', I suppose."
+flavourAutomated|harmonic_tuning	0	"I could try manually tuning a vessel's coils to match my Concord's - 'harmonic tuning', I suppose."
+type|harmonic_tuning|null|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+type|harmonic_tuning|FRIGATE|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+type|harmonic_tuning|DESTROYER|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+type|harmonic_tuning|CRUISER|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+type|harmonic_tuning|CAPITAL_SHIP|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrable|harmonic_tuning|null|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrable|harmonic_tuning|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|harmonic_tuning|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|harmonic_tuning|null|3	0	Instead grants: Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrable|harmonic_tuning|FRIGATE|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrable|harmonic_tuning|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|harmonic_tuning|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|harmonic_tuning|FRIGATE|3	0	Instead grants: Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrable|harmonic_tuning|DESTROYER|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrable|harmonic_tuning|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|harmonic_tuning|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|harmonic_tuning|DESTROYER|3	0	Instead grants: Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrable|harmonic_tuning|CRUISER|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrable|harmonic_tuning|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|harmonic_tuning|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|harmonic_tuning|CRUISER|3	0	Instead grants: Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrable|harmonic_tuning|CAPITAL_SHIP|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrable|harmonic_tuning|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|harmonic_tuning|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|harmonic_tuning|CAPITAL_SHIP|3	0	Instead grants: Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrated|harmonic_tuning|null|0	0	<builtIn>Integrated</builtIn>
+integrated|harmonic_tuning|null|1	0	Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrated|harmonic_tuning|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|harmonic_tuning|FRIGATE|1	0	Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrated|harmonic_tuning|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|harmonic_tuning|DESTROYER|1	0	Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrated|harmonic_tuning|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|harmonic_tuning|CRUISER|1	0	Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrated|harmonic_tuning|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|harmonic_tuning|CAPITAL_SHIP|1	0	Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
 flavour|haul_the_prize	0	Pirates tow their prizes home on cables welded straight to the drive spine. It is slow, but nothing gets left behind.
 type|haul_the_prize|null|0	0	<bad>-1</bad> to max burn level.
 type|haul_the_prize|null|1	0	The slowest ship in your fleet of this ship's hull size or smaller has <good>+1</good> to max burn level, up to this ship's max burn level.
@@ -10695,6 +10869,43 @@ integrated|haul_the_prize|CRUISER|2	0	No longer grants <bad>-1</bad> to max burn
 integrated|haul_the_prize|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|haul_the_prize|CAPITAL_SHIP|1	0	The slowest ship in your fleet of this ship's hull size or smaller has <good>+1</good> to max burn level, up to this ship's max burn level.
 integrated|haul_the_prize|CAPITAL_SHIP|2	0	No longer grants <bad>-1</bad> to max burn level.
+flavour|have_we_done_this_before	0	"... hm, have we done this before...? No, never mind."
+flavourAutomated|have_we_done_this_before	0	"... hm, have we done this before...? No, never mind."
+type|have_we_done_this_before|null|0	0	<good>1%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+type|have_we_done_this_before|FRIGATE|0	0	<good>1%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+type|have_we_done_this_before|DESTROYER|0	0	<good>1%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+type|have_we_done_this_before|CRUISER|0	0	<good>1%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+type|have_we_done_this_before|CAPITAL_SHIP|0	0	<good>1%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+integrable|have_we_done_this_before|null|0	0	<good>1%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+integrable|have_we_done_this_before|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|have_we_done_this_before|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|have_we_done_this_before|null|3	0	Instead grants <builtIn>1.5%</builtIn> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+integrable|have_we_done_this_before|FRIGATE|0	0	<good>1%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+integrable|have_we_done_this_before|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|have_we_done_this_before|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|have_we_done_this_before|FRIGATE|3	0	Instead grants <builtIn>1.5%</builtIn> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+integrable|have_we_done_this_before|DESTROYER|0	0	<good>1%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+integrable|have_we_done_this_before|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|have_we_done_this_before|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|have_we_done_this_before|DESTROYER|3	0	Instead grants <builtIn>1.5%</builtIn> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+integrable|have_we_done_this_before|CRUISER|0	0	<good>1%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+integrable|have_we_done_this_before|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|have_we_done_this_before|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|have_we_done_this_before|CRUISER|3	0	Instead grants <builtIn>1.5%</builtIn> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+integrable|have_we_done_this_before|CAPITAL_SHIP|0	0	<good>1%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+integrable|have_we_done_this_before|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|have_we_done_this_before|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|have_we_done_this_before|CAPITAL_SHIP|3	0	Instead grants <builtIn>1.5%</builtIn> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+integrated|have_we_done_this_before|null|0	0	<builtIn>Integrated</builtIn>
+integrated|have_we_done_this_before|null|1	0	<builtIn>1.5%</builtIn> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+integrated|have_we_done_this_before|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|have_we_done_this_before|FRIGATE|1	0	<builtIn>1.5%</builtIn> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+integrated|have_we_done_this_before|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|have_we_done_this_before|DESTROYER|1	0	<builtIn>1.5%</builtIn> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+integrated|have_we_done_this_before|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|have_we_done_this_before|CRUISER|1	0	<builtIn>1.5%</builtIn> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+integrated|have_we_done_this_before|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|have_we_done_this_before|CAPITAL_SHIP|1	0	<builtIn>1.5%</builtIn> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
 type|heavy_armor|null|0	0	<bad>20%</bad> less maneuverability.
 type-detail|heavy_armor|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Anti-Beam Plating</hullmod>\n• <hullmod>Amorphous Alloy Armor</hullmod>\n• <hullmod>Vanagloria Ionized Armor</hullmod>\n• <hullmod>Critical Point Protection</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Powered Titanium Plates</hullmod>\n• <hullmod>Heavy Armor</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Critical Point Refit</node>
 type|heavy_armor|FRIGATE|0	0	<good>+150</good> to armor.
@@ -10794,6 +11005,43 @@ integrated|heavy_ballistics_integration|CRUISER|2	0	<builtIn>-2</builtIn> to ord
 integrated|heavy_ballistics_integration|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|heavy_ballistics_integration|CAPITAL_SHIP|1	1	<bad>-5</bad> to ordnance point cost of large ballistic weapons.
 integrated|heavy_ballistics_integration|CAPITAL_SHIP|2	0	<builtIn>-2</builtIn> to ordnance point cost of medium ballistic weapons.
+flavour|hexed_warheads	0	"... I think this voids every warranty on the ship, but the risk of dimensional collapse is near-nil as long as you recite the enclosed rites."
+flavourAutomated|hexed_warheads	0	"... I think this voids every warranty on the ship, but the risk of dimensional collapse is near-nil as long as you recite the enclosed rites."
+type|hexed_warheads|null|0	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>30%</good> of the missile's damage and extra EMP damage equal to <good>60%</good>, over <hl>7</hl> seconds.
+type|hexed_warheads|FRIGATE|0	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>30%</good> of the missile's damage and extra EMP damage equal to <good>60%</good>, over <hl>7</hl> seconds.
+type|hexed_warheads|DESTROYER|0	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>30%</good> of the missile's damage and extra EMP damage equal to <good>60%</good>, over <hl>7</hl> seconds.
+type|hexed_warheads|CRUISER|0	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>30%</good> of the missile's damage and extra EMP damage equal to <good>60%</good>, over <hl>7</hl> seconds.
+type|hexed_warheads|CAPITAL_SHIP|0	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>30%</good> of the missile's damage and extra EMP damage equal to <good>60%</good>, over <hl>7</hl> seconds.
+integrable|hexed_warheads|null|0	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>30%</good> of the missile's damage and extra EMP damage equal to <good>60%</good>, over <hl>7</hl> seconds.
+integrable|hexed_warheads|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|hexed_warheads|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|hexed_warheads|null|3	0	Instead grants: Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <builtIn>45%</builtIn> of the missile's damage and extra EMP damage equal to <builtIn>90%</builtIn>, over <hl>7</hl> seconds.
+integrable|hexed_warheads|FRIGATE|0	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>30%</good> of the missile's damage and extra EMP damage equal to <good>60%</good>, over <hl>7</hl> seconds.
+integrable|hexed_warheads|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|hexed_warheads|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|hexed_warheads|FRIGATE|3	0	Instead grants: Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <builtIn>45%</builtIn> of the missile's damage and extra EMP damage equal to <builtIn>90%</builtIn>, over <hl>7</hl> seconds.
+integrable|hexed_warheads|DESTROYER|0	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>30%</good> of the missile's damage and extra EMP damage equal to <good>60%</good>, over <hl>7</hl> seconds.
+integrable|hexed_warheads|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|hexed_warheads|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|hexed_warheads|DESTROYER|3	0	Instead grants: Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <builtIn>45%</builtIn> of the missile's damage and extra EMP damage equal to <builtIn>90%</builtIn>, over <hl>7</hl> seconds.
+integrable|hexed_warheads|CRUISER|0	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>30%</good> of the missile's damage and extra EMP damage equal to <good>60%</good>, over <hl>7</hl> seconds.
+integrable|hexed_warheads|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|hexed_warheads|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|hexed_warheads|CRUISER|3	0	Instead grants: Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <builtIn>45%</builtIn> of the missile's damage and extra EMP damage equal to <builtIn>90%</builtIn>, over <hl>7</hl> seconds.
+integrable|hexed_warheads|CAPITAL_SHIP|0	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>30%</good> of the missile's damage and extra EMP damage equal to <good>60%</good>, over <hl>7</hl> seconds.
+integrable|hexed_warheads|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|hexed_warheads|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|hexed_warheads|CAPITAL_SHIP|3	0	Instead grants: Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <builtIn>45%</builtIn> of the missile's damage and extra EMP damage equal to <builtIn>90%</builtIn>, over <hl>7</hl> seconds.
+integrated|hexed_warheads|null|0	0	<builtIn>Integrated</builtIn>
+integrated|hexed_warheads|null|1	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <builtIn>45%</builtIn> of the missile's damage and extra EMP damage equal to <builtIn>90%</builtIn>, over <hl>7</hl> seconds.
+integrated|hexed_warheads|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|hexed_warheads|FRIGATE|1	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <builtIn>45%</builtIn> of the missile's damage and extra EMP damage equal to <builtIn>90%</builtIn>, over <hl>7</hl> seconds.
+integrated|hexed_warheads|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|hexed_warheads|DESTROYER|1	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <builtIn>45%</builtIn> of the missile's damage and extra EMP damage equal to <builtIn>90%</builtIn>, over <hl>7</hl> seconds.
+integrated|hexed_warheads|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|hexed_warheads|CRUISER|1	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <builtIn>45%</builtIn> of the missile's damage and extra EMP damage equal to <builtIn>90%</builtIn>, over <hl>7</hl> seconds.
+integrated|hexed_warheads|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|hexed_warheads|CAPITAL_SHIP|1	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <builtIn>45%</builtIn> of the missile's damage and extra EMP damage equal to <builtIn>90%</builtIn>, over <hl>7</hl> seconds.
 type|high_resolution_sensors|null|0	0	This ship's sensor strength always contributes to fleet-wide sensor strength.
 type-detail|high_resolution_sensors|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>High Resolution Sensors</hullmod>\n• <hullmod>Oracle Sensor Suite</hullmod>
 type|high_resolution_sensors|FRIGATE|0	0	This ship's sensor strength always contributes to fleet-wide sensor strength.
@@ -11915,6 +12163,43 @@ integrated|kazeron_recovery_standards|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|kazeron_recovery_standards|CRUISER|1	0	Your fleet has a <builtIn>20%</builtIn> chance for each ship it recovers after a battle to gain no d-mods, up to a maximum of <hl>30%</hl>.
 integrated|kazeron_recovery_standards|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|kazeron_recovery_standards|CAPITAL_SHIP|1	0	Your fleet has a <builtIn>20%</builtIn> chance for each ship it recovers after a battle to gain no d-mods, up to a maximum of <hl>30%</hl>.
+flavour|kindred_shunt	0	"They will not have you."
+flavourAutomated|kindred_shunt	0	"They will not have you."
+type|kindred_shunt|null|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+type|kindred_shunt|FRIGATE|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+type|kindred_shunt|DESTROYER|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+type|kindred_shunt|CRUISER|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+type|kindred_shunt|CAPITAL_SHIP|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+integrable|kindred_shunt|null|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+integrable|kindred_shunt|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|kindred_shunt|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|kindred_shunt|null|3	0	Instead grants: When the fleet's flagship falls below <builtIn>60%</builtIn> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+integrable|kindred_shunt|FRIGATE|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+integrable|kindred_shunt|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|kindred_shunt|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|kindred_shunt|FRIGATE|3	0	Instead grants: When the fleet's flagship falls below <builtIn>60%</builtIn> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+integrable|kindred_shunt|DESTROYER|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+integrable|kindred_shunt|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|kindred_shunt|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|kindred_shunt|DESTROYER|3	0	Instead grants: When the fleet's flagship falls below <builtIn>60%</builtIn> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+integrable|kindred_shunt|CRUISER|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+integrable|kindred_shunt|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|kindred_shunt|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|kindred_shunt|CRUISER|3	0	Instead grants: When the fleet's flagship falls below <builtIn>60%</builtIn> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+integrable|kindred_shunt|CAPITAL_SHIP|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+integrable|kindred_shunt|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|kindred_shunt|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|kindred_shunt|CAPITAL_SHIP|3	0	Instead grants: When the fleet's flagship falls below <builtIn>60%</builtIn> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+integrated|kindred_shunt|null|0	0	<builtIn>Integrated</builtIn>
+integrated|kindred_shunt|null|1	0	When the fleet's flagship falls below <builtIn>60%</builtIn> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+integrated|kindred_shunt|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|kindred_shunt|FRIGATE|1	0	When the fleet's flagship falls below <builtIn>60%</builtIn> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+integrated|kindred_shunt|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|kindred_shunt|DESTROYER|1	0	When the fleet's flagship falls below <builtIn>60%</builtIn> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+integrated|kindred_shunt|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|kindred_shunt|CRUISER|1	0	When the fleet's flagship falls below <builtIn>60%</builtIn> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+integrated|kindred_shunt|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|kindred_shunt|CAPITAL_SHIP|1	0	When the fleet's flagship falls below <builtIn>60%</builtIn> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
 flavour|knights_charge	0	The Knights of Ludd hold that a righteous ship meets its enemy at full burn, and drilling alongside them at Ceyx teaches the crew to trim the engines and controls for the charge.
 flavourAutomated|knights_charge	0	The Knights of Ludd hold that a righteous ship meets its enemy at full burn. The ship's core logs their charges at Ceyx and trims its engines and controls to match. The Knights would not call the result righteous.
 type|knights_charge|null|0	0	<good>20%</good> increased maneuverability.
@@ -12521,6 +12806,63 @@ integrated|machine_precision|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|machine_precision|CAPITAL_SHIP|1	0	<good>100%</good> increased target leading accuracy of autofiring weapons.
 integrated|machine_precision|CAPITAL_SHIP|2	0	<builtIn>10%</builtIn> increased ballistic and energy weapon range.
 integrated|machine_precision|CAPITAL_SHIP|3	0	<builtIn>10%</builtIn> increased beam weapon range.
+flavour|make_yourselves_at_home	0	"Welcome, new crew of the Voidwretch! I'm not sure why you're here, but make yourselves at home."
+flavourAutomated|make_yourselves_at_home	0	"Welcome, new crew of the Voidwretch! I'm not sure why you're here, but make yourselves at home."
+type|make_yourselves_at_home|null|0	0	<good>1%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>20%</hl>.
+type|make_yourselves_at_home|null|1	0	<good>1.5%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>30%</hl>.
+type|make_yourselves_at_home|FRIGATE|0	0	<good>1%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>20%</hl>.
+type|make_yourselves_at_home|FRIGATE|1	0	<good>1.5%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>30%</hl>.
+type|make_yourselves_at_home|DESTROYER|0	0	<good>1%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>20%</hl>.
+type|make_yourselves_at_home|DESTROYER|1	0	<good>1.5%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>30%</hl>.
+type|make_yourselves_at_home|CRUISER|0	0	<good>1%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>20%</hl>.
+type|make_yourselves_at_home|CRUISER|1	0	<good>1.5%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>30%</hl>.
+type|make_yourselves_at_home|CAPITAL_SHIP|0	0	<good>1%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>20%</hl>.
+type|make_yourselves_at_home|CAPITAL_SHIP|1	0	<good>1.5%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>30%</hl>.
+integrable|make_yourselves_at_home|null|0	0	<good>1%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>20%</hl>.
+integrable|make_yourselves_at_home|null|1	0	<good>1.5%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>30%</hl>.
+integrable|make_yourselves_at_home|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|make_yourselves_at_home|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|make_yourselves_at_home|null|4	0	Instead grants <builtIn>1.5%</builtIn> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>30%</builtIn>.
+integrable|make_yourselves_at_home|null|5	0	Instead grants <builtIn>2%</builtIn> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>40%</builtIn>.
+integrable|make_yourselves_at_home|FRIGATE|0	0	<good>1%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>20%</hl>.
+integrable|make_yourselves_at_home|FRIGATE|1	0	<good>1.5%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>30%</hl>.
+integrable|make_yourselves_at_home|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|make_yourselves_at_home|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|make_yourselves_at_home|FRIGATE|4	0	Instead grants <builtIn>1.5%</builtIn> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>30%</builtIn>.
+integrable|make_yourselves_at_home|FRIGATE|5	0	Instead grants <builtIn>2%</builtIn> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>40%</builtIn>.
+integrable|make_yourselves_at_home|DESTROYER|0	0	<good>1%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>20%</hl>.
+integrable|make_yourselves_at_home|DESTROYER|1	0	<good>1.5%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>30%</hl>.
+integrable|make_yourselves_at_home|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|make_yourselves_at_home|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|make_yourselves_at_home|DESTROYER|4	0	Instead grants <builtIn>1.5%</builtIn> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>30%</builtIn>.
+integrable|make_yourselves_at_home|DESTROYER|5	0	Instead grants <builtIn>2%</builtIn> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>40%</builtIn>.
+integrable|make_yourselves_at_home|CRUISER|0	0	<good>1%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>20%</hl>.
+integrable|make_yourselves_at_home|CRUISER|1	0	<good>1.5%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>30%</hl>.
+integrable|make_yourselves_at_home|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|make_yourselves_at_home|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|make_yourselves_at_home|CRUISER|4	0	Instead grants <builtIn>1.5%</builtIn> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>30%</builtIn>.
+integrable|make_yourselves_at_home|CRUISER|5	0	Instead grants <builtIn>2%</builtIn> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>40%</builtIn>.
+integrable|make_yourselves_at_home|CAPITAL_SHIP|0	0	<good>1%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>20%</hl>.
+integrable|make_yourselves_at_home|CAPITAL_SHIP|1	0	<good>1.5%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>30%</hl>.
+integrable|make_yourselves_at_home|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|make_yourselves_at_home|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|make_yourselves_at_home|CAPITAL_SHIP|4	0	Instead grants <builtIn>1.5%</builtIn> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>30%</builtIn>.
+integrable|make_yourselves_at_home|CAPITAL_SHIP|5	0	Instead grants <builtIn>2%</builtIn> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>40%</builtIn>.
+integrated|make_yourselves_at_home|null|0	0	<builtIn>Integrated</builtIn>
+integrated|make_yourselves_at_home|null|1	0	<builtIn>1.5%</builtIn> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>30%</builtIn>.
+integrated|make_yourselves_at_home|null|2	0	<builtIn>2%</builtIn> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>40%</builtIn>.
+integrated|make_yourselves_at_home|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|make_yourselves_at_home|FRIGATE|1	0	<builtIn>1.5%</builtIn> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>30%</builtIn>.
+integrated|make_yourselves_at_home|FRIGATE|2	0	<builtIn>2%</builtIn> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>40%</builtIn>.
+integrated|make_yourselves_at_home|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|make_yourselves_at_home|DESTROYER|1	0	<builtIn>1.5%</builtIn> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>30%</builtIn>.
+integrated|make_yourselves_at_home|DESTROYER|2	0	<builtIn>2%</builtIn> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>40%</builtIn>.
+integrated|make_yourselves_at_home|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|make_yourselves_at_home|CRUISER|1	0	<builtIn>1.5%</builtIn> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>30%</builtIn>.
+integrated|make_yourselves_at_home|CRUISER|2	0	<builtIn>2%</builtIn> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>40%</builtIn>.
+integrated|make_yourselves_at_home|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|make_yourselves_at_home|CAPITAL_SHIP|1	0	<builtIn>1.5%</builtIn> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>30%</builtIn>.
+integrated|make_yourselves_at_home|CAPITAL_SHIP|2	0	<builtIn>2%</builtIn> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>40%</builtIn>.
 type|makeshift_shield_generator|null|0	0	Installs a makeshift, front-facing shield if this ship has none.
 type-detail|makeshift_shield_generator|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Shunt</hullmod>\n• <hullmod>Amorphous Alloy Armor</hullmod>\n• <hullmod>Blessed Halo</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Lostech Engineering</hullmod>\n• <hullmod>Makeshift Shield Generator</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Shield Shunt</node>
 type|makeshift_shield_generator|FRIGATE|0	0	Installs a makeshift, front-facing shield if this ship has none.
@@ -13639,6 +13981,43 @@ type|objective_capture_range|FRIGATE|0	0	<good>+35</good> to range from which co
 type|objective_capture_range|DESTROYER|0	0	<good>+35</good> to range from which combat objectives can be captured.
 type|objective_capture_range|CRUISER|0	0	<good>+35</good> to range from which combat objectives can be captured.
 type|objective_capture_range|CAPITAL_SHIP|0	0	<good>+35</good> to range from which combat objectives can be captured.
+flavour|one_two_three_four	0	"The danse macabre is all about tempo."
+flavourAutomated|one_two_three_four	0	"The danse macabre is all about tempo."
+type|one_two_three_four|null|0	0	Every fourth hit from each non-beam weapon deals <good>30%</good> increased damage.
+type|one_two_three_four|FRIGATE|0	0	Every fourth hit from each non-beam weapon deals <good>30%</good> increased damage.
+type|one_two_three_four|DESTROYER|0	0	Every fourth hit from each non-beam weapon deals <good>30%</good> increased damage.
+type|one_two_three_four|CRUISER|0	0	Every fourth hit from each non-beam weapon deals <good>30%</good> increased damage.
+type|one_two_three_four|CAPITAL_SHIP|0	0	Every fourth hit from each non-beam weapon deals <good>30%</good> increased damage.
+integrable|one_two_three_four|null|0	0	Every fourth hit from each non-beam weapon deals <good>30%</good> increased damage.
+integrable|one_two_three_four|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|one_two_three_four|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|one_two_three_four|null|3	0	Instead grants: Every fourth hit from each non-beam weapon deals <builtIn>45%</builtIn> increased damage.
+integrable|one_two_three_four|FRIGATE|0	0	Every fourth hit from each non-beam weapon deals <good>30%</good> increased damage.
+integrable|one_two_three_four|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|one_two_three_four|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|one_two_three_four|FRIGATE|3	0	Instead grants: Every fourth hit from each non-beam weapon deals <builtIn>45%</builtIn> increased damage.
+integrable|one_two_three_four|DESTROYER|0	0	Every fourth hit from each non-beam weapon deals <good>30%</good> increased damage.
+integrable|one_two_three_four|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|one_two_three_four|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|one_two_three_four|DESTROYER|3	0	Instead grants: Every fourth hit from each non-beam weapon deals <builtIn>45%</builtIn> increased damage.
+integrable|one_two_three_four|CRUISER|0	0	Every fourth hit from each non-beam weapon deals <good>30%</good> increased damage.
+integrable|one_two_three_four|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|one_two_three_four|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|one_two_three_four|CRUISER|3	0	Instead grants: Every fourth hit from each non-beam weapon deals <builtIn>45%</builtIn> increased damage.
+integrable|one_two_three_four|CAPITAL_SHIP|0	0	Every fourth hit from each non-beam weapon deals <good>30%</good> increased damage.
+integrable|one_two_three_four|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|one_two_three_four|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|one_two_three_four|CAPITAL_SHIP|3	0	Instead grants: Every fourth hit from each non-beam weapon deals <builtIn>45%</builtIn> increased damage.
+integrated|one_two_three_four|null|0	0	<builtIn>Integrated</builtIn>
+integrated|one_two_three_four|null|1	0	Every fourth hit from each non-beam weapon deals <builtIn>45%</builtIn> increased damage.
+integrated|one_two_three_four|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|one_two_three_four|FRIGATE|1	0	Every fourth hit from each non-beam weapon deals <builtIn>45%</builtIn> increased damage.
+integrated|one_two_three_four|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|one_two_three_four|DESTROYER|1	0	Every fourth hit from each non-beam weapon deals <builtIn>45%</builtIn> increased damage.
+integrated|one_two_three_four|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|one_two_three_four|CRUISER|1	0	Every fourth hit from each non-beam weapon deals <builtIn>45%</builtIn> increased damage.
+integrated|one_two_three_four|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|one_two_three_four|CAPITAL_SHIP|1	0	Every fourth hit from each non-beam weapon deals <builtIn>45%</builtIn> increased damage.
 type|operations_center|null|0	0	<good>250%</good> increased command point recovery rate while this ship is the flagship.
 type-detail|operations_center|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>Cataphract LSM</hullmod>\n• <hullmod>Cataphract S-II</hullmod>\n• <hullmod>Oracle Sensor Suite</hullmod>\n• <hullmod>Operations Center</hullmod>
 type|operations_center|FRIGATE|0	0	<good>250%</good> increased command point recovery rate while this ship is the flagship.

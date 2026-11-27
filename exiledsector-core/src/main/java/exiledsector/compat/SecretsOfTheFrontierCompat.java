@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 public final class SecretsOfTheFrontierCompat {
 
@@ -17,12 +18,18 @@ public final class SecretsOfTheFrontierCompat {
             SecretsOfTheFrontierCompat::missingFeatures);
     static final String FLASHBACK_ENCOUNTER_CLASS = "data.scripts.campaign.plugins.amemory.SotfAMemoryFEContext";
     static final String CONCORD_SHIFT_SYSTEM_ID = "sotf_concordshift";
+    static final List<String> PHASE_CONCORD_HULL_MOD_IDS = List.of("sotf_sierrasconcord", "sotf_eidolonsconcord", "sotf_sirensconcord");
+    static final List<String> CONCORD_AUGMENT_HULL_MOD_IDS = List.of("sotf_serenity", "sotf_fervor", "sotf_wispersong", "sotf_soulbond");
 
     private SecretsOfTheFrontierCompat() {
     }
 
     public static boolean hasConcordShift(ShipHullSpecAPI hullSpec) {
         return hullSpec != null && CONCORD_SHIFT_SYSTEM_ID.equals(hullSpec.getShipSystemId());
+    }
+
+    public static boolean hasPhaseConcord(Predicate<String> hasHullMod) {
+        return hasHullMod != null && PHASE_CONCORD_HULL_MOD_IDS.stream().anyMatch(hasHullMod);
     }
 
     public static boolean isFlashbackEncounter(Object encounterContext) {
@@ -49,6 +56,8 @@ public final class SecretsOfTheFrontierCompat {
         if (!CompatTarget.specExists(() -> Global.getSettings().getShipSystemSpec(CONCORD_SHIFT_SYSTEM_ID))) {
             missing.add("the ship system " + CONCORD_SHIFT_SYSTEM_ID + ", whose ships can take phase nodes");
         }
+        missing.addAll(CompatTarget.missingHullMods(PHASE_CONCORD_HULL_MOD_IDS));
+        missing.addAll(CompatTarget.missingHullMods(CONCORD_AUGMENT_HULL_MOD_IDS));
         return missing;
     }
 }

@@ -12479,6 +12479,570 @@
 			"tags": [
 				"ix_battlegroup"
 			]
+		},
+		{
+			"id": "melodic_wormhole_1",
+			"type": "wormhole_exit",
+			"connectedTo": [
+				"affinity_204",
+				"affinity_205"
+			],
+			"x": 22981,
+			"y": 19284,
+			"orbitAnchorId": "mod_star_ring",
+			"orbitAngle": 40,
+			"wormholeColor": "#a066ff",
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "affinity_219",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_203",
+				"affinity_202"
+			],
+			"x": 22981,
+			"y": 17874,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "affinity_202",
+			"type": "affinity",
+			"connectedTo": [
+				"missile_weapon_damage_17",
+				"affinity_204",
+				"affinity_219"
+			],
+			"x": 22464,
+			"y": 18505,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "affinity_203",
+			"type": "affinity",
+			"connectedTo": [
+				"crew_capacity_12",
+				"affinity_219",
+				"affinity_205"
+			],
+			"x": 23499,
+			"y": 18505,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "affinity_204",
+			"type": "affinity",
+			"connectedTo": [
+				"top_speed_14",
+				"shield_upkeep_reduction_3",
+				"affinity_206",
+				"affinity_202",
+				"melodic_wormhole_1"
+			],
+			"x": 21946,
+			"y": 19284,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "affinity_205",
+			"type": "affinity",
+			"connectedTo": [
+				"flux_capacity_9",
+				"weapon_fire_rate_7",
+				"affinity_203",
+				"affinity_207",
+				"melodic_wormhole_1"
+			],
+			"x": 24016,
+			"y": 19284,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "affinity_206",
+			"type": "affinity",
+			"connectedTo": [
+				"ballistic_or_energy_weapon_damage_3",
+				"affinity_208",
+				"affinity_204"
+			],
+			"x": 22249,
+			"y": 19920,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "affinity_207",
+			"type": "affinity",
+			"connectedTo": [
+				"armor_24",
+				"affinity_205",
+				"affinity_208"
+			],
+			"x": 23713,
+			"y": 19920,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "affinity_208",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_209",
+				"affinity_210",
+				"affinity_207",
+				"affinity_206"
+			],
+			"x": 22981,
+			"y": 20184,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "affinity_209",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_208",
+				"affinity_211",
+				"affinity_213"
+			],
+			"x": 22216,
+			"y": 21084,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "affinity_210",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_208",
+				"affinity_215",
+				"affinity_217"
+			],
+			"x": 23746,
+			"y": 21084,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "affinity_211",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_209",
+				"concord_serenity_1"
+			],
+			"x": 21766,
+			"y": 22209,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "concord_serenity_1",
+			"type": "concord_serenity",
+			"connectedTo": [
+				"affinity_211"
+			],
+			"x": 21721,
+			"y": 23334,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "affinity_213",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_209",
+				"concord_fervor_1"
+			],
+			"x": 22306,
+			"y": 22524,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "concord_fervor_1",
+			"type": "concord_fervor",
+			"connectedTo": [
+				"affinity_213"
+			],
+			"x": 21901,
+			"y": 24324,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "affinity_215",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_210",
+				"concord_soulbond_1"
+			],
+			"x": 24241,
+			"y": 22209,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "concord_soulbond_1",
+			"type": "concord_soulbond",
+			"connectedTo": [
+				"affinity_215"
+			],
+			"x": 24241,
+			"y": 23334,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "affinity_217",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_210",
+				"concord_wispersong_1"
+			],
+			"x": 23656,
+			"y": 22524,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "concord_wispersong_1",
+			"type": "concord_wispersong",
+			"connectedTo": [
+				"affinity_217"
+			],
+			"x": 24061,
+			"y": 24324,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "missile_weapon_damage_17",
+			"type": "missile_weapon_damage",
+			"connectedTo": [
+				"affinity_202",
+				"missile_weapon_damage_18"
+			],
+			"x": 21766,
+			"y": 18204,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "missile_weapon_damage_18",
+			"type": "missile_weapon_damage",
+			"connectedTo": [
+				"missile_weapon_damage_17",
+				"hexed_warheads_1"
+			],
+			"x": 21586,
+			"y": 17799,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "hexed_warheads_1",
+			"type": "hexed_warheads",
+			"connectedTo": [
+				"missile_weapon_damage_18"
+			],
+			"x": 21451,
+			"y": 17349,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "crew_capacity_12",
+			"type": "crew_capacity",
+			"connectedTo": [
+				"affinity_203",
+				"crew_capacity_13"
+			],
+			"x": 24196,
+			"y": 18204,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "crew_capacity_13",
+			"type": "crew_capacity",
+			"connectedTo": [
+				"crew_capacity_12",
+				"make_yourselves_at_home_1"
+			],
+			"x": 24376,
+			"y": 17799,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "make_yourselves_at_home_1",
+			"type": "make_yourselves_at_home",
+			"connectedTo": [
+				"crew_capacity_13"
+			],
+			"x": 24466,
+			"y": 17349,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "top_speed_14",
+			"type": "top_speed",
+			"connectedTo": [
+				"affinity_204",
+				"top_speed_15"
+			],
+			"x": 21451,
+			"y": 19239,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "top_speed_15",
+			"type": "top_speed",
+			"connectedTo": [
+				"top_speed_14",
+				"grand_entrance_1"
+			],
+			"x": 20956,
+			"y": 18744,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "grand_entrance_1",
+			"type": "grand_entrance",
+			"connectedTo": [
+				"top_speed_15"
+			],
+			"x": 20911,
+			"y": 17934,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "flux_capacity_9",
+			"type": "flux_capacity",
+			"connectedTo": [
+				"affinity_205",
+				"flux_capacity_10"
+			],
+			"x": 24511,
+			"y": 19239,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "flux_capacity_10",
+			"type": "flux_capacity",
+			"connectedTo": [
+				"flux_capacity_9",
+				"kindred_shunt_1"
+			],
+			"x": 25006,
+			"y": 18744,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "kindred_shunt_1",
+			"type": "kindred_shunt",
+			"connectedTo": [
+				"flux_capacity_10"
+			],
+			"x": 25141,
+			"y": 17799,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "shield_upkeep_reduction_3",
+			"type": "shield_upkeep_reduction",
+			"connectedTo": [
+				"affinity_204",
+				"shield_upkeep_reduction_4"
+			],
+			"x": 21361,
+			"y": 19689,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "shield_upkeep_reduction_4",
+			"type": "shield_upkeep_reduction",
+			"connectedTo": [
+				"shield_upkeep_reduction_3",
+				"harmonic_tuning_1"
+			],
+			"x": 20866,
+			"y": 19869,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "harmonic_tuning_1",
+			"type": "harmonic_tuning",
+			"connectedTo": [
+				"shield_upkeep_reduction_4"
+			],
+			"x": 20461,
+			"y": 20229,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "weapon_fire_rate_7",
+			"type": "weapon_fire_rate",
+			"connectedTo": [
+				"affinity_205",
+				"weapon_fire_rate_8"
+			],
+			"x": 24601,
+			"y": 19689,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "weapon_fire_rate_8",
+			"type": "weapon_fire_rate",
+			"connectedTo": [
+				"weapon_fire_rate_7",
+				"crescendo_1"
+			],
+			"x": 25096,
+			"y": 19869,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "crescendo_1",
+			"type": "crescendo",
+			"connectedTo": [
+				"weapon_fire_rate_8"
+			],
+			"x": 25456,
+			"y": 20229,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "ballistic_or_energy_weapon_damage_3",
+			"type": "ballistic_or_energy_weapon_damage",
+			"connectedTo": [
+				"affinity_206",
+				"ballistic_or_energy_weapon_damage_4"
+			],
+			"x": 21856,
+			"y": 20499,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "ballistic_or_energy_weapon_damage_4",
+			"type": "ballistic_or_energy_weapon_damage",
+			"connectedTo": [
+				"ballistic_or_energy_weapon_damage_3",
+				"one_two_three_four_1"
+			],
+			"x": 21271,
+			"y": 20589,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "one_two_three_four_1",
+			"type": "one_two_three_four",
+			"connectedTo": [
+				"ballistic_or_energy_weapon_damage_4"
+			],
+			"x": 21046,
+			"y": 21174,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "armor_24",
+			"type": "armor",
+			"connectedTo": [
+				"affinity_207",
+				"armor_25"
+			],
+			"x": 24106,
+			"y": 20499,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "armor_25",
+			"type": "armor",
+			"connectedTo": [
+				"armor_24",
+				"have_we_done_this_before_1"
+			],
+			"x": 24691,
+			"y": 20589,
+			"tags": [
+				"melodic"
+			]
+		},
+		{
+			"id": "have_we_done_this_before_1",
+			"type": "have_we_done_this_before",
+			"connectedTo": [
+				"armor_25"
+			],
+			"x": 24871,
+			"y": 21174,
+			"tags": [
+				"melodic"
+			]
 		}
 	],
 	"connectorCurves": [
@@ -15865,6 +16429,270 @@
 			"b": "fuel_or_cargo_capacity_5",
 			"controlX": -16499,
 			"controlY": -22987
+		},
+		{
+			"a": "affinity_219",
+			"b": "affinity_203",
+			"controlX": 23163,
+			"controlY": 18253
+		},
+		{
+			"a": "affinity_203",
+			"b": "affinity_205",
+			"controlX": 23877,
+			"controlY": 18834
+		},
+		{
+			"a": "affinity_205",
+			"b": "affinity_207",
+			"controlX": 23937,
+			"controlY": 19628
+		},
+		{
+			"a": "affinity_207",
+			"b": "affinity_208",
+			"controlX": 23377,
+			"controlY": 20115
+		},
+		{
+			"a": "affinity_208",
+			"b": "affinity_206",
+			"controlX": 22585,
+			"controlY": 20115
+		},
+		{
+			"a": "affinity_206",
+			"b": "affinity_204",
+			"controlX": 22025,
+			"controlY": 19628
+		},
+		{
+			"a": "affinity_204",
+			"b": "affinity_202",
+			"controlX": 22085,
+			"controlY": 18834
+		},
+		{
+			"a": "affinity_202",
+			"b": "affinity_219",
+			"controlX": 22800,
+			"controlY": 18253
+		},
+		{
+			"a": "melodic_wormhole_1",
+			"b": "affinity_204",
+			"controlX": 22463,
+			"controlY": 19534
+		},
+		{
+			"a": "melodic_wormhole_1",
+			"b": "affinity_205",
+			"controlX": 23499,
+			"controlY": 19034
+		},
+		{
+			"a": "affinity_202",
+			"b": "missile_weapon_damage_17",
+			"controlX": 22076,
+			"controlY": 18360
+		},
+		{
+			"a": "missile_weapon_damage_17",
+			"b": "missile_weapon_damage_18",
+			"controlX": 21631,
+			"controlY": 18012
+		},
+		{
+			"a": "missile_weapon_damage_18",
+			"b": "hexed_warheads_1",
+			"controlX": 21513,
+			"controlY": 17579
+		},
+		{
+			"a": "affinity_203",
+			"b": "crew_capacity_12",
+			"controlX": 23887,
+			"controlY": 18360
+		},
+		{
+			"a": "crew_capacity_12",
+			"b": "crew_capacity_13",
+			"controlX": 24337,
+			"controlY": 18012
+		},
+		{
+			"a": "crew_capacity_13",
+			"b": "make_yourselves_at_home_1",
+			"controlX": 24433,
+			"controlY": 17579
+		},
+		{
+			"a": "affinity_204",
+			"b": "top_speed_14",
+			"controlX": 21700,
+			"controlY": 19317
+		},
+		{
+			"a": "top_speed_14",
+			"b": "top_speed_15",
+			"controlX": 21148,
+			"controlY": 19087
+		},
+		{
+			"a": "top_speed_15",
+			"b": "grand_entrance_1",
+			"controlX": 20878,
+			"controlY": 18378
+		},
+		{
+			"a": "affinity_205",
+			"b": "flux_capacity_9",
+			"controlX": 24265,
+			"controlY": 19317
+		},
+		{
+			"a": "flux_capacity_9",
+			"b": "flux_capacity_10",
+			"controlX": 24804,
+			"controlY": 19104
+		},
+		{
+			"a": "flux_capacity_10",
+			"b": "kindred_shunt_1",
+			"controlX": 25119,
+			"controlY": 18327
+		},
+		{
+			"a": "affinity_204",
+			"b": "shield_upkeep_reduction_3",
+			"controlX": 21644,
+			"controlY": 19514
+		},
+		{
+			"a": "shield_upkeep_reduction_3",
+			"b": "shield_upkeep_reduction_4",
+			"controlX": 21091,
+			"controlY": 19784
+		},
+		{
+			"a": "shield_upkeep_reduction_4",
+			"b": "harmonic_tuning_1",
+			"controlX": 20653,
+			"controlY": 20026
+		},
+		{
+			"a": "affinity_205",
+			"b": "weapon_fire_rate_7",
+			"controlX": 24321,
+			"controlY": 19514
+		},
+		{
+			"a": "weapon_fire_rate_7",
+			"b": "weapon_fire_rate_8",
+			"controlX": 24877,
+			"controlY": 19784
+		},
+		{
+			"a": "weapon_fire_rate_8",
+			"b": "crescendo_1",
+			"controlX": 25293,
+			"controlY": 20026
+		},
+		{
+			"a": "affinity_206",
+			"b": "ballistic_or_energy_weapon_damage_3",
+			"controlX": 22075,
+			"controlY": 20260
+		},
+		{
+			"a": "ballistic_or_energy_weapon_damage_3",
+			"b": "ballistic_or_energy_weapon_damage_4",
+			"controlX": 21541,
+			"controlY": 20532
+		},
+		{
+			"a": "ballistic_or_energy_weapon_damage_4",
+			"b": "one_two_three_four_1",
+			"controlX": 21114,
+			"controlY": 20819
+		},
+		{
+			"a": "affinity_207",
+			"b": "armor_24",
+			"controlX": 23887,
+			"controlY": 20260
+		},
+		{
+			"a": "armor_24",
+			"b": "armor_25",
+			"controlX": 24427,
+			"controlY": 20532
+		},
+		{
+			"a": "armor_25",
+			"b": "have_we_done_this_before_1",
+			"controlX": 24832,
+			"controlY": 20819
+		},
+		{
+			"a": "affinity_208",
+			"b": "affinity_209",
+			"controlX": 22559,
+			"controlY": 20583
+		},
+		{
+			"a": "affinity_209",
+			"b": "affinity_211",
+			"controlX": 21901,
+			"controlY": 21596
+		},
+		{
+			"a": "affinity_211",
+			"b": "concord_serenity_1",
+			"controlX": 21693,
+			"controlY": 22771
+		},
+		{
+			"a": "affinity_208",
+			"b": "affinity_210",
+			"controlX": 23398,
+			"controlY": 20583
+		},
+		{
+			"a": "affinity_210",
+			"b": "affinity_215",
+			"controlX": 24089,
+			"controlY": 21596
+		},
+		{
+			"a": "affinity_215",
+			"b": "concord_soulbond_1",
+			"controlX": 24303,
+			"controlY": 22771
+		},
+		{
+			"a": "affinity_209",
+			"b": "affinity_213",
+			"controlX": 22216,
+			"controlY": 21669
+		},
+		{
+			"a": "affinity_213",
+			"b": "concord_fervor_1",
+			"controlX": 22166,
+			"controlY": 23379
+		},
+		{
+			"a": "affinity_210",
+			"b": "affinity_217",
+			"controlX": 23746,
+			"controlY": 21669
+		},
+		{
+			"a": "affinity_217",
+			"b": "concord_wispersong_1",
+			"controlX": 23797,
+			"controlY": 23379
 		}
 	],
 	"hiddenConnectors": [
@@ -16978,6 +17806,18 @@
 			"overlayColor": "#ffffff",
 			"tags": [
 				"ix_battlegroup"
+			]
+		},
+		{
+			"kind": "star",
+			"id": "melodic_star",
+			"x": 22981,
+			"y": 19284,
+			"radius": 400,
+			"starType": "star_white",
+			"color": "#a066ff",
+			"tags": [
+				"melodic"
 			]
 		},
 		{

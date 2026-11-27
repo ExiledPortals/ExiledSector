@@ -5,6 +5,7 @@ import exiledsector.compat.IxBattlegroupCompat;
 import exiledsector.compat.LostSectorCompat;
 import exiledsector.compat.NightcrossCompat;
 import exiledsector.compat.RandomAssortmentCompat;
+import exiledsector.compat.MelodicCompat;
 import exiledsector.compat.TaniaCompat;
 import exiledsector.items.ItemVolumes;
 
@@ -24,8 +25,10 @@ public final class VolumeToggles {
     public static final Set<String> TANIA_VOLUMES = Set.of("tania");
     public static final String IX_BATTLEGROUP_FIELD_ID = "exiledSector_ixBattlegroupArea";
     public static final Set<String> IX_BATTLEGROUP_VOLUMES = Set.of("ix_battlegroup");
+    public static final String MELODIC_FIELD_ID = "exiledSector_melodicArea";
+    public static final Set<String> MELODIC_VOLUMES = Set.of("melodic");
     public static final List<Set<String>> TOGGLED_VOLUMES = List.of(LOST_SECTOR_VOLUMES, RANDOM_ASSORTMENT_VOLUMES, NIGHTCROSS_VOLUMES, TANIA_VOLUMES,
-            IX_BATTLEGROUP_VOLUMES);
+            IX_BATTLEGROUP_VOLUMES, MELODIC_VOLUMES);
     public static final String AUTO = "Auto";
     public static final String ON = "On";
     public static final String OFF = "Off";
@@ -62,6 +65,7 @@ public final class VolumeToggles {
         disabled.addAll(disabledTaniaVolumes(ModSettings.stringOr(TANIA_FIELD_ID, AUTO), TaniaCompat.isModEnabled()));
         disabled.addAll(disabledRequiredModVolumes(IX_BATTLEGROUP_VOLUMES, ModSettings.stringOr(IX_BATTLEGROUP_FIELD_ID, AUTO),
                 IxBattlegroupCompat.isModEnabled()));
+        disabled.addAll(disabledRequiredModVolumes(MELODIC_VOLUMES, ModSettings.stringOr(MELODIC_FIELD_ID, AUTO), MelodicCompat.isModEnabled()));
         return Set.copyOf(disabled);
     }
 
@@ -77,6 +81,9 @@ public final class VolumeToggles {
         }
         if (IX_BATTLEGROUP_VOLUMES.contains(volume)) {
             return IxBattlegroupCompat.isModEnabled();
+        }
+        if (MELODIC_VOLUMES.contains(volume)) {
+            return MelodicCompat.isModEnabled();
         }
         return !TANIA_VOLUMES.contains(volume) || TaniaCompat.isModEnabled();
     }

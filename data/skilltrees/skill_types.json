@@ -11263,6 +11263,309 @@
 			]
 		},
 		{
+			"id": "hexed_warheads",
+			"name": "Hexed Warheads",
+			"icon": "graphics/exiledSector/tree/melodic/hexed_warheads.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "MISSILE_HIT_HEX_DAMAGE_PERCENT",
+					"magnitude": 30
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "MISSILE_HIT_HEX_DAMAGE_PERCENT",
+						"magnitude": 45
+					}
+				]
+			},
+			"flavour": "\"... I think this voids every warranty on the ship, but the risk of dimensional collapse is near-nil as long as you recite the enclosed rites.\"",
+			"flavourAutomated": "\"... I think this voids every warranty on the ship, but the risk of dimensional collapse is near-nil as long as you recite the enclosed rites.\"",
+			"tags": [
+				"missile",
+				"energy_damage",
+				"emp",
+				"on_hit",
+				"req_missile"
+			]
+		},
+		{
+			"id": "make_yourselves_at_home",
+			"name": "Make Yourselves at Home",
+			"icon": "graphics/exiledSector/tree/melodic/make_yourselves_at_home.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "TOP_SPEED_PER_MAX_CREW_PERCENT",
+					"magnitude": 1
+				},
+				{
+					"effect": "WEAPON_DAMAGE_PER_MAX_CREW_PERCENT",
+					"magnitude": 1.5
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "TOP_SPEED_PER_MAX_CREW_PERCENT",
+						"magnitude": 1.5
+					},
+					{
+						"effect": "WEAPON_DAMAGE_PER_MAX_CREW_PERCENT",
+						"magnitude": 2
+					}
+				]
+			},
+			"flavour": "\"Welcome, new crew of the Voidwretch! I'm not sure why you're here, but make yourselves at home.\"",
+			"flavourAutomated": "\"Welcome, new crew of the Voidwretch! I'm not sure why you're here, but make yourselves at home.\"",
+			"tags": [
+				"crew",
+				"mobility",
+				"damage",
+				"req_crewed"
+			]
+		},
+		{
+			"id": "grand_entrance",
+			"name": "Grand Entrance",
+			"icon": "graphics/exiledSector/tree/melodic/grand_entrance.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "GRAND_ENTRANCE_PHASED_SECONDS_FLAT",
+					"magnitude": 6
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "GRAND_ENTRANCE_PHASED_SECONDS_FLAT",
+						"magnitude": 8
+					}
+				]
+			},
+			"flavour": "\"The stage is set, and so my dance begins.\"",
+			"flavourAutomated": "\"The stage is set, and so my dance begins.\"",
+			"tags": [
+				"phase",
+				"mobility"
+			]
+		},
+		{
+			"id": "kindred_shunt",
+			"name": "Kindred Shunt",
+			"icon": "graphics/exiledSector/tree/melodic/kindred_shunt.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "KINDRED_SHUNT_FLAGSHIP_HULL_THRESHOLD_PERCENT",
+					"magnitude": 50
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "KINDRED_SHUNT_FLAGSHIP_HULL_THRESHOLD_PERCENT",
+						"magnitude": 60
+					}
+				]
+			},
+			"flavour": "\"They will not have you.\"",
+			"flavourAutomated": "\"They will not have you.\"",
+			"tags": [
+				"phase",
+				"fleet_support",
+				"low_hull"
+			]
+		},
+		{
+			"id": "harmonic_tuning",
+			"name": "Harmonic Tuning",
+			"icon": "graphics/exiledSector/tree/melodic/harmonic_tuning.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT",
+					"magnitude": 15
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT",
+						"magnitude": 20
+					}
+				]
+			},
+			"flavour": "\"I could try manually tuning a vessel's coils to match my Concord's - 'harmonic tuning', I suppose.\"",
+			"flavourAutomated": "\"I could try manually tuning a vessel's coils to match my Concord's - 'harmonic tuning', I suppose.\"",
+			"tags": [
+				"shield",
+				"phase",
+				"fleet_support",
+				"nearby_ships"
+			]
+		},
+		{
+			"id": "crescendo",
+			"name": "Crescendo",
+			"icon": "graphics/exiledSector/tree/melodic/crescendo.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "CRESCENDO_WEAPON_DAMAGE_PERCENT",
+					"magnitude": 2
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "CRESCENDO_WEAPON_DAMAGE_PERCENT",
+						"magnitude": 3
+					}
+				]
+			},
+			"flavour": "\"The fray won't wait for you to take a breather. Keep - in - time!\"",
+			"flavourAutomated": "\"The fray won't wait for you to take a breather. Keep - in - time!\"",
+			"tags": [
+				"damage",
+				"flux"
+			]
+		},
+		{
+			"id": "one_two_three_four",
+			"name": "One Two Three Four",
+			"icon": "graphics/exiledSector/tree/melodic/one_two_three_four.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "EVERY_FOURTH_HIT_DAMAGE_PERCENT",
+					"magnitude": 30
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "EVERY_FOURTH_HIT_DAMAGE_PERCENT",
+						"magnitude": 45
+					}
+				]
+			},
+			"flavour": "\"The danse macabre is all about tempo.\"",
+			"flavourAutomated": "\"The danse macabre is all about tempo.\"",
+			"tags": [
+				"damage",
+				"on_hit"
+			]
+		},
+		{
+			"id": "have_we_done_this_before",
+			"name": "Have We Done This Before?",
+			"icon": "graphics/exiledSector/tree/melodic/have_we_done_this_before.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT",
+					"magnitude": 1
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT",
+						"magnitude": 1.5
+					}
+				]
+			},
+			"flavour": "\"... hm, have we done this before...? No, never mind.\"",
+			"flavourAutomated": "\"... hm, have we done this before...? No, never mind.\"",
+			"tags": [
+				"damage_taken",
+				"on_hit"
+			]
+		},
+		{
+			"id": "concord_serenity",
+			"name": "Concord - Serenity",
+			"icon": "graphics/exiledSector/tree/melodic/sotf_concord_serenity.png",
+			"tier": "NOTABLE",
+			"vanillaHullMod": "sotf_serenity",
+			"phantomHullMods": [
+				"sotf_serenity"
+			],
+			"flavour": "\"Just... take a deep breath. In, and out. Get comfy, and enjoy the show.\"",
+			"flavourAutomated": "\"Just... take a deep breath. In, and out. Get comfy, and enjoy the show.\"",
+			"tags": [
+				"phase",
+				"while_phased",
+				"mobility",
+				"flux_level",
+				"req_phase_concord"
+			]
+		},
+		{
+			"id": "concord_fervor",
+			"name": "Concord - Fervor",
+			"icon": "graphics/exiledSector/tree/melodic/sotf_concord_fervor.png",
+			"tier": "NOTABLE",
+			"vanillaHullMod": "sotf_fervor",
+			"phantomHullMods": [
+				"sotf_fervor"
+			],
+			"flavour": "\"Any perceived increase in music tempo is actually caused by a degradation in your capacity to correctly perceive the passing of time. It definitely fits the atmosphere, though.\"",
+			"flavourAutomated": "\"Any perceived increase in music tempo is actually caused by a degradation in your capacity to correctly perceive the passing of time. It definitely fits the atmosphere, though.\"",
+			"tags": [
+				"phase",
+				"while_phased",
+				"flux",
+				"rate_of_fire",
+				"req_phase_concord"
+			]
+		},
+		{
+			"id": "concord_wispersong",
+			"name": "Concord - Wispersong",
+			"icon": "graphics/exiledSector/tree/melodic/sotf_concord_wispersong.png",
+			"tier": "NOTABLE",
+			"vanillaHullMod": "sotf_wispersong",
+			"phantomHullMods": [
+				"sotf_wispersong"
+			],
+			"flavour": "\"Life and death are siblings in cycle. Where there is one, the other will follow.\"",
+			"flavourAutomated": "\"Life and death are siblings in cycle. Where there is one, the other will follow.\"",
+			"tags": [
+				"emp",
+				"energy_damage",
+				"nearby_ships",
+				"req_phase_concord"
+			]
+		},
+		{
+			"id": "concord_soulbond",
+			"name": "Concord - Soulbond",
+			"icon": "graphics/exiledSector/tree/melodic/sotf_concord_soulbond.png",
+			"tier": "NOTABLE",
+			"vanillaHullMod": "sotf_soulbond",
+			"phantomHullMods": [
+				"sotf_soulbond"
+			],
+			"flavour": "\"Where I go, won't you still follow?~ Into the darkness, into the hollow?~\"",
+			"flavourAutomated": "\"Where I go, won't you still follow?~ Into the darkness, into the hollow?~\"",
+			"effectText": [
+				"The flagship gains the Soulbond subsystem, which drags this ship to the flagship through p-space, or the flagship to this ship while this ship is its target.",
+				"Each use builds hard flux on this ship equal to <hl>30%</hl> of its base flux capacity, and the subsystem recharges for <hl>45</hl> seconds.",
+				"Capital ships can't be dragged."
+			],
+			"tags": [
+				"phase",
+				"fleet_support",
+				"mobility",
+				"req_phase_concord"
+			]
+		},
+		{
 			"id": "invasion_conversion",
 			"name": "Invasion Conversion",
 			"icon": "graphics/exiledSector/tree/ix_battlegroup/invasion_conversion.png",

@@ -64,6 +64,14 @@ class VolumeTogglesTest {
     }
 
     @Test
+    void theMelodicVolumeNeedsSecretsOfTheFrontierAndCanStillBeSwitchedOff() {
+        Set<String> melodic = VolumeToggles.MELODIC_VOLUMES;
+        assertEquals(Set.of(), VolumeToggles.disabledRequiredModVolumes(melodic, VolumeToggles.AUTO, true));
+        assertEquals(melodic, VolumeToggles.disabledRequiredModVolumes(melodic, VolumeToggles.AUTO, false));
+        assertEquals(melodic, VolumeToggles.disabledRequiredModVolumes(melodic, VolumeToggles.OFF, true));
+    }
+
+    @Test
     void everyToggledVolumeIsARealVolume() {
         for (Set<String> toggleGroup : VolumeToggles.TOGGLED_VOLUMES) {
             for (String volume : toggleGroup) {

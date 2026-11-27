@@ -26,7 +26,7 @@ Files: everything prefixed `tania_` under `graphics/exiledSector` and `art/unuse
 
 Originally by Kissa Mies, now maintained by SirHartley ([github.com/SirHartley/Lost.Sector](https://github.com/SirHartley/Lost.Sector)). LOST_SECTOR is licensed under [Creative Commons Attribution-NonCommercial-ShareAlike 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), and so are the LOST_SECTOR files here and our changes to them. They may not be used commercially, and anything made from them must be shared under the same licence.
 
-Files: everything prefixed `nskr_` under `graphics/exiledSector` and `art/unused`, and the faction crests `graphics/exiledSector/items/anchors/crests/enigma.png` and `graphics/exiledSector/items/anchors/crests/kesteven.png`. The `_shifted` icons are hue-shifted copies of the originals. The Kesteven nodes are modelled on LOST_SECTOR hull mods, but their code is Exiled Sector's own and is covered by the GPL.
+Files: everything prefixed `nskr_` under `graphics/exiledSector` and `art/unused`, and the faction crests `graphics/exiledSector/items/anchors/crests/enigma.png` and `graphics/exiledSector/items/anchors/crests/kesteven.png`. The `_shifted` icons are hue-shifted copies of the originals. The Kesteven nodes are modelled on LOST_SECTOR hull mods, but their code is Exiled Sector's own and is covered by the GPL. The four Concord augment nodes run Secrets of the Frontier's own hull mods and add no code of their own.
 
 ## Ashes of the Domain: Vaults of Knowledge
 
@@ -53,6 +53,12 @@ Files: everything prefixed `vice_` under `graphics/exiledSector`, which covers t
 By vicegrip, originally by Inventor Raccoon. Emergent Threats: IX Revival is licensed under [Creative Commons Attribution-NonCommercial-ShareAlike 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), and so are the IX Revival files here and our changes to them. The IX Battlegroup volume carries a note on each node that it comes from IX Revival.
 
 Files: everything prefixed `ix_` under `graphics/exiledSector`, which covers the circular copies of its hull mod icons in `graphics/exiledSector/tree/ix_battlegroup` and the IX Battlegroup crest `graphics/exiledSector/scenery/logos/ix_battlegroup_logo.png` (a copy with its black background made transparent). The IX Battlegroup nodes are a homage to its ships and systems, but their code is Exiled Sector's own and is covered by the GPL.
+
+## Secrets of the Frontier
+
+By Inventor Raccoon. The Melodic volume carries a note on each node that it comes from Secrets of the Frontier, and every node's flavour text is a line of Sierra's from it.
+
+Files: everything prefixed `sotf_` under `graphics/exiledSector`, which covers the circular copies of its Concord augment hull mod icons in `graphics/exiledSector/tree/melodic`. The Melodic nodes are a homage to Sierra and her Concord, but their code is Exiled Sector's own and is covered by the GPL.
 
 ## Path of Exile
 

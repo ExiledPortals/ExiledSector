@@ -277,6 +277,15 @@ class NodeRequirementsTest {
     }
 
     @Test
+    void reqPhaseConcordNeedsABuiltInPhaseConcord() {
+        List<String> tags = List.of("phase", "req_phase_concord");
+
+        assertNull(NodeRequirements.firstUnmetHullRequirement(tags, facts(true, false, "sotf_sierrasconcord"::equals)));
+        assertNull(NodeRequirements.firstUnmetHullRequirement(tags, facts(true, false, "sotf_eidolonsconcord"::equals)));
+        assertEquals("req_phase_concord", NodeRequirements.firstUnmetHullRequirement(tags, facts(true, false, "sotf_serenity"::equals)));
+    }
+
+    @Test
     void reqModulesNeedsAHullWithStationModules() {
         assertEquals("req_modules", NodeRequirements.firstUnmetHullRequirement(List.of("req_modules"), facts(false, false, id -> false, false)));
         assertNull(NodeRequirements.firstUnmetHullRequirement(List.of("req_modules"), facts(false, false, id -> false, true)));
