@@ -135,6 +135,15 @@ describe('decoration serialisation', () => {
     expect(out[1]).toEqual({ kind: 'star', id: 'plain_star', x: 1, y: 1, radius: 200, starType: 'star_yellow' });
   });
 
+  it('writes noAurora only on stars that hide their aurora', () => {
+    const out = serializedDecorations([
+      { kind: 'star', id: 'abyss_star', x: 0, y: 0, radius: 400, starType: 'star_yellow', color: '#ff0032', noAurora: true, tags: ['abyss'] },
+      { kind: 'star', id: 'plain_star', x: 1, y: 1, radius: 200, starType: 'star_yellow', noAurora: false },
+    ]);
+    expect(Object.keys(out[0])).toEqual(['kind', 'id', 'x', 'y', 'radius', 'starType', 'color', 'noAurora', 'tags']);
+    expect(out[1]).toEqual({ kind: 'star', id: 'plain_star', x: 1, y: 1, radius: 200, starType: 'star_yellow' });
+  });
+
   it('refuses to load an unknown kind or a retired per-kind list rather than dropping them on save', () => {
     expect(() => parseTreeDocument(SHIP_TREE_FILES, typesText, JSON.stringify({ nodes, decorations: [{ kind: 'comet', id: 'c', x: 0, y: 0 }] }))).toThrow(/unknown kind "comet"/);
     expect(() => parseTreeDocument(SHIP_TREE_FILES, typesText, JSON.stringify({ nodes, stars: [{ id: 's', x: 0, y: 0, radius: 100 }] }))).toThrow(/still has stars/);

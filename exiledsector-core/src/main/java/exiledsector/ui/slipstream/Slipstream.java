@@ -28,6 +28,7 @@ public final class Slipstream {
 
     private final SlipstreamRoute route;
     private final Random random;
+    private final SlipstreamShade shade;
     private final float baseWidth;
     private final float spacing;
     private final List<StreamSegment> segments = new ArrayList<>();
@@ -38,9 +39,10 @@ public final class Slipstream {
     private float[] dissolveOrder;
     private float dissolveElapsed;
 
-    public Slipstream(SlipstreamRoute route, Random random) {
+    public Slipstream(SlipstreamRoute route, Random random, SlipstreamShade shade) {
         this.route = route;
         this.random = random;
+        this.shade = shade;
         baseWidth = route.width();
         spacing = Math.max(1f, baseWidth * SEGMENT_SPACING_WIDTHS);
     }
@@ -142,7 +144,7 @@ public final class Slipstream {
             return 0f;
         }
         StreamSegment segment = segments.get(index);
-        return segment.brightness * headFade(segment.distance);
+        return segment.brightness * segment.visibility * headFade(segment.distance);
     }
 
     public float alphaAt(float distance) {
@@ -169,7 +171,7 @@ public final class Slipstream {
     private void addSegment(float distance) {
         Vector2f center = route.pointAt(distance);
         float width = baseWidth * (1f + random.nextFloat() * (MAX_START_WIDTH_SHARE - 1f));
-        segments.add(new StreamSegment(distance, center.x, center.y, width, baseWidth * MAX_WIDTH_SHARE, baseWidth * WOBBLE_SHARE, random));
+        segments.add(new StreamSegment(distance, center.x, center.y, shade.visibilityAt(center.x, center.y), width, baseWidth * MAX_WIDTH_SHARE, baseWidth * WOBBLE_SHARE, random));
     }
 
     private void recomputeNormals() {

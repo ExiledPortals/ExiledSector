@@ -89,6 +89,7 @@ public final class DecorationLoader {
                 starJson.optString("starType", "star_yellow"),
                 starJson.optString("color", null),
                 overlay,
+                !starJson.optBoolean("noAurora", false),
                 tags(starJson, isVolume));
     }
 

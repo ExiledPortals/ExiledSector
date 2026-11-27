@@ -2,6 +2,7 @@ package exiledsector.ui.decoration;
 
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.tags.SkillTags;
+import exiledsector.ui.slipstream.SlipstreamShade;
 
 import java.util.Collection;
 
@@ -45,6 +46,11 @@ record AbyssalDepth(float directionX, float directionY, float fadeStart, float f
                 mainTreeReach + gap * FADE_END_SHARE_OF_GAP);
     }
 
+    static SlipstreamShade shadeOf(Collection<SkillNode> nodes) {
+        AbyssalDepth abyssalDepth = of(nodes);
+        return abyssalDepth == null ? SlipstreamShade.NONE : abyssalDepth::visibilityAt;
+    }
+
     static boolean isAbyssal(SkillNode node) {
         String volume = node.getVolume();
         return volume != null && SkillTags.ABYSSAL_VOLUMES.contains(volume);
@@ -52,5 +58,9 @@ record AbyssalDepth(float directionX, float directionY, float fadeStart, float f
 
     float depthAt(float treeX, float treeY) {
         return (treeX * directionX + treeY * directionY - fadeStart) / (fadeEnd - fadeStart);
+    }
+
+    float visibilityAt(float treeX, float treeY) {
+        return 1f - AbyssDarknessRenderer.darkness(depthAt(treeX, treeY));
     }
 }

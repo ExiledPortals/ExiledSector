@@ -132,7 +132,7 @@ class DecorationLoaderTest {
     void parsesAllFieldsOfAStarAndDefaultsTheRest() throws Exception {
         List<Star> stars = parse("{ \"kind\": \"star\", \"id\": \"central_star\", \"x\": 10, \"y\": -20, \"radius\": 850, \"starType\": \"star_blue_giant\","
                 + "\"color\": \"#ffaa33\", \"overlayPath\": \"graphics/fx/crest.png\", \"overlaySize\": 0.9, \"overlayAlpha\": 0.4,"
-                + "\"overlayColor\": \"#ffffff\" },"
+                + "\"overlayColor\": \"#ffffff\", \"noAurora\": true },"
                 + "{ \"kind\": \"star\", \"id\": \"plain_star\", \"x\": 0, \"y\": 0, \"radius\": 200 }").stars();
 
         Star star = stars.get(0);
@@ -143,6 +143,8 @@ class DecorationLoaderTest {
         assertEquals("star_blue_giant", star.getStarType());
         assertEquals("#ffaa33", star.getColor());
         assertEquals(new Star.Overlay("graphics/fx/crest.png", 0.9f, 0.4f, "#ffffff"), star.getOverlay());
+        assertFalse(star.hasAurora());
+        assertTrue(stars.get(1).hasAurora());
         assertEquals("star_yellow", stars.get(1).getStarType());
         assertNull(stars.get(1).getColor());
         assertNull(stars.get(1).getOverlay());

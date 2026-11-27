@@ -16,12 +16,12 @@ final class SlipstreamEvent {
     private final float dissolveAfter;
     private float elapsed;
 
-    SlipstreamEvent(SlipstreamRoute route, float speed, float startDistance, Random random) {
+    SlipstreamEvent(SlipstreamRoute route, float speed, float startDistance, SlipstreamShade shade, Random random) {
         this.random = random;
         this.speed = speed;
         this.startDistance = startDistance;
-        stream = new Slipstream(route, random);
-        ghosts = new SensorGhostPack(route, random);
+        stream = new Slipstream(route, random, shade);
+        ghosts = new SensorGhostPack(route, random, shade);
         dissolveAfter = (route.length() - startDistance) / speed + LINGER_SECONDS + (random.nextFloat() * 2f - 1f) * LINGER_JITTER_SECONDS;
     }
 

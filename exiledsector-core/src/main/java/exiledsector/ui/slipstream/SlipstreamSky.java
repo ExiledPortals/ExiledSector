@@ -21,6 +21,7 @@ public final class SlipstreamSky {
     static final float LEAD_IN_WIDTHS = 6f;
 
     private final SlipstreamRoutes routes;
+    private final SlipstreamShade shade;
     private final Pace pace;
     private final Random random;
     private final SlipstreamPainter painter = new SlipstreamPainter();
@@ -29,7 +30,12 @@ public final class SlipstreamSky {
     private float untilNext;
 
     public SlipstreamSky(SlipstreamRoutes routes, Pace pace, Random random) {
+        this(routes, SlipstreamShade.NONE, pace, random);
+    }
+
+    public SlipstreamSky(SlipstreamRoutes routes, SlipstreamShade shade, Pace pace, Random random) {
         this.routes = routes;
+        this.shade = shade;
         this.pace = pace;
         this.random = random;
         untilNext = between(pace.minFirstSeconds(), pace.maxFirstSeconds());
@@ -54,7 +60,7 @@ public final class SlipstreamSky {
             return;
         }
         float startDistance = route.firstDistanceInside(lastView.expanded(route.width() * LEAD_IN_WIDTHS));
-        event = new SlipstreamEvent(route, Math.max(lastView.width(), lastView.height()) / pace.viewCrossingSeconds(), startDistance, random);
+        event = new SlipstreamEvent(route, Math.max(lastView.width(), lastView.height()) / pace.viewCrossingSeconds(), startDistance, shade, random);
     }
 
     public void render(TreeViewport viewport, float alphaMult) {

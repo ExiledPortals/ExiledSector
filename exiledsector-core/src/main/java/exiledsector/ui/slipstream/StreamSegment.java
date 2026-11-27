@@ -7,6 +7,7 @@ final class StreamSegment {
     final float distance;
     final float centerX;
     final float centerY;
+    final float visibility;
     final float maxWidth;
     final Wobble leftWobble;
     final Wobble rightWobble;
@@ -17,10 +18,11 @@ final class StreamSegment {
     float fadeOutSeconds;
     boolean fadingOut;
 
-    StreamSegment(float distance, float centerX, float centerY, float width, float maxWidth, float wobbleRadius, Random random) {
+    StreamSegment(float distance, float centerX, float centerY, float visibility, float width, float maxWidth, float wobbleRadius, Random random) {
         this.distance = distance;
         this.centerX = centerX;
         this.centerY = centerY;
+        this.visibility = visibility;
         this.width = width;
         this.maxWidth = maxWidth;
         leftWobble = new Wobble(wobbleRadius, random);

@@ -20,7 +20,7 @@ class SlipstreamEventTest {
 
     @Test
     void theStreamIsLaidBehindTheGhostsAndCoversTheRouteOnceTheyCross() {
-        SlipstreamEvent event = new SlipstreamEvent(ROUTE, SPEED, 0f, new Random(4));
+        SlipstreamEvent event = new SlipstreamEvent(ROUTE, SPEED, 0f, SlipstreamShade.NONE, new Random(4));
         advance(event, CROSSING_SECONDS / 2f);
         float halfway = event.stream().laidLength();
         assertTrue(halfway > ROUTE.length() * 0.4f && halfway < ROUTE.length() * 0.6f, "laid " + halfway);
@@ -32,7 +32,7 @@ class SlipstreamEventTest {
 
     @Test
     void theStreamLingersAboutThirtySecondsAfterItIsLaidThenDisappears() {
-        SlipstreamEvent event = new SlipstreamEvent(ROUTE, SPEED, 0f, new Random(9));
+        SlipstreamEvent event = new SlipstreamEvent(ROUTE, SPEED, 0f, SlipstreamShade.NONE, new Random(9));
         float lingerFloor = CROSSING_SECONDS + SlipstreamEvent.LINGER_SECONDS - SlipstreamEvent.LINGER_JITTER_SECONDS;
         advance(event, lingerFloor - 0.1f);
         assertFalse(event.stream().isDissolving());
@@ -51,7 +51,7 @@ class SlipstreamEventTest {
 
     @Test
     void theEndsOfTheStreamAreAlwaysInvisible() {
-        SlipstreamEvent event = new SlipstreamEvent(ROUTE, SPEED, 0f, new Random(2));
+        SlipstreamEvent event = new SlipstreamEvent(ROUTE, SPEED, 0f, SlipstreamShade.NONE, new Random(2));
         advance(event, CROSSING_SECONDS * 2f);
         Slipstream stream = event.stream();
 
@@ -62,7 +62,7 @@ class SlipstreamEventTest {
     @Test
     void aStreamStartingPartwayIsLaidUpToThereAtOnceAndLingersAsLongAfterItIsLaid() {
         float startDistance = ROUTE.length() / 2f;
-        SlipstreamEvent event = new SlipstreamEvent(ROUTE, SPEED, startDistance, new Random(6));
+        SlipstreamEvent event = new SlipstreamEvent(ROUTE, SPEED, startDistance, SlipstreamShade.NONE, new Random(6));
         event.advance(STEP);
         assertTrue(event.stream().laidLength() >= startDistance - ROUTE.width(), "laid " + event.stream().laidLength());
 
@@ -70,6 +70,20 @@ class SlipstreamEventTest {
         advance(event, lingerFloor - 0.1f);
         assertEquals(ROUTE.length(), event.stream().laidLength(), 0.01f);
         assertFalse(event.stream().isDissolving());
+    }
+
+    @Test
+    void theStreamFadesIntoShadeAndVanishesWhereTheShadeHidesIt() {
+        SlipstreamShade darkerEastward = (x, y) -> Math.max(0f, Math.min(1f, -x / 4000f + 0.5f));
+        SlipstreamEvent event = new SlipstreamEvent(ROUTE, SPEED, 0f, darkerEastward, new Random(4));
+        advance(event, CROSSING_SECONDS * 1.5f);
+        Slipstream stream = event.stream();
+
+        float west = stream.alphaAt(ROUTE.length() * 0.25f);
+        float middle = stream.alphaAt(ROUTE.length() * 0.5f);
+        assertTrue(west > 0.9f, "west " + west);
+        assertTrue(middle > 0.3f && middle < 0.7f, "middle " + middle);
+        assertEquals(0f, stream.alphaAt(ROUTE.length() * 0.8f));
     }
 
     @Test

@@ -8,6 +8,7 @@ import exiledsector.skills.npc.RealSkillData;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.ui.slipstream.SlipstreamRoute;
 import exiledsector.ui.slipstream.SlipstreamRoutes;
+import exiledsector.ui.slipstream.SlipstreamShade;
 import exiledsector.ui.slipstream.ViewWindow;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -33,10 +34,12 @@ class TreeSlipstreamRoutesTest {
     private static final List<float[]> VOLUMES = new ArrayList<>();
     private static final Map<Long, List<float[]>> SMALL_BLOCKERS = new HashMap<>();
     private static float largestSmallRadius;
+    private static SlipstreamShade abyssShade;
 
     @BeforeAll
     static void loadRealTree() throws Exception {
         RealSkillData.load();
+        abyssShade = AbyssalDepth.shadeOf(SkillTree.getAllNodes().values());
         for (String volume : SkillTags.VOLUME) {
             RoamVolume roamVolume = TreeRoamVolumes.volume(volume, SkillTree.getDecorations().stars(), SkillTree.getAllNodes().values());
             if (roamVolume != null) {
@@ -69,8 +72,8 @@ class TreeSlipstreamRoutesTest {
     }
 
     @Test
-    void routesOnTheRealTreeNeverTouchAVolumeNodeOrConnector() {
-        SlipstreamRoutes routes = TreeSlipstreamRoutes.forActiveTree();
+    void routesOnTheRealTreeNeverTouchAVolumeNodeOrConnectorOrEnterTheAbyss() {
+        SlipstreamRoutes routes = TreeSlipstreamRoutes.forActiveTree(abyssShade);
         Random random = new Random(11);
         int planned = 0;
         int attempts = 0;
@@ -97,6 +100,9 @@ class TreeSlipstreamRoutesTest {
         int bucketReach = (int) Math.ceil((largestSmallRadius + reach) / BUCKET_SIZE);
         for (float distance = 0f; distance <= route.length(); distance += route.width() / 6f) {
             Vector2f point = route.pointAt(distance);
+            if (abyssShade.hides(point.x, point.y)) {
+                fail("the stream entered the abyss at " + point);
+            }
             for (float[] volume : VOLUMES) {
                 assertApart(point, volume, reach);
             }

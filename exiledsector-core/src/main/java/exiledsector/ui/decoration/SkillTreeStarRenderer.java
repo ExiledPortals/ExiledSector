@@ -74,7 +74,9 @@ public class SkillTreeStarRenderer implements DecorationRenderer {
             if (spec == null) continue;
             StarAnimation animation = animationOf(star);
             animation.rotationAngle = normalizeAngle(animation.rotationAngle + spec.getRotation() * amount);
-            animation.aurora.advance(amount);
+            if (star.hasAurora()) {
+                animation.aurora.advance(amount);
+            }
         }
     }
 
@@ -170,7 +172,7 @@ public class SkillTreeStarRenderer implements DecorationRenderer {
 
     private void renderStarAurora(Star star, TreeViewport viewport, float zoom, float alphaMult, SpriteAPI texture) {
         PlanetSpecAPI spec = resolveSpec(star.getStarType());
-        if (spec == null) return;
+        if (spec == null || !star.hasAurora()) return;
 
         float detailRadius = star.getRadius() * SmoothZoom.MAX_ZOOM;
         float screenScale = zoom * radiusOf(star) / star.getRadius() / SmoothZoom.MAX_ZOOM;

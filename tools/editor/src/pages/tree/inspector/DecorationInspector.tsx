@@ -100,6 +100,20 @@ function StarFields({ decoration: star, edit }: FieldsProps<'star'>) {
           Use vanilla colour
         </Button>
       </Group>
+      <CommitSwitch
+        size="xs"
+        label="Show aurora"
+        checked={!star.noAurora}
+        onCommit={(showAurora) =>
+          edit((target) => {
+            if (showAurora) {
+              delete target.noAurora;
+            } else {
+              target.noAurora = true;
+            }
+          })
+        }
+      />
     </>
   );
 }

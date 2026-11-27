@@ -118,6 +118,34 @@ class CorridorSearchTest {
     }
 
     @Test
+    void routesNeverEnterGroundTheShadeHides() {
+        SlipstreamShade hiddenNorth = (x, y) -> y > 1500f ? 0f : 1f;
+        int planned = 0;
+        for (int seed = 0; seed < 10; seed++) {
+            CorridorGrid grid = CorridorGrid.covering(VIEW, WIDTH);
+            grid.blockHidden(hiddenNorth);
+            SlipstreamRoute route = CorridorSearch.route(grid, VIEW, WIDTH, new Random(seed));
+            if (route == null) {
+                continue;
+            }
+            planned++;
+            for (float distance = 0f; distance <= route.length(); distance += WIDTH / 4f) {
+                Vector2f point = route.pointAt(distance);
+                assertFalse(hiddenNorth.hides(point.x, point.y), "entered hidden ground at " + point);
+            }
+        }
+        assertTrue(planned > 0);
+    }
+
+    @Test
+    void aViewTheShadeHidesEntirelyHasNoRoute() {
+        CorridorGrid grid = CorridorGrid.covering(VIEW, WIDTH);
+        grid.blockHidden((x, y) -> 0f);
+
+        assertNull(CorridorSearch.route(grid, VIEW, WIDTH, new Random(1)));
+    }
+
+    @Test
     void aWallAcrossTheViewOnlyLetsRoutesThroughItsGap() {
         float gapCenterY = 1000f;
         float gapHalfHeight = 900f;

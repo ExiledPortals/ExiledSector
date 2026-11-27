@@ -9,6 +9,7 @@ import exiledsector.ui.node.NodeMetrics;
 import exiledsector.ui.slipstream.CorridorGrid;
 import exiledsector.ui.slipstream.CorridorRoutes;
 import exiledsector.ui.slipstream.SlipstreamRoutes;
+import exiledsector.ui.slipstream.SlipstreamShade;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -25,7 +26,7 @@ final class TreeSlipstreamRoutes {
     private TreeSlipstreamRoutes() {
     }
 
-    static SlipstreamRoutes forActiveTree() {
+    static SlipstreamRoutes forActiveTree(SlipstreamShade abyssShade) {
         Collection<SkillNode> nodes = SkillTree.getAllNodes().values();
         List<RoamVolume> volumes = new ArrayList<>();
         for (String volume : SkillTags.VOLUME) {
@@ -35,15 +36,17 @@ final class TreeSlipstreamRoutes {
             }
         }
         List<TreeTopology.Connector<SkillNode>> connectors = SkillTree.topology().connectors();
-        return between(volumes, List.copyOf(nodes), connectors);
+        return between(volumes, List.copyOf(nodes), connectors, abyssShade);
     }
 
-    static SlipstreamRoutes between(List<RoamVolume> volumes, List<? extends SkillNode> nodes, List<TreeTopology.Connector<SkillNode>> connectors) {
-        return new CorridorRoutes(WIDTH_VIEW_SHARE, MIN_WIDTH, MAX_WIDTH, grid -> block(grid, volumes, nodes, connectors));
+    static SlipstreamRoutes between(List<RoamVolume> volumes, List<? extends SkillNode> nodes, List<TreeTopology.Connector<SkillNode>> connectors,
+                                    SlipstreamShade abyssShade) {
+        return new CorridorRoutes(WIDTH_VIEW_SHARE, MIN_WIDTH, MAX_WIDTH, grid -> block(grid, volumes, nodes, connectors, abyssShade));
     }
 
     private static void block(CorridorGrid grid, List<RoamVolume> volumes, List<? extends SkillNode> nodes,
-                              List<TreeTopology.Connector<SkillNode>> connectors) {
+                              List<TreeTopology.Connector<SkillNode>> connectors, SlipstreamShade abyssShade) {
+        grid.blockHidden(abyssShade);
         for (RoamVolume volume : volumes) {
             grid.blockCircle(volume.centerX(), volume.centerY(), volume.outerRadius());
         }

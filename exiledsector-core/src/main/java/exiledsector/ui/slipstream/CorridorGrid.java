@@ -19,6 +19,7 @@ public final class CorridorGrid {
     private final int columns;
     private final int rows;
     private final boolean[] blocked;
+    private final boolean[] hidden;
     private final int[][] cellCircles;
     private final int[] cellCircleCounts;
     private float[] circleX = new float[CIRCLE_CAPACITY];
@@ -33,6 +34,7 @@ public final class CorridorGrid {
         columns = Math.max(1, (int) Math.ceil(area.width() / cellSize));
         rows = Math.max(1, (int) Math.ceil(area.height() / cellSize));
         blocked = new boolean[columns * rows];
+        hidden = new boolean[columns * rows];
         cellCircles = new int[columns * rows][];
         cellCircleCounts = new int[columns * rows];
     }
@@ -100,6 +102,17 @@ public final class CorridorGrid {
         circles[cellCircleCounts[cell]++] = circle;
     }
 
+    public void blockHidden(SlipstreamShade shade) {
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                if (shade.hides(centerX(column), centerY(row))) {
+                    blocked[row * columns + column] = true;
+                    hidden[row * columns + column] = true;
+                }
+            }
+        }
+    }
+
     public void blockLine(float fromX, float fromY, float toX, float toY, float radius) {
         blockCurve(fromX, fromY, (fromX + toX) / 2f, (fromY + toY) / 2f, toX, toY, radius);
     }
@@ -139,7 +152,7 @@ public final class CorridorGrid {
 
     boolean isClear(float x, float y) {
         int cell = cellAt(x, y);
-        if (cell < 0) {
+        if (cell < 0 || hidden[cell]) {
             return false;
         }
         int[] circles = cellCircles[cell];

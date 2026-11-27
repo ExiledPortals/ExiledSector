@@ -149,7 +149,7 @@ export function paintStar(context: PaintContext, star: StarDecoration, depth: Sc
     paintOverlay(context, star, spec);
   } else if (depth === 'starAtmosphere') {
     paintAtmosphere(context, star, spec);
-  } else if (depth === 'starAurora') {
+  } else if (depth === 'starAurora' && !star.noAurora) {
     paintAurora(context, star, spec);
   } else if (depth === 'starGlow') {
     paintGlow(context, star, spec);
