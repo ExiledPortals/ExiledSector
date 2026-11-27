@@ -18,38 +18,38 @@ describe('star charts', () => {
     const before = readProjectFiles(CHART_MODIFIERS_FILE, STAR_CHARTS_FILE);
     const charts = await openItems('Star Charts');
 
-    fireEvent.click(await findLabelled('Select CHART_FLEET_SIZE_PERCENT', charts));
-    expect(within(charts).getAllByText('low 4 to 5, mid 12 to 18, high 38 to 50').length).toBeGreaterThan(0);
-    fireEvent.change(await findLabelled('CHART_FLEET_SIZE_PERCENT low max', charts), { target: { value: '6' } });
-    fireEvent.change(await findLabelled('star_chart weight', charts), { target: { value: '12' } });
+    fireEvent.click(await findLabelled('Select CHART_BOSS_SIZE_PERCENT', charts));
+    expect(within(charts).getAllByText('low 15 to 22, mid 45 to 60, high 112 to 135').length).toBeGreaterThan(0);
+    fireEvent.change(await findLabelled('CHART_BOSS_SIZE_PERCENT low max', charts), { target: { value: '23' } });
+    fireEvent.change(await findLabelled('star_chart weight', charts), { target: { value: '7' } });
     await save('Saved star_charts.csv and star_chart_modifiers.csv');
 
-    expect(readProjectFile(CHART_MODIFIERS_FILE)).toBe(before[CHART_MODIFIERS_FILE].replace('CHART_FLEET_SIZE_PERCENT:low=4-5/', 'CHART_FLEET_SIZE_PERCENT:low=4-6/'));
-    expect(readProjectFile(STAR_CHARTS_FILE)).toBe(before[STAR_CHARTS_FILE].replace('@CHART_FLEET_SIZE_PERCENT:10;', '@CHART_FLEET_SIZE_PERCENT:12;'));
+    expect(readProjectFile(CHART_MODIFIERS_FILE)).toBe(before[CHART_MODIFIERS_FILE].replace('CHART_BOSS_SIZE_PERCENT:low=15-22/', 'CHART_BOSS_SIZE_PERCENT:low=15-23/'));
+    expect(readProjectFile(STAR_CHARTS_FILE)).toBe(before[STAR_CHARTS_FILE].replace('@CHART_BOSS_SIZE_PERCENT:5;', '@CHART_BOSS_SIZE_PERCENT:7;'));
   }, 90000);
 
   it('switches tier groups on and off as a run ending at high', async () => {
     const before = readProjectFile(CHART_MODIFIERS_FILE);
     const charts = await openItems('Star Charts');
 
-    fireEvent.click(await findLabelled('Select CHART_FLEET_SIZE_PERCENT', charts));
+    fireEvent.click(await findLabelled('Select CHART_BOSS_SIZE_PERCENT', charts));
     expect(within(charts).getAllByText('Tiers 1-5 (low)').length).toBe(1);
     expect(within(charts).getAllByText('Tiers 11-16 (high)').length).toBe(1);
-    const highCheckbox = (await findLabelled('CHART_FLEET_SIZE_PERCENT high group', charts)) as HTMLInputElement;
+    const highCheckbox = (await findLabelled('CHART_BOSS_SIZE_PERCENT high group', charts)) as HTMLInputElement;
     expect(highCheckbox.checked).toBe(true);
     expect(highCheckbox.disabled).toBe(true);
-    const lowMax = (getLabelled('CHART_FLEET_SIZE_PERCENT low max', charts) as HTMLInputElement).value;
-    const midMin = (getLabelled('CHART_FLEET_SIZE_PERCENT mid min', charts) as HTMLInputElement).value;
+    const lowMax = (getLabelled('CHART_BOSS_SIZE_PERCENT low max', charts) as HTMLInputElement).value;
+    const midMin = (getLabelled('CHART_BOSS_SIZE_PERCENT mid min', charts) as HTMLInputElement).value;
 
-    fireEvent.click(await findLabelled('CHART_FLEET_SIZE_PERCENT mid group', charts));
-    await waitFor(() => expect(queryLabelled('CHART_FLEET_SIZE_PERCENT low max', charts)).toBeNull());
-    expect(queryLabelled('CHART_FLEET_SIZE_PERCENT mid max', charts)).toBeNull();
-    expect((getLabelled('CHART_FLEET_SIZE_PERCENT low group', charts) as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(await findLabelled('CHART_BOSS_SIZE_PERCENT mid group', charts));
+    await waitFor(() => expect(queryLabelled('CHART_BOSS_SIZE_PERCENT low max', charts)).toBeNull());
+    expect(queryLabelled('CHART_BOSS_SIZE_PERCENT mid max', charts)).toBeNull();
+    expect((getLabelled('CHART_BOSS_SIZE_PERCENT low group', charts) as HTMLInputElement).checked).toBe(false);
     expect(within(charts).getAllByText(/Rolls from tier 11/).length).toBeGreaterThan(0);
 
-    fireEvent.click(await findLabelled('CHART_FLEET_SIZE_PERCENT low group', charts));
-    await waitFor(() => expect(getLabelled('CHART_FLEET_SIZE_PERCENT low max', charts)).toHaveProperty('value', lowMax));
-    expect(getLabelled('CHART_FLEET_SIZE_PERCENT mid min', charts)).toHaveProperty('value', midMin);
+    fireEvent.click(await findLabelled('CHART_BOSS_SIZE_PERCENT low group', charts));
+    await waitFor(() => expect(getLabelled('CHART_BOSS_SIZE_PERCENT low max', charts)).toHaveProperty('value', lowMax));
+    expect(getLabelled('CHART_BOSS_SIZE_PERCENT mid min', charts)).toHaveProperty('value', midMin);
     expect(readProjectFile(CHART_MODIFIERS_FILE)).toBe(before);
   }, 90000);
 });

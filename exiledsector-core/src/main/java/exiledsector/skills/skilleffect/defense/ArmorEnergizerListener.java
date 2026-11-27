@@ -104,6 +104,8 @@ final class ArmorEnergizerListener extends ShipCombatListener implements Advance
                 .arg("armor", roundedArmor).arg("value", roundedDamageTakenPercent).text());
     }
 
+    // java:S3516: the engine reads a null return as "leave the damage modifier unchanged"; hits drain the charge as a side effect instead
+    @SuppressWarnings("java:S3516")
     @Override
     public String modifyDamageTaken(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         if (shieldHit || target != ownerShip || charge <= 0f) {

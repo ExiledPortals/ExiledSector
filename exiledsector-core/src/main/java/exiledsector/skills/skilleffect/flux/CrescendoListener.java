@@ -17,7 +17,7 @@ final class CrescendoListener extends ShipCombatListener implements AdvanceableL
     private static final ScaledBonus CRESCENDO = new ScaledBonus(
             ScaledBonus.percent(WeaponStatFamily.DAMAGE.target(WeaponScope.ALL), PERCENT_PER_STACK_KEY));
 
-    private final ScaledBonus.Tracker crescendo = CRESCENDO.tracker();
+    private final ScaledBonus.Tracker crescendoTracker = CRESCENDO.tracker();
     private float steadySeconds;
 
     CrescendoListener(ShipAPI ownerShip) {
@@ -29,7 +29,7 @@ final class CrescendoListener extends ShipCombatListener implements AdvanceableL
     }
 
     int stacks() {
-        return (int) crescendo.appliedScale();
+        return (int) crescendoTracker.appliedScale();
     }
 
     @Override
@@ -40,6 +40,6 @@ final class CrescendoListener extends ShipCombatListener implements AdvanceableL
         } else {
             steadySeconds = Math.min(steadySeconds + amount, MAX_STACKS * SECONDS_PER_STACK);
         }
-        crescendo.apply(ownerShip.getMutableStats(), modId, stacks(steadySeconds));
+        crescendoTracker.apply(ownerShip.getMutableStats(), modId, stacks(steadySeconds));
     }
 }
