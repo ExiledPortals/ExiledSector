@@ -5557,7 +5557,8 @@
 			"connectedTo": [
 				"affinity_107",
 				"nightcross_wormhole_1",
-				"more_hull_7"
+				"more_hull_7",
+				"flux_capacity_8"
 			],
 			"x": -34796,
 			"y": -7946,
@@ -5572,7 +5573,8 @@
 			"connectedTo": [
 				"affinity_107",
 				"nightcross_wormhole_1",
-				"strikecraft_weapon_damage_3"
+				"strikecraft_weapon_damage_3",
+				"weapon_fire_rate_6"
 			],
 			"x": -33756,
 			"y": -5674,
@@ -5587,7 +5589,8 @@
 			"connectedTo": [
 				"affinity_71",
 				"affinity_74",
-				"dynamic_grid_1"
+				"dynamic_grid_1",
+				"energy_weapon_flux_cost_8"
 			],
 			"x": -33756,
 			"y": -7074,
@@ -5711,8 +5714,8 @@
 			]
 		},
 		{
-			"id": "candles_grace_replica_1",
-			"type": "candles_grace_replica",
+			"id": "dream_eater_1",
+			"type": "dream_eater",
 			"connectedTo": [
 				"maneuverability_3",
 				"maneuverability_4"
@@ -5721,7 +5724,6 @@
 			"y": -15429,
 			"tags": [
 				"stargazer",
-				"gate_ancient_prototype_found",
 				"gate_existential_threat_defeated"
 			]
 		},
@@ -5730,7 +5732,7 @@
 			"type": "maneuverability",
 			"connectedTo": [
 				"top_speed_8",
-				"candles_grace_replica_1"
+				"dream_eater_1"
 			],
 			"x": 37620,
 			"y": -15655,
@@ -5772,7 +5774,7 @@
 			"type": "maneuverability",
 			"connectedTo": [
 				"top_speed_8",
-				"candles_grace_replica_1"
+				"dream_eater_1"
 			],
 			"x": 37846,
 			"y": -15429,
@@ -5832,7 +5834,7 @@
 			"connectedTo": [
 				"affinity_76",
 				"affinity_75",
-				"beautiful_nightmare_1"
+				"stardust_nebula_1"
 			],
 			"x": 34263,
 			"y": -14962,
@@ -5861,7 +5863,7 @@
 			"type": "beam_weapon_damage",
 			"connectedTo": [
 				"beam_weapon_damage_2",
-				"corrosion_beam_1"
+				"cosmic_shunt_1"
 			],
 			"x": 37420,
 			"y": -14269,
@@ -5871,8 +5873,8 @@
 			]
 		},
 		{
-			"id": "corrosion_beam_1",
-			"type": "corrosion_beam",
+			"id": "cosmic_shunt_1",
+			"type": "cosmic_shunt",
 			"connectedTo": [
 				"beam_weapon_damage_7",
 				"beam_weapon_damage_8"
@@ -5904,7 +5906,7 @@
 			"type": "energy_weapon_fire_rate",
 			"connectedTo": [
 				"energy_weapon_fire_rate_4",
-				"furor_machinae_1"
+				"soul_stealer_1"
 			],
 			"x": 36636,
 			"y": -14269,
@@ -5914,8 +5916,8 @@
 			]
 		},
 		{
-			"id": "furor_machinae_1",
-			"type": "furor_machinae",
+			"id": "soul_stealer_1",
+			"type": "soul_stealer",
 			"connectedTo": [
 				"energy_weapon_fire_rate_5",
 				"energy_weapon_fire_rate_6"
@@ -5928,8 +5930,8 @@
 			]
 		},
 		{
-			"id": "beautiful_nightmare_1",
-			"type": "beautiful_nightmare",
+			"id": "stardust_nebula_1",
+			"type": "stardust_nebula",
 			"connectedTo": [
 				"stargazer_wormhole_1"
 			],
@@ -5963,7 +5965,7 @@
 			"type": "ecm_resistance",
 			"connectedTo": [
 				"ecm_resistance_3",
-				"language_of_the_lost_1"
+				"rage_fueled_machine_1"
 			],
 			"x": 36536,
 			"y": -15655,
@@ -5973,8 +5975,8 @@
 			]
 		},
 		{
-			"id": "language_of_the_lost_1",
-			"type": "language_of_the_lost",
+			"id": "rage_fueled_machine_1",
+			"type": "rage_fueled_machine",
 			"connectedTo": [
 				"ecm_resistance_4",
 				"ecm_resistance_5"
@@ -6561,7 +6563,7 @@
 			"id": "beam_weapon_damage_8",
 			"type": "beam_weapon_damage",
 			"connectedTo": [
-				"corrosion_beam_1",
+				"cosmic_shunt_1",
 				"beam_weapon_damage_2"
 			],
 			"x": 37646,
@@ -6576,7 +6578,7 @@
 			"type": "ecm_resistance",
 			"connectedTo": [
 				"ecm_resistance_3",
-				"language_of_the_lost_1"
+				"rage_fueled_machine_1"
 			],
 			"x": 36310,
 			"y": -15429,
@@ -6590,7 +6592,7 @@
 			"type": "energy_weapon_fire_rate",
 			"connectedTo": [
 				"energy_weapon_fire_rate_4",
-				"furor_machinae_1"
+				"soul_stealer_1"
 			],
 			"x": 36410,
 			"y": -14495,
@@ -6651,6 +6653,177 @@
 			],
 			"x": -35639,
 			"y": -8653,
+			"tags": [
+				"nightcross",
+				"gate_pascal_visited"
+			]
+		},
+		{
+			"id": "energy_weapon_flux_cost_8",
+			"type": "energy_weapon_flux_cost",
+			"connectedTo": [
+				"nightcross_wormhole_1",
+				"energy_weapon_flux_cost_9",
+				"energy_weapon_flux_cost_10"
+			],
+			"x": -33434,
+			"y": -6804,
+			"tags": [
+				"nightcross",
+				"gate_pascal_visited"
+			]
+		},
+		{
+			"id": "energy_weapon_flux_cost_9",
+			"type": "energy_weapon_flux_cost",
+			"connectedTo": [
+				"energy_weapon_flux_cost_8",
+				"plasma_aggregator_1"
+			],
+			"x": -33322,
+			"y": -6409,
+			"tags": [
+				"nightcross",
+				"gate_pascal_visited"
+			]
+		},
+		{
+			"id": "energy_weapon_flux_cost_10",
+			"type": "energy_weapon_flux_cost",
+			"connectedTo": [
+				"energy_weapon_flux_cost_8",
+				"plasma_aggregator_1"
+			],
+			"x": -33026,
+			"y": -6761,
+			"tags": [
+				"nightcross",
+				"gate_pascal_visited"
+			]
+		},
+		{
+			"id": "plasma_aggregator_1",
+			"type": "plasma_aggregator",
+			"connectedTo": [
+				"energy_weapon_flux_cost_9",
+				"energy_weapon_flux_cost_10"
+			],
+			"x": -32913,
+			"y": -6367,
+			"tags": [
+				"nightcross",
+				"gate_pascal_visited"
+			]
+		},
+		{
+			"id": "flux_capacity_8",
+			"type": "flux_capacity",
+			"connectedTo": [
+				"affinity_71",
+				"armor_22",
+				"armor_23"
+			],
+			"x": -34474,
+			"y": -8216,
+			"tags": [
+				"nightcross",
+				"gate_pascal_visited"
+			]
+		},
+		{
+			"id": "armor_22",
+			"type": "armor",
+			"connectedTo": [
+				"flux_capacity_8",
+				"armor_energizer_matrix_1"
+			],
+			"x": -34362,
+			"y": -8611,
+			"tags": [
+				"nightcross",
+				"gate_pascal_visited"
+			]
+		},
+		{
+			"id": "armor_23",
+			"type": "armor",
+			"connectedTo": [
+				"flux_capacity_8",
+				"armor_energizer_matrix_1"
+			],
+			"x": -34066,
+			"y": -8259,
+			"tags": [
+				"nightcross",
+				"gate_pascal_visited"
+			]
+		},
+		{
+			"id": "armor_energizer_matrix_1",
+			"type": "armor_energizer_matrix",
+			"connectedTo": [
+				"armor_22",
+				"armor_23"
+			],
+			"x": -33953,
+			"y": -8653,
+			"tags": [
+				"nightcross",
+				"gate_pascal_visited"
+			]
+		},
+		{
+			"id": "weapon_fire_rate_6",
+			"type": "weapon_fire_rate",
+			"connectedTo": [
+				"affinity_74",
+				"missile_weapon_damage_15",
+				"missile_weapon_damage_16"
+			],
+			"x": -34078,
+			"y": -5404,
+			"tags": [
+				"nightcross",
+				"gate_pascal_visited"
+			]
+		},
+		{
+			"id": "missile_weapon_damage_15",
+			"type": "missile_weapon_damage",
+			"connectedTo": [
+				"weapon_fire_rate_6",
+				"superconducting_conduits_1"
+			],
+			"x": -34190,
+			"y": -5009,
+			"tags": [
+				"nightcross",
+				"gate_pascal_visited"
+			]
+		},
+		{
+			"id": "missile_weapon_damage_16",
+			"type": "missile_weapon_damage",
+			"connectedTo": [
+				"weapon_fire_rate_6",
+				"superconducting_conduits_1"
+			],
+			"x": -34486,
+			"y": -5361,
+			"tags": [
+				"nightcross",
+				"gate_pascal_visited"
+			]
+		},
+		{
+			"id": "superconducting_conduits_1",
+			"type": "superconducting_conduits",
+			"connectedTo": [
+				"missile_weapon_damage_15",
+				"missile_weapon_damage_16"
+			],
+			"x": -34599,
+			"y": -4967,
 			"tags": [
 				"nightcross",
 				"gate_pascal_visited"
@@ -16760,6 +16933,7 @@
 			"radius": 400,
 			"starType": "star_yellow",
 			"color": "#ff0032",
+			"noAurora": true,
 			"tags": [
 				"abyss"
 			]

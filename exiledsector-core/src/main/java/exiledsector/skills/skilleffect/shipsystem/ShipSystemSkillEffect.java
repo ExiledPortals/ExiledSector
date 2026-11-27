@@ -66,7 +66,9 @@ public enum ShipSystemSkillEffect implements BackedSkillEffect {
         }
     },
     FRAGMENT_SWARM_SIZE_PERCENT(statEffect(PERCENT, dynamicMod("fragment_swarm_size_mod"), "stat.fragmentSwarmSize", false)),
-    FRAGMENT_REPLACEMENT_RATE_PERCENT(statEffect(PERCENT, dynamicStat("fragment_swarm_respawn_rate_mult"), "stat.fragmentReplacementRate", false));
+    FRAGMENT_REPLACEMENT_RATE_PERCENT(statEffect(PERCENT, dynamicStat("fragment_swarm_respawn_rate_mult"), "stat.fragmentReplacementRate", false)),
+    STARDUST_CAPACITY_PERCENT(statEffect(PERCENT, dynamicStat("na_stardust_respawn_max"), "stat.stardustCapacity", false)),
+    STARDUST_REGENERATION_PERCENT(statEffect(PERCENT, dynamicStat("na_stardust_respawn_rate"), "stat.stardustRegeneration", false));
 
     private final EffectBacking backing;
 

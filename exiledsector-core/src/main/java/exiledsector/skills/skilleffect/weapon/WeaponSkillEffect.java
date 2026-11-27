@@ -292,6 +292,18 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
             return Set.of(SOLARIS_OVERDRIVE_SECONDS_FLAT);
         }
     },
+    PLASMA_AGGREGATOR_FIRE_RATE_MULT(listener(PlasmaAggregatorListener.FIRE_RATE_PERCENT_KEY, PlasmaAggregatorListener.class,
+            PlasmaAggregatorListener::new)),
+    PLASMA_AGGREGATOR_FLUX_COST_MULT(listener(PlasmaAggregatorListener.FLUX_COST_PERCENT_KEY, PlasmaAggregatorListener.class,
+            PlasmaAggregatorListener::new)),
+    SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT(listener(SuperconductingConduitsListener.FIRE_RATE_PERCENT_KEY,
+            SuperconductingConduitsListener.class, SuperconductingConduitsListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return SuperconductingConduitsListener.FULL_BONUS_ORDNANCE_POINTS.withShipSizeArgs(EffectText.msg(this).arg("value", magnitude))
+                    .arg("divisor", SuperconductingConduitsListener.WEAKEST_BONUS_DIVISOR).styled();
+        }
+    },
     SHROUDED_LENS_DAMAGE_PERCENT(listener(ShroudedDamageListener.LENS_DAMAGE_PERCENT_KEY, ShroudedDamageListener.class,
             ShroudedDamageListener::new)),
     RIFT_LIGHTNING_DAMAGE_PERCENT(listener(ShroudedDamageListener.RIFT_LIGHTNING_DAMAGE_PERCENT_KEY, ShroudedDamageListener.class,

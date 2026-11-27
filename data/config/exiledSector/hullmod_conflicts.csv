@@ -81,7 +81,7 @@ nsp_sandevistan,safetyoverrides; dedicated_targeting_core; shield_shunt; heavyar
 na_energizedarmor,shield_shunt,Nightcross Armory
 na_hardlightmatrix,extendedshieldemitter; adaptiveshields,Nightcross Armory
 na_hardlightmatrix2,extendedshieldemitter; adaptiveshields,Nightcross Armory
-na_stargazerstars,fragment_swarm,Nightcross Armory
+na_stargazerstars,fragment_swarm; secondary_fabricator; fragment_coordinator; shrouded_lens; shrouded_mantle; shrouded_thunderhead; na_stargazerhullmod,Nightcross Armory
 na_tidalgrid,adaptive_coils,Nightcross Armory
 rat_abyssal_threat,fragment_swarm; secondary_fabricator; fragment_coordinator; shrouded_lens; shrouded_mantle; shrouded_thunderhead,Random Assortment of Things
 rat_apheidas_hullmod,fragment_swarm; secondary_fabricator; fragment_coordinator; shrouded_lens; shrouded_mantle; shrouded_thunderhead,Random Assortment of Things

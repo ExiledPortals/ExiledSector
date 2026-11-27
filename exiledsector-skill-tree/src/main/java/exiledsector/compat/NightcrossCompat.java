@@ -9,8 +9,8 @@ public final class NightcrossCompat {
 
     public static final String MOD_ID = "Nightcross";
     public static final List<String> TESTED_VERSIONS = List.of("2.1.5", "2.1.6", "2.1.7");
-    public static final List<String> REQUIRED_HULL_MOD_IDS = List.of("nightcrosstargeting", "na_gravitydrag", "na_tidalgrid",
-            "na_hardlightmatrix", "na_hardlightmatrix2", "na_energizedarmor", "na_stargazerstars");
+    public static final List<String> REQUIRED_HULL_MOD_IDS = List.of("nightcrosstargeting", "na_tidalgrid",
+            "na_hardlightmatrix", "na_hardlightmatrix2", "na_energizedarmor", "na_stargazerstars", "na_stargazerhullmod");
     public static final CompatTarget TARGET = new CompatTarget("Nightcross Armory volumes", List.of(MOD_ID), TESTED_VERSIONS,
             NightcrossCompat::missingFeatures);
 
@@ -21,7 +21,7 @@ public final class NightcrossCompat {
         List<String> missing = new ArrayList<>(CompatTarget.missingHullMods(REQUIRED_HULL_MOD_IDS));
         for (String hullId : NightcrossUnlocks.PROTOTYPE_HULL_IDS.stream().sorted().toList()) {
             if (!CompatTarget.specExists(() -> Global.getSettings().getHullSpec(hullId))) {
-                missing.add("the Ancient Prototype hull " + hullId + ", used to unlock Candle's Grace Replica");
+                missing.add("the Ancient Prototype hull " + hullId + ", used by the Ancient Prototype gate");
             }
         }
         return missing;

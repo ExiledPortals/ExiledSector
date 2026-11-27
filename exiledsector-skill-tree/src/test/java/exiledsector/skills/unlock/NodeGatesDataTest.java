@@ -43,7 +43,6 @@ class NodeGatesDataTest {
     private static final String MOTHERSHIP_GATE = "gate_mothership_defeated";
     private static final String FROZEN_HEART_GATE = "gate_frozen_heart_visited";
     private static final String PROTOTYPE_GATE = "gate_ancient_prototype_found";
-    private static final String CANDLES_GRACE_NODE_ID = "candles_grace_replica_1";
 
     @BeforeAll
     static void loadRealData() throws Exception {
@@ -142,15 +141,21 @@ class NodeGatesDataTest {
     }
 
     @Test
-    void everyStargazerNodeAndTheWormholeIntoItWaitForTheExistentialThreatExceptCandlesGrace() {
+    void everyStargazerNodeAndTheWormholeIntoItWaitForTheExistentialThreat() {
         assertTrue(ungatedIn("stargazer", EXISTENTIAL_THREAT_GATE).isEmpty(), "Stargazer nodes without the gate: " + ungatedIn("stargazer", EXISTENTIAL_THREAT_GATE));
     }
 
     @Test
-    void candlesGraceWaitsForBothTheExistentialThreatAndAnAncientPrototype() {
-        Set<String> gates = SkillTree.get(CANDLES_GRACE_NODE_ID).getTags().stream().filter(SkillTags.GATE::contains)
-                .collect(Collectors.toSet());
-        assertEquals(Set.of(PROTOTYPE_GATE, EXISTENTIAL_THREAT_GATE), gates);
+    void everyStargazerNotableAndKeystoneCostsOneStardustCore() {
+        List<SkillNode> paidNodes = SkillTree.getAllNodes().values().stream()
+                .filter(node -> "stargazer".equals(node.getVolume()))
+                .filter(node -> node.getType().getTier() == SkillTier.NOTABLE || node.getType().getTier() == SkillTier.KEYSTONE)
+                .toList();
+        assertEquals(5, paidNodes.size());
+        paidNodes.forEach(node -> {
+            assertEquals("na_stardust_core", node.getType().getItemCost().itemId(), node.getId());
+            assertEquals(1f, node.getType().getItemCost().quantity(), node.getId());
+        });
     }
 
     @Test
@@ -200,7 +205,6 @@ class NodeGatesDataTest {
 
     private static List<String> ungatedIn(String volume, String gateTag) {
         return SkillTree.getAllNodes().values().stream()
-                .filter(node -> !node.getId().equals(CANDLES_GRACE_NODE_ID))
                 .filter(node -> volume.equals(node.getVolume()) || leadsInto(node, volume))
                 .filter(node -> !node.getTags().contains(gateTag))
                 .map(SkillNode::getId).toList();

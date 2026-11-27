@@ -100,6 +100,18 @@ effect|ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|12.5	1	<good>12.5%</good> more armor dam
 effect|ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|100.0	1	<good>100%</good> more armor damage taken for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 effect|ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|-10.0	1	<bad>10%</bad> less armor damage taken for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 effect|ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|-12.5	1	<bad>12.5%</bad> less armor damage taken for each d-mod, up to a maximum of <hl>5</hl> d-mods.
+effect|ARMOR_ENERGIZER_DAMAGE_TAKEN_PERCENT|1.0	0	<good>1%</good> reduced hull, weapon and engine damage taken at full armor matrix charge.
+effect|ARMOR_ENERGIZER_DAMAGE_TAKEN_PERCENT|10.0	0	<good>10%</good> reduced hull, weapon and engine damage taken at full armor matrix charge.
+effect|ARMOR_ENERGIZER_DAMAGE_TAKEN_PERCENT|12.5	0	<good>12.5%</good> reduced hull, weapon and engine damage taken at full armor matrix charge.
+effect|ARMOR_ENERGIZER_DAMAGE_TAKEN_PERCENT|100.0	0	<good>100%</good> reduced hull, weapon and engine damage taken at full armor matrix charge.
+effect|ARMOR_ENERGIZER_DAMAGE_TAKEN_PERCENT|-10.0	0	<good>-10%</good> reduced hull, weapon and engine damage taken at full armor matrix charge.
+effect|ARMOR_ENERGIZER_DAMAGE_TAKEN_PERCENT|-12.5	0	<good>-12.5%</good> reduced hull, weapon and engine damage taken at full armor matrix charge.
+effect|ARMOR_ENERGIZER_EFFECTIVE_ARMOR_FLAT|1.0	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <good>+1</good> to armor for damage reduction calculation only\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+effect|ARMOR_ENERGIZER_EFFECTIVE_ARMOR_FLAT|10.0	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <good>+10</good> to armor for damage reduction calculation only\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+effect|ARMOR_ENERGIZER_EFFECTIVE_ARMOR_FLAT|12.5	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <good>+12.5</good> to armor for damage reduction calculation only\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+effect|ARMOR_ENERGIZER_EFFECTIVE_ARMOR_FLAT|100.0	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <good>+100</good> to armor for damage reduction calculation only\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+effect|ARMOR_ENERGIZER_EFFECTIVE_ARMOR_FLAT|-10.0	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <good>+-10</good> to armor for damage reduction calculation only\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+effect|ARMOR_ENERGIZER_EFFECTIVE_ARMOR_FLAT|-12.5	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <good>+-12.5</good> to armor for damage reduction calculation only\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
 effect|ARMOR_FLAT|1.0	0	<good>+1</good> to armor.
 effect|ARMOR_FLAT|10.0	0	<good>+10</good> to armor.
 effect|ARMOR_FLAT|12.5	0	<good>+12.5</good> to armor.
@@ -2938,6 +2950,18 @@ effect|PIRATE_FRENZY_SECONDS_FLAT|12.5	0	<good>+12.5</good> seconds to Pirate Fr
 effect|PIRATE_FRENZY_SECONDS_FLAT|100.0	0	<good>+100</good> seconds to Pirate Frenzy duration.
 effect|PIRATE_FRENZY_SECONDS_FLAT|-10.0	0	<good>+-10</good> seconds to Pirate Frenzy duration.
 effect|PIRATE_FRENZY_SECONDS_FLAT|-12.5	0	<good>+-12.5</good> seconds to Pirate Frenzy duration.
+effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|1.0	0	Synergy weapons fire <good>1%</good> faster, except sustained beams.
+effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|10.0	0	Synergy weapons fire <good>10%</good> faster, except sustained beams.
+effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|12.5	0	Synergy weapons fire <good>12.5%</good> faster, except sustained beams.
+effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|100.0	0	Synergy weapons fire <good>100%</good> faster, except sustained beams.
+effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|-10.0	0	Synergy weapons fire <good>-10%</good> faster, except sustained beams.
+effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|-12.5	0	Synergy weapons fire <good>-12.5%</good> faster, except sustained beams.
+effect|PLASMA_AGGREGATOR_FLUX_COST_MULT|1.0	0	Synergy weapons and weapons in synergy mounts use <good>1%</good> less flux.
+effect|PLASMA_AGGREGATOR_FLUX_COST_MULT|10.0	0	Synergy weapons and weapons in synergy mounts use <good>10%</good> less flux.
+effect|PLASMA_AGGREGATOR_FLUX_COST_MULT|12.5	0	Synergy weapons and weapons in synergy mounts use <good>12.5%</good> less flux.
+effect|PLASMA_AGGREGATOR_FLUX_COST_MULT|100.0	0	Synergy weapons and weapons in synergy mounts use <good>100%</good> less flux.
+effect|PLASMA_AGGREGATOR_FLUX_COST_MULT|-10.0	0	Synergy weapons and weapons in synergy mounts use <good>-10%</good> less flux.
+effect|PLASMA_AGGREGATOR_FLUX_COST_MULT|-12.5	0	Synergy weapons and weapons in synergy mounts use <good>-12.5%</good> less flux.
 effect|POST_BATTLE_SALVAGE_PERCENT|1.0	0	Your fleet has <good>1%</good> increased post-battle salvage.
 effect|POST_BATTLE_SALVAGE_PERCENT|10.0	0	Your fleet has <good>10%</good> increased post-battle salvage.
 effect|POST_BATTLE_SALVAGE_PERCENT|12.5	0	Your fleet has <good>12.5%</good> increased post-battle salvage.
@@ -3706,6 +3730,12 @@ effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|12.5	0	For <good>12.5</good> seconds after
 effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|100.0	0	For <good>100</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n\nCooldown: <hl>60</hl>s
 effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|-10.0	0	For <good>-10</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n\nCooldown: <hl>60</hl>s
 effect|SOLARIS_OVERDRIVE_SECONDS_FLAT|-12.5	0	For <good>-12.5</good> seconds after this ship's system activates:\n• Weapons cost no flux to fire\n\nCooldown: <hl>60</hl>s
+effect|STARDUST_CAPACITY_PERCENT|1.0	0	<good>1%</good> increased stardust capacity.
+effect|STARDUST_CAPACITY_PERCENT|10.0	0	<good>10%</good> increased stardust capacity.
+effect|STARDUST_CAPACITY_PERCENT|12.5	0	<good>12.5%</good> increased stardust capacity.
+effect|STARDUST_CAPACITY_PERCENT|100.0	0	<good>100%</good> increased stardust capacity.
+effect|STARDUST_CAPACITY_PERCENT|-10.0	0	<bad>10%</bad> reduced stardust capacity.
+effect|STARDUST_CAPACITY_PERCENT|-12.5	0	<bad>12.5%</bad> reduced stardust capacity.
 effect|STARDUST_MOTE_DAMAGE_FLAT|1.0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>1</good> energy damage and <good>1</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
 effect|STARDUST_MOTE_DAMAGE_FLAT|10.0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>10</good> energy damage and <good>10</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
 effect|STARDUST_MOTE_DAMAGE_FLAT|12.5	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>12.5</good> energy damage and <good>12.5</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
@@ -3718,6 +3748,12 @@ effect|STARDUST_MOTE_MAX_IN_FLIGHT_FLAT|12.5	0	<good>+12.5</good> to maximum sta
 effect|STARDUST_MOTE_MAX_IN_FLIGHT_FLAT|100.0	0	<good>+100</good> to maximum stardust motes in flight at once.
 effect|STARDUST_MOTE_MAX_IN_FLIGHT_FLAT|-10.0	0	<bad>-10</bad> to maximum stardust motes in flight at once.
 effect|STARDUST_MOTE_MAX_IN_FLIGHT_FLAT|-12.5	0	<bad>-12.5</bad> to maximum stardust motes in flight at once.
+effect|STARDUST_REGENERATION_PERCENT|1.0	0	<good>1%</good> increased stardust regeneration.
+effect|STARDUST_REGENERATION_PERCENT|10.0	0	<good>10%</good> increased stardust regeneration.
+effect|STARDUST_REGENERATION_PERCENT|12.5	0	<good>12.5%</good> increased stardust regeneration.
+effect|STARDUST_REGENERATION_PERCENT|100.0	0	<good>100%</good> increased stardust regeneration.
+effect|STARDUST_REGENERATION_PERCENT|-10.0	0	<bad>10%</bad> reduced stardust regeneration.
+effect|STARDUST_REGENERATION_PERCENT|-12.5	0	<bad>12.5%</bad> reduced stardust regeneration.
 effect|STRIKECRAFT_DAMAGE_PER_LOST_STRIKECRAFT_PERCENT|1.0	0	Strikecraft launched from this ship deal <good>1%</good> increased damage for each strikecraft this ship lost in the last <hl>20</hl> seconds, up to a maximum of <hl>20</hl> strikecraft.
 effect|STRIKECRAFT_DAMAGE_PER_LOST_STRIKECRAFT_PERCENT|10.0	0	Strikecraft launched from this ship deal <good>10%</good> increased damage for each strikecraft this ship lost in the last <hl>20</hl> seconds, up to a maximum of <hl>20</hl> strikecraft.
 effect|STRIKECRAFT_DAMAGE_PER_LOST_STRIKECRAFT_PERCENT|12.5	0	Strikecraft launched from this ship deal <good>12.5%</good> increased damage for each strikecraft this ship lost in the last <hl>20</hl> seconds, up to a maximum of <hl>20</hl> strikecraft.
@@ -3796,6 +3832,12 @@ effect|STRIKECRAFT_WEAPON_DAMAGE_PER_NEARBY_STRIKECRAFT_MAX_FLAT|12.5	0	<good>+1
 effect|STRIKECRAFT_WEAPON_DAMAGE_PER_NEARBY_STRIKECRAFT_MAX_FLAT|100.0	0	<good>+100%</good> to the maximum weapon damage strikecraft launched from this ship gain from nearby allied strikecraft.
 effect|STRIKECRAFT_WEAPON_DAMAGE_PER_NEARBY_STRIKECRAFT_MAX_FLAT|-10.0	0	<good>+-10%</good> to the maximum weapon damage strikecraft launched from this ship gain from nearby allied strikecraft.
 effect|STRIKECRAFT_WEAPON_DAMAGE_PER_NEARBY_STRIKECRAFT_MAX_FLAT|-12.5	0	<good>+-12.5%</good> to the maximum weapon damage strikecraft launched from this ship gain from nearby allied strikecraft.
+effect|SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT|1.0	0	Missile and synergy weapons fire and reload <good>1%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+effect|SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT|10.0	0	Missile and synergy weapons fire and reload <good>10%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+effect|SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT|12.5	0	Missile and synergy weapons fire and reload <good>12.5%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+effect|SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT|100.0	0	Missile and synergy weapons fire and reload <good>100%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+effect|SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT|-10.0	0	Missile and synergy weapons fire and reload <good>-10%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+effect|SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT|-12.5	0	Missile and synergy weapons fire and reload <good>-12.5%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
 effect|SUPPLIES_PER_MONTH_MULT|1.0	1	<good>1%</good> more supply use for maintenance.
 effect|SUPPLIES_PER_MONTH_MULT|10.0	1	<good>10%</good> more supply use for maintenance.
 effect|SUPPLIES_PER_MONTH_MULT|12.5	1	<good>12.5%</good> more supply use for maintenance.
@@ -5097,6 +5139,48 @@ type|armor|FRIGATE|0	0	<good>+15</good> to armor.
 type|armor|DESTROYER|0	0	<good>+30</good> to armor.
 type|armor|CRUISER|0	0	<good>+50</good> to armor.
 type|armor|CAPITAL_SHIP|0	0	<good>+75</good> to armor.
+flavour|armor_energizer_matrix	0	Nightcross Armory threads hardlight cells through the plating of its frontline hulls, so the flux a ship takes on is stored in its armor instead. The crew lifts a set from an NCA test hull, warning labels included.
+flavourAutomated|armor_energizer_matrix	0	Nightcross Armory threads hardlight cells through the plating of its frontline hulls, so the flux a ship takes on is stored in its armor instead. The refit crew lifts a set from an NCA test hull, warning labels included.
+type|armor_energizer_matrix|null|0	0	<good>50%</good> reduced hull, weapon and engine damage taken at full armor matrix charge.
+type-detail|armor_energizer_matrix|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Shunt</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Shield Shunt</node>
+type|armor_energizer_matrix|FRIGATE|0	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <good>+300</good> to armor for damage reduction calculation only\n• <good>50%</good> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+type-detail|armor_energizer_matrix|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Shunt</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Shield Shunt</node>
+type|armor_energizer_matrix|DESTROYER|0	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <good>+450</good> to armor for damage reduction calculation only\n• <good>50%</good> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+type-detail|armor_energizer_matrix|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Shunt</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Shield Shunt</node>
+type|armor_energizer_matrix|CRUISER|0	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <good>+600</good> to armor for damage reduction calculation only\n• <good>50%</good> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+type-detail|armor_energizer_matrix|CRUISER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Shunt</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Shield Shunt</node>
+type|armor_energizer_matrix|CAPITAL_SHIP|0	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <good>+800</good> to armor for damage reduction calculation only\n• <good>50%</good> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+type-detail|armor_energizer_matrix|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Shunt</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Shield Shunt</node>
+integrable|armor_energizer_matrix|null|0	0	<good>50%</good> reduced hull, weapon and engine damage taken at full armor matrix charge.
+integrable|armor_energizer_matrix|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|armor_energizer_matrix|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|armor_energizer_matrix|null|3	0	Instead grants <builtIn>60%</builtIn> reduced hull, weapon and engine damage taken at full armor matrix charge.
+integrable|armor_energizer_matrix|FRIGATE|0	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <good>+300</good> to armor for damage reduction calculation only\n• <good>50%</good> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+integrable|armor_energizer_matrix|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|armor_energizer_matrix|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|armor_energizer_matrix|FRIGATE|3	0	Instead grants: Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <builtIn>+375</builtIn> to armor for damage reduction calculation only\n• <builtIn>60%</builtIn> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+integrable|armor_energizer_matrix|DESTROYER|0	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <good>+450</good> to armor for damage reduction calculation only\n• <good>50%</good> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+integrable|armor_energizer_matrix|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|armor_energizer_matrix|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|armor_energizer_matrix|DESTROYER|3	0	Instead grants: Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <builtIn>+560</builtIn> to armor for damage reduction calculation only\n• <builtIn>60%</builtIn> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+integrable|armor_energizer_matrix|CRUISER|0	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <good>+600</good> to armor for damage reduction calculation only\n• <good>50%</good> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+integrable|armor_energizer_matrix|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|armor_energizer_matrix|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|armor_energizer_matrix|CRUISER|3	0	Instead grants: Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <builtIn>+750</builtIn> to armor for damage reduction calculation only\n• <builtIn>60%</builtIn> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+integrable|armor_energizer_matrix|CAPITAL_SHIP|0	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <good>+800</good> to armor for damage reduction calculation only\n• <good>50%</good> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+integrable|armor_energizer_matrix|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|armor_energizer_matrix|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|armor_energizer_matrix|CAPITAL_SHIP|3	0	Instead grants: Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <builtIn>+1000</builtIn> to armor for damage reduction calculation only\n• <builtIn>60%</builtIn> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+integrated|armor_energizer_matrix|null|0	0	<builtIn>Integrated</builtIn>
+integrated|armor_energizer_matrix|null|1	0	<builtIn>60%</builtIn> reduced hull, weapon and engine damage taken at full armor matrix charge.
+integrated|armor_energizer_matrix|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|armor_energizer_matrix|FRIGATE|1	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <builtIn>+375</builtIn> to armor for damage reduction calculation only\n• <builtIn>60%</builtIn> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+integrated|armor_energizer_matrix|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|armor_energizer_matrix|DESTROYER|1	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <builtIn>+560</builtIn> to armor for damage reduction calculation only\n• <builtIn>60%</builtIn> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+integrated|armor_energizer_matrix|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|armor_energizer_matrix|CRUISER|1	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <builtIn>+750</builtIn> to armor for damage reduction calculation only\n• <builtIn>60%</builtIn> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
+integrated|armor_energizer_matrix|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|armor_energizer_matrix|CAPITAL_SHIP|1	0	Hard flux gained charges an armor matrix, up to <hl>1000/2500/5000/10000</hl> charge. At full charge:\n• <builtIn>+1000</builtIn> to armor for damage reduction calculation only\n• <builtIn>60%</builtIn> reduced hull, weapon and engine damage taken\nWeaker below full charge. The charge drains by <hl>10</hl> per second while shields are down and the ship is not phased, and by <hl>70%</hl> of the damage of each hit not taken by shields.
 type|armored_weapon_mounts|null|0	0	<good>10%</good> increased armor.
 type|armored_weapon_mounts|null|1	0	<good>80%</good> increased weapon durability.
 type|armored_weapon_mounts|null|2	0	<bad>25%</bad> less weapon turn rate.
@@ -5664,88 +5748,6 @@ type|beam_weapon_damage|FRIGATE|0	0	<good>3%</good> increased beam weapon damage
 type|beam_weapon_damage|DESTROYER|0	0	<good>3%</good> increased beam weapon damage.
 type|beam_weapon_damage|CRUISER|0	0	<good>3%</good> increased beam weapon damage.
 type|beam_weapon_damage|CAPITAL_SHIP|0	0	<good>3%</good> increased beam weapon damage.
-flavour|beautiful_nightmare	0	Stargazers fight hardest when they are dying, and the Stardust Core recovered from one, the remains of what was once a person, shows the crew how to strip the ship's safeties the moment its hull starts to fail.
-flavourAutomated|beautiful_nightmare	0	Stargazers fight hardest when they are dying. The Stardust Core recovered from one, the remains of what was once a person, holds the routine that strips a ship's safeties the moment its hull starts to fail. The ship's core runs it without hesitation.
-type|beautiful_nightmare|null|0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>25%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-type|beautiful_nightmare|null|1	0	<good>15%</good> increased flux dissipation during Terminal Descent.
-type|beautiful_nightmare|null|2	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
-type|beautiful_nightmare|null|3	0	<bad>10%</bad> increased damage taken by shields during Terminal Descent.
-type|beautiful_nightmare|FRIGATE|0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>25%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-type|beautiful_nightmare|FRIGATE|1	0	<good>15%</good> increased flux dissipation during Terminal Descent.
-type|beautiful_nightmare|FRIGATE|2	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
-type|beautiful_nightmare|FRIGATE|3	0	<bad>10%</bad> increased damage taken by shields during Terminal Descent.
-type|beautiful_nightmare|DESTROYER|0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>25%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-type|beautiful_nightmare|DESTROYER|1	0	<good>15%</good> increased flux dissipation during Terminal Descent.
-type|beautiful_nightmare|DESTROYER|2	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
-type|beautiful_nightmare|DESTROYER|3	0	<bad>10%</bad> increased damage taken by shields during Terminal Descent.
-type|beautiful_nightmare|CRUISER|0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>25%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-type|beautiful_nightmare|CRUISER|1	0	<good>15%</good> increased flux dissipation during Terminal Descent.
-type|beautiful_nightmare|CRUISER|2	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
-type|beautiful_nightmare|CRUISER|3	0	<bad>10%</bad> increased damage taken by shields during Terminal Descent.
-type|beautiful_nightmare|CAPITAL_SHIP|0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>25%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-type|beautiful_nightmare|CAPITAL_SHIP|1	0	<good>15%</good> increased flux dissipation during Terminal Descent.
-type|beautiful_nightmare|CAPITAL_SHIP|2	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
-type|beautiful_nightmare|CAPITAL_SHIP|3	0	<bad>10%</bad> increased damage taken by shields during Terminal Descent.
-integrable|beautiful_nightmare|null|0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>25%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-integrable|beautiful_nightmare|null|1	0	<good>15%</good> increased flux dissipation during Terminal Descent.
-integrable|beautiful_nightmare|null|2	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
-integrable|beautiful_nightmare|null|3	0	<bad>10%</bad> increased damage taken by shields during Terminal Descent.
-integrable|beautiful_nightmare|null|4	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|beautiful_nightmare|null|5	0	<muted>When integrated, for 2 story points:</muted>
-integrable|beautiful_nightmare|null|6	0	No longer grants <bad>10%</bad> increased damage taken by shields during Terminal Descent.
-integrable|beautiful_nightmare|FRIGATE|0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>25%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-integrable|beautiful_nightmare|FRIGATE|1	0	<good>15%</good> increased flux dissipation during Terminal Descent.
-integrable|beautiful_nightmare|FRIGATE|2	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
-integrable|beautiful_nightmare|FRIGATE|3	0	<bad>10%</bad> increased damage taken by shields during Terminal Descent.
-integrable|beautiful_nightmare|FRIGATE|4	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|beautiful_nightmare|FRIGATE|5	0	<muted>When integrated, for 2 story points:</muted>
-integrable|beautiful_nightmare|FRIGATE|6	0	No longer grants <bad>10%</bad> increased damage taken by shields during Terminal Descent.
-integrable|beautiful_nightmare|DESTROYER|0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>25%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-integrable|beautiful_nightmare|DESTROYER|1	0	<good>15%</good> increased flux dissipation during Terminal Descent.
-integrable|beautiful_nightmare|DESTROYER|2	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
-integrable|beautiful_nightmare|DESTROYER|3	0	<bad>10%</bad> increased damage taken by shields during Terminal Descent.
-integrable|beautiful_nightmare|DESTROYER|4	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|beautiful_nightmare|DESTROYER|5	0	<muted>When integrated, for 2 story points:</muted>
-integrable|beautiful_nightmare|DESTROYER|6	0	No longer grants <bad>10%</bad> increased damage taken by shields during Terminal Descent.
-integrable|beautiful_nightmare|CRUISER|0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>25%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-integrable|beautiful_nightmare|CRUISER|1	0	<good>15%</good> increased flux dissipation during Terminal Descent.
-integrable|beautiful_nightmare|CRUISER|2	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
-integrable|beautiful_nightmare|CRUISER|3	0	<bad>10%</bad> increased damage taken by shields during Terminal Descent.
-integrable|beautiful_nightmare|CRUISER|4	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|beautiful_nightmare|CRUISER|5	0	<muted>When integrated, for 2 story points:</muted>
-integrable|beautiful_nightmare|CRUISER|6	0	No longer grants <bad>10%</bad> increased damage taken by shields during Terminal Descent.
-integrable|beautiful_nightmare|CAPITAL_SHIP|0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>25%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-integrable|beautiful_nightmare|CAPITAL_SHIP|1	0	<good>15%</good> increased flux dissipation during Terminal Descent.
-integrable|beautiful_nightmare|CAPITAL_SHIP|2	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
-integrable|beautiful_nightmare|CAPITAL_SHIP|3	0	<bad>10%</bad> increased damage taken by shields during Terminal Descent.
-integrable|beautiful_nightmare|CAPITAL_SHIP|4	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|beautiful_nightmare|CAPITAL_SHIP|5	0	<muted>When integrated, for 2 story points:</muted>
-integrable|beautiful_nightmare|CAPITAL_SHIP|6	0	No longer grants <bad>10%</bad> increased damage taken by shields during Terminal Descent.
-integrated|beautiful_nightmare|null|0	0	<builtIn>Integrated</builtIn>
-integrated|beautiful_nightmare|null|1	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>25%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-integrated|beautiful_nightmare|null|2	0	<good>15%</good> increased flux dissipation during Terminal Descent.
-integrated|beautiful_nightmare|null|3	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
-integrated|beautiful_nightmare|null|4	0	No longer grants <bad>10%</bad> increased damage taken by shields during Terminal Descent.
-integrated|beautiful_nightmare|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|beautiful_nightmare|FRIGATE|1	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>25%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-integrated|beautiful_nightmare|FRIGATE|2	0	<good>15%</good> increased flux dissipation during Terminal Descent.
-integrated|beautiful_nightmare|FRIGATE|3	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
-integrated|beautiful_nightmare|FRIGATE|4	0	No longer grants <bad>10%</bad> increased damage taken by shields during Terminal Descent.
-integrated|beautiful_nightmare|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|beautiful_nightmare|DESTROYER|1	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>25%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-integrated|beautiful_nightmare|DESTROYER|2	0	<good>15%</good> increased flux dissipation during Terminal Descent.
-integrated|beautiful_nightmare|DESTROYER|3	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
-integrated|beautiful_nightmare|DESTROYER|4	0	No longer grants <bad>10%</bad> increased damage taken by shields during Terminal Descent.
-integrated|beautiful_nightmare|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|beautiful_nightmare|CRUISER|1	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>25%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-integrated|beautiful_nightmare|CRUISER|2	0	<good>15%</good> increased flux dissipation during Terminal Descent.
-integrated|beautiful_nightmare|CRUISER|3	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
-integrated|beautiful_nightmare|CRUISER|4	0	No longer grants <bad>10%</bad> increased damage taken by shields during Terminal Descent.
-integrated|beautiful_nightmare|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|beautiful_nightmare|CAPITAL_SHIP|1	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>25%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-integrated|beautiful_nightmare|CAPITAL_SHIP|2	0	<good>15%</good> increased flux dissipation during Terminal Descent.
-integrated|beautiful_nightmare|CAPITAL_SHIP|3	0	<good>15%</good> increased ship system charge regeneration during Terminal Descent.
-integrated|beautiful_nightmare|CAPITAL_SHIP|4	0	No longer grants <bad>10%</bad> increased damage taken by shields during Terminal Descent.
 flavour|bereaver_focal_lens	0	Every IX Bereaver missile carries a single-use Daythorn emitter behind a focal lens. Picking through unexploded duds after an engagement with the Battlegroup, your crew recovers enough lenses to fit to the warheads of this ship's missiles. Without the emitter they are a crude imitation, but they still sharpen the blast.
 flavourAutomated|bereaver_focal_lens	0	Every IX Bereaver missile carries a single-use Daythorn emitter behind a focal lens. The ship's core logs the lenses in unexploded duds and has the refit crew fit them to the warheads of this ship's missiles. Without the emitter they are a crude imitation. The core accepts the trade.
 type|bereaver_focal_lens|null|0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>25%</good> of the missile's damage as energy damage.
@@ -6020,48 +6022,6 @@ integrated|borrowed_grace|CAPITAL_SHIP|1	0	Every <hl>100</hl> armor and hull dam
 integrated|borrowed_grace|CAPITAL_SHIP|2	0	<good>20%</good> increased weapon durability.
 integrated|borrowed_grace|CAPITAL_SHIP|3	1	<bad>20%</bad> reduced weapon and engine repair time.
 integrated|borrowed_grace|CAPITAL_SHIP|4	1	No longer grants <good>20%</good> more damage taken by shields.
-flavour|candles_grace_replica	0	Inside a recovered Ancient Prototype, where every conduit converges on a perfectly spherical void, the crew finds the Candle's Grace device that drags at the timeflow of anything near it. Who or what Candle's Grace was is not recorded, and the replica is mostly guesswork.
-flavourAutomated|candles_grace_replica	0	Inside a recovered Ancient Prototype, where every conduit converges on a perfectly spherical void, the refit crew finds the Candle's Grace device that drags at the timeflow of anything near it. Who or what Candle's Grace was is not recorded, and the replica is mostly guesswork.
-type|candles_grace_replica|null|0	0	Enemy ships within <hl>1500</hl> su have up to <good>5%</good> less time flow, strongest at close range, or up to <good>10%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-type-detail|candles_grace_replica|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Gravitational Drag</hullmod>
-type|candles_grace_replica|FRIGATE|0	0	Enemy ships within <hl>1500</hl> su have up to <good>5%</good> less time flow, strongest at close range, or up to <good>10%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-type-detail|candles_grace_replica|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Gravitational Drag</hullmod>
-type|candles_grace_replica|DESTROYER|0	0	Enemy ships within <hl>1500</hl> su have up to <good>5%</good> less time flow, strongest at close range, or up to <good>10%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-type-detail|candles_grace_replica|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Gravitational Drag</hullmod>
-type|candles_grace_replica|CRUISER|0	0	Enemy ships within <hl>1500</hl> su have up to <good>5%</good> less time flow, strongest at close range, or up to <good>10%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-type-detail|candles_grace_replica|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Gravitational Drag</hullmod>
-type|candles_grace_replica|CAPITAL_SHIP|0	0	Enemy ships within <hl>1500</hl> su have up to <good>5%</good> less time flow, strongest at close range, or up to <good>10%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-type-detail|candles_grace_replica|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Gravitational Drag</hullmod>
-integrable|candles_grace_replica|null|0	0	Enemy ships within <hl>1500</hl> su have up to <good>5%</good> less time flow, strongest at close range, or up to <good>10%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-integrable|candles_grace_replica|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|candles_grace_replica|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|candles_grace_replica|null|3	0	Instead grants: Enemy ships within <hl>1500</hl> su have up to <builtIn>8%</builtIn> less time flow, strongest at close range, or up to <builtIn>16%</builtIn> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-integrable|candles_grace_replica|FRIGATE|0	0	Enemy ships within <hl>1500</hl> su have up to <good>5%</good> less time flow, strongest at close range, or up to <good>10%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-integrable|candles_grace_replica|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|candles_grace_replica|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|candles_grace_replica|FRIGATE|3	0	Instead grants: Enemy ships within <hl>1500</hl> su have up to <builtIn>8%</builtIn> less time flow, strongest at close range, or up to <builtIn>16%</builtIn> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-integrable|candles_grace_replica|DESTROYER|0	0	Enemy ships within <hl>1500</hl> su have up to <good>5%</good> less time flow, strongest at close range, or up to <good>10%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-integrable|candles_grace_replica|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|candles_grace_replica|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|candles_grace_replica|DESTROYER|3	0	Instead grants: Enemy ships within <hl>1500</hl> su have up to <builtIn>8%</builtIn> less time flow, strongest at close range, or up to <builtIn>16%</builtIn> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-integrable|candles_grace_replica|CRUISER|0	0	Enemy ships within <hl>1500</hl> su have up to <good>5%</good> less time flow, strongest at close range, or up to <good>10%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-integrable|candles_grace_replica|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|candles_grace_replica|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|candles_grace_replica|CRUISER|3	0	Instead grants: Enemy ships within <hl>1500</hl> su have up to <builtIn>8%</builtIn> less time flow, strongest at close range, or up to <builtIn>16%</builtIn> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-integrable|candles_grace_replica|CAPITAL_SHIP|0	0	Enemy ships within <hl>1500</hl> su have up to <good>5%</good> less time flow, strongest at close range, or up to <good>10%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-integrable|candles_grace_replica|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|candles_grace_replica|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|candles_grace_replica|CAPITAL_SHIP|3	0	Instead grants: Enemy ships within <hl>1500</hl> su have up to <builtIn>8%</builtIn> less time flow, strongest at close range, or up to <builtIn>16%</builtIn> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-integrated|candles_grace_replica|null|0	0	<builtIn>Integrated</builtIn>
-integrated|candles_grace_replica|null|1	0	Enemy ships within <hl>1500</hl> su have up to <builtIn>8%</builtIn> less time flow, strongest at close range, or up to <builtIn>16%</builtIn> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-integrated|candles_grace_replica|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|candles_grace_replica|FRIGATE|1	0	Enemy ships within <hl>1500</hl> su have up to <builtIn>8%</builtIn> less time flow, strongest at close range, or up to <builtIn>16%</builtIn> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-integrated|candles_grace_replica|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|candles_grace_replica|DESTROYER|1	0	Enemy ships within <hl>1500</hl> su have up to <builtIn>8%</builtIn> less time flow, strongest at close range, or up to <builtIn>16%</builtIn> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-integrated|candles_grace_replica|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|candles_grace_replica|CRUISER|1	0	Enemy ships within <hl>1500</hl> su have up to <builtIn>8%</builtIn> less time flow, strongest at close range, or up to <builtIn>16%</builtIn> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-integrated|candles_grace_replica|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|candles_grace_replica|CAPITAL_SHIP|1	0	Enemy ships within <hl>1500</hl> su have up to <builtIn>8%</builtIn> less time flow, strongest at close range, or up to <builtIn>16%</builtIn> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
 type|cargo_capacity|FRIGATE|0	0	<good>+5</good> to cargo capacity.
 type|cargo_capacity|DESTROYER|0	0	<good>+15</good> to cargo capacity.
 type|cargo_capacity|CRUISER|0	0	<good>+25</good> to cargo capacity.
@@ -6705,43 +6665,37 @@ integrated|converted_hangar|CAPITAL_SHIP|4	0	The strikecraft replacement rate bo
 integrated|converted_hangar|CAPITAL_SHIP|5	1	<good>+40%</good> of base refit time to strikecraft relaunch time.
 integrated|converted_hangar|CAPITAL_SHIP|6	1	<good>+20</good> to minimum crew required.
 integrated|converted_hangar|CAPITAL_SHIP|7	1	<good>+1</good> to deployment points and supplies to recover for every <hl>6</hl> ordnance points of strikecraft wings, at least <good>+1</good>. Combat readiness lost per deployment rises with it.
-flavour|corrosion_beam	0	A corrosion emitter salvaged from a Stargazer wreck still drags stardust through whatever it touches, and the crew tunes this ship's beams to do the same.
-flavourAutomated|corrosion_beam	0	A corrosion emitter salvaged from a Stargazer wreck still drags stardust through whatever it touches, and the refit crew tunes this ship's beams to do the same.
-type|corrosion_beam|null|0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
-type|corrosion_beam|FRIGATE|0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
-type|corrosion_beam|DESTROYER|0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
-type|corrosion_beam|CRUISER|0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
-type|corrosion_beam|CAPITAL_SHIP|0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
-integrable|corrosion_beam|null|0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
-integrable|corrosion_beam|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|corrosion_beam|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|corrosion_beam|null|3	0	Instead grants: Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <builtIn>21</builtIn> of this ship's motes fly at once.
-integrable|corrosion_beam|FRIGATE|0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
-integrable|corrosion_beam|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|corrosion_beam|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|corrosion_beam|FRIGATE|3	0	Instead grants: Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <builtIn>21</builtIn> of this ship's motes fly at once.
-integrable|corrosion_beam|DESTROYER|0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
-integrable|corrosion_beam|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|corrosion_beam|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|corrosion_beam|DESTROYER|3	0	Instead grants: Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <builtIn>21</builtIn> of this ship's motes fly at once.
-integrable|corrosion_beam|CRUISER|0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
-integrable|corrosion_beam|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|corrosion_beam|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|corrosion_beam|CRUISER|3	0	Instead grants: Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <builtIn>21</builtIn> of this ship's motes fly at once.
-integrable|corrosion_beam|CAPITAL_SHIP|0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
-integrable|corrosion_beam|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|corrosion_beam|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|corrosion_beam|CAPITAL_SHIP|3	0	Instead grants: Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <builtIn>21</builtIn> of this ship's motes fly at once.
-integrated|corrosion_beam|null|0	0	<builtIn>Integrated</builtIn>
-integrated|corrosion_beam|null|1	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <builtIn>21</builtIn> of this ship's motes fly at once.
-integrated|corrosion_beam|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|corrosion_beam|FRIGATE|1	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <builtIn>21</builtIn> of this ship's motes fly at once.
-integrated|corrosion_beam|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|corrosion_beam|DESTROYER|1	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <builtIn>21</builtIn> of this ship's motes fly at once.
-integrated|corrosion_beam|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|corrosion_beam|CRUISER|1	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <builtIn>21</builtIn> of this ship's motes fly at once.
-integrated|corrosion_beam|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|corrosion_beam|CAPITAL_SHIP|1	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>200</good> energy damage and <good>200</good> EMP. At most <builtIn>21</builtIn> of this ship's motes fly at once.
+itemCost|cosmic_shunt	0	Costs 1 na_stardust_core to allocate, returned when unallocated.
+type-detail|cosmic_shunt|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Cosmic Shunt</hullmod>
+type-detail|cosmic_shunt|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Cosmic Shunt</hullmod>
+type-detail|cosmic_shunt|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Cosmic Shunt</hullmod>
+type-detail|cosmic_shunt|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Cosmic Shunt</hullmod>
+type-detail|cosmic_shunt|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Cosmic Shunt</hullmod>
+integrable|cosmic_shunt|null|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cosmic_shunt|null|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cosmic_shunt|null|2	0	In addition, grants <builtIn>50%</builtIn> increased stardust capacity.
+integrable|cosmic_shunt|FRIGATE|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cosmic_shunt|FRIGATE|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cosmic_shunt|FRIGATE|2	0	In addition, grants <builtIn>50%</builtIn> increased stardust capacity.
+integrable|cosmic_shunt|DESTROYER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cosmic_shunt|DESTROYER|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cosmic_shunt|DESTROYER|2	0	In addition, grants <builtIn>50%</builtIn> increased stardust capacity.
+integrable|cosmic_shunt|CRUISER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cosmic_shunt|CRUISER|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cosmic_shunt|CRUISER|2	0	In addition, grants <builtIn>50%</builtIn> increased stardust capacity.
+integrable|cosmic_shunt|CAPITAL_SHIP|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cosmic_shunt|CAPITAL_SHIP|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cosmic_shunt|CAPITAL_SHIP|2	0	In addition, grants <builtIn>50%</builtIn> increased stardust capacity.
+integrated|cosmic_shunt|null|0	0	<builtIn>Integrated</builtIn>
+integrated|cosmic_shunt|null|1	0	<builtIn>50%</builtIn> increased stardust capacity.
+integrated|cosmic_shunt|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|cosmic_shunt|FRIGATE|1	0	<builtIn>50%</builtIn> increased stardust capacity.
+integrated|cosmic_shunt|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|cosmic_shunt|DESTROYER|1	0	<builtIn>50%</builtIn> increased stardust capacity.
+integrated|cosmic_shunt|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|cosmic_shunt|CRUISER|1	0	<builtIn>50%</builtIn> increased stardust capacity.
+integrated|cosmic_shunt|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|cosmic_shunt|CAPITAL_SHIP|1	0	<builtIn>50%</builtIn> increased stardust capacity.
 flavour|countless_cycles	0	The derelict drones still on patrol have flown countless cycles on patchwork and failing parts. Copying how their maintenance routines route around each broken system, the crew learns to field a worn ship with far less ceremony.
 flavourAutomated|countless_cycles	0	The ship's core logs the maintenance routines recovered from a drone that has flown countless cycles on failing parts, and indexes how each one routes around a broken system. It indexes the routines for its own systems without comment.
 type|countless_cycles|null|0	1	<bad>2%</bad> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
@@ -8283,6 +8237,37 @@ integrated|dormant_repair_cycle|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|dormant_repair_cycle|CRUISER|1	0	Armor cells not hit for <hl>5</hl> seconds repair <builtIn>0.7%</builtIn> of their maximum armor per second while no enemy ship is within <hl>1500</hl> su, adding <bad>1</bad> hard flux per point repaired, up to <hl>20%</hl> of this ship's total armor per deployment.
 integrated|dormant_repair_cycle|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|dormant_repair_cycle|CAPITAL_SHIP|1	0	Armor cells not hit for <hl>5</hl> seconds repair <builtIn>0.7%</builtIn> of their maximum armor per second while no enemy ship is within <hl>1500</hl> su, adding <bad>1</bad> hard flux per point repaired, up to <hl>20%</hl> of this ship's total armor per deployment.
+itemCost|dream_eater	0	Costs 1 na_stardust_core to allocate, returned when unallocated.
+type-detail|dream_eater|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Dream Eater</hullmod>
+type-detail|dream_eater|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Dream Eater</hullmod>
+type-detail|dream_eater|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Dream Eater</hullmod>
+type-detail|dream_eater|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Dream Eater</hullmod>
+type-detail|dream_eater|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Dream Eater</hullmod>
+integrable|dream_eater|null|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|dream_eater|null|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|dream_eater|null|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust regeneration.
+integrable|dream_eater|FRIGATE|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|dream_eater|FRIGATE|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|dream_eater|FRIGATE|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust regeneration.
+integrable|dream_eater|DESTROYER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|dream_eater|DESTROYER|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|dream_eater|DESTROYER|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust regeneration.
+integrable|dream_eater|CRUISER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|dream_eater|CRUISER|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|dream_eater|CRUISER|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust regeneration.
+integrable|dream_eater|CAPITAL_SHIP|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|dream_eater|CAPITAL_SHIP|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|dream_eater|CAPITAL_SHIP|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust regeneration.
+integrated|dream_eater|null|0	0	<builtIn>Integrated</builtIn>
+integrated|dream_eater|null|1	0	<builtIn>25%</builtIn> increased stardust regeneration.
+integrated|dream_eater|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|dream_eater|FRIGATE|1	0	<builtIn>25%</builtIn> increased stardust regeneration.
+integrated|dream_eater|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|dream_eater|DESTROYER|1	0	<builtIn>25%</builtIn> increased stardust regeneration.
+integrated|dream_eater|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|dream_eater|CRUISER|1	0	<builtIn>25%</builtIn> increased stardust regeneration.
+integrated|dream_eater|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|dream_eater|CAPITAL_SHIP|1	0	<builtIn>25%</builtIn> increased stardust regeneration.
 flavour|dynamic_grid	0	Nightcross Armory fits its dynamic coils to almost every hull it builds and never sells them on their own, so the crew pulls a set from a boarded Nightcross wreck. The warranty, naturally, does not cover third-party installation.
 flavourAutomated|dynamic_grid	0	Nightcross Armory fits its dynamic coils to almost every hull it builds and never sells them on their own, so the refit crew pulls a set from a boarded Nightcross wreck. The warranty, naturally, does not cover third-party installation, least of all into a machine.
 type|dynamic_grid|null|0	0	Once shields have been down for <hl>0.75/1.1/2/3</hl> seconds while not venting or overloaded, <good>15%</good> increased energy weapon rate of fire and <good>15%</good> reduced energy weapon flux cost.
@@ -9996,15 +9981,15 @@ integrated|flux_shunt_coupling|CAPITAL_SHIP|1	0	When this ship's system activate
 flavour|fragment_coordinator	0	Processing units taken from Threat wrecks let the ship's swarm hold together in far greater numbers.
 itemCost|fragment_coordinator	0	Costs 1 threat_processing_unit to allocate, returned when unallocated.
 type|fragment_coordinator|null|0	0	<good>60%</good> increased fragment swarm size.
-type-detail|fragment_coordinator|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>
+type-detail|fragment_coordinator|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Stardust Nebula</node>
 type|fragment_coordinator|FRIGATE|0	0	<good>60%</good> increased fragment swarm size.
-type-detail|fragment_coordinator|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>
+type-detail|fragment_coordinator|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Stardust Nebula</node>
 type|fragment_coordinator|DESTROYER|0	0	<good>60%</good> increased fragment swarm size.
-type-detail|fragment_coordinator|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>
+type-detail|fragment_coordinator|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Stardust Nebula</node>
 type|fragment_coordinator|CRUISER|0	0	<good>60%</good> increased fragment swarm size.
-type-detail|fragment_coordinator|CRUISER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>
+type-detail|fragment_coordinator|CRUISER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Stardust Nebula</node>
 type|fragment_coordinator|CAPITAL_SHIP|0	0	<good>60%</good> increased fragment swarm size.
-type-detail|fragment_coordinator|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>
+type-detail|fragment_coordinator|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Stardust Nebula</node>
 integrable|fragment_coordinator|null|0	0	<good>60%</good> increased fragment swarm size.
 integrable|fragment_coordinator|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|fragment_coordinator|null|2	0	<muted>When integrated, for 2 story points:</muted>
@@ -10043,15 +10028,15 @@ type|fragment_replacement_rate|CAPITAL_SHIP|0	0	<good>5%</good> increased fragme
 flavour|fragment_swarm	0	A fabricator pulled from a Threat wreck still builds fragments when it is fed. Seated in the hull, it keeps a swarm of them roiling around the ship to feed fragment weapons.
 itemCost|fragment_swarm	0	Costs 1 fragment_fabricator to allocate, returned when unallocated.
 type-detail|fragment_swarm|null|0	0	Can't be allocated on phase ships.
-type-detail|fragment_swarm|null|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Swarm</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
+type-detail|fragment_swarm|null|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Swarm</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
 type-detail|fragment_swarm|FRIGATE|0	0	Can't be allocated on phase ships.
-type-detail|fragment_swarm|FRIGATE|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Swarm</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
+type-detail|fragment_swarm|FRIGATE|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Swarm</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
 type-detail|fragment_swarm|DESTROYER|0	0	Can't be allocated on phase ships.
-type-detail|fragment_swarm|DESTROYER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Swarm</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
+type-detail|fragment_swarm|DESTROYER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Swarm</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
 type-detail|fragment_swarm|CRUISER|0	0	Can't be allocated on phase ships.
-type-detail|fragment_swarm|CRUISER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Swarm</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
+type-detail|fragment_swarm|CRUISER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Swarm</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
 type-detail|fragment_swarm|CAPITAL_SHIP|0	0	Can't be allocated on phase ships.
-type-detail|fragment_swarm|CAPITAL_SHIP|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Swarm</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
+type-detail|fragment_swarm|CAPITAL_SHIP|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Fragment Swarm</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
 integrable|fragment_swarm|null|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|fragment_swarm|null|1	0	<muted>When integrated, for 2 story points:</muted>
 integrable|fragment_swarm|null|2	0	In addition, grants <builtIn>10%</builtIn> reduced damage taken by shields while this ship's fragment swarm has fragments, spending <hl>1</hl> fragment for every <hl>30</hl> damage absorbed.
@@ -10351,43 +10336,6 @@ integrated|fuel_additive|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|fuel_additive|CAPITAL_SHIP|1	0	<builtIn>+2</builtIn> to max burn level.
 integrated|fuel_additive|CAPITAL_SHIP|2	1	<bad>25%</bad> less fuel consumption rate.
 integrated|fuel_additive|CAPITAL_SHIP|3	1	<good>15%</good> more supply use for maintenance.
-flavour|furor_machinae	0	Combat recordings pulled from a Stargazer's data core show its fire rate climbing with every hit, as if something inside it were growing angrier. The crew rewires this ship's fire control to chase the same rhythm, and tries not to wonder what it is chasing.
-flavourAutomated|furor_machinae	0	Combat recordings pulled from a Stargazer's data core show its fire rate climbing with every hit, as if something inside it were growing angrier. The ship's core matches the rhythm exactly. It does not wonder what it is matching.
-type|furor_machinae|null|0	0	Damage dealt to enemy ships builds fury, granting up to <good>15%</good> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-type|furor_machinae|FRIGATE|0	0	Damage dealt to enemy ships builds fury, granting up to <good>15%</good> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-type|furor_machinae|DESTROYER|0	0	Damage dealt to enemy ships builds fury, granting up to <good>15%</good> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-type|furor_machinae|CRUISER|0	0	Damage dealt to enemy ships builds fury, granting up to <good>15%</good> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-type|furor_machinae|CAPITAL_SHIP|0	0	Damage dealt to enemy ships builds fury, granting up to <good>15%</good> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-integrable|furor_machinae|null|0	0	Damage dealt to enemy ships builds fury, granting up to <good>15%</good> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-integrable|furor_machinae|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|furor_machinae|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|furor_machinae|null|3	0	Instead grants: Damage dealt to enemy ships builds fury, granting up to <builtIn>20%</builtIn> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-integrable|furor_machinae|FRIGATE|0	0	Damage dealt to enemy ships builds fury, granting up to <good>15%</good> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-integrable|furor_machinae|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|furor_machinae|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|furor_machinae|FRIGATE|3	0	Instead grants: Damage dealt to enemy ships builds fury, granting up to <builtIn>20%</builtIn> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-integrable|furor_machinae|DESTROYER|0	0	Damage dealt to enemy ships builds fury, granting up to <good>15%</good> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-integrable|furor_machinae|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|furor_machinae|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|furor_machinae|DESTROYER|3	0	Instead grants: Damage dealt to enemy ships builds fury, granting up to <builtIn>20%</builtIn> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-integrable|furor_machinae|CRUISER|0	0	Damage dealt to enemy ships builds fury, granting up to <good>15%</good> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-integrable|furor_machinae|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|furor_machinae|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|furor_machinae|CRUISER|3	0	Instead grants: Damage dealt to enemy ships builds fury, granting up to <builtIn>20%</builtIn> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-integrable|furor_machinae|CAPITAL_SHIP|0	0	Damage dealt to enemy ships builds fury, granting up to <good>15%</good> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-integrable|furor_machinae|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|furor_machinae|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|furor_machinae|CAPITAL_SHIP|3	0	Instead grants: Damage dealt to enemy ships builds fury, granting up to <builtIn>20%</builtIn> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-integrated|furor_machinae|null|0	0	<builtIn>Integrated</builtIn>
-integrated|furor_machinae|null|1	0	Damage dealt to enemy ships builds fury, granting up to <builtIn>20%</builtIn> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-integrated|furor_machinae|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|furor_machinae|FRIGATE|1	0	Damage dealt to enemy ships builds fury, granting up to <builtIn>20%</builtIn> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-integrated|furor_machinae|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|furor_machinae|DESTROYER|1	0	Damage dealt to enemy ships builds fury, granting up to <builtIn>20%</builtIn> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-integrated|furor_machinae|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|furor_machinae|CRUISER|1	0	Damage dealt to enemy ships builds fury, granting up to <builtIn>20%</builtIn> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
-integrated|furor_machinae|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|furor_machinae|CAPITAL_SHIP|1	0	Damage dealt to enemy ships builds fury, granting up to <builtIn>20%</builtIn> increased weapon rate of fire, full after <hl>2000/4000/8000/20000</hl> damage. Shield hits count at half, EMP at a quarter. Fury fades by <hl>1%</hl> per second.
 flavour|greater_high_tech_affinity	0	Flux lattices stripped from Remnant drones are a generation ahead of anything in the Tri-Tachyon catalogue. Tri-Tachyon is said to disagree.
 type|greater_high_tech_affinity|null|0	0	<good>+10</good> to High Tech Affinity.
 type|greater_high_tech_affinity|FRIGATE|0	0	<good>+10</good> to High Tech Affinity.
@@ -11980,58 +11928,6 @@ integrated|knights_charge|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|knights_charge|CAPITAL_SHIP|1	0	<good>20%</good> increased maneuverability.
 integrated|knights_charge|CAPITAL_SHIP|2	0	<builtIn>35%</builtIn> increased top speed.
 integrated|knights_charge|CAPITAL_SHIP|3	0	These effects only last for the first <hl>60</hl> seconds after the ship is deployed.
-flavour|language_of_the_lost	0	The broken transmissions Stargazer fleets whisper across every channel carry fragments of intrusion code. The crew learns to strip that code out and fire it back.
-flavourAutomated|language_of_the_lost	0	The broken transmissions Stargazer fleets whisper across every channel carry fragments of intrusion code. The ship's core strips that code out and fires it back.
-type|language_of_the_lost|null|0	0	<good>+1</good> to ECM rating.
-type|language_of_the_lost|null|1	0	Enemy ships within <hl>1000</hl> su have <good>5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
-type|language_of_the_lost|FRIGATE|0	0	<good>+1</good> to ECM rating.
-type|language_of_the_lost|FRIGATE|1	0	Enemy ships within <hl>1000</hl> su have <good>5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
-type|language_of_the_lost|DESTROYER|0	0	<good>+1</good> to ECM rating.
-type|language_of_the_lost|DESTROYER|1	0	Enemy ships within <hl>1000</hl> su have <good>5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
-type|language_of_the_lost|CRUISER|0	0	<good>+1</good> to ECM rating.
-type|language_of_the_lost|CRUISER|1	0	Enemy ships within <hl>1000</hl> su have <good>5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
-type|language_of_the_lost|CAPITAL_SHIP|0	0	<good>+1</good> to ECM rating.
-type|language_of_the_lost|CAPITAL_SHIP|1	0	Enemy ships within <hl>1000</hl> su have <good>5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
-integrable|language_of_the_lost|null|0	0	<good>+1</good> to ECM rating.
-integrable|language_of_the_lost|null|1	0	Enemy ships within <hl>1000</hl> su have <good>5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
-integrable|language_of_the_lost|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|language_of_the_lost|null|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|language_of_the_lost|null|4	0	Instead grants <builtIn>+2</builtIn> to ECM rating.
-integrable|language_of_the_lost|FRIGATE|0	0	<good>+1</good> to ECM rating.
-integrable|language_of_the_lost|FRIGATE|1	0	Enemy ships within <hl>1000</hl> su have <good>5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
-integrable|language_of_the_lost|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|language_of_the_lost|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|language_of_the_lost|FRIGATE|4	0	Instead grants <builtIn>+2</builtIn> to ECM rating.
-integrable|language_of_the_lost|DESTROYER|0	0	<good>+1</good> to ECM rating.
-integrable|language_of_the_lost|DESTROYER|1	0	Enemy ships within <hl>1000</hl> su have <good>5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
-integrable|language_of_the_lost|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|language_of_the_lost|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|language_of_the_lost|DESTROYER|4	0	Instead grants <builtIn>+2</builtIn> to ECM rating.
-integrable|language_of_the_lost|CRUISER|0	0	<good>+1</good> to ECM rating.
-integrable|language_of_the_lost|CRUISER|1	0	Enemy ships within <hl>1000</hl> su have <good>5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
-integrable|language_of_the_lost|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|language_of_the_lost|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|language_of_the_lost|CRUISER|4	0	Instead grants <builtIn>+2</builtIn> to ECM rating.
-integrable|language_of_the_lost|CAPITAL_SHIP|0	0	<good>+1</good> to ECM rating.
-integrable|language_of_the_lost|CAPITAL_SHIP|1	0	Enemy ships within <hl>1000</hl> su have <good>5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
-integrable|language_of_the_lost|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|language_of_the_lost|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|language_of_the_lost|CAPITAL_SHIP|4	0	Instead grants <builtIn>+2</builtIn> to ECM rating.
-integrated|language_of_the_lost|null|0	0	<builtIn>Integrated</builtIn>
-integrated|language_of_the_lost|null|1	0	<builtIn>+2</builtIn> to ECM rating.
-integrated|language_of_the_lost|null|2	0	Enemy ships within <hl>1000</hl> su have <good>5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
-integrated|language_of_the_lost|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|language_of_the_lost|FRIGATE|1	0	<builtIn>+2</builtIn> to ECM rating.
-integrated|language_of_the_lost|FRIGATE|2	0	Enemy ships within <hl>1000</hl> su have <good>5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
-integrated|language_of_the_lost|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|language_of_the_lost|DESTROYER|1	0	<builtIn>+2</builtIn> to ECM rating.
-integrated|language_of_the_lost|DESTROYER|2	0	Enemy ships within <hl>1000</hl> su have <good>5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
-integrated|language_of_the_lost|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|language_of_the_lost|CRUISER|1	0	<builtIn>+2</builtIn> to ECM rating.
-integrated|language_of_the_lost|CRUISER|2	0	Enemy ships within <hl>1000</hl> su have <good>5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
-integrated|language_of_the_lost|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|language_of_the_lost|CAPITAL_SHIP|1	0	<builtIn>+2</builtIn> to ECM rating.
-integrated|language_of_the_lost|CAPITAL_SHIP|2	0	Enemy ships within <hl>1000</hl> su have <good>5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
 flavour|league_picket_targeting	0	Studying the sensor pickets the League posts along its Hegemony border shows the crew how to slave energy weapon targeting to the ship's own sensors. The pickets are the one League institution every member world agrees to fund.
 flavourAutomated|league_picket_targeting	0	The ship's core logs the sweeps of the sensor pickets the League posts along its Hegemony border and slaves its energy weapon targeting to its own sensors on the same pattern. The pickets are the one League institution every member world agrees to fund.
 type|league_picket_targeting|null|0	0	<good>+1</good> to energy weapon range for every point of this ship's sensor strength.
@@ -14215,6 +14111,68 @@ integrated|pick_off_the_stragglers|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|pick_off_the_stragglers|CRUISER|1	0	<builtIn>20%</builtIn> increased damage to ships with no allies within <hl>1000</hl> su.
 integrated|pick_off_the_stragglers|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|pick_off_the_stragglers|CAPITAL_SHIP|1	0	<builtIn>20%</builtIn> increased damage to ships with no allies within <hl>1000</hl> su.
+flavour|plasma_aggregator	0	Nightcross techs pool the stray plasma from a ship's synergy mounts into one aggregator and feed it back to the guns. The crew copies the layout from a captured NCA refit manual, which lists it as a standard feature and prices it as an option.
+flavourAutomated|plasma_aggregator	0	Nightcross techs pool the stray plasma from a ship's synergy mounts into one aggregator and feed it back to the guns. The refit crew copies the layout from a captured NCA refit manual, which lists it as a standard feature and prices it as an option.
+type|plasma_aggregator|null|0	0	Synergy weapons fire <good>40%</good> faster, except sustained beams.
+type|plasma_aggregator|null|1	0	Synergy weapons and weapons in synergy mounts use <good>20%</good> less flux.
+type-detail|plasma_aggregator|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Plasma Aggregator</hullmod>
+type|plasma_aggregator|FRIGATE|0	0	Synergy weapons fire <good>40%</good> faster, except sustained beams.
+type|plasma_aggregator|FRIGATE|1	0	Synergy weapons and weapons in synergy mounts use <good>20%</good> less flux.
+type-detail|plasma_aggregator|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Plasma Aggregator</hullmod>
+type|plasma_aggregator|DESTROYER|0	0	Synergy weapons fire <good>40%</good> faster, except sustained beams.
+type|plasma_aggregator|DESTROYER|1	0	Synergy weapons and weapons in synergy mounts use <good>20%</good> less flux.
+type-detail|plasma_aggregator|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Plasma Aggregator</hullmod>
+type|plasma_aggregator|CRUISER|0	0	Synergy weapons fire <good>40%</good> faster, except sustained beams.
+type|plasma_aggregator|CRUISER|1	0	Synergy weapons and weapons in synergy mounts use <good>20%</good> less flux.
+type-detail|plasma_aggregator|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Plasma Aggregator</hullmod>
+type|plasma_aggregator|CAPITAL_SHIP|0	0	Synergy weapons fire <good>40%</good> faster, except sustained beams.
+type|plasma_aggregator|CAPITAL_SHIP|1	0	Synergy weapons and weapons in synergy mounts use <good>20%</good> less flux.
+type-detail|plasma_aggregator|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Plasma Aggregator</hullmod>
+integrable|plasma_aggregator|null|0	0	Synergy weapons fire <good>40%</good> faster, except sustained beams.
+integrable|plasma_aggregator|null|1	0	Synergy weapons and weapons in synergy mounts use <good>20%</good> less flux.
+integrable|plasma_aggregator|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|plasma_aggregator|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|plasma_aggregator|null|4	0	Instead grants: Synergy weapons fire <builtIn>50%</builtIn> faster, except sustained beams.
+integrable|plasma_aggregator|null|5	0	Instead grants: Synergy weapons and weapons in synergy mounts use <builtIn>25%</builtIn> less flux.
+integrable|plasma_aggregator|FRIGATE|0	0	Synergy weapons fire <good>40%</good> faster, except sustained beams.
+integrable|plasma_aggregator|FRIGATE|1	0	Synergy weapons and weapons in synergy mounts use <good>20%</good> less flux.
+integrable|plasma_aggregator|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|plasma_aggregator|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|plasma_aggregator|FRIGATE|4	0	Instead grants: Synergy weapons fire <builtIn>50%</builtIn> faster, except sustained beams.
+integrable|plasma_aggregator|FRIGATE|5	0	Instead grants: Synergy weapons and weapons in synergy mounts use <builtIn>25%</builtIn> less flux.
+integrable|plasma_aggregator|DESTROYER|0	0	Synergy weapons fire <good>40%</good> faster, except sustained beams.
+integrable|plasma_aggregator|DESTROYER|1	0	Synergy weapons and weapons in synergy mounts use <good>20%</good> less flux.
+integrable|plasma_aggregator|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|plasma_aggregator|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|plasma_aggregator|DESTROYER|4	0	Instead grants: Synergy weapons fire <builtIn>50%</builtIn> faster, except sustained beams.
+integrable|plasma_aggregator|DESTROYER|5	0	Instead grants: Synergy weapons and weapons in synergy mounts use <builtIn>25%</builtIn> less flux.
+integrable|plasma_aggregator|CRUISER|0	0	Synergy weapons fire <good>40%</good> faster, except sustained beams.
+integrable|plasma_aggregator|CRUISER|1	0	Synergy weapons and weapons in synergy mounts use <good>20%</good> less flux.
+integrable|plasma_aggregator|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|plasma_aggregator|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|plasma_aggregator|CRUISER|4	0	Instead grants: Synergy weapons fire <builtIn>50%</builtIn> faster, except sustained beams.
+integrable|plasma_aggregator|CRUISER|5	0	Instead grants: Synergy weapons and weapons in synergy mounts use <builtIn>25%</builtIn> less flux.
+integrable|plasma_aggregator|CAPITAL_SHIP|0	0	Synergy weapons fire <good>40%</good> faster, except sustained beams.
+integrable|plasma_aggregator|CAPITAL_SHIP|1	0	Synergy weapons and weapons in synergy mounts use <good>20%</good> less flux.
+integrable|plasma_aggregator|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|plasma_aggregator|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|plasma_aggregator|CAPITAL_SHIP|4	0	Instead grants: Synergy weapons fire <builtIn>50%</builtIn> faster, except sustained beams.
+integrable|plasma_aggregator|CAPITAL_SHIP|5	0	Instead grants: Synergy weapons and weapons in synergy mounts use <builtIn>25%</builtIn> less flux.
+integrated|plasma_aggregator|null|0	0	<builtIn>Integrated</builtIn>
+integrated|plasma_aggregator|null|1	0	Synergy weapons fire <builtIn>50%</builtIn> faster, except sustained beams.
+integrated|plasma_aggregator|null|2	0	Synergy weapons and weapons in synergy mounts use <builtIn>25%</builtIn> less flux.
+integrated|plasma_aggregator|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|plasma_aggregator|FRIGATE|1	0	Synergy weapons fire <builtIn>50%</builtIn> faster, except sustained beams.
+integrated|plasma_aggregator|FRIGATE|2	0	Synergy weapons and weapons in synergy mounts use <builtIn>25%</builtIn> less flux.
+integrated|plasma_aggregator|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|plasma_aggregator|DESTROYER|1	0	Synergy weapons fire <builtIn>50%</builtIn> faster, except sustained beams.
+integrated|plasma_aggregator|DESTROYER|2	0	Synergy weapons and weapons in synergy mounts use <builtIn>25%</builtIn> less flux.
+integrated|plasma_aggregator|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|plasma_aggregator|CRUISER|1	0	Synergy weapons fire <builtIn>50%</builtIn> faster, except sustained beams.
+integrated|plasma_aggregator|CRUISER|2	0	Synergy weapons and weapons in synergy mounts use <builtIn>25%</builtIn> less flux.
+integrated|plasma_aggregator|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|plasma_aggregator|CAPITAL_SHIP|1	0	Synergy weapons fire <builtIn>50%</builtIn> faster, except sustained beams.
+integrated|plasma_aggregator|CAPITAL_SHIP|2	0	Synergy weapons and weapons in synergy mounts use <builtIn>25%</builtIn> less flux.
 type|point_defense_damage_to_missiles_and_fighters|null|0	0	<good>10%</good> increased damage to missiles.
 type|point_defense_damage_to_missiles_and_fighters|null|1	0	<good>10%</good> increased damage to fighters.
 type|point_defense_damage_to_missiles_and_fighters|FRIGATE|0	0	<good>10%</good> increased damage to missiles.
@@ -14225,6 +14183,37 @@ type|point_defense_damage_to_missiles_and_fighters|CRUISER|0	0	<good>10%</good> 
 type|point_defense_damage_to_missiles_and_fighters|CRUISER|1	0	<good>10%</good> increased damage to fighters.
 type|point_defense_damage_to_missiles_and_fighters|CAPITAL_SHIP|0	0	<good>10%</good> increased damage to missiles.
 type|point_defense_damage_to_missiles_and_fighters|CAPITAL_SHIP|1	0	<good>10%</good> increased damage to fighters.
+itemCost|rage_fueled_machine	0	Costs 1 na_stardust_core to allocate, returned when unallocated.
+type-detail|rage_fueled_machine|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Rage-Fueled Machine</hullmod>
+type-detail|rage_fueled_machine|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Rage-Fueled Machine</hullmod>
+type-detail|rage_fueled_machine|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Rage-Fueled Machine</hullmod>
+type-detail|rage_fueled_machine|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Rage-Fueled Machine</hullmod>
+type-detail|rage_fueled_machine|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Rage-Fueled Machine</hullmod>
+integrable|rage_fueled_machine|null|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|rage_fueled_machine|null|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|rage_fueled_machine|null|2	0	In addition, grants <builtIn>30%</builtIn> increased stardust regeneration.
+integrable|rage_fueled_machine|FRIGATE|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|rage_fueled_machine|FRIGATE|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|rage_fueled_machine|FRIGATE|2	0	In addition, grants <builtIn>30%</builtIn> increased stardust regeneration.
+integrable|rage_fueled_machine|DESTROYER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|rage_fueled_machine|DESTROYER|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|rage_fueled_machine|DESTROYER|2	0	In addition, grants <builtIn>30%</builtIn> increased stardust regeneration.
+integrable|rage_fueled_machine|CRUISER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|rage_fueled_machine|CRUISER|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|rage_fueled_machine|CRUISER|2	0	In addition, grants <builtIn>30%</builtIn> increased stardust regeneration.
+integrable|rage_fueled_machine|CAPITAL_SHIP|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|rage_fueled_machine|CAPITAL_SHIP|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|rage_fueled_machine|CAPITAL_SHIP|2	0	In addition, grants <builtIn>30%</builtIn> increased stardust regeneration.
+integrated|rage_fueled_machine|null|0	0	<builtIn>Integrated</builtIn>
+integrated|rage_fueled_machine|null|1	0	<builtIn>30%</builtIn> increased stardust regeneration.
+integrated|rage_fueled_machine|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|rage_fueled_machine|FRIGATE|1	0	<builtIn>30%</builtIn> increased stardust regeneration.
+integrated|rage_fueled_machine|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|rage_fueled_machine|DESTROYER|1	0	<builtIn>30%</builtIn> increased stardust regeneration.
+integrated|rage_fueled_machine|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|rage_fueled_machine|CRUISER|1	0	<builtIn>30%</builtIn> increased stardust regeneration.
+integrated|rage_fueled_machine|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|rage_fueled_machine|CAPITAL_SHIP|1	0	<builtIn>30%</builtIn> increased stardust regeneration.
 type|rationing|null|0	1	<bad>10%</bad> less supply use for maintenance.
 type|rationing|null|1	1	<bad>10%</bad> less fuel consumption rate.
 type|rationing|FRIGATE|0	1	<bad>10%</bad> less supply use for maintenance.
@@ -15246,15 +15235,15 @@ integrated|sanctified_scars|CAPITAL_SHIP|2	0	Allied ships within <hl>1000</hl> s
 flavour|secondary_fabricator	0	A second Threat fabricator wired in beside the first replaces fragments as fast as the fighting destroys them.
 itemCost|secondary_fabricator	0	Costs 1 fragment_fabricator to allocate, returned when unallocated.
 type|secondary_fabricator|null|0	0	<good>30%</good> increased fragment replacement rate.
-type-detail|secondary_fabricator|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>
+type-detail|secondary_fabricator|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Stardust Nebula</node>
 type|secondary_fabricator|FRIGATE|0	0	<good>30%</good> increased fragment replacement rate.
-type-detail|secondary_fabricator|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>
+type-detail|secondary_fabricator|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Stardust Nebula</node>
 type|secondary_fabricator|DESTROYER|0	0	<good>30%</good> increased fragment replacement rate.
-type-detail|secondary_fabricator|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>
+type-detail|secondary_fabricator|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Stardust Nebula</node>
 type|secondary_fabricator|CRUISER|0	0	<good>30%</good> increased fragment replacement rate.
-type-detail|secondary_fabricator|CRUISER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>
+type-detail|secondary_fabricator|CRUISER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Stardust Nebula</node>
 type|secondary_fabricator|CAPITAL_SHIP|0	0	<good>30%</good> increased fragment replacement rate.
-type-detail|secondary_fabricator|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>
+type-detail|secondary_fabricator|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Stardust Nebula</node>
 integrable|secondary_fabricator|null|0	0	<good>30%</good> increased fragment replacement rate.
 integrable|secondary_fabricator|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|secondary_fabricator|null|2	0	<muted>When integrated, for 2 story points:</muted>
@@ -15631,19 +15620,19 @@ type|shield_raise_and_turn_rate|CAPITAL_SHIP|0	0	<good>25%</good> increased shie
 type|shield_raise_and_turn_rate|CAPITAL_SHIP|1	0	<good>25%</good> increased shield turn rate.
 type|shield_shunt|null|0	0	<good>15%</good> increased armor.
 type|shield_shunt|null|1	0	Removes this ship's shield.
-type-detail|shield_shunt|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Conversion - Front</hullmod>\n• <hullmod>Shield Conversion - Omni</hullmod>\n• <hullmod>Makeshift Shield Generator</hullmod>\n• <hullmod>Perfect Vengeance Core</hullmod>\n• <hullmod>IFF Override</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n• <hullmod>Lostech Engineering</hullmod>\n• <hullmod>Shield Shunt</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Makeshift Shield Generator</node>\n• <node>Shield Conversion - Front</node>\n• <node>Shield Conversion - Omni</node>
+type-detail|shield_shunt|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Conversion - Front</hullmod>\n• <hullmod>Shield Conversion - Omni</hullmod>\n• <hullmod>Makeshift Shield Generator</hullmod>\n• <hullmod>Perfect Vengeance Core</hullmod>\n• <hullmod>IFF Override</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n• <hullmod>Lostech Engineering</hullmod>\n• <hullmod>Shield Shunt</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Makeshift Shield Generator</node>\n• <node>Shield Conversion - Front</node>\n• <node>Shield Conversion - Omni</node>\n• <node>Armor Energizer Matrix</node>
 type|shield_shunt|FRIGATE|0	0	<good>15%</good> increased armor.
 type|shield_shunt|FRIGATE|1	0	Removes this ship's shield.
-type-detail|shield_shunt|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Conversion - Front</hullmod>\n• <hullmod>Shield Conversion - Omni</hullmod>\n• <hullmod>Makeshift Shield Generator</hullmod>\n• <hullmod>Perfect Vengeance Core</hullmod>\n• <hullmod>IFF Override</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n• <hullmod>Lostech Engineering</hullmod>\n• <hullmod>Shield Shunt</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Makeshift Shield Generator</node>\n• <node>Shield Conversion - Front</node>\n• <node>Shield Conversion - Omni</node>
+type-detail|shield_shunt|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Conversion - Front</hullmod>\n• <hullmod>Shield Conversion - Omni</hullmod>\n• <hullmod>Makeshift Shield Generator</hullmod>\n• <hullmod>Perfect Vengeance Core</hullmod>\n• <hullmod>IFF Override</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n• <hullmod>Lostech Engineering</hullmod>\n• <hullmod>Shield Shunt</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Makeshift Shield Generator</node>\n• <node>Shield Conversion - Front</node>\n• <node>Shield Conversion - Omni</node>\n• <node>Armor Energizer Matrix</node>
 type|shield_shunt|DESTROYER|0	0	<good>15%</good> increased armor.
 type|shield_shunt|DESTROYER|1	0	Removes this ship's shield.
-type-detail|shield_shunt|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Conversion - Front</hullmod>\n• <hullmod>Shield Conversion - Omni</hullmod>\n• <hullmod>Makeshift Shield Generator</hullmod>\n• <hullmod>Perfect Vengeance Core</hullmod>\n• <hullmod>IFF Override</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n• <hullmod>Lostech Engineering</hullmod>\n• <hullmod>Shield Shunt</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Makeshift Shield Generator</node>\n• <node>Shield Conversion - Front</node>\n• <node>Shield Conversion - Omni</node>
+type-detail|shield_shunt|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Conversion - Front</hullmod>\n• <hullmod>Shield Conversion - Omni</hullmod>\n• <hullmod>Makeshift Shield Generator</hullmod>\n• <hullmod>Perfect Vengeance Core</hullmod>\n• <hullmod>IFF Override</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n• <hullmod>Lostech Engineering</hullmod>\n• <hullmod>Shield Shunt</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Makeshift Shield Generator</node>\n• <node>Shield Conversion - Front</node>\n• <node>Shield Conversion - Omni</node>\n• <node>Armor Energizer Matrix</node>
 type|shield_shunt|CRUISER|0	0	<good>15%</good> increased armor.
 type|shield_shunt|CRUISER|1	0	Removes this ship's shield.
-type-detail|shield_shunt|CRUISER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Conversion - Front</hullmod>\n• <hullmod>Shield Conversion - Omni</hullmod>\n• <hullmod>Makeshift Shield Generator</hullmod>\n• <hullmod>Perfect Vengeance Core</hullmod>\n• <hullmod>IFF Override</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n• <hullmod>Lostech Engineering</hullmod>\n• <hullmod>Shield Shunt</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Makeshift Shield Generator</node>\n• <node>Shield Conversion - Front</node>\n• <node>Shield Conversion - Omni</node>
+type-detail|shield_shunt|CRUISER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Conversion - Front</hullmod>\n• <hullmod>Shield Conversion - Omni</hullmod>\n• <hullmod>Makeshift Shield Generator</hullmod>\n• <hullmod>Perfect Vengeance Core</hullmod>\n• <hullmod>IFF Override</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n• <hullmod>Lostech Engineering</hullmod>\n• <hullmod>Shield Shunt</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Makeshift Shield Generator</node>\n• <node>Shield Conversion - Front</node>\n• <node>Shield Conversion - Omni</node>\n• <node>Armor Energizer Matrix</node>
 type|shield_shunt|CAPITAL_SHIP|0	0	<good>15%</good> increased armor.
 type|shield_shunt|CAPITAL_SHIP|1	0	Removes this ship's shield.
-type-detail|shield_shunt|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Conversion - Front</hullmod>\n• <hullmod>Shield Conversion - Omni</hullmod>\n• <hullmod>Makeshift Shield Generator</hullmod>\n• <hullmod>Perfect Vengeance Core</hullmod>\n• <hullmod>IFF Override</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n• <hullmod>Lostech Engineering</hullmod>\n• <hullmod>Shield Shunt</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Makeshift Shield Generator</node>\n• <node>Shield Conversion - Front</node>\n• <node>Shield Conversion - Omni</node>
+type-detail|shield_shunt|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Conversion - Front</hullmod>\n• <hullmod>Shield Conversion - Omni</hullmod>\n• <hullmod>Makeshift Shield Generator</hullmod>\n• <hullmod>Perfect Vengeance Core</hullmod>\n• <hullmod>IFF Override</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Armor Energizer Matrix</hullmod>\n• <hullmod>Lostech Engineering</hullmod>\n• <hullmod>Shield Shunt</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Makeshift Shield Generator</node>\n• <node>Shield Conversion - Front</node>\n• <node>Shield Conversion - Omni</node>\n• <node>Armor Energizer Matrix</node>
 integrable|shield_shunt|null|0	0	<good>15%</good> increased armor.
 integrable|shield_shunt|null|1	0	Removes this ship's shield.
 integrable|shield_shunt|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
@@ -15704,27 +15693,27 @@ type|shrouded_lens|null|0	0	Strikes a random target within <hl>400</hl> su <hl>1
 type|shrouded_lens|null|1	0	Each strike generates <hl>75</hl> flux. Keeps striking while venting or overloaded and can't be turned off.
 type|shrouded_lens|null|2	0	<bad>50%</bad> increased crew casualties.
 type-detail|shrouded_lens|null|0	0	Can't be allocated on phase ships.
-type-detail|shrouded_lens|null|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Fragment Swarm</node>
+type-detail|shrouded_lens|null|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Fragment Swarm</node>
 type|shrouded_lens|FRIGATE|0	0	Strikes a random target within <hl>400</hl> su <hl>1</hl> to <hl>4</hl> times a second, depending on hull size, dealing <hl>75</hl> energy damage in an area.
 type|shrouded_lens|FRIGATE|1	0	Each strike generates <hl>75</hl> flux. Keeps striking while venting or overloaded and can't be turned off.
 type|shrouded_lens|FRIGATE|2	0	<bad>50%</bad> increased crew casualties.
 type-detail|shrouded_lens|FRIGATE|0	0	Can't be allocated on phase ships.
-type-detail|shrouded_lens|FRIGATE|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Fragment Swarm</node>
+type-detail|shrouded_lens|FRIGATE|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Fragment Swarm</node>
 type|shrouded_lens|DESTROYER|0	0	Strikes a random target within <hl>400</hl> su <hl>1</hl> to <hl>4</hl> times a second, depending on hull size, dealing <hl>75</hl> energy damage in an area.
 type|shrouded_lens|DESTROYER|1	0	Each strike generates <hl>75</hl> flux. Keeps striking while venting or overloaded and can't be turned off.
 type|shrouded_lens|DESTROYER|2	0	<bad>50%</bad> increased crew casualties.
 type-detail|shrouded_lens|DESTROYER|0	0	Can't be allocated on phase ships.
-type-detail|shrouded_lens|DESTROYER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Fragment Swarm</node>
+type-detail|shrouded_lens|DESTROYER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Fragment Swarm</node>
 type|shrouded_lens|CRUISER|0	0	Strikes a random target within <hl>400</hl> su <hl>1</hl> to <hl>4</hl> times a second, depending on hull size, dealing <hl>75</hl> energy damage in an area.
 type|shrouded_lens|CRUISER|1	0	Each strike generates <hl>75</hl> flux. Keeps striking while venting or overloaded and can't be turned off.
 type|shrouded_lens|CRUISER|2	0	<bad>50%</bad> increased crew casualties.
 type-detail|shrouded_lens|CRUISER|0	0	Can't be allocated on phase ships.
-type-detail|shrouded_lens|CRUISER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Fragment Swarm</node>
+type-detail|shrouded_lens|CRUISER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Fragment Swarm</node>
 type|shrouded_lens|CAPITAL_SHIP|0	0	Strikes a random target within <hl>400</hl> su <hl>1</hl> to <hl>4</hl> times a second, depending on hull size, dealing <hl>75</hl> energy damage in an area.
 type|shrouded_lens|CAPITAL_SHIP|1	0	Each strike generates <hl>75</hl> flux. Keeps striking while venting or overloaded and can't be turned off.
 type|shrouded_lens|CAPITAL_SHIP|2	0	<bad>50%</bad> increased crew casualties.
 type-detail|shrouded_lens|CAPITAL_SHIP|0	0	Can't be allocated on phase ships.
-type-detail|shrouded_lens|CAPITAL_SHIP|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Fragment Swarm</node>
+type-detail|shrouded_lens|CAPITAL_SHIP|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Fragment Swarm</node>
 integrable|shrouded_lens|null|0	0	Strikes a random target within <hl>400</hl> su <hl>1</hl> to <hl>4</hl> times a second, depending on hull size, dealing <hl>75</hl> energy damage in an area.
 integrable|shrouded_lens|null|1	0	Each strike generates <hl>75</hl> flux. Keeps striking while venting or overloaded and can't be turned off.
 integrable|shrouded_lens|null|2	0	<bad>50%</bad> increased crew casualties.
@@ -15787,15 +15776,15 @@ type|shrouded_lens_damage|CRUISER|0	0	<good>10%</good> increased Shrouded Lens d
 type|shrouded_lens_damage|CAPITAL_SHIP|0	0	<good>10%</good> increased Shrouded Lens damage.
 itemCost|shrouded_mantle	0	Costs 1 shrouded_mantle to allocate, returned when unallocated.
 type-detail|shrouded_mantle|null|0	0	Can't be allocated on phase ships.
-type-detail|shrouded_mantle|null|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Fragment Swarm</node>
+type-detail|shrouded_mantle|null|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Fragment Swarm</node>
 type-detail|shrouded_mantle|FRIGATE|0	0	Can't be allocated on phase ships.
-type-detail|shrouded_mantle|FRIGATE|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Fragment Swarm</node>
+type-detail|shrouded_mantle|FRIGATE|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Fragment Swarm</node>
 type-detail|shrouded_mantle|DESTROYER|0	0	Can't be allocated on phase ships.
-type-detail|shrouded_mantle|DESTROYER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Fragment Swarm</node>
+type-detail|shrouded_mantle|DESTROYER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Fragment Swarm</node>
 type-detail|shrouded_mantle|CRUISER|0	0	Can't be allocated on phase ships.
-type-detail|shrouded_mantle|CRUISER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Fragment Swarm</node>
+type-detail|shrouded_mantle|CRUISER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Fragment Swarm</node>
 type-detail|shrouded_mantle|CAPITAL_SHIP|0	0	Can't be allocated on phase ships.
-type-detail|shrouded_mantle|CAPITAL_SHIP|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Fragment Swarm</node>
+type-detail|shrouded_mantle|CAPITAL_SHIP|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Fragment Swarm</node>
 integrable|shrouded_mantle|null|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|shrouded_mantle|null|1	0	<muted>When integrated, for 2 story points:</muted>
 integrable|shrouded_mantle|null|2	0	In addition, grants <builtIn>+50%</builtIn> to Hungering Rift healing received.
@@ -15826,27 +15815,27 @@ type|shrouded_thunderhead|null|0	0	Fires Rift Lightning at points this ship's we
 type|shrouded_thunderhead|null|1	0	Each bolt deals <hl>200</hl> to <hl>500</hl> energy damage and <hl>400</hl> to <hl>1000</hl> EMP damage, depending on hull size, and generates flux equal to its energy damage.
 type|shrouded_thunderhead|null|2	0	<bad>50%</bad> increased crew casualties.
 type-detail|shrouded_thunderhead|null|0	0	Can't be allocated on phase ships.
-type-detail|shrouded_thunderhead|null|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Fragment Swarm</node>
+type-detail|shrouded_thunderhead|null|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Fragment Swarm</node>
 type|shrouded_thunderhead|FRIGATE|0	0	Fires Rift Lightning at points this ship's weapons hit, more often the more hits landed in the last <hl>5</hl> seconds. Beams and other soft flux hits don't count.
 type|shrouded_thunderhead|FRIGATE|1	0	Each bolt deals <hl>200</hl> to <hl>500</hl> energy damage and <hl>400</hl> to <hl>1000</hl> EMP damage, depending on hull size, and generates flux equal to its energy damage.
 type|shrouded_thunderhead|FRIGATE|2	0	<bad>50%</bad> increased crew casualties.
 type-detail|shrouded_thunderhead|FRIGATE|0	0	Can't be allocated on phase ships.
-type-detail|shrouded_thunderhead|FRIGATE|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Fragment Swarm</node>
+type-detail|shrouded_thunderhead|FRIGATE|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Fragment Swarm</node>
 type|shrouded_thunderhead|DESTROYER|0	0	Fires Rift Lightning at points this ship's weapons hit, more often the more hits landed in the last <hl>5</hl> seconds. Beams and other soft flux hits don't count.
 type|shrouded_thunderhead|DESTROYER|1	0	Each bolt deals <hl>200</hl> to <hl>500</hl> energy damage and <hl>400</hl> to <hl>1000</hl> EMP damage, depending on hull size, and generates flux equal to its energy damage.
 type|shrouded_thunderhead|DESTROYER|2	0	<bad>50%</bad> increased crew casualties.
 type-detail|shrouded_thunderhead|DESTROYER|0	0	Can't be allocated on phase ships.
-type-detail|shrouded_thunderhead|DESTROYER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Fragment Swarm</node>
+type-detail|shrouded_thunderhead|DESTROYER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Fragment Swarm</node>
 type|shrouded_thunderhead|CRUISER|0	0	Fires Rift Lightning at points this ship's weapons hit, more often the more hits landed in the last <hl>5</hl> seconds. Beams and other soft flux hits don't count.
 type|shrouded_thunderhead|CRUISER|1	0	Each bolt deals <hl>200</hl> to <hl>500</hl> energy damage and <hl>400</hl> to <hl>1000</hl> EMP damage, depending on hull size, and generates flux equal to its energy damage.
 type|shrouded_thunderhead|CRUISER|2	0	<bad>50%</bad> increased crew casualties.
 type-detail|shrouded_thunderhead|CRUISER|0	0	Can't be allocated on phase ships.
-type-detail|shrouded_thunderhead|CRUISER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Fragment Swarm</node>
+type-detail|shrouded_thunderhead|CRUISER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Fragment Swarm</node>
 type|shrouded_thunderhead|CAPITAL_SHIP|0	0	Fires Rift Lightning at points this ship's weapons hit, more often the more hits landed in the last <hl>5</hl> seconds. Beams and other soft flux hits don't count.
 type|shrouded_thunderhead|CAPITAL_SHIP|1	0	Each bolt deals <hl>200</hl> to <hl>500</hl> energy damage and <hl>400</hl> to <hl>1000</hl> EMP damage, depending on hull size, and generates flux equal to its energy damage.
 type|shrouded_thunderhead|CAPITAL_SHIP|2	0	<bad>50%</bad> increased crew casualties.
 type-detail|shrouded_thunderhead|CAPITAL_SHIP|0	0	Can't be allocated on phase ships.
-type-detail|shrouded_thunderhead|CAPITAL_SHIP|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Fragment Swarm</node>
+type-detail|shrouded_thunderhead|CAPITAL_SHIP|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n• <hullmod>Symbiosis</hullmod>\n• <hullmod>Phase Platform</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Stardust Nebula</node>\n• <node>Fragment Swarm</node>
 integrable|shrouded_thunderhead|null|0	0	Fires Rift Lightning at points this ship's weapons hit, more often the more hits landed in the last <hl>5</hl> seconds. Beams and other soft flux hits don't count.
 integrable|shrouded_thunderhead|null|1	0	Each bolt deals <hl>200</hl> to <hl>500</hl> energy damage and <hl>400</hl> to <hl>1000</hl> EMP damage, depending on hull size, and generates flux equal to its energy damage.
 integrable|shrouded_thunderhead|null|2	0	<bad>50%</bad> increased crew casualties.
@@ -15994,6 +15983,37 @@ integrated|solar_shielding|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|solar_shielding|CRUISER|1	1	<builtIn>100%</builtIn> less combat readiness loss from being in a solar corona or a deep hyperspace storm.
 integrated|solar_shielding|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|solar_shielding|CAPITAL_SHIP|1	1	<builtIn>100%</builtIn> less combat readiness loss from being in a solar corona or a deep hyperspace storm.
+itemCost|soul_stealer	0	Costs 1 na_stardust_core to allocate, returned when unallocated.
+type-detail|soul_stealer|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Soul Stealer</hullmod>
+type-detail|soul_stealer|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Soul Stealer</hullmod>
+type-detail|soul_stealer|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Soul Stealer</hullmod>
+type-detail|soul_stealer|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Soul Stealer</hullmod>
+type-detail|soul_stealer|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Soul Stealer</hullmod>
+integrable|soul_stealer|null|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|soul_stealer|null|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|soul_stealer|null|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|soul_stealer|FRIGATE|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|soul_stealer|FRIGATE|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|soul_stealer|FRIGATE|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|soul_stealer|DESTROYER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|soul_stealer|DESTROYER|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|soul_stealer|DESTROYER|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|soul_stealer|CRUISER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|soul_stealer|CRUISER|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|soul_stealer|CRUISER|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|soul_stealer|CAPITAL_SHIP|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|soul_stealer|CAPITAL_SHIP|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|soul_stealer|CAPITAL_SHIP|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrated|soul_stealer|null|0	0	<builtIn>Integrated</builtIn>
+integrated|soul_stealer|null|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|soul_stealer|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|soul_stealer|FRIGATE|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|soul_stealer|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|soul_stealer|DESTROYER|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|soul_stealer|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|soul_stealer|CRUISER|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|soul_stealer|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|soul_stealer|CAPITAL_SHIP|1	0	<builtIn>25%</builtIn> increased stardust capacity.
 flavour|spark_rift	0	"Recovered three of the little ones intact. By the time the bench clamps were on, there were two."\n- Hegemony salvage inventory, amended
 type|spark_rift|null|0	0	Strikecraft launched from this ship have a <good>10%</good> chance for energy projectile hits to trigger a rift explosion, dealing energy damage equal to <hl>50%</hl> of the weapon's base damage per shot, at least <hl>30</hl> and up to a maximum of <hl>500</hl>.
 type|spark_rift|FRIGATE|0	0	Strikecraft launched from this ship have a <good>10%</good> chance for energy projectile hits to trigger a rift explosion, dealing energy damage equal to <hl>50%</hl> of the weapon's base damage per shot, at least <hl>30</hl> and up to a maximum of <hl>500</hl>.
@@ -16197,6 +16217,37 @@ integrated|stabilized_shields|CRUISER|2	0	<builtIn>10%</builtIn> of damage taken
 integrated|stabilized_shields|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|stabilized_shields|CAPITAL_SHIP|1	1	<bad>40%</bad> less shield flux upkeep.
 integrated|stabilized_shields|CAPITAL_SHIP|2	0	<builtIn>10%</builtIn> of damage taken by shields is converted to soft flux.
+itemCost|stardust_nebula	0	Costs 1 na_stardust_core to allocate, returned when unallocated.
+type-detail|stardust_nebula|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Stargazer</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Fragment Swarm</node>\n• <node>Secondary Fabricator</node>\n• <node>Fragment Coordinator</node>\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
+type-detail|stardust_nebula|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Stargazer</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Fragment Swarm</node>\n• <node>Secondary Fabricator</node>\n• <node>Fragment Coordinator</node>\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
+type-detail|stardust_nebula|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Stargazer</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Fragment Swarm</node>\n• <node>Secondary Fabricator</node>\n• <node>Fragment Coordinator</node>\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
+type-detail|stardust_nebula|CRUISER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Stargazer</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Fragment Swarm</node>\n• <node>Secondary Fabricator</node>\n• <node>Fragment Coordinator</node>\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
+type-detail|stardust_nebula|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Stargazer</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Fragment Swarm</node>\n• <node>Secondary Fabricator</node>\n• <node>Fragment Coordinator</node>\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
+integrable|stardust_nebula|null|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|stardust_nebula|null|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|stardust_nebula|null|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|stardust_nebula|FRIGATE|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|stardust_nebula|FRIGATE|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|stardust_nebula|FRIGATE|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|stardust_nebula|DESTROYER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|stardust_nebula|DESTROYER|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|stardust_nebula|DESTROYER|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|stardust_nebula|CRUISER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|stardust_nebula|CRUISER|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|stardust_nebula|CRUISER|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|stardust_nebula|CAPITAL_SHIP|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|stardust_nebula|CAPITAL_SHIP|1	0	<muted>When integrated, for 2 story points:</muted>
+integrable|stardust_nebula|CAPITAL_SHIP|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrated|stardust_nebula|null|0	0	<builtIn>Integrated</builtIn>
+integrated|stardust_nebula|null|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|stardust_nebula|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|stardust_nebula|FRIGATE|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|stardust_nebula|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|stardust_nebula|DESTROYER|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|stardust_nebula|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|stardust_nebula|CRUISER|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|stardust_nebula|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|stardust_nebula|CAPITAL_SHIP|1	0	<builtIn>25%</builtIn> increased stardust capacity.
 flavour|stiff_mounts	0	The crew welds extra bracing onto every mount until the guns barely kick. They also turn slower, which the gunners mention often.
 flavourAutomated|stiff_mounts	0	The ship's core braces its mounts rigidly and measures the tighter groupings. It notes the slower traverse and keeps the bracing.
 type|stiff_mounts|null|0	1	<bad>35%</bad> less weapon recoil.
@@ -16326,6 +16377,48 @@ type|subroutine_socket|FRIGATE|0	0	Holds one subroutine.
 type|subroutine_socket|DESTROYER|0	0	Holds one subroutine.
 type|subroutine_socket|CRUISER|0	0	Holds one subroutine.
 type|subroutine_socket|CAPITAL_SHIP|0	0	Holds one subroutine.
+flavour|superconducting_conduits	0	Superconducting cable from a wrecked Nightcross missile tender carries charge to the launchers with almost no loss, and the crew rewires this ship's missile and synergy mounts with it. There is never quite enough cable to go around.
+flavourAutomated|superconducting_conduits	0	Superconducting cable from a wrecked Nightcross missile tender carries charge to the launchers with almost no loss, and the refit crew rewires this ship's missile and synergy mounts with it. There is never quite enough cable to go around.
+type|superconducting_conduits|null|0	0	Missile and synergy weapons fire and reload <good>60%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+type-detail|superconducting_conduits|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Superconducting Conduits</hullmod>
+type|superconducting_conduits|FRIGATE|0	0	Missile and synergy weapons fire and reload <good>60%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+type-detail|superconducting_conduits|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Superconducting Conduits</hullmod>
+type|superconducting_conduits|DESTROYER|0	0	Missile and synergy weapons fire and reload <good>60%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+type-detail|superconducting_conduits|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Superconducting Conduits</hullmod>
+type|superconducting_conduits|CRUISER|0	0	Missile and synergy weapons fire and reload <good>60%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+type-detail|superconducting_conduits|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Superconducting Conduits</hullmod>
+type|superconducting_conduits|CAPITAL_SHIP|0	0	Missile and synergy weapons fire and reload <good>60%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+type-detail|superconducting_conduits|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Superconducting Conduits</hullmod>
+integrable|superconducting_conduits|null|0	0	Missile and synergy weapons fire and reload <good>60%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+integrable|superconducting_conduits|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|superconducting_conduits|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|superconducting_conduits|null|3	0	Instead grants: Missile and synergy weapons fire and reload <builtIn>75%</builtIn> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+integrable|superconducting_conduits|FRIGATE|0	0	Missile and synergy weapons fire and reload <good>60%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+integrable|superconducting_conduits|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|superconducting_conduits|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|superconducting_conduits|FRIGATE|3	0	Instead grants: Missile and synergy weapons fire and reload <builtIn>75%</builtIn> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+integrable|superconducting_conduits|DESTROYER|0	0	Missile and synergy weapons fire and reload <good>60%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+integrable|superconducting_conduits|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|superconducting_conduits|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|superconducting_conduits|DESTROYER|3	0	Instead grants: Missile and synergy weapons fire and reload <builtIn>75%</builtIn> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+integrable|superconducting_conduits|CRUISER|0	0	Missile and synergy weapons fire and reload <good>60%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+integrable|superconducting_conduits|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|superconducting_conduits|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|superconducting_conduits|CRUISER|3	0	Instead grants: Missile and synergy weapons fire and reload <builtIn>75%</builtIn> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+integrable|superconducting_conduits|CAPITAL_SHIP|0	0	Missile and synergy weapons fire and reload <good>60%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+integrable|superconducting_conduits|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|superconducting_conduits|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|superconducting_conduits|CAPITAL_SHIP|3	0	Instead grants: Missile and synergy weapons fire and reload <builtIn>75%</builtIn> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+integrated|superconducting_conduits|null|0	0	<builtIn>Integrated</builtIn>
+integrated|superconducting_conduits|null|1	0	Missile and synergy weapons fire and reload <builtIn>75%</builtIn> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+integrated|superconducting_conduits|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|superconducting_conduits|FRIGATE|1	0	Missile and synergy weapons fire and reload <builtIn>75%</builtIn> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+integrated|superconducting_conduits|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|superconducting_conduits|DESTROYER|1	0	Missile and synergy weapons fire and reload <builtIn>75%</builtIn> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+integrated|superconducting_conduits|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|superconducting_conduits|CRUISER|1	0	Missile and synergy weapons fire and reload <builtIn>75%</builtIn> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
+integrated|superconducting_conduits|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|superconducting_conduits|CAPITAL_SHIP|1	0	Missile and synergy weapons fire and reload <builtIn>75%</builtIn> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
 type|survey_cost_reduction|FRIGATE|0	1	Your fleet has <bad>-1</bad> to heavy machinery needed to perform surveys.
 type|survey_cost_reduction|FRIGATE|1	1	Your fleet has <bad>-1</bad> to supplies needed to perform surveys.
 type|survey_cost_reduction|DESTROYER|0	1	Your fleet has <bad>-3</bad> to heavy machinery needed to perform surveys.

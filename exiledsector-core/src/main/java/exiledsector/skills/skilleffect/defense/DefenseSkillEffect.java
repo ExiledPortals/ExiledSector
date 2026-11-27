@@ -25,6 +25,8 @@ import exiledsector.skills.skilleffect.SkillEffectSupport;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.StatTarget;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import static exiledsector.skills.skilleffect.Backings.listener;
@@ -260,6 +262,34 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
         @Override
         public Set<SkillEffect> refines() {
             return Set.of(FIELD_REPAIR_HULL_REGEN_PERCENT);
+        }
+    },
+    ARMOR_ENERGIZER_EFFECTIVE_ARMOR_FLAT(listener(ArmorEnergizerListener.ARMOR_FLAT_KEY, ArmorEnergizerListener.class,
+            ArmorEnergizerListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            List<StyledText> lines = new ArrayList<>();
+            lines.add(ArmorEnergizerListener.MAX_CHARGE.withShipSizeArgs(EffectText.msg(this, "charge")).styled());
+            lines.add(EffectText.msg(this).arg("value", magnitude).styled());
+            float damageTakenPercent = context.magnitudeOf(ARMOR_ENERGIZER_DAMAGE_TAKEN_PERCENT);
+            if (damageTakenPercent != 0f) {
+                lines.add(EffectText.msg(ARMOR_ENERGIZER_DAMAGE_TAKEN_PERCENT, "bullet").arg("value", damageTakenPercent).styled());
+            }
+            lines.add(EffectText.msg(this, "drain").arg("decay", ArmorEnergizerListener.DECAY_PER_SECOND)
+                    .arg("drain", ArmorEnergizerListener.HIT_DRAIN_PERCENT).styled());
+            return StyledText.join(StyledText.of("\n"), lines);
+        }
+    },
+    ARMOR_ENERGIZER_DAMAGE_TAKEN_PERCENT(listener(ArmorEnergizerListener.DAMAGE_TAKEN_PERCENT_KEY, ArmorEnergizerListener.class,
+            ArmorEnergizerListener::new)) {
+        @Override
+        public Set<SkillEffect> refines() {
+            return Set.of(ARMOR_ENERGIZER_EFFECTIVE_ARMOR_FLAT);
         }
     },
     UNHIT_ARMOR_REGEN_PERCENT(listener(UnhitArmorRegenListener.REGEN_PERCENT_KEY, UnhitArmorRegenListener.class,

@@ -155,7 +155,6 @@
     "chart.modifier.CHART_ENEMY_KNIGHTS_CHARGE": "Enemy ships have <bad>Knight's Charge</bad> allocated in the system",
     "chart.modifier.CHART_ENEMY_CRITICAL_POINT_REFIT": "Enemy ships have <bad>Critical Point Refit</bad> allocated in the system",
     "chart.modifier.CHART_ENEMY_PHASE_ENTANGLED_WINGS": "Enemy ships have <bad>Phase-Entangled Wings</bad> allocated in the system",
-    "chart.modifier.CHART_ENEMY_CORROSION_BEAM": "Enemy ships have <bad>Corrosion Beam</bad> allocated in the system",
     "chart.modifier.CHART_ENEMY_LUDDS_LIGHT": "Enemy ships have <bad>Ludd's Light</bad> allocated in the system",
     "chart.modifier.CHART_ENEMY_AT_ANY_COST": "Enemy ships have <bad>At Any Cost</bad> allocated in the system",
     "chart.modifier.CHART_NO_COMBAT_CAPITAL_SHIPS": "Your fleet <bad>can't enter</bad> the system with combat capital ships",

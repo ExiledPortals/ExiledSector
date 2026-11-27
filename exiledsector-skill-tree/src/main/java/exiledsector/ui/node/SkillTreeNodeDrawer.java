@@ -21,6 +21,7 @@ import exiledsector.ui.TreeLayers;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.UiFonts;
 import exiledsector.ui.decoration.SensorGhostRenderer;
+import exiledsector.ui.stardust.StardustMotes;
 import exiledsector.ui.util.TextLabel;
 import org.lazywizard.lazylib.ui.LazyFont;
 import org.lwjgl.util.vector.Vector2f;
@@ -76,6 +77,7 @@ public final class SkillTreeNodeDrawer {
     private final SocketWormholes socketWormholes = new SocketWormholes();
     private final AllocationAnimation allocationAnimation;
     private final GrantMarkers grantMarkers = GrantMarkers.fromItemStore();
+    private final StardustMotes stardustMotes = new StardustMotes();
     private final TreeFeedback feedback = new DrawerFeedback();
     private final TextLabel startingRootPrompt = new TextLabel(UiFonts.TITLE,
             SkillTreePanelStyle.TOOLTIP_TITLE_COLOR, LazyFont.TextAnchor.BOTTOM_CENTER).set(Translation.text("ui.node.startingRootPrompt"));
@@ -118,6 +120,7 @@ public final class SkillTreeNodeDrawer {
         wormholeGhostFlights.advance(amount, drawnData);
         wormholeOpenness.advance(amount, SkillTree.topology().wormholes(), drawnData::isAllocated);
         socketWormholes.advance(amount, drawnData);
+        stardustMotes.advance(amount);
     }
 
     public void launchWormholeGhosts(SkillNode from, SkillNode to) {
@@ -147,6 +150,7 @@ public final class SkillTreeNodeDrawer {
 
         connectorRenderer.draw(shownLayers, allocation, session.templateNodeIds(), session.plannedOnlyNodeIds(), allocationAnimation);
         beams.flush();
+        stardustMotes.render();
         wormholeGhostFlights.draw(viewport, shownLayers.treeAlpha() * nodeSearch.backgroundAlpha());
 
         boolean choosing = rootChoice.phase() == StartingRootChoice.Phase.CHOOSING;
@@ -199,6 +203,7 @@ public final class SkillTreeNodeDrawer {
         float iconSize = footprintSize * ICON_INSET_RATIO;
 
         float nodeAlpha = alphaMult * nodeSearch.nodeAlpha(node, allocation);
+        stardustMotes.observe(node, viewport, nodeAlpha, live);
         float wormholeMorph = tier == SkillTier.SOCKET ? socketWormholes.morph(node.getId()) : 0f;
         float socketAlpha = nodeAlpha * (1f - wormholeMorph);
         float socketSize = footprintSize * (1f - SOCKET_COLLAPSE_SHARE * wormholeMorph);

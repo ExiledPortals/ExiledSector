@@ -149,7 +149,6 @@
     "chart.modifier.CHART_ENEMY_KNIGHTS_CHARGE": "在星域内，敌舰已分配<bad>骑士冲锋</bad>",
     "chart.modifier.CHART_ENEMY_CRITICAL_POINT_REFIT": "在星域内，敌舰已分配<bad>临界点改装</bad>",
     "chart.modifier.CHART_ENEMY_PHASE_ENTANGLED_WINGS": "在星域内，敌舰已分配<bad>相位纠缠联队</bad>",
-    "chart.modifier.CHART_ENEMY_CORROSION_BEAM": "在星域内，敌舰已分配<bad>腐蚀光束</bad>",
     "chart.modifier.CHART_ENEMY_LUDDS_LIGHT": "在星域内，敌舰已分配<bad>卢德之光</bad>",
     "chart.modifier.CHART_ENEMY_AT_ANY_COST": "在星域内，敌舰已分配<bad>不惜代价</bad>",
     "chart.modifier.CHART_NO_COMBAT_CAPITAL_SHIPS": "舰队中有作战主力舰时<bad>无法进入</bad>星域",

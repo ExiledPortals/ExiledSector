@@ -109,7 +109,6 @@ public enum ChartModifier implements ModifierEffect {
     CHART_ENEMY_KNIGHTS_CHARGE("knights_charge_1"),
     CHART_ENEMY_CRITICAL_POINT_REFIT("nskr_criticalArmor_1"),
     CHART_ENEMY_PHASE_ENTANGLED_WINGS("phase_entangled_wings_1"),
-    CHART_ENEMY_CORROSION_BEAM("corrosion_beam_1"),
     CHART_ENEMY_LUDDS_LIGHT("ludds_light_1"),
     CHART_ENEMY_AT_ANY_COST("at_any_cost_1"),
     CHART_QUANTITY_PERCENT(DropType.ITEM),

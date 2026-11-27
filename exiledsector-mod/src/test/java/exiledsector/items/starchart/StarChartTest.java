@@ -319,7 +319,7 @@ class StarChartTest {
         try {
             assertEquals(List.of("Lion's Gaze", "Refracting Projectiles", "Hullbreacher Rounds", "Freebooter's Charge", "Rise From the Ashes",
                     "XIV Torpedo Doctrine", "Shared Fate", "TriPad Backdoor", "Terrifying Presence", "Disintegration", "Knight's Charge",
-                    "Critical Point Refit", "Phase-Entangled Wings", "Corrosion Beam", "Ludd's Light", "At Any Cost"), List.of(ChartModifier.values()).stream()
+                    "Critical Point Refit", "Phase-Entangled Wings", "Ludd's Light", "At Any Cost"), List.of(ChartModifier.values()).stream()
                     .map(ChartModifier::detailTitle).filter(title -> title != null).toList());
         } finally {
             RealSkillData.clear();
