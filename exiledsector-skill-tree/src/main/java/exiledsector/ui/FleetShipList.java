@@ -32,6 +32,7 @@ final class FleetShipList extends BaseCustomUIPanelPlugin {
     private final float cardHeight;
     private final Consumer<FleetMemberAPI> picked;
     private final List<ShipCardClickTarget> clickTargets = new ArrayList<>();
+    private final List<UnusedPointsBadge> unusedPointsBadges = new ArrayList<>();
     private CustomPanelAPI listPanel;
     private PositionAPI listPosition;
 
@@ -108,6 +109,11 @@ final class FleetShipList extends BaseCustomUIPanelPlugin {
         clickTarget.showTooltip(ShipCardTooltip.takeFrom(card.getPrev(), member, hostPanel), () -> true);
         rowPanel.addUIElement(card).inTL(0f, 0f);
         rowPanel.addComponent(Global.getSettings().createCustom(cardWidth, cardHeight, clickTarget)).inTL(0f, 0f);
+        UnusedPointsBadge badge = UnusedPointsBadge.forShip(member);
+        if (badge != null) {
+            unusedPointsBadges.add(badge);
+            rowPanel.addComponent(Global.getSettings().createCustom(cardWidth, cardHeight, badge)).inTL(0f, 0f);
+        }
         return rowPanel;
     }
 
@@ -127,6 +133,10 @@ final class FleetShipList extends BaseCustomUIPanelPlugin {
             clickTarget.hideTooltip();
         }
         clickTargets.clear();
+        for (UnusedPointsBadge badge : unusedPointsBadges) {
+            badge.dispose();
+        }
+        unusedPointsBadges.clear();
         hostPanel.removeComponent(listPanel);
         listPanel = null;
         listPosition = null;

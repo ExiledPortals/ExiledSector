@@ -49,6 +49,12 @@ public final class SkillTreeSettings {
         SkillTreeSetting.SWITCH.addSettings("exiledSector_skillTreeHeader", "settings.skillTree.header",
                 "settings.skillTree.enabled.name", "settings.skillTree.enabled.tooltip", treeTab);
 
+        treePage.header("exiledSector_treeScreenHeader", "settings.treeScreen.header");
+        treePage.keybindSetting(ShipCycle.PREVIOUS_KEYBIND_FIELD_ID, "settings.treeScreen.previousShipKey", ShipCycle.DEFAULT_PREVIOUS_KEY);
+        treePage.keybindSetting(ShipCycle.NEXT_KEYBIND_FIELD_ID, "settings.treeScreen.nextShipKey", ShipCycle.DEFAULT_NEXT_KEY);
+        treePage.keybindSetting(ShipCycle.NEXT_UNUSED_KEYBIND_FIELD_ID, "settings.treeScreen.nextUnusedShipKey",
+                ShipCycle.DEFAULT_NEXT_UNUSED_KEY);
+
         treePage.header("exiledSector_levelHeader", "settings.level.header");
         treePage.intSetting(ShipLevelConfig.MAX_LEVEL_FIELD_ID, untipped("settings.level.maxLevel"),
                 ShipLevelConfig.DEFAULT_MAX_LEVEL, 1, 200);
