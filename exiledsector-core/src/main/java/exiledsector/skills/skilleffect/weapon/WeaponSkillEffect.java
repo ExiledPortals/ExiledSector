@@ -17,6 +17,7 @@ import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.skills.skilleffect.EffectBacking;
 import exiledsector.skills.skilleffect.EffectText;
 import exiledsector.skills.skilleffect.GatedStatEffect;
+import exiledsector.skills.skilleffect.MaxCrewSteps;
 import exiledsector.skills.skilleffect.PerDModMultEffect;
 import exiledsector.skills.skilleffect.PerDModPercentEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
@@ -49,6 +50,12 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
     WEAPON_FLUX_COST_PERCENT_PER_DMOD(new PerDModPercentEffect(WeaponStatFamily.FLUX_COST.target(WeaponScope.ALL),
             "stat.weaponFluxCostPerDMod", true)),
     BALLISTIC_WEAPON_DAMAGE_PER_BURN_LEVEL_MULT(new DerivedStatEffect(WeaponSkillEffect::applyBurnDamage, StatMode.MULT, true)),
+    WEAPON_DAMAGE_PER_MAX_CREW_PERCENT(new DerivedStatEffect(WeaponSkillEffect::applyCrewDamage, StatMode.PERCENT, true)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return MaxCrewSteps.describe(this, magnitude);
+        }
+    },
     ENERGY_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT(new DerivedStatEffect(WeaponSkillEffect::applyEnergySensorRange, null, true)),
     BALLISTIC_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT(new DerivedStatEffect(WeaponSkillEffect::applyBallisticSensorRange, null, true)),
     BALLISTIC_AND_ENERGY_WEAPON_AMMO_SAVE_CHANCE_PERCENT(listener(AmmoSaveListener.CHANCE_PERCENT_KEY, AmmoSaveListener.class,
@@ -335,6 +342,10 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
         MutableStat burnLevel = stats.getMaxBurnLevel();
         float burnOverDefault = Math.max(0f, burnLevel.getModifiedValue() - burnLevel.getBaseValue());
         WeaponStatFamily.DAMAGE.target(WeaponScope.BALLISTIC).apply(stats, modId, StatMode.MULT, burnOverDefault * magnitude);
+    }
+
+    private static void applyCrewDamage(MutableShipStatsAPI stats, String modId, float magnitude) {
+        WeaponStatFamily.DAMAGE.target(WeaponScope.ALL).apply(stats, modId, StatMode.PERCENT, MaxCrewSteps.of(stats) * magnitude);
     }
 
     private static void applyEnergySensorRange(MutableShipStatsAPI stats, String modId, float magnitude) {

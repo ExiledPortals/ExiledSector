@@ -205,6 +205,13 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
     WEAPON_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getWeaponDamageTakenMult), "stat.damageTakenByWeapons", true)),
     MISSILE_EJECTION_CHANCE_PERCENT(listener(MissileEjectionListener.CHANCE_PERCENT_KEY, MissileEjectionListener.class,
             MissileEjectionListener::new)),
+    DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT(listener(FamiliarFoeListener.PERCENT_PER_HIT_KEY, FamiliarFoeListener.class,
+            FamiliarFoeListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("max", FamiliarFoeListener.MAX_REDUCTION_PERCENT).styled();
+        }
+    },
     AUTO_FLARES_PER_BURST_FLAT(listener(FlareBaysListener.FLARES_PER_BURST_KEY, FlareBaysListener.class, FlareBaysListener::new)) {
         @Override
         public StyledText description(float magnitude) {

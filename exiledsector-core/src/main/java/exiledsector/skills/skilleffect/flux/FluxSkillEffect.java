@@ -190,6 +190,13 @@ public enum FluxSkillEffect implements BackedSkillEffect {
             return EffectText.msg(this).arg("value", magnitude).arg("acceleration", magnitude * FluxBoosterListener.ACCELERATION_SHARE).styled();
         }
     },
+    CRESCENDO_WEAPON_DAMAGE_PERCENT(listener(CrescendoListener.PERCENT_PER_STACK_KEY, CrescendoListener.class, CrescendoListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("seconds", CrescendoListener.SECONDS_PER_STACK)
+                    .arg("max", magnitude * CrescendoListener.MAX_STACKS).styled();
+        }
+    },
     FLUX_BOOSTER_SECONDS_FLAT(listener(FluxBoosterListener.SECONDS_KEY, FluxBoosterListener.class, FluxBoosterListener::new)),
     EMERGENCY_VENTING_OVERLOAD_SECONDS_FLAT(listener(EmergencyVentingListener.OVERLOAD_SECONDS_KEY, EmergencyVentingListener.class,
             EmergencyVentingListener::new)) {

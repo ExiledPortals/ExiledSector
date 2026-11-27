@@ -121,6 +121,13 @@ public enum PhaseSkillEffect implements BackedSkillEffect {
             return Set.of(PHASE_EXIT_WEAPON_DAMAGE_PERCENT);
         }
     },
+    GRAND_ENTRANCE_PHASED_SECONDS_FLAT(listener(GrandEntranceListener.SECONDS_KEY, GrandEntranceListener.class, GrandEntranceListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("speed", GrandEntranceListener.TOP_SPEED_FLAT)
+                    .arg("timeflow", GrandEntranceListener.TIMEFLOW_PERCENT).styled();
+        }
+    },
     PHASE_ENTRY_AFTERIMAGE_SECONDS_FLAT(listener(PhantomWakeListener.SECONDS_KEY, PhantomWakeListener.class, PhantomWakeListener::new)),
     PHASE_AFTERIMAGE_FADE_EMP_FLAT(listener(PhantomWakeListener.FADE_EMP_KEY, PhantomWakeListener.class, PhantomWakeListener::new)) {
         @Override

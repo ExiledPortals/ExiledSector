@@ -5,8 +5,10 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.skilleffect.BackedSkillEffect;
 import exiledsector.skills.skilleffect.ConditionalStatEffect;
+import exiledsector.skills.skilleffect.DerivedStatEffect;
 import exiledsector.skills.skilleffect.EffectBacking;
 import exiledsector.skills.skilleffect.EffectText;
+import exiledsector.skills.skilleffect.MaxCrewSteps;
 import exiledsector.skills.skilleffect.PerDModMultEffect;
 import exiledsector.skills.skilleffect.StatTarget;
 import exiledsector.skills.skilleffect.TopSpeedShare;
@@ -27,6 +29,12 @@ public enum MovementSkillEffect implements BackedSkillEffect {
     TOP_SPEED_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getMaxSpeed), StatNames.TOP_SPEED, false)),
     TOP_SPEED_FLAT(statEffect(FLAT, liveStat(MutableShipStatsAPI::getMaxSpeed), StatNames.TOP_SPEED, false)),
     TOP_SPEED_MULT(statEffect(MULT, liveStat(MutableShipStatsAPI::getMaxSpeed), StatNames.TOP_SPEED, false)),
+    TOP_SPEED_PER_MAX_CREW_PERCENT(new DerivedStatEffect(MovementSkillEffect::applyCrewTopSpeed, PERCENT, true)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return MaxCrewSteps.describe(this, magnitude);
+        }
+    },
     HYPER_ENGINE_ZERO_FLUX_SPEED_FLAT(listener(HyperEngineListener.SPEED_FLAT_KEY, HyperEngineListener.class, HyperEngineListener::new)) {
         @Override
         public StyledText description(float magnitude) {
@@ -53,6 +61,14 @@ public enum MovementSkillEffect implements BackedSkillEffect {
         public StyledText description(float magnitude) {
             return EffectText.msg(this).arg("value", magnitude).arg("seconds", HullLossLungeListener.BURST_SECONDS)
                     .arg("loss", HullLossLungeListener.HULL_LOSS_PERCENT).arg("cooldown", HullLossLungeListener.COOLDOWN_SECONDS).styled();
+        }
+    },
+    KINDRED_SHUNT_FLAGSHIP_HULL_THRESHOLD_PERCENT(listener(KindredShuntListener.HULL_THRESHOLD_PERCENT_KEY, KindredShuntListener.class,
+            KindredShuntListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("flux", KindredShuntListener.HARD_FLUX_PERCENT)
+                    .arg("seconds", KindredShuntListener.COOLDOWN_SECONDS).styled();
         }
     },
     TOP_SPEED_SHARE_OF_FLAGSHIP_PERCENT(listener(FlagshipPaceListener.FLAGSHIP_SPEED_SHARE_PERCENT_KEY, FlagshipPaceListener.class,
@@ -90,6 +106,10 @@ public enum MovementSkillEffect implements BackedSkillEffect {
 
     static boolean isAtTopSpeed(ShipAPI ship) {
         return TopSpeedShare.isAtLeast(ship, ship.getMaxSpeedWithoutBoost(), TOP_SPEED_SHARE);
+    }
+
+    private static void applyCrewTopSpeed(MutableShipStatsAPI stats, String modId, float magnitude) {
+        stats.getMaxSpeed().modifyPercent(modId, MaxCrewSteps.of(stats) * magnitude);
     }
 
     @Override

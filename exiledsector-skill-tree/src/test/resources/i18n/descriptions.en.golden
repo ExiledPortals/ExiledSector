@@ -58,6 +58,12 @@ effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|12.5	0	Allied ships within <hl>1
 effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|100.0	0	Allied ships within <hl>1000</hl> su have <good>100%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|-10.0	0	Allied ships within <hl>1000</hl> su have <good>-10%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|-12.5	0	Allied ships within <hl>1000</hl> su have <good>-12.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|1.0	0	Allied ships within <hl>1500</hl> su have <good>1%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|10.0	0	Allied ships within <hl>1500</hl> su have <good>10%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|12.5	0	Allied ships within <hl>1500</hl> su have <good>12.5%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|100.0	0	Allied ships within <hl>1500</hl> su have <good>100%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|-10.0	0	Allied ships within <hl>1500</hl> su have <good>-10%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|-12.5	0	Allied ships within <hl>1500</hl> su have <good>-12.5%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
 effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|1.0	0	Allied ships within <hl>1000</hl> su have <good>1%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|10.0	0	Allied ships within <hl>1000</hl> su have <good>10%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|12.5	0	Allied ships within <hl>1000</hl> su have <good>12.5%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
@@ -718,6 +724,12 @@ effect|CREATE_FRONT_SHIELD_IF_NONE|12.5	0	Installs a makeshift, front-facing shi
 effect|CREATE_FRONT_SHIELD_IF_NONE|100.0	0	Installs a makeshift, front-facing shield if this ship has none.
 effect|CREATE_FRONT_SHIELD_IF_NONE|-10.0	0	Installs a makeshift, front-facing shield if this ship has none.
 effect|CREATE_FRONT_SHIELD_IF_NONE|-12.5	0	Installs a makeshift, front-facing shield if this ship has none.
+effect|CRESCENDO_WEAPON_DAMAGE_PERCENT|1.0	0	<good>1%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>10%</hl>. Resets when this ship overloads or vents.
+effect|CRESCENDO_WEAPON_DAMAGE_PERCENT|10.0	0	<good>10%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>100%</hl>. Resets when this ship overloads or vents.
+effect|CRESCENDO_WEAPON_DAMAGE_PERCENT|12.5	0	<good>12.5%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>125%</hl>. Resets when this ship overloads or vents.
+effect|CRESCENDO_WEAPON_DAMAGE_PERCENT|100.0	0	<good>100%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>1000%</hl>. Resets when this ship overloads or vents.
+effect|CRESCENDO_WEAPON_DAMAGE_PERCENT|-10.0	0	<good>-10%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>-100%</hl>. Resets when this ship overloads or vents.
+effect|CRESCENDO_WEAPON_DAMAGE_PERCENT|-12.5	0	<good>-12.5%</good> increased weapon damage for every <hl>5</hl> seconds without overloading or venting, up to a maximum of <hl>-125%</hl>. Resets when this ship overloads or vents.
 effect|CREW_CAPACITY_FLAT|1.0	0	<good>+1</good> to crew capacity.
 effect|CREW_CAPACITY_FLAT|10.0	0	<good>+10</good> to crew capacity.
 effect|CREW_CAPACITY_FLAT|12.5	0	<good>+12.5</good> to crew capacity.
@@ -820,6 +832,12 @@ effect|DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased damage taken.
 effect|DAMAGE_TAKEN_PERCENT|100.0	1	<good>100%</good> increased damage taken.
 effect|DAMAGE_TAKEN_PERCENT|-10.0	1	<bad>10%</bad> reduced damage taken.
 effect|DAMAGE_TAKEN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced damage taken.
+effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|1.0	0	<good>1%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|10.0	0	<good>10%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|12.5	0	<good>12.5%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|100.0	0	<good>100%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|-10.0	0	<good>-10%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|-12.5	0	<good>-12.5%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
 effect|DAMAGE_TAKEN_WHILE_RETREATING_PERCENT|1.0	0	<good>1%</good> reduced damage taken while retreating.
 effect|DAMAGE_TAKEN_WHILE_RETREATING_PERCENT|10.0	0	<good>10%</good> reduced damage taken while retreating.
 effect|DAMAGE_TAKEN_WHILE_RETREATING_PERCENT|12.5	0	<good>12.5%</good> reduced damage taken while retreating.
@@ -1282,6 +1300,12 @@ effect|EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|12.5	0	Small nodes in its radius
 effect|EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|100.0	0	Small nodes in its radius grant nothing. <good>+100</good> to every affinity for each small node in its radius.
 effect|EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|-10.0	0	Small nodes in its radius grant nothing. <bad>-10</bad> to every affinity for each small node in its radius.
 effect|EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|-12.5	0	Small nodes in its radius grant nothing. <bad>-12.5</bad> to every affinity for each small node in its radius.
+effect|EVERY_FOURTH_HIT_DAMAGE_PERCENT|1.0	0	Every fourth hit from each non-beam weapon deals <good>1%</good> increased damage.
+effect|EVERY_FOURTH_HIT_DAMAGE_PERCENT|10.0	0	Every fourth hit from each non-beam weapon deals <good>10%</good> increased damage.
+effect|EVERY_FOURTH_HIT_DAMAGE_PERCENT|12.5	0	Every fourth hit from each non-beam weapon deals <good>12.5%</good> increased damage.
+effect|EVERY_FOURTH_HIT_DAMAGE_PERCENT|100.0	0	Every fourth hit from each non-beam weapon deals <good>100%</good> increased damage.
+effect|EVERY_FOURTH_HIT_DAMAGE_PERCENT|-10.0	0	Every fourth hit from each non-beam weapon deals <good>-10%</good> increased damage.
+effect|EVERY_FOURTH_HIT_DAMAGE_PERCENT|-12.5	0	Every fourth hit from each non-beam weapon deals <good>-12.5%</good> increased damage.
 effect|EXPLODE_ON_DEATH|1.0	0	When this ship is destroyed, it detonates violently, dealing high-explosive damage equal to up to <good>1%</good> of its maximum fuel capacity to nearby ships, tapering off with distance.
 effect|EXPLODE_ON_DEATH|10.0	0	When this ship is destroyed, it detonates violently, dealing high-explosive damage equal to up to <good>10%</good> of its maximum fuel capacity to nearby ships, tapering off with distance.
 effect|EXPLODE_ON_DEATH|12.5	0	When this ship is destroyed, it detonates violently, dealing high-explosive damage equal to up to <good>12.5%</good> of its maximum fuel capacity to nearby ships, tapering off with distance.
@@ -1774,6 +1798,12 @@ effect|GATES_RADIUS_WHILE_SYSTEM_ACTIVE|12.5	0	Allocated nodes in its radius app
 effect|GATES_RADIUS_WHILE_SYSTEM_ACTIVE|100.0	0	Allocated nodes in its radius apply only while the ship system is active, at <good>100</good> times their strength. Their effects that aren't read live in combat are ignored.
 effect|GATES_RADIUS_WHILE_SYSTEM_ACTIVE|-10.0	0	Allocated nodes in its radius apply only while the ship system is active, at <good>-10</good> times their strength. Their effects that aren't read live in combat are ignored.
 effect|GATES_RADIUS_WHILE_SYSTEM_ACTIVE|-12.5	0	Allocated nodes in its radius apply only while the ship system is active, at <good>-12.5</good> times their strength. Their effects that aren't read live in combat are ignored.
+effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|1.0	0	When this ship deploys, it stays in phase for <good>1</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|10.0	0	When this ship deploys, it stays in phase for <good>10</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|12.5	0	When this ship deploys, it stays in phase for <good>12.5</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|100.0	0	When this ship deploys, it stays in phase for <good>100</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|-10.0	0	When this ship deploys, it stays in phase for <good>-10</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|-12.5	0	When this ship deploys, it stays in phase for <good>-12.5</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
 effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|1.0	0	Enemy ships within <hl>1500</hl> su have up to <good>1%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
 effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|10.0	0	Enemy ships within <hl>1500</hl> su have up to <good>10%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
 effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|12.5	0	Enemy ships within <hl>1500</hl> su have up to <good>12.5%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
@@ -2110,6 +2140,12 @@ effect|KILL_FLUX_VENT_PERCENT|12.5	0	Destroying an enemy ship removes flux equal
 effect|KILL_FLUX_VENT_PERCENT|100.0	0	Destroying an enemy ship removes flux equal to <good>100%</good> of this ship's maximum flux.
 effect|KILL_FLUX_VENT_PERCENT|-10.0	0	Destroying an enemy ship removes flux equal to <good>-10%</good> of this ship's maximum flux.
 effect|KILL_FLUX_VENT_PERCENT|-12.5	0	Destroying an enemy ship removes flux equal to <good>-12.5%</good> of this ship's maximum flux.
+effect|KINDRED_SHUNT_FLAGSHIP_HULL_THRESHOLD_PERCENT|1.0	0	When the fleet's flagship falls below <good>1%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+effect|KINDRED_SHUNT_FLAGSHIP_HULL_THRESHOLD_PERCENT|10.0	0	When the fleet's flagship falls below <good>10%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+effect|KINDRED_SHUNT_FLAGSHIP_HULL_THRESHOLD_PERCENT|12.5	0	When the fleet's flagship falls below <good>12.5%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+effect|KINDRED_SHUNT_FLAGSHIP_HULL_THRESHOLD_PERCENT|100.0	0	When the fleet's flagship falls below <good>100%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+effect|KINDRED_SHUNT_FLAGSHIP_HULL_THRESHOLD_PERCENT|-10.0	0	When the fleet's flagship falls below <good>-10%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+effect|KINDRED_SHUNT_FLAGSHIP_HULL_THRESHOLD_PERCENT|-12.5	0	When the fleet's flagship falls below <good>-12.5%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
 effect|KINETIC_ARMOR_HULL_DAMAGE_TAKEN_PERCENT|1.0	1	<good>1%</good> increased kinetic damage taken by armor and hull.
 effect|KINETIC_ARMOR_HULL_DAMAGE_TAKEN_PERCENT|10.0	1	<good>10%</good> increased kinetic damage taken by armor and hull.
 effect|KINETIC_ARMOR_HULL_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased kinetic damage taken by armor and hull.
@@ -2278,6 +2314,12 @@ effect|MISSILE_HIT_FOCAL_BURST_SHARE_PERCENT|12.5	0	Missile hits on an enemy shi
 effect|MISSILE_HIT_FOCAL_BURST_SHARE_PERCENT|100.0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>100%</good> of the missile's damage as energy damage.
 effect|MISSILE_HIT_FOCAL_BURST_SHARE_PERCENT|-10.0	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>-10%</good> of the missile's damage as energy damage.
 effect|MISSILE_HIT_FOCAL_BURST_SHARE_PERCENT|-12.5	0	Missile hits on an enemy ship arc to the nearest other enemy ship within <hl>600</hl> su, dealing <good>-12.5%</good> of the missile's damage as energy damage.
+effect|MISSILE_HIT_HEX_DAMAGE_PERCENT|1.0	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>1%</good> of the missile's damage and extra EMP damage equal to <good>2%</good>, over <hl>7</hl> seconds.
+effect|MISSILE_HIT_HEX_DAMAGE_PERCENT|10.0	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>10%</good> of the missile's damage and extra EMP damage equal to <good>20%</good>, over <hl>7</hl> seconds.
+effect|MISSILE_HIT_HEX_DAMAGE_PERCENT|12.5	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>12.5%</good> of the missile's damage and extra EMP damage equal to <good>25%</good>, over <hl>7</hl> seconds.
+effect|MISSILE_HIT_HEX_DAMAGE_PERCENT|100.0	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>100%</good> of the missile's damage and extra EMP damage equal to <good>200%</good>, over <hl>7</hl> seconds.
+effect|MISSILE_HIT_HEX_DAMAGE_PERCENT|-10.0	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>-10%</good> of the missile's damage and extra EMP damage equal to <good>-20%</good>, over <hl>7</hl> seconds.
+effect|MISSILE_HIT_HEX_DAMAGE_PERCENT|-12.5	0	Missile hits on an enemy ship's armor or hull deal extra energy damage equal to <good>-12.5%</good> of the missile's damage and extra EMP damage equal to <good>-25%</good>, over <hl>7</hl> seconds.
 effect|MISSILE_HIT_RIFT_SERIES_CHANCE_PERCENT|1.0	0	Missile hits have a <good>1%</good> chance to trigger a series of <hl>4</hl> rift explosions, each dealing energy damage equal to <hl>10%</hl> of the missile's base damage, up to a maximum of <hl>100</hl>.
 effect|MISSILE_HIT_RIFT_SERIES_CHANCE_PERCENT|10.0	0	Missile hits have a <good>10%</good> chance to trigger a series of <hl>4</hl> rift explosions, each dealing energy damage equal to <hl>10%</hl> of the missile's base damage, up to a maximum of <hl>100</hl>.
 effect|MISSILE_HIT_RIFT_SERIES_CHANCE_PERCENT|12.5	0	Missile hits have a <good>12.5%</good> chance to trigger a series of <hl>4</hl> rift explosions, each dealing energy damage equal to <hl>10%</hl> of the missile's base damage, up to a maximum of <hl>100</hl>.
@@ -4054,6 +4096,12 @@ effect|TOP_SPEED_PERCENT_PER_NEARBY_ALLY|12.5	0	<good>12.5%</good> increased top
 effect|TOP_SPEED_PERCENT_PER_NEARBY_ALLY|100.0	0	<good>100%</good> increased top speed for every allied ship within <hl>1000</hl> su, up to a maximum of <hl>10%</hl>.
 effect|TOP_SPEED_PERCENT_PER_NEARBY_ALLY|-10.0	0	<good>-10%</good> increased top speed for every allied ship within <hl>1000</hl> su, up to a maximum of <hl>10%</hl>.
 effect|TOP_SPEED_PERCENT_PER_NEARBY_ALLY|-12.5	0	<good>-12.5%</good> increased top speed for every allied ship within <hl>1000</hl> su, up to a maximum of <hl>10%</hl>.
+effect|TOP_SPEED_PER_MAX_CREW_PERCENT|1.0	0	<good>1%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>20%</hl>.
+effect|TOP_SPEED_PER_MAX_CREW_PERCENT|10.0	0	<good>10%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>200%</hl>.
+effect|TOP_SPEED_PER_MAX_CREW_PERCENT|12.5	0	<good>12.5%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>250%</hl>.
+effect|TOP_SPEED_PER_MAX_CREW_PERCENT|100.0	0	<good>100%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>2000%</hl>.
+effect|TOP_SPEED_PER_MAX_CREW_PERCENT|-10.0	0	<good>-10%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>-200%</hl>.
+effect|TOP_SPEED_PER_MAX_CREW_PERCENT|-12.5	0	<good>-12.5%</good> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>-250%</hl>.
 effect|TOP_SPEED_SHARE_OF_FLAGSHIP_PERCENT|1.0	0	Additional top speed equal to <good>1%</good> of your flagship's base top speed while your flagship is deployed, up to a maximum of <hl>30/25/20/15</hl> su/s.
 effect|TOP_SPEED_SHARE_OF_FLAGSHIP_PERCENT|10.0	0	Additional top speed equal to <good>10%</good> of your flagship's base top speed while your flagship is deployed, up to a maximum of <hl>30/25/20/15</hl> su/s.
 effect|TOP_SPEED_SHARE_OF_FLAGSHIP_PERCENT|12.5	0	Additional top speed equal to <good>12.5%</good> of your flagship's base top speed while your flagship is deployed, up to a maximum of <hl>30/25/20/15</hl> su/s.
@@ -4216,6 +4264,12 @@ effect|WEAPON_DAMAGE_PERCENT_WHILE_AFFINITIES_EQUAL|12.5	0	<good>12.5%</good> in
 effect|WEAPON_DAMAGE_PERCENT_WHILE_AFFINITIES_EQUAL|100.0	0	<good>100%</good> increased weapon damage while this ship's affinities are all equal.
 effect|WEAPON_DAMAGE_PERCENT_WHILE_AFFINITIES_EQUAL|-10.0	0	<bad>10%</bad> reduced weapon damage while this ship's affinities are all equal.
 effect|WEAPON_DAMAGE_PERCENT_WHILE_AFFINITIES_EQUAL|-12.5	0	<bad>12.5%</bad> reduced weapon damage while this ship's affinities are all equal.
+effect|WEAPON_DAMAGE_PER_MAX_CREW_PERCENT|1.0	0	<good>1%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>20%</hl>.
+effect|WEAPON_DAMAGE_PER_MAX_CREW_PERCENT|10.0	0	<good>10%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>200%</hl>.
+effect|WEAPON_DAMAGE_PER_MAX_CREW_PERCENT|12.5	0	<good>12.5%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>250%</hl>.
+effect|WEAPON_DAMAGE_PER_MAX_CREW_PERCENT|100.0	0	<good>100%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>2000%</hl>.
+effect|WEAPON_DAMAGE_PER_MAX_CREW_PERCENT|-10.0	0	<good>-10%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>-200%</hl>.
+effect|WEAPON_DAMAGE_PER_MAX_CREW_PERCENT|-12.5	0	<good>-12.5%</good> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <hl>-250%</hl>.
 effect|WEAPON_DAMAGE_TAKEN_PERCENT|1.0	1	<good>1%</good> increased damage taken by weapons.
 effect|WEAPON_DAMAGE_TAKEN_PERCENT|10.0	1	<good>10%</good> increased damage taken by weapons.
 effect|WEAPON_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased damage taken by weapons.

@@ -110,6 +110,14 @@ public enum OnHitSkillEffect implements BackedSkillEffect {
             return EffectText.msg(this).arg("value", magnitude).arg("range", FocalLensListener.RANGE).styled();
         }
     },
+    MISSILE_HIT_HEX_DAMAGE_PERCENT(listener(HexedWarheadsListener.DAMAGE_PERCENT_KEY, HexedWarheadsListener.class, HexedWarheadsListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("emp", magnitude * HexedWarheadsListener.EMP_PER_DAMAGE)
+                    .arg("seconds", HexedWarheadsListener.HEX_SECONDS).styled();
+        }
+    },
+    EVERY_FOURTH_HIT_DAMAGE_PERCENT(listener(FourCountListener.DAMAGE_PERCENT_KEY, FourCountListener.class, FourCountListener::new)),
     MISSILE_HIT_RIFT_SERIES_CHANCE_PERCENT(listener(ResonatorPayloadListener.CHANCE_PERCENT_KEY, ResonatorPayloadListener.class,
             ResonatorPayloadListener::new)) {
         @Override

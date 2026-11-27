@@ -140,6 +140,13 @@ public enum AuraSkillEffect implements BackedSkillEffect {
             return EffectText.msg(this).arg("value", magnitude).arg("range", RateOfFireAuraField.RANGE).styled();
         }
     },
+    ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT(listener(HarmonicTuningListener.UPKEEP_PERCENT_KEY, HarmonicTuningListener.class,
+            HarmonicTuningListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("range", HarmonicTuningField.RANGE).styled();
+        }
+    },
     ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD(listener(DModAuraListener.ARMOR_PERCENT_PER_DMOD_KEY, DModAuraListener.class,
             DModAuraListener::new)) {
         @Override
