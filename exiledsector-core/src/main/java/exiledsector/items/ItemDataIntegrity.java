@@ -65,6 +65,11 @@ public final class ItemDataIntegrity {
     record Reservation(String ownerId, String file, int line) {
     }
 
+    @FunctionalInterface
+    public interface IdRowCheck {
+        void check(int line, String rowId, JSONObject row, boolean firstUse) throws JSONException;
+    }
+
     static List<ItemDataRules> rules() {
         return RULES.all().stream().sorted(Comparator.comparing(ItemDataRules::type)).toList();
     }
@@ -294,21 +299,43 @@ public final class ItemDataIntegrity {
         }
     }
 
-    public void checkDefinitions(JSONArray rows, String file, ItemType itemType) throws JSONException {
-        ItemDataRules rules = rulesFor(itemType);
-        Map<String, Integer> linesById = new HashMap<>();
+    public Map<String, Integer> forEachIdRow(JSONArray rows, String file, String idColumn, IdRowCheck check) throws JSONException {
+        Map<String, Integer> firstLinesById = new HashMap<>();
         ModCsv.forEach(rows, (index, row) -> {
             int line = index + FIRST_DATA_LINE;
-            String definitionId = ModCsv.text(row, "id");
-            if (definitionId.isEmpty()) {
+            String rowId = ModCsv.text(row, idColumn);
+            if (rowId.isEmpty()) {
                 error(file, line, "the row has no id");
                 return;
             }
-            Integer earlierLine = linesById.putIfAbsent(definitionId, line);
-            String otherSource = definitionSourcesById.putIfAbsent(definitionId, file);
+            Integer earlierLine = firstLinesById.putIfAbsent(rowId, line);
             if (earlierLine != null) {
-                error(file, line, "id " + definitionId + " is already used on line " + earlierLine);
-            } else if (otherSource != null) {
+                error(file, line, "id " + rowId + " is already used on line " + earlierLine);
+            }
+            check.check(line, rowId, row, earlierLine == null);
+        });
+        return firstLinesById;
+    }
+
+    public void checkChance(String file, int line, String rowId, String chanceName, String chanceText) {
+        errorIfAny(file, line, CsvRows.chanceProblem(rowId, chanceName, chanceText));
+    }
+
+    public void checkTrueFalseOrBlank(String file, int line, String rowId, String flagName, String flagText) {
+        errorIfAny(file, line, CsvRows.trueFalseOrBlankProblem(rowId, flagName, flagText));
+    }
+
+    private void errorIfAny(String file, int line, String problem) {
+        if (problem != null) {
+            error(file, line, problem);
+        }
+    }
+
+    public void checkDefinitions(JSONArray rows, String file, ItemType itemType) throws JSONException {
+        ItemDataRules rules = rulesFor(itemType);
+        forEachIdRow(rows, file, "id", (line, definitionId, row, firstUse) -> {
+            String otherSource = definitionSourcesById.putIfAbsent(definitionId, file);
+            if (firstUse && otherSource != null) {
                 error(file, line, "id " + definitionId + " is already used in " + otherSource);
             }
             if (itemType == ItemType.HULL_ITEM) {

@@ -92,6 +92,18 @@ public final class CsvRows {
         if (chanceText.isEmpty()) {
             return 0f;
         }
+    public static String chanceProblem(String rowId, String chanceName, String chanceText) {
+        return isValidChance(chanceText) ? null : rowId + " has the " + chanceName + " \"" + chanceText + "\"; expected a number of 0 or more";
+    }
+
+    public static boolean isTrueFalseOrBlank(String flagText) {
+        return flagText.isEmpty() || "true".equalsIgnoreCase(flagText) || "false".equalsIgnoreCase(flagText);
+    }
+
+    public static String trueFalseOrBlankProblem(String rowId, String flagName, String flagText) {
+        return isTrueFalseOrBlank(flagText) ? null : rowId + " has the " + flagName + " \"" + flagText + "\"; expected true, false or blank";
+    }
+
         if (!isValidChance(chanceText)) {
             log.error(rowId + " in " + path + " has the " + column + " \"" + chanceText + "\"; expected a number of 0 or more, so it is never used");
             return 0f;

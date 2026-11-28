@@ -142,13 +142,7 @@ public final class Engrams {
     }
 
     static void checkRows(ItemDataIntegrity integrity, JSONArray rows, String file) throws JSONException {
-        ModCsv.forEach(rows, (index, row) -> {
-            int line = index + ItemDataIntegrity.FIRST_DATA_LINE;
-            String craftingItemId = ModCsv.text(row, ID_COLUMN);
-            if (craftingItemId.isEmpty()) {
-                integrity.error(file, line, "the row has no id");
-                return;
-            }
+        integrity.forEachIdRow(rows, file, ID_COLUMN, (line, craftingItemId, row, firstUse) -> {
             Set<ModifierScope> scopes = takenScopes(row,
                     entry -> integrity.error(file, line, craftingItemId + " lists item type \"" + entry + "\"; expected hull_item"));
             if (scopes.isEmpty()) {

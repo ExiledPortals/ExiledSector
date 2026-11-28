@@ -388,6 +388,18 @@ class EngramTest {
     }
 
     @Test
+    void theDataCheckRefusesAnEngramIdUsedTwice() throws Exception {
+        ItemDataIntegrity integrity = new ItemDataIntegrity();
+        integrity.checkModifiers(new JSONArray().put(HullItemRows.modifierRow(GRANTED_PREFIX, "prefix", "HULL_PERCENT:15:15", "Revenant")),
+                ItemModifiers.dataPath());
+        Engrams.checkRows(integrity, new JSONArray().put(craftingItemRow(REVENANT, GRANTED_PREFIX, "hull_item", 1))
+                .put(craftingItemRow(REVENANT, GRANTED_PREFIX, "hull_item", 1)), Engrams.PATH);
+
+        List<String> messages = integrity.violations().stream().map(ItemDataIntegrity.Violation::message).toList();
+        assertTrue(messages.contains("id " + REVENANT + " is already used on line 2"), messages.toString());
+    }
+
+    @Test
     void theTooltipNamesTheModifierAndListsItsLines() {
         Engram revenant = craftingItem(REVENANT);
 
