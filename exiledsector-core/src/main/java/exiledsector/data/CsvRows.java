@@ -1,17 +1,20 @@
 package exiledsector.data;
 
 import exiledsector.ModCsv;
+import exiledsector.ui.util.ColorUtil;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 public final class CsvRows {
 
@@ -20,6 +23,7 @@ public final class CsvRows {
     static final Set<String> YES = Set.of("yes", "true", "y", "1");
     static final Set<String> NO = Set.of("no", "false", "n", "0");
     static final int MAX_LOGGED_PROBLEMS = 20;
+    private static final Pattern HEX_COLOUR = Pattern.compile("#?([0-9a-fA-F]{6}|[0-9a-fA-F]{8})");
 
     private final String path;
     private final List<String> problems = new ArrayList<>();
@@ -88,10 +92,6 @@ public final class CsvRows {
         return chanceText.isEmpty() || chance >= 0f && !Float.isInfinite(chance);
     }
 
-    public static float chance(String chanceText, String rowId, String column, String path, Logger log) {
-        if (chanceText.isEmpty()) {
-            return 0f;
-        }
     public static String chanceProblem(String rowId, String chanceName, String chanceText) {
         return isValidChance(chanceText) ? null : rowId + " has the " + chanceName + " \"" + chanceText + "\"; expected a number of 0 or more";
     }
@@ -104,6 +104,10 @@ public final class CsvRows {
         return isTrueFalseOrBlank(flagText) ? null : rowId + " has the " + flagName + " \"" + flagText + "\"; expected true, false or blank";
     }
 
+    public static float chance(String chanceText, String rowId, String column, String path, Logger log) {
+        if (chanceText.isEmpty()) {
+            return 0f;
+        }
         if (!isValidChance(chanceText)) {
             log.error(rowId + " in " + path + " has the " + column + " \"" + chanceText + "\"; expected a number of 0 or more, so it is never used");
             return 0f;
@@ -158,6 +162,18 @@ public final class CsvRows {
         }
         problem(rowLabel, column, text);
         return fallback;
+    }
+
+    public Color colour(JSONObject row, String column, Color fallback, String rowLabel) {
+        String text = ModCsv.text(row, column);
+        if (text.isEmpty()) {
+            return fallback;
+        }
+        if (!HEX_COLOUR.matcher(text).matches()) {
+            problem(rowLabel, column, text);
+            return fallback;
+        }
+        return ColorUtil.parseHexColor(text, fallback);
     }
 
     public Map<String, Float> weights(JSONObject row, String column, String rowLabel, Set<String> knownIds) {

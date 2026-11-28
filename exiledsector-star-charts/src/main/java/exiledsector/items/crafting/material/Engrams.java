@@ -17,7 +17,6 @@ import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.i18n.StyledText;
 import exiledsector.ui.inspect.CodexModifierTable;
-import exiledsector.ui.util.ColorUtil;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -95,7 +94,7 @@ public final class Engrams {
             return null;
         }
         int minTier = ChartTiers.clamp(csv.integer(row, "min_tier", ChartTiers.LOWEST_TIER, id));
-        Color color = ColorUtil.parseHexColor(ModCsv.text(row, "color"), Engram.DEFAULT_COLOR, LOG, id + " color in " + PATH);
+        Color color = csv.colour(row, "color", Engram.DEFAULT_COLOR, id);
         return new Engram(id, ModCsv.text(row, "name"), modifierId, itemTypes, minTier, csv.number(row, "weight", 1f, id), color);
     }
 

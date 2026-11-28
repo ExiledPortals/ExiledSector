@@ -5,6 +5,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -12,8 +13,8 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -94,7 +95,6 @@ class CsvRowsTest {
     }
 
     @Test
-    @Test
     void aChanceProblemNamesTheRowTheChanceAndTheText() {
         assertNull(CsvRows.chanceProblem("anchor", "drop chance", "0.25"));
         assertNull(CsvRows.chanceProblem("anchor", "drop chance", ""));
@@ -112,6 +112,7 @@ class CsvRowsTest {
                 CsvRows.trueFalseOrBlankProblem("anchor", "guaranteed drop", "yes"));
     }
 
+    @Test
     void aFractionOutsideZeroToOneIsKeptButReported() throws Exception {
         CsvRows csv = new CsvRows("data/test.csv");
         JSONObject row = new JSONObject().put("inside", "0.5").put("outside", "1.5");
@@ -120,5 +121,17 @@ class CsvRowsTest {
         assertEquals(1.5f, csv.fraction(row, "outside", 0f, "region"));
         assertEquals(0.25f, csv.fraction(row, "missing", 0.25f, "region"));
         assertEquals(List.of("region outside = '1.5 (needs 0 to 1)'"), csv.problems());
+    }
+
+    @Test
+    void aColourCellTakesSixOrEightHexDigitsAndReportsAnythingElse() throws Exception {
+        CsvRows csv = new CsvRows("data/test.csv");
+        JSONObject row = new JSONObject().put("opaque", "#FF3C50").put("translucent", "80FF3C50").put("short", "#FFF");
+
+        assertEquals(new Color(255, 60, 80), csv.colour(row, "opaque", null, "engram"));
+        assertEquals(new Color(255, 60, 80, 128), csv.colour(row, "translucent", null, "engram"));
+        assertEquals(Color.WHITE, csv.colour(row, "short", Color.WHITE, "engram"));
+        assertNull(csv.colour(row, "missing", null, "engram"));
+        assertEquals(List.of("engram short = '#FFF'"), csv.problems());
     }
 }
