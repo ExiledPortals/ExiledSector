@@ -3,10 +3,10 @@ package exiledsector.skills.skilleffect.fighter;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.FighterWingAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
 import exiledsector.MockSector;
+import exiledsector.skills.skilleffect.CombatTestShips;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -42,12 +41,7 @@ class AutoforgeEscortsListenerTest {
     }
 
     private static ShipAPI mothership(float drones) {
-        ShipAPI ship = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getMutableStats()).thenReturn(stats);
-        when(stats.getDynamic().getValue(AutoforgeEscortsListener.DRONES_KEY, 0f)).thenReturn(drones);
-        when(ship.isAlive()).thenReturn(true);
-        return ship;
+        return CombatTestShips.shipWithDeepStats().dynamic(AutoforgeEscortsListener.DRONES_KEY, drones).alive().build();
     }
 
     private ShipAPI forgeDrone(ShipAPI ownerShip) {

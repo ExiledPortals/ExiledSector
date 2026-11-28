@@ -8,6 +8,7 @@ import org.lwjgl.util.vector.Vector2f;
 
 import java.util.Map;
 
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -20,6 +21,10 @@ public final class CombatTestShips {
         MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
         when(stats.getDynamic()).thenReturn(mock(DynamicStatsAPI.class));
         return new ShipBuilder(stats);
+    }
+
+    public static ShipBuilder shipWithDeepStats() {
+        return new ShipBuilder(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS));
     }
 
     public static ShipBuilder ship(MutableShipStatsAPI stats) {

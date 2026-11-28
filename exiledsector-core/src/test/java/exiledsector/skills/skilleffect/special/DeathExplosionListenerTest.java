@@ -3,12 +3,11 @@ package exiledsector.skills.skilleffect.special;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageType;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.HullDamageAboutToBeTakenListener;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
 import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.skills.skilleffect.CombatTestShips;
 import exiledsector.skills.skilleffect.SkillEffect;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,15 +57,7 @@ class DeathExplosionListenerTest {
     }
 
     private static ShipAPI ship(float x, float y, Map<String, Float> dynamicValues) {
-        ShipAPI ship = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        when(ship.getMutableStats()).thenReturn(stats);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        dynamicValues.forEach((key, value) -> when(dynamic.getValue(key, 0f)).thenReturn(value));
-        when(ship.getLocation()).thenReturn(new Vector2f(x, y));
-        when(ship.isAlive()).thenReturn(true);
-        return ship;
+        return CombatTestShips.ship().dynamic(dynamicValues).at(new Vector2f(x, y)).alive().build();
     }
 
     private static <T> T attachedListener(SkillEffect effect, ShipAPI ship, Class<T> type) {

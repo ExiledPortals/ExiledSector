@@ -1,11 +1,11 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
+import exiledsector.skills.skilleffect.CombatTestShips;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,7 +13,6 @@ import java.util.List;
 import static org.mockito.AdditionalMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -32,13 +31,12 @@ class PlasmaAggregatorListenerTest {
     }
 
     private static ShipAPI ship(List<WeaponAPI> weapons) {
-        ShipAPI ship = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getMutableStats()).thenReturn(stats);
-        when(stats.getDynamic().getValue(PlasmaAggregatorListener.FIRE_RATE_PERCENT_KEY, 0f)).thenReturn(40f);
-        when(stats.getDynamic().getValue(PlasmaAggregatorListener.FLUX_COST_PERCENT_KEY, 0f)).thenReturn(20f);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.getId()).thenReturn("aggregator");
+        ShipAPI ship = CombatTestShips.shipWithDeepStats()
+                .dynamic(PlasmaAggregatorListener.FIRE_RATE_PERCENT_KEY, 40f)
+                .dynamic(PlasmaAggregatorListener.FLUX_COST_PERCENT_KEY, 20f)
+                .alive()
+                .id("aggregator")
+                .build();
         when(ship.getAllWeapons()).thenReturn(weapons);
         FluxTrackerAPI flux = mock(FluxTrackerAPI.class);
         when(flux.getCurrFlux()).thenReturn(500f);
