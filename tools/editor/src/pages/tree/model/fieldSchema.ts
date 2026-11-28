@@ -6,6 +6,7 @@ import {
   type EffectEntry,
   type HullSizeEffectEntry,
   type IntegratedEffects,
+  type ItemCost,
   type NodePair,
   type OrbitAnchor,
   type SkillType,
@@ -19,9 +20,26 @@ export interface JsonField<TRecord> {
   key: keyof TRecord & string;
   keep?: (written: unknown, record: TRecord) => boolean;
   write?: (record: TRecord) => unknown;
+  nested?: NestedFields;
 }
 
-function always(): boolean {
+export type AnyRecordFields = readonly JsonField<never>[];
+
+export interface NestedFields {
+  fields: AnyRecordFields;
+  isList: boolean;
+  name: string;
+}
+
+export function listOf<TEntry>(entryName: string, fields: readonly JsonField<TEntry>[]): NestedFields {
+  return { fields, isList: true, name: entryName };
+}
+
+export function recordOf<TRecord>(recordName: string, fields: readonly JsonField<TRecord>[]): NestedFields {
+  return { fields, isList: false, name: recordName };
+}
+
+export function always(): boolean {
   return true;
 }
 
@@ -29,10 +47,28 @@ function hasContent(value: unknown): boolean {
   return Array.isArray(value) ? value.length > 0 : Boolean(value);
 }
 
+function writeNested(value: unknown, nested: NestedFields): unknown {
+  if (value === undefined || value === null) {
+    return value;
+  }
+  if (nested.isList) {
+    return (value as never[]).map((entry) => writeFields(entry, nested.fields));
+  }
+  return writeFields(value as never, nested.fields);
+}
+
+function writtenValue<TRecord>(record: TRecord, field: JsonField<TRecord>): unknown {
+  if (field.write) {
+    return field.write(record);
+  }
+  const value = (record as JsonRecord)[field.key];
+  return field.nested ? writeNested(value, field.nested) : value;
+}
+
 export function writeFields<TRecord>(record: TRecord, fields: readonly JsonField<TRecord>[]): JsonRecord {
   const out: JsonRecord = {};
   for (const field of fields) {
-    const value = field.write ? field.write(record) : (record as JsonRecord)[field.key];
+    const value = writtenValue(record, field);
     if ((field.keep ?? hasContent)(value, record)) {
       out[field.key] = value;
     }
@@ -40,12 +76,26 @@ export function writeFields<TRecord>(record: TRecord, fields: readonly JsonField
   return out;
 }
 
+function refuseUnknownNestedFields(value: unknown, nested: NestedFields, fileName: string, where: string): void {
+  if (!nested.isList) {
+    refuseUnknownFields(value, nested.fields, fileName, `${nested.name} of ${where}`);
+  } else if (Array.isArray(value)) {
+    value.forEach((entry, index) => refuseUnknownFields(entry, nested.fields, fileName, `${nested.name} ${index + 1} of ${where}`));
+  }
+}
+
 export function refuseUnknownFields<TRecord>(json: unknown, fields: readonly JsonField<TRecord>[], fileName: string, where: string): void {
+  const record = (json ?? {}) as JsonRecord;
   const known = new Set<string>(fields.map((field) => field.key));
-  const unknown = Object.keys((json ?? {}) as JsonRecord).filter((key) => !known.has(key));
+  const unknown = Object.keys(record).filter((key) => !known.has(key));
   if (unknown.length > 0) {
     const listed = unknown.map((key) => `"${key}"`).join(', ');
     throw new Error(`${fileName} has unknown ${unknown.length > 1 ? 'fields' : 'field'} ${listed} in ${where}; the editor would drop ${unknown.length > 1 ? 'them' : 'it'} on save`);
+  }
+  for (const field of fields) {
+    if (field.nested) {
+      refuseUnknownNestedFields(record[field.key], field.nested, fileName, where);
+    }
   }
 }
 
@@ -69,23 +119,30 @@ export function serializeUnlockConditions(conditions: UnlockCondition[] | undefi
   return out;
 }
 
-function serializeEffects(entries: EffectEntry[] | undefined): JsonRecord[] {
-  return (entries ?? []).map((entry) => ({ effect: entry.effect, magnitude: entry.magnitude }));
-}
+const EFFECT_ENTRY_FIELDS: readonly JsonField<EffectEntry>[] = [
+  { key: 'effect', keep: always },
+  { key: 'magnitude', keep: always },
+];
 
-function serializeHullSizeEffects(entries: HullSizeEffectEntry[] | undefined): JsonRecord[] {
-  return (entries ?? []).map((entry) => ({
-    effect: entry.effect,
-    frigate: entry.frigate,
-    destroyer: entry.destroyer,
-    cruiser: entry.cruiser,
-    capitalShip: entry.capitalShip,
-  }));
-}
+const HULL_SIZE_EFFECT_FIELDS: readonly JsonField<HullSizeEffectEntry>[] = [
+  { key: 'effect', keep: always },
+  { key: 'frigate', keep: always },
+  { key: 'destroyer', keep: always },
+  { key: 'cruiser', keep: always },
+  { key: 'capitalShip', keep: always },
+];
 
-export const INTEGRATED_EFFECTS_FIELDS: readonly JsonField<IntegratedEffects>[] = [
-  { key: 'effects', write: (integrated) => serializeEffects(integrated.effects) },
-  { key: 'hullSizeEffects', write: (integrated) => serializeHullSizeEffects(integrated.hullSizeEffects) },
+const ITEM_COST_FIELDS: readonly JsonField<ItemCost>[] = [
+  { key: 'itemId', keep: always },
+  { key: 'quantity', write: (cost) => cost.quantity || 0, keep: always },
+];
+
+const EFFECT_ENTRIES = listOf('effect entry', EFFECT_ENTRY_FIELDS);
+const HULL_SIZE_EFFECT_ENTRIES = listOf('hull-size effect entry', HULL_SIZE_EFFECT_FIELDS);
+
+const INTEGRATED_EFFECTS_FIELDS: readonly JsonField<IntegratedEffects>[] = [
+  { key: 'effects', nested: EFFECT_ENTRIES },
+  { key: 'hullSizeEffects', nested: HULL_SIZE_EFFECT_ENTRIES },
   { key: 'effectText' },
 ];
 
@@ -94,11 +151,11 @@ export const SKILL_TYPE_FIELDS: readonly JsonField<SkillType>[] = [
   { key: 'name', keep: always },
   { key: 'icon', keep: always },
   { key: 'tier', write: tierOf, keep: (tier) => tier !== 'SMALL' },
-  { key: 'effects', write: (type) => serializeEffects(type.effects) },
-  { key: 'hullSizeEffects', write: (type) => serializeHullSizeEffects(type.hullSizeEffects) },
-  { key: 'integrated', write: (type) => type.integrated && writeFields(type.integrated, INTEGRATED_EFFECTS_FIELDS) },
+  { key: 'effects', nested: EFFECT_ENTRIES },
+  { key: 'hullSizeEffects', nested: HULL_SIZE_EFFECT_ENTRIES },
+  { key: 'integrated', nested: recordOf('the integrated block', INTEGRATED_EFFECTS_FIELDS) },
   { key: 'vanillaHullMod' },
-  { key: 'itemCost', write: (type) => type.itemCost?.itemId && { itemId: type.itemCost.itemId, quantity: type.itemCost.quantity || 0 } },
+  { key: 'itemCost', nested: recordOf('the item cost', ITEM_COST_FIELDS), keep: (_cost, type) => Boolean(type.itemCost?.itemId) },
   { key: 'temporaryAfterDeploymentSeconds' },
   { key: 'requiredHullSizes' },
   { key: 'unlockConditions', write: (type) => serializeUnlockConditions(type.unlockConditions) },

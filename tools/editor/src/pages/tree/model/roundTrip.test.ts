@@ -172,6 +172,26 @@ describe('field schema', () => {
     expect(() => parseTreeDocument(SHIP_TREE_FILES, JSON.stringify({ skillTypes: [type], version: 2 }), JSON.stringify({ nodes: [node] }))).toThrow(/skill_types.json has unknown field "version" in the top level/);
   });
 
+  it('refuses a field the serialisers do not know inside a skill type nested record', () => {
+    const effect = { effect: 'ARMOR_FLAT', magnitude: 1 };
+    const hullSizeEffect = { effect: 'ARMOR_FLAT', frigate: 1, destroyer: 2, cruiser: 3, capitalShip: 4 };
+    expect(() => load([{ ...type, effects: [effect, { ...effect, stacks: 2 }] }], { nodes: [node] })).toThrow(
+      'skill_types.json has unknown field "stacks" in effect entry 2 of skill type "small"; the editor would drop it on save',
+    );
+    expect(() => load([{ ...type, hullSizeEffects: [{ ...hullSizeEffect, station: 5 }] }], { nodes: [node] })).toThrow(
+      /unknown field "station" in hull-size effect entry 1 of skill type "small"/,
+    );
+    expect(() => load([{ ...type, integrated: { effects: [effect], hullSizeEffects: [hullSizeEffect, { ...hullSizeEffect, station: 5 }] } }], { nodes: [node] })).toThrow(
+      /unknown field "station" in hull-size effect entry 2 of the integrated block of skill type "small"/,
+    );
+    expect(() => load([{ ...type, integrated: { effects: [{ ...effect, scale: 1 }] } }], { nodes: [node] })).toThrow(
+      /unknown field "scale" in effect entry 1 of the integrated block of skill type "small"/,
+    );
+    expect(() => load([{ ...type, itemCost: { itemId: 'alpha_core', quantity: 1, refund: true } }], { nodes: [node] })).toThrow(
+      /unknown field "refund" in the item cost of skill type "small"/,
+    );
+  });
+
   it('writes every field it reads, so a schema entry cannot be read but never saved', () => {
     const fullType = {
       ...type,

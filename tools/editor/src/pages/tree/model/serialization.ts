@@ -2,8 +2,8 @@ import { withLineEnding, type LineEnding } from '../../../shared/lineEndings.ts'
 import { linkedEntries, pruneConnectorEntries } from './connectors.ts';
 import { parseDecorations, RETIRED_DECORATION_LISTS, serializeDecoration, sortDecorationsByKind, type Decoration } from './decorations.ts';
 import {
+  always,
   CONNECTOR_CURVE_FIELDS,
-  INTEGRATED_EFFECTS_FIELDS,
   NODE_PAIR_FIELDS,
   ORBIT_ANCHOR_FIELDS,
   refuseUnknownFields,
@@ -30,9 +30,11 @@ interface TreeFileJson {
 
 const SKILL_TYPES_FILE_FIELDS: readonly JsonField<SkillTypesFileJson>[] = [{ key: 'skillTypes' }];
 
-const TREE_FILE_FIELDS: readonly JsonField<TreeFileJson>[] = [
-  { key: 'volumes' },
-  { key: 'nodes' },
+type WrittenTreeFile = Record<keyof TreeFileJson, unknown>;
+
+const TREE_FILE_FIELDS: readonly JsonField<WrittenTreeFile>[] = [
+  { key: 'volumes', keep: (volumes) => volumes !== undefined },
+  { key: 'nodes', keep: always },
   { key: 'connectorCurves' },
   { key: 'hiddenConnectors' },
   { key: 'orbitAnchors' },
@@ -70,7 +72,6 @@ export function parseSkillTypes(typesText: string, typesFileName: string): Skill
   const types = typesJson.skillTypes as SkillType[];
   for (const type of types) {
     refuseUnknownFields(type, SKILL_TYPE_FIELDS, typesFileName, `skill type "${type.id}"`);
-    refuseUnknownFields(type.integrated, INTEGRATED_EFFECTS_FIELDS, typesFileName, `the integrated block of skill type "${type.id}"`);
   }
   return types;
 }
@@ -152,23 +153,15 @@ export function skillTypesFileObject(types: SkillType[]): SkillTypesFile {
 }
 
 function treeFileObject(files: TreeFiles, document: TreeDocument): Record<string, unknown> {
-  const out: Record<string, unknown> = files.declaresVolumes ? { volumes: document.volumes.slice() } : {};
-  out.nodes = document.nodes.map((node) => writeFields(node, TREE_NODE_FIELDS));
-  const curves = linkedEntries(document, document.curves);
-  const hiddenConnectors = linkedEntries(document, document.hiddenConnectors);
-  if (curves.length) {
-    out.connectorCurves = curves.map((curve) => writeFields(curve, CONNECTOR_CURVE_FIELDS));
-  }
-  if (hiddenConnectors.length) {
-    out.hiddenConnectors = hiddenConnectors.map((pair) => writeFields(pair, NODE_PAIR_FIELDS));
-  }
-  if (document.anchors.length) {
-    out.orbitAnchors = document.anchors.map((anchor) => writeFields(anchor, ORBIT_ANCHOR_FIELDS));
-  }
-  if (document.decorations.length) {
-    out.decorations = sortDecorationsByKind(document.decorations).map(serializeDecoration);
-  }
-  return out;
+  const written: WrittenTreeFile = {
+    volumes: files.declaresVolumes ? document.volumes.slice() : undefined,
+    nodes: document.nodes.map((node) => writeFields(node, TREE_NODE_FIELDS)),
+    connectorCurves: linkedEntries(document, document.curves).map((curve) => writeFields(curve, CONNECTOR_CURVE_FIELDS)),
+    hiddenConnectors: linkedEntries(document, document.hiddenConnectors).map((pair) => writeFields(pair, NODE_PAIR_FIELDS)),
+    orbitAnchors: document.anchors.map((anchor) => writeFields(anchor, ORBIT_ANCHOR_FIELDS)),
+    decorations: sortDecorationsByKind(document.decorations).map(serializeDecoration),
+  };
+  return writeFields(written, TREE_FILE_FIELDS);
 }
 
 export interface TreeLineEndings {
