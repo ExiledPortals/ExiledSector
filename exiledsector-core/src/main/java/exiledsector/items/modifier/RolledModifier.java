@@ -7,9 +7,11 @@ import exiledsector.modifiers.ModifierSlot;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
@@ -51,6 +53,12 @@ public final class RolledModifier {
         List<RolledLine> flattened = new ArrayList<>();
         modifiers.forEach(modifier -> flattened.addAll(modifier.lines()));
         return flattened;
+    }
+
+    public static Set<String> effectNames(List<RolledModifier> modifiers) {
+        Set<String> effectNames = new LinkedHashSet<>();
+        modifiers.forEach(modifier -> effectNames.addAll(modifier.effectNames()));
+        return effectNames;
     }
 
     private Object readResolve() {
@@ -108,6 +116,16 @@ public final class RolledModifier {
 
     public boolean isHybrid() {
         return lines().size() > 1;
+    }
+
+    public Set<String> effectNames() {
+        Set<String> effectNames = new LinkedHashSet<>();
+        lines().forEach(line -> effectNames.add(line.effectName()));
+        return effectNames;
+    }
+
+    public boolean sharesEffectWith(Set<String> effectNames) {
+        return lines().stream().anyMatch(line -> effectNames.contains(line.effectName()));
     }
 
     public RolledModifier withLines(List<RolledLine> replacementLines) {

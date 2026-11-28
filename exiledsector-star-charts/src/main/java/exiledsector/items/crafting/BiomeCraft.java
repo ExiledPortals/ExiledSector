@@ -13,10 +13,8 @@ import exiledsector.items.modifier.GrantedModifiers;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierExclusivity;
 import exiledsector.items.modifier.PoolEntry;
-import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.tags.TagWeights;
 
@@ -154,8 +152,7 @@ public enum BiomeCraft implements HullItemCraft {
         List<RolledModifier> remaining = remainingAfter(item, removed);
         AffixLayout.Limits limits = AffixLayout.limits(definition.type());
         Set<String> remainingIds = remaining.stream().map(RolledModifier::modifierId).collect(Collectors.toSet());
-        Set<String> remainingEffects = remaining.stream().flatMap(rolled -> rolled.lines().stream()).map(RolledLine::effectName)
-                .collect(Collectors.toSet());
+        Set<String> remainingEffects = RolledModifier.effectNames(remaining);
         return BiomeModifiers.modifiersFor(definition.kind()).stream()
                 .filter(modifierId -> !modifierId.equals(removed.modifierId()) && !remainingIds.contains(modifierId))
                 .filter(modifierId -> GrantedModifiers.canGrant(definition, modifierId))
@@ -164,7 +161,7 @@ public enum BiomeCraft implements HullItemCraft {
                     Modifier granted = ItemModifiers.get(modifierId);
                     long sameSide = remaining.stream().filter(rolled -> rolled.slot() == granted.slot()).count();
                     return sameSide < limits.maxPerSide() && remaining.size() < limits.maxModifiers()
-                            && granted.lines().stream().map(ModifierLine::effectName).noneMatch(remainingEffects::contains)
+                            && !granted.sharesEffectWith(remainingEffects)
                             && !ModifierExclusivity.clashes(modifierId, remainingIds);
                 })
                 .toList();

@@ -501,10 +501,9 @@ public final class ItemCrafting {
         if (locked == null) {
             return rerolled;
         }
-        Set<String> lockedEffects = new HashSet<>();
-        locked.lines().forEach(line -> lockedEffects.add(line.effectName()));
+        Set<String> lockedEffects = locked.effectNames();
         List<RolledModifier> merged = new ArrayList<>(rerolled.stream().filter(rolled -> !rolled.modifierId().equals(locked.modifierId()))
-                .filter(rolled -> rolled.lines().stream().noneMatch(line -> lockedEffects.contains(line.effectName())))
+                .filter(rolled -> !rolled.sharesEffectWith(lockedEffects))
                 .filter(rolled -> !ModifierExclusivity.clashes(rolled.modifierId(), List.of(locked.modifierId()))).toList());
         List<RolledModifier> sameSide = merged.stream().filter(rolled -> rolled.slot() == locked.slot()).toList();
         if (sameSide.size() >= maxPerSide) {

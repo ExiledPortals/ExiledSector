@@ -6,9 +6,12 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RolledModifierFlagsTest {
 
@@ -16,6 +19,17 @@ class RolledModifierFlagsTest {
 
     private static RolledModifier flagged(ModifierFlags flags) {
         return new RolledModifier("HULL_MULT", ModifierSlot.SUFFIX, List.of(LINE), flags);
+    }
+
+    @Test
+    void effectNamesGatherEveryLineAcrossModifiersAndAnyMatchSharesAnEffect() {
+        RolledModifier hybrid = new RolledModifier("plated_frame", ModifierSlot.PREFIX,
+                List.of(new RolledLine("ARMOR_PERCENT", 6f), new RolledLine("HULL_PERCENT", 4f)));
+
+        assertEquals(List.of("ARMOR_PERCENT", "HULL_PERCENT"), List.copyOf(hybrid.effectNames()));
+        assertEquals(List.of("HULL_MULT", "ARMOR_PERCENT", "HULL_PERCENT"), List.copyOf(RolledModifier.effectNames(List.of(flagged(ModifierFlags.NONE), hybrid))));
+        assertTrue(hybrid.sharesEffectWith(Set.of("HULL_PERCENT")));
+        assertFalse(hybrid.sharesEffectWith(Set.of("HULL_MULT")));
     }
 
     @Test

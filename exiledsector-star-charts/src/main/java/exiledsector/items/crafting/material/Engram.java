@@ -31,7 +31,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public record Engram(String itemId, String englishName, String modifierId, Set<ItemType> itemTypes, int minTier, float weight,
                                       Color color)
@@ -122,12 +121,12 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
 
     public static boolean keptClash(Item item, Modifier granted, Set<ModifierSlot> inhibited) {
         List<RolledModifier> others = keptModifiers(item, inhibited).stream().filter(rolled -> !rolled.modifierId().equals(granted.id())).toList();
-        Set<String> grantedEffects = effectsOf(granted);
+        Set<String> grantedEffects = granted.effectNames();
         ItemDefinition definition = item.definition();
         AffixLayout.Limits limits = AffixLayout.limits(definition == null ? null : definition.type());
         long grantedSide = others.stream().filter(rolled -> rolled.slot() == granted.slot()).count();
         return grantedSide >= limits.maxPerSide() || others.size() >= limits.maxModifiers()
-                || others.stream().anyMatch(rolled -> rolled.lines().stream().anyMatch(line -> grantedEffects.contains(line.effectName())))
+                || others.stream().anyMatch(rolled -> rolled.sharesEffectWith(grantedEffects))
                 || ModifierExclusivity.clashes(granted.id(), others.stream().map(RolledModifier::modifierId).toList());
     }
 
@@ -136,14 +135,9 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
         if (locked == null || locked.modifierId().equals(granted.id())) {
             return false;
         }
-        Set<String> grantedEffects = effectsOf(granted);
-        boolean sharesEffect = locked.lines().stream().anyMatch(line -> grantedEffects.contains(line.effectName()));
+        boolean sharesEffect = locked.sharesEffectWith(granted.effectNames());
         boolean sideFull = locked.slot() == granted.slot() && AffixLayout.limits(item.definition().type()).maxPerSide() < 2;
         return sharesEffect || sideFull || ModifierExclusivity.clashes(granted.id(), List.of(locked.modifierId()));
-    }
-
-    private static Set<String> effectsOf(Modifier modifier) {
-        return modifier.lines().stream().map(ModifierLine::effectName).collect(Collectors.toSet());
     }
 
     @Override
@@ -174,14 +168,14 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
                 .orElseGet(() -> RolledModifier.roll(granted, random));
         (granted.slot() == ModifierSlot.PREFIX ? prefixes : suffixes).add(grantedRoll);
         Set<String> takenIds = new HashSet<>(List.of(granted.id()));
-        Set<String> takenEffects = new HashSet<>(effectsOf(granted));
+        Set<String> takenEffects = granted.effectNames();
         for (RolledModifier keptModifier : kept) {
             if (keptModifier.modifierId().equals(granted.id())) {
                 continue;
             }
             (keptModifier.slot() == ModifierSlot.PREFIX ? prefixes : suffixes).add(keptModifier);
             takenIds.add(keptModifier.modifierId());
-            keptModifier.lines().forEach(line -> takenEffects.add(line.effectName()));
+            takenEffects.addAll(keptModifier.effectNames());
         }
         int othersLeft = limits.maxModifiers() - prefixes.size() - suffixes.size();
         othersLeft -= draw(candidates(definition, definition.prefixes(), takenIds, takenEffects),
@@ -197,7 +191,7 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
         return AffixLayout.rollableAt(definition.type(), side, TierRange.NO_TIER).stream()
                 .filter(entry -> !takenIds.contains(entry.modifier().id()))
                 .filter(entry -> !ModifierExclusivity.clashes(entry.modifier().id(), takenIds))
-                .filter(entry -> entry.modifier().lines().stream().noneMatch(line -> takenEffects.contains(line.effectName())))
+                .filter(entry -> !entry.modifier().sharesEffectWith(takenEffects))
                 .toList();
     }
 

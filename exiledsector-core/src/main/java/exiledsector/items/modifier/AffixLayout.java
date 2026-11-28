@@ -123,7 +123,7 @@ public final class AffixLayout {
         for (RolledModifier modifier : modifiers) {
             presentModifiers.add(modifier.modifierId());
             if (ModifierSources.isReserved(modifier.modifierId())) {
-                modifier.lines().forEach(line -> reservedEffects.add(line.effectName()));
+                reservedEffects.addAll(modifier.effectNames());
             }
             if (modifier.slot() == ModifierSlot.PREFIX) {
                 takenPrefixes++;
@@ -185,7 +185,7 @@ public final class AffixLayout {
         List<PoolEntry> openEntries = rollablePool.stream()
                 .filter(entry -> !presentModifiers.contains(entry.modifier().id()))
                 .filter(entry -> !ModifierExclusivity.clashes(entry.modifier().id(), presentModifiers))
-                .filter(entry -> entry.modifier().lines().stream().noneMatch(line -> reservedEffects.contains(line.effectName()))).toList();
+                .filter(entry -> !entry.modifier().sharesEffectWith(reservedEffects)).toList();
         if (!openEntries.isEmpty()) {
             sides.add(openEntries);
         }

@@ -9,7 +9,6 @@ import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemType;
 import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierEffects;
 import exiledsector.skills.skilleffect.SkillEffect;
 
@@ -35,10 +34,9 @@ public final class WarpedModifiers {
             return item;
         }
         List<RolledModifier> present = preview.explicits();
-        Set<String> presentEffects = new HashSet<>();
-        present.forEach(rolled -> rolled.lines().forEach(line -> presentEffects.add(line.effectName())));
+        Set<String> presentEffects = RolledModifier.effectNames(present);
         List<PoolEntry> pool = poolFor(definition).stream()
-                .filter(entry -> entry.modifier().lines().stream().map(ModifierLine::effectName).noneMatch(presentEffects::contains))
+                .filter(entry -> !entry.modifier().sharesEffectWith(presentEffects))
                 .filter(entry -> !ModifierExclusivity.clashesWithRolled(entry.modifier().id(), present))
                 .toList();
         PoolEntry picked = WeightedPick.pick(pool, PoolEntry::weight, random);
@@ -74,7 +72,7 @@ public final class WarpedModifiers {
 
     private static boolean canWarp(ItemDefinition definition, Modifier modifier, Set<String> ownEffects) {
         return !ModifierSources.isReserved(modifier.id()) && !partBound(modifier)
-                && modifier.lines().stream().map(ModifierLine::effectName).noneMatch(ownEffects::contains)
+                && !modifier.sharesEffectWith(ownEffects)
                 && GrantedModifiers.canGrant(definition, modifier.id());
     }
 
@@ -82,7 +80,7 @@ public final class WarpedModifiers {
         Set<String> effects = new HashSet<>();
         for (ItemDefinition definition : ItemDefinitions.all()) {
             if (definition.kind() == part && !definition.unique()) {
-                definition.pool().forEach(entry -> entry.modifier().lines().forEach(line -> effects.add(line.effectName())));
+                definition.pool().forEach(entry -> effects.addAll(entry.modifier().effectNames()));
             }
         }
         return effects;

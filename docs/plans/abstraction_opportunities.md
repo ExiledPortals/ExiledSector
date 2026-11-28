@@ -68,7 +68,9 @@ The "in combat?" guard is written 9 times (`CombatGlow:142`, `AuraField:53`, `De
 Six charts classes each define separators and hand-roll map/list encode/decode: `ChartRun:21`, `AtlasRunNode:14`, `AtlasOfficer:23` (seed/flag/counts/pairs helpers), `ScarMemory:93,117`, `ChartEnemyShipEffects:37`, `ChartNpcFocus:113`. Add `core/data/TextCodec` (`joinIds`, `splitIds`, `encodeMap`, `decodeMap`, `decodeIntMap`, `decodeFloatMap` that skips malformed entries); each class keeps its separators. Output must stay byte-identical (keep LinkedHashMap/TreeMap order); ScarMemory needs split-at-last. Alongside: `LastDecoded<T>` for the three hand-written last-input caches (`ScarMemory:106` and its fleetScars, `ChartEnemyShipEffects:100`).
 The two modifier-line types (`ChartGenContext.AppliedEffect` and `AtlasEffects.Line`) duplicate summing, codec and splitting, and every tree consumer handles a chart list and an atlas list side by side (`AtlasTreeEffectGroups:39`, `AtlasTree:40`, `AtlasTreeData` parseEffects, `AtlasTreeEffectsPanel:220`). A generic `ModifierLine<M>`/`ModifierTotals<M>` removes that; a plain `TreeEffects{chart, atlas}` pair is the cheaper middle ground if enum generics read worse.
 
-### B8. Modifier effect-name sets (tier 2)
+### B8. Modifier effect-name sets (tier 2, done)
+Done 2026-11-28: `Modifier.effectNames`/`sharesEffectWith` and `RolledModifier.effectNames`/`sharesEffectWith`, plus `RolledModifier.effectNames(list)` for a whole item; Engram's private `effectsOf` is gone.
+
 19 inline `lines().stream().map(ModifierLine::effectName).collect(toSet())` and overlap checks: core `ForgeInfusions:64`, `ItemCrafting:505,507`, `AffixLayout:126,188`; charts `BiomeCraft:167`, `Engram:130,140,146,184,200` (has a private helper), `GrantedModifiers:56,61,91`, `WarpedModifiers:39,41,77,85`. Add `Modifier.effectNames()`, `RolledModifier.effectNames()` and `sharesEffectWith(Set<String>)`.
 
 ### B9. Small existing-helper bypasses (tier 3)
