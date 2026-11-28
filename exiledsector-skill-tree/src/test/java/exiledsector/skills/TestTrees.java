@@ -1,6 +1,9 @@
 package exiledsector.skills;
 
 import exiledsector.skills.layout.SkillNodeDecoration;
+import exiledsector.skills.radius.NodeRadii;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.List;
 
@@ -31,6 +34,16 @@ public final class TestTrees {
 
     public static SkillNode node(String id, SkillTier tier, String... connectedTo) {
         return node(id, type(id + "_type", tier).build(), connectedTo);
+    }
+
+    public static SkillNode placed(String id, String typeId, float x, float y) {
+        SkillNode node = new SkillNode(id, SkillTree.getType(typeId), List.of(), x, y);
+        SkillTree.register(node);
+        return node;
+    }
+
+    public static void standardRadii() throws JSONException {
+        NodeRadii.register(new JSONObject("{ \"small\": 150, \"medium\": 250, \"large\": 350, \"extra_large\": 450 }"));
     }
 
     public static SkillNode small(String id, String... connectedTo) {

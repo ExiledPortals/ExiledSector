@@ -187,6 +187,7 @@ Done 2026-11-28: `charts/ui/atlas/TermSearch<K>` replaces AtlasSearch; AtlasTree
   - Done 2026-11-28: editor `commitField`/`commitInput` in `test/labelledQueries.ts`, used by the tree, atlas tree, type form, modifiers and socketables tests.
   - Done 2026-11-28: core test `skilleffect.logistics.FleetContributors` (`member`, `fleetOf`), used by 18 logistics tests.
   - Done 2026-11-28: core test `skilleffect.TestHits` (`damage`, `rolling`), used by 11 weapon, shield, defense and onhit tests. Left: the hit tests in the skill-effects refactor's scope.
+  - Done 2026-11-28: skill-tree test `TestTrees.placed`/`standardRadii` and the `items.subroutine.SocketTreeFixture` extension (one teardown, the union of the four old ones), used by `EmptyShellsTest`, `GatedSubroutinesTest`, `SubroutineScalingTest` and `DoctrineOverridesTest`; `SkillTreeRadiiTest` uses `standardRadii`.
 
 ## Looked at and left alone
 

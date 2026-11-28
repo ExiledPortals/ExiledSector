@@ -2,7 +2,6 @@ package exiledsector.items.subroutine.doctrine;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.MockSector;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
@@ -11,6 +10,7 @@ import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.modifier.ItemModifiers;
+import exiledsector.items.subroutine.SocketTreeFixture;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.items.subroutine.SubroutineRadius;
@@ -32,12 +32,11 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
-import exiledsector.skills.radius.NodeRadii;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -45,6 +44,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+import static exiledsector.skills.TestTrees.placed;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -61,7 +61,9 @@ class DoctrineOverridesTest {
     private static final String UNIQUE_RELIC = "relic";
     private static final List<String> NOTABLE_POOL = List.of("faction_a", "faction_b", "faction_c");
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final SocketTreeFixture socketTree = new SocketTreeFixture();
+
     private SkillNode socket;
     private SkillNode nearNotable;
     private SkillNode otherNearNotable;
@@ -71,9 +73,6 @@ class DoctrineOverridesTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
-        SkillTree.clear();
-        NodeRadii.register(new JSONObject("{ \"small\": 150, \"medium\": 250, \"large\": 350, \"extra_large\": 450 }"));
         registerType(type("original", SkillTier.NOTABLE, "HULL_MULT", 5f).build());
         registerType(type("original_two", SkillTier.NOTABLE, "HULL_MULT", 6f).build());
         registerType(type("small_hull", SkillTier.SMALL, "HULL_MULT", 2f).build());
@@ -84,12 +83,12 @@ class DoctrineOverridesTest {
         registerType(type("faction_keystone", SkillTier.KEYSTONE, "ARMOR_PERCENT", 30f).build());
         registerType(new SkillType.Builder("plain", "Plain", "a.png", SkillTier.SMALL).build());
         registerType(new SkillType.Builder("socket_type", "Socket", "a.png", SkillTier.SOCKET).build());
-        socket = node("socket", "socket_type", 0f, 0f);
-        nearNotable = node("near_notable", "original", 100f, 0f);
-        otherNearNotable = node("other_near_notable", "original_two", 0f, 100f);
-        nearSmall = node("near_small", "small_hull", -100f, 0f);
-        nearKeystone = node("near_keystone", "old_keystone", 0f, -100f);
-        farNotable = node("far_notable", "original", 5000f, 0f);
+        socket = placed("socket", "socket_type", 0f, 0f);
+        nearNotable = placed("near_notable", "original", 100f, 0f);
+        otherNearNotable = placed("other_near_notable", "original_two", 0f, 100f);
+        nearSmall = placed("near_small", "small_hull", -100f, 0f);
+        nearKeystone = placed("near_keystone", "old_keystone", 0f, -100f);
+        farNotable = placed("far_notable", "original", 5000f, 0f);
         ItemModifiers.register(new JSONArray()
                 .put(HullItemRows.modifierRow("ARMOR_PERCENT_TEST_DOCTRINE", "prefix", "doctrine", "ARMOR_PERCENT:2:4", ""))
                 .put(HullItemRows.modifierRow("HULL_PERCENT_TEST_DOCTRINE", "prefix", "doctrine", "HULL_PERCENT:1:3", "")));
@@ -107,30 +106,12 @@ class DoctrineOverridesTest {
                 .put(archiveRow(NARROW, "REWRITE", "medium").put("notables", "original_two")));
     }
 
-    @AfterEach
-    void tearDown() {
-        DoctrineOverrides.clearCache();
-        DoctrineArchives.clear();
-        UniqueSubroutineRadii.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-        SkillTree.clear();
-        NodeRadii.reset();
-        mockSector.close();
-    }
-
     private static SkillType.Builder type(String id, SkillTier tier, String effectName, float magnitude) {
         return new SkillType.Builder(id, id, "a.png", tier).effects(List.of(new SkillTypeEffect(SkillEffect.byName(effectName), magnitude)));
     }
 
     private static void registerType(SkillType type) {
         SkillTree.registerType(type);
-    }
-
-    private static SkillNode node(String id, String typeId, float x, float y) {
-        SkillNode node = new SkillNode(id, SkillTree.getType(typeId), List.of(), x, y);
-        SkillTree.register(node);
-        return node;
     }
 
     private static JSONObject archiveRow(String id, String behaviour, String radius) throws Exception {
@@ -225,7 +206,7 @@ class DoctrineOverridesTest {
     @Test
     void anIntegratedNodeRewrittenIntoAReplacementWithoutIntegratedEffectsGetsThemBackWhenItReverts() {
         registerType(integrable("integrable_original", "HULL_MULT", 5f, 8f));
-        SkillNode integrableNotable = node("integrable_notable", "integrable_original", 100f, 100f);
+        SkillNode integrableNotable = placed("integrable_notable", "integrable_original", 100f, 100f);
         ShipSkillData data = shipWith(REWRITE, 9L, integrableNotable);
         data.integrate(integrableNotable.getId());
 
@@ -282,7 +263,7 @@ class DoctrineOverridesTest {
         long seed = 31L;
         String firstChoice = DoctrineRewriter.candidateOrder(seed, nearNotable.getId(), NOTABLE_POOL).get(0);
         registerType(new SkillType.Builder("rival", "Rival", "a.png", SkillTier.NOTABLE).exclusiveSkillTypeIds(List.of(firstChoice)).build());
-        SkillNode rival = node("rival_node", "rival", 9000f, 0f);
+        SkillNode rival = placed("rival_node", "rival", 9000f, 0f);
         ShipSkillData data = shipWith(REWRITE, seed, nearNotable, rival);
 
         assertNotEquals(firstChoice, nearNotable.resolveEffectiveType(data).getId());
@@ -292,7 +273,7 @@ class DoctrineOverridesTest {
     void aReplacementTheShipAlreadyHasElsewhereIsSkipped() {
         long seed = 31L;
         String firstChoice = DoctrineRewriter.candidateOrder(seed, nearNotable.getId(), NOTABLE_POOL).get(0);
-        SkillNode alreadyOwned = node("owned_faction_node", firstChoice, 9000f, 0f);
+        SkillNode alreadyOwned = placed("owned_faction_node", firstChoice, 9000f, 0f);
         ShipSkillData data = shipWith(REWRITE, seed, nearNotable, alreadyOwned);
 
         assertNotEquals(firstChoice, nearNotable.resolveEffectiveType(data).getId());
@@ -322,7 +303,7 @@ class DoctrineOverridesTest {
     void removingARewritingDoctrineNamesTheInstalledHullModsItsOriginalsWouldStrip() {
         registerType(new SkillType.Builder("hull_mod_notable", "Hull Mod Notable", "a.png", SkillTier.NOTABLE).exclusiveHullModIds(List.of("rival_mod"))
                 .build());
-        SkillNode hullModNode = node("hull_mod_node", "hull_mod_notable", 100f, 100f);
+        SkillNode hullModNode = placed("hull_mod_node", "hull_mod_notable", 100f, 100f);
         ShipSkillData data = shipWith(REWRITE, 21L, hullModNode);
         assertNotEquals("hull_mod_notable", hullModNode.resolveEffectiveType(data).getId());
 
@@ -343,7 +324,7 @@ class DoctrineOverridesTest {
     @Test
     void aRewrittenNodeIsCheckedAsItsReplacementNotItsOriginal() {
         registerType(type("capital_only", SkillTier.NOTABLE, "HULL_MULT", 5f).requiredHullSizes(EnumSet.of(HullSize.CAPITAL_SHIP)).build());
-        SkillNode capitalOnly = node("capital_only_node", "capital_only", 100f, 100f);
+        SkillNode capitalOnly = placed("capital_only_node", "capital_only", 100f, 100f);
         ShipSkillData data = shipWith(REWRITE, 14L);
         AllocationCheck gate = frigateGate(data);
 
@@ -359,7 +340,7 @@ class DoctrineOverridesTest {
         registerType(type("opt_a", SkillTier.NOTABLE, "HULL_MULT", 1f).build());
         registerType(type("opt_b", SkillTier.NOTABLE, "HULL_MULT", 2f).build());
         registerType(new SkillType.Builder("choice", "Choice", "a.png", SkillTier.NOTABLE).choiceOptionIds(List.of("opt_a", "opt_b")).build());
-        SkillNode choice = node("choice_node", "choice", -100f, 100f);
+        SkillNode choice = placed("choice_node", "choice", -100f, 100f);
         ShipSkillData data = shipWith(REWRITE, 14L);
         AllocationCheck gate = frigateGate(data);
 
@@ -381,7 +362,7 @@ class DoctrineOverridesTest {
     @Test
     void aRevertedNodeWhoseOriginalIsNotAllowedIsReleased() {
         registerType(type("capital_only", SkillTier.NOTABLE, "HULL_MULT", 5f).requiredHullSizes(EnumSet.of(HullSize.CAPITAL_SHIP)).build());
-        SkillNode capitalOnly = node("capital_only_node", "capital_only", 100f, 100f);
+        SkillNode capitalOnly = placed("capital_only_node", "capital_only", 100f, 100f);
         ShipSkillData data = shipWith(REWRITE, 14L);
         frigateGate(data);
         ShipTrees.allocate(data, capitalOnly, null, 0);
@@ -400,8 +381,8 @@ class DoctrineOverridesTest {
     void twoRevertedOriginalsThatExcludeEachOtherReleaseOnlyOne() {
         registerType(new SkillType.Builder("rival_a", "A", "a.png", SkillTier.NOTABLE).exclusiveSkillTypeIds(List.of("rival_b")).build());
         registerType(new SkillType.Builder("rival_b", "B", "a.png", SkillTier.NOTABLE).exclusiveSkillTypeIds(List.of("rival_a")).build());
-        SkillNode first = node("a_rival_node", "rival_a", 100f, 100f);
-        SkillNode second = node("b_rival_node", "rival_b", -100f, 100f);
+        SkillNode first = placed("a_rival_node", "rival_a", 100f, 100f);
+        SkillNode second = placed("b_rival_node", "rival_b", -100f, 100f);
         ShipSkillData data = shipWith(REWRITE, 14L);
         frigateGate(data);
         ShipTrees.allocate(data, first, null, 0);
