@@ -1,6 +1,7 @@
 package exiledsector.charts.run;
 
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
+import com.thoughtworks.xstream.XStream;
 import exiledsector.MockSector;
 import exiledsector.TestSaves;
 import exiledsector.charts.ChartIds;
@@ -260,9 +261,7 @@ class ChartRunTest {
 
     @Test
     void savedAnomalyStateTextReadsAndWritesUnchanged() {
-        XStream xstream = new XStream(new DomDriver());
-        XStream.setupDefaultSecurity(xstream);
-        xstream.addPermission(AnyTypePermission.ANY);
+        XStream xstream = TestSaves.plain();
         ChartRun run = new ChartRun("abc", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
         run.recordAnomalyState("relay_network.nav_buoy", "5");
         run.recordAnomalyState("relay_network.comm_relay", "2");
