@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lazywizard.console.BaseCommand.CommandContext;
 import org.lazywizard.console.BaseCommand.CommandResult;
+import org.lazywizard.console.Console;
 
 import java.util.List;
 
@@ -61,6 +62,13 @@ class GrantFeedstockCommandTest {
     void grantingAddsTheAmountOfTheNamedFeedstock() {
         assertEquals(CommandResult.SUCCESS, new GrantFeedstockCommand().runCommand("shroud 250", campaign()));
         verify(fixture.cargo).addSpecial(argThat(special -> InfusedFeedstock.SHROUD.itemId().equals(special.getId())), eq(250f));
+    }
+
+    @Test
+    void anAmountOutOfRangeShowsTheProblemAndTheUsage() {
+        assertEquals(CommandResult.BAD_SYNTAX, new GrantFeedstockCommand().runCommand("threat 0", campaign()));
+        fixture.console.verify(() -> Console.showMessage("The amount must be a whole number from 1 to 100000.\nUsage: ExiledSectorGrantFeedstock"
+                + " <type> <amount>, type one of nanite, threat, shroud, phase, amount 1 to 100000."));
     }
 
     @Test

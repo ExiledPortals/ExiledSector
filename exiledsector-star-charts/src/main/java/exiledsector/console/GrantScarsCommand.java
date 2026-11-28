@@ -19,7 +19,6 @@ public class GrantScarsCommand extends PlayerFleetCommand {
     static final String PLAYER_TARGET = "player";
     static final String NO_SCARS = "none";
     static final String STACK_SEPARATOR = ":";
-    static final String USAGE = "Usage: ExiledSectorGrantScars <scar_id>[:stacks] ... [player], or none to clear.";
 
     record GrantArguments(Map<String, Integer> scars, boolean onPlayer, String problem) {
 
@@ -41,7 +40,7 @@ public class GrantScarsCommand extends PlayerFleetCommand {
                     return problem("No scar is called " + scarId + ".");
                 }
                 if (stacks == null) {
-                    return problem("Stacks for " + scarId + " must be a whole number from 1 to " + ScarTable.STACK_CAP * 10 + ".");
+                    return problem(ConsoleArgs.rangeProblem("Stacks for " + scarId, 1, ScarTable.STACK_CAP * 10));
                 }
                 scars.merge(scarId, stacks, Integer::sum);
             }
@@ -54,11 +53,15 @@ public class GrantScarsCommand extends PlayerFleetCommand {
     }
 
     @Override
+    protected String usage() {
+        return "ExiledSectorGrantScars <scar_id>[:stacks] ... [player], or none to clear.";
+    }
+
+    @Override
     protected CommandResult runForFleet(String args, CampaignFleetAPI playerFleet) {
         GrantArguments arguments = GrantArguments.parse(args);
         if (arguments.problem() != null) {
-            Console.showMessage(arguments.problem() + "\n" + USAGE);
-            return CommandResult.BAD_SYNTAX;
+            return badSyntax(arguments.problem());
         }
         CampaignFleetAPI fleet = arguments.onPlayer() ? playerFleet : nearestOtherFleet(playerFleet);
         if (fleet == null || fleet.getFleetData() == null) {

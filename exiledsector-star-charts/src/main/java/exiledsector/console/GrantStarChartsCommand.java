@@ -38,10 +38,10 @@ public class GrantStarChartsCommand extends RandomPlayerFleetCommand {
             Integer tier = tokens.size() > 1 ? ConsoleArgs.wholeNumber(tokens.get(1), StarChart.LOWEST_TIER, StarChart.HIGHEST_TIER)
                     : Integer.valueOf(DEFAULT_TIER);
             if (count == null) {
-                return problem("The count must be a whole number from 1 to " + MAX_COUNT + ".");
+                return problem(ConsoleArgs.rangeProblem("The count", 1, MAX_COUNT));
             }
             if (tier == null) {
-                return problem("The tier must be a whole number from " + StarChart.LOWEST_TIER + " to " + StarChart.HIGHEST_TIER + ".");
+                return problem(ConsoleArgs.rangeProblem("The tier", StarChart.LOWEST_TIER, StarChart.HIGHEST_TIER));
             }
             return new GrantArguments(count, tier, null);
         }
@@ -52,13 +52,17 @@ public class GrantStarChartsCommand extends RandomPlayerFleetCommand {
     }
 
     @Override
+    protected String usage() {
+        return "ExiledSectorGrantStarCharts [count] [tier], count 1 to " + MAX_COUNT
+                + " (default " + DEFAULT_COUNT + "), tier " + StarChart.LOWEST_TIER + " to " + StarChart.HIGHEST_TIER + " (default "
+                + DEFAULT_TIER + ").";
+    }
+
+    @Override
     protected CommandResult runForFleet(String args, CampaignFleetAPI playerFleet) {
         GrantArguments arguments = GrantArguments.parse(args);
         if (arguments.problem() != null) {
-            Console.showMessage(arguments.problem() + "\nUsage: ExiledSectorGrantStarCharts [count] [tier], count 1 to " + MAX_COUNT
-                    + " (default " + DEFAULT_COUNT + "), tier " + StarChart.LOWEST_TIER + " to " + StarChart.HIGHEST_TIER + " (default "
-                    + DEFAULT_TIER + ").");
-            return CommandResult.BAD_SYNTAX;
+            return badSyntax(arguments.problem());
         }
         if (ItemDefinitions.ofType(ItemType.STAR_CHART).isEmpty()) {
             Console.showMessage("No Star Charts are defined.");

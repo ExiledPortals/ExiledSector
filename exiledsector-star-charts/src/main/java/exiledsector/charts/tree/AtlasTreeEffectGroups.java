@@ -1,15 +1,10 @@
 package exiledsector.charts.tree;
 
 import exiledsector.charts.anomaly.ChartAnomalies;
-import exiledsector.charts.atlas.AtlasEffects;
-import exiledsector.charts.atlas.AtlasModifier;
-import exiledsector.charts.effect.ChartModifier;
-import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,39 +12,14 @@ import java.util.TreeSet;
 
 public final class AtlasTreeEffectGroups {
 
-    public record Group(List<String> anomalyIds, List<AppliedEffect> chartLines, List<AtlasEffects.Line> atlasLines) {
+    public record Group(List<String> anomalyIds, AtlasTreeEffects effects) {
 
         public Group {
             anomalyIds = List.copyOf(anomalyIds);
-            chartLines = List.copyOf(chartLines);
-            atlasLines = List.copyOf(atlasLines);
         }
 
         public boolean everyChart() {
             return anomalyIds.isEmpty();
-        }
-    }
-
-    private static final class Totals {
-
-        private final Map<ChartModifier, Float> chartTotals = new LinkedHashMap<>();
-        private final Map<AtlasModifier, Float> atlasTotals = new EnumMap<>(AtlasModifier.class);
-
-        void add(AtlasTreeType type) {
-            type.effects().forEach(line -> chartTotals.merge(line.effect(), line.value(), Float::sum));
-            type.atlasEffects().forEach(line -> atlasTotals.merge(line.effect(), line.value(), Float::sum));
-        }
-
-        boolean isEmpty() {
-            return chartTotals.isEmpty() && atlasTotals.isEmpty();
-        }
-
-        Group toGroup(List<String> anomalyIds) {
-            List<AppliedEffect> chartLines = new ArrayList<>();
-            chartTotals.forEach((effect, value) -> chartLines.add(new AppliedEffect(effect, value)));
-            List<AtlasEffects.Line> atlasLines = new ArrayList<>();
-            atlasTotals.forEach((effect, value) -> atlasLines.add(new AtlasEffects.Line(effect, value)));
-            return new Group(anomalyIds, chartLines, atlasLines);
         }
     }
 
@@ -60,18 +30,19 @@ public final class AtlasTreeEffectGroups {
     }
 
     public static List<Group> of(Collection<AtlasTreeNode> allocatedNodes) {
-        Map<List<String>, Totals> byAnomalies = new LinkedHashMap<>();
+        Map<List<String>, List<AtlasTreeType>> typesByAnomalies = new LinkedHashMap<>();
         for (AtlasTreeNode node : allocatedNodes) {
             if (node == null || node.type() == null) {
                 continue;
             }
-            byAnomalies.computeIfAbsent(anomalyIdsOf(node), ids -> new Totals()).add(node.type());
+            typesByAnomalies.computeIfAbsent(anomalyIdsOf(node), ids -> new ArrayList<>()).add(node.type());
         }
         List<Group> groups = new ArrayList<>();
-        byAnomalies.entrySet().stream()
-                .filter(entry -> !entry.getValue().isEmpty())
-                .sorted(Map.Entry.comparingByKey(GROUP_ORDER))
-                .forEach(entry -> groups.add(entry.getValue().toGroup(entry.getKey())));
+        typesByAnomalies.entrySet().stream()
+                .map(entry -> new Group(entry.getKey(), AtlasTreeEffects.summedOver(entry.getValue())))
+                .filter(group -> !group.effects().isEmpty())
+                .sorted(Comparator.comparing(Group::anomalyIds, GROUP_ORDER))
+                .forEach(groups::add);
         return groups;
     }
 

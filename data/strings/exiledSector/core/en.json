@@ -1207,5 +1207,8 @@
     "stat.scar.sensorStrength": "sensor strength",
     "stat.scar.ecmRangePenalty": "weapon range penalty from enemy ECM",
     "stat.scar.zeroFluxSpeedBoost": "0-flux speed boost",
-    "stat.scar.damageToStrikecraft": "damage to strikecraft"
+    "stat.scar.damageToStrikecraft": "damage to strikecraft",
+    "console.usage": "Usage: {usage}",
+    "console.cantUse": "Can't use \"{arguments}\".",
+    "console.wholeNumberRange": "{what} must be a whole number from {min} to {max}."
 }

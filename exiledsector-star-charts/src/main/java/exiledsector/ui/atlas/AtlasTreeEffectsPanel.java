@@ -217,7 +217,7 @@ final class AtlasTreeEffectsPanel {
 
     static int luckyRolls(List<AtlasTreeEffectGroups.Group> groups) {
         List<ChartGenContext.AppliedEffect> chartLines = new ArrayList<>();
-        groups.forEach(group -> chartLines.addAll(group.chartLines()));
+        groups.forEach(group -> chartLines.addAll(group.effects().chartLines()));
         return FlareLuck.treeRolls(chartLines);
     }
 
@@ -227,10 +227,10 @@ final class AtlasTreeEffectsPanel {
 
     static List<StyledText> lines(AtlasTreeEffectGroups.Group group, int luckyRolls) {
         List<StyledText> lines = new ArrayList<>();
-        for (ChartGenContext.AppliedEffect effect : group.chartLines()) {
+        for (ChartGenContext.AppliedEffect effect : group.effects().chartLines()) {
             AtlasTreeNodeText.addChartLine(lines, effect.effect(), effect.value(), luckyRolls);
         }
-        for (AtlasEffects.Line effect : group.atlasLines()) {
+        for (AtlasEffects.Line effect : group.effects().atlasLines()) {
             addLine(lines, AtlasTreeNodeText.atlasLine(effect.effect(), effect.value()));
         }
         return lines;

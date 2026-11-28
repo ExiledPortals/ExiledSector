@@ -30,7 +30,7 @@ public class GrantFeedstockCommand extends PlayerFleetCommand {
             }
             Integer amount = ConsoleArgs.wholeNumber(tokens.get(1), 1, MAX_AMOUNT);
             if (amount == null) {
-                return problem("The amount must be a whole number from 1 to " + MAX_AMOUNT + ".");
+                return problem(ConsoleArgs.rangeProblem("The amount", 1, MAX_AMOUNT));
             }
             return new GrantArguments(feedstockId, amount, null);
         }
@@ -50,12 +50,16 @@ public class GrantFeedstockCommand extends PlayerFleetCommand {
     }
 
     @Override
+    protected String usage() {
+        return "ExiledSectorGrantFeedstock <type> <amount>, type one of "
+                + String.join(", ", FEEDSTOCK_IDS_BY_TYPE.keySet()) + ", amount 1 to " + MAX_AMOUNT + ".";
+    }
+
+    @Override
     protected CommandResult runForFleet(String args, CampaignFleetAPI playerFleet) {
         GrantArguments arguments = GrantArguments.parse(args);
         if (arguments.problem() != null) {
-            Console.showMessage(arguments.problem() + "\nUsage: ExiledSectorGrantFeedstock <type> <amount>, type one of "
-                    + String.join(", ", FEEDSTOCK_IDS_BY_TYPE.keySet()) + ", amount 1 to " + MAX_AMOUNT + ".");
-            return CommandResult.BAD_SYNTAX;
+            return badSyntax(arguments.problem());
         }
         MaterialItems.add(playerFleet.getCargo(), arguments.feedstockId(), arguments.amount());
         Console.showMessage("Added " + arguments.amount() + " " + MaterialItems.displayName(arguments.feedstockId()) + " to your cargo.");

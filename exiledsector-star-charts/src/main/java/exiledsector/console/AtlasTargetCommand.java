@@ -67,16 +67,8 @@ abstract class AtlasTargetCommand extends CampaignCommand {
         return runAt(sector, generator, state, cell, target.rest());
     }
 
+    @Override
     protected abstract String usage();
-
-    protected final CommandResult badSyntax(List<String> rest) {
-        return badSyntax("Can't use \"" + String.join(" ", rest) + "\".");
-    }
-
-    protected final CommandResult badSyntax(String problem) {
-        Console.showMessage(problem + "\nUsage: " + usage());
-        return CommandResult.BAD_SYNTAX;
-    }
 
     protected abstract CommandResult runAt(SectorAPI sector, AtlasGenerator generator, AtlasState state, AtlasCell cell, List<String> rest);
 

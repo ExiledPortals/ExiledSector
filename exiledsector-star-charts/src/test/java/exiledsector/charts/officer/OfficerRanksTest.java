@@ -1,6 +1,7 @@
 package exiledsector.charts.officer;
 
 import exiledsector.charts.ChartTables;
+import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.officer.reward.StartingItemOdds;
 import exiledsector.i18n.Translation;
 import org.json.JSONArray;
@@ -13,6 +14,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OfficerRanksTest {
 
@@ -32,6 +34,18 @@ class OfficerRanksTest {
         assertEquals(OfficerRanks.DEFAULTS, OfficerRanks.all());
         for (OfficerRank rank : OfficerRanks.DEFAULTS) {
             assertEquals(OfficerRanks.DEFAULT_STARTING_ODDS.get(rank.id()), OfficerRanks.startingOdds(rank.id()), rank.id());
+        }
+    }
+
+    @Test
+    void theRewardTierRunsFromTheLowestForLieutenantsToTheHighestForAdmirals() {
+        assertEquals(ChartTiers.LOWEST_TIER, OfficerRanks.rewardTier("lieutenant"));
+        assertEquals(ChartTiers.HIGHEST_DROP_TIER, OfficerRanks.rewardTier("admiral"));
+        int previousTier = 0;
+        for (OfficerRank rank : OfficerRanks.all()) {
+            int tier = OfficerRanks.rewardTier(rank.id());
+            assertTrue(tier > previousTier, rank.id());
+            previousTier = tier;
         }
     }
 

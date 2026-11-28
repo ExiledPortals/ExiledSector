@@ -27,11 +27,15 @@ public class ChartOpenStoredCommand extends CampaignCommand {
     }
 
     @Override
+    protected String usage() {
+        return "ExiledSectorChartOpenStored <index>, where index is a chart's number in ExiledSectorChartList.";
+    }
+
+    @Override
     protected CommandResult runInCampaign(String args) {
         Integer index = ConsoleArgs.wholeNumber(args, 1, Integer.MAX_VALUE);
         if (index == null) {
-            Console.showMessage("Usage: ExiledSectorChartOpenStored <index>, where index is a chart's number in ExiledSectorChartList.");
-            return CommandResult.BAD_SYNTAX;
+            return badSyntax();
         }
         StarCharts.absorbCharts(Global.getSector());
         List<Item> charts = ItemStore.ownedStarCharts();

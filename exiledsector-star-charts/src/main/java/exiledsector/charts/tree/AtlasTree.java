@@ -2,15 +2,12 @@ package exiledsector.charts.tree;
 
 import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.AtlasState;
-import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 public final class AtlasTree {
@@ -35,13 +32,9 @@ public final class AtlasTree {
     }
 
     private static List<AppliedEffect> summedLines(List<AtlasTreeNode> nodes) {
-        Map<ChartModifier, Float> totals = new LinkedHashMap<>();
-        for (AtlasTreeNode node : nodes) {
-            node.type().effects().forEach(line -> totals.merge(line.effect(), line.value(), Float::sum));
-        }
-        List<AppliedEffect> lines = new ArrayList<>();
-        totals.forEach((effect, value) -> lines.add(new AppliedEffect(effect, value)));
-        return lines;
+        List<AtlasTreeType> types = new ArrayList<>();
+        nodes.forEach(node -> types.add(node.type()));
+        return AtlasTreeEffects.summedOver(types).chartLines();
     }
 
     public static AtlasEffects atlasEffects(AtlasState state) {

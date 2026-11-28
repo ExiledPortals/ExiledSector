@@ -5,13 +5,17 @@ import exiledsector.ExiledSector;
 import exiledsector.charts.atlas.AtlasData;
 import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.atlas.AtlasUnlocks;
+import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.loot.ChartLootContext;
+import exiledsector.charts.officer.AtlasOfficer;
+import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemUnlock;
 import exiledsector.loot.LootMultipliers;
 
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 
 public record RewardContext(int tier, String factionId, String commandCentreBiomeId, Predicate<String> biomeOpen,
                             Predicate<ItemDefinition> itemAllowed, Predicate<String> craftingItemAllowed, LootMultipliers lootMultipliers) {
@@ -20,6 +24,17 @@ public record RewardContext(int tier, String factionId, String commandCentreBiom
         AtlasUnlocks unlocks = AtlasData.unlocksFor(sector);
         return new RewardContext(tier, factionId, commandCentreBiomeId, biomeId -> AtlasData.regionOpen(biomeId, unlocks), itemAllowedIn(sector),
                 craftingItemAllowedIn(sector), lootMultipliers);
+    }
+
+    public static RewardContext forOfficer(SectorAPI sector, AtlasOfficer officer) {
+        return forOfficer(sector, officer, null, UnaryOperator.identity());
+    }
+
+    public static RewardContext forOfficer(SectorAPI sector, AtlasOfficer officer, String commandCentreBiomeId,
+                                           UnaryOperator<LootMultipliers> adjustMultipliers) {
+        int tier = OfficerRanks.rewardTier(officer.rankId());
+        LootMultipliers rankMultipliers = LootMultipliers.atTierCraftingRarity(ChartTiers.craftingRarity(tier));
+        return forSector(sector, tier, officer.factionId(), commandCentreBiomeId, adjustMultipliers.apply(rankMultipliers));
     }
 
     public static Predicate<ItemDefinition> itemAllowedIn(SectorAPI sector) {

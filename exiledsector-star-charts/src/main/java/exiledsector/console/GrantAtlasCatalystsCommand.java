@@ -31,7 +31,7 @@ public class GrantAtlasCatalystsCommand extends PlayerFleetCommand {
                     }
                     copies = ConsoleArgs.wholeNumber(token, 1, MAX_COPIES);
                     if (copies == null) {
-                        return problem("The number of copies must be a whole number from 1 to " + MAX_COPIES + ".");
+                        return problem(ConsoleArgs.rangeProblem("The number of copies", 1, MAX_COPIES));
                     }
                 } else {
                     if (only != null) {
@@ -72,6 +72,12 @@ public class GrantAtlasCatalystsCommand extends PlayerFleetCommand {
     }
 
     @Override
+    protected String usage() {
+        return "ExiledSectorGrantAtlasCatalysts [copies] [catalyst id], copies 1 to " + MAX_COPIES
+                + " (default " + DEFAULT_COPIES + "), every loaded catalyst unless one id is given.";
+    }
+
+    @Override
     protected CommandResult runForFleet(String args, CampaignFleetAPI playerFleet) {
         if (AtlasCatalysts.all().isEmpty()) {
             Console.showMessage("No Atlas Catalysts are loaded.");
@@ -79,9 +85,7 @@ public class GrantAtlasCatalystsCommand extends PlayerFleetCommand {
         }
         GrantArguments arguments = GrantArguments.parse(args);
         if (arguments.problem() != null) {
-            Console.showMessage(arguments.problem() + "\nUsage: ExiledSectorGrantAtlasCatalysts [copies] [catalyst id], copies 1 to " + MAX_COPIES
-                    + " (default " + DEFAULT_COPIES + "), every loaded catalyst unless one id is given.");
-            return CommandResult.BAD_SYNTAX;
+            return badSyntax(arguments.problem());
         }
         List<AtlasCatalysts.Catalyst> granted = arguments.only() == null ? List.copyOf(AtlasCatalysts.all()) : List.of(arguments.only());
         List<String> names = new ArrayList<>();

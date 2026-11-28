@@ -110,7 +110,7 @@ public final class AtlasTreeData {
         String id = typeJson.getString("id");
         String tierName = typeJson.optString("tier", null);
         SkillTier tier = tierName == null ? SkillTier.SMALL : tierNamed(tierName);
-        ParsedEffects effects = parseEffects(id, typeJson.optJSONArray("effects"));
+        AtlasTreeEffects effects = parseEffects(id, typeJson.optJSONArray("effects"));
         return new AtlasTreeType(id, typeJson.optString("name", id), typeJson.optString("icon", null), tier, effects.chartLines(), effects.atlasLines(),
                 typeJson.optString("flavour", null), TreeJson.stringList(typeJson.optJSONArray("tags")));
     }
@@ -123,14 +123,12 @@ public final class AtlasTreeData {
         }
     }
 
-    private record ParsedEffects(List<ChartGenContext.AppliedEffect> chartLines, List<AtlasEffects.Line> atlasLines) {
-    }
-
-    private static ParsedEffects parseEffects(String typeId, JSONArray effectsJson) throws JSONException {
-        ParsedEffects effects = new ParsedEffects(new ArrayList<>(), new ArrayList<>());
+    private static AtlasTreeEffects parseEffects(String typeId, JSONArray effectsJson) throws JSONException {
         if (effectsJson == null) {
-            return effects;
+            return AtlasTreeEffects.NONE;
         }
+        List<ChartGenContext.AppliedEffect> chartLines = new ArrayList<>();
+        List<AtlasEffects.Line> atlasLines = new ArrayList<>();
         for (int i = 0; i < effectsJson.length(); i++) {
             JSONObject effectJson = effectsJson.getJSONObject(i);
             String effectName = effectJson.getString("effect");
@@ -138,15 +136,15 @@ public final class AtlasTreeData {
             ChartModifier chartEffect = ChartModifier.byNameOrNull(effectName);
             AtlasModifier atlasEffect = AtlasModifier.byNameOrNull(effectName);
             if (chartEffect != null) {
-                effects.chartLines().add(new ChartGenContext.AppliedEffect(chartEffect, magnitude));
+                chartLines.add(new ChartGenContext.AppliedEffect(chartEffect, magnitude));
             } else if (atlasEffect != null) {
-                effects.atlasLines().add(new AtlasEffects.Line(atlasEffect, magnitude));
+                atlasLines.add(new AtlasEffects.Line(atlasEffect, magnitude));
             } else {
                 LOG.error("[ExiledSector] Skipping effect " + effectName + " on atlas tree type \"" + typeId + "\" in " + TYPES_PATH
                         + ": not a chart or atlas effect");
             }
         }
-        return effects;
+        return new AtlasTreeEffects(chartLines, atlasLines);
     }
 
     public TreeTopology<AtlasTreeNode> topology() {

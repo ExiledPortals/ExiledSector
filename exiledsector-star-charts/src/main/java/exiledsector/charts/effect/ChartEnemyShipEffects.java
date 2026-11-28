@@ -10,6 +10,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.data.EnumKeys;
+import exiledsector.data.LastDecoded;
 import exiledsector.effects.GrantedNodeOrigin;
 import exiledsector.effects.GrantedNodes;
 import exiledsector.effects.ResolvedTree;
@@ -45,8 +46,7 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
         static final Granted NONE = new Granted(Map.of(), null, List.of());
     }
 
-    private static String lastEncoded;
-    private static Granted lastGranted = Granted.NONE;
+    private static final LastDecoded<String, Granted> DECODED = new LastDecoded<>(ChartEnemyShipEffects::parse);
 
     private ChartEnemyShipEffects() {
     }
@@ -97,15 +97,8 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
         return String.join(ENTRY_SEPARATOR, entries);
     }
 
-    static synchronized Granted decode(String encoded) {
-        if (encoded == null || encoded.isEmpty()) {
-            return Granted.NONE;
-        }
-        if (!encoded.equals(lastEncoded)) {
-            lastGranted = parse(encoded);
-            lastEncoded = encoded;
-        }
-        return lastGranted;
+    static Granted decode(String encoded) {
+        return encoded == null || encoded.isEmpty() ? Granted.NONE : DECODED.decoded(encoded);
     }
 
     private static Granted parse(String encoded) {

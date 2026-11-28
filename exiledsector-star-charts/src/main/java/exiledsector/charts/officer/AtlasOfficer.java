@@ -2,6 +2,7 @@ package exiledsector.charts.officer;
 
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.officer.reward.CarriedItem;
+import exiledsector.data.TextCodec;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -293,9 +294,9 @@ public record AtlasOfficer(int recordId, String factionId, long nameSeed, long p
     public String encode() {
         return String.join(FIELD_SEPARATOR, FORMAT, factionId, seed(nameSeed), seed(portraitSeed), rankId,
                 commandCentre == null ? "" : Long.toString(commandCentre.pack()), traitId, flagshipHullId, flagshipVariantId,
-                seed(shipNameSeed), seed(treeSeed), String.join(LIST_SEPARATOR, dmodIds), counts(scars), String.join(LIST_SEPARATOR, carriedItems),
+                seed(shipNameSeed), seed(treeSeed), String.join(LIST_SEPARATOR, dmodIds), sortedPairs(scars), String.join(LIST_SEPARATOR, carriedItems),
                 Integer.toString(defeats), flag(lastChance), status.name(), flag(heldCommand), String.join(LIST_SEPARATOR, history),
-                Integer.toString(renown), flag(identified), Integer.toString(seat), portraitPath, pairs(dmodScars));
+                Integer.toString(renown), flag(identified), Integer.toString(seat), portraitPath, sortedPairs(dmodScars));
     }
 
     public static AtlasOfficer decode(int recordId, String text) {
@@ -333,10 +334,8 @@ public record AtlasOfficer(int recordId, String factionId, long nameSeed, long p
         return "1".equals(text);
     }
 
-    private static String counts(Map<String, Integer> counts) {
-        List<String> entries = new ArrayList<>();
-        new TreeMap<>(counts).forEach((id, count) -> entries.add(id + COUNT_SEPARATOR + count));
-        return String.join(LIST_SEPARATOR, entries);
+    private static String sortedPairs(Map<String, ?> pairs) {
+        return TextCodec.encodeMap(new TreeMap<>(pairs), LIST_SEPARATOR, COUNT_SEPARATOR);
     }
 
     private static Map<String, Integer> uncounts(String text) {
@@ -349,12 +348,6 @@ public record AtlasOfficer(int recordId, String factionId, long nameSeed, long p
             counts.put(entry.substring(0, split), Integer.parseInt(entry.substring(split + 1)));
         }
         return counts;
-    }
-
-    private static String pairs(Map<String, String> pairs) {
-        List<String> entries = new ArrayList<>();
-        new TreeMap<>(pairs).forEach((key, value) -> entries.add(key + COUNT_SEPARATOR + value));
-        return String.join(LIST_SEPARATOR, entries);
     }
 
     private static Map<String, String> unpairs(String text) {
