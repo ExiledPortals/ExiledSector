@@ -91,8 +91,7 @@ import exiledsector.skills.npc.NpcRoles;
 import exiledsector.skills.npc.NpcSynergies;
 import exiledsector.skills.radius.NodeRadii;
 import exiledsector.skills.tags.VolumeToggles;
-import exiledsector.skills.unlock.FactionEncounterGate;
-import exiledsector.skills.unlock.MothershipGate;
+import exiledsector.skills.unlock.GateBattleListener;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.OmegaAnchorAcquisition;
 import exiledsector.skills.unlock.UnlockConditionOverrides;
@@ -254,15 +253,13 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     @Override
     public void afterLootListeners() {
         SectorAPI sector = Global.getSector();
-        sector.addTransientListener(new FactionEncounterGate.BattleListener());
-        sector.addTransientListener(new MothershipGate.BattleListener());
+        sector.addTransientListener(new GateBattleListener());
         sector.getListenerManager().addListener(new AlphaSiteOmegaCache(), true);
         if (LostSectorCompat.isModEnabled()) {
             sector.getListenerManager().addListener(new LostSectorUnlocks.LocationListener(), true);
         }
         if (RandomAssortmentCompat.isModEnabled()) {
             AbyssSingularity.checkSaveOnLoad(sector);
-            sector.addTransientListener(new AbyssSingularity.BattleListener());
         }
         if (NightcrossCompat.isModEnabled()) {
             NightcrossUnlocks.checkSaveOnLoad(sector);

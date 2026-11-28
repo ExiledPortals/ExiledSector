@@ -1,28 +1,19 @@
 package exiledsector.compat;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.BaseCampaignEventListener;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
-import com.fs.starfarer.api.campaign.EngagementResultForFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
-import com.fs.starfarer.api.combat.EngagementResultAPI;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.DerelictShipEntityPlugin;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.special.ShipRecoverySpecial;
 import exiledsector.HullIds;
-import exiledsector.skills.unlock.GateTriggers;
-import exiledsector.skills.unlock.UnlockConditionType;
+import exiledsector.skills.unlock.DefeatedHullGate;
 import org.apache.log4j.Logger;
-
-import java.util.List;
 
 public final class AbyssSingularity {
 
-    static final String DEFEATED_FLAG = "$exiledSector_singularityDefeated";
     static final String ABYSS_WRECK_TAG = "rat_abyss_wreck";
     private static final Logger LOG = Logger.getLogger(AbyssSingularity.class);
     private static volatile Boolean genesisHullKnown;
@@ -30,12 +21,8 @@ public final class AbyssSingularity {
     private AbyssSingularity() {
     }
 
-    public static boolean isDefeated(SectorAPI sector) {
-        return sector != null && sector.getMemoryWithoutUpdate().getBoolean(DEFEATED_FLAG);
-    }
-
     public static boolean isGateOpen(SectorAPI sector) {
-        return isDefeated(sector) || !canDetectDefeat();
+        return DefeatedHullGate.SINGULARITY.isMet(sector) || !canDetectDefeat();
     }
 
     static boolean canDetectDefeat() {
@@ -55,49 +42,15 @@ public final class AbyssSingularity {
         genesisHullKnown = null;
     }
 
-    public static void recordBattle(SectorAPI sector, EngagementResultAPI result) {
-        if (sector == null || result == null || !result.didPlayerWin()) {
-            return;
-        }
-        if (!GateTriggers.awaits(sector, UnlockConditionType.RAT_SINGULARITY_DEFEATED, isDefeated(sector))) {
-            return;
-        }
-        EngagementResultForFleetAPI losers = result.getLoserResult();
-        if (losers != null && (containsGenesis(losers.getDestroyed()) || containsGenesis(losers.getDisabled()))) {
-            markDefeated(sector, "the player destroyed the Singularity's Genesis-class ship");
-        }
-    }
-
     public static void checkSaveOnLoad(SectorAPI sector) {
-        if (sector == null || isDefeated(sector)) {
+        if (sector == null || DefeatedHullGate.SINGULARITY.isMet(sector)) {
             return;
         }
         if (playerHasRequiem(sector)) {
-            markDefeated(sector, "the player already has the Abyssal Requiem skill RAT grants for beating the Singularity");
+            DefeatedHullGate.SINGULARITY.open(sector, "the player already has the Abyssal Requiem skill RAT grants for beating the Singularity");
         } else if (genesisWreckExists(sector)) {
-            markDefeated(sector, "the Genesis-class wreck RAT leaves after the Singularity battle is in the sector");
+            DefeatedHullGate.SINGULARITY.open(sector, "the Genesis-class wreck RAT leaves after the Singularity battle is in the sector");
         }
-    }
-
-    private static void markDefeated(SectorAPI sector, String reason) {
-        GateTriggers.record(sector, UnlockConditionType.RAT_SINGULARITY_DEFEATED, sector.getMemoryWithoutUpdate(), DEFEATED_FLAG,
-                "Unlocking the Abyss volume: " + reason);
-    }
-
-    public static boolean containsGenesis(List<FleetMemberAPI> members) {
-        if (members == null) {
-            return false;
-        }
-        for (FleetMemberAPI member : members) {
-            if (member != null && isGenesisHull(member.getHullSpec())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean isGenesisHull(ShipHullSpecAPI hullSpec) {
-        return HullIds.isOrDerivesFrom(hullSpec, RandomAssortmentCompat.GENESIS_HULL_ID);
     }
 
     private static boolean playerHasRequiem(SectorAPI sector) {
@@ -127,23 +80,9 @@ public final class AbyssSingularity {
         }
         try {
             ShipVariantAPI variant = ship.getVariant();
-            return variant != null && isGenesisHull(variant.getHullSpec());
+            return variant != null && HullIds.isOrDerivesFrom(variant.getHullSpec(), RandomAssortmentCompat.GENESIS_HULL_ID);
         } catch (RuntimeException e) {
             return false;
-        }
-    }
-
-    public static final class BattleListener extends BaseCampaignEventListener {
-
-        public BattleListener() {
-            super(false);
-        }
-
-        @Override
-        public void reportPlayerEngagement(EngagementResultAPI result) {
-            if (RandomAssortmentCompat.isModEnabled()) {
-                recordBattle(Global.getSector(), result);
-            }
         }
     }
 }
