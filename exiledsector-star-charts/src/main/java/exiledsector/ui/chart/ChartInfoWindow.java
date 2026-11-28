@@ -7,7 +7,7 @@ import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.name.ItemName;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.SkillTreePanelStyle;
-import exiledsector.ui.TooltipText;
+import exiledsector.ui.TitleBodyTooltip;
 import exiledsector.ui.UiFonts;
 import exiledsector.ui.socket.AtlasAnomalyPanel.Entry;
 import exiledsector.ui.util.BorderedPanel;
@@ -41,7 +41,6 @@ final class ChartInfoWindow {
     private static final float LINE_GAP = 3f;
     private static final float SCROLL_STEP = 40f;
     private static final float WRAP_HEIGHT = 10000f;
-    private static final float TOOLTIP_MAX_TEXT_HEIGHT = 800f;
     private static final Color ACCENT = SkillTreePanelStyle.GLOW_COLOR;
 
     private interface Block {
@@ -173,9 +172,7 @@ final class ChartInfoWindow {
 
     private final SpriteCache spriteCache = new SpriteCache(ChartInfoWindow.class);
     private final SkillTreePanelStyle tooltipStyle = new SkillTreePanelStyle();
-    private final TooltipText tooltipText = SkillTreePanelStyle.tooltipText();
-    private final TextLabel tooltipTitle = new TextLabel(tooltipText.title(), SkillTreePanelStyle.TOOLTIP_TITLE_COLOR);
-    private final TextLabel tooltipBody = new TextLabel(tooltipText.body(), SkillTreePanelStyle.TOOLTIP_BODY_COLOR);
+    private final TitleBodyTooltip titleBodyTooltip = new TitleBodyTooltip();
     private final List<Block> blocks = new ArrayList<>();
     private float contentHeight;
     private float scrollOffset;
@@ -236,11 +233,9 @@ final class ChartInfoWindow {
         }
         if (hoveredEntry != tooltipEntry) {
             tooltipEntry = hoveredEntry;
-            tooltipTitle.setWrapped(hoveredEntry.title(), tooltipText.maxTextWidth(), TOOLTIP_MAX_TEXT_HEIGHT);
-            tooltipBody.setParagraphs(List.of(hoveredEntry.body()), tooltipText.maxTextWidth(), TOOLTIP_MAX_TEXT_HEIGHT,
-                    SkillTreePanelStyle::standardHighlightColor);
+            titleBodyTooltip.write(hoveredEntry.title(), List.of(hoveredEntry.body()));
         }
-        tooltipStyle.drawTitleBodyTooltip(tooltipTitle, tooltipBody, mouseX, mouseY, alphaMult);
+        titleBodyTooltip.draw(tooltipStyle, mouseX, mouseY, alphaMult);
     }
 
     void dispose() {
