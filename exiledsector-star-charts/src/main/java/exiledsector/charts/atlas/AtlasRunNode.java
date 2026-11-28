@@ -2,11 +2,13 @@ package exiledsector.charts.atlas;
 
 import exiledsector.charts.generation.AppliedEffectCodec;
 import exiledsector.charts.generation.ChartGenContext;
+import exiledsector.data.TextCodec;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 public record AtlasRunNode(long cell, String factionId, List<ChartGenContext.AppliedEffect> effects, List<String> anomalyIds,
                            Map<String, String> anomalyData) {
@@ -49,11 +51,9 @@ public record AtlasRunNode(long cell, String factionId, List<ChartGenContext.App
     }
 
     public String encode() {
-        List<String> data = new ArrayList<>();
-        anomalyData.entrySet().stream().sorted(Map.Entry.comparingByKey())
-                .forEach(entry -> data.add(entry.getKey() + DATA_VALUE_SEPARATOR + entry.getValue()));
         return cell + FIELD_SEPARATOR + factionId + FIELD_SEPARATOR + AppliedEffectCodec.encode(effects) + FIELD_SEPARATOR
-                + String.join(ID_SEPARATOR, anomalyIds) + FIELD_SEPARATOR + String.join(DATA_SEPARATOR, data);
+                + String.join(ID_SEPARATOR, anomalyIds) + FIELD_SEPARATOR
+                + TextCodec.encodeMap(new TreeMap<>(anomalyData), DATA_SEPARATOR, DATA_VALUE_SEPARATOR);
     }
 
     public static AtlasRunNode decode(String text) {
@@ -84,12 +84,11 @@ public record AtlasRunNode(long cell, String factionId, List<ChartGenContext.App
 
     private static Map<String, String> decodeData(String field) {
         Map<String, String> data = new LinkedHashMap<>();
-        for (String entry : field.split(DATA_SEPARATOR)) {
-            int separator = entry.indexOf(DATA_VALUE_SEPARATOR);
-            if (separator > 0 && separator < entry.length() - 1) {
-                data.put(entry.substring(0, separator), entry.substring(separator + 1));
+        TextCodec.forEachEntry(field, DATA_SEPARATOR, DATA_VALUE_SEPARATOR, TextCodec.KeyEnd.FIRST_SEPARATOR, (anomalyId, value) -> {
+            if (!value.isEmpty()) {
+                data.put(anomalyId, value);
             }
-        }
+        });
         return data;
     }
 }

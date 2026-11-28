@@ -1,13 +1,12 @@
 package exiledsector.charts.officer.scar;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import exiledsector.data.LastDecoded;
+import exiledsector.data.TextCodec;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 public final class ScarMemory {
 
@@ -18,11 +17,12 @@ public final class ScarMemory {
     private static final String ENTRY_SEPARATOR = ";";
     private static final String STACK_SEPARATOR = ":";
 
-    private static String lastEncoded;
-    private static Map<String, Integer> lastDecoded = Map.of();
-    private static String lastFleetOfficerEncoded;
-    private static String lastFleetRunEncoded;
-    private static Map<String, Integer> lastFleetScars = Map.of();
+    private static final LastDecoded<String, Map<String, Integer>> DECODED_SCARS = new LastDecoded<>(ScarMemory::parse);
+    private static final LastDecoded<FleetScarTexts, Map<String, Integer>> FLEET_SCARS = new LastDecoded<>(
+            texts -> merged(parse(texts.officerEncoded()), parse(texts.runEncoded())));
+
+    private record FleetScarTexts(String officerEncoded, String runEncoded) {
+    }
 
     private ScarMemory() {
     }
@@ -70,15 +70,8 @@ public final class ScarMemory {
         return decode(encoded(memory, RUN_SCARS_KEY));
     }
 
-    public static synchronized Map<String, Integer> fleetScars(MemoryAPI memory) {
-        String officerEncoded = encodedScars(memory);
-        String runEncoded = encoded(memory, RUN_SCARS_KEY);
-        if (!Objects.equals(officerEncoded, lastFleetOfficerEncoded) || !Objects.equals(runEncoded, lastFleetRunEncoded)) {
-            lastFleetScars = merged(parse(officerEncoded), parse(runEncoded));
-            lastFleetOfficerEncoded = officerEncoded;
-            lastFleetRunEncoded = runEncoded;
-        }
-        return lastFleetScars;
+    public static Map<String, Integer> fleetScars(MemoryAPI memory) {
+        return FLEET_SCARS.decoded(new FleetScarTexts(encodedScars(memory), encoded(memory, RUN_SCARS_KEY)));
     }
 
     private static Map<String, Integer> merged(Map<String, Integer> officerScars, Map<String, Integer> runScars) {
@@ -94,24 +87,13 @@ public final class ScarMemory {
         if (scars == null) {
             return "";
         }
-        List<String> entries = new ArrayList<>();
-        scars.forEach((scarId, stacks) -> {
-            if (scarId != null && !scarId.isEmpty() && stacks != null && stacks > 0) {
-                entries.add(scarId + STACK_SEPARATOR + stacks);
-            }
-        });
-        return String.join(ENTRY_SEPARATOR, entries);
+        Map<String, Integer> written = new LinkedHashMap<>(scars);
+        written.entrySet().removeIf(scar -> scar.getKey() == null || scar.getKey().isEmpty() || scar.getValue() == null || scar.getValue() <= 0);
+        return TextCodec.encodeMap(written, ENTRY_SEPARATOR, STACK_SEPARATOR);
     }
 
-    static synchronized Map<String, Integer> decode(String encoded) {
-        if (encoded == null || encoded.isEmpty()) {
-            return Map.of();
-        }
-        if (!encoded.equals(lastEncoded)) {
-            lastDecoded = parse(encoded);
-            lastEncoded = encoded;
-        }
-        return lastDecoded;
+    static Map<String, Integer> decode(String encoded) {
+        return encoded == null || encoded.isEmpty() ? Map.of() : DECODED_SCARS.decoded(encoded);
     }
 
     private static Map<String, Integer> parse(String encoded) {
@@ -119,16 +101,12 @@ public final class ScarMemory {
             return Map.of();
         }
         Map<String, Integer> scars = new LinkedHashMap<>();
-        for (String entry : encoded.split(ENTRY_SEPARATOR)) {
-            int separator = entry.lastIndexOf(STACK_SEPARATOR);
-            if (separator <= 0) {
-                continue;
-            }
-            int stacks = stacks(entry.substring(separator + 1).trim());
+        TextCodec.forEachEntry(encoded, ENTRY_SEPARATOR, STACK_SEPARATOR, TextCodec.KeyEnd.LAST_SEPARATOR, (scarId, stacksText) -> {
+            int stacks = stacks(stacksText.trim());
             if (stacks > 0) {
-                scars.merge(entry.substring(0, separator).trim(), stacks, Integer::sum);
+                scars.merge(scarId.trim(), stacks, Integer::sum);
             }
-        }
+        });
         return Collections.unmodifiableMap(scars);
     }
 

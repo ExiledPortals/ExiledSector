@@ -9,6 +9,7 @@ import exiledsector.charts.generation.AppliedEffectCodec;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.layout.ChartLayout;
+import exiledsector.data.TextCodec;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -279,20 +280,14 @@ public final class ChartRun {
         } else {
             states.put(key, value);
         }
-        List<String> entries = new ArrayList<>();
-        states.forEach((stateKey, stateValue) -> entries.add(stateKey + STATE_VALUE_SEPARATOR + stateValue));
-        anomalyStates = entries.isEmpty() ? null : String.join(STATE_SEPARATOR, entries);
+        String encoded = TextCodec.encodeMap(states, STATE_SEPARATOR, STATE_VALUE_SEPARATOR);
+        anomalyStates = encoded.isEmpty() ? null : encoded;
     }
 
     private Map<String, String> anomalyStatesMap() {
         if (parsedAnomalyStates == null) {
             parsedAnomalyStates = new LinkedHashMap<>();
-            for (String entry : anomalyStates == null || anomalyStates.isEmpty() ? new String[0] : anomalyStates.split(STATE_SEPARATOR)) {
-                int separator = entry.indexOf(STATE_VALUE_SEPARATOR);
-                if (separator > 0) {
-                    parsedAnomalyStates.put(entry.substring(0, separator), entry.substring(separator + 1));
-                }
-            }
+            TextCodec.forEachEntry(anomalyStates, STATE_SEPARATOR, STATE_VALUE_SEPARATOR, TextCodec.KeyEnd.FIRST_SEPARATOR, parsedAnomalyStates::put);
         }
         return parsedAnomalyStates;
     }

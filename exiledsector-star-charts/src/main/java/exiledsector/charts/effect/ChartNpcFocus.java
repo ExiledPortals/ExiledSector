@@ -9,14 +9,13 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvRows.WeightedEntry;
 import exiledsector.data.EnumKeys;
+import exiledsector.data.TextCodec;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -110,9 +109,7 @@ public final class ChartNpcFocus {
     }
 
     static String encode(Map<String, Float> weightByTag) {
-        List<String> entries = new ArrayList<>();
-        weightByTag.forEach((tag, weight) -> entries.add(tag + CsvRows.WEIGHT_SEPARATOR + weight));
-        return String.join(CsvRows.LIST_SEPARATOR, entries);
+        return TextCodec.encodeMap(weightByTag, CsvRows.LIST_SEPARATOR, CsvRows.WEIGHT_SEPARATOR);
     }
 
     static Map<String, Float> decode(String encoded) {
@@ -120,13 +117,12 @@ public final class ChartNpcFocus {
             return Map.of();
         }
         Map<String, Float> weightByTag = new LinkedHashMap<>();
-        for (String entry : encoded.split(CsvRows.LIST_SEPARATOR)) {
-            String[] parts = entry.split(CsvRows.WEIGHT_SEPARATOR);
-            float weight = parts.length == 2 ? CsvRows.numberOrNaN(parts[1]) : Float.NaN;
-            if (!parts[0].isEmpty() && !Float.isNaN(weight) && weight > 0f) {
-                weightByTag.put(parts[0], weight);
+        TextCodec.forEachEntry(encoded, CsvRows.LIST_SEPARATOR, CsvRows.WEIGHT_SEPARATOR, TextCodec.KeyEnd.FIRST_SEPARATOR, (tag, weightText) -> {
+            float weight = weightText.contains(CsvRows.WEIGHT_SEPARATOR) ? Float.NaN : CsvRows.numberOrNaN(weightText);
+            if (!Float.isNaN(weight) && weight > 0f) {
+                weightByTag.put(tag, weight);
             }
-        }
+        });
         return Map.copyOf(weightByTag);
     }
 }

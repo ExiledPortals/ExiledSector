@@ -43,6 +43,27 @@ class ScarMemoryTest {
     }
 
     @Test
+    void savedScarsSplitAtTheirLastSeparatorAndIgnoreSpaces() {
+        assertEquals(Map.of("odd:name", 2, "kited", 3), ScarMemory.decode("odd:name:2; kited : 3 ;rammed:-1"));
+    }
+
+    @Test
+    void theFleetSumsOfficerAndRunScarsAndFollowsEitherChanging() {
+        MemoryAPI memory = MapMemory.create();
+        memory.set(ScarMemory.SCARS_KEY, "kited:1;rammed:2");
+        assertEquals(Map.of("kited", 1, "rammed", 2), ScarMemory.fleetScars(memory));
+
+        memory.set(ScarMemory.RUN_SCARS_KEY, "kited:2;overloaded:1");
+        assertEquals(List.of(Map.entry("kited", 3), Map.entry("rammed", 2), Map.entry("overloaded", 1)),
+                List.copyOf(ScarMemory.fleetScars(memory).entrySet()));
+
+        memory.unset(ScarMemory.SCARS_KEY);
+        assertEquals(Map.of("kited", 2, "overloaded", 1), ScarMemory.fleetScars(memory));
+        memory.unset(ScarMemory.RUN_SCARS_KEY);
+        assertEquals(Map.of(), ScarMemory.fleetScars(memory));
+    }
+
+    @Test
     void writingStoresTheFlagshipAndScars() {
         MemoryAPI memory = MapMemory.create();
         ScarMemory.write(memory, "member-1", Map.of("rammed", 2));

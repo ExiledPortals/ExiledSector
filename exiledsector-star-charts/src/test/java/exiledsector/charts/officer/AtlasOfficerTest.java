@@ -43,6 +43,37 @@ class AtlasOfficerTest {
     }
 
     @Test
+    void aSavedOfficerRecordDecodesAndEncodesUnchanged() {
+        String saved = "o5|tritachyon|z|-10|admiral|21474836473|reckless|paragon|paragon_Elite|3|-4|degraded_engines,faulty_grid|scar_a=2,scar_b=1"
+                + "|hull_item:1:bridge_relay:abyssal_rift,crafting_item:4:kernel|3|1|ACTIVE|1|arrived:1,moved:1:2|40|1|5"
+                + "|graphics/portraits/portrait_mercenary01.png|degraded_engines=scar_b,faulty_grid=scar_a";
+        AtlasOfficer officer = new AtlasOfficer(12, "tritachyon", 35L, -36L, "admiral", CENTRE, "reckless", "paragon", "paragon_Elite", 3L, -4L,
+                List.of("degraded_engines", "faulty_grid"), Map.of("scar_b", 1, "scar_a", 2),
+                List.of("hull_item:1:bridge_relay:abyssal_rift", "crafting_item:4:kernel"), 3, true,
+                AtlasOfficer.Status.ACTIVE, true, List.of("arrived:1", "moved:1:2"), 40, true, 5,
+                "graphics/portraits/portrait_mercenary01.png", Map.of("faulty_grid", "scar_a", "degraded_engines", "scar_b"));
+
+        assertEquals(officer, AtlasOfficer.decode(12, saved));
+        assertEquals(saved, officer.encode());
+    }
+
+    @Test
+    void aSavedOfficerWithAMalformedScarOrPairEntryIsDropped() {
+        String[] fields = waiting().encode().split("\\|", -1);
+
+        fields[12] = "scar_a=2,scar_b";
+        assertNull(AtlasOfficer.decode(1, String.join("|", fields)));
+        fields[12] = "scar_a=many";
+        assertNull(AtlasOfficer.decode(1, String.join("|", fields)));
+        fields[12] = "odd=name=2";
+        assertEquals(Map.of("odd=name", 2), AtlasOfficer.decode(1, String.join("|", fields)).scars());
+        fields[23] = "=scar_a";
+        assertNull(AtlasOfficer.decode(1, String.join("|", fields)));
+        fields[23] = "faulty_grid=scar=a";
+        assertEquals(Map.of("faulty_grid", "scar=a"), AtlasOfficer.decode(1, String.join("|", fields)).dmodScars());
+    }
+
+    @Test
     void aWaitingOfficerSurvivesEncodingAndDecoding() {
         AtlasOfficer officer = waiting();
 

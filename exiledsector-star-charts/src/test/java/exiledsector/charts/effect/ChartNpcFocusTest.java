@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -58,6 +59,16 @@ class ChartNpcFocusTest {
         assertEquals(focus, ChartNpcFocus.decode(ChartNpcFocus.encode(focus)));
         assertTrue(ChartNpcFocus.decode(null).isEmpty());
         assertEquals(Map.of("kinetic", 2f), ChartNpcFocus.decode("kinetic:2;broken;hull:-1"));
+    }
+
+    @Test
+    void theFocusIsWrittenInItsOwnOrderAsTagAndWeight() {
+        Map<String, Float> focus = new LinkedHashMap<>();
+        focus.put("long_range", 2f);
+        focus.put("flux_pressure", 1.5f);
+
+        assertEquals("long_range:2.0;flux_pressure:1.5", ChartNpcFocus.encode(focus));
+        assertEquals(Map.of("long_range", 2f, "flux_pressure", 1.5f), ChartNpcFocus.decode("long_range:2.0;;flux_pressure:1.5;:3;kinetic:;hull:0;a:b:1"));
     }
 
     @Test
