@@ -1,5 +1,6 @@
 package exiledsector.items;
 
+import exiledsector.data.EnumKeys;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierFlags;
@@ -145,12 +146,7 @@ public final class ItemCodec {
     }
 
     private static ModifierSlot slotOf(String code) {
-        for (ModifierSlot slot : ModifierSlot.values()) {
-            if (slotCode(slot).equals(code)) {
-                return slot;
-            }
-        }
-        return null;
+        return EnumKeys.byId(ModifierSlot.values(), ItemCodec::slotCode, code);
     }
 
     public static List<RolledModifier> decodeModifiers(String encoded, String definitionId) {
@@ -285,13 +281,7 @@ public final class ItemCodec {
     }
 
     private static CorruptionOutcome corruption(JSONObject json) {
-        String stored = json.optString(CORRUPTED_KEY, "");
-        for (CorruptionOutcome outcome : CorruptionOutcome.values()) {
-            if (outcome.name().equals(stored)) {
-                return outcome;
-            }
-        }
-        return null;
+        return EnumKeys.byId(CorruptionOutcome.values(), CorruptionOutcome::name, json.optString(CORRUPTED_KEY, ""));
     }
 
     private static FrozenName frozenName(JSONObject json) {

@@ -1,5 +1,6 @@
 package exiledsector.items.crafting;
 
+import exiledsector.data.EnumKeys;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
@@ -13,7 +14,6 @@ import exiledsector.skills.tags.ThemeTags;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -65,16 +65,11 @@ public enum InfusedCraft {
     }
 
     public String id() {
-        return name().toLowerCase(Locale.ROOT);
+        return EnumKeys.key(this);
     }
 
     public static InfusedCraft byIdOrNull(String id) {
-        for (InfusedCraft craft : values()) {
-            if (craft.id().equals(id)) {
-                return craft;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), InfusedCraft::id, id);
     }
 
     public List<String> tags() {

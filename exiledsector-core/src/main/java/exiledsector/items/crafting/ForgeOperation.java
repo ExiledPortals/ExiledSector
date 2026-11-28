@@ -1,10 +1,10 @@
 package exiledsector.items.crafting;
 
+import exiledsector.data.EnumKeys;
 import exiledsector.items.Item;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.UseVerdict;
 import java.util.List;
-import java.util.Locale;
 import java.util.Random;
 
 public enum ForgeOperation {
@@ -77,16 +77,11 @@ public enum ForgeOperation {
     static final String REFUSAL_PREFIX = "ui.forge.refused.";
 
     public String id() {
-        return name().toLowerCase(Locale.ROOT);
+        return EnumKeys.key(this);
     }
 
     public static ForgeOperation byIdOrNull(String id) {
-        for (ForgeOperation operation : values()) {
-            if (operation.id().equals(id)) {
-                return operation;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), ForgeOperation::id, id);
     }
 
     public abstract List<ForgeChoice> choices(Item item, ForgeInfusions.Source infusion);

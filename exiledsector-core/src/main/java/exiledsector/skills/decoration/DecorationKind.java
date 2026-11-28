@@ -1,5 +1,7 @@
 package exiledsector.skills.decoration;
 
+import exiledsector.data.EnumKeys;
+
 public enum DecorationKind {
     STAR("star"),
     IMAGE("image"),
@@ -20,11 +22,6 @@ public enum DecorationKind {
     }
 
     public static DecorationKind byDataKey(String dataKey) {
-        for (DecorationKind kind : values()) {
-            if (kind.dataKey.equals(dataKey)) {
-                return kind;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), DecorationKind::dataKey, dataKey);
     }
 }

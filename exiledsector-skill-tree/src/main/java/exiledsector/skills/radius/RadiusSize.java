@@ -1,37 +1,22 @@
 package exiledsector.skills.radius;
 
-import java.util.Arrays;
+import exiledsector.data.EnumKeys;
 
 public enum RadiusSize {
-    SMALL("small"),
-    MEDIUM("medium"),
-    LARGE("large"),
-    EXTRA_LARGE("extra_large");
-
-    private final String dataKey;
-
-    RadiusSize(String dataKey) {
-        this.dataKey = dataKey;
-    }
+    SMALL,
+    MEDIUM,
+    LARGE,
+    EXTRA_LARGE;
 
     public String dataKey() {
-        return dataKey;
+        return EnumKeys.key(this);
     }
 
     public static String dataKeys() {
-        return String.join(", ", Arrays.stream(values()).map(RadiusSize::dataKey).toList());
+        return String.join(", ", EnumKeys.keys(RadiusSize.class));
     }
 
     public static RadiusSize byDataKeyOrNull(String key) {
-        if (key == null) {
-            return null;
-        }
-        String trimmedKey = key.trim();
-        for (RadiusSize size : values()) {
-            if (size.dataKey.equalsIgnoreCase(trimmedKey)) {
-                return size;
-            }
-        }
-        return null;
+        return EnumKeys.parse(RadiusSize.class, key);
     }
 }

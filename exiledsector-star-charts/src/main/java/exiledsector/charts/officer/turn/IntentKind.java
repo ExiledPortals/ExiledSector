@@ -1,6 +1,6 @@
 package exiledsector.charts.officer.turn;
 
-import java.util.Locale;
+import exiledsector.data.EnumKeys;
 
 public enum IntentKind {
     EXPAND,
@@ -10,7 +10,7 @@ public enum IntentKind {
     HOLD;
 
     public String id() {
-        return name().toLowerCase(Locale.ROOT);
+        return EnumKeys.key(this);
     }
 
     public boolean isConflict() {
@@ -18,11 +18,6 @@ public enum IntentKind {
     }
 
     public static IntentKind fromId(String id) {
-        for (IntentKind kind : values()) {
-            if (kind.id().equals(id)) {
-                return kind;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), IntentKind::id, id);
     }
 }

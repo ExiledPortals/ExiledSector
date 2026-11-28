@@ -1,5 +1,6 @@
 package exiledsector.items.crafting.material;
 
+import exiledsector.data.EnumKeys;
 import exiledsector.items.Item;
 import exiledsector.items.crafting.ItemCraftingCosts;
 import exiledsector.items.modifier.RolledModifier;
@@ -46,12 +47,7 @@ public enum CraftingInhibitor implements GrowableMaterial {
     }
 
     public static CraftingInhibitor byItemId(String itemId) {
-        for (CraftingInhibitor inhibitor : values()) {
-            if (inhibitor.itemId.equals(itemId)) {
-                return inhibitor;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), CraftingInhibitor::itemId, itemId);
     }
 
     public static Set<ModifierSlot> inhibitedSlots(Collection<CraftingInhibitor> inhibitors) {

@@ -1,5 +1,7 @@
 package exiledsector.charts.officer.reward;
 
+import exiledsector.data.EnumKeys;
+
 public enum RewardKind {
     HULL_ITEM("hull_item", false),
     BIOME_HULL_ITEM("biome_hull_item", false),
@@ -28,11 +30,6 @@ public enum RewardKind {
     }
 
     public static RewardKind byId(String id) {
-        for (RewardKind kind : values()) {
-            if (kind.id.equals(id)) {
-                return kind;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), RewardKind::id, id);
     }
 }

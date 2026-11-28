@@ -1,6 +1,7 @@
 package exiledsector.charts.officer.scar;
 
-import java.util.Locale;
+import exiledsector.data.EnumKeys;
+
 import java.util.function.Predicate;
 
 public enum HullFeature {
@@ -24,15 +25,10 @@ public enum HullFeature {
     }
 
     public String id() {
-        return name().toLowerCase(Locale.ROOT);
+        return EnumKeys.key(this);
     }
 
     static HullFeature byId(String id) {
-        for (HullFeature feature : values()) {
-            if (feature.id().equals(id)) {
-                return feature;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), HullFeature::id, id);
     }
 }

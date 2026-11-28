@@ -1,5 +1,7 @@
 package exiledsector.charts.officer.reward;
 
+import exiledsector.data.EnumKeys;
+
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.Map;
@@ -65,12 +67,7 @@ public enum RewardGroup {
     }
 
     public static RewardGroup byId(String id) {
-        for (RewardGroup group : values()) {
-            if (group.id.equals(id)) {
-                return group;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), RewardGroup::id, id);
     }
 
     public static RewardGroup of(CarriedItem item) {

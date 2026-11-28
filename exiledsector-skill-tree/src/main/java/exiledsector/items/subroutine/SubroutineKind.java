@@ -1,13 +1,13 @@
 package exiledsector.items.subroutine;
 
 
+import exiledsector.data.EnumKeys;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemType;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Collectors;
 
 public enum SubroutineKind {
@@ -86,16 +86,7 @@ public enum SubroutineKind {
     }
 
     public static SubroutineKind byIdOrNull(String id) {
-        if (id == null) {
-            return null;
-        }
-        String normalisedId = id.trim().toUpperCase(Locale.ROOT);
-        for (SubroutineKind kind : values()) {
-            if (kind.name().equals(normalisedId)) {
-                return kind;
-            }
-        }
-        return null;
+        return EnumKeys.parse(SubroutineKind.class, id);
     }
 
     public static String ids() {

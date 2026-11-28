@@ -1,6 +1,7 @@
 package exiledsector.skills.npc;
 
 import exiledsector.ModSettings;
+import exiledsector.data.EnumKeys;
 
 public enum NpcLevelCategory {
     PIRATE("pirate", "exiledSector_npcLevelCapPirate", 15),
@@ -34,11 +35,6 @@ public enum NpcLevelCategory {
     }
 
     public static NpcLevelCategory fromCsvId(String csvId) {
-        for (NpcLevelCategory category : values()) {
-            if (category.csvId.equals(csvId)) {
-                return category;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), NpcLevelCategory::csvId, csvId);
     }
 }

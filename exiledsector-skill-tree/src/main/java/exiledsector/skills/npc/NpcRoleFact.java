@@ -2,10 +2,9 @@ package exiledsector.skills.npc;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.data.EnumKeys;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.WeaponKind;
-
-import java.util.Locale;
 
 public enum NpcRoleFact {
     BALLISTIC_SHARE,
@@ -29,16 +28,11 @@ public enum NpcRoleFact {
     static final float BOMBER_MAJORITY = 0.5f;
 
     public String id() {
-        return name().toLowerCase(Locale.ROOT);
+        return EnumKeys.key(this);
     }
 
     static NpcRoleFact byId(String id) {
-        for (NpcRoleFact fact : values()) {
-            if (fact.id().equals(id)) {
-                return fact;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), NpcRoleFact::id, id);
     }
 
     float valueFor(ShipProfile profile, NpcWeaponShare weaponShare) {

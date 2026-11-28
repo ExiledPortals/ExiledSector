@@ -2,8 +2,8 @@ package exiledsector.charts.officer.scar;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.charts.officer.scar.ScarEvidence.FiredAs;
+import exiledsector.data.EnumKeys;
 
-import java.util.Locale;
 import java.util.function.ToDoubleFunction;
 
 public enum ScarDetector {
@@ -67,15 +67,10 @@ public enum ScarDetector {
     }
 
     public String id() {
-        return name().toLowerCase(Locale.ROOT);
+        return EnumKeys.key(this);
     }
 
     static ScarDetector byId(String id) {
-        for (ScarDetector detector : values()) {
-            if (detector.id().equals(id)) {
-                return detector;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), ScarDetector::id, id);
     }
 }

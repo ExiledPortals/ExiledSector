@@ -1,6 +1,7 @@
 package exiledsector.items.crafting;
 
 import exiledsector.charts.loot.BiomeModifiers;
+import exiledsector.data.EnumKeys;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.UseVerdict;
@@ -23,7 +24,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
-import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -47,7 +47,7 @@ public enum BiomeCraft implements HullItemCraft {
 
     @Override
     public String id() {
-        return name().toLowerCase(Locale.ROOT);
+        return EnumKeys.key(this);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package exiledsector.skills.unlock;
 
 import com.fs.starfarer.api.Global;
+import exiledsector.data.EnumKeys;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.loader.SkillTypeLoader;
@@ -39,13 +40,12 @@ public final class NodeGates {
             if (ruleId == null || ruleId.isEmpty()) {
                 return WITHHELD;
             }
-            for (AnchorRule rule : values()) {
-                if (rule.id.equals(ruleId)) {
-                    return rule;
-                }
+            AnchorRule rule = EnumKeys.byId(values(), anchorRule -> anchorRule.id, ruleId);
+            if (rule == null) {
+                LOG.error("Unknown " + ANCHORS_FIELD + " rule '" + ruleId + "' on " + gateTag + " in " + DATA_PATH + "; withholding its anchors");
+                return WITHHELD;
             }
-            LOG.error("Unknown " + ANCHORS_FIELD + " rule '" + ruleId + "' on " + gateTag + " in " + DATA_PATH + "; withholding its anchors");
-            return WITHHELD;
+            return rule;
         }
     }
 

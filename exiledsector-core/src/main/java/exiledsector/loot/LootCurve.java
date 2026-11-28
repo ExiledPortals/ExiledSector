@@ -1,6 +1,6 @@
 package exiledsector.loot;
 
-import java.util.Locale;
+import exiledsector.data.EnumKeys;
 
 public enum LootCurve {
 
@@ -24,11 +24,6 @@ public enum LootCurve {
     }
 
     static LootCurve byIdOrNull(String id) {
-        for (LootCurve curve : values()) {
-            if (curve.name().toLowerCase(Locale.ROOT).equals(id)) {
-                return curve;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), EnumKeys::key, id);
     }
 }

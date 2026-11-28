@@ -1,7 +1,8 @@
 package exiledsector.items.subroutine.doctrine;
 
+import exiledsector.data.EnumKeys;
+
 import java.util.Arrays;
-import java.util.Locale;
 import java.util.stream.Collectors;
 
 public enum DoctrineBehaviour {
@@ -14,16 +15,7 @@ public enum DoctrineBehaviour {
     }
 
     public static DoctrineBehaviour byIdOrNull(String id) {
-        if (id == null) {
-            return null;
-        }
-        String normalisedId = id.trim().toUpperCase(Locale.ROOT);
-        for (DoctrineBehaviour behaviour : values()) {
-            if (behaviour.name().equals(normalisedId)) {
-                return behaviour;
-            }
-        }
-        return null;
+        return EnumKeys.parse(DoctrineBehaviour.class, id);
     }
 
     public static String ids() {

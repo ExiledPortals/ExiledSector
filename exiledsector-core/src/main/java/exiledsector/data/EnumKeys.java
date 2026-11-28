@@ -1,6 +1,9 @@
 package exiledsector.data;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
+import java.util.function.Function;
 
 public final class EnumKeys {
 
@@ -9,6 +12,19 @@ public final class EnumKeys {
 
     public static String key(Enum<?> value) {
         return value.name().toLowerCase(Locale.ROOT);
+    }
+
+    public static <E extends Enum<E>> List<String> keys(Class<E> type) {
+        return Arrays.stream(type.getEnumConstants()).map(EnumKeys::key).toList();
+    }
+
+    public static <E extends Enum<E>> E byId(E[] values, Function<E, String> idOf, String id) {
+        for (E value : values) {
+            if (idOf.apply(value).equals(id)) {
+                return value;
+            }
+        }
+        return null;
     }
 
     public static <E extends Enum<E>> E parse(Class<E> type, String text) {

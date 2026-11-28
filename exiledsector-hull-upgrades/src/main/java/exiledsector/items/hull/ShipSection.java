@@ -1,9 +1,9 @@
 package exiledsector.items.hull;
 
+import exiledsector.data.EnumKeys;
 import exiledsector.i18n.Translation;
 import exiledsector.items.ItemKind;
 
-import java.util.Arrays;
 import java.util.List;
 
 public enum ShipSection {
@@ -33,7 +33,7 @@ public enum ShipSection {
     }
 
     public static ShipSection byIdOrNull(String id) {
-        return Arrays.stream(values()).filter(section -> section.id.equals(id)).findFirst().orElse(null);
+        return EnumKeys.byId(values(), ShipSection::id, id);
     }
 
     public static ShipSection of(ItemKind kind) {

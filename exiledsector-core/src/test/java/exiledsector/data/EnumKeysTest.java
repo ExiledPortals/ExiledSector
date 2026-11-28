@@ -2,6 +2,8 @@ package exiledsector.data;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -21,6 +23,20 @@ class EnumKeysTest {
         assertNull(EnumKeys.parse(Side.class, "both"));
         assertNull(EnumKeys.parse(Side.class, ""));
         assertNull(EnumKeys.parse(Side.class, null));
+    }
+
+    @Test
+    void keysListEveryConstantInOrder() {
+        assertEquals(List.of("defender", "attacker", "neither"), EnumKeys.keys(Side.class));
+    }
+
+    @Test
+    void lookingUpByIdMatchesExactlyAndMissesToNull() {
+        assertEquals(Side.ATTACKER, EnumKeys.byId(Side.values(), EnumKeys::key, "attacker"));
+        assertEquals(Side.NEITHER, EnumKeys.byId(Side.values(), side -> side.name().substring(0, 1), "N"));
+        assertNull(EnumKeys.byId(Side.values(), EnumKeys::key, "Attacker"));
+        assertNull(EnumKeys.byId(Side.values(), EnumKeys::key, " attacker"));
+        assertNull(EnumKeys.byId(Side.values(), EnumKeys::key, null));
     }
 
     @Test

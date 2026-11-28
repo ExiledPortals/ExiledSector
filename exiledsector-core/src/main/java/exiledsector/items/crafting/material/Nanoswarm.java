@@ -1,6 +1,7 @@
 package exiledsector.items.crafting.material;
 
 
+import exiledsector.data.EnumKeys;
 import exiledsector.items.Item;
 import exiledsector.items.ItemType;
 import exiledsector.items.crafting.CraftingContext;
@@ -8,7 +9,6 @@ import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.crafting.ItemCraftingCosts;
 import exiledsector.items.modifier.RolledModifier;
 import java.awt.Color;
-import java.util.Locale;
 import java.util.Random;
 
 public enum Nanoswarm implements CraftingMaterialFamily {
@@ -192,12 +192,7 @@ public enum Nanoswarm implements CraftingMaterialFamily {
     }
 
     public static Nanoswarm byItemId(String itemId) {
-        for (Nanoswarm craftingItem : values()) {
-            if (craftingItem.itemId.equals(itemId)) {
-                return craftingItem;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), Nanoswarm::itemId, itemId);
     }
 
     @Override
@@ -207,7 +202,7 @@ public enum Nanoswarm implements CraftingMaterialFamily {
 
     @Override
     public String key() {
-        return name().toLowerCase(Locale.ROOT);
+        return EnumKeys.key(this);
     }
 
     @Override

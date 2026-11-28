@@ -1,5 +1,7 @@
 package exiledsector.skills.tags;
 
+import exiledsector.data.EnumKeys;
+
 public enum ThemeTagScope {
     SHIP("ship"),
     STAR_CHART("star_chart");
@@ -15,11 +17,6 @@ public enum ThemeTagScope {
     }
 
     public static ThemeTagScope byId(String id) {
-        for (ThemeTagScope scope : values()) {
-            if (scope.id.equals(id)) {
-                return scope;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), ThemeTagScope::id, id);
     }
 }

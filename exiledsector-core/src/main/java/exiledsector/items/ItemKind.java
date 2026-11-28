@@ -1,5 +1,6 @@
 package exiledsector.items;
 
+import exiledsector.data.EnumKeys;
 import exiledsector.i18n.Translation;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.modifiers.Modifier;
@@ -36,22 +37,16 @@ public enum ItemKind {
     }
 
     public static ItemKind byId(String id) {
-        for (ItemKind kind : values()) {
-            if (kind.id.equals(id)) {
-                return kind;
-            }
+        ItemKind kind = byIdOrNull(id);
+        if (kind == null) {
+            throw new IllegalArgumentException("Unknown item kind \"" + id + "\"; expected one of "
+                    + Arrays.stream(values()).map(ItemKind::id).collect(Collectors.joining(", ")));
         }
-        throw new IllegalArgumentException("Unknown item kind \"" + id + "\"; expected one of "
-                + Arrays.stream(values()).map(ItemKind::id).collect(Collectors.joining(", ")));
+        return kind;
     }
 
     public static ItemKind byIdOrNull(String id) {
-        for (ItemKind kind : values()) {
-            if (kind.id.equals(id)) {
-                return kind;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), ItemKind::id, id);
     }
 
     public static List<ItemKind> sectionItemTypes() {

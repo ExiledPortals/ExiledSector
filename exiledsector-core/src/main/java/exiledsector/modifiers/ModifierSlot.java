@@ -1,6 +1,6 @@
 package exiledsector.modifiers;
 
-import java.util.Locale;
+import exiledsector.data.EnumKeys;
 
 public enum ModifierSlot {
     IMPLICIT(ModifierCategory.IMPLICIT),
@@ -22,15 +22,10 @@ public enum ModifierSlot {
     }
 
     public String id() {
-        return name().toLowerCase(Locale.ROOT);
+        return EnumKeys.key(this);
     }
 
     public static ModifierSlot byIdOrNull(String id) {
-        for (ModifierSlot slot : values()) {
-            if (slot.id().equals(id)) {
-                return slot;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), ModifierSlot::id, id);
     }
 }

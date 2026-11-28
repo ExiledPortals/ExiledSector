@@ -1,5 +1,7 @@
 package exiledsector.charts.officer.reward;
 
+import exiledsector.data.EnumKeys;
+
 public enum CraftingTier {
     LOW("low", 7),
     MID("mid", 3),
@@ -22,11 +24,6 @@ public enum CraftingTier {
     }
 
     public static CraftingTier byId(String id) {
-        for (CraftingTier tier : values()) {
-            if (tier.id.equals(id)) {
-                return tier;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), CraftingTier::id, id);
     }
 }

@@ -1,6 +1,7 @@
 package exiledsector.items.schematic;
 
 import com.fs.starfarer.api.campaign.SpecialItemData;
+import exiledsector.data.EnumKeys;
 import exiledsector.data.WeightedPick;
 import exiledsector.i18n.Translation;
 import exiledsector.items.ItemStore;
@@ -8,7 +9,6 @@ import exiledsector.items.modifier.ItemRarity;
 
 import java.awt.Color;
 import java.util.List;
-import java.util.Locale;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
@@ -39,16 +39,7 @@ public enum RefitSchematic implements ShipSchematic {
     }
 
     public static RefitSchematic parse(String encoded) {
-        if (encoded == null || encoded.isBlank()) {
-            return null;
-        }
-        String trimmed = encoded.trim();
-        for (RefitSchematic schematic : TIERS) {
-            if (schematic.name().equalsIgnoreCase(trimmed)) {
-                return schematic;
-            }
-        }
-        return null;
+        return EnumKeys.parse(RefitSchematic.class, encoded);
     }
 
     public static RefitSchematic of(SpecialItemData special) {
@@ -85,7 +76,7 @@ public enum RefitSchematic implements ShipSchematic {
     }
 
     public String key() {
-        return name().toLowerCase(Locale.ROOT);
+        return EnumKeys.key(this);
     }
 
     public String encode() {

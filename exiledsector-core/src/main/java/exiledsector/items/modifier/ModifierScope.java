@@ -1,5 +1,6 @@
 package exiledsector.items.modifier;
 
+import exiledsector.data.EnumKeys;
 import exiledsector.items.ItemType;
 import java.util.Arrays;
 import java.util.stream.Collectors;
@@ -30,12 +31,7 @@ public enum ModifierScope {
     }
 
     public static ModifierScope byIdOrNull(String id) {
-        for (ModifierScope scope : values()) {
-            if (scope.id.equals(id)) {
-                return scope;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), ModifierScope::id, id);
     }
 
     public static ModifierScope of(ItemType type) {

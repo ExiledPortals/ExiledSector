@@ -1,5 +1,7 @@
 package exiledsector.items;
 
+import exiledsector.data.EnumKeys;
+
 import java.util.Arrays;
 import java.util.stream.Collectors;
 
@@ -21,12 +23,7 @@ public enum ItemType {
     }
 
     public static ItemType byIdOrNull(String id) {
-        for (ItemType type : values()) {
-            if (type.id.equals(id)) {
-                return type;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), ItemType::id, id);
     }
 
     public static String ids() {
