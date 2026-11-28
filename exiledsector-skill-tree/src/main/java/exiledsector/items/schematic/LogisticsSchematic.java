@@ -16,15 +16,10 @@ public enum LogisticsSchematic implements ShipSchematic {
         return special != null && ITEM_ID.equals(special.getId());
     }
 
-    public static int held(CargoAPI cargo) {
-        return cargo == null ? 0 : (int) cargo.getQuantity(CargoAPI.CargoItemType.SPECIAL, INSTANCE.toSpecialItem());
-    }
-
     public static boolean useOn(CargoAPI cargo, ShipSkillData shipData) {
-        if (shipData == null || held(cargo) < 1) {
+        if (shipData == null || !INSTANCE.takeOneFrom(cargo)) {
             return false;
         }
-        cargo.removeItems(CargoAPI.CargoItemType.SPECIAL, INSTANCE.toSpecialItem(), 1f);
         shipData.addLogisticsSlot();
         return true;
     }

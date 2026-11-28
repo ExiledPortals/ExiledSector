@@ -18,11 +18,6 @@ final class LogisticsSlots extends SchematicButton {
     }
 
     @Override
-    int heldIn(CargoAPI cargo) {
-        return LogisticsSchematic.held(cargo);
-    }
-
-    @Override
     void read(ShipSkillData data) {
         allocated = LogisticsNodes.allocated(data);
         cap = LogisticsNodes.cap(data);
