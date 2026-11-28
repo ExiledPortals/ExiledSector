@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { produce } from 'immer';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
+import { commitField, commitInput } from '../../../test/labelledQueries.ts';
 import { renderWithProviders } from '../../../test/renderWithProviders.tsx';
 import type { SkillType } from '../model/types.ts';
 import { TypeForm, type TypeRecipe } from './TypeForm.tsx';
@@ -50,9 +51,7 @@ describe('type form integrated effects', () => {
     expect(screen.getByText('Integrated effects')).toBeTruthy();
     expect(state.current.integrated?.effects).toEqual(shieldType.effects);
 
-    const integratedMagnitude = magnitudeInputs()[1];
-    fireEvent.change(integratedMagnitude, { target: { value: '-50' } });
-    fireEvent.blur(integratedMagnitude);
+    commitInput(magnitudeInputs()[1], '-50');
     expect(state.current.integrated?.effects?.[0].magnitude).toBe(-50);
     expect(state.current.effects).toEqual(shieldType.effects);
   });
@@ -69,10 +68,7 @@ describe('type form integrated effects', () => {
 
   it('edits the integrated effect text separately from the normal effect text', () => {
     const state = renderForm({ ...shieldType, integrated: { effects: shieldType.effects } });
-    const integratedText = screen.getByLabelText(/^Integrated effect text/) as HTMLTextAreaElement;
-
-    fireEvent.change(integratedText, { target: { value: "The crabs eat what the crew won't.\n\n" } });
-    fireEvent.blur(integratedText);
+    commitField(/^Integrated effect text/, "The crabs eat what the crew won't.\n\n");
 
     expect(state.current.integrated?.effectText).toEqual(["The crabs eat what the crew won't."]);
     expect(state.current.effectText).toBeUndefined();

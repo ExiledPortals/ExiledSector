@@ -180,6 +180,7 @@ Done 2026-11-28: `charts/ui/atlas/TermSearch<K>` replaces AtlasSearch; AtlasTree
 - `TestSaves` in core test (`plain()`, `withItemAliases()`, `roundTrip`) for 12 copies of XStream setup across three modules; a mod-side `withPlugin()`. Tier 2.
 - `TestAtlasRules` builder for 25 positional `AtlasRules` constructions and 22 `AtlasRegion(..., Map.of(), Map.of(), Map.of())`. Tier 2.
 - Tier 3: `FleetContributors.member/fleetOf` for about 20 logistics tests; `SubroutineRows.row` moved down to skill-tree test (72 uses in mod, inline copies in tree); `TestTrees.placed/standardRadii` and a socket-tree fixture for five subroutine tests with drifting teardown; `TestHits.damage/rolling`; `HullItemRows.row` re-inlined in six tests; editor `commitField` in `labelledQueries.ts`.
+  - Done 2026-11-28: editor `commitField`/`commitInput` in `test/labelledQueries.ts`, used by the tree, atlas tree, type form, modifiers and socketables tests.
 
 ## Looked at and left alone
 

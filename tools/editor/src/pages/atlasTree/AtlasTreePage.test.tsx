@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { commitField } from '../../test/labelledQueries.ts';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import { readRepositoryFile, startTestServer, type TestServer } from '../../test/testServer.ts';
 import { repositoryVocabulary } from '../../test/testVocabulary.ts';
@@ -34,12 +35,6 @@ async function renderLoadedAtlas() {
   await waitFor(() => expect(atlasStore.getState().load.status).toBe('ready'), { timeout: 15000 });
   await waitFor(() => expect(nodeElements(view.container).length).toBe(atlasStore.getState().document.nodes.length));
   return view;
-}
-
-function commitField(label: string, value: string, container: HTMLElement = document.body) {
-  const input = within(container).getByLabelText(label);
-  fireEvent.change(input, { target: { value } });
-  fireEvent.blur(input);
 }
 
 async function openVolumes(): Promise<HTMLElement> {

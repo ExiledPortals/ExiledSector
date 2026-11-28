@@ -15,7 +15,7 @@ import {
   setUpItemsProject,
   tab,
 } from '../../test/itemsPageHarness.ts';
-import { findLabelled } from '../../test/labelledQueries.ts';
+import { commitInput, findLabelled } from '../../test/labelledQueries.ts';
 
 setUpItemsProject();
 
@@ -68,8 +68,7 @@ describe('hull item modifiers', () => {
     fireEvent.click(await findLabelled('Select FUEL_USE_MULT_ENGINE_ROOM', modifiers));
 
     const idInput = await findLabelled('Id (saved games store it)', modifiers);
-    fireEvent.change(idInput, { target: { value: 'FUEL_USE_MULT_DRIVE' } });
-    fireEvent.blur(idInput);
+    commitInput(idInput, 'FUEL_USE_MULT_DRIVE');
     fireEvent.click(await screen.findByRole('button', { name: 'Rename' }));
     await waitFor(() => expect(idInput).toHaveProperty('value', 'FUEL_USE_MULT_DRIVE'));
     await save('Saved hull_items.csv and item_modifiers.csv');
