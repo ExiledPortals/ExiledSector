@@ -73,7 +73,7 @@ public final class StarChartStoragePanel extends HoloPanel {
     public static StarChartStoragePanel open(CustomPanelAPI hostPanel, SocketPanelPlacement placement, StarChartBrowser browser,
                                              Listener storageListener, String openNotice) {
         StarChartStoragePanel storagePanel = new StarChartStoragePanel(hostPanel, browser, storageListener, openNotice);
-        storagePanel.attach(placement.panelLeft(), placement.panelTop(), placement.panelWidth(), placement.panelHeight(), placement.instantly());
+        storagePanel.attach(placement);
         return storagePanel;
     }
 
@@ -124,18 +124,8 @@ public final class StarChartStoragePanel extends HoloPanel {
     }
 
     @Override
-    protected void onScrollInside() {
-        queue(hoverTooltip::hide);
-    }
-
-    @Override
     protected void onPressInside() {
         storageListener.pressedInside();
-    }
-
-    @Override
-    protected void advanceOpen(float amount) {
-        hoverTooltip.refreshIfExpansionChanged();
     }
 
     @Override
@@ -354,11 +344,7 @@ public final class StarChartStoragePanel extends HoloPanel {
 
             @Override
             public void left() {
-                queue(() -> {
-                    if (hoverTooltip.isShowing(chart)) {
-                        hoverTooltip.hide();
-                    }
-                });
+                queue(() -> hoverTooltip.hideIfShowing(chart));
             }
 
             @Override

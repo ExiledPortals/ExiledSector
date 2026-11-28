@@ -16,6 +16,7 @@ import exiledsector.items.pattern.HullPatternRules;
 import exiledsector.items.pattern.HullPatternShips;
 import exiledsector.ui.SkillTreeSounds;
 import exiledsector.ui.VanillaText;
+import exiledsector.ui.util.ScrollMemory;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -105,7 +106,7 @@ public final class HullPatternPanel extends HoloPanel {
         HullPatternPanel panel = new HullPatternPanel(hostPanel, view, panelListener, shipPortraits);
         panel.setTabListener(tabListener);
         panel.setShownTabs(shownTabs);
-        panel.attach(placement.panelLeft(), placement.panelTop(), placement.panelWidth(), placement.panelHeight(), placement.instantly());
+        panel.attach(placement);
         return panel;
     }
 
@@ -274,8 +275,8 @@ public final class HullPatternPanel extends HoloPanel {
     }
 
     private void rebuildList() {
-        float restoredScroll = scrollOffset(listElement);
-        shipGridScroll = scrollOffset(shipGridElement);
+        float restoredScroll = ScrollMemory.offsetOf(listElement);
+        shipGridScroll = ScrollMemory.offsetOf(shipGridElement);
         shipGridElement = null;
         hoverTooltip.hide();
         float listWidth = innerWidth();
@@ -292,9 +293,7 @@ public final class HullPatternPanel extends HoloPanel {
             case PATTERN_ELSEWHERE -> writeElsewhere(element, rowWidth);
         }
         listElement = replaceElement(placedComponent(listElement), element, PAD, listTop);
-        if (restoredScroll > 0f && element.getExternalScroller() != null) {
-            element.getExternalScroller().setYOffset(Math.min(restoredScroll, Math.max(0f, element.getHeightSoFar() - listHeight)));
-        }
+        ScrollMemory.restore(element, restoredScroll, listHeight);
         refreshOpacity();
     }
 
@@ -352,9 +351,7 @@ public final class HullPatternPanel extends HoloPanel {
         }
         gridPanel.addUIElement(gridElement).inTL(0f, 0f);
         shipGridElement = gridElement;
-        if (shipGridScroll > 0f && gridElement.getExternalScroller() != null) {
-            gridElement.getExternalScroller().setYOffset(Math.min(shipGridScroll, Math.max(0f, gridElement.getHeightSoFar() - gridHeight)));
-        }
+        ScrollMemory.restore(gridElement, shipGridScroll, gridHeight);
         element.addCustom(gridPanel, GAP);
     }
 
@@ -379,14 +376,10 @@ public final class HullPatternPanel extends HoloPanel {
         return Math.max(MIN_SHIP_CELL_HEIGHT, Math.min(maxHeight, roomPerCell));
     }
 
-    private static float scrollOffset(TooltipMakerAPI scrolledElement) {
-        return scrolledElement == null || scrolledElement.getExternalScroller() == null ? 0f : scrolledElement.getExternalScroller().getYOffset();
-    }
-
     private CustomPanelAPI shipCell(ShipEntry entry, float cellWidth, float cellHeight) {
         boolean blocked = !entry.linked() && entry.block() != null;
         IconTileCell.Hooks hooks = new IconTileCell.Hooks(() -> queue(() -> shipPressed(entry)),
-                cellPosition -> queue(() -> showShipTooltip(entry, cellPosition)), () -> queue(() -> hideTooltipOf(entry)));
+                cellPosition -> queue(() -> showShipTooltip(entry, cellPosition)), () -> queue(() -> hoverTooltip.hideIfShowing(entry)));
         PatternShipCell cell = new PatternShipCell(shipPortraits.of(entry.shipId(), entry.member(), view.hullType()), entry.linked(), blocked,
                 this::visibleShipAreas, hooks);
         CustomPanelAPI cellPanel = Global.getSettings().createCustom(cellWidth, cellHeight, cell);
@@ -430,12 +423,6 @@ public final class HullPatternPanel extends HoloPanel {
         }
         hoverTooltip.show(entry, BLOCK_TOOLTIP_WIDTH, (tooltip, expanded) -> VanillaText.plainPara(tooltip, text, 0f, Misc.getTextColor()),
                 cellPosition);
-    }
-
-    private void hideTooltipOf(Object tooltipKey) {
-        if (hoverTooltip.isShowing(tooltipKey)) {
-            hoverTooltip.hide();
-        }
     }
 
     private void writeFollower(TooltipMakerAPI element, float rowWidth) {

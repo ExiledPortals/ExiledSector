@@ -76,11 +76,7 @@ final class ItemIconStrip extends BaseCustomUIPanelPlugin {
     }
 
     private void left(Entry entry) {
-        queuedActions.add(() -> {
-            if (hoverTooltip.isShowing(entry)) {
-                hoverTooltip.hide();
-            }
-        });
+        queuedActions.add(() -> hoverTooltip.hideIfShowing(entry));
     }
 
     private ItemCell cellFor(Entry entry) {

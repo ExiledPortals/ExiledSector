@@ -97,16 +97,6 @@ public final class AtlasAnomalyPanel extends HoloPanel {
     }
 
     @Override
-    protected void onScrollInside() {
-        queue(hoverTooltip::hide);
-    }
-
-    @Override
-    protected void advanceOpen(float amount) {
-        hoverTooltip.refreshIfExpansionChanged();
-    }
-
-    @Override
     public void buttonPressed(Object id) {
         if (id == Control.BACK) {
             queue(this::close);
@@ -163,11 +153,8 @@ public final class AtlasAnomalyPanel extends HoloPanel {
     private CraftingBenchTile catalystTile(AtlasCatalysts.Catalyst catalyst) {
         String itemId = catalyst.itemId();
         int count = carried(catalyst);
-        TileInput.Handler handler = TileInput.Handler.of(tilePosition -> queue(() -> showCatalystTooltip(catalyst, tilePosition)), () -> queue(() -> {
-            if (hoverTooltip.isShowing(itemId)) {
-                hoverTooltip.hide();
-            }
-        }), () -> {
+        TileInput.Handler handler = TileInput.Handler.of(tilePosition -> queue(() -> showCatalystTooltip(catalyst, tilePosition)),
+                () -> queue(() -> hoverTooltip.hideIfShowing(itemId)), () -> {
             queue(() -> toggle(catalyst));
             return true;
         }, () -> false);

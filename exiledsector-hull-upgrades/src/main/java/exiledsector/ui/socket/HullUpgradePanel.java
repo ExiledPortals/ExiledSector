@@ -23,6 +23,7 @@ import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.TooltipTextSize;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.section.SectionFlair;
+import exiledsector.ui.util.ScrollMemory;
 
 import java.awt.Color;
 import java.util.List;
@@ -94,7 +95,7 @@ public final class HullUpgradePanel extends HoloPanel {
         HullUpgradePanel panel = new HullUpgradePanel(hostPanel, view, panelListener);
         panel.setTabListener(tabListener);
         panel.setShownTabs(shownTabs);
-        panel.attach(placement.panelLeft(), placement.panelTop(), placement.panelWidth(), placement.panelHeight(), placement.instantly());
+        panel.attach(placement);
         return panel;
     }
 
@@ -138,16 +139,6 @@ public final class HullUpgradePanel extends HoloPanel {
     @Override
     protected UIComponentAPI[] contentComponents() {
         return new UIComponentAPI[]{placedComponent(listElement)};
-    }
-
-    @Override
-    protected void onScrollInside() {
-        queue(hoverTooltip::hide);
-    }
-
-    @Override
-    protected void advanceOpen(float amount) {
-        hoverTooltip.refreshIfExpansionChanged();
     }
 
     @Override
@@ -208,7 +199,7 @@ public final class HullUpgradePanel extends HoloPanel {
     }
 
     private void rebuildList() {
-        float restoredScroll = listScrollOffset();
+        float restoredScroll = ScrollMemory.offsetOf(listElement);
         hoverTooltip.hide();
         closeConfirm();
         float listWidth = panelWidth - PAD * 2f;
@@ -245,9 +236,7 @@ public final class HullUpgradePanel extends HoloPanel {
             element.addCustom(rowPanel, SECTION_ROW_GAP);
         }
         listElement = replaceElement(placedComponent(listElement), element, PAD, listTop);
-        if (restoredScroll > 0f && element.getExternalScroller() != null) {
-            element.getExternalScroller().setYOffset(Math.min(restoredScroll, Math.max(0f, element.getHeightSoFar() - listHeight)));
-        }
+        ScrollMemory.restore(element, restoredScroll, listHeight);
         refreshOpacity();
     }
 
@@ -257,13 +246,6 @@ public final class HullUpgradePanel extends HoloPanel {
         }
         float roomPerTile = (roomBelowHeadings - SECTION_FIT_SLACK) / rows - SECTION_ROW_GAP - SECTION_NAME_HEIGHT - STATE_HEIGHT;
         return Math.max(MIN_SECTION_TILE_SIZE, Math.min(columnWidth, (float) Math.floor(roomPerTile)));
-    }
-
-    private float listScrollOffset() {
-        if (listElement == null || listElement.getExternalScroller() == null) {
-            return 0f;
-        }
-        return listElement.getExternalScroller().getYOffset();
     }
 
     private CustomPanelAPI schematicRow(float gridWidth) {
@@ -283,7 +265,7 @@ public final class HullUpgradePanel extends HoloPanel {
     private CustomPanelAPI schematicCell(SchematicEntry entry, float cellWidth, float tileSize) {
         RefitSchematic schematic = entry.schematic();
         IconTileCell.Hooks hooks = new IconTileCell.Hooks(() -> queue(() -> openInstallConfirm(entry)),
-                tilePosition -> queue(() -> showSchematicTooltip(entry, tilePosition)), () -> queue(() -> hideTooltipOf(entry)));
+                tilePosition -> queue(() -> showSchematicTooltip(entry, tilePosition)), () -> queue(() -> hoverTooltip.hideIfShowing(entry)));
         return craftingItemCell(schematic.iconPath(), schematic.color(), entry.block() != null, entry.inStorage(), cellWidth, tileSize, hooks);
     }
 
@@ -304,7 +286,7 @@ public final class HullUpgradePanel extends HoloPanel {
         float cellWidth = tileSize + GAP * 4f;
         CustomPanelAPI rowPanel = Global.getSettings().createCustom(gridWidth, tileSize + STATE_HEIGHT, null);
         IconTileCell.Hooks hooks = new IconTileCell.Hooks(() -> queue(() -> openMasterSchematicConfirm(entry)),
-                tilePosition -> queue(() -> showMasterSchematicTooltip(entry, tilePosition)), () -> queue(() -> hideTooltipOf(entry)));
+                tilePosition -> queue(() -> showMasterSchematicTooltip(entry, tilePosition)), () -> queue(() -> hoverTooltip.hideIfShowing(entry)));
         rowPanel.addComponent(craftingItemCell(MasterSchematic.ICON_PATH, MasterSchematic.COLOR, entry.block() != null, entry.inStorage(), cellWidth,
                 tileSize, hooks)).inTL(0f, 0f);
         float textLeft = cellWidth + GAP * 2f;
@@ -381,7 +363,7 @@ public final class HullUpgradePanel extends HoloPanel {
     private CustomPanelAPI sectionCell(SectionEntry entry, float columnWidth, float tileWidth) {
         CustomPanelAPI cellPanel = Global.getSettings().createCustom(columnWidth, tileWidth + SECTION_NAME_HEIGHT + STATE_HEIGHT, null);
         IconTileCell.Hooks hooks = new IconTileCell.Hooks(() -> queue(() -> panelListener.toggleSection(entry.section())),
-                tilePosition -> queue(() -> showSectionTooltip(entry, tilePosition)), () -> queue(() -> hideTooltipOf(entry)));
+                tilePosition -> queue(() -> showSectionTooltip(entry, tilePosition)), () -> queue(() -> hoverTooltip.hideIfShowing(entry)));
         cellPanel.addComponent(Global.getSettings().createCustom(tileWidth, tileWidth, new SectionTile(entry.section(), entry.state(),
                 entry.itemIconPath(), hooks))).inTL((columnWidth - tileWidth) / 2f, 0f);
         TooltipMakerAPI labelElement = cellPanel.createUIElement(columnWidth, SECTION_NAME_HEIGHT + STATE_HEIGHT, false);
@@ -413,12 +395,6 @@ public final class HullUpgradePanel extends HoloPanel {
         LabelAPI label = VanillaText.plainPara(element, text, 0f, color);
         label.setAlignment(alignment);
         label.getPosition().setSize(width, height - LINE_PAD).inTL(0f, top + LINE_PAD);
-    }
-
-    private void hideTooltipOf(Object tooltipKey) {
-        if (hoverTooltip.isShowing(tooltipKey)) {
-            hoverTooltip.hide();
-        }
     }
 
     private void showSchematicTooltip(SchematicEntry entry, PositionAPI tilePosition) {

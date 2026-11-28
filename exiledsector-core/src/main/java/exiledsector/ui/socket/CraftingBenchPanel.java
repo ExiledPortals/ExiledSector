@@ -41,6 +41,7 @@ import exiledsector.ui.cargo.CargoIconLooks;
 import exiledsector.ui.decoration.StarfieldRenderer;
 import exiledsector.ui.util.BorderedPanel;
 import exiledsector.ui.util.GLDraw;
+import exiledsector.ui.util.ScrollMemory;
 import com.fs.starfarer.api.input.InputEventAPI;
 
 import java.awt.Color;
@@ -560,7 +561,7 @@ public final class CraftingBenchPanel extends HoloPanel {
         if (trayElement != null && trayBuiltWithLargeText != TooltipTextSize.large()) {
             I18n.forGameText(this::rebuildTray);
         }
-        hoverTooltip.refreshIfExpansionChanged();
+        super.advanceOpen(amount);
         if (detailsShowRollRanges != TooltipExpansion.isExpandedOrHeld()) {
             rebuildDetails();
             refreshOpacity();
@@ -1177,15 +1178,12 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private void rebuildTrayList(BenchTray openTray, boolean keepScroll) {
-        float restoredScroll = keepScroll && trayElement != null && trayElement.getExternalScroller() != null
-                ? trayElement.getExternalScroller().getYOffset() : 0f;
+        float restoredScroll = keepScroll ? ScrollMemory.offsetOf(trayElement) : 0f;
         float listHeight = trayHeight() - PAD * 2f - BenchTrayList.FILTER_HEIGHT - GAP;
         TooltipMakerAPI element = BenchTrayList.rows(panelRoot, trayListWidth(), listHeight, openTray, trayContext,
                 this::trayEntryHandler, this::trayMaterialHandler, trayFilterText);
         trayElement = replaceElement(placedComponent(trayElement), element, trayLeft(), trayTop() + BenchTrayList.FILTER_HEIGHT + GAP);
-        if (restoredScroll > 0f && element.getExternalScroller() != null) {
-            element.getExternalScroller().setYOffset(Math.min(restoredScroll, Math.max(0f, element.getHeightSoFar() - listHeight)));
-        }
+        ScrollMemory.restore(element, restoredScroll, listHeight);
     }
 
     private void advanceTrayFilter(float amount) {
@@ -1214,11 +1212,8 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     private TileInput.Handler trayMaterialHandler(String materialId) {
         Object tooltipKey = new Object();
-        return TileInput.Handler.of(anchor -> queue(() -> showMaterialTooltip(tooltipKey, materialId, anchor)), () -> queue(() -> {
-            if (hoverTooltip.isShowing(tooltipKey)) {
-                hoverTooltip.hide();
-            }
-        }), () -> false, () -> false);
+        return TileInput.Handler.of(anchor -> queue(() -> showMaterialTooltip(tooltipKey, materialId, anchor)),
+                () -> queue(() -> hoverTooltip.hideIfShowing(tooltipKey)), () -> false, () -> false);
     }
 
     private void showMaterialTooltip(Object tooltipKey, String materialId, PositionAPI anchor) {
@@ -1342,11 +1337,8 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     private TileInput.Handler tileHandler(Object tooltipKey, Consumer<PositionAPI> showTooltip, Consumer<Boolean> clicked,
                                           Consumer<Boolean> rightClicked) {
-        return TileInput.Handler.of(tilePosition -> queue(() -> showTooltip.accept(tilePosition)), () -> queue(() -> {
-            if (hoverTooltip.isShowing(tooltipKey)) {
-                hoverTooltip.hide();
-            }
-        }), () -> {
+        return TileInput.Handler.of(tilePosition -> queue(() -> showTooltip.accept(tilePosition)),
+                () -> queue(() -> hoverTooltip.hideIfShowing(tooltipKey)), () -> {
             boolean skipConfirm = ctrlHeld();
             queue(() -> clicked.accept(skipConfirm));
             return true;

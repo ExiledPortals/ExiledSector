@@ -17,6 +17,7 @@ import exiledsector.items.ItemStatPool;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.util.GLDraw;
+import exiledsector.ui.util.ScrollMemory;
 import org.lwjgl.input.Keyboard;
 
 import java.awt.Color;
@@ -206,29 +207,19 @@ final class AdvancedSearchPane extends HoloPanel {
 
     private void rebuild() {
         pollFields();
-        float restoredScroll = groupsScrollOffset();
+        float restoredScroll = ScrollMemory.offsetOf(groupsElement);
         closePicker();
         closeFilterMenu();
         keepAGroup();
         reattach(layout.paneLeft(), layout.paneTop(), layout.paneWidth(), layout.paneHeight());
         build();
-        if (restoredScroll > 0f && groupsElement.getExternalScroller() != null) {
-            float viewHeight = groupsElement.getExternalScroller().getPosition().getHeight();
-            groupsElement.getExternalScroller().setYOffset(Math.min(restoredScroll, Math.max(0f, groupsElement.getHeightSoFar() - viewHeight)));
-        }
+        ScrollMemory.restore(groupsElement, restoredScroll);
     }
 
     private void keepAGroup() {
         if (search.groups().isEmpty()) {
             search.addGroup(ModifierSearch.GroupKind.AND);
         }
-    }
-
-    private float groupsScrollOffset() {
-        if (groupsElement == null || groupsElement.getExternalScroller() == null) {
-            return 0f;
-        }
-        return groupsElement.getExternalScroller().getYOffset();
     }
 
     private float actionsHeight() {
@@ -488,6 +479,7 @@ final class AdvancedSearchPane extends HoloPanel {
 
     @Override
     protected void advanceOpen(float amount) {
+        super.advanceOpen(amount);
         pollFields();
         for (StatPicker picker : pickers) {
             if (picker.poll()) {

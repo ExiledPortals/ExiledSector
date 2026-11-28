@@ -132,6 +132,12 @@ public final class ItemHoverTooltip {
         }
     }
 
+    public void hideIfShowing(Object key) {
+        if (isShowing(key)) {
+            hide();
+        }
+    }
+
     public void hide() {
         if (shownPanel != null) {
             hostPanel.removeComponent(shownPanel);

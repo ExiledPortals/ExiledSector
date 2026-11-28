@@ -26,6 +26,7 @@ import exiledsector.items.modifier.ItemRarity;
 import exiledsector.ui.SkillTreeSounds;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.cargo.CargoIconLooks;
+import exiledsector.ui.util.ScrollMemory;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -178,7 +179,7 @@ public final class ItemStoragePanel extends HoloPanel {
         movedFromCargo = absorbPlayerCargo();
         materialsNotice = settleMaterials();
         advancedSearchRoom = placement.advancedSearchRoom();
-        attach(placement.panelLeft(), placement.panelTop(), placement.panelWidth(), placement.panelHeight(), placement.instantly());
+        attach(placement);
     }
 
     public void setModifyHandler(Runnable handler) {
@@ -394,18 +395,13 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     @Override
-    protected void onScrollInside() {
-        queue(this::hideHoverTooltip);
-    }
-
-    @Override
     protected void onPressInside() {
         storageListener.pressedInside();
     }
 
     @Override
     protected void advanceOpen(float amount) {
-        hoverTooltip.refreshIfExpansionChanged();
+        super.advanceOpen(amount);
         if (searchField == null || isConfirmOpen()) {
             return;
         }
@@ -945,15 +941,8 @@ public final class ItemStoragePanel extends HoloPanel {
         rebuildGrid();
     }
 
-    private float gridScrollOffset() {
-        if (gridElement == null || gridElement.getExternalScroller() == null) {
-            return 0f;
-        }
-        return gridElement.getExternalScroller().getYOffset();
-    }
-
     private void rebuildGrid() {
-        float restoredScroll = keepGridScroll ? gridScrollOffset() : 0f;
+        float restoredScroll = keepGridScroll ? ScrollMemory.offsetOf(gridElement) : 0f;
         keepGridScroll = false;
         hideHoverTooltip();
         if (resetFiltersButton != null) {
@@ -965,9 +954,7 @@ public final class ItemStoragePanel extends HoloPanel {
         TooltipMakerAPI element = ItemGrid.build(panelRoot, innerWidth(), gridHeight, columns, matching, this::cellFor,
                 row -> row.stacked() ? String.valueOf(row.stackSize()) : null, emptyText());
         gridElement = replaceElement(placedComponent(gridElement), element, PAD, gridTop);
-        if (restoredScroll > 0f && element.getExternalScroller() != null) {
-            element.getExternalScroller().setYOffset(Math.min(restoredScroll, Math.max(0f, element.getHeightSoFar() - gridHeight)));
-        }
+        ScrollMemory.restore(element, restoredScroll, gridHeight);
         rebuildFooter();
     }
 
@@ -1124,11 +1111,7 @@ public final class ItemStoragePanel extends HoloPanel {
 
     private void cellLeft(ItemStorageRow row) {
         storageListener.hovered(null);
-        queue(() -> {
-            if (hoverTooltip.isShowing(row)) {
-                hideHoverTooltip();
-            }
-        });
+        queue(() -> hoverTooltip.hideIfShowing(row));
     }
 
     private void showHoverTooltip(ItemStorageRow row, PositionAPI cellPosition) {

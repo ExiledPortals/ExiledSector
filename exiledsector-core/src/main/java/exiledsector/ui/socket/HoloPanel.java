@@ -95,6 +95,10 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
         refreshOpacity();
     }
 
+    final void attach(SocketPanelPlacement placement) {
+        attach(placement.panelLeft(), placement.panelTop(), placement.panelWidth(), placement.panelHeight(), placement.instantly());
+    }
+
     protected abstract void build();
 
     final void reattach(float left, float top, float width, float height) {
@@ -183,6 +187,7 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     protected abstract void onClose();
 
     protected void onScrollInside() {
+        queue(hoverTooltip::hide);
     }
 
     protected void onPressInside() {
@@ -192,6 +197,7 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     }
 
     protected void advanceOpen(float amount) {
+        hoverTooltip.refreshIfExpansionChanged();
     }
 
     public final void close() {
