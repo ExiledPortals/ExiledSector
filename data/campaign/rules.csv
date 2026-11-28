@@ -15,20 +15,17 @@ exiledSector_midnightAnchorOption,PopulateOptions,"$isPerson
 $id == nex_dissonant",ExiledSectorAnchorSaleOption wormhole_anchor_redacted FRIENDLY,,,"Nexerelin's Midnight Dissonant at Prism Freeport sells [REDACTED] anchors at the price in wormhole_anchors.csv; greyed out until she is Friendly toward the player; the command checks the skill tree switch and whether the anchor can be obtained yet"
 exiledSector_midnightAnchorSel,DialogOptionSelected,$option == exiledSector_buyAnchor_wormhole_anchor_redacted,ExiledSectorAnchorSaleOption wormhole_anchor_redacted FRIENDLY buy,,,
 exiledSector_sierraTinkerPledge,SierrasThoughts,"ExiledSectorSierraTinker
-score:3
-!$global.exiledSector_sierraTinkeredPledge","$global.exiledSector_sierraTinkeredPledge = true
+!$global.exiledSector_sierraTinkeredPledge score:3","$global.exiledSector_sierraTinkeredPledge = true
 ExiledSectorSierraTinker give pledge
 FireAll SierraConvOptions",,,"Sierra offers to tune one of the player's ships and hands over a Melodic Wormhole Anchor, once; every player with Sierra has flown the Pledge, so it needs no hull. Scored below her battle reactions and above her random musings"
 exiledSector_sierraTinkerVow,SierrasThoughts,"ExiledSectorSierraTinker
 PlayerFleetHasShipWithBaseHull sotf_vow
-score:2
-!$global.exiledSector_sierraTinkeredVow","$global.exiledSector_sierraTinkeredVow = true
+!$global.exiledSector_sierraTinkeredVow score:2","$global.exiledSector_sierraTinkeredVow = true
 ExiledSectorSierraTinker give vow
 FireAll SierraConvOptions",,,"The second Melodic anchor, once the Vow is in the fleet"
 exiledSector_sierraTinkerRaphael,SierrasThoughts,"ExiledSectorSierraTinker
 PlayerFleetHasShipWithBaseHull rat_raphael
-score:2
-!$global.exiledSector_sierraTinkeredRaphael","$global.exiledSector_sierraTinkeredRaphael = true
+!$global.exiledSector_sierraTinkeredRaphael score:2","$global.exiledSector_sierraTinkeredRaphael = true
 ExiledSectorSierraTinker give raphael
 FireAll SierraConvOptions",,,"The third Melodic anchor, once Random Assortment of Things' Raphael is in the fleet"
 exiledSector_sierraTinkerMusing,SierrasThoughts,"ExiledSectorSierraTinker
