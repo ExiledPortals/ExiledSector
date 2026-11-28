@@ -4,7 +4,6 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.impl.combat.RiftTorpedoEffect;
 import com.fs.starfarer.api.loading.DamagingExplosionSpec;
@@ -15,6 +14,7 @@ import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
 
+import static exiledsector.skills.skilleffect.TestHits.damage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -45,12 +45,6 @@ class RiftExplosionsTest {
         ShipAPI owner = CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id("rift_ship")
                 .dynamic(RiftExplosions.DAMAGE_PERCENT_KEY, percent).build();
         return RiftExplosionDamageListener.forShip(owner);
-    }
-
-    private static DamageAPI damage() {
-        DamageAPI damage = mock(DamageAPI.class);
-        when(damage.getModifier()).thenReturn(mock(MutableStat.class));
-        return damage;
     }
 
     @Test

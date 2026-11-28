@@ -186,6 +186,7 @@ Done 2026-11-28: `charts/ui/atlas/TermSearch<K>` replaces AtlasSearch; AtlasTree
 - Tier 3: `FleetContributors.member/fleetOf` for about 20 logistics tests; `SubroutineRows.row` moved down to skill-tree test (72 uses in mod, inline copies in tree); `TestTrees.placed/standardRadii` and a socket-tree fixture for five subroutine tests with drifting teardown; `TestHits.damage/rolling`; `HullItemRows.row` re-inlined in six tests; editor `commitField` in `labelledQueries.ts`.
   - Done 2026-11-28: editor `commitField`/`commitInput` in `test/labelledQueries.ts`, used by the tree, atlas tree, type form, modifiers and socketables tests.
   - Done 2026-11-28: core test `skilleffect.logistics.FleetContributors` (`member`, `fleetOf`), used by 18 logistics tests.
+  - Done 2026-11-28: core test `skilleffect.TestHits` (`damage`, `rolling`), used by 11 weapon, shield, defense and onhit tests. Left: the hit tests in the skill-effects refactor's scope.
 
 ## Looked at and left alone
 

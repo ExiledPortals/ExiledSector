@@ -3,13 +3,12 @@ package exiledsector.skills.skilleffect.defense;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
-import java.util.Random;
-
+import static exiledsector.skills.skilleffect.TestHits.damage;
+import static exiledsector.skills.skilleffect.TestHits.rolling;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -27,18 +26,6 @@ class MissileEjectionListenerTest {
         ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
         when(ship.getMutableStats().getDynamic().getValue(MissileEjectionListener.CHANCE_PERCENT_KEY, 0f)).thenReturn(chancePercent);
         return ship;
-    }
-
-    private static Random rolling(float roll) {
-        Random random = mock(Random.class);
-        when(random.nextFloat()).thenReturn(roll);
-        return random;
-    }
-
-    private static DamageAPI damage() {
-        DamageAPI damage = mock(DamageAPI.class);
-        when(damage.getModifier()).thenReturn(mock(MutableStat.class));
-        return damage;
     }
 
     @Test

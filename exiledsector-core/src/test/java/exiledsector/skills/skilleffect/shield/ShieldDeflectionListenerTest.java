@@ -4,14 +4,13 @@ import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.loading.ProjectileSpawnType;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
-import java.util.Random;
-
+import static exiledsector.skills.skilleffect.TestHits.damage;
+import static exiledsector.skills.skilleffect.TestHits.rolling;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -32,22 +31,10 @@ class ShieldDeflectionListenerTest {
         return ship;
     }
 
-    private static Random rolling(float roll) {
-        Random random = mock(Random.class);
-        when(random.nextFloat()).thenReturn(roll);
-        return random;
-    }
-
     private static DamagingProjectileAPI projectile(ProjectileSpawnType spawnType) {
         DamagingProjectileAPI projectile = mock(DamagingProjectileAPI.class);
         when(projectile.getSpawnType()).thenReturn(spawnType);
         return projectile;
-    }
-
-    private static DamageAPI damage() {
-        DamageAPI damage = mock(DamageAPI.class);
-        when(damage.getModifier()).thenReturn(mock(MutableStat.class));
-        return damage;
     }
 
     @Test

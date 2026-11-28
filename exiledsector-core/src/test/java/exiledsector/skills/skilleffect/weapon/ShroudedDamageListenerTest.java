@@ -4,13 +4,13 @@ import com.fs.starfarer.api.combat.CollisionClass;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.loading.DamagingExplosionSpec;
 import exiledsector.skills.skilleffect.CombatTestShips;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
+import static exiledsector.skills.skilleffect.TestHits.damage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -38,12 +38,6 @@ class ShroudedDamageListenerTest {
         DamagingProjectileAPI projectile = mock(DamagingProjectileAPI.class);
         when(projectile.getExplosionSpecIfExplosion()).thenReturn(spec);
         return projectile;
-    }
-
-    private static DamageAPI damage() {
-        DamageAPI damage = mock(DamageAPI.class);
-        when(damage.getModifier()).thenReturn(mock(MutableStat.class));
-        return damage;
     }
 
     @Test

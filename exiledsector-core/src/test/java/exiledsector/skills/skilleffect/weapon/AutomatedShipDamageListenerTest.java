@@ -2,7 +2,6 @@ package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -11,6 +10,7 @@ import exiledsector.skills.skilleffect.CombatTestShips;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
+import static exiledsector.skills.skilleffect.TestHits.damage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -29,12 +29,6 @@ class AutomatedShipDamageListenerTest {
         when(ship.getVariant()).thenReturn(variant);
         when(variant.hasHullMod(HullMods.AUTOMATED)).thenReturn(automated);
         return ship;
-    }
-
-    private static DamageAPI damage() {
-        DamageAPI damage = mock(DamageAPI.class);
-        when(damage.getModifier()).thenReturn(mock(MutableStat.class));
-        return damage;
     }
 
     private static AutomatedShipDamageListener listener(float percent) {

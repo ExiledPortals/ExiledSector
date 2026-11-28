@@ -24,6 +24,7 @@ import org.mockito.Mockito;
 
 import java.util.Random;
 
+import static exiledsector.skills.skilleffect.TestHits.rolling;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -84,12 +85,6 @@ class RiftStrikeListenerTest {
 
     private static RiftStrikeListener listener(ShipAPI ship, Random random) {
         return new RiftStrikeListener(ship, ship, RiftStrike.CHANCE_PERCENT_KEY, RiftStrike.BEAM_CHANCE_PERCENT_KEY, random);
-    }
-
-    private static Random rolling(float roll) {
-        Random random = mock(Random.class);
-        when(random.nextFloat()).thenReturn(roll);
-        return random;
     }
 
     private static CombatEngineAPI engineSpawning(MissileAPI rift) {
