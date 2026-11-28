@@ -18,9 +18,7 @@ class AtlasTerritoryTransferTest {
     private static final long SEED = 0x7a5f3L;
 
     private static AtlasGenerator generator(AtlasState state) {
-        AtlasRules rules = new AtlasRules(List.of(new AtlasRegion(AtlasRegion.NORMAL, 5f, 0, "", "", Map.of(), Map.of(), Map.of())),
-                Map.of("compact", 1f), Map.of("pirates", 1f, "hegemony", 1f), AtlasAnomalyChance.NEVER, AtlasAnomalyChance.NEVER, List.of(),
-                List.of());
+        AtlasRules rules = TestAtlasRules.over(TestAtlasRules.region(AtlasRegion.NORMAL, 5f)).factionWeights(Map.of("pirates", 1f, "hegemony", 1f)).build();
         return new AtlasGenerator(SEED, rules, AtlasUnlocks.NONE, state);
     }
 

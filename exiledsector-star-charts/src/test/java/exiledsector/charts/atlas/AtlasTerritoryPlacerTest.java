@@ -30,18 +30,18 @@ class AtlasTerritoryPlacerTest {
 
     private static AtlasRules rules() {
         List<AtlasRegion> regions = List.of(
-                new AtlasRegion(AtlasRegion.NORMAL, 5f, 0, "", "", Map.of(), Map.of(), Map.of()),
-                new AtlasRegion("badlands", 4f, 0, "", "", Map.of(), Map.of("luddic_path", 2f, "pirates", 1f), Map.of()));
-        return new AtlasRules(regions, Map.of("compact", 1f), Map.of("pirates", 5f, "hegemony", 3f, "tritachyon", 2f, "independent", 2f),
-                new AtlasAnomalyChance(0.5f, 0f, 0.5f), AtlasAnomalyChance.NEVER, List.of(), List.of());
+                TestAtlasRules.region(AtlasRegion.NORMAL, 5f),
+                TestAtlasRules.region("badlands", 4f, Map.of("luddic_path", 2f, "pirates", 1f)));
+        return TestAtlasRules.over(regions).factionWeights(Map.of("pirates", 5f, "hegemony", 3f, "tritachyon", 2f, "independent", 2f))
+                .voidRule(new AtlasAnomalyChance(0.5f, 0f, 0.5f)).build();
     }
 
     private static AtlasRules rulesWithRemnantRegion() {
         List<AtlasRegion> regions = List.of(
-                new AtlasRegion(AtlasRegion.NORMAL, 5f, 0, "", "", Map.of(), Map.of(), Map.of()),
-                new AtlasRegion("remnant_expanse", 5f, 0, "", "", Map.of(), Map.of("remnant", 1f), Map.of()));
-        return new AtlasRules(regions, Map.of("compact", 1f), Map.of("pirates", 5f, "hegemony", 3f, "luddic_church", 2f, "independent", 2f),
-                new AtlasAnomalyChance(0.5f, 0f, 0.5f), AtlasAnomalyChance.NEVER, List.of(), List.of());
+                TestAtlasRules.region(AtlasRegion.NORMAL, 5f),
+                TestAtlasRules.region("remnant_expanse", 5f, Map.of("remnant", 1f)));
+        return TestAtlasRules.over(regions).factionWeights(Map.of("pirates", 5f, "hegemony", 3f, "luddic_church", 2f, "independent", 2f))
+                .voidRule(new AtlasAnomalyChance(0.5f, 0f, 0.5f)).build();
     }
 
     private static AtlasGenerator generator(AtlasState state) {

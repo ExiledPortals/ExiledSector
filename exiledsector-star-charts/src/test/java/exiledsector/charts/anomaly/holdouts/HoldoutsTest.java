@@ -2,7 +2,6 @@ package exiledsector.charts.anomaly.holdouts;
 
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.atlas.AtlasAnomalies;
-import exiledsector.charts.atlas.AtlasAnomalyChance;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasRegion;
@@ -10,6 +9,7 @@ import exiledsector.charts.atlas.AtlasRules;
 import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.atlas.AtlasUnlocks;
+import exiledsector.charts.atlas.TestAtlasRules;
 import exiledsector.charts.atlas.TestTerritories;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,10 +35,9 @@ class HoldoutsTest {
     void setUp() throws Exception {
         ChartTables.loadAnomalies();
         List<AtlasRegion> regions = List.of(
-                new AtlasRegion(AtlasRegion.NORMAL, 5f, 0, "", "", Map.of(), Map.of(), Map.of()),
-                new AtlasRegion("badlands", 4f, 0, "", "", Map.of(), Map.of("pirates", 5f, "independent", 1f), Map.of()));
-        AtlasRules rules = new AtlasRules(regions, Map.of("compact", 1f), Map.of("pirates", 5f, "hegemony", 3f, "luddic_church", 2f),
-                AtlasAnomalyChance.NEVER, AtlasAnomalyChance.NEVER, List.of(), List.of());
+                TestAtlasRules.region(AtlasRegion.NORMAL, 5f),
+                TestAtlasRules.region("badlands", 4f, Map.of("pirates", 5f, "independent", 1f)));
+        AtlasRules rules = TestAtlasRules.over(regions).factionWeights(Map.of("pirates", 5f, "hegemony", 3f, "luddic_church", 2f)).build();
         state = new AtlasState(SEED);
         generator = new AtlasGenerator(SEED, rules, AtlasUnlocks.NONE, state);
     }

@@ -22,13 +22,12 @@ class AtlasDevToolsTest {
     private static final long SEED = 0xde7001L;
 
     private static AtlasRules rules() {
-        List<AtlasRegion> regions = List.of(new AtlasRegion(AtlasRegion.NORMAL, 1f, 0, "", "", Map.of(), Map.of(), Map.of()));
+        List<AtlasRegion> regions = List.of(TestAtlasRules.region(AtlasRegion.NORMAL, 1f));
         List<AtlasSpecial> specials = List.of(
                 new AtlasSpecial("sensor", AtlasSpecial.Kind.SENSOR_ARRAY, AtlasSpecial.Placement.CHUNK, 0.5f, 4f, 6f, 1, 1f, "", "", ""),
                 new AtlasSpecial("nexus", AtlasSpecial.Kind.INFESTATION, AtlasSpecial.Placement.CHUNK, 0.5f, 8f, 2.5f, 1, 1f, "", "", "remnant"),
                 new AtlasSpecial("bastion", AtlasSpecial.Kind.BASTION, AtlasSpecial.Placement.FIXED, 0f, 1f, 0f, 3, 25f, "", "", ""));
-        return new AtlasRules(regions, Map.of("compact", 1f), Map.of("pirates", 1f), new AtlasAnomalyChance(0.3f, 0f, 0.3f),
-                AtlasAnomalyChance.NEVER, specials, List.of());
+        return TestAtlasRules.over(regions).voidRule(new AtlasAnomalyChance(0.3f, 0f, 0.3f)).specials(specials).build();
     }
 
     private static AtlasGenerator generator(AtlasState state) {

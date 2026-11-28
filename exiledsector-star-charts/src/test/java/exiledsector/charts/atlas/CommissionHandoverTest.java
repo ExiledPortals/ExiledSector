@@ -34,9 +34,7 @@ class CommissionHandoverTest {
     }
 
     private static AtlasRules rules(Map<String, Float> boardFactions) {
-        List<AtlasRegion> regions = List.of(new AtlasRegion(AtlasRegion.NORMAL, 5f, 0, "", "", Map.of(), Map.of(), Map.of()));
-        return new AtlasRules(regions, Map.of("compact", 1f), boardFactions,
-                new AtlasAnomalyChance(0.5f, 0f, 0.5f), AtlasAnomalyChance.NEVER, List.of(), List.of());
+        return TestAtlasRules.over(TestAtlasRules.region(AtlasRegion.NORMAL, 5f)).factionWeights(boardFactions).voidRule(new AtlasAnomalyChance(0.5f, 0f, 0.5f)).build();
     }
 
     private record Board(AtlasGenerator generator, AtlasState state, List<AtlasCell> centres) {

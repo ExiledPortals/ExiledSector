@@ -21,12 +21,11 @@ class TerritoryFactionsTest {
     }
 
     private static AtlasRegion region(String regionId, Map<String, Float> factionWeights) {
-        return new AtlasRegion(regionId, 5f, 0, "", "", Map.of(), factionWeights, Map.of());
+        return TestAtlasRules.region(regionId, 5f, factionWeights);
     }
 
     private static AtlasRules rules(List<AtlasRegion> regions) {
-        return new AtlasRules(regions, Map.of("compact", 1f), Map.of("pirates", 5f, "hegemony", 3f, "independent", 2f, "derelict", 1f),
-                AtlasAnomalyChance.NEVER, AtlasAnomalyChance.NEVER, List.of(), List.of());
+        return TestAtlasRules.over(regions).factionWeights(Map.of("pirates", 5f, "hegemony", 3f, "independent", 2f, "derelict", 1f)).build();
     }
 
     @Test

@@ -31,9 +31,9 @@ class AtlasBiomeAnomaliesTest {
     private static final AtlasAnomalyChance ALWAYS = new AtlasAnomalyChance(1f, 0f, 1f);
 
     private static final List<AtlasRegion> REGIONS = List.of(
-            new AtlasRegion(AtlasRegion.NORMAL, 6f, 0, "", "", Map.of(), Map.of("pirates", 1f), Map.of()),
-            new AtlasRegion(GRAVEYARD, 6f, 0, "", "", Map.of(), Map.of("derelict", 1f), Map.of()),
-            new AtlasRegion(EXPANSE, 6f, 0, "", "", Map.of(), Map.of("remnant", 1f), Map.of()));
+            TestAtlasRules.region(AtlasRegion.NORMAL, 6f, Map.of("pirates", 1f)),
+            TestAtlasRules.region(GRAVEYARD, 6f, Map.of("derelict", 1f)),
+            TestAtlasRules.region(EXPANSE, 6f, Map.of("remnant", 1f)));
 
     private static final List<AtlasSpecial> SPECIALS = List.of(
             new AtlasSpecial("sensor", AtlasSpecial.Kind.SENSOR_ARRAY, AtlasSpecial.Placement.CHUNK, 0.5f, 4f, 6f, 1, 1f, "", "", ""),
@@ -44,8 +44,8 @@ class AtlasBiomeAnomaliesTest {
     }
 
     private static AtlasRules rules(List<AtlasAnomalyCandidate> anomalies) {
-        return new AtlasRules(REGIONS, Map.of("compact", 1f), Map.of("pirates", 1f, "derelict", 1f, "remnant", 1f),
-                new AtlasAnomalyChance(0.3f, 0f, 0.3f), ALWAYS, SPECIALS, anomalies);
+        return TestAtlasRules.over(REGIONS).factionWeights(Map.of("pirates", 1f, "derelict", 1f, "remnant", 1f)).voidRule(new AtlasAnomalyChance(0.3f, 0f, 0.3f))
+                .anomalyRule(ALWAYS).specials(SPECIALS).anomalies(anomalies).build();
     }
 
     private static List<AtlasAnomalyCandidate> stations() {

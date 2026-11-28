@@ -16,7 +16,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,13 +31,13 @@ class AtlasOpeningTest {
     private static final long SEED = 0x0b5e55L;
 
     private static AtlasRules rules() {
-        List<AtlasRegion> regions = List.of(new AtlasRegion(AtlasRegion.NORMAL, 1f, 0, "", "", Map.of(), Map.of(), Map.of()));
+        List<AtlasRegion> regions = List.of(TestAtlasRules.region(AtlasRegion.NORMAL, 1f));
         List<AtlasSpecial> specials = List.of(
                 new AtlasSpecial("nexus", AtlasSpecial.Kind.INFESTATION, AtlasSpecial.Placement.CHUNK, 1f, 3f, 2.5f, 1, 1f, "", "", "remnant"),
                 new AtlasSpecial("bastion", AtlasSpecial.Kind.BASTION, AtlasSpecial.Placement.FIXED, 0f, 1f, 0f, 3, 25f, "", "", ""));
-        return new AtlasRules(regions, Map.of("compact", 1f), Map.of("pirates", 1f), new AtlasAnomalyChance(0.3f, 0f, 0.3f),
-                new AtlasAnomalyChance(1f, 0f, 1f), specials,
-                List.of(new AtlasAnomalyCandidate(SpatialBreach.ANOMALY_ID, 1f, ""), new AtlasAnomalyCandidate(MagneticStorm.ANOMALY_ID, 1f, "")));
+        return TestAtlasRules.over(regions).voidRule(new AtlasAnomalyChance(0.3f, 0f, 0.3f)).anomalyRule(new AtlasAnomalyChance(1f, 0f, 1f)).specials(specials)
+                .anomalies(List.of(new AtlasAnomalyCandidate(SpatialBreach.ANOMALY_ID, 1f, ""), new AtlasAnomalyCandidate(MagneticStorm.ANOMALY_ID, 1f, "")))
+                .build();
     }
 
     @BeforeEach
