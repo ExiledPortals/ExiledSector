@@ -24,7 +24,7 @@ public final class LostSectorUnlocks {
         if (sector == null) {
             return false;
         }
-        if (sector.getMemoryWithoutUpdate().getBoolean(FROZEN_HEART_SYSTEM_VISITED_FLAG)) {
+        if (CompatTarget.sectorFlag(sector, FROZEN_HEART_SYSTEM_VISITED_FLAG)) {
             return true;
         }
         StarSystemAPI frost = frostSystem(sector);

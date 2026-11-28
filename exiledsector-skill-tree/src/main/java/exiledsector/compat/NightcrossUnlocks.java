@@ -34,7 +34,7 @@ public final class NightcrossUnlocks {
             return false;
         }
         MemoryAPI playerMemory = sector.getPlayerMemoryWithoutUpdate();
-        return sector.getMemoryWithoutUpdate().getBoolean(EXISTENTIAL_THREAT_DEFEATED_SECTOR_FLAG)
+        return CompatTarget.sectorFlag(sector, EXISTENTIAL_THREAT_DEFEATED_SECTOR_FLAG)
                 || playerMemory != null && playerMemory.getBoolean(EXISTENTIAL_THREAT_DEFEATED_PLAYER_FLAG);
     }
 
