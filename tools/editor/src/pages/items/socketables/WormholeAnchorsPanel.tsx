@@ -155,6 +155,15 @@ function AnchorForm({ document, model, vocabulary, anchor, index, onSelect }: An
           edit((draft) => void (draft.guaranteedDrop = checked));
         }}
       />
+      <Checkbox
+        label="Story only"
+        description="Only a story event hands this anchor out; battles, markets, salvage and showcases never offer it"
+        checked={anchor.storyOnly}
+        onChange={(event) => {
+          const checked = event.currentTarget.checked;
+          edit((draft) => void (draft.storyOnly = checked));
+        }}
+      />
       <Group grow align="flex-start">
         <DecimalInput
           label="Market chance per restock"

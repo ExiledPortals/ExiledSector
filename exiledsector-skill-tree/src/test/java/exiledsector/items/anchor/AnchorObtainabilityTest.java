@@ -43,6 +43,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -60,6 +61,7 @@ class AnchorObtainabilityTest {
     private static final String KESTEVEN_ANCHOR = "wormhole_anchor_kesteven";
     private static final String TRITACHYON_ANCHOR = "wormhole_anchor_tritachyon";
     private static final String BEACON = "wormhole_anchor_exotech";
+    private static final String MELODIC_ANCHOR = "wormhole_anchor_melodic";
     private static final String WITHHELD_GATE_FLAG = "$test_abyssOpen";
     private static final String FREE_GATE_FLAG = "$test_nightcrossOpen";
     private static final String EXIT_TYPE_FLAG = "$test_exitTypeOpen";
@@ -90,7 +92,8 @@ class AnchorObtainabilityTest {
                 exit("rat_abyss_wormhole_1", exitType, "abyss", "gate_withheld"),
                 exit("nightcross_wormhole_1", exitType, "nightcross", "gate_free"),
                 exit("tritachyon_2", lockedExitType, "tritachyon"),
-                exit("exoship", exitType, SkillTags.EXOTECH_VOLUME))) {
+                exit("exoship", exitType, SkillTags.EXOTECH_VOLUME),
+                exit("melodic_wormhole_1", exitType, SkillTags.MELODIC_VOLUME))) {
             SkillTree.register(node);
         }
         WormholeAnchorDefinitions.register(new JSONArray()
@@ -100,7 +103,9 @@ class AnchorObtainabilityTest {
                 .put(anchorRow(KESTEVEN_ANCHOR, "kesteven", "kesteven_wormhole1").put("drop_factions", "hegemony"))
                 .put(anchorRow(TRITACHYON_ANCHOR, "tritachyon", "tritachyon_2").put("drop_factions", "hegemony"))
                 .put(anchorRow(BEACON, SkillTags.EXOTECH_VOLUME, "exoship").put("drop_factions", "hegemony")
-                        .put("unlock", ItemUnlock.RAT_PLAYER_EXOSHIP.id())));
+                        .put("unlock", ItemUnlock.RAT_PLAYER_EXOSHIP.id()))
+                .put(anchorRow(MELODIC_ANCHOR, SkillTags.MELODIC_VOLUME, "melodic_wormhole_1").put("drop_factions", "hegemony")
+                        .put("story_only", "true")));
         NpcFactionVolumes.register(new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}, {\"faction\": \"rat_abyssals\", \"volume\": \"abyss\"}]"));
     }
 
@@ -189,6 +194,17 @@ class AnchorObtainabilityTest {
                 .filter(item -> item != null && item.definition() != null && item.definition().type() == ItemType.WORMHOLE_ANCHOR)
                 .forEach(item -> anchorIds.add(item.definition().id()));
         assertEquals(Set.of(HEGEMONY_ANCHOR, NIGHTCROSS_ANCHOR), anchorIds);
+    }
+
+    @Test
+    void aStoryOnlyAnchorIsNeverObtainableYetOpensItsWormhole() {
+        when(sectorMemory.getBoolean(JanusDevice.FLAG)).thenReturn(false);
+
+        assertTrue(WormholeAnchorDefinitions.storyOnly(MELODIC_ANCHOR));
+        assertFalse(obtainable(MELODIC_ANCHOR));
+        assertNull(WormholeAnchor.inertness(MELODIC_ANCHOR, Global.getSector()));
+        assertFalse(droppedIds().contains(MELODIC_ANCHOR));
+        assertFalse(stockedIds().contains(MELODIC_ANCHOR));
     }
 
     @Test

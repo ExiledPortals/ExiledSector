@@ -160,6 +160,9 @@ public final class WormholeAnchor extends Item implements NodeSocketable {
     }
 
     static boolean obtainable(String definitionId, SectorAPI sector) {
+        if (WormholeAnchorDefinitions.storyOnly(definitionId)) {
+            return false;
+        }
         Inertness inertness = inertness(definitionId, sector);
         if (inertness != Inertness.GATED) {
             return inertness == null;

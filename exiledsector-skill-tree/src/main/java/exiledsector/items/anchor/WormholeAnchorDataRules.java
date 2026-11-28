@@ -85,8 +85,12 @@ public final class WormholeAnchorDataRules implements ItemDataRules {
                 integrity.error(file, line, definitionId + " has the drop chance \"" + dropChance + "\"; expected a number of 0 or more");
             }
             String guaranteedDrop = ModCsv.text(row, WormholeAnchorDefinitions.GUARANTEED_DROP_COLUMN);
-            if (!WormholeAnchorDefinitions.isValidGuaranteedDrop(guaranteedDrop)) {
+            if (!WormholeAnchorDefinitions.isValidFlag(guaranteedDrop)) {
                 integrity.error(file, line, definitionId + " has the guaranteed drop \"" + guaranteedDrop + "\"; expected true, false or blank");
+            }
+            String storyOnly = ModCsv.text(row, WormholeAnchorDefinitions.STORY_ONLY_COLUMN);
+            if (!WormholeAnchorDefinitions.isValidFlag(storyOnly)) {
+                integrity.error(file, line, definitionId + " has the story only flag \"" + storyOnly + "\"; expected true, false or blank");
             }
             String color = ModCsv.text(row, WormholeAnchorDefinitions.COLOR_COLUMN);
             if (!WormholeAnchorDefinitions.isValidColor(color)) {

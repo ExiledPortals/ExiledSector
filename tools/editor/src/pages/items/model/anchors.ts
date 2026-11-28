@@ -27,6 +27,7 @@ export interface WormholeAnchor {
   dropFactions: string;
   dropChance: string;
   guaranteedDrop: boolean;
+  storyOnly: boolean;
   marketChance: string;
   price: string;
   loadedId?: string;
@@ -62,6 +63,13 @@ const WORMHOLE_ANCHOR_COLUMNS: readonly CsvColumn<WormholeAnchor>[] = [
     field: 'guaranteedDrop',
     read: (text) => text.toLowerCase() === 'true',
     write: (anchor) => (anchor.guaranteedDrop ? 'true' : ''),
+    optional: true,
+  },
+  {
+    column: 'story_only',
+    field: 'storyOnly',
+    read: (text) => text.toLowerCase() === 'true',
+    write: (anchor) => (anchor.storyOnly ? 'true' : ''),
     optional: true,
   },
 ];
@@ -121,6 +129,7 @@ export function newWormholeAnchor(anchors: WormholeAnchor[], vocabulary: Vocabul
     dropFactions: '',
     dropChance: DEFAULT_ANCHOR_DROP_CHANCE,
     guaranteedDrop: false,
+    storyOnly: false,
     marketChance: '',
     price: DEFAULT_ANCHOR_PRICE,
   };

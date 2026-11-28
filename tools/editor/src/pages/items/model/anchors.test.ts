@@ -66,6 +66,7 @@ function anchor(overrides: Partial<WormholeAnchor>): WormholeAnchor {
     dropFactions: '',
     dropChance: '0.06',
     guaranteedDrop: false,
+    storyOnly: false,
     marketChance: '',
     price: '',
     ...overrides,
@@ -110,6 +111,17 @@ describe('wormhole anchors', () => {
     expect(model.anchors.map((parsed) => parsed.guaranteedDrop)).toEqual([false, false]);
     model.anchors[1].guaranteedDrop = true;
     expect(serializeWormholeAnchorsCsv(model).split('\r\n').map((line) => line.split(',').at(-1))).toEqual(['guaranteed_drop', '', 'true', '']);
+  });
+
+  it('reads the story only flag and only adds its column once an anchor sets it', () => {
+    const flagged = 'id,volume,exit_node,name,icon,color,crest_faction,rarity,description,unlock,drop_factions,drop_chance,market_chance,price,story_only\nold,pirate,pirate_wormhole_2,Old,,,,1,,,,,,,true\n';
+    const model = parseWormholeAnchorsCsv(CSV);
+
+    expect(parseWormholeAnchorsCsv(flagged).anchors[0].storyOnly).toBe(true);
+    expect(serializeWormholeAnchorsCsv(parseWormholeAnchorsCsv(flagged))).toBe(flagged);
+    expect(model.anchors.map((parsed) => parsed.storyOnly)).toEqual([false, false]);
+    model.anchors[1].storyOnly = true;
+    expect(serializeWormholeAnchorsCsv(model).split('\r\n').map((line) => line.split(',').at(-1))).toEqual(['story_only', '', 'true', '']);
   });
 
   it('offers only the wormhole exit nodes of the volume as exits, and every region but the core as a volume', () => {

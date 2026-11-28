@@ -39,6 +39,7 @@ public final class WormholeAnchorDefinitions {
     static final String DROP_FACTIONS_COLUMN = "drop_factions";
     static final String DROP_CHANCE_COLUMN = "drop_chance";
     static final String GUARANTEED_DROP_COLUMN = "guaranteed_drop";
+    static final String STORY_ONLY_COLUMN = "story_only";
     static final String MARKET_CHANCE_COLUMN = "market_chance";
     static final String PRICE_COLUMN = "price";
     public static final int DEFAULT_PRICE = 100000;
@@ -52,6 +53,7 @@ public final class WormholeAnchorDefinitions {
     private static final AtomicReference<Map<String, AnchorTarget>> TARGETS_BY_ID = new AtomicReference<>(Map.of());
     private static final AtomicReference<Map<String, AnchorStyle>> STYLES_BY_ID = new AtomicReference<>(Map.of());
     private static final AtomicReference<Map<String, AnchorMarket>> MARKETS_BY_ID = new AtomicReference<>(Map.of());
+    private static final AtomicReference<Set<String>> STORY_ONLY_IDS = new AtomicReference<>(Set.of());
 
     public record AnchorTarget(String volume, String exitNodeId) {
     }
@@ -81,6 +83,7 @@ public final class WormholeAnchorDefinitions {
         Map<String, AnchorMarket> markets = new LinkedHashMap<>();
         Map<String, String> definitionIdsByVolume = new LinkedHashMap<>();
         Map<String, FactionFleetDrops.Source> dropSources = new LinkedHashMap<>();
+        Set<String> storyOnlyIds = new LinkedHashSet<>();
         CsvRows.forEachRow(rows, DATA_PATH, LOG, (index, row) -> {
             ItemDefinition definition = parseDefinition(row);
             String volume = ModCsv.text(row, VOLUME_COLUMN);
@@ -111,12 +114,16 @@ public final class WormholeAnchorDefinitions {
             markets.put(definition.id(), new AnchorMarket(chance(definition.id(), MARKET_CHANCE_COLUMN, ModCsv.text(row, MARKET_CHANCE_COLUMN)),
                     price(definition.id(), ModCsv.text(row, PRICE_COLUMN))));
             dropSources.put(definition.id(), FactionFleetDrops.Source.forVolume(volume, dropFactions(ModCsv.text(row, DROP_FACTIONS_COLUMN)), dropChance,
-                    isGuaranteedDrop(ModCsv.text(row, GUARANTEED_DROP_COLUMN))));
+                    isFlagSet(ModCsv.text(row, GUARANTEED_DROP_COLUMN))));
+            if (isFlagSet(ModCsv.text(row, STORY_ONLY_COLUMN))) {
+                storyOnlyIds.add(definition.id());
+            }
         });
         ItemDefinitions.registerOwnType(ItemType.WORMHOLE_ANCHOR, definitions);
         TARGETS_BY_ID.set(Collections.unmodifiableMap(targets));
         STYLES_BY_ID.set(Collections.unmodifiableMap(styles));
         MARKETS_BY_ID.set(Collections.unmodifiableMap(markets));
+        STORY_ONLY_IDS.set(Collections.unmodifiableSet(storyOnlyIds));
         FactionFleetDrops.register(ItemType.WORMHOLE_ANCHOR, dropSources);
     }
 
@@ -144,11 +151,11 @@ public final class WormholeAnchorDefinitions {
         return style == null ? DEFAULT_STYLE : style;
     }
 
-    static boolean isGuaranteedDrop(String flagText) {
+    static boolean isFlagSet(String flagText) {
         return Boolean.parseBoolean(flagText);
     }
 
-    static boolean isValidGuaranteedDrop(String flagText) {
+    static boolean isValidFlag(String flagText) {
         return flagText.isEmpty() || "true".equalsIgnoreCase(flagText) || "false".equalsIgnoreCase(flagText);
     }
 
@@ -178,6 +185,10 @@ public final class WormholeAnchorDefinitions {
             return Math.round(price * SELL_SHARE_OF_BUY_PRICE);
         }
         return Math.round(price * SELL_SHARE_OF_BUY_PRICE * buyPriceMult / sellPriceMult);
+    }
+
+    public static boolean storyOnly(String definitionId) {
+        return definitionId != null && STORY_ONLY_IDS.get().contains(ItemIdAliases.currentId(definitionId));
     }
 
     public static AnchorMarket market(String definitionId) {
@@ -272,6 +283,7 @@ public final class WormholeAnchorDefinitions {
         TARGETS_BY_ID.set(Map.of());
         STYLES_BY_ID.set(Map.of());
         MARKETS_BY_ID.set(Map.of());
+        STORY_ONLY_IDS.set(Set.of());
         ItemDefinitions.clearOwnType(ItemType.WORMHOLE_ANCHOR);
         FactionFleetDrops.clear(ItemType.WORMHOLE_ANCHOR);
     }
