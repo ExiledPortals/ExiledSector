@@ -18,7 +18,7 @@ These came out of the abstraction work. They're agent-reported and not yet confi
 - `charts/generation/AppliedEffectCodec` calls `Float.parseFloat` unguarded; `ChartRun.atlasTreeLines` catches it at the call site instead.
 - Most core CSV tables never call `csv.report(LOG)`, so their row problems are collected and dropped (C1). Fixed by B3: every `CsvTable` reports.
 - `tree/skills/npc/NpcFocus.java:93-117` splits on a literal `":"` and a nullable `Float`, while its siblings use `CsvRows.WEIGHT_SEPARATOR` and NaN (C2). Fixed by B1.
-- `charts/run/cleanup/ChartRunCloser` calls `AtlasProgress.closed` and `PhaseLock.runClosing` outside its isolated `STEPS` list, so a throw there aborts the close.
+- `charts/run/cleanup/ChartRunCloser` calls `AtlasProgress.closed` and `PhaseLock.runClosing` outside its isolated `STEPS` list, so a throw there aborts the close. Fixed by F3.
 
 ## A. Editor (data-loss guards)
 
@@ -153,7 +153,7 @@ Done 2026-11-28: `charts/ui/atlas/TermSearch<K>` replaces AtlasSearch; AtlasTree
 ### F3. Chart content and run (tier 2)
 - `ChartFleetMarks` should own every chart-fleet memory key: `ChartTiers:164` reads TIER/STRENGTH_BONUS/BOSS raw beside `ChartFleetMarks.tierOf`; raw reads in `ChartContentGenerator:276-299`, `ChartFleetLedger` (about ten sites), `SettlingDustFleets:38`, `ChartAnomalyFleets:111`, `Pickets:160`. Optional: a core null-safe `Memories.of(entity)` for about 29 `x == null ? null : x.getMemoryWithoutUpdate()` copies.
 - Seven phased-trait condition classes (`phasing/trait/AbyssalBloom` and six others) differ only in a constant effect list. One `PhasedTraitCondition` looking up effects by condition id; the seven classes stay as empty stubs for save compatibility. Done 2026-11-28: `PhasedTraitCondition.EFFECTS_BY_CONDITION`; `market_conditions.csv` points the seven rows at it, and Phase-Displaced keeps its own class for the origin line.
-- `ChartRunCloser`: make the two pre-close hooks the first `CloseStep`s (behaviour change: a throw no longer aborts the close).
+- `ChartRunCloser`: make the two pre-close hooks the first `CloseStep`s (behaviour change: a throw no longer aborts the close). Done 2026-11-28: `CloseTarget` carries the run, and the two steps run only when it is known.
 
 ## G. Skill tree
 
