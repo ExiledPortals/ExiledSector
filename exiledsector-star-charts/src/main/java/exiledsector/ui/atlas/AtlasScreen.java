@@ -125,7 +125,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
     private final TooltipText tooltipText = SkillTreePanelStyle.tooltipText();
     private final TextLabel tooltipTitle = new TextLabel(tooltipText.title(), SkillTreePanelStyle.TOOLTIP_TITLE_COLOR);
     private final TextLabel tooltipBody = new TextLabel(tooltipText.body(), SkillTreePanelStyle.TOOLTIP_BODY_COLOR);
-    private final AtlasSearch search = new AtlasSearch();
+    private final TermSearch<AtlasCell> search = new TermSearch<>();
     private CanvasSearchBar searchBar;
     private AtlasMapCanvas map;
     private CustomPanelAPI panelRoot;

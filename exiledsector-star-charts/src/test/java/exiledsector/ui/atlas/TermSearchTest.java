@@ -13,13 +13,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class AtlasSearchTest {
+class TermSearchTest {
 
     private static final AtlasCell HEGEMONY_NEBULA = new AtlasCell(0, 0);
     private static final AtlasCell PIRATE_RIFT = new AtlasCell(1, 0);
     private static final AtlasCell HEGEMONY_RIFT = new AtlasCell(2, 0);
 
-    private final AtlasSearch search = new AtlasSearch();
+    private final TermSearch<AtlasCell> search = new TermSearch<>();
 
     @BeforeEach
     void index() {
@@ -38,7 +38,7 @@ class AtlasSearchTest {
             assertFalse(search.isActive());
             assertFalse(search.matches(HEGEMONY_NEBULA));
             assertEquals(1f, search.alpha(PIRATE_RIFT));
-            assertEquals(1f, search.laneAlpha(HEGEMONY_NEBULA, PIRATE_RIFT));
+            assertEquals(1f, search.linkAlpha(HEGEMONY_NEBULA, PIRATE_RIFT));
             assertEquals(1f, search.backgroundAlpha());
             assertNull(search.nextMatch());
         }
@@ -63,14 +63,14 @@ class AtlasSearchTest {
     }
 
     @Test
-    void unmatchedSystemsLanesAndTheBackdropDimWhileMatchesStayLit() {
+    void unmatchedKeysLinksAndTheBackdropDimWhileMatchesStayLit() {
         search.setQuery("rift");
 
         assertEquals(1f, search.alpha(PIRATE_RIFT));
-        assertEquals(AtlasSearch.DIM_ALPHA, search.alpha(HEGEMONY_NEBULA));
-        assertEquals(1f, search.laneAlpha(PIRATE_RIFT, HEGEMONY_RIFT));
-        assertEquals(AtlasSearch.DIM_ALPHA, search.laneAlpha(HEGEMONY_NEBULA, PIRATE_RIFT));
-        assertEquals(AtlasSearch.DIM_ALPHA, search.backgroundAlpha());
+        assertEquals(TermSearch.DIM_ALPHA, search.alpha(HEGEMONY_NEBULA));
+        assertEquals(1f, search.linkAlpha(PIRATE_RIFT, HEGEMONY_RIFT));
+        assertEquals(TermSearch.DIM_ALPHA, search.linkAlpha(HEGEMONY_NEBULA, PIRATE_RIFT));
+        assertEquals(TermSearch.DIM_ALPHA, search.backgroundAlpha());
     }
 
     @Test
@@ -94,7 +94,7 @@ class AtlasSearchTest {
 
         assertTrue(search.isActive());
         assertNull(search.nextMatch());
-        assertEquals(AtlasSearch.DIM_ALPHA, search.alpha(HEGEMONY_RIFT));
+        assertEquals(TermSearch.DIM_ALPHA, search.alpha(HEGEMONY_RIFT));
     }
 
     @Test
@@ -107,5 +107,37 @@ class AtlasSearchTest {
         assertTrue(search.matches(HEGEMONY_NEBULA));
         assertFalse(search.matches(PIRATE_RIFT));
         assertEquals("pirates", search.getQuery());
+    }
+
+    @Test
+    void aFocusReplacesTheQueryMatchesInIndexOrderUntilItIsCleared() {
+        search.setQuery("pirates");
+
+        search.focus(cell -> cell.gridX() != 1);
+        assertTrue(search.matches(HEGEMONY_NEBULA));
+        assertFalse(search.matches(PIRATE_RIFT));
+        assertTrue(search.matches(HEGEMONY_RIFT));
+        assertEquals(HEGEMONY_NEBULA, search.nextMatch());
+        assertEquals(HEGEMONY_RIFT, search.nextMatch());
+        assertEquals(HEGEMONY_NEBULA, search.nextMatch());
+
+        search.clearFocus();
+        assertTrue(search.matches(PIRATE_RIFT));
+        assertFalse(search.matches(HEGEMONY_NEBULA));
+        assertEquals(PIRATE_RIFT, search.nextMatch());
+    }
+
+    @Test
+    void aFocusActivatesTheSearchWithoutAQueryEvenWhenNothingIsInFocus() {
+        search.focus(cell -> false);
+
+        assertTrue(search.isActive());
+        assertNull(search.nextMatch());
+        assertEquals(TermSearch.DIM_ALPHA, search.alpha(HEGEMONY_NEBULA));
+        assertEquals(TermSearch.DIM_ALPHA, search.backgroundAlpha());
+
+        search.clearFocus();
+        assertFalse(search.isActive());
+        assertEquals(1f, search.backgroundAlpha());
     }
 }

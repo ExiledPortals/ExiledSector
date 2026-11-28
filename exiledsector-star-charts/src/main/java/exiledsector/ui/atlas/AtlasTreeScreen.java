@@ -106,7 +106,7 @@ public final class AtlasTreeScreen extends BaseCustomUIPanelPlugin implements Ca
 
         @Override
         public float emphasis(String nodeId) {
-            return search.nodeAlpha(nodeId);
+            return search.alpha(nodeId);
         }
 
         @Override

@@ -33,7 +33,7 @@ class AtlasTreeSearchTest {
         AtlasTreeSearch search = searchOver();
 
         assertFalse(search.isActive());
-        assertEquals(1f, search.nodeAlpha("breach_1"), DELTA);
+        assertEquals(1f, search.alpha("breach_1"), DELTA);
         assertEquals(1f, search.backgroundAlpha(), DELTA);
         assertNull(search.nextMatch());
     }
@@ -45,11 +45,11 @@ class AtlasTreeSearchTest {
         search.setQuery("SALVAGE");
         assertTrue(search.matches("debris_1"));
         assertFalse(search.matches("breach_1"));
-        assertEquals(AtlasTreeSearch.DIM_ALPHA, search.nodeAlpha("breach_1"), DELTA);
+        assertEquals(TermSearch.DIM_ALPHA, search.alpha("breach_1"), DELTA);
 
         search.setQuery("loot");
         assertTrue(search.matches("travel_1"));
-        assertEquals(AtlasTreeSearch.DIM_ALPHA, search.backgroundAlpha(), DELTA);
+        assertEquals(TermSearch.DIM_ALPHA, search.backgroundAlpha(), DELTA);
     }
 
     @Test
@@ -76,6 +76,17 @@ class AtlasTreeSearchTest {
         search.focusAnomalies(Set.of());
         assertTrue(search.matches("travel_1"));
         assertFalse(search.matches("breach_1"));
+    }
+
+    @Test
+    void hoveringTheSameCatalystAgainKeepsTheJumpPosition() {
+        AtlasTreeSearch search = searchOver();
+
+        search.focusAnomalies(Set.of("spatial_breach"));
+        assertEquals("breach_1", search.nextMatch());
+        search.focusAnomalies(Set.of("spatial_breach"));
+        assertEquals("hybrid_1", search.nextMatch());
+        assertEquals("breach_1", search.nextMatch());
     }
 
     @Test

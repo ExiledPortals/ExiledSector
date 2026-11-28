@@ -1,32 +1,34 @@
 package exiledsector.ui.atlas;
 
-import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.ui.SearchQuery;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
-final class AtlasSearch implements SearchQuery {
+class TermSearch<K> implements SearchQuery {
 
     static final float DIM_ALPHA = 0.2f;
     private static final String TERM_SEPARATOR = "\n";
 
-    private Map<AtlasCell, String> termsByCell = Map.of();
+    private Map<K, String> termsByKey = Map.of();
     private String query = "";
     private String needle = "";
-    private Set<AtlasCell> matchedCells = Set.of();
-    private List<AtlasCell> matchOrder = List.of();
+    private Predicate<K> focusedKeys;
+    private Set<K> matchedKeys = Set.of();
+    private List<K> matchOrder = List.of();
     private int nextMatchIndex;
 
-    void index(Map<AtlasCell, List<String>> searchTerms) {
-        Map<AtlasCell, String> indexed = new LinkedHashMap<>();
-        searchTerms.forEach((cell, terms) -> indexed.put(cell, lowered(String.join(TERM_SEPARATOR, terms))));
-        termsByCell = indexed;
+    void index(Map<K, ? extends Collection<String>> searchTerms) {
+        Map<K, String> indexed = new LinkedHashMap<>();
+        searchTerms.forEach((key, terms) -> indexed.put(key, lowered(String.join(TERM_SEPARATOR, terms))));
+        termsByKey = indexed;
         refreshMatches();
     }
 
@@ -45,19 +47,29 @@ final class AtlasSearch implements SearchQuery {
         }
     }
 
+    void focus(Predicate<K> focusedKeys) {
+        this.focusedKeys = focusedKeys;
+        refreshMatches();
+    }
+
+    void clearFocus() {
+        focusedKeys = null;
+        refreshMatches();
+    }
+
     boolean isActive() {
-        return !needle.isEmpty();
+        return focusedKeys != null || !needle.isEmpty();
     }
 
-    boolean matches(AtlasCell cell) {
-        return matchedCells.contains(cell);
+    boolean matches(K key) {
+        return matchedKeys.contains(key);
     }
 
-    float alpha(AtlasCell cell) {
-        return !isActive() || matches(cell) ? 1f : DIM_ALPHA;
+    float alpha(K key) {
+        return !isActive() || matches(key) ? 1f : DIM_ALPHA;
     }
 
-    float laneAlpha(AtlasCell from, AtlasCell to) {
+    float linkAlpha(K from, K to) {
         return !isActive() || (matches(from) && matches(to)) ? 1f : DIM_ALPHA;
     }
 
@@ -65,7 +77,7 @@ final class AtlasSearch implements SearchQuery {
         return isActive() ? DIM_ALPHA : 1f;
     }
 
-    AtlasCell nextMatch() {
+    K nextMatch() {
         if (matchOrder.isEmpty()) {
             return null;
         }
@@ -76,19 +88,18 @@ final class AtlasSearch implements SearchQuery {
 
     private void refreshMatches() {
         nextMatchIndex = 0;
-        if (needle.isEmpty()) {
-            matchedCells = Set.of();
-            matchOrder = List.of();
-            return;
+        List<K> found = new ArrayList<>();
+        if (focusedKeys != null) {
+            termsByKey.keySet().stream().filter(focusedKeys).forEach(found::add);
+        } else if (!needle.isEmpty()) {
+            termsByKey.forEach((key, terms) -> {
+                if (terms.contains(needle)) {
+                    found.add(key);
+                }
+            });
         }
-        List<AtlasCell> found = new ArrayList<>();
-        termsByCell.forEach((cell, terms) -> {
-            if (terms.contains(needle)) {
-                found.add(cell);
-            }
-        });
         matchOrder = List.copyOf(found);
-        matchedCells = new LinkedHashSet<>(found);
+        matchedKeys = new LinkedHashSet<>(found);
     }
 
     private static String lowered(String text) {

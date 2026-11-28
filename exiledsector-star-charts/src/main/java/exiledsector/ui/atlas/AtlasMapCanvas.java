@@ -142,7 +142,7 @@ final class AtlasMapCanvas {
     private TreeViewport lensView;
     private DepthLens lens;
     private Color lookAccent;
-    private AtlasSearch search = new AtlasSearch();
+    private TermSearch<AtlasCell> search = new TermSearch<>();
     private AtlasCell catalystCell;
     private List<String> catalystAnomalyIds = List.of();
     private AtlasSystemPreview.Prepared catalystSketch;
@@ -250,7 +250,7 @@ final class AtlasMapCanvas {
         return new AtlasMapCanvas(generator, state, scenery, gatewaySketch, ringArt, preview);
     }
 
-    void highlight(AtlasSearch atlasSearch) {
+    void highlight(TermSearch<AtlasCell> atlasSearch) {
         search = atlasSearch;
     }
 
@@ -539,12 +539,12 @@ final class AtlasMapCanvas {
                 if (bothVisible && neighbour.pack() < cell.pack()) {
                     continue;
                 }
-                addLane(view, cell, neighbour, bothVisible, accent, search.laneAlpha(cell, neighbour) * alphaMult);
+                addLane(view, cell, neighbour, bothVisible, accent, search.linkAlpha(cell, neighbour) * alphaMult);
             }
         }
         BeamStroke.Look traceLook = beams.lit(TRACE_COLOUR);
         for (Trace trace : traces) {
-            float traceAlpha = TRACE_ALPHA * search.laneAlpha(trace.from(), trace.to()) * alphaMult;
+            float traceAlpha = TRACE_ALPHA * search.linkAlpha(trace.from(), trace.to()) * alphaMult;
             float x1 = screenX(view, trace.from());
             float y1 = screenY(view, trace.from());
             float x2 = screenX(view, trace.to());
