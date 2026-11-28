@@ -19,6 +19,9 @@ public final class NightcrossCompat {
 
     static List<String> missingFeatures() {
         List<String> missing = new ArrayList<>(CompatTarget.missingHullMods(REQUIRED_HULL_MOD_IDS));
+        if (!NightcrossStardust.reachable()) {
+            missing.add("NA_StargazerStardust's swarm methods and StardustParams fields, used by the Stargazer nodes (they grant no stardust without them)");
+        }
         for (String hullId : NightcrossUnlocks.PROTOTYPE_HULL_IDS.stream().sorted().toList()) {
             if (!CompatTarget.specExists(() -> Global.getSettings().getHullSpec(hullId))) {
                 missing.add("the Ancient Prototype hull " + hullId + ", used by the Ancient Prototype gate");

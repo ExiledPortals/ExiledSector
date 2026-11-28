@@ -5699,11 +5699,11 @@
 			]
 		},
 		{
-			"id": "top_speed_8",
-			"type": "top_speed",
+			"id": "stardust_regeneration_3",
+			"type": "stardust_regeneration",
 			"connectedTo": [
-				"maneuverability_3",
-				"maneuverability_4",
+				"stardust_regeneration_1",
+				"stardust_regeneration_2",
 				"affinity_108"
 			],
 			"x": 37846,
@@ -5717,8 +5717,8 @@
 			"id": "dream_eater_1",
 			"type": "dream_eater",
 			"connectedTo": [
-				"maneuverability_3",
-				"maneuverability_4"
+				"stardust_regeneration_1",
+				"stardust_regeneration_2"
 			],
 			"x": 37620,
 			"y": -15429,
@@ -5728,10 +5728,10 @@
 			]
 		},
 		{
-			"id": "maneuverability_3",
-			"type": "maneuverability",
+			"id": "stardust_regeneration_1",
+			"type": "stardust_regeneration",
 			"connectedTo": [
-				"top_speed_8",
+				"stardust_regeneration_3",
 				"dream_eater_1"
 			],
 			"x": 37620,
@@ -5770,10 +5770,10 @@
 			]
 		},
 		{
-			"id": "maneuverability_4",
-			"type": "maneuverability",
+			"id": "stardust_regeneration_2",
+			"type": "stardust_regeneration",
 			"connectedTo": [
-				"top_speed_8",
+				"stardust_regeneration_3",
 				"dream_eater_1"
 			],
 			"x": 37846,
@@ -5789,7 +5789,7 @@
 			"connectedTo": [
 				"stargazer_wormhole_1",
 				"affinity_108",
-				"ecm_resistance_3"
+				"stardust_from_hull_damage_3"
 			],
 			"x": 35813,
 			"y": -16262,
@@ -5803,7 +5803,7 @@
 			"type": "affinity",
 			"connectedTo": [
 				"stargazer_wormhole_1",
-				"energy_weapon_fire_rate_4",
+				"stardust_from_nearby_kills_3",
 				"affinity_157"
 			],
 			"x": 35813,
@@ -5818,7 +5818,7 @@
 			"type": "affinity",
 			"connectedTo": [
 				"affinity_75",
-				"top_speed_8",
+				"stardust_regeneration_3",
 				"affinity_157"
 			],
 			"x": 38313,
@@ -5844,11 +5844,11 @@
 			]
 		},
 		{
-			"id": "beam_weapon_damage_2",
-			"type": "beam_weapon_damage",
+			"id": "stardust_capacity_3",
+			"type": "stardust_capacity",
 			"connectedTo": [
-				"beam_weapon_damage_7",
-				"beam_weapon_damage_8",
+				"stardust_capacity_1",
+				"stardust_capacity_2",
 				"affinity_157"
 			],
 			"x": 37646,
@@ -5859,10 +5859,10 @@
 			]
 		},
 		{
-			"id": "beam_weapon_damage_7",
-			"type": "beam_weapon_damage",
+			"id": "stardust_capacity_1",
+			"type": "stardust_capacity",
 			"connectedTo": [
-				"beam_weapon_damage_2",
+				"stardust_capacity_3",
 				"cosmic_shunt_1"
 			],
 			"x": 37420,
@@ -5876,8 +5876,8 @@
 			"id": "cosmic_shunt_1",
 			"type": "cosmic_shunt",
 			"connectedTo": [
-				"beam_weapon_damage_7",
-				"beam_weapon_damage_8"
+				"stardust_capacity_1",
+				"stardust_capacity_2"
 			],
 			"x": 37420,
 			"y": -14495,
@@ -5887,12 +5887,12 @@
 			]
 		},
 		{
-			"id": "energy_weapon_fire_rate_4",
-			"type": "energy_weapon_fire_rate",
+			"id": "stardust_from_nearby_kills_3",
+			"type": "stardust_from_nearby_kills",
 			"connectedTo": [
 				"affinity_76",
-				"energy_weapon_fire_rate_5",
-				"energy_weapon_fire_rate_6"
+				"stardust_from_nearby_kills_1",
+				"stardust_from_nearby_kills_2"
 			],
 			"x": 36410,
 			"y": -14269,
@@ -5902,10 +5902,10 @@
 			]
 		},
 		{
-			"id": "energy_weapon_fire_rate_5",
-			"type": "energy_weapon_fire_rate",
+			"id": "stardust_from_nearby_kills_1",
+			"type": "stardust_from_nearby_kills",
 			"connectedTo": [
-				"energy_weapon_fire_rate_4",
+				"stardust_from_nearby_kills_3",
 				"soul_stealer_1"
 			],
 			"x": 36636,
@@ -5919,8 +5919,8 @@
 			"id": "soul_stealer_1",
 			"type": "soul_stealer",
 			"connectedTo": [
-				"energy_weapon_fire_rate_5",
-				"energy_weapon_fire_rate_6"
+				"stardust_from_nearby_kills_1",
+				"stardust_from_nearby_kills_2"
 			],
 			"x": 36636,
 			"y": -14495,
@@ -5946,12 +5946,12 @@
 			]
 		},
 		{
-			"id": "ecm_resistance_3",
-			"type": "ecm_resistance",
+			"id": "stardust_from_hull_damage_3",
+			"type": "stardust_from_hull_damage",
 			"connectedTo": [
 				"affinity_75",
-				"ecm_resistance_4",
-				"ecm_resistance_5"
+				"stardust_from_hull_damage_1",
+				"stardust_from_hull_damage_2"
 			],
 			"x": 36310,
 			"y": -15655,
@@ -5961,10 +5961,10 @@
 			]
 		},
 		{
-			"id": "ecm_resistance_4",
-			"type": "ecm_resistance",
+			"id": "stardust_from_hull_damage_1",
+			"type": "stardust_from_hull_damage",
 			"connectedTo": [
-				"ecm_resistance_3",
+				"stardust_from_hull_damage_3",
 				"rage_fueled_machine_1"
 			],
 			"x": 36536,
@@ -5978,8 +5978,8 @@
 			"id": "rage_fueled_machine_1",
 			"type": "rage_fueled_machine",
 			"connectedTo": [
-				"ecm_resistance_4",
-				"ecm_resistance_5"
+				"stardust_from_hull_damage_1",
+				"stardust_from_hull_damage_2"
 			],
 			"x": 36536,
 			"y": -15429,
@@ -6560,11 +6560,11 @@
 			]
 		},
 		{
-			"id": "beam_weapon_damage_8",
-			"type": "beam_weapon_damage",
+			"id": "stardust_capacity_2",
+			"type": "stardust_capacity",
 			"connectedTo": [
 				"cosmic_shunt_1",
-				"beam_weapon_damage_2"
+				"stardust_capacity_3"
 			],
 			"x": 37646,
 			"y": -14495,
@@ -6574,10 +6574,10 @@
 			]
 		},
 		{
-			"id": "ecm_resistance_5",
-			"type": "ecm_resistance",
+			"id": "stardust_from_hull_damage_2",
+			"type": "stardust_from_hull_damage",
 			"connectedTo": [
-				"ecm_resistance_3",
+				"stardust_from_hull_damage_3",
 				"rage_fueled_machine_1"
 			],
 			"x": 36310,
@@ -6588,10 +6588,10 @@
 			]
 		},
 		{
-			"id": "energy_weapon_fire_rate_6",
-			"type": "energy_weapon_fire_rate",
+			"id": "stardust_from_nearby_kills_2",
+			"type": "stardust_from_nearby_kills",
 			"connectedTo": [
-				"energy_weapon_fire_rate_4",
+				"stardust_from_nearby_kills_3",
 				"soul_stealer_1"
 			],
 			"x": 36410,
@@ -9568,7 +9568,7 @@
 			"connectedTo": [
 				"affinity_108",
 				"affinity_76",
-				"beam_weapon_damage_2"
+				"stardust_capacity_3"
 			],
 			"x": 38313,
 			"y": -13662,

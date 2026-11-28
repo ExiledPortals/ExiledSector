@@ -54,11 +54,12 @@ class NodeIdRenamesDataTest {
     }
 
     @Test
-    void everyRenamedNodeIsGoneFromTheTreeAndSavesFindItUnderItsNewId() throws Exception {
+    void everyRenamedNodeIsGoneFromTheTreeAndSavesFindItUnderItsNewIdOrWhatReplacedIt() throws Exception {
         Map<String, String> renames = pairs(NodeReplacements.NODE_RENAMES_PATH);
         List<String> wrong = new ArrayList<>();
         renames.forEach((oldId, newId) -> {
-            if (SkillTree.get(oldId) != null || SkillTree.get(newId) == null || !newId.equals(NodeReplacements.current(oldId))) {
+            String currentId = NodeReplacements.current(oldId);
+            if (SkillTree.get(oldId) != null || SkillTree.get(currentId) == null || !currentId.equals(NodeReplacements.current(newId))) {
                 wrong.add(oldId + " -> " + newId);
             }
         });
@@ -74,7 +75,8 @@ class NodeIdRenamesDataTest {
         List<String> retired = strings(ledger.getJSONArray("retired"));
         List<String> wrong = new ArrayList<>();
         pairs(NodeReplacements.NODE_RENAMES_PATH).forEach((oldId, newId) -> {
-            if (!retired.contains(oldId) || retired.contains(newId) || !released.contains(newId)) {
+            boolean replacedSince = retired.contains(newId) && !newId.equals(NodeReplacements.current(newId));
+            if (!retired.contains(oldId) || (!replacedSince && (retired.contains(newId) || !released.contains(newId)))) {
                 wrong.add(oldId + " -> " + newId);
             }
         });

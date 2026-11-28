@@ -1,7 +1,9 @@
 package exiledsector.skills.skilleffect.shipsystem;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.compat.LostSectorCompat;
+import exiledsector.compat.NightcrossStardust;
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.skilleffect.BackedSkillEffect;
 import exiledsector.skills.skilleffect.DescribeContext;
@@ -64,8 +66,59 @@ public enum ShipSystemSkillEffect implements BackedSkillEffect {
     },
     FRAGMENT_SWARM_SIZE_PERCENT(statEffect(PERCENT, dynamicMod("fragment_swarm_size_mod"), "stat.fragmentSwarmSize", false)),
     FRAGMENT_REPLACEMENT_RATE_PERCENT(statEffect(PERCENT, dynamicStat("fragment_swarm_respawn_rate_mult"), "stat.fragmentReplacementRate", false)),
-    STARDUST_CAPACITY_PERCENT(statEffect(PERCENT, dynamicStat("na_stardust_respawn_max"), "stat.stardustCapacity", false)),
-    STARDUST_REGENERATION_PERCENT(statEffect(PERCENT, dynamicStat("na_stardust_respawn_rate"), "stat.stardustRegeneration", false));
+    STARDUST_CAPACITY_PERCENT(statEffect(PERCENT, dynamicStat(NightcrossStardust.CAPACITY_STAT), "stat.stardustCapacity", false)),
+    STARDUST_REGENERATION_PERCENT(statEffect(PERCENT, dynamicStat(NightcrossStardust.REGENERATION_STAT), "stat.stardustRegeneration", false)),
+    STARDUST_NEBULA_MOTES_FLAT(listener(StardustNebulaListener.MOTES_KEY, StardustNebulaListener.class, StardustNebulaListener::new)),
+    STARDUST_NEBULA_REGENERATION_FLAT(listener(StardustNebulaListener.REGENERATION_PER_MINUTE_KEY, StardustNebulaListener.class,
+            StardustNebulaListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("crewed", StardustNebulaListener.CREWED_REGENERATION_LESS_PERCENT)
+                    .arg("phased", StardustNebulaListener.PHASED_REGENERATION_LESS_PERCENT).styled();
+        }
+    },
+    FLUX_DISSIPATION_PER_STARDUST_MOTE_FLAT(listener(CosmicShuntListener.DISSIPATION_PER_MOTE_KEY, CosmicShuntListener.class,
+            CosmicShuntListener::new)),
+    HULL_PER_STARDUST_MOTE_SPENT_FLAT(listener(DreamEaterListener.HULL_PER_MOTE_KEY, DreamEaterListener.class, DreamEaterListener::new)),
+    FLUX_LEVEL_STARDUST_REGENERATION_PERCENT(listener(RageFueledListener.FLUX_LEVEL_REGENERATION_PERCENT_KEY, RageFueledListener.class,
+            RageFueledListener::new)),
+    MISSING_HULL_STARDUST_REGENERATION_PERCENT(listener(RageFueledListener.MISSING_HULL_REGENERATION_PERCENT_KEY, RageFueledListener.class,
+            RageFueledListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("threshold", RageFueledListener.FULL_EFFECT_HULL_LEVEL_PERCENT).styled();
+        }
+    },
+    ENERGY_MISSILE_WEAPON_DAMAGE_PERCENT_PER_STARDUST_MOTE(listener(SoulStealerListener.DAMAGE_PERCENT_PER_MOTE_KEY,
+            SoulStealerListener.class, SoulStealerListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("max", SoulStealerListener.MAX_DAMAGE_PERCENT).styled();
+        }
+    },
+    STARDUST_MOTES_ON_KILL_FLAT(listener(SoulStealerListener.MOTES_PER_KILL_KEY, SoulStealerListener.class, SoulStealerListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("frigate", magnitude * SoulStealerListener.killMultiple(HullSize.FRIGATE))
+                    .arg("destroyer", magnitude * SoulStealerListener.killMultiple(HullSize.DESTROYER))
+                    .arg("cruiser", magnitude * SoulStealerListener.killMultiple(HullSize.CRUISER))
+                    .arg("capital", magnitude * SoulStealerListener.killMultiple(HullSize.CAPITAL_SHIP)).styled();
+        }
+    },
+    STARDUST_MOTES_PER_HULL_LOST_FLAT(listener(StardustFromHullDamageListener.MOTES_KEY, StardustFromHullDamageListener.class,
+            StardustFromHullDamageListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("percent", StardustFromHullDamageListener.HULL_PERCENT_PER_STEP).styled();
+        }
+    },
+    STARDUST_MOTES_ON_NEARBY_DESTRUCTION_FLAT(listener(StardustFromNearbyDestructionListener.MOTES_KEY,
+            StardustFromNearbyDestructionListener.class, StardustFromNearbyDestructionListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("range", StardustFromNearbyDestructionListener.RANGE).styled();
+        }
+    };
 
     private final EffectBacking backing;
 

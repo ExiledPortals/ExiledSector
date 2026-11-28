@@ -75,7 +75,7 @@ class StardustMotionTest {
 
     private static List<StardustMote> sampleMotes() {
         List<StardustMote> motes = new ArrayList<>();
-        for (String nodeId : List.of("top_speed_8", "dream_eater_1", "maneuverability_3", "stargazer_wormhole_1", "armor_40")) {
+        for (String nodeId : List.of("stardust_regeneration_3", "dream_eater_1", "stardust_regeneration_1", "stargazer_wormhole_1", "armor_40")) {
             SkillType type = new SkillType.Builder(nodeId + "_type", nodeId, "a.png", SkillTier.NOTABLE).build();
             motes.addAll(StardustLayout.motesFor(new SkillNode(nodeId, type, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("stargazer"))));
         }

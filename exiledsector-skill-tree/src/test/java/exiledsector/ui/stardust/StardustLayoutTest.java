@@ -18,7 +18,7 @@ class StardustLayoutTest {
 
     @Test
     void onlyStargazerNodesOutsideTheRootsGetAStardustCloud() {
-        SkillNode stargazerSmall = node("top_speed_8", SkillTier.SMALL, "stargazer");
+        SkillNode stargazerSmall = node("stardust_regeneration_3", SkillTier.SMALL, "stargazer");
         SkillNode stargazerNotable = node("dream_eater_1", SkillTier.NOTABLE, "stargazer");
         SkillNode nightcrossSmall = node("armor_12", SkillTier.SMALL, "nightcross");
         SkillNode untagged = node("flux_3", SkillTier.SMALL);
@@ -26,7 +26,7 @@ class StardustLayoutTest {
 
         Set<String> clouded = StardustLayout.cloudsOf(List.of(stargazerSmall, stargazerNotable, nightcrossSmall, untagged, stargazerRoot)).keySet();
 
-        assertEquals(Set.of("top_speed_8", "dream_eater_1"), clouded);
+        assertEquals(Set.of("stardust_regeneration_3", "dream_eater_1"), clouded);
         assertFalse(StardustLayout.isStargazer(null));
     }
 
@@ -45,14 +45,14 @@ class StardustLayoutTest {
 
     @Test
     void theSameNodeAlwaysGetsTheSameMotes() {
-        SkillNode stargazer = node("top_speed_8", SkillTier.SMALL, "stargazer");
+        SkillNode stargazer = node("stardust_regeneration_3", SkillTier.SMALL, "stargazer");
 
-        assertEquals(StardustLayout.motesFor(stargazer), StardustLayout.motesFor(node("top_speed_8", SkillTier.SMALL, "stargazer")));
+        assertEquals(StardustLayout.motesFor(stargazer), StardustLayout.motesFor(node("stardust_regeneration_3", SkillTier.SMALL, "stargazer")));
     }
 
     @Test
     void motesStartSpreadAroundTheNodeWithinTheirRanges() {
-        for (String nodeId : List.of("top_speed_8", "dream_eater_1", "maneuverability_3", "stargazer_wormhole_1")) {
+        for (String nodeId : List.of("stardust_regeneration_3", "dream_eater_1", "stardust_regeneration_1", "stargazer_wormhole_1")) {
             List<StardustMote> motes = StardustLayout.motesFor(node(nodeId, SkillTier.NOTABLE, "stargazer"));
             float previousPhase = -1f;
             for (StardustMote mote : motes) {

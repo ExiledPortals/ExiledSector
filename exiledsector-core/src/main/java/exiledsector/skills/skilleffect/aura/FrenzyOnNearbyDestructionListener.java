@@ -13,7 +13,7 @@ final class FrenzyOnNearbyDestructionListener extends NearbyDestructionListener 
     private final PirateFrenzy frenzy;
 
     FrenzyOnNearbyDestructionListener(ShipAPI ownerShip) {
-        super(ownerShip, destroyed -> WreckReclaimListener.isEnemyShip(ownerShip, destroyed));
+        super(ownerShip, destroyed -> destroyed.wasEnemyShipOf(ownerShip));
         this.frenzy = PirateFrenzy.of(ownerShip);
     }
 

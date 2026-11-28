@@ -1126,6 +1126,12 @@ effect|ENERGY_HIT_INJUNCTION_VENT_PERCENT|12.5	0	Enemy ships vent <good>12.5%</g
 effect|ENERGY_HIT_INJUNCTION_VENT_PERCENT|100.0	0	Enemy ships vent <good>100%</good> slower for each Injunction stack.
 effect|ENERGY_HIT_INJUNCTION_VENT_PERCENT|-10.0	0	Enemy ships vent <good>-10%</good> slower for each Injunction stack.
 effect|ENERGY_HIT_INJUNCTION_VENT_PERCENT|-12.5	0	Enemy ships vent <good>-12.5%</good> slower for each Injunction stack.
+effect|ENERGY_MISSILE_WEAPON_DAMAGE_PERCENT_PER_STARDUST_MOTE|1.0	0	<good>1%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
+effect|ENERGY_MISSILE_WEAPON_DAMAGE_PERCENT_PER_STARDUST_MOTE|10.0	0	<good>10%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
+effect|ENERGY_MISSILE_WEAPON_DAMAGE_PERCENT_PER_STARDUST_MOTE|12.5	0	<good>12.5%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
+effect|ENERGY_MISSILE_WEAPON_DAMAGE_PERCENT_PER_STARDUST_MOTE|100.0	0	<good>100%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
+effect|ENERGY_MISSILE_WEAPON_DAMAGE_PERCENT_PER_STARDUST_MOTE|-10.0	0	<good>-10%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
+effect|ENERGY_MISSILE_WEAPON_DAMAGE_PERCENT_PER_STARDUST_MOTE|-12.5	0	<good>-12.5%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
 effect|ENERGY_SHIELD_PHASE_THROUGH_CHANCE_PERCENT|1.0	0	<good>1%</good> chance for energy projectiles hitting shields to phase through them, dealing no damage.
 effect|ENERGY_SHIELD_PHASE_THROUGH_CHANCE_PERCENT|10.0	0	<good>10%</good> chance for energy projectiles hitting shields to phase through them, dealing no damage.
 effect|ENERGY_SHIELD_PHASE_THROUGH_CHANCE_PERCENT|12.5	0	<good>12.5%</good> chance for energy projectiles hitting shields to phase through them, dealing no damage.
@@ -1642,6 +1648,12 @@ effect|FLUX_DISSIPATION_PER_FLUX_VENT_FLAT|12.5	0	<good>+12.5</good> to flux dis
 effect|FLUX_DISSIPATION_PER_FLUX_VENT_FLAT|100.0	0	<good>+100</good> to flux dissipation per flux vent.
 effect|FLUX_DISSIPATION_PER_FLUX_VENT_FLAT|-10.0	0	<bad>-10</bad> to flux dissipation per flux vent.
 effect|FLUX_DISSIPATION_PER_FLUX_VENT_FLAT|-12.5	0	<bad>-12.5</bad> to flux dissipation per flux vent.
+effect|FLUX_DISSIPATION_PER_STARDUST_MOTE_FLAT|1.0	0	+<good>1</good> to flux dissipation for each stardust mote.
+effect|FLUX_DISSIPATION_PER_STARDUST_MOTE_FLAT|10.0	0	+<good>10</good> to flux dissipation for each stardust mote.
+effect|FLUX_DISSIPATION_PER_STARDUST_MOTE_FLAT|12.5	0	+<good>12.5</good> to flux dissipation for each stardust mote.
+effect|FLUX_DISSIPATION_PER_STARDUST_MOTE_FLAT|100.0	0	+<good>100</good> to flux dissipation for each stardust mote.
+effect|FLUX_DISSIPATION_PER_STARDUST_MOTE_FLAT|-10.0	0	+<good>-10</good> to flux dissipation for each stardust mote.
+effect|FLUX_DISSIPATION_PER_STARDUST_MOTE_FLAT|-12.5	0	+<good>-12.5</good> to flux dissipation for each stardust mote.
 effect|FLUX_DISSIPATION_WHILE_HIT_BY_BEAM_PERCENT|1.0	0	<good>1%</good> increased flux dissipation while being hit by an enemy beam.
 effect|FLUX_DISSIPATION_WHILE_HIT_BY_BEAM_PERCENT|10.0	0	<good>10%</good> increased flux dissipation while being hit by an enemy beam.
 effect|FLUX_DISSIPATION_WHILE_HIT_BY_BEAM_PERCENT|12.5	0	<good>12.5%</good> increased flux dissipation while being hit by an enemy beam.
@@ -1672,6 +1684,12 @@ effect|FLUX_GENERATOR_FLUX_LEVEL_PERCENT|12.5	0	Generates soft flux at <hl>2</hl
 effect|FLUX_GENERATOR_FLUX_LEVEL_PERCENT|100.0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>100%</good> flux level, except while venting.
 effect|FLUX_GENERATOR_FLUX_LEVEL_PERCENT|-10.0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>-10%</good> flux level, except while venting.
 effect|FLUX_GENERATOR_FLUX_LEVEL_PERCENT|-12.5	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>-12.5%</good> flux level, except while venting.
+effect|FLUX_LEVEL_STARDUST_REGENERATION_PERCENT|1.0	0	Up to <good>1%</good> increased stardust regeneration, scaling with flux level.
+effect|FLUX_LEVEL_STARDUST_REGENERATION_PERCENT|10.0	0	Up to <good>10%</good> increased stardust regeneration, scaling with flux level.
+effect|FLUX_LEVEL_STARDUST_REGENERATION_PERCENT|12.5	0	Up to <good>12.5%</good> increased stardust regeneration, scaling with flux level.
+effect|FLUX_LEVEL_STARDUST_REGENERATION_PERCENT|100.0	0	Up to <good>100%</good> increased stardust regeneration, scaling with flux level.
+effect|FLUX_LEVEL_STARDUST_REGENERATION_PERCENT|-10.0	0	Up to <good>-10%</good> increased stardust regeneration, scaling with flux level.
+effect|FLUX_LEVEL_STARDUST_REGENERATION_PERCENT|-12.5	0	Up to <good>-12.5%</good> increased stardust regeneration, scaling with flux level.
 effect|FLUX_LEVEL_WEAPON_DAMAGE_MULT|1.0	0	Up to <good>1%</good> more ballistic and energy weapon damage, scaling with flux level.
 effect|FLUX_LEVEL_WEAPON_DAMAGE_MULT|10.0	0	Up to <good>10%</good> more ballistic and energy weapon damage, scaling with flux level.
 effect|FLUX_LEVEL_WEAPON_DAMAGE_MULT|12.5	0	Up to <good>12.5%</good> more ballistic and energy weapon damage, scaling with flux level.
@@ -2086,6 +2104,12 @@ effect|HULL_PERCENT|12.5	0	<good>12.5%</good> increased hull points.
 effect|HULL_PERCENT|100.0	0	<good>100%</good> increased hull points.
 effect|HULL_PERCENT|-10.0	0	<bad>10%</bad> reduced hull points.
 effect|HULL_PERCENT|-12.5	0	<bad>12.5%</bad> reduced hull points.
+effect|HULL_PER_STARDUST_MOTE_SPENT_FLAT|1.0	0	Repairs <good>1</good> hull points for each stardust mote spent.
+effect|HULL_PER_STARDUST_MOTE_SPENT_FLAT|10.0	0	Repairs <good>10</good> hull points for each stardust mote spent.
+effect|HULL_PER_STARDUST_MOTE_SPENT_FLAT|12.5	0	Repairs <good>12.5</good> hull points for each stardust mote spent.
+effect|HULL_PER_STARDUST_MOTE_SPENT_FLAT|100.0	0	Repairs <good>100</good> hull points for each stardust mote spent.
+effect|HULL_PER_STARDUST_MOTE_SPENT_FLAT|-10.0	0	Repairs <good>-10</good> hull points for each stardust mote spent.
+effect|HULL_PER_STARDUST_MOTE_SPENT_FLAT|-12.5	0	Repairs <good>-12.5</good> hull points for each stardust mote spent.
 effect|HUNGERING_RIFT_HEALING_PERCENT|1.0	0	<good>+1%</good> to Hungering Rift healing received.
 effect|HUNGERING_RIFT_HEALING_PERCENT|10.0	0	<good>+10%</good> to Hungering Rift healing received.
 effect|HUNGERING_RIFT_HEALING_PERCENT|12.5	0	<good>+12.5%</good> to Hungering Rift healing received.
@@ -2626,6 +2650,12 @@ effect|MISSILE_WEAPON_RATE_OF_FIRE_PERCENT|12.5	0	<good>12.5%</good> increased m
 effect|MISSILE_WEAPON_RATE_OF_FIRE_PERCENT|100.0	0	<good>100%</good> increased missile weapon rate of fire.
 effect|MISSILE_WEAPON_RATE_OF_FIRE_PERCENT|-10.0	0	<bad>10%</bad> reduced missile weapon rate of fire.
 effect|MISSILE_WEAPON_RATE_OF_FIRE_PERCENT|-12.5	0	<bad>12.5%</bad> reduced missile weapon rate of fire.
+effect|MISSING_HULL_STARDUST_REGENERATION_PERCENT|1.0	0	Up to <good>1%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
+effect|MISSING_HULL_STARDUST_REGENERATION_PERCENT|10.0	0	Up to <good>10%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
+effect|MISSING_HULL_STARDUST_REGENERATION_PERCENT|12.5	0	Up to <good>12.5%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
+effect|MISSING_HULL_STARDUST_REGENERATION_PERCENT|100.0	0	Up to <good>100%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
+effect|MISSING_HULL_STARDUST_REGENERATION_PERCENT|-10.0	0	Up to <good>-10%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
+effect|MISSING_HULL_STARDUST_REGENERATION_PERCENT|-12.5	0	Up to <good>-12.5%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
 effect|MODULE_ARMOR_PERCENT|1.0	0	This ship's modules have <good>1%</good> increased armor.
 effect|MODULE_ARMOR_PERCENT|10.0	0	This ship's modules have <good>10%</good> increased armor.
 effect|MODULE_ARMOR_PERCENT|12.5	0	This ship's modules have <good>12.5%</good> increased armor.
@@ -3862,6 +3892,24 @@ effect|STARDUST_CAPACITY_PERCENT|12.5	0	<good>12.5%</good> increased stardust ca
 effect|STARDUST_CAPACITY_PERCENT|100.0	0	<good>100%</good> increased stardust capacity.
 effect|STARDUST_CAPACITY_PERCENT|-10.0	0	<bad>10%</bad> reduced stardust capacity.
 effect|STARDUST_CAPACITY_PERCENT|-12.5	0	<bad>12.5%</bad> reduced stardust capacity.
+effect|STARDUST_MOTES_ON_KILL_FLAT|1.0	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>1</good>/<good>2</good>/<good>3</good>/<good>4</good> stardust motes and takes all of that ship's stardust.
+effect|STARDUST_MOTES_ON_KILL_FLAT|10.0	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>10</good>/<good>20</good>/<good>30</good>/<good>40</good> stardust motes and takes all of that ship's stardust.
+effect|STARDUST_MOTES_ON_KILL_FLAT|12.5	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>12.5</good>/<good>25</good>/<good>37.5</good>/<good>50</good> stardust motes and takes all of that ship's stardust.
+effect|STARDUST_MOTES_ON_KILL_FLAT|100.0	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>100</good>/<good>200</good>/<good>300</good>/<good>400</good> stardust motes and takes all of that ship's stardust.
+effect|STARDUST_MOTES_ON_KILL_FLAT|-10.0	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>-10</good>/<good>-20</good>/<good>-30</good>/<good>-40</good> stardust motes and takes all of that ship's stardust.
+effect|STARDUST_MOTES_ON_KILL_FLAT|-12.5	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>-12.5</good>/<good>-25</good>/<good>-37.5</good>/<good>-50</good> stardust motes and takes all of that ship's stardust.
+effect|STARDUST_MOTES_ON_NEARBY_DESTRUCTION_FLAT|1.0	0	Whenever an enemy ship is destroyed within <hl>1000</hl> su, this ship gains <good>1</good> stardust motes.
+effect|STARDUST_MOTES_ON_NEARBY_DESTRUCTION_FLAT|10.0	0	Whenever an enemy ship is destroyed within <hl>1000</hl> su, this ship gains <good>10</good> stardust motes.
+effect|STARDUST_MOTES_ON_NEARBY_DESTRUCTION_FLAT|12.5	0	Whenever an enemy ship is destroyed within <hl>1000</hl> su, this ship gains <good>12.5</good> stardust motes.
+effect|STARDUST_MOTES_ON_NEARBY_DESTRUCTION_FLAT|100.0	0	Whenever an enemy ship is destroyed within <hl>1000</hl> su, this ship gains <good>100</good> stardust motes.
+effect|STARDUST_MOTES_ON_NEARBY_DESTRUCTION_FLAT|-10.0	0	Whenever an enemy ship is destroyed within <hl>1000</hl> su, this ship gains <good>-10</good> stardust motes.
+effect|STARDUST_MOTES_ON_NEARBY_DESTRUCTION_FLAT|-12.5	0	Whenever an enemy ship is destroyed within <hl>1000</hl> su, this ship gains <good>-12.5</good> stardust motes.
+effect|STARDUST_MOTES_PER_HULL_LOST_FLAT|1.0	0	Gains <good>1</good> stardust motes for every <hl>4%</hl> of maximum hull lost.
+effect|STARDUST_MOTES_PER_HULL_LOST_FLAT|10.0	0	Gains <good>10</good> stardust motes for every <hl>4%</hl> of maximum hull lost.
+effect|STARDUST_MOTES_PER_HULL_LOST_FLAT|12.5	0	Gains <good>12.5</good> stardust motes for every <hl>4%</hl> of maximum hull lost.
+effect|STARDUST_MOTES_PER_HULL_LOST_FLAT|100.0	0	Gains <good>100</good> stardust motes for every <hl>4%</hl> of maximum hull lost.
+effect|STARDUST_MOTES_PER_HULL_LOST_FLAT|-10.0	0	Gains <good>-10</good> stardust motes for every <hl>4%</hl> of maximum hull lost.
+effect|STARDUST_MOTES_PER_HULL_LOST_FLAT|-12.5	0	Gains <good>-12.5</good> stardust motes for every <hl>4%</hl> of maximum hull lost.
 effect|STARDUST_MOTE_DAMAGE_FLAT|1.0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>1</good> energy damage and <good>1</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
 effect|STARDUST_MOTE_DAMAGE_FLAT|10.0	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>10</good> energy damage and <good>10</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
 effect|STARDUST_MOTE_DAMAGE_FLAT|12.5	0	Every <hl>2</hl> seconds a beam weapon spends on an enemy ship's armor or hull, it launches a homing stardust mote at the target dealing <good>12.5</good> energy damage and <good>12.5</good> EMP. At most <hl>20</hl> of this ship's motes fly at once.
@@ -3874,6 +3922,18 @@ effect|STARDUST_MOTE_MAX_IN_FLIGHT_FLAT|12.5	0	<good>+12.5</good> to maximum sta
 effect|STARDUST_MOTE_MAX_IN_FLIGHT_FLAT|100.0	0	<good>+100</good> to maximum stardust motes in flight at once.
 effect|STARDUST_MOTE_MAX_IN_FLIGHT_FLAT|-10.0	0	<bad>-10</bad> to maximum stardust motes in flight at once.
 effect|STARDUST_MOTE_MAX_IN_FLIGHT_FLAT|-12.5	0	<bad>-12.5</bad> to maximum stardust motes in flight at once.
+effect|STARDUST_NEBULA_MOTES_FLAT|1.0	0	Surrounds this ship with a nebula of up to <good>1</good> stardust motes.
+effect|STARDUST_NEBULA_MOTES_FLAT|10.0	0	Surrounds this ship with a nebula of up to <good>10</good> stardust motes.
+effect|STARDUST_NEBULA_MOTES_FLAT|12.5	0	Surrounds this ship with a nebula of up to <good>12.5</good> stardust motes.
+effect|STARDUST_NEBULA_MOTES_FLAT|100.0	0	Surrounds this ship with a nebula of up to <good>100</good> stardust motes.
+effect|STARDUST_NEBULA_MOTES_FLAT|-10.0	0	Surrounds this ship with a nebula of up to <good>-10</good> stardust motes.
+effect|STARDUST_NEBULA_MOTES_FLAT|-12.5	0	Surrounds this ship with a nebula of up to <good>-12.5</good> stardust motes.
+effect|STARDUST_NEBULA_REGENERATION_FLAT|1.0	0	Regenerates <good>1</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
+effect|STARDUST_NEBULA_REGENERATION_FLAT|10.0	0	Regenerates <good>10</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
+effect|STARDUST_NEBULA_REGENERATION_FLAT|12.5	0	Regenerates <good>12.5</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
+effect|STARDUST_NEBULA_REGENERATION_FLAT|100.0	0	Regenerates <good>100</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
+effect|STARDUST_NEBULA_REGENERATION_FLAT|-10.0	0	Regenerates <good>-10</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
+effect|STARDUST_NEBULA_REGENERATION_FLAT|-12.5	0	Regenerates <good>-12.5</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
 effect|STARDUST_REGENERATION_PERCENT|1.0	0	<good>1%</good> increased stardust regeneration.
 effect|STARDUST_REGENERATION_PERCENT|10.0	0	<good>10%</good> increased stardust regeneration.
 effect|STARDUST_REGENERATION_PERCENT|12.5	0	<good>12.5%</good> increased stardust regeneration.
@@ -6984,36 +7044,51 @@ integrated|converted_hangar|CAPITAL_SHIP|5	1	<good>+40%</good> of base refit tim
 integrated|converted_hangar|CAPITAL_SHIP|6	1	<good>+20</good> to minimum crew required.
 integrated|converted_hangar|CAPITAL_SHIP|7	1	<good>+1</good> to deployment points and supplies to recover for every <hl>6</hl> ordnance points of strikecraft wings, at least <good>+1</good>. Combat readiness lost per deployment rises with it.
 itemCost|cosmic_shunt	0	Costs 1 na_stardust_core to allocate, returned when unallocated.
+type|cosmic_shunt|null|0	0	+<good>4</good> to flux dissipation for each stardust mote.
 type-detail|cosmic_shunt|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Cosmic Shunt</hullmod>
+type|cosmic_shunt|FRIGATE|0	0	+<good>4</good> to flux dissipation for each stardust mote.
 type-detail|cosmic_shunt|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Cosmic Shunt</hullmod>
+type|cosmic_shunt|DESTROYER|0	0	+<good>4</good> to flux dissipation for each stardust mote.
 type-detail|cosmic_shunt|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Cosmic Shunt</hullmod>
+type|cosmic_shunt|CRUISER|0	0	+<good>4</good> to flux dissipation for each stardust mote.
 type-detail|cosmic_shunt|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Cosmic Shunt</hullmod>
+type|cosmic_shunt|CAPITAL_SHIP|0	0	+<good>4</good> to flux dissipation for each stardust mote.
 type-detail|cosmic_shunt|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Cosmic Shunt</hullmod>
-integrable|cosmic_shunt|null|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|cosmic_shunt|null|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cosmic_shunt|null|2	0	In addition, grants <builtIn>50%</builtIn> increased stardust capacity.
-integrable|cosmic_shunt|FRIGATE|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|cosmic_shunt|FRIGATE|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cosmic_shunt|FRIGATE|2	0	In addition, grants <builtIn>50%</builtIn> increased stardust capacity.
-integrable|cosmic_shunt|DESTROYER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|cosmic_shunt|DESTROYER|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cosmic_shunt|DESTROYER|2	0	In addition, grants <builtIn>50%</builtIn> increased stardust capacity.
-integrable|cosmic_shunt|CRUISER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|cosmic_shunt|CRUISER|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cosmic_shunt|CRUISER|2	0	In addition, grants <builtIn>50%</builtIn> increased stardust capacity.
-integrable|cosmic_shunt|CAPITAL_SHIP|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|cosmic_shunt|CAPITAL_SHIP|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cosmic_shunt|CAPITAL_SHIP|2	0	In addition, grants <builtIn>50%</builtIn> increased stardust capacity.
+integrable|cosmic_shunt|null|0	0	+<good>4</good> to flux dissipation for each stardust mote.
+integrable|cosmic_shunt|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cosmic_shunt|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cosmic_shunt|null|3	0	In addition, grants <builtIn>50%</builtIn> increased stardust capacity.
+integrable|cosmic_shunt|FRIGATE|0	0	+<good>4</good> to flux dissipation for each stardust mote.
+integrable|cosmic_shunt|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cosmic_shunt|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cosmic_shunt|FRIGATE|3	0	In addition, grants <builtIn>50%</builtIn> increased stardust capacity.
+integrable|cosmic_shunt|DESTROYER|0	0	+<good>4</good> to flux dissipation for each stardust mote.
+integrable|cosmic_shunt|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cosmic_shunt|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cosmic_shunt|DESTROYER|3	0	In addition, grants <builtIn>50%</builtIn> increased stardust capacity.
+integrable|cosmic_shunt|CRUISER|0	0	+<good>4</good> to flux dissipation for each stardust mote.
+integrable|cosmic_shunt|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cosmic_shunt|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cosmic_shunt|CRUISER|3	0	In addition, grants <builtIn>50%</builtIn> increased stardust capacity.
+integrable|cosmic_shunt|CAPITAL_SHIP|0	0	+<good>4</good> to flux dissipation for each stardust mote.
+integrable|cosmic_shunt|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cosmic_shunt|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cosmic_shunt|CAPITAL_SHIP|3	0	In addition, grants <builtIn>50%</builtIn> increased stardust capacity.
 integrated|cosmic_shunt|null|0	0	<builtIn>Integrated</builtIn>
-integrated|cosmic_shunt|null|1	0	<builtIn>50%</builtIn> increased stardust capacity.
+integrated|cosmic_shunt|null|1	0	+<good>4</good> to flux dissipation for each stardust mote.
+integrated|cosmic_shunt|null|2	0	<builtIn>50%</builtIn> increased stardust capacity.
 integrated|cosmic_shunt|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|cosmic_shunt|FRIGATE|1	0	<builtIn>50%</builtIn> increased stardust capacity.
+integrated|cosmic_shunt|FRIGATE|1	0	+<good>4</good> to flux dissipation for each stardust mote.
+integrated|cosmic_shunt|FRIGATE|2	0	<builtIn>50%</builtIn> increased stardust capacity.
 integrated|cosmic_shunt|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|cosmic_shunt|DESTROYER|1	0	<builtIn>50%</builtIn> increased stardust capacity.
+integrated|cosmic_shunt|DESTROYER|1	0	+<good>4</good> to flux dissipation for each stardust mote.
+integrated|cosmic_shunt|DESTROYER|2	0	<builtIn>50%</builtIn> increased stardust capacity.
 integrated|cosmic_shunt|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|cosmic_shunt|CRUISER|1	0	<builtIn>50%</builtIn> increased stardust capacity.
+integrated|cosmic_shunt|CRUISER|1	0	+<good>4</good> to flux dissipation for each stardust mote.
+integrated|cosmic_shunt|CRUISER|2	0	<builtIn>50%</builtIn> increased stardust capacity.
 integrated|cosmic_shunt|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|cosmic_shunt|CAPITAL_SHIP|1	0	<builtIn>50%</builtIn> increased stardust capacity.
+integrated|cosmic_shunt|CAPITAL_SHIP|1	0	+<good>4</good> to flux dissipation for each stardust mote.
+integrated|cosmic_shunt|CAPITAL_SHIP|2	0	<builtIn>50%</builtIn> increased stardust capacity.
 flavour|countless_cycles	0	The derelict drones still on patrol have flown countless cycles on patchwork and failing parts. Copying how their maintenance routines route around each broken system, the crew learns to field a worn ship with far less ceremony.
 flavourAutomated|countless_cycles	0	The ship's core logs the maintenance routines recovered from a drone that has flown countless cycles on failing parts, and indexes how each one routes around a broken system. It indexes the routines for its own systems without comment.
 type|countless_cycles|null|0	1	<bad>2%</bad> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
@@ -8608,36 +8683,51 @@ integrated|dormant_repair_cycle|CRUISER|1	0	Armor cells not hit for <hl>5</hl> s
 integrated|dormant_repair_cycle|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|dormant_repair_cycle|CAPITAL_SHIP|1	0	Armor cells not hit for <hl>5</hl> seconds repair <builtIn>0.7%</builtIn> of their maximum armor per second while no enemy ship is within <hl>1500</hl> su, adding <bad>1</bad> hard flux per point repaired, up to <hl>20%</hl> of this ship's total armor per deployment.
 itemCost|dream_eater	0	Costs 1 na_stardust_core to allocate, returned when unallocated.
+type|dream_eater|null|0	0	Repairs <good>10</good> hull points for each stardust mote spent.
 type-detail|dream_eater|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Dream Eater</hullmod>
+type|dream_eater|FRIGATE|0	0	Repairs <good>10</good> hull points for each stardust mote spent.
 type-detail|dream_eater|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Dream Eater</hullmod>
+type|dream_eater|DESTROYER|0	0	Repairs <good>10</good> hull points for each stardust mote spent.
 type-detail|dream_eater|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Dream Eater</hullmod>
+type|dream_eater|CRUISER|0	0	Repairs <good>10</good> hull points for each stardust mote spent.
 type-detail|dream_eater|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Dream Eater</hullmod>
+type|dream_eater|CAPITAL_SHIP|0	0	Repairs <good>10</good> hull points for each stardust mote spent.
 type-detail|dream_eater|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Dream Eater</hullmod>
-integrable|dream_eater|null|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|dream_eater|null|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|dream_eater|null|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust regeneration.
-integrable|dream_eater|FRIGATE|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|dream_eater|FRIGATE|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|dream_eater|FRIGATE|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust regeneration.
-integrable|dream_eater|DESTROYER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|dream_eater|DESTROYER|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|dream_eater|DESTROYER|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust regeneration.
-integrable|dream_eater|CRUISER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|dream_eater|CRUISER|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|dream_eater|CRUISER|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust regeneration.
-integrable|dream_eater|CAPITAL_SHIP|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|dream_eater|CAPITAL_SHIP|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|dream_eater|CAPITAL_SHIP|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust regeneration.
+integrable|dream_eater|null|0	0	Repairs <good>10</good> hull points for each stardust mote spent.
+integrable|dream_eater|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|dream_eater|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|dream_eater|null|3	0	In addition, grants <builtIn>25%</builtIn> increased stardust regeneration.
+integrable|dream_eater|FRIGATE|0	0	Repairs <good>10</good> hull points for each stardust mote spent.
+integrable|dream_eater|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|dream_eater|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|dream_eater|FRIGATE|3	0	In addition, grants <builtIn>25%</builtIn> increased stardust regeneration.
+integrable|dream_eater|DESTROYER|0	0	Repairs <good>10</good> hull points for each stardust mote spent.
+integrable|dream_eater|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|dream_eater|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|dream_eater|DESTROYER|3	0	In addition, grants <builtIn>25%</builtIn> increased stardust regeneration.
+integrable|dream_eater|CRUISER|0	0	Repairs <good>10</good> hull points for each stardust mote spent.
+integrable|dream_eater|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|dream_eater|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|dream_eater|CRUISER|3	0	In addition, grants <builtIn>25%</builtIn> increased stardust regeneration.
+integrable|dream_eater|CAPITAL_SHIP|0	0	Repairs <good>10</good> hull points for each stardust mote spent.
+integrable|dream_eater|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|dream_eater|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|dream_eater|CAPITAL_SHIP|3	0	In addition, grants <builtIn>25%</builtIn> increased stardust regeneration.
 integrated|dream_eater|null|0	0	<builtIn>Integrated</builtIn>
-integrated|dream_eater|null|1	0	<builtIn>25%</builtIn> increased stardust regeneration.
+integrated|dream_eater|null|1	0	Repairs <good>10</good> hull points for each stardust mote spent.
+integrated|dream_eater|null|2	0	<builtIn>25%</builtIn> increased stardust regeneration.
 integrated|dream_eater|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|dream_eater|FRIGATE|1	0	<builtIn>25%</builtIn> increased stardust regeneration.
+integrated|dream_eater|FRIGATE|1	0	Repairs <good>10</good> hull points for each stardust mote spent.
+integrated|dream_eater|FRIGATE|2	0	<builtIn>25%</builtIn> increased stardust regeneration.
 integrated|dream_eater|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|dream_eater|DESTROYER|1	0	<builtIn>25%</builtIn> increased stardust regeneration.
+integrated|dream_eater|DESTROYER|1	0	Repairs <good>10</good> hull points for each stardust mote spent.
+integrated|dream_eater|DESTROYER|2	0	<builtIn>25%</builtIn> increased stardust regeneration.
 integrated|dream_eater|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|dream_eater|CRUISER|1	0	<builtIn>25%</builtIn> increased stardust regeneration.
+integrated|dream_eater|CRUISER|1	0	Repairs <good>10</good> hull points for each stardust mote spent.
+integrated|dream_eater|CRUISER|2	0	<builtIn>25%</builtIn> increased stardust regeneration.
 integrated|dream_eater|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|dream_eater|CAPITAL_SHIP|1	0	<builtIn>25%</builtIn> increased stardust regeneration.
+integrated|dream_eater|CAPITAL_SHIP|1	0	Repairs <good>10</good> hull points for each stardust mote spent.
+integrated|dream_eater|CAPITAL_SHIP|2	0	<builtIn>25%</builtIn> increased stardust regeneration.
 flavour|dynamic_grid	0	Nightcross Armory fits its dynamic coils to almost every hull it builds and never sells them on their own, so the crew pulls a set from a boarded Nightcross wreck. The warranty, naturally, does not cover third-party installation.
 flavourAutomated|dynamic_grid	0	Nightcross Armory fits its dynamic coils to almost every hull it builds and never sells them on their own, so the refit crew pulls a set from a boarded Nightcross wreck. The warranty, naturally, does not cover third-party installation, least of all into a machine.
 type|dynamic_grid|null|0	0	Once shields have been down for <hl>0.75/1.1/2/3</hl> seconds while not venting or overloaded, <good>15%</good> increased energy weapon rate of fire and <good>15%</good> reduced energy weapon flux cost.
@@ -15006,36 +15096,66 @@ type|point_defense_damage_to_missiles_and_fighters|CRUISER|1	0	<good>10%</good> 
 type|point_defense_damage_to_missiles_and_fighters|CAPITAL_SHIP|0	0	<good>10%</good> increased damage to missiles.
 type|point_defense_damage_to_missiles_and_fighters|CAPITAL_SHIP|1	0	<good>10%</good> increased damage to fighters.
 itemCost|rage_fueled_machine	0	Costs 1 na_stardust_core to allocate, returned when unallocated.
+type|rage_fueled_machine|null|0	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
+type|rage_fueled_machine|null|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
 type-detail|rage_fueled_machine|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Rage-Fueled Machine</hullmod>
+type|rage_fueled_machine|FRIGATE|0	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
+type|rage_fueled_machine|FRIGATE|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
 type-detail|rage_fueled_machine|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Rage-Fueled Machine</hullmod>
+type|rage_fueled_machine|DESTROYER|0	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
+type|rage_fueled_machine|DESTROYER|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
 type-detail|rage_fueled_machine|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Rage-Fueled Machine</hullmod>
+type|rage_fueled_machine|CRUISER|0	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
+type|rage_fueled_machine|CRUISER|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
 type-detail|rage_fueled_machine|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Rage-Fueled Machine</hullmod>
+type|rage_fueled_machine|CAPITAL_SHIP|0	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
+type|rage_fueled_machine|CAPITAL_SHIP|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
 type-detail|rage_fueled_machine|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Rage-Fueled Machine</hullmod>
-integrable|rage_fueled_machine|null|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|rage_fueled_machine|null|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|rage_fueled_machine|null|2	0	In addition, grants <builtIn>30%</builtIn> increased stardust regeneration.
-integrable|rage_fueled_machine|FRIGATE|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|rage_fueled_machine|FRIGATE|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|rage_fueled_machine|FRIGATE|2	0	In addition, grants <builtIn>30%</builtIn> increased stardust regeneration.
-integrable|rage_fueled_machine|DESTROYER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|rage_fueled_machine|DESTROYER|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|rage_fueled_machine|DESTROYER|2	0	In addition, grants <builtIn>30%</builtIn> increased stardust regeneration.
-integrable|rage_fueled_machine|CRUISER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|rage_fueled_machine|CRUISER|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|rage_fueled_machine|CRUISER|2	0	In addition, grants <builtIn>30%</builtIn> increased stardust regeneration.
-integrable|rage_fueled_machine|CAPITAL_SHIP|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|rage_fueled_machine|CAPITAL_SHIP|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|rage_fueled_machine|CAPITAL_SHIP|2	0	In addition, grants <builtIn>30%</builtIn> increased stardust regeneration.
+integrable|rage_fueled_machine|null|0	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
+integrable|rage_fueled_machine|null|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
+integrable|rage_fueled_machine|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|rage_fueled_machine|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|rage_fueled_machine|null|4	0	In addition, grants <builtIn>30%</builtIn> increased stardust regeneration.
+integrable|rage_fueled_machine|FRIGATE|0	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
+integrable|rage_fueled_machine|FRIGATE|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
+integrable|rage_fueled_machine|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|rage_fueled_machine|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|rage_fueled_machine|FRIGATE|4	0	In addition, grants <builtIn>30%</builtIn> increased stardust regeneration.
+integrable|rage_fueled_machine|DESTROYER|0	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
+integrable|rage_fueled_machine|DESTROYER|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
+integrable|rage_fueled_machine|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|rage_fueled_machine|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|rage_fueled_machine|DESTROYER|4	0	In addition, grants <builtIn>30%</builtIn> increased stardust regeneration.
+integrable|rage_fueled_machine|CRUISER|0	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
+integrable|rage_fueled_machine|CRUISER|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
+integrable|rage_fueled_machine|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|rage_fueled_machine|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|rage_fueled_machine|CRUISER|4	0	In addition, grants <builtIn>30%</builtIn> increased stardust regeneration.
+integrable|rage_fueled_machine|CAPITAL_SHIP|0	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
+integrable|rage_fueled_machine|CAPITAL_SHIP|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
+integrable|rage_fueled_machine|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|rage_fueled_machine|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|rage_fueled_machine|CAPITAL_SHIP|4	0	In addition, grants <builtIn>30%</builtIn> increased stardust regeneration.
 integrated|rage_fueled_machine|null|0	0	<builtIn>Integrated</builtIn>
-integrated|rage_fueled_machine|null|1	0	<builtIn>30%</builtIn> increased stardust regeneration.
+integrated|rage_fueled_machine|null|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
+integrated|rage_fueled_machine|null|2	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
+integrated|rage_fueled_machine|null|3	0	<builtIn>30%</builtIn> increased stardust regeneration.
 integrated|rage_fueled_machine|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|rage_fueled_machine|FRIGATE|1	0	<builtIn>30%</builtIn> increased stardust regeneration.
+integrated|rage_fueled_machine|FRIGATE|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
+integrated|rage_fueled_machine|FRIGATE|2	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
+integrated|rage_fueled_machine|FRIGATE|3	0	<builtIn>30%</builtIn> increased stardust regeneration.
 integrated|rage_fueled_machine|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|rage_fueled_machine|DESTROYER|1	0	<builtIn>30%</builtIn> increased stardust regeneration.
+integrated|rage_fueled_machine|DESTROYER|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
+integrated|rage_fueled_machine|DESTROYER|2	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
+integrated|rage_fueled_machine|DESTROYER|3	0	<builtIn>30%</builtIn> increased stardust regeneration.
 integrated|rage_fueled_machine|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|rage_fueled_machine|CRUISER|1	0	<builtIn>30%</builtIn> increased stardust regeneration.
+integrated|rage_fueled_machine|CRUISER|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
+integrated|rage_fueled_machine|CRUISER|2	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
+integrated|rage_fueled_machine|CRUISER|3	0	<builtIn>30%</builtIn> increased stardust regeneration.
 integrated|rage_fueled_machine|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|rage_fueled_machine|CAPITAL_SHIP|1	0	<builtIn>30%</builtIn> increased stardust regeneration.
+integrated|rage_fueled_machine|CAPITAL_SHIP|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
+integrated|rage_fueled_machine|CAPITAL_SHIP|2	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
+integrated|rage_fueled_machine|CAPITAL_SHIP|3	0	<builtIn>30%</builtIn> increased stardust regeneration.
 type|rationing|null|0	1	<bad>10%</bad> less supply use for maintenance.
 type|rationing|null|1	1	<bad>10%</bad> less fuel consumption rate.
 type|rationing|FRIGATE|0	1	<bad>10%</bad> less supply use for maintenance.
@@ -16850,36 +16970,63 @@ integrated|solar_shielding|CRUISER|1	1	<builtIn>100%</builtIn> less combat readi
 integrated|solar_shielding|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|solar_shielding|CAPITAL_SHIP|1	1	<builtIn>100%</builtIn> less combat readiness loss from being in a solar corona or a deep hyperspace storm.
 itemCost|soul_stealer	0	Costs 1 na_stardust_core to allocate, returned when unallocated.
+type|soul_stealer|null|0	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>20</good>/<good>40</good>/<good>60</good>/<good>80</good> stardust motes and takes all of that ship's stardust.
 type-detail|soul_stealer|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Soul Stealer</hullmod>
+type|soul_stealer|FRIGATE|0	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>20</good>/<good>40</good>/<good>60</good>/<good>80</good> stardust motes and takes all of that ship's stardust.
+type|soul_stealer|FRIGATE|1	0	<good>1%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
 type-detail|soul_stealer|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Soul Stealer</hullmod>
+type|soul_stealer|DESTROYER|0	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>20</good>/<good>40</good>/<good>60</good>/<good>80</good> stardust motes and takes all of that ship's stardust.
+type|soul_stealer|DESTROYER|1	0	<good>0.5%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
 type-detail|soul_stealer|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Soul Stealer</hullmod>
+type|soul_stealer|CRUISER|0	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>20</good>/<good>40</good>/<good>60</good>/<good>80</good> stardust motes and takes all of that ship's stardust.
+type|soul_stealer|CRUISER|1	0	<good>0.25%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
 type-detail|soul_stealer|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Soul Stealer</hullmod>
+type|soul_stealer|CAPITAL_SHIP|0	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>20</good>/<good>40</good>/<good>60</good>/<good>80</good> stardust motes and takes all of that ship's stardust.
+type|soul_stealer|CAPITAL_SHIP|1	0	<good>0.125%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
 type-detail|soul_stealer|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Soul Stealer</hullmod>
-integrable|soul_stealer|null|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|soul_stealer|null|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|soul_stealer|null|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
-integrable|soul_stealer|FRIGATE|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|soul_stealer|FRIGATE|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|soul_stealer|FRIGATE|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
-integrable|soul_stealer|DESTROYER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|soul_stealer|DESTROYER|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|soul_stealer|DESTROYER|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
-integrable|soul_stealer|CRUISER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|soul_stealer|CRUISER|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|soul_stealer|CRUISER|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
-integrable|soul_stealer|CAPITAL_SHIP|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|soul_stealer|CAPITAL_SHIP|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|soul_stealer|CAPITAL_SHIP|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|soul_stealer|null|0	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>20</good>/<good>40</good>/<good>60</good>/<good>80</good> stardust motes and takes all of that ship's stardust.
+integrable|soul_stealer|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|soul_stealer|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|soul_stealer|null|3	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|soul_stealer|FRIGATE|0	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>20</good>/<good>40</good>/<good>60</good>/<good>80</good> stardust motes and takes all of that ship's stardust.
+integrable|soul_stealer|FRIGATE|1	0	<good>1%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
+integrable|soul_stealer|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|soul_stealer|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|soul_stealer|FRIGATE|4	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|soul_stealer|DESTROYER|0	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>20</good>/<good>40</good>/<good>60</good>/<good>80</good> stardust motes and takes all of that ship's stardust.
+integrable|soul_stealer|DESTROYER|1	0	<good>0.5%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
+integrable|soul_stealer|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|soul_stealer|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|soul_stealer|DESTROYER|4	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|soul_stealer|CRUISER|0	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>20</good>/<good>40</good>/<good>60</good>/<good>80</good> stardust motes and takes all of that ship's stardust.
+integrable|soul_stealer|CRUISER|1	0	<good>0.25%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
+integrable|soul_stealer|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|soul_stealer|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|soul_stealer|CRUISER|4	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|soul_stealer|CAPITAL_SHIP|0	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>20</good>/<good>40</good>/<good>60</good>/<good>80</good> stardust motes and takes all of that ship's stardust.
+integrable|soul_stealer|CAPITAL_SHIP|1	0	<good>0.125%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
+integrable|soul_stealer|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|soul_stealer|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|soul_stealer|CAPITAL_SHIP|4	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
 integrated|soul_stealer|null|0	0	<builtIn>Integrated</builtIn>
-integrated|soul_stealer|null|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|soul_stealer|null|1	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>20</good>/<good>40</good>/<good>60</good>/<good>80</good> stardust motes and takes all of that ship's stardust.
+integrated|soul_stealer|null|2	0	<builtIn>25%</builtIn> increased stardust capacity.
 integrated|soul_stealer|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|soul_stealer|FRIGATE|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|soul_stealer|FRIGATE|1	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>20</good>/<good>40</good>/<good>60</good>/<good>80</good> stardust motes and takes all of that ship's stardust.
+integrated|soul_stealer|FRIGATE|2	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|soul_stealer|FRIGATE|3	0	<good>1%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
 integrated|soul_stealer|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|soul_stealer|DESTROYER|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|soul_stealer|DESTROYER|1	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>20</good>/<good>40</good>/<good>60</good>/<good>80</good> stardust motes and takes all of that ship's stardust.
+integrated|soul_stealer|DESTROYER|2	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|soul_stealer|DESTROYER|3	0	<good>0.5%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
 integrated|soul_stealer|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|soul_stealer|CRUISER|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|soul_stealer|CRUISER|1	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>20</good>/<good>40</good>/<good>60</good>/<good>80</good> stardust motes and takes all of that ship's stardust.
+integrated|soul_stealer|CRUISER|2	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|soul_stealer|CRUISER|3	0	<good>0.25%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
 integrated|soul_stealer|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|soul_stealer|CAPITAL_SHIP|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|soul_stealer|CAPITAL_SHIP|1	0	Whenever this ship destroys an enemy frigate, destroyer, cruiser or capital ship, it gains <good>20</good>/<good>40</good>/<good>60</good>/<good>80</good> stardust motes and takes all of that ship's stardust.
+integrated|soul_stealer|CAPITAL_SHIP|2	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|soul_stealer|CAPITAL_SHIP|3	0	<good>0.125%</good> increased energy and missile weapon damage for each stardust mote, up to a maximum of <hl>30%</hl>.
 flavour|spark_rift	0	"Recovered three of the little ones intact. By the time the bench clamps were on, there were two."\n- Hegemony salvage inventory, amended
 type|spark_rift|null|0	0	Strikecraft launched from this ship have a <good>10%</good> chance for energy projectile hits to trigger a rift explosion, dealing energy damage equal to <hl>50%</hl> of the weapon's base damage per shot, at least <hl>30</hl> and up to a maximum of <hl>500</hl>.
 type|spark_rift|FRIGATE|0	0	Strikecraft launched from this ship have a <good>10%</good> chance for energy projectile hits to trigger a rift explosion, dealing energy damage equal to <hl>50%</hl> of the weapon's base damage per shot, at least <hl>30</hl> and up to a maximum of <hl>500</hl>.
@@ -17083,37 +17230,81 @@ integrated|stabilized_shields|CRUISER|2	0	<builtIn>10%</builtIn> of damage taken
 integrated|stabilized_shields|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|stabilized_shields|CAPITAL_SHIP|1	1	<bad>40%</bad> less shield flux upkeep.
 integrated|stabilized_shields|CAPITAL_SHIP|2	0	<builtIn>10%</builtIn> of damage taken by shields is converted to soft flux.
+type|stardust_capacity|null|0	0	<good>10%</good> increased stardust capacity.
+type|stardust_capacity|FRIGATE|0	0	<good>10%</good> increased stardust capacity.
+type|stardust_capacity|DESTROYER|0	0	<good>10%</good> increased stardust capacity.
+type|stardust_capacity|CRUISER|0	0	<good>10%</good> increased stardust capacity.
+type|stardust_capacity|CAPITAL_SHIP|0	0	<good>10%</good> increased stardust capacity.
+type|stardust_from_hull_damage|null|0	0	Gains <good>2</good> stardust motes for every <hl>4%</hl> of maximum hull lost.
+type|stardust_from_hull_damage|FRIGATE|0	0	Gains <good>2</good> stardust motes for every <hl>4%</hl> of maximum hull lost.
+type|stardust_from_hull_damage|DESTROYER|0	0	Gains <good>2</good> stardust motes for every <hl>4%</hl> of maximum hull lost.
+type|stardust_from_hull_damage|CRUISER|0	0	Gains <good>2</good> stardust motes for every <hl>4%</hl> of maximum hull lost.
+type|stardust_from_hull_damage|CAPITAL_SHIP|0	0	Gains <good>2</good> stardust motes for every <hl>4%</hl> of maximum hull lost.
+type|stardust_from_nearby_kills|null|0	0	Whenever an enemy ship is destroyed within <hl>1000</hl> su, this ship gains <good>2</good> stardust motes.
+type|stardust_from_nearby_kills|FRIGATE|0	0	Whenever an enemy ship is destroyed within <hl>1000</hl> su, this ship gains <good>2</good> stardust motes.
+type|stardust_from_nearby_kills|DESTROYER|0	0	Whenever an enemy ship is destroyed within <hl>1000</hl> su, this ship gains <good>2</good> stardust motes.
+type|stardust_from_nearby_kills|CRUISER|0	0	Whenever an enemy ship is destroyed within <hl>1000</hl> su, this ship gains <good>2</good> stardust motes.
+type|stardust_from_nearby_kills|CAPITAL_SHIP|0	0	Whenever an enemy ship is destroyed within <hl>1000</hl> su, this ship gains <good>2</good> stardust motes.
 itemCost|stardust_nebula	0	Costs 1 na_stardust_core to allocate, returned when unallocated.
 type-detail|stardust_nebula|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Stargazer</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Fragment Swarm</node>\n• <node>Secondary Fabricator</node>\n• <node>Fragment Coordinator</node>\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
+type|stardust_nebula|FRIGATE|0	0	Surrounds this ship with a nebula of up to <good>15</good> stardust motes.
+type|stardust_nebula|FRIGATE|1	0	Regenerates <good>30</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
 type-detail|stardust_nebula|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Stargazer</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Fragment Swarm</node>\n• <node>Secondary Fabricator</node>\n• <node>Fragment Coordinator</node>\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
+type|stardust_nebula|DESTROYER|0	0	Surrounds this ship with a nebula of up to <good>30</good> stardust motes.
+type|stardust_nebula|DESTROYER|1	0	Regenerates <good>60</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
 type-detail|stardust_nebula|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Stargazer</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Fragment Swarm</node>\n• <node>Secondary Fabricator</node>\n• <node>Fragment Coordinator</node>\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
+type|stardust_nebula|CRUISER|0	0	Surrounds this ship with a nebula of up to <good>45</good> stardust motes.
+type|stardust_nebula|CRUISER|1	0	Regenerates <good>90</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
 type-detail|stardust_nebula|CRUISER|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Stargazer</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Fragment Swarm</node>\n• <node>Secondary Fabricator</node>\n• <node>Fragment Coordinator</node>\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
+type|stardust_nebula|CAPITAL_SHIP|0	0	Surrounds this ship with a nebula of up to <good>60</good> stardust motes.
+type|stardust_nebula|CAPITAL_SHIP|1	0	Regenerates <good>180</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
 type-detail|stardust_nebula|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Fragment Swarm</hullmod>\n• <hullmod>Secondary Fabricator</hullmod>\n• <hullmod>Fragment Coordinator</hullmod>\n• <hullmod>Shrouded Lens</hullmod>\n• <hullmod>Shrouded Mantle</hullmod>\n• <hullmod>Shrouded Thunderhead</hullmod>\n• <hullmod>Stargazer</hullmod>\n• <hullmod>Stardust Nebula</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Fragment Swarm</node>\n• <node>Secondary Fabricator</node>\n• <node>Fragment Coordinator</node>\n• <node>Shrouded Lens</node>\n• <node>Shrouded Mantle</node>\n• <node>Shrouded Thunderhead</node>
 integrable|stardust_nebula|null|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|stardust_nebula|null|1	0	<muted>When integrated, for 2 story points:</muted>
 integrable|stardust_nebula|null|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
-integrable|stardust_nebula|FRIGATE|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|stardust_nebula|FRIGATE|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|stardust_nebula|FRIGATE|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
-integrable|stardust_nebula|DESTROYER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|stardust_nebula|DESTROYER|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|stardust_nebula|DESTROYER|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
-integrable|stardust_nebula|CRUISER|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|stardust_nebula|CRUISER|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|stardust_nebula|CRUISER|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
-integrable|stardust_nebula|CAPITAL_SHIP|0	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|stardust_nebula|CAPITAL_SHIP|1	0	<muted>When integrated, for 2 story points:</muted>
-integrable|stardust_nebula|CAPITAL_SHIP|2	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|stardust_nebula|FRIGATE|0	0	Surrounds this ship with a nebula of up to <good>15</good> stardust motes.
+integrable|stardust_nebula|FRIGATE|1	0	Regenerates <good>30</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
+integrable|stardust_nebula|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|stardust_nebula|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|stardust_nebula|FRIGATE|4	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|stardust_nebula|DESTROYER|0	0	Surrounds this ship with a nebula of up to <good>30</good> stardust motes.
+integrable|stardust_nebula|DESTROYER|1	0	Regenerates <good>60</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
+integrable|stardust_nebula|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|stardust_nebula|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|stardust_nebula|DESTROYER|4	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|stardust_nebula|CRUISER|0	0	Surrounds this ship with a nebula of up to <good>45</good> stardust motes.
+integrable|stardust_nebula|CRUISER|1	0	Regenerates <good>90</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
+integrable|stardust_nebula|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|stardust_nebula|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|stardust_nebula|CRUISER|4	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
+integrable|stardust_nebula|CAPITAL_SHIP|0	0	Surrounds this ship with a nebula of up to <good>60</good> stardust motes.
+integrable|stardust_nebula|CAPITAL_SHIP|1	0	Regenerates <good>180</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
+integrable|stardust_nebula|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|stardust_nebula|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|stardust_nebula|CAPITAL_SHIP|4	0	In addition, grants <builtIn>25%</builtIn> increased stardust capacity.
 integrated|stardust_nebula|null|0	0	<builtIn>Integrated</builtIn>
 integrated|stardust_nebula|null|1	0	<builtIn>25%</builtIn> increased stardust capacity.
 integrated|stardust_nebula|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|stardust_nebula|FRIGATE|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|stardust_nebula|FRIGATE|2	0	Surrounds this ship with a nebula of up to <good>15</good> stardust motes.
+integrated|stardust_nebula|FRIGATE|3	0	Regenerates <good>30</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
 integrated|stardust_nebula|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|stardust_nebula|DESTROYER|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|stardust_nebula|DESTROYER|2	0	Surrounds this ship with a nebula of up to <good>30</good> stardust motes.
+integrated|stardust_nebula|DESTROYER|3	0	Regenerates <good>60</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
 integrated|stardust_nebula|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|stardust_nebula|CRUISER|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|stardust_nebula|CRUISER|2	0	Surrounds this ship with a nebula of up to <good>45</good> stardust motes.
+integrated|stardust_nebula|CRUISER|3	0	Regenerates <good>90</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
 integrated|stardust_nebula|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|stardust_nebula|CAPITAL_SHIP|1	0	<builtIn>25%</builtIn> increased stardust capacity.
+integrated|stardust_nebula|CAPITAL_SHIP|2	0	Surrounds this ship with a nebula of up to <good>60</good> stardust motes.
+integrated|stardust_nebula|CAPITAL_SHIP|3	0	Regenerates <good>180</good> stardust motes per minute, <hl>50%</hl> less on a crewed ship and <hl>50%</hl> less again while phased.
+type|stardust_regeneration|null|0	0	<good>10%</good> increased stardust regeneration.
+type|stardust_regeneration|FRIGATE|0	0	<good>10%</good> increased stardust regeneration.
+type|stardust_regeneration|DESTROYER|0	0	<good>10%</good> increased stardust regeneration.
+type|stardust_regeneration|CRUISER|0	0	<good>10%</good> increased stardust regeneration.
+type|stardust_regeneration|CAPITAL_SHIP|0	0	<good>10%</good> increased stardust regeneration.
 flavour|stiff_mounts	0	The crew welds extra bracing onto every mount until the guns barely kick. They also turn slower, which the gunners mention often.
 flavourAutomated|stiff_mounts	0	The ship's core braces its mounts rigidly and measures the tighter groupings. It notes the slower traverse and keeps the bracing.
 type|stiff_mounts|null|0	1	<bad>35%</bad> less weapon recoil.

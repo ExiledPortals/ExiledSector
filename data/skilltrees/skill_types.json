@@ -6545,15 +6545,46 @@
 			"name": "Stardust Nebula",
 			"icon": "graphics/exiledSector/tree/stargazer/na_stardust_nebula.png",
 			"tier": "KEYSTONE",
+			"hullSizeEffects": [
+				{
+					"effect": "STARDUST_NEBULA_MOTES_FLAT",
+					"frigate": 15,
+					"destroyer": 30,
+					"cruiser": 45,
+					"capitalShip": 60
+				},
+				{
+					"effect": "STARDUST_NEBULA_REGENERATION_FLAT",
+					"frigate": 30,
+					"destroyer": 60,
+					"cruiser": 90,
+					"capitalShip": 180
+				}
+			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "STARDUST_CAPACITY_PERCENT",
 						"magnitude": 25
 					}
+				],
+				"hullSizeEffects": [
+					{
+						"effect": "STARDUST_NEBULA_MOTES_FLAT",
+						"frigate": 15,
+						"destroyer": 30,
+						"cruiser": 45,
+						"capitalShip": 60
+					},
+					{
+						"effect": "STARDUST_NEBULA_REGENERATION_FLAT",
+						"frigate": 30,
+						"destroyer": 60,
+						"cruiser": 90,
+						"capitalShip": 180
+					}
 				]
 			},
-			"vanillaHullMod": "na_stargazerstars",
 			"itemCost": {
 				"itemId": "na_stardust_core",
 				"quantity": 1
@@ -6570,15 +6601,24 @@
 			"name": "Cosmic Shunt",
 			"icon": "graphics/exiledSector/tree/stargazer/na_cosmic_shunt.png",
 			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "FLUX_DISSIPATION_PER_STARDUST_MOTE_FLAT",
+					"magnitude": 4
+				}
+			],
 			"integrated": {
 				"effects": [
+					{
+						"effect": "FLUX_DISSIPATION_PER_STARDUST_MOTE_FLAT",
+						"magnitude": 4
+					},
 					{
 						"effect": "STARDUST_CAPACITY_PERCENT",
 						"magnitude": 50
 					}
 				]
 			},
-			"vanillaHullMod": "na_stargazerdiss",
 			"itemCost": {
 				"itemId": "na_stardust_core",
 				"quantity": 1
@@ -6595,15 +6635,24 @@
 			"name": "Dream Eater",
 			"icon": "graphics/exiledSector/tree/stargazer/na_dream_eater.png",
 			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "HULL_PER_STARDUST_MOTE_SPENT_FLAT",
+					"magnitude": 10
+				}
+			],
 			"integrated": {
 				"effects": [
+					{
+						"effect": "HULL_PER_STARDUST_MOTE_SPENT_FLAT",
+						"magnitude": 10
+					},
 					{
 						"effect": "STARDUST_REGENERATION_PERCENT",
 						"magnitude": 25
 					}
 				]
 			},
-			"vanillaHullMod": "na_stargazerheal",
 			"itemCost": {
 				"itemId": "na_stardust_core",
 				"quantity": 1
@@ -6621,15 +6670,32 @@
 			"name": "Rage-Fueled Machine",
 			"icon": "graphics/exiledSector/tree/stargazer/na_rage_fueled_machine.png",
 			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "FLUX_LEVEL_STARDUST_REGENERATION_PERCENT",
+					"magnitude": 30
+				},
+				{
+					"effect": "MISSING_HULL_STARDUST_REGENERATION_PERCENT",
+					"magnitude": 30
+				}
+			],
 			"integrated": {
 				"effects": [
+					{
+						"effect": "FLUX_LEVEL_STARDUST_REGENERATION_PERCENT",
+						"magnitude": 30
+					},
+					{
+						"effect": "MISSING_HULL_STARDUST_REGENERATION_PERCENT",
+						"magnitude": 30
+					},
 					{
 						"effect": "STARDUST_REGENERATION_PERCENT",
 						"magnitude": 30
 					}
 				]
 			},
-			"vanillaHullMod": "na_stargazerrage",
 			"itemCost": {
 				"itemId": "na_stardust_core",
 				"quantity": 1
@@ -6647,15 +6713,42 @@
 			"name": "Soul Stealer",
 			"icon": "graphics/exiledSector/tree/stargazer/na_soul_stealer.png",
 			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "STARDUST_MOTES_ON_KILL_FLAT",
+					"magnitude": 20
+				}
+			],
+			"hullSizeEffects": [
+				{
+					"effect": "ENERGY_MISSILE_WEAPON_DAMAGE_PERCENT_PER_STARDUST_MOTE",
+					"frigate": 1,
+					"destroyer": 0.5,
+					"cruiser": 0.25,
+					"capitalShip": 0.125
+				}
+			],
 			"integrated": {
 				"effects": [
+					{
+						"effect": "STARDUST_MOTES_ON_KILL_FLAT",
+						"magnitude": 20
+					},
 					{
 						"effect": "STARDUST_CAPACITY_PERCENT",
 						"magnitude": 25
 					}
+				],
+				"hullSizeEffects": [
+					{
+						"effect": "ENERGY_MISSILE_WEAPON_DAMAGE_PERCENT_PER_STARDUST_MOTE",
+						"frigate": 1,
+						"destroyer": 0.5,
+						"cruiser": 0.25,
+						"capitalShip": 0.125
+					}
 				]
 			},
-			"vanillaHullMod": "na_stargazersoulsteal",
 			"itemCost": {
 				"itemId": "na_stardust_core",
 				"quantity": 1
@@ -6668,6 +6761,62 @@
 				"energy",
 				"missile",
 				"on_kill"
+			]
+		},
+		{
+			"id": "stardust_capacity",
+			"name": "Stardust Capacity",
+			"icon": "graphics/exiledSector/tree/stargazer/stardust_capacity.png",
+			"effects": [
+				{
+					"effect": "STARDUST_CAPACITY_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"tags": [
+				"weapon"
+			]
+		},
+		{
+			"id": "stardust_regeneration",
+			"name": "Stardust Regeneration",
+			"icon": "graphics/exiledSector/tree/stargazer/stardust_regeneration.png",
+			"effects": [
+				{
+					"effect": "STARDUST_REGENERATION_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"tags": [
+				"weapon"
+			]
+		},
+		{
+			"id": "stardust_from_hull_damage",
+			"name": "Stardust from Hull Damage",
+			"icon": "graphics/exiledSector/tree/stargazer/stardust_from_hull_damage.png",
+			"effects": [
+				{
+					"effect": "STARDUST_MOTES_PER_HULL_LOST_FLAT",
+					"magnitude": 2
+				}
+			],
+			"tags": [
+				"weapon"
+			]
+		},
+		{
+			"id": "stardust_from_nearby_kills",
+			"name": "Stardust from Nearby Kills",
+			"icon": "graphics/exiledSector/tree/stargazer/stardust_from_nearby_kills.png",
+			"effects": [
+				{
+					"effect": "STARDUST_MOTES_ON_NEARBY_DESTRUCTION_FLAT",
+					"magnitude": 2
+				}
+			],
+			"tags": [
+				"weapon"
 			]
 		},
 		{
