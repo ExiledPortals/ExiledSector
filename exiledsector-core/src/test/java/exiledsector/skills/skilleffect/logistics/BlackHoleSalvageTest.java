@@ -13,15 +13,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class BlackHoleSalvageTest {
 
     private static FleetMemberAPI member(float percent, boolean mothballed) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(member.isMothballed()).thenReturn(mothballed);
-        when(member.getStats().getDynamic().getValue(BlackHoleSalvage.HULL_ITEM_PERCENT_KEY, 0f)).thenReturn(percent);
-        return member;
+        return FleetContributors.member(BlackHoleSalvage.HULL_ITEM_PERCENT_KEY, percent, mothballed);
     }
 
     @Test

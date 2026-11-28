@@ -1,8 +1,7 @@
 package exiledsector.items;
 
 import com.thoughtworks.xstream.XStream;
-import com.thoughtworks.xstream.io.xml.DomDriver;
-import com.thoughtworks.xstream.security.AnyTypePermission;
+import exiledsector.TestSaves;
 import exiledsector.items.drop.NpcItems;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.RolledLine;
@@ -155,10 +154,7 @@ class ItemFreezingTest {
     void frozenNamesAreSavedAndOlderSavesWithoutThemFreezeOnLoad() throws Exception {
         ItemStore store = new ItemStore();
         Item saved = store.add(frozen(RARE));
-        XStream xstream = new XStream(new DomDriver());
-        XStream.setupDefaultSecurity(xstream);
-        xstream.addPermission(AnyTypePermission.ANY);
-        ItemSaveAliases.register(xstream);
+        XStream xstream = TestSaves.withItemAliases();
 
         String xml = xstream.toXML(store);
         String olderXml = withoutElement(xml, "frozenName");

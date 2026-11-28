@@ -3,7 +3,6 @@ package exiledsector.items.subroutine;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
-import exiledsector.MockSector;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
@@ -22,15 +21,15 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
-import exiledsector.skills.radius.NodeRadii;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
+import static exiledsector.skills.TestTrees.placed;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -40,41 +39,25 @@ import static org.mockito.Mockito.when;
 
 class GatedSubroutinesTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final SocketTreeFixture socketTree = new SocketTreeFixture();
+
     private SkillNode socket;
     private SkillNode nearNode;
     private SkillNode farNode;
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
-        SkillTree.clear();
-        NodeRadii.register(new JSONObject("{ \"small\": 150, \"medium\": 250, \"large\": 350, \"extra_large\": 450 }"));
         SkillTree.registerType(new SkillType.Builder("socket_type", "Socket", "a.png", SkillTier.SOCKET).build());
         SkillTree.registerType(new SkillType.Builder("mixed", "Mixed", "a.png", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(ShieldSkillEffect.SHIELD_ABSORPTION_PERCENT, -10f), new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 5f)))
                 .build());
-        socket = node("socket", "socket_type", 0f, 0f);
-        nearNode = node("near", "mixed", 100f, 0f);
-        farNode = node("far", "mixed", 5000f, 0f);
+        socket = placed("socket", "socket_type", 0f, 0f);
+        nearNode = placed("near", "mixed", 100f, 0f);
+        farNode = placed("far", "mixed", 5000f, 0f);
         ItemDefinitions.register(new JSONArray().put(ItemFixtures.subroutineRow("phoenix", SubroutineKind.UNIQUE).put("unique", "true")
                 .put("lines", "GATES_RADIUS_BELOW_HALF_HULL:3:3").put("source", "faction:navarchy_of_tania")));
         UniqueSubroutineRadii.register(new JSONArray().put(new JSONObject().put("id", "phoenix").put(UniqueSubroutineRadii.RADIUS_COLUMN, "medium")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        UniqueSubroutineRadii.clear();
-        ItemDefinitions.clear();
-        SkillTree.clear();
-        NodeRadii.reset();
-        mockSector.close();
-    }
-
-    private static SkillNode node(String id, String typeId, float x, float y) {
-        SkillNode node = new SkillNode(id, SkillTree.getType(typeId), List.of(), x, y);
-        SkillTree.register(node);
-        return node;
     }
 
     private static EffectContribution contributionFor(List<EffectContribution> contributions, SkillNode node) {

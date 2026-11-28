@@ -56,9 +56,7 @@ class SharedShieldDamageListenerTest {
     void setUp() {
         engine = combat.engine();
         when(engine.getShips()).thenReturn(ships);
-        shipGrid = mock(CollisionGridAPI.class);
-        when(engine.getShipGrid()).thenReturn(shipGrid);
-        when(shipGrid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(invocation -> new ArrayList<Object>(ships).iterator());
+        shipGrid = combat.shipGridOver(ships);
         when(engine.getTotalElapsedTime(false)).thenReturn(5f);
     }
 

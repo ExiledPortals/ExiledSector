@@ -32,7 +32,9 @@ Done 2026-11-28: `JsonField.nested` (`listOf`/`recordOf`) in `fieldSchema.ts` wi
 
 `fieldSchema.ts` `serializeEffects`:72, `serializeHullSizeEffects`:76, the `itemCost` write :101, `serializeUnlockConditions`:52. Add `EFFECT_ENTRY_FIELDS`, `HULL_SIZE_EFFECT_FIELDS`, `ITEM_COST_FIELDS` and an `each`/`nested` option on `JsonField` so `writeFields` and `refuseUnknownFields` recurse. Unlock conditions are polymorphic; keep them hand-written if a table reads worse. Also `serialization.ts` lists tree-file top-level keys twice (`TREE_FILE_FIELDS`:33 and `treeFileObject`:154).
 
-### A3. Items CSV record helpers (tier 3)
+### A3. Items CSV record helpers (tier 3, done)
+Done 2026-11-28: `parseCsvRecords`/`serializeCsvRecords` and `CsvRecord` in `shared/csv.ts`, used by anchors, doctrines, modifiers and phased traits (now a `CsvColumn` list on `splitList`); `server/dataFiles.ts` resolves its CSV files through `CSV_RESOURCES`. Saved output is unchanged.
+
 `editor/pages/items/model/anchors.ts:69`, `doctrines.ts:65`, `modifiers.ts:154` are identical apart from the column list; `phasedTraits.ts` names each field three times and re-implements `splitList`. Add `parseCsvRecords`/`serializeCsvRecords` to `shared/csv.ts`. Server-side, `server/dataFiles.ts:92-145` could become a `CSV_RESOURCES` table.
 
 ## B. Cross-module helpers (found by several agents)
@@ -183,10 +185,19 @@ Done 2026-11-28: `charts/ui/atlas/TermSearch<K>` replaces AtlasSearch; AtlasTree
 ## I. Tests
 
 - `CombatTestShips` (68 users) is bypassed by about 52 listener tests that hand-mock ships and dynamic stats (e.g. `ArmorEnergizerListenerTest:25`, `PlasmaAggregatorListenerTest:34`). Add a deep-stub stats option and migrate package by package. Tier 2.
+  - Done 2026-11-28: `CombatTestShips.shipWithDeepStats()`, used by `PlasmaAggregatorListenerTest`, `ReserveRacksListenerTest`, `SuperconductingConduitsListenerTest`, `AutoforgeEscortsListenerTest`, `DeathExplosionListenerTest`, `CollisionDeathListenerTest` and `RamPilotListenerTest`. Left: about 35 tests, among them those in the skill-effects refactor's scope (e.g. `ArmorEnergizerListenerTest`) and stats-only mocks that aren't ship mocks.
 - `CombatEngineExtension`: grid helpers return void, so about eight tests stub `getCheckIterator` themselves to verify; and about 20 tests hand-roll `mockStatic(Global)` for the engine. Return the grid mocks, add `missileGridOver`, migrate. Tier 2.
+  - Done 2026-11-28: grid helpers return `CollisionGridAPI`, new `missileGridOver`; used by `CollisionDamageListenerTest`, `PhantomWakeListenerTest`, `SharedShieldDamageListenerTest`, `FlakBurstListenerTest`, `AuxiliaryScreenFieldTest`, `TerrifyingPresenceFieldTest`, `FlagshipGuardTest` and `FlagshipPaceListenerTest`. Left: tests that swap engines mid-test, use `MockSector`'s Global mock or a deep-stub engine, and the onhit tests in the skill-effects refactor's scope.
 - `TestSaves` in core test (`plain()`, `withItemAliases()`, `roundTrip`) for 12 copies of XStream setup across three modules; a mod-side `withPlugin()`. Tier 2.
+  - Done 2026-11-28: core test `exiledsector.TestSaves` and mod test `exiledsector.ModTestSaves`, used by the ten mod save tests, `ShipSkillDataSocketTest` and `ChartRunTest`.
 - `TestAtlasRules` builder for 25 positional `AtlasRules` constructions and 22 `AtlasRegion(..., Map.of(), Map.of(), Map.of())`. Tier 2.
+  - Done 2026-11-28: star-charts test `charts.atlas.TestAtlasRules` builder (`over`, `region`, setters, `build`), used by 22 chart, atlas, officer and atlas UI tests.
 - Tier 3: `FleetContributors.member/fleetOf` for about 20 logistics tests; `SubroutineRows.row` moved down to skill-tree test (72 uses in mod, inline copies in tree); `TestTrees.placed/standardRadii` and a socket-tree fixture for five subroutine tests with drifting teardown; `TestHits.damage/rolling`; `HullItemRows.row` re-inlined in six tests; editor `commitField` in `labelledQueries.ts`.
+  - Done 2026-11-28: editor `commitField`/`commitInput` in `test/labelledQueries.ts`, used by the tree, atlas tree, type form, modifiers and socketables tests.
+  - Done 2026-11-28: core test `skilleffect.logistics.FleetContributors` (`member`, `fleetOf`), used by 18 logistics tests.
+  - Done 2026-11-28: core test `skilleffect.TestHits` (`damage`, `rolling`), used by 11 weapon, shield, defense and onhit tests. Left: the hit tests in the skill-effects refactor's scope.
+  - Done 2026-11-28: skill-tree test `TestTrees.placed`/`standardRadii` and the `items.subroutine.SocketTreeFixture` extension (one teardown, the union of the four old ones), used by `EmptyShellsTest`, `GatedSubroutinesTest`, `SubroutineScalingTest` and `DoctrineOverridesTest`; `SkillTreeRadiiTest` uses `standardRadii`.
+  - Done 2026-11-28: the six inline hull item rows (`ForgeInfusionsTest`, `ItemForgingTest`, `InfusedCraftTest`, `ItemOverchargeTest`, `ChartForgeTest`, `BattleLootTriggerTest`) go through `HullItemRows.row`. Skipped `SubroutineRows.row`: skill-tree test `AnchorRows.row` already is that helper, and the remaining inline anchor rows use their own names.
 
 ## Looked at and left alone
 

@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Random;
 
+import static exiledsector.skills.skilleffect.TestHits.rolling;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -38,12 +38,6 @@ class ShieldPhaseThroughListenerTest {
         when(projectile.getWeapon()).thenReturn(weapon);
         when(projectile.getCustomData()).thenReturn(customData);
         return projectile;
-    }
-
-    private static Random rolling(float value) {
-        Random random = mock(Random.class);
-        when(random.nextFloat()).thenReturn(value);
-        return random;
     }
 
     @Test

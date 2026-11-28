@@ -2,15 +2,12 @@ package exiledsector.items.hull;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import com.thoughtworks.xstream.XStream;
-import com.thoughtworks.xstream.io.xml.DomDriver;
-import com.thoughtworks.xstream.security.AnyTypePermission;
 import exiledsector.MockSector;
+import exiledsector.TestSaves;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemFixtures;
-import exiledsector.items.ItemSaveAliases;
 import exiledsector.items.ItemStore;
 import exiledsector.items.TestItems;
 import exiledsector.items.UnresolvedItem;
@@ -86,14 +83,6 @@ class HullUpgradeTest {
         assertEquals(points, HullUpgradePoints.of(shipData));
         ships.put(shipId, shipData);
         return shipData;
-    }
-
-    private static XStream xstream() {
-        XStream xstream = new XStream(new DomDriver());
-        XStream.setupDefaultSecurity(xstream);
-        xstream.addPermission(AnyTypePermission.ANY);
-        ItemSaveAliases.register(xstream);
-        return xstream;
     }
 
     @Test
@@ -261,8 +250,8 @@ class HullUpgradeTest {
         store.addSchematics(RefitSchematic.MILITARY, 3);
         ShipSkillData shipData = shipWithPoints("ship", 4);
 
-        ItemStore loaded = (ItemStore) xstream().fromXML(xstream().toXML(store));
-        ShipSkillData loadedShip = (ShipSkillData) xstream().fromXML(xstream().toXML(shipData));
+        ItemStore loaded = TestSaves.roundTrip(TestSaves.withItemAliases(), store);
+        ShipSkillData loadedShip = TestSaves.roundTrip(TestSaves.withItemAliases(), shipData);
 
         assertEquals(3, loaded.schematicCount(RefitSchematic.MILITARY));
         assertTrue(loaded.takeSchematic(RefitSchematic.MILITARY));

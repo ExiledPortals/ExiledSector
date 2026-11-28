@@ -26,11 +26,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AtlasAnomaliesTest {
 
     private static final long SEED = 0x51A7E5L;
-    private static final List<AtlasRegion> REGIONS = List.of(new AtlasRegion(AtlasRegion.NORMAL, 1f, 0, "", "", Map.of(), Map.of(), Map.of()));
+    private static final List<AtlasRegion> REGIONS = List.of(TestAtlasRules.region(AtlasRegion.NORMAL, 1f));
 
     private static AtlasRules rules(AtlasAnomalyChance anomalyRule, List<AtlasAnomalyCandidate> anomalies) {
-        return new AtlasRules(REGIONS, Map.of("compact", 1f), Map.of("pirates", 1f), new AtlasAnomalyChance(0.3f, 0f, 0.3f),
-                anomalyRule, List.of(), anomalies);
+        return TestAtlasRules.over(REGIONS).voidRule(new AtlasAnomalyChance(0.3f, 0f, 0.3f)).anomalyRule(anomalyRule).anomalies(anomalies).build();
     }
 
     private static AtlasGenerator generator(AtlasState state) {
@@ -141,8 +140,8 @@ class AtlasAnomaliesTest {
         AtlasState state = new AtlasState(SEED);
         AtlasRegion ownAnomaliesOnly = new AtlasRegion(AtlasRegion.NORMAL, 1f, 0, "", "", Map.of(), Map.of(),
                 Map.of(AtlasRegion.ANY_ANOMALY, 0f, MagneticStorm.ANOMALY_ID, 1f));
-        AtlasGenerator generator = new AtlasGenerator(SEED, new AtlasRules(List.of(ownAnomaliesOnly), Map.of("compact", 1f), Map.of("pirates", 1f),
-                new AtlasAnomalyChance(0.3f, 0f, 0.3f), AtlasAnomalyChance.NEVER, List.of(), List.of()), AtlasUnlocks.NONE, state);
+        AtlasGenerator generator = new AtlasGenerator(SEED, TestAtlasRules.over(ownAnomaliesOnly).voidRule(new AtlasAnomalyChance(0.3f, 0f, 0.3f)).build(),
+                AtlasUnlocks.NONE, state);
         AtlasCell cell = system(generator, 0);
 
         assertEquals(AtlasAnomalies.InsertCheck.NOT_IN_BIOME, AtlasAnomalies.canInsert(generator, state, cell, SpatialBreach.ANOMALY_ID, null));

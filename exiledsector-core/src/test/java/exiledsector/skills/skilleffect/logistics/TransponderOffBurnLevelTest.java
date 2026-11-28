@@ -23,10 +23,7 @@ class TransponderOffBurnLevelTest {
     private static final String FLEET_MOD_ID = ExiledSector.key("transponderOffBurnLevel");
 
     private static FleetMemberAPI member(float contribution, boolean mothballed) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(member.isMothballed()).thenReturn(mothballed);
-        when(member.getStats().getDynamic().getValue(FleetWideEffects.TRANSPONDER_OFF_BURN_LEVEL_KEY, 0f)).thenReturn(contribution);
-        return member;
+        return FleetContributors.member(FleetWideEffects.TRANSPONDER_OFF_BURN_LEVEL_KEY, contribution, mothballed);
     }
 
     private static void syncFleet(boolean transponderOn, StatBonus fleetBurnMod, FleetMemberAPI... members) {

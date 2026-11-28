@@ -1,13 +1,10 @@
 package exiledsector.items.subroutine;
 
-import com.thoughtworks.xstream.XStream;
-import com.thoughtworks.xstream.io.xml.DomDriver;
-import com.thoughtworks.xstream.security.AnyTypePermission;
+import exiledsector.TestSaves;
 import exiledsector.i18n.StyledText;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemSaveAliases;
 import exiledsector.items.ItemStore;
 import exiledsector.items.UnresolvedItem;
 import exiledsector.items.crafting.CorruptionOutcome;
@@ -70,14 +67,6 @@ class SubroutineCreationRollsTest {
                 .put(subroutineRow(BYPASS, SubroutineKind.BYPASS))
                 .put(subroutineRow(DOCTRINE, SubroutineKind.DOCTRINE))
                 .put(subroutineRow(UNIQUE, SubroutineKind.UNIQUE).put("unique", "true")));
-    }
-
-    private static XStream xstream() {
-        XStream xstream = new XStream(new DomDriver());
-        XStream.setupDefaultSecurity(xstream);
-        xstream.addPermission(AnyTypePermission.ANY);
-        ItemSaveAliases.register(xstream);
-        return xstream;
     }
 
     private Subroutine stored(String definitionId, long seed) {
@@ -219,10 +208,10 @@ class SubroutineCreationRollsTest {
         Subroutine original = stored(BYPASS, 11L);
         List<String> rolledNodeIds = original.rolledNodeIds();
         assertEquals(1, rolledNodeIds.size());
-        String xml = xstream().toXML(store);
+        String xml = TestSaves.withItemAliases().toXML(store);
 
         SubroutineNodePools.use(SubroutineKind.BYPASS, definition -> SECOND_POOL);
-        Subroutine reloaded = (Subroutine) ((ItemStore) xstream().fromXML(xml)).owned().get(0);
+        Subroutine reloaded = (Subroutine) ((ItemStore) TestSaves.withItemAliases().fromXML(xml)).owned().get(0);
         Subroutine mirror = (Subroutine) store.addMirrorOf(original);
         Subroutine converted = new Subroutine(original);
 
@@ -238,16 +227,16 @@ class SubroutineCreationRollsTest {
     void theRolledNodeSurvivesALoadWhileTheDefinitionIsMissing() throws Exception {
         SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, definition -> FIRST_POOL);
         List<String> rolledNodeIds = stored(VOLUME, 12L).rolledNodeIds();
-        String xml = xstream().toXML(store);
+        String xml = TestSaves.withItemAliases().toXML(store);
 
         ItemDefinitions.clear();
-        Item unresolved = ((ItemStore) xstream().fromXML(xml)).owned().get(0);
+        Item unresolved = ((ItemStore) TestSaves.withItemAliases().fromXML(xml)).owned().get(0);
         assertEquals(UnresolvedItem.class, unresolved.getClass());
-        String resaved = xstream().toXML(unresolved);
+        String resaved = TestSaves.withItemAliases().toXML(unresolved);
 
         SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, definition -> SECOND_POOL);
         registerDefinitions();
-        Item restored = (Item) xstream().fromXML(resaved);
+        Item restored = (Item) TestSaves.withItemAliases().fromXML(resaved);
 
         assertEquals(Subroutine.class, restored.getClass());
         assertEquals(rolledNodeIds, ((Subroutine) restored).rolledNodeIds());

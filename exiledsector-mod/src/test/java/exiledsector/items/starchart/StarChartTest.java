@@ -1,12 +1,10 @@
 package exiledsector.items.starchart;
 
+import exiledsector.TestSaves;
 import exiledsector.charts.loot.ChartDrops;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
-import com.thoughtworks.xstream.XStream;
-import com.thoughtworks.xstream.io.xml.DomDriver;
-import com.thoughtworks.xstream.security.AnyTypePermission;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.items.HullItemRows;
@@ -16,7 +14,6 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemFixtures;
-import exiledsector.items.ItemSaveAliases;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTraits;
 import exiledsector.items.ItemType;
@@ -95,14 +92,6 @@ class StarChartTest {
         ItemDefinitions.clear();
         ItemModifiers.clear();
         ItemImplicits.clear();
-    }
-
-    private static XStream xstream() {
-        XStream xstream = new XStream(new DomDriver());
-        XStream.setupDefaultSecurity(xstream);
-        xstream.addPermission(AnyTypePermission.ANY);
-        ItemSaveAliases.register(xstream);
-        return xstream;
     }
 
     private static Set<String> modifierIds(Item item) {
@@ -451,8 +440,8 @@ class StarChartTest {
         Item chart = store.add(ItemData.rolled(ItemDefinitions.get(BINARY), 77L, ItemRoll.atTier(8)));
         chart.corrupt(CorruptionOutcome.NOTHING);
 
-        String xml = xstream().toXML(store);
-        ItemStore loaded = (ItemStore) xstream().fromXML(xml);
+        String xml = TestSaves.withItemAliases().toXML(store);
+        ItemStore loaded = (ItemStore) TestSaves.withItemAliases().fromXML(xml);
         Item restored = loaded.owned().get(0);
 
         assertTrue(xml.contains("<exiledSector.StarChart>") && xml.contains("<tier>8</tier>"), xml);
@@ -480,7 +469,7 @@ class StarChartTest {
                         List.of(new RolledLine("CHART_BREACH_CHANCE", 100f), new RolledLine("CHART_BREACH_GROWTH_PERCENT", 30f))),
                 new RolledModifier("CHART_ASTEROID_STORM_CHANCE", ModifierSlot.SUFFIX, List.of(new RolledLine("CHART_ASTEROID_STORM_CHANCE", 100f))));
         Item oldChart = Item.create(null, SINGLE, 4L, oldExplicits, ItemTraits.ofTier(6));
-        Item loaded = (Item) xstream().fromXML(xstream().toXML(oldChart));
+        Item loaded = TestSaves.roundTrip(TestSaves.withItemAliases(), oldChart);
         ChartGenContext context = ChartGenContext.from(loaded);
         List<String> lines = loaded.effectLines().stream().map(StyledText::plain).toList();
 
@@ -495,12 +484,12 @@ class StarChartTest {
     void aChartWhoseDefinitionGoesMissingKeepsItsTierUntilItReturns() {
         ItemStore store = ItemStore.forStarCharts();
         store.add(ItemData.rolled(ItemDefinitions.get(BINARY), 77L, ItemRoll.atTier(8)));
-        String xml = xstream().toXML(store);
+        String xml = TestSaves.withItemAliases().toXML(store);
 
         StarChartFixtures.clear();
-        Item unresolved = ((ItemStore) xstream().fromXML(xml)).owned().get(0);
+        Item unresolved = ((ItemStore) TestSaves.withItemAliases().fromXML(xml)).owned().get(0);
         assertInstanceOf(UnresolvedItem.class, unresolved);
-        String resaved = xstream().toXML(unresolved);
+        String resaved = TestSaves.withItemAliases().toXML(unresolved);
         assertTrue(resaved.contains("<chartTier>8</chartTier>"), resaved);
 
         try {
@@ -508,7 +497,7 @@ class StarChartTest {
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }
-        Item restored = (Item) xstream().fromXML(resaved);
+        Item restored = (Item) TestSaves.withItemAliases().fromXML(resaved);
         assertInstanceOf(StarChart.class, restored);
         assertEquals(8, restored.tier());
     }

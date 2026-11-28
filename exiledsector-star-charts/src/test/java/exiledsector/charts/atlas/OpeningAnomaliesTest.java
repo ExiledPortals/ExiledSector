@@ -27,8 +27,7 @@ class OpeningAnomaliesTest {
 
     private static AtlasGenerator generator(AtlasState state, Map<String, Float> anomalyWeights) {
         List<AtlasRegion> regions = List.of(new AtlasRegion(AtlasRegion.NORMAL, 1f, 0, "", "", Map.of(), Map.of(), anomalyWeights));
-        AtlasRules rules = new AtlasRules(regions, Map.of("compact", 1f), Map.of("pirates", 1f), new AtlasAnomalyChance(0.3f, 0f, 0.3f),
-                AtlasAnomalyChance.NEVER, List.of(), List.of());
+        AtlasRules rules = TestAtlasRules.over(regions).voidRule(new AtlasAnomalyChance(0.3f, 0f, 0.3f)).build();
         return new AtlasGenerator(SEED, rules, AtlasUnlocks.NONE, state);
     }
 

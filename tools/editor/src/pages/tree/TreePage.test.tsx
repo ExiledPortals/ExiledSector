@@ -3,6 +3,7 @@ import path from 'node:path';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { notifications } from '@mantine/notifications';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { commitField } from '../../test/labelledQueries.ts';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import { readRepositoryFile, startTestServer, type TestServer } from '../../test/testServer.ts';
 import { repositoryVocabulary } from '../../test/testVocabulary.ts';
@@ -34,12 +35,6 @@ async function renderLoadedTree() {
   const view = renderWithProviders(<TreePage />);
   await waitFor(() => expect(nodeElements(view.container).length).toBe(shipTreeStore.getState().document.nodes.length), { timeout: 15000 });
   return view;
-}
-
-function commitField(label: string, value: string) {
-  const input = screen.getByLabelText(label);
-  fireEvent.change(input, { target: { value } });
-  fireEvent.blur(input);
 }
 
 beforeAll(() => {
@@ -118,9 +113,7 @@ describe('tree page', () => {
     expect(shipTreeStore.getState().dirty).toBe(true);
 
     const typeId = nodeById(shipTreeStore.getState().document, nodeId)?.type ?? '';
-    const automatedFlavour = screen.getByLabelText(/^Automated flavour text/);
-    fireEvent.change(automatedFlavour, { target: { value: ' The core logs the plating. ' } });
-    fireEvent.blur(automatedFlavour);
+    commitField(/^Automated flavour text/, ' The core logs the plating. ');
     expect(typeById(shipTreeStore.getState().document, typeId)?.flavourAutomated).toBe('The core logs the plating.');
 
     const shown = vi.spyOn(notifications, 'show');

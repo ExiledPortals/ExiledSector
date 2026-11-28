@@ -1,8 +1,6 @@
 package exiledsector.items.modifier;
 
-import com.thoughtworks.xstream.XStream;
-import com.thoughtworks.xstream.io.xml.DomDriver;
-import com.thoughtworks.xstream.security.AnyTypePermission;
+import exiledsector.TestSaves;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemCodec;
@@ -10,7 +8,6 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemIdAliases;
-import exiledsector.items.ItemSaveAliases;
 import exiledsector.items.ItemType;
 import exiledsector.items.UnresolvedItem;
 import exiledsector.items.hull.HullItem;
@@ -59,14 +56,6 @@ class ItemModifierReferencesTest {
         ItemModifiers.clear();
     }
 
-    private static XStream xstream() {
-        XStream xstream = new XStream(new DomDriver());
-        XStream.setupDefaultSecurity(xstream);
-        xstream.addPermission(AnyTypePermission.ANY);
-        ItemSaveAliases.register(xstream);
-        return xstream;
-    }
-
     @Test
     void aPoolEntryUsesTheReferencedModifierAndItsOwnWeight() {
         ItemDefinition drive = ItemDefinitions.get(DRIVE);
@@ -112,9 +101,9 @@ class ItemModifierReferencesTest {
     void itemsSavedUnderARenamedDefinitionIdLoadUnderTheCurrentId() throws Exception {
         ItemIdAliases.register(new JSONArray().put(new JSONObject().put("alias", "renamed_engine_room_drive").put("id", DRIVE)));
         try {
-            String xml = xstream().toXML(Item.create("item_1", DRIVE, 4L, List.of())).replace(DRIVE, "renamed_engine_room_drive");
+            String xml = TestSaves.withItemAliases().toXML(Item.create("item_1", DRIVE, 4L, List.of())).replace(DRIVE, "renamed_engine_room_drive");
 
-            Item restored = (Item) xstream().fromXML(xml);
+            Item restored = (Item) TestSaves.withItemAliases().fromXML(xml);
 
             assertTrue(xml.contains("renamed_engine_room_drive"), xml);
             assertEquals(HullItem.class, restored.getClass());
@@ -138,9 +127,9 @@ class ItemModifierReferencesTest {
         Item saved = Item.create("item_1", DRIVE, 4L, List.of(
                 RolledModifier.single(ModifierSlot.PREFIX, new RolledLine("TOP_SPEED_PERCENT", 12f)),
                 RolledModifier.single(ModifierSlot.SUFFIX, new RolledLine("FUEL_USE_MULT", -11f))));
-        String xml = xstream().toXML(saved);
+        String xml = TestSaves.withItemAliases().toXML(saved);
 
-        Item restored = (Item) xstream().fromXML(xml);
+        Item restored = (Item) TestSaves.withItemAliases().fromXML(xml);
 
         assertEquals(List.of(new RolledModifier("TOP_SPEED_PERCENT_ENGINE_ROOM", ModifierSlot.PREFIX, List.of(new RolledLine("TOP_SPEED_PERCENT", 12f))),
                 new RolledModifier("FUEL_USE_MULT_ENGINE_ROOM", ModifierSlot.SUFFIX, List.of(new RolledLine("FUEL_USE_MULT", -11f)))),
@@ -185,10 +174,10 @@ class ItemModifierReferencesTest {
     void savedImplicitsSurviveWhileTheirTypeHasNoLoadedImplicits() throws Exception {
         Item rolled = Item.create("item_1", DRIVE, 9L, List.of());
         List<RolledModifier> implicits = rolled.implicits();
-        String xml = xstream().toXML(rolled);
+        String xml = TestSaves.withItemAliases().toXML(rolled);
         ItemImplicits.register(new JSONArray());
 
-        Item restored = (Item) xstream().fromXML(xml);
+        Item restored = (Item) TestSaves.withItemAliases().fromXML(xml);
 
         assertEquals(implicits, restored.implicits());
         register();
@@ -198,7 +187,7 @@ class ItemModifierReferencesTest {
     @Test
     void shieldGeneratorImplicitsSavedAsTwoSinglesFoldIntoTheHybridKeepingTheirValues() throws Exception {
         Item saved = Item.create("item_1", "emitter", 9L, List.of());
-        String xml = xstream().toXML(saved).replace("<explicitModifiers/>",
+        String xml = TestSaves.withItemAliases().toXML(saved).replace("<explicitModifiers/>",
                 "<explicitModifiers/><implicitModifiers>"
                         + "<exiledSector.RolledModifier><modifierId>FLUX_CAPACITY_PERCENT</modifierId><slot>IMPLICIT</slot><lines>"
                         + "<exiledSector.RolledEffect><effectName>FLUX_CAPACITY_PERCENT</effectName><magnitude>7.0</magnitude></exiledSector.RolledEffect>"
@@ -207,7 +196,7 @@ class ItemModifierReferencesTest {
                         + "<exiledSector.RolledEffect><effectName>FLUX_DISSIPATION_PERCENT</effectName><magnitude>9.0</magnitude></exiledSector.RolledEffect>"
                         + "</lines></exiledSector.RolledModifier></implicitModifiers>");
 
-        Item restored = (Item) xstream().fromXML(xml);
+        Item restored = (Item) TestSaves.withItemAliases().fromXML(xml);
 
         assertTrue(xml.contains("<implicitModifiers>"), xml);
         assertEquals(List.of(new RolledModifier("HYBRID_FLUX_CAPACITY_FLUX_DISSIPATION", ModifierSlot.IMPLICIT,

@@ -17,15 +17,11 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class TerrainMovementPenaltyTest {
 
     private static FleetMemberAPI member(float contribution, boolean mothballed) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(member.isMothballed()).thenReturn(mothballed);
-        when(member.getStats().getDynamic().getValue(FleetWideEffects.TERRAIN_MOVEMENT_PENALTY_KEY, 0f)).thenReturn(contribution);
-        return member;
+        return FleetContributors.member(FleetWideEffects.TERRAIN_MOVEMENT_PENALTY_KEY, contribution, mothballed);
     }
 
     private static MutableStat syncFleet(List<FleetMemberAPI> members) {

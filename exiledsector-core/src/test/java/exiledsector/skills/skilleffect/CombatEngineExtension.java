@@ -54,19 +54,28 @@ public class CombatEngineExtension implements BeforeEachCallback, AfterEachCallb
         global.close();
     }
 
-    public void shipGridOver(List<?> gridShips) {
+    public CollisionGridAPI shipGridOver(List<?> gridShips) {
         CollisionGridAPI shipGrid = gridOver(gridShips);
         when(engine.getShipGrid()).thenReturn(shipGrid);
+        return shipGrid;
     }
 
-    public void allObjectGridOver(List<?> gridObjects) {
+    public CollisionGridAPI allObjectGridOver(List<?> gridObjects) {
         CollisionGridAPI allObjectGrid = gridOver(gridObjects);
         when(engine.getAllObjectGrid()).thenReturn(allObjectGrid);
+        return allObjectGrid;
     }
 
-    public void asteroidGridOver(List<?> gridAsteroids) {
+    public CollisionGridAPI asteroidGridOver(List<?> gridAsteroids) {
         CollisionGridAPI asteroidGrid = gridOver(gridAsteroids);
         when(engine.getAsteroidGrid()).thenReturn(asteroidGrid);
+        return asteroidGrid;
+    }
+
+    public CollisionGridAPI missileGridOver(List<?> gridMissiles) {
+        CollisionGridAPI missileGrid = gridOver(gridMissiles);
+        when(engine.getMissileGrid()).thenReturn(missileGrid);
+        return missileGrid;
     }
 
     private static CollisionGridAPI gridOver(List<?> entities) {

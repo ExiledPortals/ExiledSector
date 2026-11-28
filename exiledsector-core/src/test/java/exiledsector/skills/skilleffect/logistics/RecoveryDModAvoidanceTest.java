@@ -6,7 +6,6 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.plugins.DModAdderPlugin.DModAdderParams;
 import org.junit.jupiter.api.Test;
-import org.mockito.Answers;
 
 import java.util.List;
 import java.util.Random;
@@ -38,16 +37,11 @@ class RecoveryDModAvoidanceTest {
     }
 
     private static FleetMemberAPI member(float chancePercent, boolean mothballed) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(member.isMothballed()).thenReturn(mothballed);
-        when(member.getStats().getDynamic().getValue(RecoveryDModAvoidance.CHANCE_PERCENT_KEY, 0f)).thenReturn(chancePercent);
-        return member;
+        return FleetContributors.member(RecoveryDModAvoidance.CHANCE_PERCENT_KEY, chancePercent, mothballed);
     }
 
     private static CampaignFleetAPI fleet(FleetMemberAPI... members) {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(fleet.getFleetData().getMembersListCopy()).thenReturn(List.of(members));
-        return fleet;
+        return FleetContributors.fleetOf(members);
     }
 
     private static DModAdderParams params(CampaignFleetAPI recoverer, float roll) {

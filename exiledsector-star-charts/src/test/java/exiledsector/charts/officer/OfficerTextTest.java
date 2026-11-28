@@ -1,6 +1,5 @@
 package exiledsector.charts.officer;
 
-import exiledsector.charts.atlas.AtlasAnomalyChance;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasLine;
@@ -10,6 +9,7 @@ import exiledsector.charts.atlas.AtlasRegion;
 import exiledsector.charts.atlas.AtlasRules;
 import exiledsector.charts.atlas.AtlasTerritoryPlacer;
 import exiledsector.charts.atlas.AtlasUnlocks;
+import exiledsector.charts.atlas.TestAtlasRules;
 import exiledsector.charts.officer.reward.CarriedItem;
 import exiledsector.charts.officer.reward.RewardKind;
 import exiledsector.charts.officer.turn.OfficerTurn;
@@ -28,9 +28,7 @@ class OfficerTextTest {
 
     private static final AtlasCell FROM = new AtlasCell(3, -2);
     private static final AtlasCell TO = new AtlasCell(-5, 8);
-    private static final AtlasRules RULES = new AtlasRules(List.of(new AtlasRegion(AtlasRegion.NORMAL, 5f, 0, "", "", Map.of(), Map.of(), Map.of()),
-            new AtlasRegion("graveyard", 5f, 0, "", "", Map.of(), Map.of(), Map.of())), Map.of("compact", 1f), Map.of("pirates", 1f),
-            AtlasAnomalyChance.NEVER, AtlasAnomalyChance.NEVER, List.of(), List.of());
+    private static final AtlasRules RULES = TestAtlasRules.over(TestAtlasRules.region(AtlasRegion.NORMAL, 5f), TestAtlasRules.region("graveyard", 5f)).build();
 
     @Test
     void aHistoryEntryNamesItsEventAndItsFirstAndLastSystems() {

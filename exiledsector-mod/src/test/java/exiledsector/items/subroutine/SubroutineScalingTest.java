@@ -1,7 +1,6 @@
 package exiledsector.items.subroutine;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.MockSector;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
@@ -10,7 +9,6 @@ import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.subroutine.doctrine.DoctrineArchives;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 import exiledsector.skills.CombatGate;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.SkillTypeEffect;
@@ -20,23 +18,22 @@ import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.effects.SkillTreeEffectSource;
-import exiledsector.skills.NodeGrants;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
-import exiledsector.skills.radius.NodeRadii;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 import java.util.function.Predicate;
 
+import static exiledsector.skills.TestTrees.placed;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -48,7 +45,9 @@ class SubroutineScalingTest {
     private static final String AUGMENT = "doctrine_augment";
     private static final Predicate<EffectContribution> PERMANENT = EffectContribution::permanent;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final SocketTreeFixture socketTree = new SocketTreeFixture();
+
     private SkillNode socket;
     private SkillNode near;
     private SkillNode booster;
@@ -56,17 +55,14 @@ class SubroutineScalingTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
-        SkillTree.clear();
-        NodeRadii.register(new JSONObject("{ \"small\": 150, \"medium\": 250, \"large\": 350, \"extra_large\": 450 }"));
         SkillTree.registerType(type("socket_type", SkillTier.SOCKET, DefenseSkillEffect.HULL_PERCENT, 2f));
         SkillTree.registerType(type("mixed", SkillTier.SMALL, ShieldSkillEffect.SHIELD_ABSORPTION_PERCENT, -10f));
         SkillTree.registerType(type("booster", SkillTier.SMALL, SpecialSkillEffect.SOCKETED_SUBROUTINE_EFFECT_PERCENT, 100f));
         SkillTree.registerType(type("plating", SkillTier.NOTABLE, DefenseSkillEffect.HULL_PERCENT, 5f));
-        socket = node("socket", "socket_type", 0f, 0f);
-        near = node("near", "mixed", 100f, 0f);
-        booster = node("booster", "booster", 9000f, 0f);
-        plating = node("plating", "plating", 5000f, 0f);
+        socket = placed("socket", "socket_type", 0f, 0f);
+        near = placed("near", "mixed", 100f, 0f);
+        booster = placed("booster", "booster", 9000f, 0f);
+        plating = placed("plating", "plating", 5000f, 0f);
         ItemModifiers.register(new JSONArray().put(HullItemRows.modifierRow("HULL_PERCENT_TEST_DOCTRINE", "prefix", "doctrine", "HULL_PERCENT:2:2", "")));
         ItemDefinitions.register(new JSONArray()
                 .put(unique(RELIC, "HULL_PERCENT:10:10"))
@@ -81,27 +77,8 @@ class SubroutineScalingTest {
         NodeGrantLinks.install();
     }
 
-    @AfterEach
-    void tearDown() {
-        NodeGrants.install(null);
-        DoctrineOverrides.clearCache();
-        DoctrineArchives.clear();
-        UniqueSubroutineRadii.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-        SkillTree.clear();
-        NodeRadii.reset();
-        mockSector.close();
-    }
-
     private static SkillType type(String id, SkillTier tier, SkillEffect effect, float magnitude) {
         return new SkillType.Builder(id, id, "a.png", tier).effects(List.of(new SkillTypeEffect(effect, magnitude))).build();
-    }
-
-    private static SkillNode node(String id, String typeId, float x, float y) {
-        SkillNode node = new SkillNode(id, SkillTree.getType(typeId), List.of(), x, y);
-        SkillTree.register(node);
-        return node;
     }
 
     private static JSONObject unique(String id, String lines) throws Exception {

@@ -1,9 +1,9 @@
 package exiledsector.skills.skilleffect.weapon;
 
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
+import exiledsector.skills.skilleffect.CombatTestShips;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -12,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -33,11 +32,7 @@ class ReserveRacksListenerTest {
     }
 
     private static ShipAPI shipWith(float reloadPercent, List<WeaponAPI> weapons) {
-        ShipAPI ship = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getMutableStats()).thenReturn(stats);
-        when(stats.getDynamic().getValue(ReserveRacksListener.RELOAD_PERCENT_KEY, 0f)).thenReturn(reloadPercent);
-        when(ship.isAlive()).thenReturn(true);
+        ShipAPI ship = CombatTestShips.shipWithDeepStats().dynamic(ReserveRacksListener.RELOAD_PERCENT_KEY, reloadPercent).alive().build();
         when(ship.getAllWeapons()).thenReturn(weapons);
         return ship;
     }

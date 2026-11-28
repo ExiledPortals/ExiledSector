@@ -19,10 +19,8 @@ class SupplyUsePerHullTypeTest {
     private static final float EPSILON = 1e-4f;
 
     private static FleetMemberAPI member(String baseHullId, float contribution, boolean mothballed, MutableStat suppliesPerMonth) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(member.isMothballed()).thenReturn(mothballed);
+        FleetMemberAPI member = FleetContributors.member(FleetWideEffects.SUPPLY_USE_PER_HULL_TYPE_KEY, contribution, mothballed);
         when(member.getHullSpec().getBaseHullId()).thenReturn(baseHullId);
-        when(member.getStats().getDynamic().getValue(FleetWideEffects.SUPPLY_USE_PER_HULL_TYPE_KEY, 0f)).thenReturn(contribution);
         when(member.getStats().getSuppliesPerMonth()).thenReturn(suppliesPerMonth);
         return member;
     }

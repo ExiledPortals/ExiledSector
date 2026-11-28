@@ -8,6 +8,7 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.loot.BiomeModifiers;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
+import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItems;
@@ -55,9 +56,7 @@ class ChartForgeTest {
         ItemModifiers.register(new JSONArray().put(new JSONObject().put("id", BIOME_MODIFIER).put("affix", "prefix").put("scopes", "hull_item")
                 .put("lines", "TIMEFLOW_PERCENT:3:5").put("name", "Chronal")));
         BiomeModifiers.register(new JSONArray().put(new JSONObject().put("modifier", BIOME_MODIFIER).put("biome", BIOME).put("item", "armor_plating")));
-        ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", PLATE).put("name", "Forge Plate")
-                .put("icon", "graphics/icons/cargo/chip1.png").put("rarity", "20").put("prefixes", "FLUX_CAPACITY_MULT:4:6; HULL_MULT:4:6")
-                .put("suffixes", "ARMOR_PERCENT:6:9").put("section", "armor_plating")));
+        ItemDefinitions.register(new JSONArray().put(HullItemRows.row(PLATE, "armor_plating", "FLUX_CAPACITY_MULT:4:6; HULL_MULT:4:6", "ARMOR_PERCENT:6:9")));
         ForgePrograms.register(new JSONArray()
                 .put(program("excise", "hull_item", 20, 0))
                 .put(program("biome_infuse", "hull_item", 0, 30))

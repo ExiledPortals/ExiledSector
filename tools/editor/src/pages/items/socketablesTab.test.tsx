@@ -13,7 +13,7 @@ import {
   saveButton,
   setUpItemsProject,
 } from '../../test/itemsPageHarness.ts';
-import { findLabelled } from '../../test/labelledQueries.ts';
+import { commitInput, findLabelled } from '../../test/labelledQueries.ts';
 
 setUpItemsProject();
 
@@ -78,8 +78,7 @@ describe('skill tree socketables', () => {
 
     fireEvent.click(within(anchors).getByText('Hegemony Wormhole Anchor'));
     const idInput = await findLabelled('Id (saved games store it - renaming orphans owned anchors)', anchors);
-    fireEvent.change(idInput, { target: { value: 'wormhole_anchor_tritachyon' } });
-    fireEvent.blur(idInput);
+    commitInput(idInput, 'wormhole_anchor_tritachyon');
     fireEvent.click(await screen.findByRole('button', { name: 'Rename' }));
     await waitFor(() => expect(idInput).toHaveProperty('value', 'wormhole_anchor_tritachyon'));
     fireEvent.click(saveButton());

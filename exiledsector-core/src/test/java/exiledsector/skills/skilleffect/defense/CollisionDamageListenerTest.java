@@ -1,8 +1,6 @@
 package exiledsector.skills.skilleffect.defense;
 
 import com.fs.starfarer.api.combat.CollisionClass;
-import com.fs.starfarer.api.combat.CollisionGridAPI;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
@@ -20,7 +18,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -33,18 +30,11 @@ class CollisionDamageListenerTest {
 
     @RegisterExtension
     final CombatEngineExtension combat = new CombatEngineExtension();
-    private CollisionGridAPI shipGrid;
-    private CollisionGridAPI asteroidGrid;
 
     @BeforeEach
     void setUp() {
-        CombatEngineAPI engine = combat.engine();
-        shipGrid = mock(CollisionGridAPI.class);
-        asteroidGrid = mock(CollisionGridAPI.class);
-        when(engine.getShipGrid()).thenReturn(shipGrid);
-        when(engine.getAsteroidGrid()).thenReturn(asteroidGrid);
-        when(shipGrid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(invocation -> List.of().iterator());
-        when(asteroidGrid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(invocation -> List.of().iterator());
+        combat.shipGridOver(List.of());
+        combat.asteroidGridOver(List.of());
     }
 
     private static ShipAPI ship(String id, int owner, float x) {
@@ -68,7 +58,7 @@ class CollisionDamageListenerTest {
     }
 
     private void touching(Object... colliders) {
-        when(shipGrid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(invocation -> List.of(colliders).iterator());
+        combat.shipGridOver(List.of(colliders));
     }
 
     @Test

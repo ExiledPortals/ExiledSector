@@ -2,6 +2,7 @@ package exiledsector.items.crafting;
 
 import exiledsector.ProjectFiles;
 import exiledsector.i18n.EnglishCatalogueExtension;
+import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
@@ -88,8 +89,7 @@ class InfusedCraftTest {
     }
 
     private static JSONObject definitionRow(String id, String prefixes, String suffixes) throws Exception {
-        return new JSONObject().put("id", id).put("name", "Infused Plate").put("icon", "graphics/icons/cargo/chip1.png").put("rarity", "20")
-                .put("prefixes", prefixes).put("suffixes", suffixes).put("section", "armor_plating");
+        return HullItemRows.row(id, "armor_plating", prefixes, suffixes);
     }
 
     private static RolledModifier rolled(String modifierId, float magnitude) {

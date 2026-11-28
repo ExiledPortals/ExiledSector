@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ActiveCatalystsTest {
 
     private static final long SEED = 0x51A7E5L;
-    private static final List<AtlasRegion> REGIONS = List.of(new AtlasRegion(AtlasRegion.NORMAL, 1f, 0, "", "", Map.of(), Map.of(), Map.of()));
+    private static final List<AtlasRegion> REGIONS = List.of(TestAtlasRules.region(AtlasRegion.NORMAL, 1f));
     private static final AtlasCatalysts.Catalyst BREACH_TERMINUS = new AtlasCatalysts.Catalyst("test_breach_terminus", SpatialBreach.ANOMALY_ID,
             AtlasCatalysts.Family.TERMINUS, 1f, 1);
     private static final AtlasCatalysts.Catalyst STORM_TERMINUS = new AtlasCatalysts.Catalyst("test_storm_terminus", MagneticStorm.ANOMALY_ID,
@@ -36,8 +36,7 @@ class ActiveCatalystsTest {
             AtlasCatalysts.Family.SURVEY, 0f, 1);
 
     private static AtlasGenerator generator(AtlasState state) {
-        AtlasRules rules = new AtlasRules(REGIONS, Map.of("compact", 1f), Map.of("pirates", 1f), new AtlasAnomalyChance(0.3f, 0f, 0.3f),
-                AtlasAnomalyChance.NEVER, List.of(), List.of());
+        AtlasRules rules = TestAtlasRules.over(REGIONS).voidRule(new AtlasAnomalyChance(0.3f, 0f, 0.3f)).build();
         return new AtlasGenerator(SEED, rules, AtlasUnlocks.NONE, state);
     }
 

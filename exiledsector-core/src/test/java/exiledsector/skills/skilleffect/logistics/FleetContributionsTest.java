@@ -3,7 +3,6 @@ package exiledsector.skills.skilleffect.logistics;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.skills.skilleffect.StatMode;
 import org.junit.jupiter.api.Test;
-import org.mockito.Answers;
 
 import java.util.List;
 
@@ -11,18 +10,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class FleetContributionsTest {
 
     private static final String KEY = "contribution";
 
     private static FleetMemberAPI member(float contribution, boolean mothballed) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(member.isMothballed()).thenReturn(mothballed);
-        when(member.getStats().getDynamic().getValue(KEY, 0f)).thenReturn(contribution);
-        return member;
+        return FleetContributors.member(KEY, contribution, mothballed);
     }
 
     @Test

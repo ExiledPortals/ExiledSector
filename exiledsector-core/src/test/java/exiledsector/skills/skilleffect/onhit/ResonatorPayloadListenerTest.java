@@ -19,8 +19,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.ArgumentCaptor;
 
-import java.util.Random;
-
+import static exiledsector.skills.skilleffect.TestHits.rolling;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -70,12 +69,6 @@ class ResonatorPayloadListenerTest {
         MissileAPI missile = mock(MissileAPI.class);
         when(missile.getWeapon()).thenReturn(weapon);
         return missile;
-    }
-
-    private static Random rolling(float roll) {
-        Random random = mock(Random.class);
-        when(random.nextFloat()).thenReturn(roll);
-        return random;
     }
 
     @Test

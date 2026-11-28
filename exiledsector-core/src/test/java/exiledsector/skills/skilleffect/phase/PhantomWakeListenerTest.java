@@ -4,7 +4,6 @@ import com.fs.starfarer.api.FactoryAPI;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.CollisionClass;
-import com.fs.starfarer.api.combat.CollisionGridAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatFleetManagerAPI;
 import com.fs.starfarer.api.combat.DamageType;
@@ -188,9 +187,7 @@ class PhantomWakeListenerTest {
     }
 
     private void stubShipsNearTheAfterimage(ShipAPI... ships) {
-        CollisionGridAPI grid = mock(CollisionGridAPI.class);
-        when(engine.getShipGrid()).thenReturn(grid);
-        when(grid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(invocation -> List.<Object>of(ships).iterator());
+        combat.shipGridOver(List.of(ships));
     }
 
     private static ShipAPI shipAt(int owner, Vector2f location) {

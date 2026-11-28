@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -22,11 +21,10 @@ class AtlasLoadoutsTest {
     private static final AtlasEffects NEBULOUS = AtlasEffects.of(List.of(new AtlasEffects.Line(AtlasModifier.ATLAS_DENSE_NEBULA_CHANCE_PERCENT, 150f)));
 
     private static AtlasRules rules() {
-        List<AtlasRegion> regions = List.of(new AtlasRegion(AtlasRegion.NORMAL, 5f, 0, "", "", Map.of(), Map.of(), Map.of()));
+        List<AtlasRegion> regions = List.of(TestAtlasRules.region(AtlasRegion.NORMAL, 5f));
         List<AtlasAnomalyCandidate> anomalies = List.of(new AtlasAnomalyCandidate(DenseNebula.ANOMALY_ID, 1f, "", false, Set.of(), null,
                 new AtlasAnomalyChance(0.4f, 0f, 0.4f)));
-        return new AtlasRules(regions, Map.of("compact", 1f), Map.of("pirates", 1f), AtlasAnomalyChance.NEVER, AtlasAnomalyChance.NEVER,
-                List.of(), anomalies);
+        return TestAtlasRules.over(regions).anomalies(anomalies).build();
     }
 
     private static AtlasGenerator generator(AtlasState state, AtlasEffects effects) {

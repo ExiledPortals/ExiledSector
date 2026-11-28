@@ -1,12 +1,12 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.AmmoTrackerAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.skills.skilleffect.CombatTestShips;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -15,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.AdditionalMatchers.eq;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -34,12 +33,11 @@ class SuperconductingConduitsListenerTest {
     }
 
     private static ShipAPI ship(List<WeaponAPI> weapons) {
-        ShipAPI ship = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getMutableStats()).thenReturn(stats);
-        when(stats.getDynamic().getValue(SuperconductingConduitsListener.FIRE_RATE_PERCENT_KEY, 0f)).thenReturn(60f);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.getHullSize()).thenReturn(HullSize.FRIGATE);
+        ShipAPI ship = CombatTestShips.shipWithDeepStats()
+                .dynamic(SuperconductingConduitsListener.FIRE_RATE_PERCENT_KEY, 60f)
+                .alive()
+                .hullSize(HullSize.FRIGATE)
+                .build();
         when(ship.getAllWeapons()).thenReturn(weapons);
         return ship;
     }

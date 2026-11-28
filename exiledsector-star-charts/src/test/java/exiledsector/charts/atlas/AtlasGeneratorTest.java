@@ -45,11 +45,15 @@ class AtlasGeneratorTest {
             new AtlasSpecial("bastion", AtlasSpecial.Kind.BASTION, AtlasSpecial.Placement.FIXED, 0f, 1f, 0f, 3, 25f, "", "", ""));
 
     private static AtlasRules rules(List<AtlasRegion> regions) {
-        return new AtlasRules(regions, Map.of("compact", 1f, "sprawling", 2f, "ringed", 1f),
-                Map.of("pirates", 5f, "hegemony", 3f, "remnant", 2f, "derelict", 2f, "independent", 1f),
-                new AtlasAnomalyChance(0.5f, 0f, 0.5f), new AtlasAnomalyChance(0.15f, 0.01f, 0.5f), SPECIALS,
-                List.of(new AtlasAnomalyCandidate("relay", 1f, ""), new AtlasAnomalyCandidate("hunter", 1f, ""),
-                        new AtlasAnomalyCandidate("black_hole", 1f, "", true, Set.of(), null), new AtlasAnomalyCandidate("flares", 1f, "")));
+        return TestAtlasRules.over(regions)
+                .layoutWeights(Map.of("compact", 1f, "sprawling", 2f, "ringed", 1f))
+                .factionWeights(Map.of("pirates", 5f, "hegemony", 3f, "remnant", 2f, "derelict", 2f, "independent", 1f))
+                .voidRule(new AtlasAnomalyChance(0.5f, 0f, 0.5f))
+                .anomalyRule(new AtlasAnomalyChance(0.15f, 0.01f, 0.5f))
+                .specials(SPECIALS)
+                .anomalies(List.of(new AtlasAnomalyCandidate("relay", 1f, ""), new AtlasAnomalyCandidate("hunter", 1f, ""),
+                        new AtlasAnomalyCandidate("black_hole", 1f, "", true, Set.of(), null), new AtlasAnomalyCandidate("flares", 1f, "")))
+                .build();
     }
 
     private static AtlasRules rules() {
@@ -548,9 +552,9 @@ class AtlasGeneratorTest {
 
     @Test
     void biomesHoldOnlyTheirMappedFactionsWhileUnclaimedSpaceIsIndependentAndTerritoriesDrawFromNormalSpace() {
-        AtlasRegion normal = new AtlasRegion(AtlasRegion.NORMAL, 2f, 0, "", "", Map.of(), Map.of("pirates", 1f, "hegemony", 1f), Map.of());
-        AtlasRegion graveyard = new AtlasRegion("graveyard", 1f, 0, "", "", Map.of(), Map.of("derelict", 1f), Map.of());
-        AtlasRegion storm = new AtlasRegion("storm", 1f, 0, "", "", Map.of(), Map.of(), Map.of());
+        AtlasRegion normal = TestAtlasRules.region(AtlasRegion.NORMAL, 2f, Map.of("pirates", 1f, "hegemony", 1f));
+        AtlasRegion graveyard = TestAtlasRules.region("graveyard", 1f, Map.of("derelict", 1f));
+        AtlasRegion storm = TestAtlasRules.region("storm", 1f);
         AtlasGenerator generator = generator(rules(List.of(normal, graveyard, storm)));
         int held = 0;
         Set<String> unclaimedFactions = new HashSet<>();
@@ -944,14 +948,14 @@ class AtlasGeneratorTest {
 
     @Test
     void threatSpaceKeepsOutEveryInfestationButTheThreats() {
-        AtlasRegion threatSpace = new AtlasRegion("threat_expanse", 1f, 0, "", "", Map.of(), Map.of("threat", 1f), Map.of());
-        AtlasRegion graveyard = new AtlasRegion("derelict_graveyard", 1f, 0, "", "", Map.of(), Map.of("derelict", 1f), Map.of());
+        AtlasRegion threatSpace = TestAtlasRules.region("threat_expanse", 1f, Map.of("threat", 1f));
+        AtlasRegion graveyard = TestAtlasRules.region("derelict_graveyard", 1f, Map.of("derelict", 1f));
         AtlasSpecial remnant = new AtlasSpecial("remnant_infestation", AtlasSpecial.Kind.INFESTATION, AtlasSpecial.Placement.CHUNK, 1f, 0f, 2.5f, 1, 1f, "", "",
                 "remnant");
         AtlasSpecial threat = new AtlasSpecial("threat_infestation", AtlasSpecial.Kind.INFESTATION, AtlasSpecial.Placement.CHUNK, 1f, 0f, 2.5f, 1, 1f, "", "",
                 "threat");
 
-        AtlasRegion umbralDeep = new AtlasRegion("umbral_deep", 1f, 0, "", "", Map.of(), Map.of("dweller", 1f), Map.of());
+        AtlasRegion umbralDeep = TestAtlasRules.region("umbral_deep", 1f, Map.of("dweller", 1f));
 
         assertTrue(AtlasGenerator.keepsOut(threatSpace, remnant));
         assertFalse(AtlasGenerator.keepsOut(threatSpace, threat));

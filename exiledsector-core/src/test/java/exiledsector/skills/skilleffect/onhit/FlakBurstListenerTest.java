@@ -1,7 +1,6 @@
 package exiledsector.skills.skilleffect.onhit;
 
 import com.fs.starfarer.api.combat.CollisionClass;
-import com.fs.starfarer.api.combat.CollisionGridAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
@@ -47,9 +46,7 @@ class FlakBurstListenerTest {
     void setUp() {
         engine = combat.engine();
         combat.shipGridOver(shipsNearby);
-        CollisionGridAPI missileGrid = mock(CollisionGridAPI.class);
-        when(engine.getMissileGrid()).thenReturn(missileGrid);
-        when(missileGrid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(invocation -> new ArrayList<>(missilesNearby).iterator());
+        combat.missileGridOver(missilesNearby);
 
         ShipBuilder shooter = CombatTestShips.ship().owner(0).dynamic(FlakBurstListener.DAMAGE_KEY, DAMAGE);
         ship = shooter.build();

@@ -9,9 +9,8 @@ public final class TestBorders {
 
     public static final long SEED = 0x5C1A7L;
     public static final String NEUTRAL = "remnant";
-    public static final AtlasRules RULES = new AtlasRules(List.of(AtlasRegion.DEFAULT_NORMAL), Map.of("compact", 1f),
-            Map.of("hegemony", 1f, "tritachyon", 1f, "pirates", 1f, NEUTRAL, 1f), AtlasAnomalyChance.NEVER, AtlasAnomalyChance.NEVER,
-            List.of(), List.of());
+    public static final AtlasRules RULES = TestAtlasRules.over(AtlasRegion.DEFAULT_NORMAL)
+            .factionWeights(Map.of("hegemony", 1f, "tritachyon", 1f, "pirates", 1f, NEUTRAL, 1f)).build();
 
     public record Border(AtlasCell contested, AtlasOfficer attacker, AtlasOfficer defender) {
     }

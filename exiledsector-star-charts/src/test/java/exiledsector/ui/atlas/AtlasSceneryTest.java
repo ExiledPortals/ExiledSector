@@ -10,6 +10,7 @@ import exiledsector.charts.atlas.AtlasRules;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.atlas.AtlasUnlocks;
 import exiledsector.charts.atlas.TerritoryFactions;
+import exiledsector.charts.atlas.TestAtlasRules;
 import exiledsector.charts.atlas.TestTerritories;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.decoration.LaneFleetTraffic;
@@ -43,9 +44,7 @@ class AtlasSceneryTest {
     }
 
     private static AtlasMapCanvas canvas(AtlasState state) {
-        AtlasRules rules = new AtlasRules(List.of(new AtlasRegion("graveyard", 1f, 0, "", "", Map.of(), Map.of(), Map.of())), Map.of("compact", 1f),
-                Map.of("pirates", 1f), new AtlasAnomalyChance(0.5f, 0f, 0.5f), AtlasAnomalyChance.NEVER,
-                List.of(), List.of());
+        AtlasRules rules = TestAtlasRules.over(TestAtlasRules.region("graveyard", 1f)).voidRule(new AtlasAnomalyChance(0.5f, 0f, 0.5f)).build();
         AtlasGenerator generator = new AtlasGenerator(state.seed(), rules, AtlasUnlocks.NONE, state);
         AtlasScenery scenery = new AtlasScenery(state.seed(), id -> "graveyard".equals(id) ? GRAVEYARD : AtlasAmbience.BARE, DECORATIONS::get);
         return new AtlasMapCanvas(generator, state, scenery);

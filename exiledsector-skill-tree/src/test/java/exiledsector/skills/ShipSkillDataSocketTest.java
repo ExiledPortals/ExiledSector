@@ -1,8 +1,6 @@
 package exiledsector.skills;
 
-import com.thoughtworks.xstream.XStream;
-import com.thoughtworks.xstream.io.xml.DomDriver;
-import com.thoughtworks.xstream.security.AnyTypePermission;
+import exiledsector.TestSaves;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -124,11 +122,8 @@ class ShipSkillDataSocketTest {
     @Test
     void socketedItemsSurviveASaveAndLoad() {
         ShipSkillData data = socketed();
-        XStream xstream = new XStream(new DomDriver());
-        XStream.setupDefaultSecurity(xstream);
-        xstream.addPermission(AnyTypePermission.ANY);
 
-        ShipSkillData loaded = (ShipSkillData) xstream.fromXML(xstream.toXML(data));
+        ShipSkillData loaded = TestSaves.roundTrip(TestSaves.plain(), data);
 
         assertEquals(Map.of("socket", "socketable_1"), loaded.getSocketedItems());
     }

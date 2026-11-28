@@ -6,7 +6,6 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import exiledsector.i18n.HeadlessGameText;
 import org.junit.jupiter.api.Test;
-import org.mockito.Answers;
 
 import java.util.List;
 
@@ -17,9 +16,7 @@ import static org.mockito.Mockito.when;
 class FleetCoronaResistanceTest {
 
     private static FleetMemberAPI member(float contribution, boolean mothballed, MutableStat coronaEffect) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(member.isMothballed()).thenReturn(mothballed);
-        when(member.getStats().getDynamic().getValue(FleetWideEffects.CORONA_RESISTANCE_CONTRIBUTION_KEY, 0f)).thenReturn(contribution);
+        FleetMemberAPI member = FleetContributors.member(FleetWideEffects.CORONA_RESISTANCE_CONTRIBUTION_KEY, contribution, mothballed);
         when(member.getStats().getDynamic().getStat(Stats.CORONA_EFFECT_MULT)).thenReturn(coronaEffect);
         return member;
     }

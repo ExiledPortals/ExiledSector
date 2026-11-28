@@ -7,6 +7,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.tags.SkillTags;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
@@ -37,7 +38,7 @@ class SkillTreeRadiiTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        NodeRadii.register(new JSONObject("{ \"small\": 150, \"medium\": 250, \"large\": 350, \"extra_large\": 450 }"));
+        TestTrees.standardRadii();
     }
 
     @AfterEach

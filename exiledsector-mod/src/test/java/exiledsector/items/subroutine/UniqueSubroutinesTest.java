@@ -2,9 +2,7 @@ package exiledsector.items.subroutine;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
-import com.thoughtworks.xstream.XStream;
-import com.thoughtworks.xstream.io.xml.DomDriver;
-import com.thoughtworks.xstream.security.AnyTypePermission;
+import exiledsector.TestSaves;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
@@ -12,7 +10,6 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemKind;
-import exiledsector.items.ItemSaveAliases;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.crafting.ItemCrafting;
@@ -101,14 +98,6 @@ class UniqueSubroutinesTest {
                 .put(SubroutineDefinitions.UNIQUE_LINES_COLUMN, lines).put(SubroutineDefinitions.UNIQUE_SOURCE_COLUMN, source);
     }
 
-    private static XStream xstream() {
-        XStream xstream = new XStream(new DomDriver());
-        XStream.setupDefaultSecurity(xstream);
-        xstream.addPermission(AnyTypePermission.ANY);
-        ItemSaveAliases.register(xstream);
-        return xstream;
-    }
-
     private Item fleetRelic(long seed) {
         return store.add(ItemData.rolled(ItemDefinitions.get(FLEET_RELIC), seed));
     }
@@ -186,12 +175,12 @@ class UniqueSubroutinesTest {
     void rolledValuesAreFrozenThroughASaveAndLoadAndARebalance() throws Exception {
         Item item = fleetRelic(7L);
         List<RolledModifier> rolled = item.explicits();
-        String xml = xstream().toXML(store);
+        String xml = TestSaves.withItemAliases().toXML(store);
         String cargoData = ItemData.of(item).encode();
 
         registerModifiers("TOP_SPEED_PERCENT:30:40");
         registerDefinitions();
-        Item loaded = ((ItemStore) xstream().fromXML(xml)).owned().get(0);
+        Item loaded = ((ItemStore) TestSaves.withItemAliases().fromXML(xml)).owned().get(0);
 
         assertEquals(Subroutine.class, loaded.getClass());
         assertEquals(rolled, loaded.explicits());
