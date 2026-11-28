@@ -378,8 +378,7 @@ public final class HullPatternPanel extends HoloPanel {
 
     private CustomPanelAPI shipCell(ShipEntry entry, float cellWidth, float cellHeight) {
         boolean blocked = !entry.linked() && entry.block() != null;
-        IconTileCell.Hooks hooks = new IconTileCell.Hooks(() -> queue(() -> shipPressed(entry)),
-                cellPosition -> queue(() -> showShipTooltip(entry, cellPosition)), () -> queue(() -> hoverTooltip.hideIfShowing(entry)));
+        IconTileCell.Hooks hooks = tooltipTile(entry, cellPosition -> showShipTooltip(entry, cellPosition), () -> shipPressed(entry));
         PatternShipCell cell = new PatternShipCell(shipPortraits.of(entry.shipId(), entry.member(), view.hullType()), entry.linked(), blocked,
                 this::visibleShipAreas, hooks);
         CustomPanelAPI cellPanel = Global.getSettings().createCustom(cellWidth, cellHeight, cell);

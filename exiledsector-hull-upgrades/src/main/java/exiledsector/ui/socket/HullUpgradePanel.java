@@ -264,8 +264,7 @@ public final class HullUpgradePanel extends HoloPanel {
 
     private CustomPanelAPI schematicCell(SchematicEntry entry, float cellWidth, float tileSize) {
         RefitSchematic schematic = entry.schematic();
-        IconTileCell.Hooks hooks = new IconTileCell.Hooks(() -> queue(() -> openInstallConfirm(entry)),
-                tilePosition -> queue(() -> showSchematicTooltip(entry, tilePosition)), () -> queue(() -> hoverTooltip.hideIfShowing(entry)));
+        IconTileCell.Hooks hooks = tooltipTile(entry, tilePosition -> showSchematicTooltip(entry, tilePosition), () -> openInstallConfirm(entry));
         return craftingItemCell(schematic.iconPath(), schematic.color(), entry.block() != null, entry.inStorage(), cellWidth, tileSize, hooks);
     }
 
@@ -285,8 +284,8 @@ public final class HullUpgradePanel extends HoloPanel {
         float tileSize = UPGRADE_TILE_SIZE;
         float cellWidth = tileSize + GAP * 4f;
         CustomPanelAPI rowPanel = Global.getSettings().createCustom(gridWidth, tileSize + STATE_HEIGHT, null);
-        IconTileCell.Hooks hooks = new IconTileCell.Hooks(() -> queue(() -> openMasterSchematicConfirm(entry)),
-                tilePosition -> queue(() -> showMasterSchematicTooltip(entry, tilePosition)), () -> queue(() -> hoverTooltip.hideIfShowing(entry)));
+        IconTileCell.Hooks hooks = tooltipTile(entry, tilePosition -> showMasterSchematicTooltip(entry, tilePosition),
+                () -> openMasterSchematicConfirm(entry));
         rowPanel.addComponent(craftingItemCell(MasterSchematic.ICON_PATH, MasterSchematic.COLOR, entry.block() != null, entry.inStorage(), cellWidth,
                 tileSize, hooks)).inTL(0f, 0f);
         float textLeft = cellWidth + GAP * 2f;
@@ -362,8 +361,8 @@ public final class HullUpgradePanel extends HoloPanel {
 
     private CustomPanelAPI sectionCell(SectionEntry entry, float columnWidth, float tileWidth) {
         CustomPanelAPI cellPanel = Global.getSettings().createCustom(columnWidth, tileWidth + SECTION_NAME_HEIGHT + STATE_HEIGHT, null);
-        IconTileCell.Hooks hooks = new IconTileCell.Hooks(() -> queue(() -> panelListener.toggleSection(entry.section())),
-                tilePosition -> queue(() -> showSectionTooltip(entry, tilePosition)), () -> queue(() -> hoverTooltip.hideIfShowing(entry)));
+        IconTileCell.Hooks hooks = tooltipTile(entry, tilePosition -> showSectionTooltip(entry, tilePosition),
+                () -> panelListener.toggleSection(entry.section()));
         cellPanel.addComponent(Global.getSettings().createCustom(tileWidth, tileWidth, new SectionTile(entry.section(), entry.state(),
                 entry.itemIconPath(), hooks))).inTL((columnWidth - tileWidth) / 2f, 0f);
         TooltipMakerAPI labelElement = cellPanel.createUIElement(columnWidth, SECTION_NAME_HEIGHT + STATE_HEIGHT, false);

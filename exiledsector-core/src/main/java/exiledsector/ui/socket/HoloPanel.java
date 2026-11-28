@@ -226,6 +226,11 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
         queuedActions.add(action);
     }
 
+    final IconTileCell.Hooks tooltipTile(Object tooltipKey, Consumer<PositionAPI> showTooltip, Runnable click) {
+        return new IconTileCell.Hooks(() -> queue(click), tilePosition -> queue(() -> showTooltip.accept(tilePosition)),
+                () -> queue(() -> hoverTooltip.hideIfShowing(tooltipKey)));
+    }
+
     final void refreshOpacity() {
         float chromeOpacity = panelFrame.chromeAlpha();
         for (UIComponentAPI component : chromeComponents()) {
