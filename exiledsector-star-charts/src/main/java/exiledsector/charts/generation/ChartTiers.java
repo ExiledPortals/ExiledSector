@@ -1,7 +1,7 @@
 package exiledsector.charts.generation;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.charts.ChartIds;
+import exiledsector.charts.content.ChartFleetMarks;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.ModCsv;
@@ -168,13 +168,13 @@ public final class ChartTiers {
     }
 
     public static FleetLevelRange fleetStrengthRangeFor(MemoryAPI fleetMemory) {
-        Object storedTier = fleetMemory == null ? null : fleetMemory.get(ChartIds.TIER_MEMORY_KEY);
-        if (!(storedTier instanceof Number tierNumber)) {
+        Integer storedTier = ChartFleetMarks.tierOrNull(fleetMemory);
+        if (storedTier == null) {
             return null;
         }
-        ChartTier tier = forTier(tierNumber.intValue());
-        int bonus = fleetMemory.get(ChartIds.STRENGTH_BONUS_MEMORY_KEY) instanceof Number storedBonus ? Math.max(0, storedBonus.intValue()) : 0;
-        int extraLevels = Boolean.TRUE.equals(fleetMemory.get(ChartIds.BOSS_MEMORY_KEY)) ? BOSS_EXTRA_LEVELS : 0;
+        ChartTier tier = forTier(storedTier);
+        int bonus = Math.max(0, ChartFleetMarks.strengthBonus(fleetMemory));
+        int extraLevels = ChartFleetMarks.hasBossMark(fleetMemory) ? BOSS_EXTRA_LEVELS : 0;
         float treeShare = extraLevels > 0 ? 1f : treeShare(tier.tier());
         return new FleetLevelRange(scaledLevel(tier.levelMin(), bonus), scaledLevel(tier.levelMax(), bonus), extraLevels, treeShare);
     }

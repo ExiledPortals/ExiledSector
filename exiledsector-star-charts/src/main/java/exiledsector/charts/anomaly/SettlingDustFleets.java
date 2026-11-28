@@ -6,7 +6,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
-import exiledsector.charts.ChartIds;
+import exiledsector.charts.content.ChartFleetMarks;
 import exiledsector.charts.loot.ChartFleetLedger;
 import exiledsector.charts.run.ChartRun;
 
@@ -37,15 +37,15 @@ public final class SettlingDustFleets {
     static boolean grows(CampaignFleetAPI fleet, ChartRun run) {
         MemoryAPI memory = fleet == null ? null : fleet.getMemoryWithoutUpdate();
         return memory != null && !fleet.isPlayerFleet() && !fleet.isStationMode() && !fleet.isDespawning() && fleet.getFleetData() != null
-                && memory.getBoolean(ChartIds.fleetRunKey(run.runId())) && memory.getBoolean(MemFlags.MEMORY_KEY_MAKE_HOSTILE)
-                && memory.contains(ChartIds.START_FP_MEMORY_KEY) && memory.contains(ChartIds.START_DP_MEMORY_KEY) && !memory.getBoolean(ChartIds.BOSS_MEMORY_KEY)
+                && ChartFleetMarks.inRun(memory, run.runId()) && memory.getBoolean(MemFlags.MEMORY_KEY_MAKE_HOSTILE)
+                && ChartFleetLedger.recordedOwnStart(memory) && !ChartFleetMarks.hasBossMark(memory)
                 && !ChartFleetLedger.lootSpent(fleet) && !ChartFleetLedger.isBoss(fleet, run);
     }
 
     static void growTo(CampaignFleetAPI fleet, float sizePercent) {
         MemoryAPI memory = fleet.getMemoryWithoutUpdate();
         float addedFleetPoints = memory.contains(ADDED_FLEET_POINTS_KEY) ? memory.getFloat(ADDED_FLEET_POINTS_KEY) : 0f;
-        float startFleetPoints = memory.getFloat(ChartIds.START_FP_MEMORY_KEY) - addedFleetPoints;
+        float startFleetPoints = ChartFleetLedger.recordedStartFleetPoints(memory) - addedFleetPoints;
         float missingFleetPoints = startFleetPoints * sizePercent / PERCENT - addedFleetPoints;
         Random namesRandom = new Random(fleet.getId() == null ? 0L : fleet.getId().hashCode());
         for (int added = 0; added < MOST_SHIPS_ADDED_AT_ONCE; added++) {
@@ -56,8 +56,7 @@ public final class SettlingDustFleets {
             FleetMemberAPI copy = addCopy(fleet, source, namesRandom);
             missingFleetPoints -= copy.getFleetPointCost();
             addedFleetPoints += copy.getFleetPointCost();
-            raise(memory, ChartIds.START_FP_MEMORY_KEY, copy.getFleetPointCost());
-            raise(memory, ChartIds.START_DP_MEMORY_KEY, copy.getDeploymentPointsCost());
+            ChartFleetLedger.raiseStart(memory, copy.getFleetPointCost(), copy.getDeploymentPointsCost());
         }
         memory.set(ADDED_FLEET_POINTS_KEY, addedFleetPoints);
         fleet.getFleetData().sort();
@@ -92,9 +91,5 @@ public final class SettlingDustFleets {
         copy.getRepairTracker().setCR(source.getRepairTracker().getCR());
         fleet.getFleetData().addFleetMember(copy);
         return copy;
-    }
-
-    private static void raise(MemoryAPI memory, String key, float added) {
-        memory.set(key, memory.getFloat(key) + added);
     }
 }

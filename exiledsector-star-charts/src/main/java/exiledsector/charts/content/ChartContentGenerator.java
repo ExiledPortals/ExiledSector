@@ -22,6 +22,7 @@ import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.layout.ChartGeometry;
 import exiledsector.charts.layout.NebulaCentre;
 import exiledsector.compat.FirstFailureLog;
+import exiledsector.compat.Guarded;
 import exiledsector.compat.VariantsLibCompat;
 import exiledsector.charts.effect.ChartEnemyShipEffects;
 import exiledsector.charts.generation.ChartGenContext;
@@ -274,10 +275,7 @@ public final class ChartContentGenerator {
     }
 
     public static void markRunFleet(CampaignFleetAPI fleet, String runId, int tier, long fleetSeed) {
-        MemoryAPI memory = fleet.getMemoryWithoutUpdate();
-        memory.set(ChartIds.TIER_MEMORY_KEY, tier);
-        memory.set(ChartIds.SEED_MEMORY_KEY, Long.toString(fleetSeed, Character.MAX_RADIX));
-        memory.set(ChartIds.fleetRunKey(runId), true);
+        ChartFleetMarks.markRunFleet(fleet.getMemoryWithoutUpdate(), runId, tier, fleetSeed);
         VariantsLibCompat.leaveFleetAlone(fleet);
         ChartFleetLedger.recordStart(fleet);
         fleet.setNoAutoDespawn(true);
@@ -293,7 +291,7 @@ public final class ChartContentGenerator {
         if (boss) {
             memory.set(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE, true);
             memory.set(MemFlags.FLEET_FIGHT_TO_THE_LAST, true);
-            memory.set(ChartIds.BOSS_MEMORY_KEY, true);
+            ChartFleetMarks.markBoss(memory);
         }
         markRunFleet(fleet, runId, tier, fleetSeed);
     }
@@ -372,14 +370,13 @@ public final class ChartContentGenerator {
         void placePois(ChartContentPlan plan) {
             hazards = hazards(system);
             for (PlannedPoi planned : plan.pois()) {
-                SectorEntityToken placed = null;
-                try {
-                    placed = placePoi(planned.poi(), plan.faction().factionId());
-                } catch (RuntimeException | LinkageError e) {
-                    report("place a " + planned.poi().id() + " point of interest", seed, e);
-                }
-                poiEntities.add(placed);
+                poiEntities.add(Guarded.get(this::failed, "place a " + planned.poi().id() + " point of interest",
+                        () -> placePoi(planned.poi(), plan.faction().factionId()), null));
             }
+        }
+
+        private void failed(String what, Throwable cause) {
+            report(what, seed, cause);
         }
 
         private SectorEntityToken placePoi(ChartPoi poi, String factionId) {
@@ -403,19 +400,19 @@ public final class ChartContentGenerator {
         }
 
         void placeColonyItem(ChartContentPlan plan) {
-            try {
-                Random colonyItemRandom = Seeds.derived(seed, COLONY_ITEM_SALT);
-                float chance = ChartColonyItems.chance(ChartTiers.colonyItemChance(tier), chartContext.dropMult(DropType.COLONY_ITEM));
-                if (!(colonyItemRandom.nextFloat() < chance)) {
-                    return;
-                }
-                String itemId = ChartColonyItems.pick(colonyItemRandom);
-                SectorEntityToken holder = colonyItemHolder(plan, colonyItemRandom);
-                if (itemId != null && holder != null) {
-                    engine.addColonyItem(holder, itemId);
-                }
-            } catch (RuntimeException | LinkageError e) {
-                report("place a colony item", seed, e);
+            Guarded.run(this::failed, "place a colony item", () -> rollColonyItem(plan));
+        }
+
+        private void rollColonyItem(ChartContentPlan plan) {
+            Random colonyItemRandom = Seeds.derived(seed, COLONY_ITEM_SALT);
+            float chance = ChartColonyItems.chance(ChartTiers.colonyItemChance(tier), chartContext.dropMult(DropType.COLONY_ITEM));
+            if (!(colonyItemRandom.nextFloat() < chance)) {
+                return;
+            }
+            String itemId = ChartColonyItems.pick(colonyItemRandom);
+            SectorEntityToken holder = colonyItemHolder(plan, colonyItemRandom);
+            if (itemId != null && holder != null) {
+                engine.addColonyItem(holder, itemId);
             }
         }
 
@@ -443,11 +440,7 @@ public final class ChartContentGenerator {
         void spawnFleets(ChartContentPlan plan) {
             for (PlannedFleet planned : plan.fleets()) {
                 long fleetSeed = fleetRandom.nextLong();
-                try {
-                    spawnFleet(plan, planned, fleetSeed);
-                } catch (RuntimeException | LinkageError e) {
-                    report("spawn a " + planned.role().name().toLowerCase(Locale.ROOT) + " fleet", seed, e);
-                }
+                Guarded.run(this::failed, "spawn a " + planned.role().name().toLowerCase(Locale.ROOT) + " fleet", () -> spawnFleet(plan, planned, fleetSeed));
             }
         }
 
@@ -511,31 +504,22 @@ public final class ChartContentGenerator {
             Random twinRandom = Seeds.derived(fleetSeed, TWIN_SALT);
             Vector2f twinAt = ChartGeometry.pointAtRandomAngle(originalAt, TWIN_OFFSET, twinRandom);
             long twinSeed = twinRandom.nextLong();
-            try {
+            Guarded.run(this::failed, "spawn a twinned boss fleet", () -> {
                 CampaignFleetAPI twin = launchBuilt(plan, built, guarded, twinSeed, new Random(twinSeed), () -> twinAt, false);
                 if (twin != null && built.role() == FleetRole.BOSS) {
                     ChartFleetMarks.markTwinBoss(twin, ChartObjectives.flagshipIdOf(twin));
                     revealBoss(twin);
                 }
-            } catch (RuntimeException | LinkageError e) {
-                report("spawn a twinned boss fleet", seed, e);
-            }
+            });
         }
 
         private void dressOfficer(CampaignFleetAPI fleet) {
-            try {
-                OfficerFleets.dress(fleet, chartContext);
-            } catch (RuntimeException | LinkageError e) {
-                report("dress the officer's flagship", seed, e);
-            }
+            Guarded.run(this::failed, "dress the officer's flagship", () -> OfficerFleets.dress(fleet, chartContext));
         }
 
         private void arm(CampaignFleetAPI fleet, FleetRole role) {
-            try {
-                armAgainstPlayer(fleet, role == FleetRole.BOSS, chartContext, tier);
-            } catch (RuntimeException | LinkageError e) {
-                report("add loot to a " + role.name().toLowerCase(Locale.ROOT) + " fleet", seed, e);
-            }
+            Guarded.run(this::failed, "add loot to a " + role.name().toLowerCase(Locale.ROOT) + " fleet",
+                    () -> armAgainstPlayer(fleet, role == FleetRole.BOSS, chartContext, tier));
         }
 
         private void launch(CampaignFleetAPI fleet, FleetRole role, Runnable placement) {
@@ -563,7 +547,7 @@ public final class ChartContentGenerator {
             }
             long stationSeed = fleetSeed ^ STATION_SALT;
             Random stationRandom = new Random(stationSeed);
-            try {
+            return Guarded.get(this::failed, "spawn a boss station", () -> {
                 CampaignFleetAPI station = engine.createStation(plan.faction().factionId(), planned.variantId(), planned.officerLevel(), stationRandom);
                 if (station == null || station.isEmpty()) {
                     report("build a boss station", seed, new IllegalStateException("Station variant " + planned.variantId() + " is not loaded"));
@@ -580,18 +564,11 @@ public final class ChartContentGenerator {
                 bossType = ChartBossType.STATION;
                 revealBoss(station);
                 return station;
-            } catch (RuntimeException | LinkageError e) {
-                report("spawn a boss station", seed, e);
-                return null;
-            }
+            }, null);
         }
 
         private void addStationLoot(CampaignFleetAPI station) {
-            try {
-                ChartVanillaLoot.addToFleet(station, true, chartContext, tier);
-            } catch (RuntimeException | LinkageError e) {
-                report("add loot to a boss station", seed, e);
-            }
+            Guarded.run(this::failed, "add loot to a boss station", () -> ChartVanillaLoot.addToFleet(station, true, chartContext, tier));
         }
 
         private void anchorStation(CampaignFleetAPI station, SectorEntityToken anchor, Random stationRandom) {

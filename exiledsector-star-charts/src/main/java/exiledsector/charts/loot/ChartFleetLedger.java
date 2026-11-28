@@ -28,6 +28,47 @@ public final class ChartFleetLedger {
         }
     }
 
+    public static void forgetStart(CampaignFleetAPI fleet) {
+        fleet.getMemoryWithoutUpdate().unset(ChartIds.START_DP_MEMORY_KEY);
+    }
+
+    public static boolean recordedOwnStart(MemoryAPI fleetMemory) {
+        return fleetMemory.contains(ChartIds.START_FP_MEMORY_KEY) && fleetMemory.contains(ChartIds.START_DP_MEMORY_KEY);
+    }
+
+    public static float recordedStartFleetPoints(MemoryAPI fleetMemory) {
+        return fleetMemory.getFloat(ChartIds.START_FP_MEMORY_KEY);
+    }
+
+    public static void raiseStart(MemoryAPI fleetMemory, float addedFleetPoints, float addedDeploymentPoints) {
+        raise(fleetMemory, ChartIds.START_FP_MEMORY_KEY, addedFleetPoints);
+        raise(fleetMemory, ChartIds.START_DP_MEMORY_KEY, addedDeploymentPoints);
+    }
+
+    private static void raise(MemoryAPI memory, String key, float added) {
+        memory.set(key, memory.getFloat(key) + added);
+    }
+
+    public static boolean absorb(CampaignFleetAPI absorbingFleet, CampaignFleetAPI absorbedFleet) {
+        MemoryAPI absorbingMemory = absorbingFleet.getMemoryWithoutUpdate();
+        MemoryAPI absorbedMemory = absorbedFleet.getMemoryWithoutUpdate();
+        if (!absorbingMemory.contains(ChartIds.START_DP_MEMORY_KEY) || !absorbedMemory.contains(ChartIds.START_DP_MEMORY_KEY)) {
+            return false;
+        }
+        sumInto(absorbingMemory, absorbedMemory, ChartIds.START_DP_MEMORY_KEY);
+        sumInto(absorbingMemory, absorbedMemory, ChartIds.START_FP_MEMORY_KEY);
+        sumInto(absorbingMemory, absorbedMemory, ChartIds.LOOT_DP_PAID_MEMORY_KEY);
+        absorbingMemory.set(LOOT_FLEETS_MEMORY_KEY, lootFleets(absorbingFleet) + lootFleets(absorbedFleet));
+        return true;
+    }
+
+    public static void sumInto(MemoryAPI absorbingMemory, MemoryAPI absorbedMemory, String key) {
+        float sum = Math.max(0f, absorbingMemory.getFloat(key)) + Math.max(0f, absorbedMemory.getFloat(key));
+        if (sum > 0f) {
+            absorbingMemory.set(key, sum);
+        }
+    }
+
     static float deploymentPoints(CampaignFleetAPI fleet) {
         FleetDataAPI fleetData = fleet == null ? null : fleet.getFleetData();
         if (fleetData == null) {
@@ -80,7 +121,7 @@ public final class ChartFleetLedger {
             siteMemory.set(ChartIds.START_FP_MEMORY_KEY, (float) fleet.getFleetPoints());
         }
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
-        fleetMemory.set(ChartIds.fleetRunKey(run.runId()), true);
+        ChartFleetMarks.markInRun(fleetMemory, run.runId());
         fleetMemory.set(ChartIds.DEFENDED_SITE_MEMORY_KEY, site);
         if (!siteMemory.getBoolean(ChartIds.DEFENDER_LOOT_ADDED_MEMORY_KEY)) {
             ChartVanillaLoot.addToFleet(fleet, false, ChartRunEffects.contextOf(run), run.tier());
@@ -143,7 +184,7 @@ public final class ChartFleetLedger {
     public static ChartRun liveRunOf(CampaignFleetAPI fleet) {
         ChartRun run = ChartRuns.live();
         MemoryAPI fleetMemory = run == null ? null : fleet.getMemoryWithoutUpdate();
-        return fleetMemory != null && fleetMemory.getBoolean(ChartIds.fleetRunKey(run.runId())) ? run : null;
+        return fleetMemory != null && ChartFleetMarks.inRun(fleetMemory, run.runId()) ? run : null;
     }
 
     public static boolean isBoss(CampaignFleetAPI fleet, ChartRun run) {

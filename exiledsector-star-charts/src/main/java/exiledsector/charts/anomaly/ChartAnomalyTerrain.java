@@ -3,13 +3,17 @@ package exiledsector.charts.anomaly;
 import com.fs.starfarer.api.impl.campaign.terrain.BaseTerrain;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.compat.FirstFailureLog;
+import exiledsector.compat.Guarded;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.ui.VanillaText;
+import org.apache.log4j.Logger;
 
 public abstract class ChartAnomalyTerrain extends BaseTerrain {
 
     protected static final float TOOLTIP_PAD = 10f;
+    private static final FirstFailureLog ADVANCE_FAILURES = FirstFailureLog.errors(Logger.getLogger(ChartAnomalyTerrain.class));
 
     protected abstract String nameKey();
 
@@ -30,8 +34,16 @@ public abstract class ChartAnomalyTerrain extends BaseTerrain {
         if (amount <= 0f || entity == null || entity.getContainingLocation() == null || isGone()) {
             return;
         }
-        super.advance(amount);
-        advanceLive(amount);
+        Guarded.run(this::advanceFailed, "update", () -> {
+            super.advance(amount);
+            advanceLive(amount);
+        });
+    }
+
+    private void advanceFailed(String what, Throwable cause) {
+        String failure = "[ExiledSector] The " + getClass().getSimpleName() + " terrain failed to " + what;
+        ADVANCE_FAILURES.reportThenDebug(getClass().getName(), failure + "; later failures of this terrain are logged at debug level", failure + " again",
+                cause);
     }
 
     @Override

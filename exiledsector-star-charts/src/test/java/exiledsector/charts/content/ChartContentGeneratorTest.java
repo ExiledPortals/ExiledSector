@@ -141,7 +141,7 @@ class ChartContentGeneratorTest {
         ChartContent first = generate(7L, 9);
         List<String> firstTypes = List.copyOf(engine.salvageTypes);
         List<Float> firstPower = engine.fleetParams.stream().map(params -> params.combatPts).toList();
-        List<String> firstSeeds = engine.fleets.stream().map(fleet -> ChartIds.fleetSeed(fleet.getMemoryWithoutUpdate())).toList();
+        List<String> firstSeeds = engine.fleets.stream().map(fleet -> ChartFleetMarks.seedOf(fleet.getMemoryWithoutUpdate())).toList();
         engine = FakeChartContentEngine.install(new FakeChartContentEngine().offering(-4000f, 0f, 0f, 5000f, 0f, -5000f));
 
         ChartContent second = generate(7L, 9);
@@ -149,7 +149,7 @@ class ChartContentGeneratorTest {
         assertEquals(first, second);
         assertEquals(firstTypes, engine.salvageTypes);
         assertEquals(firstPower, engine.fleetParams.stream().map(params -> params.combatPts).toList());
-        assertEquals(firstSeeds, engine.fleets.stream().map(fleet -> ChartIds.fleetSeed(fleet.getMemoryWithoutUpdate())).toList());
+        assertEquals(firstSeeds, engine.fleets.stream().map(fleet -> ChartFleetMarks.seedOf(fleet.getMemoryWithoutUpdate())).toList());
     }
 
     @Test
@@ -198,7 +198,7 @@ class ChartContentGeneratorTest {
             boolean boss = fleet.getMemoryWithoutUpdate().getBoolean(ChartIds.BOSS_MEMORY_KEY);
             assertEquals(boss, fleet.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE));
             assertEquals(6, fleet.getMemoryWithoutUpdate().get(ChartIds.TIER_MEMORY_KEY));
-            assertNotNull(ChartIds.fleetSeed(fleet.getMemoryWithoutUpdate()));
+            assertNotNull(ChartFleetMarks.seedOf(fleet.getMemoryWithoutUpdate()));
             assertTrue(fleet.getMemoryWithoutUpdate().getBoolean(ChartIds.fleetRunKey(RUN_ID)));
             assertTrue(fleet.hasTag(ChartIds.runTag(RUN_ID)));
             assertTrue(fleet.hasTag(ChartIds.ENTITY_TAG));
@@ -803,7 +803,7 @@ class ChartContentGeneratorTest {
         CampaignFleetAPI boss = bosses.stream().filter(fleet -> fleet.getId().equals(content.bossFleetId())).findFirst().orElseThrow();
         CampaignFleetAPI twin = bosses.get(bosses.get(0) == boss ? 1 : 0);
         assertEquals(engine.fleetParams.get(engine.fleets.indexOf(boss)).combatPts, engine.fleetParams.get(engine.fleets.indexOf(twin)).combatPts, 0.001f);
-        assertNotEquals(ChartIds.fleetSeed(boss.getMemoryWithoutUpdate()), ChartIds.fleetSeed(twin.getMemoryWithoutUpdate()));
+        assertNotEquals(ChartFleetMarks.seedOf(boss.getMemoryWithoutUpdate()), ChartFleetMarks.seedOf(twin.getMemoryWithoutUpdate()));
         assertTrue(inSystem.contains(twin));
         verify(twin).setExtendedDetectedAtRange(ChartFleetVisibility.REVEAL_EXTENDED_RANGE);
         assertEquals(ChartContentGenerator.TWIN_OFFSET, Vector2f.sub(boss.getLocation(), twin.getLocation(), new Vector2f()).length(), 1f);

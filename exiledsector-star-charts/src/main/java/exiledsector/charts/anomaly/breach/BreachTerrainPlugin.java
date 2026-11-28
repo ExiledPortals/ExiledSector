@@ -184,20 +184,16 @@ public class BreachTerrainPlugin extends CircularAnomalyTerrain {
             return;
         }
         daysSinceTick += Global.getSector().getClock().convertToDays(amount);
-        try {
-            elapse(amount);
-            if (drifts && !closed) {
-                driftTowardPlayer(amount);
-            }
-            if (closed || daysSinceTick < TICK_DAYS) {
-                return;
-            }
-            float days = daysSinceTick;
-            daysSinceTick = 0f;
-            tick(days);
-        } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] The Spatial Breach in Star Chart run " + runId + " failed to update", e);
+        elapse(amount);
+        if (drifts && !closed) {
+            driftTowardPlayer(amount);
         }
+        if (closed || daysSinceTick < TICK_DAYS) {
+            return;
+        }
+        float days = daysSinceTick;
+        daysSinceTick = 0f;
+        tick(days);
     }
 
     private void makeCoreUnclickable() {

@@ -14,8 +14,40 @@ public final class ChartFleetMarks {
         return memory != null && memory.contains(ChartIds.TIER_MEMORY_KEY);
     }
 
+    public static void markRunFleet(MemoryAPI memory, String runId, int tier, long fleetSeed) {
+        memory.set(ChartIds.TIER_MEMORY_KEY, tier);
+        memory.set(ChartIds.SEED_MEMORY_KEY, Long.toString(fleetSeed, Character.MAX_RADIX));
+        markInRun(memory, runId);
+    }
+
+    public static void markInRun(MemoryAPI memory, String runId) {
+        memory.set(ChartIds.fleetRunKey(runId), true);
+    }
+
+    public static boolean inRun(MemoryAPI memory, String runId) {
+        return memory != null && memory.getBoolean(ChartIds.fleetRunKey(runId));
+    }
+
+    public static Integer tierOrNull(MemoryAPI memory) {
+        return memory != null && memory.get(ChartIds.TIER_MEMORY_KEY) instanceof Number storedTier ? storedTier.intValue() : null;
+    }
+
     public static int tierOf(MemoryAPI memory, int fallback) {
-        return memory.get(ChartIds.TIER_MEMORY_KEY) instanceof Number storedTier ? storedTier.intValue() : fallback;
+        Integer storedTier = tierOrNull(memory);
+        return storedTier != null ? storedTier : fallback;
+    }
+
+    public static String seedOf(MemoryAPI memory) {
+        Object stored = memory == null ? null : memory.get(ChartIds.SEED_MEMORY_KEY);
+        return stored instanceof String seed && !seed.isEmpty() ? seed : null;
+    }
+
+    public static void markBoss(MemoryAPI memory) {
+        memory.set(ChartIds.BOSS_MEMORY_KEY, true);
+    }
+
+    public static boolean hasBossMark(MemoryAPI memory) {
+        return memory != null && Boolean.TRUE.equals(memory.get(ChartIds.BOSS_MEMORY_KEY));
     }
 
     public static int strengthBonus(MemoryAPI memory) {
