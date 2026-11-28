@@ -1,14 +1,15 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.i18n.Translation;
+import exiledsector.skills.skilleffect.Countdown;
 import exiledsector.skills.skilleffect.PlayerStatus;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.StatMode;
+import exiledsector.skills.skilleffect.SystemActivation;
 
 import java.awt.Color;
 import java.util.EnumSet;
@@ -30,9 +31,9 @@ final class SolarisOverdriveListener extends ShipCombatListener implements Advan
             ScaledBonus.percent(WeaponStatFamily.RATE_OF_FIRE.target(WeaponScope.ALL), RATE_OF_FIRE_PERCENT_KEY));
 
     private final PlayerStatus status;
-    private boolean systemWasActive;
-    private float remainingSeconds;
-    private float cooldownRemaining;
+    private final SystemActivation systemActivation = new SystemActivation();
+    private final Countdown overdrive = new Countdown();
+    private final Countdown cooldown = new Countdown();
 
     SolarisOverdriveListener(ShipAPI ownerShip) {
         super(ownerShip, MOD_ID_PREFIX);
@@ -40,7 +41,7 @@ final class SolarisOverdriveListener extends ShipCombatListener implements Advan
     }
 
     boolean overdriven() {
-        return remainingSeconds > 0f;
+        return overdrive.isRunning();
     }
 
     @Override
@@ -51,16 +52,14 @@ final class SolarisOverdriveListener extends ShipCombatListener implements Advan
             }
             return;
         }
-        cooldownRemaining = Math.max(0f, cooldownRemaining - amount);
-        boolean systemActive = systemActive(ownerShip.getSystem());
-        if (systemActive && !systemWasActive && cooldownRemaining <= 0f) {
+        cooldown.advance(amount);
+        if (systemActivation.justActivated(ownerShip) && !cooldown.isRunning()) {
             start();
         }
-        systemWasActive = systemActive;
         if (!overdriven()) {
             return;
         }
-        remainingSeconds -= amount;
+        overdrive.advance(amount);
         if (!overdriven()) {
             end();
             return;
@@ -69,22 +68,18 @@ final class SolarisOverdriveListener extends ShipCombatListener implements Advan
         showStatus();
     }
 
-    static boolean systemActive(ShipSystemAPI system) {
-        return system != null && system.isActive();
-    }
-
     private void start() {
         float seconds = magnitude(SECONDS_KEY);
         if (seconds <= 0f) {
             return;
         }
-        remainingSeconds = seconds;
-        cooldownRemaining = COOLDOWN_SECONDS;
+        overdrive.start(seconds);
+        cooldown.start(COOLDOWN_SECONDS);
         OVERDRIVE_BONUS.apply(ownerShip.getMutableStats(), modId, 1f);
     }
 
     private void end() {
-        remainingSeconds = 0f;
+        overdrive.stop();
         OVERDRIVE_BONUS.remove(ownerShip.getMutableStats(), modId);
         ownerShip.setWeaponGlow(0f, WEAPON_GLOW_COLOR, GLOWING_WEAPONS);
     }

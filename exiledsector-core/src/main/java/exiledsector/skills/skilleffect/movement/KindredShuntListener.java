@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.skills.skilleffect.Countdown;
 import exiledsector.skills.skilleffect.Flagships;
 import exiledsector.skills.skilleffect.ForcedPhase;
 import exiledsector.skills.skilleffect.ShipCombatListener;
@@ -22,7 +23,7 @@ final class KindredShuntListener extends ShipCombatListener implements Advanceab
     private static final float CHECK_SECONDS = 0.25f;
 
     private final TickTimer checkTimer = new TickTimer(CHECK_SECONDS);
-    private float cooldownSecondsLeft;
+    private final Countdown cooldown = new Countdown();
     private ShipAPI shuntTarget;
     private float shuntSeconds;
 
@@ -51,12 +52,12 @@ final class KindredShuntListener extends ShipCombatListener implements Advanceab
 
     @Override
     public void advance(float amount) {
-        cooldownSecondsLeft = Math.max(0f, cooldownSecondsLeft - amount);
+        cooldown.advance(amount);
         if (shuntTarget != null) {
             continueShunt(amount);
             return;
         }
-        if (cooldownSecondsLeft > 0f || !checkTimer.advance(amount) || !canShunt()) {
+        if (cooldown.isRunning() || !checkTimer.advance(amount) || !canShunt()) {
             return;
         }
         ShipAPI flagship = Flagships.deployedFlagshipOf(ownerShip);
@@ -64,7 +65,7 @@ final class KindredShuntListener extends ShipCombatListener implements Advanceab
                 && flagshipNeedsHelp(flagship.getHullLevel(), magnitude(HULL_THRESHOLD_PERCENT_KEY)) && farFrom(flagship)) {
             shuntTarget = flagship;
             shuntSeconds = 0f;
-            cooldownSecondsLeft = COOLDOWN_SECONDS;
+            cooldown.start(COOLDOWN_SECONDS);
         }
     }
 

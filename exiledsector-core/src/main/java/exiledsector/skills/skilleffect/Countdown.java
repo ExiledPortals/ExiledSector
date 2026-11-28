@@ -1,6 +1,6 @@
 package exiledsector.skills.skilleffect;
 
-public final class Taper {
+public final class Countdown {
 
     private float durationSeconds;
     private float secondsLeft;
@@ -14,12 +14,18 @@ public final class Taper {
         secondsLeft = 0f;
     }
 
-    public void advance(float amount) {
-        secondsLeft = Math.max(0f, secondsLeft - amount);
+    public float advance(float amount) {
+        float elapsedSeconds = Math.max(0f, Math.min(amount, secondsLeft));
+        secondsLeft -= elapsedSeconds;
+        return elapsedSeconds;
     }
 
     public boolean isRunning() {
         return secondsLeft > 0f;
+    }
+
+    public float secondsLeft() {
+        return secondsLeft;
     }
 
     public float share() {

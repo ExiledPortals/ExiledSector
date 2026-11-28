@@ -7,10 +7,10 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
+import exiledsector.skills.CombatGate;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.HitDamageRestorer;
 import exiledsector.skills.skilleffect.HullLoss;
@@ -146,8 +146,7 @@ final class PhaseEntangledWingsListener implements DamageTakenModifier, DamageLi
 
     private static boolean carrierSystemActive(ShipAPI ship) {
         ShipAPI carrier = CombatQueries.carrierOf(ship);
-        ShipSystemAPI system = carrier == null ? null : carrier.getSystem();
-        return system != null && system.isActive();
+        return carrier != null && CombatGate.SYSTEM_ACTIVE.holds(carrier);
     }
 
     private static boolean hasShieldRoom(ShipAPI ship) {
