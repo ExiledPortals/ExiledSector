@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -47,6 +49,34 @@ class CsvRowsTest {
     void entriesAreTrimmedAndBlanksDropped() {
         assertEquals(List.of("hegemony", "luddic_church"), CsvRows.entries(" hegemony ; ;luddic_church;"));
         assertEquals(List.of(), CsvRows.entries(""));
+    }
+
+    @Test
+    void weightedEntriesSplitAtTheFirstSeparatorAndTrimBothSides() {
+        List<CsvRows.WeightedEntry> parsed = CsvRows.weightedEntries(" armour : 2 ; hull; flux:x; :3; beam:; kinetic:1:2", 1f);
+
+        assertEquals(List.of(
+                new CsvRows.WeightedEntry("armour", 2f, "armour : 2"),
+                new CsvRows.WeightedEntry("hull", 1f, "hull"),
+                new CsvRows.WeightedEntry("flux", Float.NaN, "flux:x"),
+                new CsvRows.WeightedEntry("", 3f, ":3"),
+                new CsvRows.WeightedEntry("beam", Float.NaN, "beam:"),
+                new CsvRows.WeightedEntry("kinetic", Float.NaN, "kinetic:1:2")), parsed);
+    }
+
+    @Test
+    void aBareEntryTakesTheGivenWeight() {
+        assertEquals(List.of(new CsvRows.WeightedEntry("hull", Float.NaN, "hull")), CsvRows.weightedEntries("hull", Float.NaN));
+        assertEquals(List.of(), CsvRows.weightedEntries(" ; ", 1f));
+    }
+
+    @Test
+    void weightsReportMalformedNegativeAndUnknownEntries() throws Exception {
+        CsvRows csv = new CsvRows("data/test.csv");
+        JSONObject row = new JSONObject().put("picks", "a:2; b; c:-1; d:x; e:3");
+
+        assertEquals(Map.of("a", 2f, "b", 1f), csv.weights(row, "picks", "region", Set.of("a", "b", "c", "d")));
+        assertEquals(List.of("region picks = 'c:-1'", "region picks = 'd:x'", "region picks = 'e:3 (unknown id)'"), csv.problems());
     }
 
     @Test

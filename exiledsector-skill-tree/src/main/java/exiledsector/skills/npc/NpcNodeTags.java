@@ -2,6 +2,9 @@ package exiledsector.skills.npc;
 
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvRows.WeightedEntry;
+import exiledsector.data.CsvTable;
+import exiledsector.data.EnumKeys;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.tags.ShipProfile;
 import org.apache.log4j.Logger;
@@ -17,7 +20,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class NpcNodeTags {
 
@@ -30,9 +32,9 @@ public final class NpcNodeTags {
     private static final String NEVER_COLUMN = "never";
     private static final String FIRST_COLUMN = "first";
     private static final String ALWAYS_NEVER = "true";
-    private static final String DEFAULT_WEIGHT = "1";
+    private static final float DEFAULT_WEIGHT = 1f;
     private static final Logger LOG = Logger.getLogger(NpcNodeTags.class);
-    private static final AtomicReference<Loaded> LOADED = new AtomicReference<>(Loaded.EMPTY);
+    private static final CsvTable<Loaded> LOADED = new CsvTable<>(DATA_PATH, TYPE_COLUMN, LOG, Loaded.EMPTY, (csv, rows) -> parseTable(rows));
 
     private record Loaded(Map<String, Map<String, Float>> tagsByType, Set<String> neverTakenTypeIds,
                           Map<String, Set<NpcRoleFact>> neverTakenFactsByType, Map<String, Set<NpcRoleFact>> firstFactsByType) {
@@ -43,19 +45,19 @@ public final class NpcNodeTags {
     }
 
     public static void load() {
-        ModCsv.load(TYPE_COLUMN, DATA_PATH, LOG, NpcNodeTags::register);
+        LOADED.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        LOADED.register(rows);
+    }
+
+    private static Loaded parseTable(JSONArray rows) throws JSONException {
         Map<String, Map<String, Float>> tagsByType = new HashMap<>();
         Set<String> neverTakenTypeIds = new HashSet<>();
         Map<String, Set<NpcRoleFact>> neverTakenFactsByType = new HashMap<>();
         Map<String, Set<NpcRoleFact>> firstFactsByType = new HashMap<>();
-        ModCsv.forEach(rows, (index, row) -> {
-            String typeId = ModCsv.text(row, TYPE_COLUMN);
-            if (typeId.isEmpty()) {
-                return;
-            }
+        CsvRows.forEachIdRow(rows, TYPE_COLUMN, (typeId, row) -> {
             Map<String, Float> tags = parseTags(typeId, ModCsv.text(row, TAGS_COLUMN));
             if (!tags.isEmpty()) {
                 tagsByType.put(typeId, Collections.unmodifiableMap(new TreeMap<>(tags)));
@@ -74,12 +76,12 @@ public final class NpcNodeTags {
                 firstFactsByType.put(typeId, Set.copyOf(firstFacts));
             }
         });
-        LOADED.set(new Loaded(Map.copyOf(tagsByType), Set.copyOf(neverTakenTypeIds), Map.copyOf(neverTakenFactsByType),
-                Map.copyOf(firstFactsByType)));
+        return new Loaded(Map.copyOf(tagsByType), Set.copyOf(neverTakenTypeIds), Map.copyOf(neverTakenFactsByType),
+                Map.copyOf(firstFactsByType));
     }
 
     public static void clear() {
-        LOADED.set(Loaded.EMPTY);
+        LOADED.clear();
     }
 
     public static Map<String, Float> of(SkillType type) {
@@ -127,16 +129,14 @@ public final class NpcNodeTags {
 
     static Map<String, Float> parseTags(String typeId, String tagsText) {
         Map<String, Float> weightByTag = new LinkedHashMap<>();
-        for (String entry : CsvRows.entries(tagsText)) {
-            String[] parts = entry.split(CsvRows.WEIGHT_SEPARATOR);
-            String tag = parts[0].trim();
-            float weight = parts.length == 2 ? CsvRows.numberOrNaN(parts[1].trim()) : CsvRows.numberOrNaN(DEFAULT_WEIGHT);
-            if (!isNpcTag(tag) || parts.length > 2 || Float.isNaN(weight) || weight == 0f || Math.abs(weight) > MAX_WEIGHT) {
-                LOG.warn("Ignoring NPC tag '" + entry.trim() + "' for " + typeId + " in " + DATA_PATH
+        for (WeightedEntry entry : CsvRows.weightedEntries(tagsText, DEFAULT_WEIGHT)) {
+            float weight = entry.weight();
+            if (!isNpcTag(entry.key()) || Float.isNaN(weight) || weight == 0f || Math.abs(weight) > MAX_WEIGHT) {
+                LOG.warn("Ignoring NPC tag '" + entry.text() + "' for " + typeId + " in " + DATA_PATH
                         + ": expected tag or tag:weight with a tag from " + VOCABULARY + " and a weight from -1 to 1 other than 0");
                 continue;
             }
-            weightByTag.put(tag, weight);
+            weightByTag.put(entry.key(), weight);
         }
         return weightByTag;
     }
@@ -147,7 +147,7 @@ public final class NpcNodeTags {
             NpcRoleFact fact = NpcRoleFact.byId(entry.trim());
             if (fact == null) {
                 LOG.warn("Ignoring " + column + " '" + entry.trim() + "' for " + typeId + " in " + DATA_PATH
-                        + ": expected ship facts from " + List.of(NpcRoleFact.values()).stream().map(NpcRoleFact::id).toList());
+                        + ": expected ship facts from " + EnumKeys.keys(NpcRoleFact.class));
                 continue;
             }
             facts.add(fact);

@@ -28,6 +28,9 @@ public final class CsvRows {
         void accept(String id, JSONObject row) throws JSONException;
     }
 
+    public record WeightedEntry(String key, float weight, String text) {
+    }
+
     public CsvRows(String path) {
         this.path = path;
     }
@@ -59,6 +62,17 @@ public final class CsvRows {
             }
         }
         return entries;
+    }
+
+    public static List<WeightedEntry> weightedEntries(String listText, float bareWeight) {
+        List<WeightedEntry> weightedEntries = new ArrayList<>();
+        for (String entry : entries(listText)) {
+            int separator = entry.indexOf(WEIGHT_SEPARATOR);
+            String key = separator < 0 ? entry : entry.substring(0, separator).trim();
+            float weight = separator < 0 ? bareWeight : numberOrNaN(entry.substring(separator + 1).trim());
+            weightedEntries.add(new WeightedEntry(key, weight, entry));
+        }
+        return weightedEntries;
     }
 
     public static float numberOrNaN(String numberText) {
@@ -140,14 +154,13 @@ public final class CsvRows {
 
     public Map<String, Float> weights(JSONObject row, String column, String rowLabel, Set<String> knownIds, boolean negativeAllowed) {
         Map<String, Float> weights = new LinkedHashMap<>();
-        for (String entry : entries(ModCsv.text(row, column))) {
-            int separator = entry.indexOf(WEIGHT_SEPARATOR);
-            String id = separator < 0 ? entry : entry.substring(0, separator).trim();
-            float weight = separator < 0 ? 1f : numberOrNaN(entry.substring(separator + 1).trim());
+        for (WeightedEntry entry : weightedEntries(ModCsv.text(row, column), 1f)) {
+            String id = entry.key();
+            float weight = entry.weight();
             if (id.isEmpty() || Float.isNaN(weight) || Float.isInfinite(weight) || weight < 0f && !negativeAllowed) {
-                problem(rowLabel, column, entry);
+                problem(rowLabel, column, entry.text());
             } else if (knownIds != null && !knownIds.contains(id)) {
-                problem(rowLabel, column, entry + " (unknown id)");
+                problem(rowLabel, column, entry.text() + " (unknown id)");
             } else {
                 weights.put(id, weight);
             }

@@ -7,6 +7,7 @@ import exiledsector.ModCsv;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvRows.WeightedEntry;
 import exiledsector.data.EnumKeys;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -71,15 +72,13 @@ public final class ChartNpcFocus {
 
     static Map<String, Float> parseFocus(String statId, String focusText) {
         Map<String, Float> weightByTag = new LinkedHashMap<>();
-        for (String entry : CsvRows.entries(focusText)) {
-            String[] parts = entry.split(CsvRows.WEIGHT_SEPARATOR);
-            String tag = parts[0].trim();
-            float weight = parts.length == 2 ? CsvRows.numberOrNaN(parts[1].trim()) : Float.NaN;
-            if (tag.isEmpty() || Float.isNaN(weight) || weight <= 0f) {
-                LOG.warn("Ignoring focus '" + entry.trim() + "' for " + statId + " in " + DATA_PATH + ": expected tag:weight with a positive weight");
+        for (WeightedEntry entry : CsvRows.weightedEntries(focusText, Float.NaN)) {
+            float weight = entry.weight();
+            if (entry.key().isEmpty() || Float.isNaN(weight) || weight <= 0f) {
+                LOG.warn("Ignoring focus '" + entry.text() + "' for " + statId + " in " + DATA_PATH + ": expected tag:weight with a positive weight");
                 continue;
             }
-            weightByTag.put(tag, weight);
+            weightByTag.put(entry.key(), weight);
         }
         return weightByTag;
     }
