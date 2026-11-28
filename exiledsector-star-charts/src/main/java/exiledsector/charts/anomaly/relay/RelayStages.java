@@ -84,7 +84,7 @@ public final class RelayStages {
     }
 
     public static int extraStages(ChartGenContext context) {
-        return context == null ? 0 : Math.max(0, Math.round(context.anomalyPercent(RelayNetwork.STAGES_KEY)));
+        return ChartGenContext.orNone(context).anomalyCount(RelayNetwork.STAGES_KEY);
     }
 
     public static AtlasRunNode join(AtlasRunNode node, AtlasGenerator generator, AtlasState state, AtlasCell cell) {

@@ -22,8 +22,8 @@ record FeedstockOdds(Map<InfusedFeedstock, Float> reducedChancePercents, boolean
     static FeedstockOdds of(ChartGenContext context) {
         ChartGenContext lines = ChartGenContext.orNone(context);
         Map<InfusedFeedstock, Float> reduced = new EnumMap<>(InfusedFeedstock.class);
-        CHANCE_LINES.forEach((feedstock, line) -> reduced.put(feedstock, lines.anomalyPercent(line.anomalyTuningKey())));
-        return new FeedstockOdds(reduced, lines.anomalyPercent(SupplyConvoy.MIXED_MANIFEST_KEY) > 0f,
+        CHANCE_LINES.forEach((feedstock, line) -> reduced.put(feedstock, lines.anomalyPercent(line)));
+        return new FeedstockOdds(reduced, lines.anomalyOn(SupplyConvoy.MIXED_MANIFEST_KEY),
                 lines.anomalyPercent(SupplyConvoy.DOUBLE_FEEDSTOCK_KEY) / ChartGenContext.PERCENT);
     }
 

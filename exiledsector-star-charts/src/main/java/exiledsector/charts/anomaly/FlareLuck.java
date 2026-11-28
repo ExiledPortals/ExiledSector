@@ -34,8 +34,8 @@ public final class FlareLuck {
             return Luck.NONE;
         }
         ChartGenContext tuning = ChartGenContext.orNone(context);
-        int luckyModifiers = REWARD_LUCKY_MODIFIERS + count(tuning, LUCKY_MODIFIERS_KEY) + geomagneticSurgeModifiers(tuning, anomalyIds);
-        return new Luck(luckyModifiers, isOn(tuning, ALL_LUCKY_KEY), isOn(tuning, LUCKY_IMPLICITS_KEY), rolls(tuning, anomalyIds));
+        int luckyModifiers = REWARD_LUCKY_MODIFIERS + tuning.anomalyCount(LUCKY_MODIFIERS_KEY) + geomagneticSurgeModifiers(tuning, anomalyIds);
+        return new Luck(luckyModifiers, tuning.anomalyOn(ALL_LUCKY_KEY), tuning.anomalyOn(LUCKY_IMPLICITS_KEY), rolls(tuning, anomalyIds));
     }
 
     private static int geomagneticSurgeModifiers(ChartGenContext tuning, Collection<String> anomalyIds) {
@@ -70,13 +70,5 @@ public final class FlareLuck {
 
     private static boolean hasFlares(Collection<String> anomalyIds) {
         return anomalyIds != null && anomalyIds.contains(StellarFlares.ANOMALY_ID);
-    }
-
-    private static int count(ChartGenContext context, String key) {
-        return Math.max(0, Math.round(context.anomalyPercent(key)));
-    }
-
-    private static boolean isOn(ChartGenContext context, String key) {
-        return context.anomalyPercent(key) > 0f;
     }
 }

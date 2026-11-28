@@ -20,7 +20,7 @@ final class ConvoyBoltHole {
     }
 
     static boolean isOn(ChartGenContext context) {
-        return ChartGenContext.orNone(context).anomalyPercent(SupplyConvoy.EXCAVATION_DELIVERY_KEY) > 0f;
+        return ChartGenContext.orNone(context).anomalyOn(SupplyConvoy.EXCAVATION_DELIVERY_KEY);
     }
 
     static void reroute(List<ConvoyState> convoys, List<String> sitePlanetIds) {

@@ -32,27 +32,27 @@ final class RelayTuning {
     }
 
     static int onwardSystems(ChartGenContext context) {
-        return Math.max(1, count(context, ONWARD_SYSTEMS_KEY));
+        return Math.max(1, context.anomalyCount(ONWARD_SYSTEMS_KEY));
     }
 
     static int choiceCount(ChartGenContext context) {
-        return OfficerRewardPool.OFFER_COUNT + count(context, EXTRA_CHOICES_KEY);
+        return OfficerRewardPool.OFFER_COUNT + context.anomalyCount(EXTRA_CHOICES_KEY);
     }
 
     static int rewardCopies(ChartGenContext context) {
-        return 1 + count(context, EXTRA_REWARD_COPIES_KEY);
+        return 1 + context.anomalyCount(EXTRA_REWARD_COPIES_KEY);
     }
 
     static int extraScars(ChartGenContext context) {
-        return count(context, EXTRA_SCARS_KEY);
+        return context.anomalyCount(EXTRA_SCARS_KEY);
     }
 
     static int extraRelays(ChartGenContext context) {
-        return Math.min(count(context, EXTRA_RELAYS_KEY), RelayRules.MAX_RELAYS - RelayKind.values().length);
+        return Math.min(context.anomalyCount(EXTRA_RELAYS_KEY), RelayRules.MAX_RELAYS - RelayKind.values().length);
     }
 
     static int scarRewards(ChartGenContext context, int relayScars) {
-        return count(context, SCAR_REWARDS_KEY) * (relayScars / SCARS_PER_EXTRA_REWARD);
+        return context.anomalyCount(SCAR_REWARDS_KEY) * (relayScars / SCARS_PER_EXTRA_REWARD);
     }
 
     static float stageUniqueChance(ChartGenContext context) {
@@ -60,14 +60,10 @@ final class RelayTuning {
     }
 
     static boolean sharedBroadcast(ChartGenContext context) {
-        return count(context, SHARED_BROADCAST_KEY) > 0;
+        return context.anomalyCount(SHARED_BROADCAST_KEY) > 0;
     }
 
     static boolean fullArray(ChartGenContext context) {
-        return count(context, FULL_ARRAY_KEY) > 0;
-    }
-
-    private static int count(ChartGenContext context, String key) {
-        return context == null ? 0 : Math.max(0, Math.round(context.anomalyPercent(key)));
+        return context.anomalyCount(FULL_ARRAY_KEY) > 0;
     }
 }

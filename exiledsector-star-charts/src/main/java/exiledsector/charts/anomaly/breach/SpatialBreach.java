@@ -69,7 +69,7 @@ public final class SpatialBreach implements ContentPlacer, RunParticipant, LootS
         }
         int cacheCount = BreachRules.cacheCount(site.tier(), context.anomalyMult(CACHE_KEY));
         List<BreachRules.CacheSite> caches = BreachRules.cacheSites(centre, growth.maxRadius(), cacheCount, site::isClear, site.random(CACHE_SALT));
-        Vector2f incursionAt = BreachLines.on(context, BreachLines.INCURSION_KEY)
+        Vector2f incursionAt = context.anomalyOn(BreachLines.INCURSION_KEY)
                 ? BreachRules.incursionSite(centre, growth.maxRadius(), site::isClear, site.random(INCURSION_SALT)) : null;
         BreachTerrainPlugin.Params params = new BreachTerrainPlugin.Params(site.runId(), site.tier(), growth, caches,
                 context.anomalyMult(CACHE_ITEM_KEY), site.random(SPAWN_SALT).nextLong(), BreachTuning.from(context, incursionAt));
@@ -123,7 +123,7 @@ public final class SpatialBreach implements ContentPlacer, RunParticipant, LootS
         }
         ChartGenContext context = BreachLines.contextIn(location);
         float increasedPercent = context.anomalyPercent(BreachLines.WARPED_KEY) + context.anomalyPercent(BreachLines.FLEET_WARPED_KEY);
-        float anomalousShare = BreachLines.on(context, BreachLines.ANOMALOUS_WARPED_KEY) ? BreachBattles.anomalousShare() : 0f;
+        float anomalousShare = context.anomalyOn(BreachLines.ANOMALOUS_WARPED_KEY) ?BreachBattles.anomalousShare() : 0f;
         return BreachLoot.warped(item, BreachRules.battleWarpedChance(increasedPercent, anomalousShare));
     }
 

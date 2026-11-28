@@ -447,8 +447,28 @@ public final class ChartGenContext {
         return anomalyPercents.getOrDefault(tuningKey, 0f);
     }
 
+    public float anomalyPercent(ChartModifier line) {
+        return anomalyPercent(line.anomalyTuningKey());
+    }
+
     public float anomalyMult(String tuningKey) {
         return multiplier(anomalyPercent(tuningKey));
+    }
+
+    public boolean anomalyOn(String tuningKey) {
+        return anomalyPercent(tuningKey) > 0f;
+    }
+
+    public boolean anomalyOn(ChartModifier line) {
+        return anomalyOn(line.anomalyTuningKey());
+    }
+
+    public int anomalyCount(String tuningKey) {
+        return Math.max(0, Math.round(anomalyPercent(tuningKey)));
+    }
+
+    public int anomalyCount(ChartModifier line) {
+        return anomalyCount(line.anomalyTuningKey());
     }
 
     public Map<ChartFleetStat, Float> fleetStatMults() {

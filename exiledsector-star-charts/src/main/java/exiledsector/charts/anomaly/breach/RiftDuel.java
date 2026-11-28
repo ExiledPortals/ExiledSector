@@ -30,7 +30,7 @@ public record RiftDuel(int duplicatedRewards) {
     }
 
     static RiftDuel of(ChartGenContext context) {
-        return new RiftDuel(BreachLines.count(context, BreachLines.OFFICER_DUPLICATES_KEY));
+        return new RiftDuel(context.anomalyCount(BreachLines.OFFICER_DUPLICATES_KEY));
     }
 
     public Loot duplicatedLoot(AtlasOfficer officer, ChartRun run) {

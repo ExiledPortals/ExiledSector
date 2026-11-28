@@ -20,7 +20,7 @@ record SpoilsOfWar(int extraRewards) {
     }
 
     static SpoilsOfWar of(ChartGenContext context) {
-        return context == null ? NONE : new SpoilsOfWar(Math.round(context.anomalyPercent(EXTRA_REWARDS_KEY)));
+        return context == null ? NONE : new SpoilsOfWar(context.anomalyCount(EXTRA_REWARDS_KEY));
     }
 
     Loot extraLoot(SectorAPI sector, AtlasOfficer officer, ChartRun run) {

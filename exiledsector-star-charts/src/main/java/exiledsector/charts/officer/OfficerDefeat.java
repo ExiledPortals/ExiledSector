@@ -73,7 +73,7 @@ public final class OfficerDefeat {
     }
 
     static List<CarriedItem> keptAfterDefeat(List<CarriedItem> carried, ChartGenContext context, Random random) {
-        boolean losesOneType = context != null && context.anomalyPercent(LOSES_ONE_REWARD_TYPE_KEY) > 0f;
+        boolean losesOneType = context != null && context.anomalyOn(LOSES_ONE_REWARD_TYPE_KEY);
         return losesOneType ? withoutOneRewardType(carried, random) : List.of();
     }
 

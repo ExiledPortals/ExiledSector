@@ -12,18 +12,10 @@ public record MagneticStormTuning(boolean ionFrontAuroras, float ionFrontCraftin
             return NONE;
         }
         return new MagneticStormTuning(
-                flag(context, ChartModifier.CHART_MAGNETIC_STORM_ION_FRONT),
-                context.anomalyPercent(ChartModifier.CHART_MAGNETIC_STORM_ION_FRONT_CRAFTING_ITEM_PERCENT.anomalyTuningKey()),
-                flag(context, ChartModifier.CHART_MAGNETIC_STORM_FLARE_AURORAS),
-                count(context, ChartModifier.CHART_MAGNETIC_STORM_LUCKY_MODIFIERS));
-    }
-
-    private static boolean flag(ChartGenContext context, ChartModifier line) {
-        return context.anomalyPercent(line.anomalyTuningKey()) > 0f;
-    }
-
-    private static int count(ChartGenContext context, ChartModifier line) {
-        return Math.max(0, Math.round(context.anomalyPercent(line.anomalyTuningKey())));
+                context.anomalyOn(ChartModifier.CHART_MAGNETIC_STORM_ION_FRONT),
+                context.anomalyPercent(ChartModifier.CHART_MAGNETIC_STORM_ION_FRONT_CRAFTING_ITEM_PERCENT),
+                context.anomalyOn(ChartModifier.CHART_MAGNETIC_STORM_FLARE_AURORAS),
+                context.anomalyCount(ChartModifier.CHART_MAGNETIC_STORM_LUCKY_MODIFIERS));
     }
 
     public boolean setsOffAuroras() {

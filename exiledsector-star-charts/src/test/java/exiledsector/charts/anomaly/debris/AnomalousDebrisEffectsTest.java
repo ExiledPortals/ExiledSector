@@ -101,4 +101,14 @@ class AnomalousDebrisEffectsTest {
         assertEquals(new SleeperShips.Shares(30f, 30f, 30f), sleepers.sleeperShares());
         assertTrue(sleepers.breachField());
     }
+
+    @Test
+    void negativeCountLinesNeverTakeFieldsOrEngramsBelowNone() {
+        DebrisTuning negative = tuning(ChartModifier.CHART_EXTRA_ANOMALOUS_DEBRIS, -2, ChartModifier.CHART_ANOMALOUS_DEBRIS_CORRUPTED_ENGRAMS, -1,
+                ChartModifier.CHART_ANOMALOUS_DEBRIS_TWICE_CORRUPTED_ENGRAMS, -1);
+
+        assertEquals(0, negative.extraFields());
+        assertEquals(0, negative.corruptedEngrams());
+        assertEquals(0, negative.twiceCorruptedEngrams());
+    }
 }

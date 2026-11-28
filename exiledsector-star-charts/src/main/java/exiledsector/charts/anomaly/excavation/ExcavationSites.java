@@ -62,7 +62,7 @@ public final class ExcavationSites implements LayoutShaper, ContentPlacer, RunPa
         Random random = site.random(PLACEMENT_SALT);
         List<PlanetAPI> planets = new ArrayList<>(site.freePlanets(true).stream().filter(planet -> StateFields.fits(planet.getId())).toList());
         Collections.shuffle(planets, random);
-        int count = Math.min(planets.size(), ExcavationRules.siteCount(random, Math.round(site.context().anomalyPercent(EXTRA_KEY))));
+        int count = Math.min(planets.size(), ExcavationRules.siteCount(random, site.context().anomalyCount(EXTRA_KEY)));
         ExcavationTuning tuning = ExcavationTuning.of(site.context());
         List<ExcavationSite> placed = new ArrayList<>();
         for (int index = 0; index < count; index++) {

@@ -17,7 +17,7 @@ final class ConvoySupplyLines {
     }
 
     static boolean isOn(ChartGenContext context) {
-        return ChartGenContext.orNone(context).anomalyPercent(SupplyConvoy.OFFICER_FEEDSTOCK_KEY) > 0f;
+        return ChartGenContext.orNone(context).anomalyOn(SupplyConvoy.OFFICER_FEEDSTOCK_KEY);
     }
 
     static AtlasOfficer handOver(AtlasState state, ConvoyState convoy, Random random) {

@@ -68,6 +68,32 @@ class ChartGenContextTest {
         ChartTables.loadShipped();
     }
 
+    @Test
+    void anomalyLinesReadAsFlagsRoundedCountsAndPercents() {
+        ChartModifier raised = ChartModifier.CHART_ANOMALOUS_DEBRIS_REMNANT_SHIP_SHARE;
+        ChartModifier lowered = ChartModifier.CHART_ANOMALOUS_DEBRIS_THREAT_SHIP_SHARE;
+        ChartModifier halfway = ChartModifier.CHART_ANOMALOUS_DEBRIS_DWELLER_SHIP_SHARE;
+        ChartModifier belowHalf = ChartModifier.CHART_ANOMALOUS_DEBRIS_FLEET_SIZE_PERCENT;
+        ChartModifier missing = ChartModifier.CHART_ANOMALOUS_DEBRIS_CORRUPTED_FLEET_SIZE_PERCENT;
+        ChartGenContext context = ChartGenContext.of(List.of(new AppliedEffect(raised, 0.2f), new AppliedEffect(lowered, -3f),
+                new AppliedEffect(halfway, 2.5f), new AppliedEffect(belowHalf, 2.4f)));
+
+        assertEquals(-3f, context.anomalyPercent(lowered), TOLERANCE);
+        assertEquals(context.anomalyPercent(halfway.anomalyTuningKey()), context.anomalyPercent(halfway), TOLERANCE);
+        assertTrue(context.anomalyOn(raised));
+        assertFalse(context.anomalyOn(lowered));
+        assertFalse(context.anomalyOn(missing));
+        assertEquals(0, context.anomalyCount(raised));
+        assertEquals(0, context.anomalyCount(lowered));
+        assertEquals(3, context.anomalyCount(halfway));
+        assertEquals(2, context.anomalyCount(belowHalf));
+        assertEquals(0, context.anomalyCount(missing));
+        assertEquals(3, context.anomalyCount(halfway.anomalyTuningKey()));
+        assertTrue(context.anomalyOn(raised.anomalyTuningKey()));
+        assertFalse(ChartGenContext.none().anomalyOn(raised));
+        assertEquals(0, ChartGenContext.none().anomalyCount(halfway));
+    }
+
     @AfterEach
     void tearDown() {
         StarChartFixtures.clear();

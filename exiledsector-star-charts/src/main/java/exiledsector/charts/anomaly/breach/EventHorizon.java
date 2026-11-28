@@ -20,10 +20,10 @@ public final class EventHorizon {
 
     public static void surround(AnomalyContentSite site, PlanetAPI blackHole, List<SectorEntityToken> derelicts, float farthestReach) {
         ChartGenContext context = site.context();
-        if (BreachLines.on(context, BreachLines.WARPED_DERELICTS_KEY)) {
+        if (context.anomalyOn(BreachLines.WARPED_DERELICTS_KEY)) {
             derelicts.forEach(derelict -> derelict.getMemoryWithoutUpdate().set(WARPED_KEY, true));
         }
-        if (blackHole != null && BreachLines.on(context, BreachLines.EVENT_HORIZON_KEY)) {
+        if (blackHole != null && context.anomalyOn(BreachLines.EVENT_HORIZON_KEY)) {
             site.addTerrain(TERRAIN_ID, new EventHorizonTerrainPlugin.Params(radiusAround(blackHole.getRadius(), farthestReach)), blackHole.getLocation());
         }
     }

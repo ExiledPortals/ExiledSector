@@ -19,24 +19,12 @@ record StormTuning(float heldSpeedReducedPercent, int redactedFrigatesMost, bool
             return NONE;
         }
         return new StormTuning(
-                percent(context, ChartModifier.CHART_STORM_FRONT_HELD_SPEED_PERCENT),
-                count(context, ChartModifier.CHART_STORM_FRONT_REDACTED_FRIGATES),
-                flag(context, ChartModifier.CHART_STORM_FRONT_CAPTURED),
-                percent(context, ChartModifier.CHART_STORM_FRONT_CAPTURED_IMMUTABLE_CHANCE_PERCENT),
-                flag(context, ChartModifier.CHART_STORM_FRONT_LUCKY_BIOME_MODIFIERS),
-                count(context, ChartModifier.CHART_STORM_FRONT_OFFICER_EXTRA_REWARDS));
-    }
-
-    private static float percent(ChartGenContext context, ChartModifier line) {
-        return context.anomalyPercent(line.anomalyTuningKey());
-    }
-
-    private static boolean flag(ChartGenContext context, ChartModifier line) {
-        return percent(context, line) > 0f;
-    }
-
-    private static int count(ChartGenContext context, ChartModifier line) {
-        return Math.max(0, Math.round(percent(context, line)));
+                context.anomalyPercent(ChartModifier.CHART_STORM_FRONT_HELD_SPEED_PERCENT),
+                context.anomalyCount(ChartModifier.CHART_STORM_FRONT_REDACTED_FRIGATES),
+                context.anomalyOn(ChartModifier.CHART_STORM_FRONT_CAPTURED),
+                context.anomalyPercent(ChartModifier.CHART_STORM_FRONT_CAPTURED_IMMUTABLE_CHANCE_PERCENT),
+                context.anomalyOn(ChartModifier.CHART_STORM_FRONT_LUCKY_BIOME_MODIFIERS),
+                context.anomalyCount(ChartModifier.CHART_STORM_FRONT_OFFICER_EXTRA_REWARDS));
     }
 
     int redactedFrigatesFewest() {

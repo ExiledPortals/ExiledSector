@@ -78,7 +78,7 @@ public final class ListeningPost implements AtlasRule, ContentPlacer, RunPartici
         post.addTag(POST_TAG);
         PostScript script = new PostScript(site.runId(), site.tier(), site.system(), post.getId());
         Random picketRandom = site.random(PICKET_SALT);
-        int count = ListeningPostRules.picketCount(picketRandom, Math.round(site.context().anomalyPercent(PICKETS_KEY)));
+        int count = ListeningPostRules.picketCount(picketRandom, site.context().anomalyCount(PICKETS_KEY));
         float firstAngle = picketRandom.nextFloat() * 360f;
         for (int index = 0; index < count; index++) {
             float angle = firstAngle + index * 360f / count;

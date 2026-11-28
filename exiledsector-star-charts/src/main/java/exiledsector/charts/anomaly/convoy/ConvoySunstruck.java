@@ -26,7 +26,7 @@ final class ConvoySunstruck {
 
     static void route(ChartRun run, StarSystemAPI system, List<ConvoyState> convoys) {
         PlanetAPI star = system == null ? null : system.getStar();
-        if (hasFlares(run) && star != null && ChartRunEffects.contextOf(run).anomalyPercent(SUNSTRUCK_KEY) > 0f) {
+        if (hasFlares(run) && star != null && ChartRunEffects.contextOf(run).anomalyOn(SUNSTRUCK_KEY)) {
             routeThroughCorona(convoys, star.getId());
         }
     }

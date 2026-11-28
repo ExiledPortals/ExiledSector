@@ -13,9 +13,10 @@ public record SettlingDustTuning(float effectPercent, int extraMaxStacks, float 
 
     public static SettlingDustTuning of(ChartGenContext context) {
         ChartGenContext lines = ChartGenContext.orNone(context);
-        return new SettlingDustTuning(percent(lines, ChartModifier.CHART_SETTLING_DUST_EFFECT_PERCENT),
-                Math.round(percent(lines, ChartModifier.CHART_SETTLING_DUST_MAX_STACKS)), percent(lines, ChartModifier.CHART_SETTLING_DUST_QUANTITY_PERCENT),
-                percent(lines, ChartModifier.CHART_SETTLING_DUST_FLEET_SIZE_MULT), percent(lines, ChartModifier.CHART_SETTLING_DUST_IONIZED) > 0f);
+        return new SettlingDustTuning(lines.anomalyPercent(ChartModifier.CHART_SETTLING_DUST_EFFECT_PERCENT),
+                Math.round(lines.anomalyPercent(ChartModifier.CHART_SETTLING_DUST_MAX_STACKS)),
+                lines.anomalyPercent(ChartModifier.CHART_SETTLING_DUST_QUANTITY_PERCENT), lines.anomalyPercent(ChartModifier.CHART_SETTLING_DUST_FLEET_SIZE_MULT),
+                lines.anomalyOn(ChartModifier.CHART_SETTLING_DUST_IONIZED));
     }
 
     public static SettlingDustTuning ofRun(ChartRun run) {
@@ -28,9 +29,5 @@ public record SettlingDustTuning(float effectPercent, int extraMaxStacks, float 
 
     public float effectMult() {
         return Math.max(0f, 1f + effectPercent / PERCENT);
-    }
-
-    private static float percent(ChartGenContext context, ChartModifier line) {
-        return context.anomalyPercent(line.anomalyTuningKey());
     }
 }

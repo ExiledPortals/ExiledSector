@@ -19,25 +19,17 @@ record DepotTuning(boolean garrisonPickets, boolean instantAlarm, int unseenProt
             return NONE;
         }
         return new DepotTuning(
-                flag(context, ChartModifier.CHART_LISTENING_POST_GARRISON_PICKETS),
-                flag(context, ChartModifier.CHART_LISTENING_POST_INSTANT_ALARM),
-                count(context, ChartModifier.CHART_LISTENING_POST_UNSEEN_PROTOTYPES),
-                flag(context, ChartModifier.CHART_LISTENING_POST_RAID_ONLY),
-                count(context, ChartModifier.CHART_LISTENING_POST_PROTOTYPES),
-                flag(context, ChartModifier.CHART_LISTENING_POST_HUNTING_PICKETS),
-                flag(context, ChartModifier.CHART_LISTENING_POST_PICKET_PROTOTYPES),
-                flag(context, ChartModifier.CHART_LISTENING_POST_ARMED_STATION),
-                flag(context, ChartModifier.CHART_LISTENING_POST_PURGE_HELD),
-                count(context, ChartModifier.CHART_LISTENING_POST_OFFICER_LEDGER),
-                count(context, ChartModifier.CHART_LISTENING_POST_STOLEN_CHARTS));
-    }
-
-    private static boolean flag(ChartGenContext context, ChartModifier line) {
-        return context.anomalyPercent(line.anomalyTuningKey()) > 0f;
-    }
-
-    private static int count(ChartGenContext context, ChartModifier line) {
-        return Math.max(0, Math.round(context.anomalyPercent(line.anomalyTuningKey())));
+                context.anomalyOn(ChartModifier.CHART_LISTENING_POST_GARRISON_PICKETS),
+                context.anomalyOn(ChartModifier.CHART_LISTENING_POST_INSTANT_ALARM),
+                context.anomalyCount(ChartModifier.CHART_LISTENING_POST_UNSEEN_PROTOTYPES),
+                context.anomalyOn(ChartModifier.CHART_LISTENING_POST_RAID_ONLY),
+                context.anomalyCount(ChartModifier.CHART_LISTENING_POST_PROTOTYPES),
+                context.anomalyOn(ChartModifier.CHART_LISTENING_POST_HUNTING_PICKETS),
+                context.anomalyOn(ChartModifier.CHART_LISTENING_POST_PICKET_PROTOTYPES),
+                context.anomalyOn(ChartModifier.CHART_LISTENING_POST_ARMED_STATION),
+                context.anomalyOn(ChartModifier.CHART_LISTENING_POST_PURGE_HELD),
+                context.anomalyCount(ChartModifier.CHART_LISTENING_POST_OFFICER_LEDGER),
+                context.anomalyCount(ChartModifier.CHART_LISTENING_POST_STOLEN_CHARTS));
     }
 
     int prototypePicks(boolean reachedUnseen) {

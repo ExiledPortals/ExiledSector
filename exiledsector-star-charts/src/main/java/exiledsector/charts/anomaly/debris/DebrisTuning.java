@@ -9,27 +9,15 @@ public record DebrisTuning(int extraFields, boolean singleField, boolean breachF
 
     public static DebrisTuning of(ChartGenContext context) {
         ChartGenContext lines = ChartGenContext.orNone(context);
-        return new DebrisTuning(count(lines, ChartModifier.CHART_EXTRA_ANOMALOUS_DEBRIS), raised(lines, ChartModifier.CHART_ANOMALOUS_DEBRIS_SINGLE_FIELD),
-                raised(lines, ChartModifier.CHART_ANOMALOUS_DEBRIS_BREACH_FIELD), percent(lines, ChartModifier.CHART_ANOMALOUS_DEBRIS_FLEET_SIZE_PERCENT),
-                percent(lines, ChartModifier.CHART_ANOMALOUS_DEBRIS_CORRUPTED_FLEET_SIZE_PERCENT), count(lines, ChartModifier.CHART_ANOMALOUS_DEBRIS_CORRUPTED_ENGRAMS),
-                count(lines, ChartModifier.CHART_ANOMALOUS_DEBRIS_TWICE_CORRUPTED_ENGRAMS), raised(lines, ChartModifier.CHART_ANOMALOUS_DEBRIS_SECOND_CORRUPTION),
-                raised(lines, ChartModifier.CHART_ANOMALOUS_DEBRIS_ALWAYS_TWICE_CORRUPTED), raised(lines, ChartModifier.CHART_ANOMALOUS_DEBRIS_AWAKE),
-                raised(lines, ChartModifier.CHART_ANOMALOUS_DEBRIS_ROAMING),
-                new SleeperShips.Shares(percent(lines, ChartModifier.CHART_ANOMALOUS_DEBRIS_REMNANT_SHIP_SHARE),
-                        percent(lines, ChartModifier.CHART_ANOMALOUS_DEBRIS_THREAT_SHIP_SHARE),
-                        percent(lines, ChartModifier.CHART_ANOMALOUS_DEBRIS_DWELLER_SHIP_SHARE)));
-    }
-
-    private static float percent(ChartGenContext lines, ChartModifier effect) {
-        return lines.anomalyPercent(effect.anomalyTuningKey());
-    }
-
-    private static int count(ChartGenContext lines, ChartModifier effect) {
-        return Math.round(percent(lines, effect));
-    }
-
-    private static boolean raised(ChartGenContext lines, ChartModifier effect) {
-        return percent(lines, effect) > 0f;
+        return new DebrisTuning(lines.anomalyCount(ChartModifier.CHART_EXTRA_ANOMALOUS_DEBRIS), lines.anomalyOn(ChartModifier.CHART_ANOMALOUS_DEBRIS_SINGLE_FIELD),
+                lines.anomalyOn(ChartModifier.CHART_ANOMALOUS_DEBRIS_BREACH_FIELD), lines.anomalyPercent(ChartModifier.CHART_ANOMALOUS_DEBRIS_FLEET_SIZE_PERCENT),
+                lines.anomalyPercent(ChartModifier.CHART_ANOMALOUS_DEBRIS_CORRUPTED_FLEET_SIZE_PERCENT),
+                lines.anomalyCount(ChartModifier.CHART_ANOMALOUS_DEBRIS_CORRUPTED_ENGRAMS), lines.anomalyCount(ChartModifier.CHART_ANOMALOUS_DEBRIS_TWICE_CORRUPTED_ENGRAMS),
+                lines.anomalyOn(ChartModifier.CHART_ANOMALOUS_DEBRIS_SECOND_CORRUPTION), lines.anomalyOn(ChartModifier.CHART_ANOMALOUS_DEBRIS_ALWAYS_TWICE_CORRUPTED),
+                lines.anomalyOn(ChartModifier.CHART_ANOMALOUS_DEBRIS_AWAKE), lines.anomalyOn(ChartModifier.CHART_ANOMALOUS_DEBRIS_ROAMING),
+                new SleeperShips.Shares(lines.anomalyPercent(ChartModifier.CHART_ANOMALOUS_DEBRIS_REMNANT_SHIP_SHARE),
+                        lines.anomalyPercent(ChartModifier.CHART_ANOMALOUS_DEBRIS_THREAT_SHIP_SHARE),
+                        lines.anomalyPercent(ChartModifier.CHART_ANOMALOUS_DEBRIS_DWELLER_SHIP_SHARE)));
     }
 
     public int forcedCorruptions() {

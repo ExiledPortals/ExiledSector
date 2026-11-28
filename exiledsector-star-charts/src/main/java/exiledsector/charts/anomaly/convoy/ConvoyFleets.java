@@ -71,7 +71,7 @@ final class ConvoyFleets {
     }
 
     static boolean huntsFromTheStart(ChartGenContext context) {
-        return ChartGenContext.orNone(context).anomalyPercent(SupplyConvoy.HOSTILE_KEY) > 0f;
+        return ChartGenContext.orNone(context).anomalyOn(SupplyConvoy.HOSTILE_KEY);
     }
 
     static void dress(CampaignFleetAPI fleet, ConvoyState convoy, String convoyFactionId) {
