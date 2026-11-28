@@ -2,7 +2,6 @@ package exiledsector.charts.anomaly.shipyard;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
-import com.fs.starfarer.api.campaign.CoreInteractionListener;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.anomaly.AnomalyLoot;
@@ -48,13 +47,9 @@ public class ShipyardDialog extends GuardedSiteDialog {
         SectorEntityToken shipyard = site();
         shipyard.getMemoryWithoutUpdate().set(AbyssalShipyard.SALVAGED_KEY, true);
         CargoAPI loot = LOOT.roll(Global.getSector(), run, List.of(), 1f, new Random(run.runId().hashCode() ^ LOOT_SALT));
-        dialog().getVisualPanel().showLoot(Translation.gameText("chart.anomaly.abyssal_shipyard.lootTitle"), loot, false, true, true,
-                new CoreInteractionListener() {
-                    @Override
-                    public void coreUIDismissed() {
-                        showEntityVisual(shipyard);
-                        showSite();
-                    }
-                });
+        showLootThen("chart.anomaly.abyssal_shipyard.lootTitle", loot, () -> {
+            showEntityVisual(shipyard);
+            showSite();
+        });
     }
 }

@@ -1,6 +1,7 @@
 package exiledsector.charts.content;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
@@ -155,5 +156,17 @@ public final class ChartAnomalyFleets {
 
     public static void tag(SectorEntityToken entity, String runId) {
         ChartContentGenerator.tagContent(entity, runId);
+    }
+
+    public static CampaignFleetAPI aliveWithTag(LocationAPI location, String tag) {
+        if (location == null) {
+            return null;
+        }
+        for (CampaignFleetAPI fleet : location.getFleets()) {
+            if (fleet.hasTag(tag) && fleet.isAlive()) {
+                return fleet;
+            }
+        }
+        return null;
     }
 }

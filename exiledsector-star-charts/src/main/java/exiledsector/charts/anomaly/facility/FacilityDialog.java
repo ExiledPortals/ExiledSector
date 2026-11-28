@@ -3,7 +3,6 @@ package exiledsector.charts.anomaly.facility;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
-import com.fs.starfarer.api.campaign.CoreInteractionListener;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.OptionPanelAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
@@ -93,11 +92,6 @@ public class FacilityDialog extends PlanetSiteDialog {
         }
         CargoAPI loot = FacilityLoot.roll(Global.getSector(), run, new Random(PreCollapseFacility.seed(run, planet().getId(), LOOT_SALT)));
         VanillaText.plainPara(text(), Translation.gameText("chart.anomaly.pre_collapse_facility.dialog.salvaging"));
-        dialog().getVisualPanel().showLoot(Translation.gameText("chart.anomaly.pre_collapse_facility.dialog.lootTitle"), loot, false, true, true, new CoreInteractionListener() {
-            @Override
-            public void coreUIDismissed() {
-                showMain();
-            }
-        });
+        showLootThen("chart.anomaly.pre_collapse_facility.dialog.lootTitle", loot, this::showMain);
     }
 }

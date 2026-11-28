@@ -73,15 +73,7 @@ abstract class LaunchingStation implements ContentPlacer, RunParticipant {
     }
 
     CampaignFleetAPI stationIn(LocationAPI location) {
-        if (location == null) {
-            return null;
-        }
-        for (CampaignFleetAPI fleet : location.getFleets()) {
-            if (fleet.hasTag(stationTag()) && fleet.isAlive()) {
-                return fleet;
-            }
-        }
-        return null;
+        return ChartAnomalyFleets.aliveWithTag(location, stationTag());
     }
 
     @Override

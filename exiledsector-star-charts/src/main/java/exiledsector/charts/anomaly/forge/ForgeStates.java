@@ -29,7 +29,7 @@ public final class ForgeStates {
 
     public static List<ForgePrograms.Program> programs(ChartRun run, ForgeSite site) {
         List<ForgePrograms.Program> programs = new ArrayList<>();
-        for (String id : StateFields.list(of(run, site).text(PROGRAMS_FIELD))) {
+        for (String id : of(run, site).list(PROGRAMS_FIELD)) {
             ForgePrograms.Program program = ForgePrograms.byId(id);
             if (program != null) {
                 programs.add(program);
@@ -47,14 +47,7 @@ public final class ForgeStates {
     }
 
     static boolean reachControlRoom(ChartRun run, ForgeSite site, ForgePrograms.Program program) {
-        AnomalyState state = of(run, site);
-        List<String> reached = StateFields.list(state.text(REACHED_FIELD));
-        if (reached.contains(program.id())) {
-            return false;
-        }
-        reached.add(program.id());
-        state.put(REACHED_FIELD, StateFields.join(reached));
-        return true;
+        return of(run, site).addToList(REACHED_FIELD, program.id());
     }
 
     static boolean spendRun(ChartRun run, ForgeSite site) {

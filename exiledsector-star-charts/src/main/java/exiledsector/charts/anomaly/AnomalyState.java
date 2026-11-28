@@ -2,6 +2,7 @@ package exiledsector.charts.anomaly;
 
 import exiledsector.charts.run.ChartRun;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -51,6 +52,24 @@ public final class AnomalyState {
         } catch (NumberFormatException e) {
             return 0;
         }
+    }
+
+    public List<String> list(String field) {
+        return StateFields.list(text(field));
+    }
+
+    public boolean listHas(String field, String entry) {
+        return list(field).contains(entry);
+    }
+
+    public boolean addToList(String field, String entry) {
+        List<String> entries = list(field);
+        if (entries.contains(entry)) {
+            return false;
+        }
+        entries.add(entry);
+        put(field, StateFields.join(entries));
+        return true;
     }
 
     public <E extends Enum<E>> E enumValue(String field, Class<E> type) {

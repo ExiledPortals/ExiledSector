@@ -3,7 +3,6 @@ package exiledsector.charts.anomaly.listeningpost;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
-import com.fs.starfarer.api.campaign.CoreInteractionListener;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.OptionPanelAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
@@ -272,12 +271,7 @@ public class PostDialog extends AnomalyDialog {
             showMain();
             return;
         }
-        dialog().getVisualPanel().showLoot(Translation.gameText("chart.anomaly.listening_post.dialog.vaultTitle"), vault, false, true, true, new CoreInteractionListener() {
-            @Override
-            public void coreUIDismissed() {
-                showMain();
-            }
-        });
+        showLootThen("chart.anomaly.listening_post.dialog.vaultTitle", vault, this::showMain);
     }
 
     void engage(CampaignFleetAPI guard) {
