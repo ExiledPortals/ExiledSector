@@ -6,9 +6,9 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.listeners.DiscoverEntityListener;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.FleetMembers;
+import exiledsector.HullIds;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.skills.unlock.GateTriggers;
 import exiledsector.skills.unlock.UnlockConditionType;
@@ -34,7 +34,7 @@ public final class NightcrossUnlocks {
             return false;
         }
         MemoryAPI playerMemory = sector.getPlayerMemoryWithoutUpdate();
-        return sector.getMemoryWithoutUpdate().getBoolean(EXISTENTIAL_THREAT_DEFEATED_SECTOR_FLAG)
+        return CompatTarget.sectorFlag(sector, EXISTENTIAL_THREAT_DEFEATED_SECTOR_FLAG)
                 || playerMemory != null && playerMemory.getBoolean(EXISTENTIAL_THREAT_DEFEATED_PLAYER_FLAG);
     }
 
@@ -100,8 +100,7 @@ public final class NightcrossUnlocks {
 
     static boolean playerOwnsPrototype(CampaignFleetAPI playerFleet) {
         for (FleetMemberAPI member : FleetMembers.of(playerFleet)) {
-            ShipHullSpecAPI hullSpec = member.getHullSpec();
-            if (hullSpec != null && (PROTOTYPE_HULL_IDS.contains(hullSpec.getHullId()) || PROTOTYPE_HULL_IDS.contains(hullSpec.getBaseHullId()))) {
+            if (HullIds.isOrDerivesFromAny(member.getHullSpec(), PROTOTYPE_HULL_IDS)) {
                 return true;
             }
         }

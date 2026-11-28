@@ -36,7 +36,7 @@ import exiledsector.skills.npc.NpcLevelCaps;
 import exiledsector.skills.npc.NpcLevelCategory;
 import exiledsector.skills.tags.RealThemeTags;
 import exiledsector.skills.tags.ThemeTags;
-import exiledsector.skills.unlock.FactionEncounterGate;
+import exiledsector.skills.unlock.GateBattleListener;
 import exiledsector.ui.SkillTreeRefitButton;
 import exiledsector.ui.decoration.TreeFleetFactions;
 import exiledsector.ui.inspect.NpcTreeInspectInput;
@@ -346,7 +346,7 @@ class ExiledSectorModPluginTest {
         InOrder order = inOrder(sector);
         order.verify(sector).addTransientListener(any(NpcFleetDialogListener.class));
         order.verify(sector).addTransientListener(any(PlayerEngagementPipeline.class));
-        order.verify(sector).addTransientListener(any(FactionEncounterGate.BattleListener.class));
+        order.verify(sector).addTransientListener(any(GateBattleListener.class));
     }
 
     @Test

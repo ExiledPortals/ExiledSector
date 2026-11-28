@@ -38,7 +38,7 @@ public final class UniqueSubroutineRadii {
         ModCsv.forEach(rows, (index, row) -> {
             ItemDefinition definition = ItemDefinitions.get(ModCsv.text(row, ID_COLUMN));
             String radiusText = ModCsv.text(row, RADIUS_COLUMN);
-            if (definition == null || SubroutineKind.of(definition) != SubroutineKind.UNIQUE || radiusText.isEmpty()) {
+            if (!SubroutineKind.UNIQUE.matches(definition) || radiusText.isEmpty()) {
                 return;
             }
             RadiusSize size = RadiusSize.byDataKeyOrNull(radiusText);

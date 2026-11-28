@@ -3,6 +3,7 @@ package exiledsector.ui.decoration;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.EngineSlotAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import exiledsector.HullIds;
 import exiledsector.ui.perf.LoadCounters;
 import exiledsector.ui.refit.UiReflection;
 import org.apache.log4j.Logger;
@@ -52,8 +53,8 @@ record FleetHullVisuals(float centerX, float centerY, List<EngineFlame> flames, 
     }
 
     private static HullFile hullFile(ShipHullSpecAPI hullSpec) {
-        for (String hullId : new String[]{hullSpec.getHullId(), hullSpec.getBaseHullId()}) {
-            HullFile hullFile = hullId == null ? HullFile.MISSING : HULL_FILES_BY_ID.computeIfAbsent(hullId, FleetHullVisuals::readHullFile);
+        for (String hullId : HullIds.ownThenBase(hullSpec)) {
+            HullFile hullFile = HULL_FILES_BY_ID.computeIfAbsent(hullId, FleetHullVisuals::readHullFile);
             if (hullFile != HullFile.MISSING) {
                 return hullFile;
             }

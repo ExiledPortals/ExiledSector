@@ -33,6 +33,16 @@ public record CompatTarget(String displayName, List<String> modIds, List<String>
         return missing;
     }
 
+    public static List<String> missingFactions(List<String> factionIds) {
+        List<String> missing = new ArrayList<>();
+        for (String factionId : factionIds) {
+            if (!specExists(() -> Global.getSettings().getFactionSpec(factionId))) {
+                missing.add("the faction " + factionId);
+            }
+        }
+        return missing;
+    }
+
     // java:S1181: an unknown spec id can surface as any Throwable from the game, and it only means the spec is missing
     @SuppressWarnings("java:S1181")
     public static boolean specExists(Supplier<Object> spec) {
@@ -50,6 +60,10 @@ public record CompatTarget(String displayName, List<String> modIds, List<String>
         } catch (ClassNotFoundException | LinkageError e) {
             return false;
         }
+    }
+
+    public static boolean sectorFlag(SectorAPI sector, String flag) {
+        return sector != null && sector.getMemoryWithoutUpdate() != null && sector.getMemoryWithoutUpdate().getBoolean(flag);
     }
 
     public static void raiseSectorFlag(SectorAPI sector, String flag, Logger log, String logLine) {

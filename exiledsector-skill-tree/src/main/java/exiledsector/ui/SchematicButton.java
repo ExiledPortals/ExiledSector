@@ -37,8 +37,6 @@ abstract class SchematicButton {
         button.setIcon(SPRITES, iconPath);
     }
 
-    abstract int heldIn(CargoAPI cargo);
-
     abstract void read(ShipSkillData data);
 
     abstract String label(int held);
@@ -151,7 +149,7 @@ abstract class SchematicButton {
     }
 
     private void refreshHeld() {
-        int nowHeld = heldIn(PlayerFleet.cargoOrNull());
+        int nowHeld = schematic.heldIn(PlayerFleet.cargoOrNull());
         if (nowHeld != held) {
             held = nowHeld;
             tooltipBody = null;

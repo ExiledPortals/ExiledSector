@@ -20,7 +20,7 @@ public final class RandomAssortmentCompat {
     public static final CompatTarget TARGET = new CompatTarget("Random Assortment of Things volumes", List.of(MOD_ID), TESTED_VERSIONS,
             RandomAssortmentCompat::missingFeatures);
 
-    static final String GENESIS_HULL_ID = "rat_genesis";
+    public static final String GENESIS_HULL_ID = "rat_genesis";
     static final String GENESIS_WRECK_VARIANT_ID = "rat_genesis_Hull";
     static final String REQUIEM_SKILL_ID = "rat_abyssal_requiem";
     static final String EXO_UTILS_CLASS = "assortment_of_things.exotech.ExoUtils";

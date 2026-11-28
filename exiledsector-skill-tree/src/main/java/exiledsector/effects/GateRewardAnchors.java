@@ -9,7 +9,6 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.Seeds;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
-import exiledsector.compat.AbyssSingularity;
 import exiledsector.compat.NightcrossUnlocks;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
@@ -23,6 +22,7 @@ import exiledsector.loot.LootTaken;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
+import exiledsector.skills.unlock.DefeatedHullGate;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.UnlockCondition;
 import exiledsector.skills.unlock.UnlockConditionType;
@@ -43,7 +43,7 @@ public final class GateRewardAnchors implements EconomyTickListener {
     static final String MIGRATION_DONE_KEY = "exiledSector_rewardAnchorMigrationDone";
     private static final Object BATTLE_STATE_KEY = new Object();
     private static final Map<UnlockConditionType, Predicate<BattleEngagement>> BOSS_BEATEN_IN = Map.of(
-            UnlockConditionType.RAT_SINGULARITY_DEFEATED, engagement -> AbyssSingularity.containsGenesis(engagement.lostEnemies()),
+            UnlockConditionType.RAT_SINGULARITY_DEFEATED, engagement -> DefeatedHullGate.SINGULARITY.isAmong(engagement.lostEnemies()),
             UnlockConditionType.NIGHTCROSS_EXISTENTIAL_THREAT_DEFEATED, NightcrossUnlocks::existentialThreatBeatenIn);
     private static final Logger LOG = Logger.getLogger(GateRewardAnchors.class);
 

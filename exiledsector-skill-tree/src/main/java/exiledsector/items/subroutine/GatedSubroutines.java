@@ -2,7 +2,7 @@ package exiledsector.items.subroutine;
 
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemStore;
+import exiledsector.items.custody.SocketedItems;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.skills.CombatGate;
 import exiledsector.skills.SkillTypeEffect;
@@ -14,7 +14,6 @@ import exiledsector.skills.SkillTree;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.TreeMap;
 
 public final class GatedSubroutines {
 
@@ -28,13 +27,10 @@ public final class GatedSubroutines {
 
     public static Map<String, Gating> gatedNodeIds(ShipSkillData data) {
         Map<String, Gating> gated = new HashMap<>();
-        for (Map.Entry<String, String> socketed : new TreeMap<>(data.getSocketedItems()).entrySet()) {
-            if (!data.isAllocated(socketed.getKey())) {
-                continue;
-            }
-            Item item = ItemStore.lookup(socketed.getValue());
-            Gating gating = gatingOf(item, socketed.getKey());
-            SubroutineRadius.Footprint footprint = gating == null ? null : SubroutineRadius.footprint(item, socketed.getKey());
+        for (SocketedItems.Socketed socketed : SocketedItems.inAllocatedSockets(data)) {
+            Item item = socketed.item();
+            Gating gating = gatingOf(item, socketed.socketNodeId());
+            SubroutineRadius.Footprint footprint = gating == null ? null : SubroutineRadius.footprint(item, socketed.socketNodeId());
             if (footprint != null) {
                 for (String nodeId : SkillTree.radii().nodeIdsWithin(footprint.centreNodeId(), footprint.size())) {
                     SkillNode node = SkillTree.get(nodeId);

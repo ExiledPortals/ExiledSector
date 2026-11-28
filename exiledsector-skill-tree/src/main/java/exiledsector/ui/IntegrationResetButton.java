@@ -16,11 +16,6 @@ final class IntegrationResetButton extends SchematicButton {
     }
 
     @Override
-    int heldIn(CargoAPI cargo) {
-        return DeintegrationSchematic.held(cargo);
-    }
-
-    @Override
     void read(ShipSkillData data) {
         integratedCount = data.getIntegratedNodeIds().size();
     }

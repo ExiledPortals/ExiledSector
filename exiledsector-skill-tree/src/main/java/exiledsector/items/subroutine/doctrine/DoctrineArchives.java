@@ -114,7 +114,7 @@ public final class DoctrineArchives {
             throw new IllegalArgumentException("a row has no id");
         }
         ItemDefinition definition = ItemDefinitions.get(definitionId);
-        if (definition == null || SubroutineKind.of(definition) != SubroutineKind.DOCTRINE) {
+        if (!SubroutineKind.DOCTRINE.matches(definition)) {
             throw new IllegalArgumentException(definitionId + " is not a " + SubroutineKind.DOCTRINE.id() + " subroutine in "
                     + SubroutineDefinitions.dataPath());
         }

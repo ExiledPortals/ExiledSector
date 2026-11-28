@@ -82,7 +82,7 @@ public final class ModspecCaches {
         Map<String, FactionFleetDrops.Source> fleetSources = new LinkedHashMap<>();
         ModCsv.forEach(rows, (index, row) -> {
             ItemDefinition definition = ItemDefinitions.get(ModCsv.text(row, ID_COLUMN));
-            if (definition == null || SubroutineKind.of(definition) != SubroutineKind.MODSPEC_CACHE) {
+            if (!SubroutineKind.MODSPEC_CACHE.matches(definition)) {
                 return;
             }
             try {

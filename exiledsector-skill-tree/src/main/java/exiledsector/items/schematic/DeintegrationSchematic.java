@@ -14,10 +14,6 @@ public enum DeintegrationSchematic implements ShipSchematic {
     public static final String ITEM_ID = "exiledSector_deintegration_schematic";
     public static final String ICON_PATH = "graphics/exiledSector/items/schematics/deintegration_schematic.png";
 
-    public static int held(CargoAPI cargo) {
-        return cargo == null ? 0 : (int) cargo.getQuantity(CargoAPI.CargoItemType.SPECIAL, INSTANCE.toSpecialItem());
-    }
-
     public static int refundFor(ShipSkillData shipData) {
         int integratedCount = shipData == null ? 0 : shipData.getIntegratedNodeIds().size();
         return IntegratedNodes.costOfLast(integratedCount, integratedCount);
@@ -25,10 +21,9 @@ public enum DeintegrationSchematic implements ShipSchematic {
 
     public static int useOn(CargoAPI cargo, ShipSkillData shipData) {
         int refund = refundFor(shipData);
-        if (refund < 1 || held(cargo) < 1) {
+        if (refund < 1 || !INSTANCE.takeOneFrom(cargo)) {
             return 0;
         }
-        cargo.removeItems(CargoAPI.CargoItemType.SPECIAL, INSTANCE.toSpecialItem(), 1f);
         shipData.clearIntegrations();
         NodeIntegration.refundStoryPoints(refund);
         return refund;

@@ -1,11 +1,8 @@
 package exiledsector.skills.unlock;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.BaseCampaignEventListener;
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import com.fs.starfarer.api.combat.EngagementResultAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import exiledsector.skills.npc.NpcFactionVolumes;
 import exiledsector.skills.tags.SkillTags;
@@ -44,23 +41,5 @@ public record FactionEncounterGate(String gateName, UnlockConditionType conditio
     public void open(SectorAPI sector, String reason) {
         MemoryAPI flagMemory = ownsFlag ? sector.getPlayerMemoryWithoutUpdate() : null;
         GateTriggers.record(sector, conditionType, flagMemory, flagKey, "Opened the " + gateName + " gate: " + reason);
-    }
-
-    public static final class BattleListener extends BaseCampaignEventListener {
-
-        public BattleListener() {
-            super(false);
-        }
-
-        @Override
-        public void reportPlayerEngagement(EngagementResultAPI result) {
-            if (result == null) {
-                return;
-            }
-            SectorAPI sector = Global.getSector();
-            for (FactionEncounterGate gate : ALL) {
-                gate.recordBattle(sector, result.getBattle(), result.didPlayerWin());
-            }
-        }
     }
 }

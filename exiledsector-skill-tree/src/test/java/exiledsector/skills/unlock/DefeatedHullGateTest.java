@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -24,7 +25,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class MothershipGateTest {
+class DefeatedHullGateTest {
+
+    private static final DefeatedHullGate MOTHERSHIP = DefeatedHullGate.MOTHERSHIP;
 
     private final MemoryAPI playerMemory = mock(MemoryAPI.class);
     private final SectorAPI sector = mock(SectorAPI.class);
@@ -35,31 +38,37 @@ class MothershipGateTest {
     }
 
     @Test
+    void theSavedFlagKeysNeverChange() {
+        assertEquals("$exiledSector_defeatedMothership", DefeatedHullGate.MOTHERSHIP.flagKey());
+        assertEquals("$exiledSector_singularityDefeated", DefeatedHullGate.SINGULARITY.flagKey());
+    }
+
+    @Test
     void theGateReadsItsOwnPlayerFlag() {
-        assertFalse(MothershipGate.isDefeated(sector));
-        assertFalse(MothershipGate.isDefeated(null));
-        when(playerMemory.getBoolean(MothershipGate.DEFEATED_FLAG)).thenReturn(true);
-        assertTrue(MothershipGate.isDefeated(sector));
+        assertFalse(MOTHERSHIP.isMet(sector));
+        assertFalse(MOTHERSHIP.isMet(null));
+        when(playerMemory.getBoolean(MOTHERSHIP.flagKey())).thenReturn(true);
+        assertTrue(MOTHERSHIP.isMet(sector));
         assertTrue(UnlockConditionType.MOTHERSHIP_DEFEATED.modGate().isOpen(sector, null, false));
         assertFalse(UnlockConditionType.MOTHERSHIP_DEFEATED.modGate().isOpen(sector, null, true));
     }
 
     @Test
     void destroyingOrDisablingAMothershipInAWonBattleOpensTheGate() {
-        MothershipGate.recordBattle(sector, result(true, List.of(member(MothershipGate.MOTHERSHIP_HULL_ID)), List.of(), List.of()));
-        verify(playerMemory).set(MothershipGate.DEFEATED_FLAG, true);
+        MOTHERSHIP.recordBattle(sector, result(true, List.of(member(MOTHERSHIP.hullId())), List.of(), List.of()));
+        verify(playerMemory).set(MOTHERSHIP.flagKey(), true);
     }
 
     @Test
     void aMothershipStillListedInTheBeatenFleetOpensTheGate() {
-        MothershipGate.recordBattle(sector, result(true, List.of(), List.of(), List.of(member("guardian"), member(MothershipGate.MOTHERSHIP_HULL_ID))));
-        verify(playerMemory).set(MothershipGate.DEFEATED_FLAG, true);
+        MOTHERSHIP.recordBattle(sector, result(true, List.of(), List.of(), List.of(member("guardian"), member(MOTHERSHIP.hullId()))));
+        verify(playerMemory).set(MOTHERSHIP.flagKey(), true);
     }
 
     @Test
     void losingToAMothershipOrBeatingOnlyDronesLeavesTheGateShut() {
-        MothershipGate.recordBattle(sector, result(false, List.of(member(MothershipGate.MOTHERSHIP_HULL_ID)), List.of(), List.of()));
-        MothershipGate.recordBattle(sector, result(true, List.of(member("guardian")), List.of(member("defender")), List.of(member("picket"))));
+        MOTHERSHIP.recordBattle(sector, result(false, List.of(member(MOTHERSHIP.hullId())), List.of(), List.of()));
+        MOTHERSHIP.recordBattle(sector, result(true, List.of(member("guardian")), List.of(member("defender")), List.of(member("picket"))));
         verify(playerMemory, never()).set(anyString(), any());
     }
 
@@ -67,10 +76,10 @@ class MothershipGateTest {
     void aWinReopensTheGateWhenRelocked() {
         Map<String, Object> persistentData = new HashMap<>();
         when(sector.getPersistentData()).thenReturn(persistentData);
-        when(playerMemory.getBoolean(MothershipGate.DEFEATED_FLAG)).thenReturn(true);
+        when(playerMemory.getBoolean(MOTHERSHIP.flagKey())).thenReturn(true);
         RelockedGates.relock(sector, List.of(UnlockConditionType.MOTHERSHIP_DEFEATED));
 
-        MothershipGate.recordBattle(sector, result(true, List.of(), List.of(member(MothershipGate.MOTHERSHIP_HULL_ID)), List.of()));
+        MOTHERSHIP.recordBattle(sector, result(true, List.of(), List.of(member(MOTHERSHIP.hullId())), List.of()));
 
         assertFalse(RelockedGates.isRelocked(sector, UnlockConditionType.MOTHERSHIP_DEFEATED));
     }

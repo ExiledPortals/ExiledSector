@@ -96,7 +96,7 @@ public class ItemCodexEntry extends BoxedCodexEntry {
             VanillaText.addPara(info, description, PAD, Misc.getGrayColor());
         }
         writeImplicits(info);
-        DoctrineArchive doctrine = SubroutineKind.of(definition) == SubroutineKind.DOCTRINE ? DoctrineArchives.get(definition.id()) : null;
+        DoctrineArchive doctrine = SubroutineKind.DOCTRINE.matches(definition) ? DoctrineArchives.get(definition.id()) : null;
         if (doctrine != null) {
             writeDoctrine(info, doctrine, textWidth);
         } else if (definition.unique()) {

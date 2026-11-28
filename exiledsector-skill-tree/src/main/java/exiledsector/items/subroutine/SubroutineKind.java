@@ -2,6 +2,7 @@ package exiledsector.items.subroutine;
 
 
 import exiledsector.data.EnumKeys;
+import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemType;
@@ -70,7 +71,7 @@ public enum SubroutineKind {
     public List<ItemDefinition> definitions() {
         List<ItemDefinition> definitions = new ArrayList<>();
         for (ItemDefinition definition : ItemDefinitions.ofType(ItemType.SUBROUTINE)) {
-            if (of(definition) == this) {
+            if (matches(definition)) {
                 definitions.add(definition);
             }
         }
@@ -81,8 +82,20 @@ public enum SubroutineKind {
         return definition != null && definition.subtype() instanceof SubroutineKind kind ? kind : null;
     }
 
+    public boolean matches(ItemDefinition definition) {
+        return of(definition) == this;
+    }
+
+    public boolean matches(Item item) {
+        return subroutineOf(item) != null;
+    }
+
+    public Subroutine subroutineOf(Item item) {
+        return item instanceof Subroutine subroutine && subroutine.subroutineKind() == this ? subroutine : null;
+    }
+
     public static boolean isUnique(ItemDefinition definition) {
-        return of(definition) == UNIQUE;
+        return UNIQUE.matches(definition);
     }
 
     public static SubroutineKind byIdOrNull(String id) {

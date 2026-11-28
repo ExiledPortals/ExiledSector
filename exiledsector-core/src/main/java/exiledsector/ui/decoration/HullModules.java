@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.HullIds;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.TexturedQuadBatch;
@@ -107,8 +108,8 @@ final class HullModules {
     }
 
     private static ShipVariantAPI defaultVariant(ShipHullSpecAPI hullSpec) {
-        for (String hullId : new String[]{hullSpec.getHullId(), hullSpec.getBaseHullId()}) {
-            List<String> variantIds = hullId == null ? null : Global.getSettings().getHullIdToVariantListMap().get(hullId);
+        for (String hullId : HullIds.ownThenBase(hullSpec)) {
+            List<String> variantIds = Global.getSettings().getHullIdToVariantListMap().get(hullId);
             if (variantIds == null) {
                 continue;
             }

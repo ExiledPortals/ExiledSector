@@ -46,10 +46,11 @@ public final class SubroutineRadius {
     }
 
     static String factionIdOf(Item item) {
-        if (!(item instanceof Subroutine subroutine) || subroutine.subroutineKind() != SubroutineKind.DOCTRINE) {
+        Subroutine doctrine = SubroutineKind.DOCTRINE.subroutineOf(item);
+        if (doctrine == null) {
             return null;
         }
-        DoctrineArchive archive = DoctrineArchives.get(subroutine.definitionId());
+        DoctrineArchive archive = DoctrineArchives.get(doctrine.definitionId());
         return archive == null ? null : archive.factionId();
     }
 

@@ -1,7 +1,5 @@
 package exiledsector.compat;
 
-import com.fs.starfarer.api.Global;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,9 +21,7 @@ public final class IxBattlegroupCompat {
 
     static List<String> missingFeatures() {
         List<String> missing = new ArrayList<>(CompatTarget.missingHullMods(HULL_MOD_IDS));
-        if (!CompatTarget.specExists(() -> Global.getSettings().getFactionSpec(FACTION_ID))) {
-            missing.add("the faction " + FACTION_ID);
-        }
+        missing.addAll(CompatTarget.missingFactions(List.of(FACTION_ID)));
         return missing;
     }
 }

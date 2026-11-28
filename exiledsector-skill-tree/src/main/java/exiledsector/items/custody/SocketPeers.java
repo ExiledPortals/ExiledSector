@@ -2,6 +2,7 @@ package exiledsector.items.custody;
 
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
+import exiledsector.items.UseVerdict;
 import exiledsector.skills.ShipSkillData;
 
 import java.util.ArrayList;
@@ -11,13 +12,32 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 public final class SocketPeers {
 
-    public record Limit(Object key, int limit) {
+    public record Limit(Object key, int limit, Supplier<UseVerdict> refusal) {
     }
 
     private SocketPeers() {
+    }
+
+    public static Limit reachedLimit(List<Limit> limits, String itemId, String socketNodeId, Map<String, String> socketedItemIds,
+                                     Function<String, List<Limit>> limitsOfSocketedItem) {
+        if (socketedItemIds == null) {
+            return null;
+        }
+        for (Limit limit : limits) {
+            if (count(socketedItemIds, socketNodeId, itemId, socketedItemId -> sharesKey(limitsOfSocketedItem.apply(socketedItemId), limit))
+                    >= limit.limit()) {
+                return limit;
+            }
+        }
+        return null;
+    }
+
+    private static boolean sharesKey(List<Limit> limits, Limit wanted) {
+        return limits.stream().anyMatch(limit -> limit.key().equals(wanted.key()));
     }
 
     public static int count(Map<String, String> socketedItemIds, String socketNodeId, String itemId, Predicate<String> matches) {

@@ -17,6 +17,7 @@ import com.fs.starfarer.api.impl.campaign.DerelictShipEntityPlugin;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.special.ShipRecoverySpecial;
 import exiledsector.MockSector;
 import exiledsector.MockShips;
+import exiledsector.skills.unlock.DefeatedHullGate;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 import exiledsector.skills.unlock.UnlockCondition;
 import exiledsector.skills.unlock.UnlockConditionType;
@@ -117,9 +118,9 @@ class AbyssSingularityTest {
     void theAbyssStaysGatedUntilTheSingularityIsBeaten() {
         assertTrue(SkillTypeUnlockStatus.isLocked(ABYSS_GATE, null));
 
-        AbyssSingularity.recordBattle(sector, battle(true, List.of(shipOfHull("rat_genesis_serpent_head"), shipOfHull(RandomAssortmentCompat.GENESIS_HULL_ID)), List.of()));
+        DefeatedHullGate.SINGULARITY.recordBattle(sector, battle(true, List.of(shipOfHull("rat_genesis_serpent_head"), shipOfHull(RandomAssortmentCompat.GENESIS_HULL_ID)), List.of()));
 
-        assertTrue(AbyssSingularity.isDefeated(sector));
+        assertTrue(DefeatedHullGate.SINGULARITY.isMet(sector));
         assertFalse(SkillTypeUnlockStatus.isLocked(ABYSS_GATE, null));
     }
 
@@ -133,17 +134,17 @@ class AbyssSingularityTest {
 
     @Test
     void aDisabledGenesisCountsAsBeaten() {
-        AbyssSingularity.recordBattle(sector, battle(true, List.of(), List.of(shipOfHull(RandomAssortmentCompat.GENESIS_HULL_ID))));
+        DefeatedHullGate.SINGULARITY.recordBattle(sector, battle(true, List.of(), List.of(shipOfHull(RandomAssortmentCompat.GENESIS_HULL_ID))));
 
-        assertTrue(AbyssSingularity.isDefeated(sector));
+        assertTrue(DefeatedHullGate.SINGULARITY.isMet(sector));
     }
 
     @Test
     void losingOrWinningAnotherFightDoesNotUnlockIt() {
-        AbyssSingularity.recordBattle(sector, battle(false, List.of(shipOfHull(RandomAssortmentCompat.GENESIS_HULL_ID)), List.of()));
-        AbyssSingularity.recordBattle(sector, battle(true, List.of(shipOfHull("rat_genesis_serpent_head"), shipOfHull("onslaught")), List.of()));
+        DefeatedHullGate.SINGULARITY.recordBattle(sector, battle(false, List.of(shipOfHull(RandomAssortmentCompat.GENESIS_HULL_ID)), List.of()));
+        DefeatedHullGate.SINGULARITY.recordBattle(sector, battle(true, List.of(shipOfHull("rat_genesis_serpent_head"), shipOfHull("onslaught")), List.of()));
 
-        assertFalse(AbyssSingularity.isDefeated(sector));
+        assertFalse(DefeatedHullGate.SINGULARITY.isMet(sector));
     }
 
     @Test
@@ -152,7 +153,7 @@ class AbyssSingularityTest {
 
         AbyssSingularity.checkSaveOnLoad(sector);
 
-        assertTrue(AbyssSingularity.isDefeated(sector));
+        assertTrue(DefeatedHullGate.SINGULARITY.isMet(sector));
     }
 
     @Test
@@ -161,7 +162,7 @@ class AbyssSingularityTest {
 
         AbyssSingularity.checkSaveOnLoad(sector);
 
-        assertTrue(AbyssSingularity.isDefeated(sector));
+        assertTrue(DefeatedHullGate.SINGULARITY.isMet(sector));
     }
 
     @Test
@@ -170,7 +171,7 @@ class AbyssSingularityTest {
 
         AbyssSingularity.checkSaveOnLoad(sector);
 
-        assertFalse(AbyssSingularity.isDefeated(sector));
+        assertFalse(DefeatedHullGate.SINGULARITY.isMet(sector));
         assertTrue(SkillTypeUnlockStatus.isLocked(ABYSS_GATE, null));
     }
 }

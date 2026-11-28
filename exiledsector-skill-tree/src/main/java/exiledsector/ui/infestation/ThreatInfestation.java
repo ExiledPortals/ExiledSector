@@ -14,7 +14,6 @@ final class ThreatInfestation implements InfestationPainter {
 
     static final Color THREAT_GLOW = new Color(130, 155, 145);
     private static final UnitCircle RIM_CIRCLE = UnitCircle.of(160);
-    private static final float SCENE_REACH_SHARE = 1.08f;
     private static final float RIM_LINE_ALPHA = 0.25f;
     private static final float RIM_LINE_THICKNESS = 1.5f;
     private static final float RIM_HAZE_SHARE = 0.06f;
@@ -47,7 +46,7 @@ final class ThreatInfestation implements InfestationPainter {
     public void renderUnderNodes(TreeLayers layers, float elapsedSeconds) {
         TreeViewport viewport = layers.viewportFor(geometry.socket());
         float sceneAlpha = layers.alphaFor(geometry.socket());
-        if (!isShown(viewport, sceneAlpha)) {
+        if (!geometry.isShown(viewport, sceneAlpha)) {
             return;
         }
         renderWaveAndRimLine(viewport, sceneAlpha, elapsedSeconds);
@@ -70,7 +69,7 @@ final class ThreatInfestation implements InfestationPainter {
     public void renderOverNodes(TreeLayers layers, float elapsedSeconds) {
         TreeViewport viewport = layers.viewportFor(geometry.socket());
         float sceneAlpha = layers.alphaFor(geometry.socket());
-        if (!isShown(viewport, sceneAlpha)) {
+        if (!geometry.isShown(viewport, sceneAlpha)) {
             return;
         }
         SpriteAPI glowTexture = sprites.fragmentGlow();
@@ -102,18 +101,10 @@ final class ThreatInfestation implements InfestationPainter {
         swarm.emit(sink, elapsedSeconds, true);
     }
 
-    private boolean isShown(TreeViewport viewport, float sceneAlpha) {
-        if (sceneAlpha <= 0f || geometry.worldRadius() <= 0f) {
-            return false;
-        }
-        return viewport.isVisible(viewport.screenX(geometry.socketX()), viewport.screenY(geometry.socketY()),
-                geometry.worldRadius() * SCENE_REACH_SHARE * viewport.zoom());
-    }
-
     private void renderWaveAndRimLine(TreeViewport viewport, float sceneAlpha, float elapsedSeconds) {
-        float centreX = viewport.screenX(geometry.socketX());
-        float centreY = viewport.screenY(geometry.socketY());
-        float screenRadius = geometry.worldRadius() * viewport.zoom();
+        float centreX = geometry.screenCentreX(viewport);
+        float centreY = geometry.screenCentreY(viewport);
+        float screenRadius = geometry.screenRadius(viewport);
         float pulseSeconds = ThreatFabricationPulse.pulseSeconds(elapsedSeconds);
         float waveAlpha = WAVE_ALPHA * ThreatFabricationPulse.waveAlpha(pulseSeconds) * sceneAlpha;
         try (GlScope scope = GlScope.flat().additive()) {

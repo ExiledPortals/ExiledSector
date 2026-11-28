@@ -1,7 +1,5 @@
 package exiledsector.compat;
 
-import com.fs.starfarer.api.Global;
-
 import java.util.List;
 
 public final class TaniaCompat {
@@ -19,6 +17,6 @@ public final class TaniaCompat {
     }
 
     static List<String> missingFeatures() {
-        return CompatTarget.specExists(() -> Global.getSettings().getFactionSpec(FACTION_ID)) ? List.of() : List.of("the faction " + FACTION_ID);
+        return CompatTarget.missingFactions(List.of(FACTION_ID));
     }
 }
