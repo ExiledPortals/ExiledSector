@@ -28,6 +28,7 @@ import java.util.Map;
 import static exiledsector.items.ItemFixtures.subroutineRow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -123,16 +124,16 @@ class SubroutineSocketLimitsTest {
         socketedItemIds.put("socket_2", "missing");
         Map<String, ItemDefinition> definitionsByItemId = Map.of("item_a", ItemDefinitions.get(BYPASS));
 
-        assertTrue(SubroutineSocketLimits.limitReached(SubroutineKind.BYPASS, "item_b", "socket_3", socketedItemIds, definitionsByItemId::get));
-        assertFalse(SubroutineSocketLimits.limitReached(SubroutineKind.DOCTRINE, "item_b", "socket_3", socketedItemIds, definitionsByItemId::get));
-        assertFalse(SubroutineSocketLimits.limitReached(null, "item_b", "socket_3", socketedItemIds, definitionsByItemId::get));
+        assertNotNull(SubroutineSocketLimits.reachedLimit(ItemDefinitions.get(BYPASS), "item_b", "socket_3", socketedItemIds, definitionsByItemId::get));
+        assertNull(SubroutineSocketLimits.reachedLimit(ItemDefinitions.get(DOCTRINE), "item_b", "socket_3", socketedItemIds, definitionsByItemId::get));
+        assertNull(SubroutineSocketLimits.reachedLimit(null, "item_b", "socket_3", socketedItemIds, definitionsByItemId::get));
     }
 
     @Test
     void anUnresolvedSocketedItemDoesNotCountSoTheLoadSweepMustCatchTheExtra() {
         Map<String, String> socketedItemIds = Map.of("socket_1", "unresolved_doctrine");
 
-        assertFalse(SubroutineSocketLimits.limitReached(SubroutineKind.DOCTRINE, "second", "socket_2", socketedItemIds, itemId -> null));
+        assertNull(SubroutineSocketLimits.reachedLimit(ItemDefinitions.get(DOCTRINE), "second", "socket_2", socketedItemIds, itemId -> null));
     }
 
     @Test
@@ -208,7 +209,7 @@ class SubroutineSocketLimitsTest {
 
         assertTrue(SubroutineSocketLimits.limitReached(ItemDefinitions.get(LIMITED_UNIQUE), "socket_2", shipData.getSocketedItems()));
         assertFalse(SubroutineSocketLimits.limitReached(ItemDefinitions.get(LIMITED_UNIQUE), "socket_1", shipData.getSocketedItems()));
-        assertFalse(SubroutineSocketLimits.definitionLimitReached(ItemDefinitions.get(UNIQUE), null, "socket_2", shipData.getSocketedItems(),
+        assertNull(SubroutineSocketLimits.reachedLimit(ItemDefinitions.get(UNIQUE), null, "socket_2", shipData.getSocketedItems(),
                 SubroutineSocketLimits::definitionOf));
     }
 

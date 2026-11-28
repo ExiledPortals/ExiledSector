@@ -27,52 +27,26 @@ public final class SubroutineSocketLimits {
         if (item == null) {
             return UseVerdict.ALLOW;
         }
-        ItemDefinition definition = item.definition();
-        SubroutineKind kind = kindOf(definition);
-        if (limitReached(kind, item.id(), socketNodeId, socketedItemIds, SubroutineSocketLimits::definitionOf)) {
-            return UseVerdict.refused("socketable.socket.kindLimit").with("limit", String.valueOf(kind.socketLimitPerShip()));
-        }
-        if (definitionLimitReached(definition, item.id(), socketNodeId, socketedItemIds, SubroutineSocketLimits::definitionOf)) {
-            return UseVerdict.refused("socketable.socket.definitionLimit").with("limit", String.valueOf(definition.socketLimit()));
-        }
-        return UseVerdict.ALLOW;
+        SocketPeers.Limit reached = reachedLimit(item.definition(), item.id(), socketNodeId, socketedItemIds, SubroutineSocketLimits::definitionOf);
+        return reached == null ? UseVerdict.ALLOW : reached.refusal().get();
     }
 
     public static boolean limitReached(Item item, String socketNodeId, Map<String, String> socketedItemIds) {
-        return item != null && limitReached(item.definition(), item.id(), socketNodeId, socketedItemIds);
+        return item != null && reachedLimit(item.definition(), item.id(), socketNodeId, socketedItemIds, SubroutineSocketLimits::definitionOf) != null;
     }
 
     public static boolean limitReached(ItemDefinition definition, String socketNodeId, Map<String, String> socketedItemIds) {
-        return limitReached(definition, null, socketNodeId, socketedItemIds);
+        return reachedLimit(definition, null, socketNodeId, socketedItemIds, SubroutineSocketLimits::definitionOf) != null;
     }
 
-    private static boolean limitReached(ItemDefinition definition, String itemId, String socketNodeId, Map<String, String> socketedItemIds) {
-        return limitReached(kindOf(definition), itemId, socketNodeId, socketedItemIds, SubroutineSocketLimits::definitionOf)
-                || definitionLimitReached(definition, itemId, socketNodeId, socketedItemIds, SubroutineSocketLimits::definitionOf);
-    }
-
-    static boolean definitionLimitReached(ItemDefinition definition, String itemId, String socketNodeId, Map<String, String> socketedItemIds,
-                                          Function<String, ItemDefinition> definitionLookup) {
-        if (definition == null || !definition.limitsSocketsPerShip() || socketedItemIds == null) {
-            return false;
-        }
-        return SocketPeers.count(socketedItemIds, socketNodeId, itemId, socketedItemId -> {
-            ItemDefinition socketedDefinition = definitionLookup.apply(socketedItemId);
-            return socketedDefinition != null && socketedDefinition.id().equals(definition.id());
-        }) >= definition.socketLimit();
-    }
-
-    static boolean limitReached(SubroutineKind kind, String itemId, String socketNodeId, Map<String, String> socketedItemIds,
-                                Function<String, ItemDefinition> definitionLookup) {
-        if (kind == null || !kind.limitsSocketsPerShip() || socketedItemIds == null) {
-            return false;
-        }
-        return SocketPeers.count(socketedItemIds, socketNodeId, itemId, socketedItemId -> kindOf(definitionLookup.apply(socketedItemId)) == kind)
-                >= kind.socketLimitPerShip();
+    static SocketPeers.Limit reachedLimit(ItemDefinition definition, String itemId, String socketNodeId, Map<String, String> socketedItemIds,
+                                           Function<String, ItemDefinition> definitionLookup) {
+        return SocketPeers.reachedLimit(limitsOf(definition), itemId, socketNodeId, socketedItemIds,
+                socketedItemId -> limitsOf(definitionLookup.apply(socketedItemId)));
     }
 
     public static List<Item> unsocketExtras(Map<String, ShipSkillData> shipDataById, ItemStore store) {
-        List<Item> unsocketedItems = SocketPeers.unsocketPastLimits(shipDataById, store, SubroutineSocketLimits::limitsOf);
+        List<Item> unsocketedItems = SocketPeers.unsocketPastLimits(shipDataById, store, item -> limitsOf(item.definition()));
         if (!unsocketedItems.isEmpty()) {
             LOG.info("[ExiledSector] Returned " + unsocketedItems.size() + " subroutines to storage that went past a per-ship limit: "
                     + unsocketedItems.stream().map(Item::definitionId).toList());
@@ -80,15 +54,16 @@ public final class SubroutineSocketLimits {
         return unsocketedItems;
     }
 
-    private static List<SocketPeers.Limit> limitsOf(Item item) {
-        ItemDefinition definition = item.definition();
+    private static List<SocketPeers.Limit> limitsOf(ItemDefinition definition) {
         SubroutineKind kind = kindOf(definition);
         List<SocketPeers.Limit> limits = new ArrayList<>(2);
         if (kind != null && kind.limitsSocketsPerShip()) {
-            limits.add(new SocketPeers.Limit(kind, kind.socketLimitPerShip()));
+            limits.add(new SocketPeers.Limit(kind, kind.socketLimitPerShip(),
+                    () -> UseVerdict.refused("socketable.socket.kindLimit").with("limit", String.valueOf(kind.socketLimitPerShip()))));
         }
         if (definition != null && definition.limitsSocketsPerShip()) {
-            limits.add(new SocketPeers.Limit(definition.id(), definition.socketLimit()));
+            limits.add(new SocketPeers.Limit(definition.id(), definition.socketLimit(),
+                    () -> UseVerdict.refused("socketable.socket.definitionLimit").with("limit", String.valueOf(definition.socketLimit()))));
         }
         return limits;
     }
