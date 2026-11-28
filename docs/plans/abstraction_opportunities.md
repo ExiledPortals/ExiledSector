@@ -15,7 +15,7 @@ These came out of the abstraction work. They're agent-reported and not yet confi
 - `charts/anomaly/debris/DebrisTuning.java:23-33` `count` lacks the `Math.max(0, ...)` clamp every other tuning reader has. Fixed by F1 (`ChartGenContext.anomalyCount`).
 - `charts/anomaly/breach/BreachTerrainPlugin.java:186-199` logs with plain `LOG.error` every frame on a persistent fault; `StormFrontTerrainPlugin.advanceLive` (`:199-205`) has no guard at all.
 - `hull/ui/socket/HullPatternPanel` lacks the `onScrollInside` tooltip hide the other HoloPanels have, so its tooltip may linger on scroll. Fixed by E1.
-- `charts/generation/AppliedEffectCodec` calls `Float.parseFloat` unguarded; `ChartRun.atlasTreeLines` catches it at the call site instead.
+- `charts/generation/AppliedEffectCodec` calls `Float.parseFloat` unguarded; `ChartRun.atlasTreeLines` catches it at the call site instead. Fixed: `decode` skips an entry whose value does not parse, and the call-site catch is gone.
 - Most core CSV tables never call `csv.report(LOG)`, so their row problems are collected and dropped (C1). Fixed by B3: every `CsvTable` reports.
 - `tree/skills/npc/NpcFocus.java:93-117` splits on a literal `":"` and a nullable `Float`, while its siblings use `CsvRows.WEIGHT_SEPARATOR` and NaN (C2). Fixed by B1.
 - `charts/run/cleanup/ChartRunCloser` calls `AtlasProgress.closed` and `PhaseLock.runClosing` outside its isolated `STEPS` list, so a throw there aborts the close. Fixed by F3.

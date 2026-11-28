@@ -32,10 +32,19 @@ public final class AppliedEffectCodec {
                 continue;
             }
             ChartModifier effect = ChartModifier.byNameOrNull(part.substring(0, separator));
-            if (effect != null) {
-                effects.add(new ChartGenContext.AppliedEffect(effect, Float.parseFloat(part.substring(separator + 1))));
+            Float value = valueOrNull(part.substring(separator + 1));
+            if (effect != null && value != null) {
+                effects.add(new ChartGenContext.AppliedEffect(effect, value));
             }
         }
         return effects;
+    }
+
+    private static Float valueOrNull(String text) {
+        try {
+            return Float.parseFloat(text);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }
