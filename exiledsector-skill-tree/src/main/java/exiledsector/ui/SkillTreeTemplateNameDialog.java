@@ -6,7 +6,6 @@ import exiledsector.i18n.Translation;
 import exiledsector.skills.template.SkillTreeTemplate;
 import exiledsector.skills.template.TemplateNames;
 import exiledsector.ui.util.BorderedPanel;
-import exiledsector.ui.util.HoloFrame;
 import exiledsector.ui.util.TextLabel;
 
 import java.awt.Color;
@@ -17,14 +16,12 @@ final class SkillTreeTemplateNameDialog {
 
     private static final float WIDTH = 520f;
     private static final float HEIGHT = 236f;
-    private static final float PADDING = 24f;
+    private static final float PADDING = ModalDialogFrame.PADDING;
     private static final float FIELD_HEIGHT = 40f;
     private static final float FIELD_TEXT_PADDING = 18f;
-    private static final float BUTTON_WIDTH = 140f;
-    private static final float BUTTON_HEIGHT = 36f;
     private static final Color PROBLEM_COLOR = SkillTreePanelStyle.NEGATIVE_STAT_COLOR;
 
-    private final HoloFrame modalFrame = new HoloFrame(HoloFrame.Look.MODAL);
+    private final ModalDialogFrame dialogFrame = new ModalDialogFrame();
     private final SkillTreeTextField nameField = new SkillTreeTextField(TemplateNames.MAX_LENGTH,
             UiFonts.DIALOG_TEXT, SkillTreePanelStyle.TOOLTIP_BODY_COLOR);
     private final SkillTreeUiButton saveButton = new SkillTreeUiButton(Translation.text("ui.template.dialog.save"));
@@ -34,7 +31,6 @@ final class SkillTreeTemplateNameDialog {
     private final TextLabel problemLine = new TextLabel(UiFonts.DIALOG_TEXT, PROBLEM_COLOR)
             .set(Translation.text("ui.template.dialog.duplicate"));
 
-    private boolean dialogOpen;
     private String rootNodeId;
     private Collection<SkillTreeTemplate> existingTemplates = List.of();
     private TemplateNames.Problem nameProblem = TemplateNames.Problem.EMPTY;
@@ -52,8 +48,7 @@ final class SkillTreeTemplateNameDialog {
         this.rootNodeId = rootNodeId;
         this.existingTemplates = existingTemplates;
         this.renamedTemplateId = renamedTemplate == null ? null : renamedTemplate.id();
-        this.dialogOpen = true;
-        modalFrame.open();
+        dialogFrame.open();
         hideButtons();
         titleLine.set(Translation.text(renamedTemplate == null ? "ui.template.dialog.title" : "ui.template.dialog.renameTitle"));
         nameField.setText(renamedTemplate == null ? "" : renamedTemplate.name());
@@ -65,8 +60,7 @@ final class SkillTreeTemplateNameDialog {
     }
 
     void close() {
-        dialogOpen = false;
-        modalFrame.close();
+        dialogFrame.close();
         hideButtons();
         nameField.focus(false);
     }
@@ -76,11 +70,11 @@ final class SkillTreeTemplateNameDialog {
     }
 
     boolean isOpen() {
-        return dialogOpen;
+        return dialogFrame.isOpen();
     }
 
     boolean isBlocking() {
-        return dialogOpen || modalFrame.isBlocking();
+        return dialogFrame.isBlocking();
     }
 
     String name() {
@@ -110,19 +104,14 @@ final class SkillTreeTemplateNameDialog {
     }
 
     void advance(float amount) {
-        modalFrame.advance(amount);
-        if (dialogOpen) {
+        dialogFrame.advance(amount);
+        if (dialogFrame.isOpen()) {
             nameField.advance(amount);
         }
     }
 
     void render(PositionAPI canvasPosition, float mouseX, float mouseY, float alphaMult) {
-        if (!modalFrame.isVisible()) {
-            return;
-        }
-        ScreenRect dialogBox = ScreenRect.centeredIn(canvasPosition, WIDTH, HEIGHT);
-        modalFrame.renderBackdrop(canvasPosition, alphaMult);
-        modalFrame.render(dialogBox.left(), dialogBox.bottom(), WIDTH, HEIGHT, SkillTreePanelStyle.GLOW_COLOR, alphaMult,
+        dialogFrame.render(canvasPosition, WIDTH, HEIGHT, SkillTreePanelStyle.GLOW_COLOR, alphaMult,
                 (frameLeft, frameBottom, frameWidth, frameHeight, frameAlpha) -> renderContent(frameLeft, frameBottom, mouseX, mouseY, frameAlpha));
     }
 
@@ -139,9 +128,7 @@ final class SkillTreeTemplateNameDialog {
             problemLine.setAlpha(alphaMult).draw(dialogLeft + PADDING, fieldBottom - 6f);
         }
 
-        float buttonBottom = dialogBottom + PADDING;
-        cancelButton.place(dialogLeft + WIDTH - PADDING - BUTTON_WIDTH, buttonBottom, BUTTON_WIDTH, BUTTON_HEIGHT);
-        saveButton.place(dialogLeft + WIDTH - PADDING - BUTTON_WIDTH * 2f - 8f, buttonBottom, BUTTON_WIDTH, BUTTON_HEIGHT);
+        ModalDialogFrame.placeButtonPair(saveButton, cancelButton, dialogLeft, dialogBottom, WIDTH);
         saveButton.setEnabled(canSave());
         saveButton.render(mouseX, mouseY, alphaMult);
         cancelButton.render(mouseX, mouseY, alphaMult);
