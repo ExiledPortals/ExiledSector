@@ -106,7 +106,9 @@ Eight `onHit { HitMix.resolve(...) }` resolvers (`StrikecraftEmpListener:21`, `B
 ### D1. Null-object ItemTypeSupport (tier 2)
 `core/items/ItemTypes.java:29-117` has 12 methods of the shape `support == null ? <default> : support.x()`, restating every interface default, and callers repeat it (`Item:77,131`, `ItemData:42`, `ItemPlugin:49`, `ItemUnlock:57,92`, `AffixLayout:51,56`, `ItemCrafting:365`). An `UnregisteredItemType` that overrides only `available`, `create`/`convert` and `takesCraftingItem` lets `supportOf` never return null and says in one place what a switched-off domain means for an item type. Keep `of()` for `ItemDefinitions.support()`.
 
-### D2. NodeRequirements tags beside their tests (tier 2)
+### D2. NodeRequirements tags beside their tests (tier 2, done)
+Done 2026-11-28: `skills/tags/ShipRequirement` and `HullRequirement`, each tag beside its predicate; `NodeRequirements` derives `TAGS` and `HULL_TAGS` from them in the old order, tested by `ShipRequirementTest`. `campaign_only` and `player_only` are rows that are never met.
+
 `core/skills/tags/NodeRequirements.java:17-24` lists the tags and `:59-91` switches on the same literals. Two enums (`ShipRequirement`, `HullRequirement`) holding tag plus predicate. `campaign_only`/`player_only` must stay explicitly never-met (`NodeRequirementsTest:195`).
 
 ### D3. Smaller core items (tier 3)
