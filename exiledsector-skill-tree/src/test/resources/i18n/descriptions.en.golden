@@ -2134,42 +2134,48 @@ effect|INTERCEPTOR_ROLE_TOP_SPEED_PERCENT|12.5	0	Interceptors launched from this
 effect|INTERCEPTOR_ROLE_TOP_SPEED_PERCENT|100.0	0	Interceptors launched from this ship have <good>100%</good> increased top speed.
 effect|INTERCEPTOR_ROLE_TOP_SPEED_PERCENT|-10.0	0	Interceptors launched from this ship have <bad>10%</bad> reduced top speed.
 effect|INTERCEPTOR_ROLE_TOP_SPEED_PERCENT|-12.5	0	Interceptors launched from this ship have <bad>12.5%</bad> reduced top speed.
-effect|INTRUSION_ARRAYS|1.0	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-effect|INTRUSION_ARRAYS|10.0	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-effect|INTRUSION_ARRAYS|12.5	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-effect|INTRUSION_ARRAYS|100.0	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-effect|INTRUSION_ARRAYS|-10.0	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-effect|INTRUSION_ARRAYS|-12.5	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-effect|INTRUSION_CHAIN_TARGETS_FLAT|1.0	0	Hacks chain to <good>1</good> additional enemy ship within <hl>800</hl> su of the target.
-effect|INTRUSION_CHAIN_TARGETS_FLAT|10.0	0	Hacks chain to <good>10</good> additional enemy ships within <hl>800</hl> su of the target.
-effect|INTRUSION_CHAIN_TARGETS_FLAT|12.5	0	Hacks chain to <good>12.5</good> additional enemy ships within <hl>800</hl> su of the target.
-effect|INTRUSION_CHAIN_TARGETS_FLAT|100.0	0	Hacks chain to <good>100</good> additional enemy ships within <hl>800</hl> su of the target.
-effect|INTRUSION_CHAIN_TARGETS_FLAT|-10.0	0	Hacks chain to <good>-10</good> additional enemy ships within <hl>800</hl> su of the target.
-effect|INTRUSION_CHAIN_TARGETS_FLAT|-12.5	0	Hacks chain to <good>-12.5</good> additional enemy ships within <hl>800</hl> su of the target.
-effect|INTRUSION_HARD_FLUX_PERCENT|1.0	1	Each hack adds hard flux equal to <bad>1%</bad> of this ship's flux capacity.
-effect|INTRUSION_HARD_FLUX_PERCENT|10.0	1	Each hack adds hard flux equal to <bad>10%</bad> of this ship's flux capacity.
-effect|INTRUSION_HARD_FLUX_PERCENT|12.5	1	Each hack adds hard flux equal to <bad>12.5%</bad> of this ship's flux capacity.
-effect|INTRUSION_HARD_FLUX_PERCENT|100.0	1	Each hack adds hard flux equal to <bad>100%</bad> of this ship's flux capacity.
-effect|INTRUSION_HARD_FLUX_PERCENT|-10.0	1	Each hack adds hard flux equal to <bad>-10%</bad> of this ship's flux capacity.
-effect|INTRUSION_HARD_FLUX_PERCENT|-12.5	1	Each hack adds hard flux equal to <bad>-12.5%</bad> of this ship's flux capacity.
-effect|INTRUSION_KILL_RESET|1.0	0	When an enemy ship this ship hacked in the last <hl>10</hl> seconds is destroyed, Intrusion Arrays are ready again.
-effect|INTRUSION_KILL_RESET|10.0	0	When an enemy ship this ship hacked in the last <hl>10</hl> seconds is destroyed, Intrusion Arrays are ready again.
-effect|INTRUSION_KILL_RESET|12.5	0	When an enemy ship this ship hacked in the last <hl>10</hl> seconds is destroyed, Intrusion Arrays are ready again.
-effect|INTRUSION_KILL_RESET|100.0	0	When an enemy ship this ship hacked in the last <hl>10</hl> seconds is destroyed, Intrusion Arrays are ready again.
-effect|INTRUSION_KILL_RESET|-10.0	0	When an enemy ship this ship hacked in the last <hl>10</hl> seconds is destroyed, Intrusion Arrays are ready again.
-effect|INTRUSION_KILL_RESET|-12.5	0	When an enemy ship this ship hacked in the last <hl>10</hl> seconds is destroyed, Intrusion Arrays are ready again.
-effect|INTRUSION_STRENGTH_PERCENT|1.0	0	Hacks are <good>1%</good> stronger.
-effect|INTRUSION_STRENGTH_PERCENT|10.0	0	Hacks are <good>10%</good> stronger.
-effect|INTRUSION_STRENGTH_PERCENT|12.5	0	Hacks are <good>12.5%</good> stronger.
-effect|INTRUSION_STRENGTH_PERCENT|100.0	0	Hacks are <good>100%</good> stronger.
-effect|INTRUSION_STRENGTH_PERCENT|-10.0	0	Hacks are <good>-10%</good> stronger.
-effect|INTRUSION_STRENGTH_PERCENT|-12.5	0	Hacks are <good>-12.5%</good> stronger.
-effect|INTRUSION_TURN_TOWARD_SECONDS_FLAT|1.0	0	Enemy ships hacked by this ship turn toward this ship for <good>1</good> seconds.
-effect|INTRUSION_TURN_TOWARD_SECONDS_FLAT|10.0	0	Enemy ships hacked by this ship turn toward this ship for <good>10</good> seconds.
-effect|INTRUSION_TURN_TOWARD_SECONDS_FLAT|12.5	0	Enemy ships hacked by this ship turn toward this ship for <good>12.5</good> seconds.
-effect|INTRUSION_TURN_TOWARD_SECONDS_FLAT|100.0	0	Enemy ships hacked by this ship turn toward this ship for <good>100</good> seconds.
-effect|INTRUSION_TURN_TOWARD_SECONDS_FLAT|-10.0	0	Enemy ships hacked by this ship turn toward this ship for <good>-10</good> seconds.
-effect|INTRUSION_TURN_TOWARD_SECONDS_FLAT|-12.5	0	Enemy ships hacked by this ship turn toward this ship for <good>-12.5</good> seconds.
+effect|INTRUSION_CHAIN_TARGETS_FLAT|1.0	0	Cyberwarfare attacks chain to <good>1</good> additional enemy ship within <hl>70%</hl> of the attack's range from the target.
+effect|INTRUSION_CHAIN_TARGETS_FLAT|10.0	0	Cyberwarfare attacks chain to <good>10</good> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
+effect|INTRUSION_CHAIN_TARGETS_FLAT|12.5	0	Cyberwarfare attacks chain to <good>12.5</good> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
+effect|INTRUSION_CHAIN_TARGETS_FLAT|100.0	0	Cyberwarfare attacks chain to <good>100</good> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
+effect|INTRUSION_CHAIN_TARGETS_FLAT|-10.0	0	Cyberwarfare attacks chain to <good>-10</good> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
+effect|INTRUSION_CHAIN_TARGETS_FLAT|-12.5	0	Cyberwarfare attacks chain to <good>-12.5</good> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
+effect|INTRUSION_COOLDOWN_PERCENT|1.0	0	<good>1%</good> reduced cooldown of this ship's cyberwarfare intrusions.
+effect|INTRUSION_COOLDOWN_PERCENT|10.0	0	<good>10%</good> reduced cooldown of this ship's cyberwarfare intrusions.
+effect|INTRUSION_COOLDOWN_PERCENT|12.5	0	<good>12.5%</good> reduced cooldown of this ship's cyberwarfare intrusions.
+effect|INTRUSION_COOLDOWN_PERCENT|100.0	0	<good>100%</good> reduced cooldown of this ship's cyberwarfare intrusions.
+effect|INTRUSION_COOLDOWN_PERCENT|-10.0	0	<good>-10%</good> reduced cooldown of this ship's cyberwarfare intrusions.
+effect|INTRUSION_COOLDOWN_PERCENT|-12.5	0	<good>-12.5%</good> reduced cooldown of this ship's cyberwarfare intrusions.
+effect|INTRUSION_HARD_FLUX_PERCENT|1.0	0	Successful cyberwarfare intrusions add hard flux to the hacked ship equal to <hl>1%</hl> of this ship's flux capacity.
+effect|INTRUSION_HARD_FLUX_PERCENT|10.0	0	Successful cyberwarfare intrusions add hard flux to the hacked ship equal to <hl>10%</hl> of this ship's flux capacity.
+effect|INTRUSION_HARD_FLUX_PERCENT|12.5	0	Successful cyberwarfare intrusions add hard flux to the hacked ship equal to <hl>12.5%</hl> of this ship's flux capacity.
+effect|INTRUSION_HARD_FLUX_PERCENT|100.0	0	Successful cyberwarfare intrusions add hard flux to the hacked ship equal to <hl>100%</hl> of this ship's flux capacity.
+effect|INTRUSION_HARD_FLUX_PERCENT|-10.0	0	Successful cyberwarfare intrusions add hard flux to the hacked ship equal to <hl>-10%</hl> of this ship's flux capacity.
+effect|INTRUSION_HARD_FLUX_PERCENT|-12.5	0	Successful cyberwarfare intrusions add hard flux to the hacked ship equal to <hl>-12.5%</hl> of this ship's flux capacity.
+effect|INTRUSION_KILL_RESET|1.0	0	Enemy ships destroyed within <hl>5</hl> seconds of a successful cyberwarfare intrusion reset the cooldown of all this ship's cyberwarfare attacks.
+effect|INTRUSION_KILL_RESET|10.0	0	Enemy ships destroyed within <hl>5</hl> seconds of a successful cyberwarfare intrusion reset the cooldown of all this ship's cyberwarfare attacks.
+effect|INTRUSION_KILL_RESET|12.5	0	Enemy ships destroyed within <hl>5</hl> seconds of a successful cyberwarfare intrusion reset the cooldown of all this ship's cyberwarfare attacks.
+effect|INTRUSION_KILL_RESET|100.0	0	Enemy ships destroyed within <hl>5</hl> seconds of a successful cyberwarfare intrusion reset the cooldown of all this ship's cyberwarfare attacks.
+effect|INTRUSION_KILL_RESET|-10.0	0	Enemy ships destroyed within <hl>5</hl> seconds of a successful cyberwarfare intrusion reset the cooldown of all this ship's cyberwarfare attacks.
+effect|INTRUSION_KILL_RESET|-12.5	0	Enemy ships destroyed within <hl>5</hl> seconds of a successful cyberwarfare intrusion reset the cooldown of all this ship's cyberwarfare attacks.
+effect|INTRUSION_RANGE_PERCENT|1.0	0	<good>1%</good> increased range of this ship's cyberwarfare attacks.
+effect|INTRUSION_RANGE_PERCENT|10.0	0	<good>10%</good> increased range of this ship's cyberwarfare attacks.
+effect|INTRUSION_RANGE_PERCENT|12.5	0	<good>12.5%</good> increased range of this ship's cyberwarfare attacks.
+effect|INTRUSION_RANGE_PERCENT|100.0	0	<good>100%</good> increased range of this ship's cyberwarfare attacks.
+effect|INTRUSION_RANGE_PERCENT|-10.0	0	<good>-10%</good> increased range of this ship's cyberwarfare attacks.
+effect|INTRUSION_RANGE_PERCENT|-12.5	0	<good>-12.5%</good> increased range of this ship's cyberwarfare attacks.
+effect|INTRUSION_STRENGTH_PERCENT|1.0	0	<good>1%</good> increased effectiveness of this ship's cyberwarfare intrusions.
+effect|INTRUSION_STRENGTH_PERCENT|10.0	0	<good>10%</good> increased effectiveness of this ship's cyberwarfare intrusions.
+effect|INTRUSION_STRENGTH_PERCENT|12.5	0	<good>12.5%</good> increased effectiveness of this ship's cyberwarfare intrusions.
+effect|INTRUSION_STRENGTH_PERCENT|100.0	0	<good>100%</good> increased effectiveness of this ship's cyberwarfare intrusions.
+effect|INTRUSION_STRENGTH_PERCENT|-10.0	0	<good>-10%</good> increased effectiveness of this ship's cyberwarfare intrusions.
+effect|INTRUSION_STRENGTH_PERCENT|-12.5	0	<good>-12.5%</good> increased effectiveness of this ship's cyberwarfare intrusions.
+effect|INTRUSION_TURN_TOWARD_SECONDS_FLAT|1.0	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>1</good> seconds.
+effect|INTRUSION_TURN_TOWARD_SECONDS_FLAT|10.0	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>10</good> seconds.
+effect|INTRUSION_TURN_TOWARD_SECONDS_FLAT|12.5	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>12.5</good> seconds.
+effect|INTRUSION_TURN_TOWARD_SECONDS_FLAT|100.0	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>100</good> seconds.
+effect|INTRUSION_TURN_TOWARD_SECONDS_FLAT|-10.0	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>-10</good> seconds.
+effect|INTRUSION_TURN_TOWARD_SECONDS_FLAT|-12.5	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>-12.5</good> seconds.
 effect|ION_ARC_CHANCE_PERCENT|1.0	0	Energy shots that hit an enemy shield can arc through to its hull, dealing <hl>25%</hl> of the shot's damage plus <hl>50%</hl> as EMP. The chance is <good>1%</good> when the target is at full hard flux and falls with its hard flux.
 effect|ION_ARC_CHANCE_PERCENT|10.0	0	Energy shots that hit an enemy shield can arc through to its hull, dealing <hl>25%</hl> of the shot's damage plus <hl>50%</hl> as EMP. The chance is <good>10%</good> when the target is at full hard flux and falls with its hard flux.
 effect|ION_ARC_CHANCE_PERCENT|12.5	0	Energy shots that hit an enemy shield can arc through to its hull, dealing <hl>25%</hl> of the shot's damage plus <hl>50%</hl> as EMP. The chance is <good>12.5%</good> when the target is at full hard flux and falls with its hard flux.
@@ -2248,6 +2254,12 @@ effect|LOW_TECH_AFFINITY_PERCENT|12.5	0	<good>12.5%</good> increased Low Tech Af
 effect|LOW_TECH_AFFINITY_PERCENT|100.0	0	<good>100%</good> increased Low Tech Affinity.
 effect|LOW_TECH_AFFINITY_PERCENT|-10.0	0	<bad>10%</bad> reduced Low Tech Affinity.
 effect|LOW_TECH_AFFINITY_PERCENT|-12.5	0	<bad>12.5%</bad> reduced Low Tech Affinity.
+effect|MAKESHIFT_CYBERWARFARE_SUITE|1.0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+effect|MAKESHIFT_CYBERWARFARE_SUITE|10.0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+effect|MAKESHIFT_CYBERWARFARE_SUITE|12.5	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+effect|MAKESHIFT_CYBERWARFARE_SUITE|100.0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+effect|MAKESHIFT_CYBERWARFARE_SUITE|-10.0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+effect|MAKESHIFT_CYBERWARFARE_SUITE|-12.5	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
 effect|MALFUNCTION_AURA_PERCENT|1.0	0	Enemy ships within <hl>1000</hl> su have <good>1%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
 effect|MALFUNCTION_AURA_PERCENT|10.0	0	Enemy ships within <hl>1000</hl> su have <good>10%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
 effect|MALFUNCTION_AURA_PERCENT|12.5	0	Enemy ships within <hl>1000</hl> su have <good>12.5%</good> chance for their weapons to malfunction. Only the strongest debuff of this effect applies at any one time.
@@ -4530,41 +4542,41 @@ effect|ZERO_FLUX_TURN_RATE_MULT|-10.0	0	<bad>10%</bad> less zero-flux turn rate 
 effect|ZERO_FLUX_TURN_RATE_MULT|-12.5	0	<bad>12.5%</bad> less zero-flux turn rate bonus.
 flavour|a_million_fingers	0	"// I reach out with a million fingers, and grasp at the seams;"
 flavourAutomated|a_million_fingers	0	"// I reach out with a million fingers, and grasp at the seams;"
-type|a_million_fingers|null|0	0	Hacks chain to <good>1</good> additional enemy ship within <hl>800</hl> su of the target.
-type|a_million_fingers|FRIGATE|0	0	Hacks chain to <good>1</good> additional enemy ship within <hl>800</hl> su of the target.
-type|a_million_fingers|DESTROYER|0	0	Hacks chain to <good>1</good> additional enemy ship within <hl>800</hl> su of the target.
-type|a_million_fingers|CRUISER|0	0	Hacks chain to <good>1</good> additional enemy ship within <hl>800</hl> su of the target.
-type|a_million_fingers|CAPITAL_SHIP|0	0	Hacks chain to <good>1</good> additional enemy ship within <hl>800</hl> su of the target.
-integrable|a_million_fingers|null|0	0	Hacks chain to <good>1</good> additional enemy ship within <hl>800</hl> su of the target.
+type|a_million_fingers|null|0	0	Cyberwarfare attacks chain to <good>1</good> additional enemy ship within <hl>70%</hl> of the attack's range from the target.
+type|a_million_fingers|FRIGATE|0	0	Cyberwarfare attacks chain to <good>1</good> additional enemy ship within <hl>70%</hl> of the attack's range from the target.
+type|a_million_fingers|DESTROYER|0	0	Cyberwarfare attacks chain to <good>1</good> additional enemy ship within <hl>70%</hl> of the attack's range from the target.
+type|a_million_fingers|CRUISER|0	0	Cyberwarfare attacks chain to <good>1</good> additional enemy ship within <hl>70%</hl> of the attack's range from the target.
+type|a_million_fingers|CAPITAL_SHIP|0	0	Cyberwarfare attacks chain to <good>1</good> additional enemy ship within <hl>70%</hl> of the attack's range from the target.
+integrable|a_million_fingers|null|0	0	Cyberwarfare attacks chain to <good>1</good> additional enemy ship within <hl>70%</hl> of the attack's range from the target.
 integrable|a_million_fingers|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|a_million_fingers|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|a_million_fingers|null|3	0	Instead grants: Hacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>800</hl> su of the target.
-integrable|a_million_fingers|FRIGATE|0	0	Hacks chain to <good>1</good> additional enemy ship within <hl>800</hl> su of the target.
+integrable|a_million_fingers|null|3	0	Instead grants: Cyberwarfare attacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
+integrable|a_million_fingers|FRIGATE|0	0	Cyberwarfare attacks chain to <good>1</good> additional enemy ship within <hl>70%</hl> of the attack's range from the target.
 integrable|a_million_fingers|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|a_million_fingers|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|a_million_fingers|FRIGATE|3	0	Instead grants: Hacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>800</hl> su of the target.
-integrable|a_million_fingers|DESTROYER|0	0	Hacks chain to <good>1</good> additional enemy ship within <hl>800</hl> su of the target.
+integrable|a_million_fingers|FRIGATE|3	0	Instead grants: Cyberwarfare attacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
+integrable|a_million_fingers|DESTROYER|0	0	Cyberwarfare attacks chain to <good>1</good> additional enemy ship within <hl>70%</hl> of the attack's range from the target.
 integrable|a_million_fingers|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|a_million_fingers|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|a_million_fingers|DESTROYER|3	0	Instead grants: Hacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>800</hl> su of the target.
-integrable|a_million_fingers|CRUISER|0	0	Hacks chain to <good>1</good> additional enemy ship within <hl>800</hl> su of the target.
+integrable|a_million_fingers|DESTROYER|3	0	Instead grants: Cyberwarfare attacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
+integrable|a_million_fingers|CRUISER|0	0	Cyberwarfare attacks chain to <good>1</good> additional enemy ship within <hl>70%</hl> of the attack's range from the target.
 integrable|a_million_fingers|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|a_million_fingers|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|a_million_fingers|CRUISER|3	0	Instead grants: Hacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>800</hl> su of the target.
-integrable|a_million_fingers|CAPITAL_SHIP|0	0	Hacks chain to <good>1</good> additional enemy ship within <hl>800</hl> su of the target.
+integrable|a_million_fingers|CRUISER|3	0	Instead grants: Cyberwarfare attacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
+integrable|a_million_fingers|CAPITAL_SHIP|0	0	Cyberwarfare attacks chain to <good>1</good> additional enemy ship within <hl>70%</hl> of the attack's range from the target.
 integrable|a_million_fingers|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|a_million_fingers|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|a_million_fingers|CAPITAL_SHIP|3	0	Instead grants: Hacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>800</hl> su of the target.
+integrable|a_million_fingers|CAPITAL_SHIP|3	0	Instead grants: Cyberwarfare attacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
 integrated|a_million_fingers|null|0	0	<builtIn>Integrated</builtIn>
-integrated|a_million_fingers|null|1	0	Hacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>800</hl> su of the target.
+integrated|a_million_fingers|null|1	0	Cyberwarfare attacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
 integrated|a_million_fingers|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|a_million_fingers|FRIGATE|1	0	Hacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>800</hl> su of the target.
+integrated|a_million_fingers|FRIGATE|1	0	Cyberwarfare attacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
 integrated|a_million_fingers|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|a_million_fingers|DESTROYER|1	0	Hacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>800</hl> su of the target.
+integrated|a_million_fingers|DESTROYER|1	0	Cyberwarfare attacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
 integrated|a_million_fingers|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|a_million_fingers|CRUISER|1	0	Hacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>800</hl> su of the target.
+integrated|a_million_fingers|CRUISER|1	0	Cyberwarfare attacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
 integrated|a_million_fingers|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|a_million_fingers|CAPITAL_SHIP|1	0	Hacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>800</hl> su of the target.
+integrated|a_million_fingers|CAPITAL_SHIP|1	0	Cyberwarfare attacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
 flavour|abyssal_entropy_projector	0	This unusual adaptive subsystem appears to directly harness the destructive power of transdimensional storms.
 type-detail|abyssal_entropy_projector|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Abyssal Entropy Projector</hullmod>
 type|abyssal_entropy_projector|FRIGATE|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>2</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased.
@@ -7193,6 +7205,21 @@ integrated|cut_and_run|CRUISER|2	0	<builtIn>30%</builtIn> reduced damage taken w
 integrated|cut_and_run|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|cut_and_run|CAPITAL_SHIP|1	0	<good>30%</good> increased top speed while retreating.
 integrated|cut_and_run|CAPITAL_SHIP|2	0	<builtIn>30%</builtIn> reduced damage taken while retreating.
+type|cyberwarfare_cooldown|null|0	0	<good>10%</good> reduced cooldown of this ship's cyberwarfare intrusions.
+type|cyberwarfare_cooldown|FRIGATE|0	0	<good>10%</good> reduced cooldown of this ship's cyberwarfare intrusions.
+type|cyberwarfare_cooldown|DESTROYER|0	0	<good>10%</good> reduced cooldown of this ship's cyberwarfare intrusions.
+type|cyberwarfare_cooldown|CRUISER|0	0	<good>10%</good> reduced cooldown of this ship's cyberwarfare intrusions.
+type|cyberwarfare_cooldown|CAPITAL_SHIP|0	0	<good>10%</good> reduced cooldown of this ship's cyberwarfare intrusions.
+type|cyberwarfare_effectiveness|null|0	0	<good>25%</good> increased effectiveness of this ship's cyberwarfare intrusions.
+type|cyberwarfare_effectiveness|FRIGATE|0	0	<good>25%</good> increased effectiveness of this ship's cyberwarfare intrusions.
+type|cyberwarfare_effectiveness|DESTROYER|0	0	<good>25%</good> increased effectiveness of this ship's cyberwarfare intrusions.
+type|cyberwarfare_effectiveness|CRUISER|0	0	<good>25%</good> increased effectiveness of this ship's cyberwarfare intrusions.
+type|cyberwarfare_effectiveness|CAPITAL_SHIP|0	0	<good>25%</good> increased effectiveness of this ship's cyberwarfare intrusions.
+type|cyberwarfare_range|null|0	0	<good>25%</good> increased range of this ship's cyberwarfare attacks.
+type|cyberwarfare_range|FRIGATE|0	0	<good>25%</good> increased range of this ship's cyberwarfare attacks.
+type|cyberwarfare_range|DESTROYER|0	0	<good>25%</good> increased range of this ship's cyberwarfare attacks.
+type|cyberwarfare_range|CRUISER|0	0	<good>25%</good> increased range of this ship's cyberwarfare attacks.
+type|cyberwarfare_range|CAPITAL_SHIP|0	0	<good>25%</good> increased range of this ship's cyberwarfare attacks.
 flavour|damage_to_helpless_ships	0	Fire-control software lifted from a pirate wreck, written to mark any target with failing shields or dead drives. The rest of its memory is gambling ledgers.
 type|damage_to_helpless_ships|null|0	0	<good>5%</good> increased damage to overloaded, venting or flamed-out ships.
 type|damage_to_helpless_ships|FRIGATE|0	0	<good>5%</good> increased damage to overloaded, venting or flamed-out ships.
@@ -12248,48 +12275,6 @@ integrated|integrated_targeting_unit|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|integrated_targeting_unit|CRUISER|1	0	<builtIn>45%</builtIn> increased ballistic and energy weapon range.
 integrated|integrated_targeting_unit|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|integrated_targeting_unit|CAPITAL_SHIP|1	0	<builtIn>65%</builtIn> increased ballistic and energy weapon range.
-flavour|intrusion_arrays	0	"// oh, how it all speaks to me;"
-flavourAutomated|intrusion_arrays	0	"// oh, how it all speaks to me;"
-type|intrusion_arrays|null|0	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-type|intrusion_arrays|FRIGATE|0	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-type|intrusion_arrays|DESTROYER|0	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-type|intrusion_arrays|CRUISER|0	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-type|intrusion_arrays|CAPITAL_SHIP|0	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-integrable|intrusion_arrays|null|0	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-integrable|intrusion_arrays|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|intrusion_arrays|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|intrusion_arrays|null|3	0	In addition, grants: Hacks are <builtIn>20%</builtIn> stronger.
-integrable|intrusion_arrays|FRIGATE|0	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-integrable|intrusion_arrays|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|intrusion_arrays|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|intrusion_arrays|FRIGATE|3	0	In addition, grants: Hacks are <builtIn>20%</builtIn> stronger.
-integrable|intrusion_arrays|DESTROYER|0	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-integrable|intrusion_arrays|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|intrusion_arrays|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|intrusion_arrays|DESTROYER|3	0	In addition, grants: Hacks are <builtIn>20%</builtIn> stronger.
-integrable|intrusion_arrays|CRUISER|0	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-integrable|intrusion_arrays|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|intrusion_arrays|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|intrusion_arrays|CRUISER|3	0	In addition, grants: Hacks are <builtIn>20%</builtIn> stronger.
-integrable|intrusion_arrays|CAPITAL_SHIP|0	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-integrable|intrusion_arrays|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|intrusion_arrays|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|intrusion_arrays|CAPITAL_SHIP|3	0	In addition, grants: Hacks are <builtIn>20%</builtIn> stronger.
-integrated|intrusion_arrays|null|0	0	<builtIn>Integrated</builtIn>
-integrated|intrusion_arrays|null|1	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-integrated|intrusion_arrays|null|2	0	Hacks are <builtIn>20%</builtIn> stronger.
-integrated|intrusion_arrays|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|intrusion_arrays|FRIGATE|1	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-integrated|intrusion_arrays|FRIGATE|2	0	Hacks are <builtIn>20%</builtIn> stronger.
-integrated|intrusion_arrays|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|intrusion_arrays|DESTROYER|1	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-integrated|intrusion_arrays|DESTROYER|2	0	Hacks are <builtIn>20%</builtIn> stronger.
-integrated|intrusion_arrays|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|intrusion_arrays|CRUISER|1	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-integrated|intrusion_arrays|CRUISER|2	0	Hacks are <builtIn>20%</builtIn> stronger.
-integrated|intrusion_arrays|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|intrusion_arrays|CAPITAL_SHIP|1	0	Every <hl>35</hl> seconds, hacks this ship's target within <hl>900</hl> su, disabling some of its weapons or engines, overloading it or locking out its ship system.\nHack strength scales with this ship's ECM rating against the target's.
-integrated|intrusion_arrays|CAPITAL_SHIP|2	0	Hacks are <builtIn>20%</builtIn> stronger.
 flavour|invasion_conversion	0	The IX Battlegroup find ways to turn any resource into an advantage in battle.
 flavourAutomated|invasion_conversion	0	The IX Battlegroup find ways to turn any resource into an advantage in battle.
 type|invasion_conversion|null|0	0	Your fleet gains effective planetary raid strength equal to <good>10%</good> of this ship's combined cargo and fuel capacity, up to the total number of marines in the fleet.
@@ -12520,56 +12505,11 @@ integrated|kazeron_recovery_standards|CAPITAL_SHIP|0	0	<builtIn>Integrated</buil
 integrated|kazeron_recovery_standards|CAPITAL_SHIP|1	0	Your fleet has a <builtIn>20%</builtIn> chance for each ship it recovers after a battle to gain no d-mods, up to a maximum of <hl>30%</hl>.
 flavour|killing_quells_the_static	0	"KILLING QUELLS THE STATIC!"
 flavourAutomated|killing_quells_the_static	0	"KILLING QUELLS THE STATIC!"
-type|killing_quells_the_static|null|0	0	Hacks are <good>50%</good> stronger.
-type|killing_quells_the_static|null|1	1	Each hack adds hard flux equal to <bad>5%</bad> of this ship's flux capacity.
-type|killing_quells_the_static|FRIGATE|0	0	Hacks are <good>50%</good> stronger.
-type|killing_quells_the_static|FRIGATE|1	1	Each hack adds hard flux equal to <bad>5%</bad> of this ship's flux capacity.
-type|killing_quells_the_static|DESTROYER|0	0	Hacks are <good>50%</good> stronger.
-type|killing_quells_the_static|DESTROYER|1	1	Each hack adds hard flux equal to <bad>5%</bad> of this ship's flux capacity.
-type|killing_quells_the_static|CRUISER|0	0	Hacks are <good>50%</good> stronger.
-type|killing_quells_the_static|CRUISER|1	1	Each hack adds hard flux equal to <bad>5%</bad> of this ship's flux capacity.
-type|killing_quells_the_static|CAPITAL_SHIP|0	0	Hacks are <good>50%</good> stronger.
-type|killing_quells_the_static|CAPITAL_SHIP|1	1	Each hack adds hard flux equal to <bad>5%</bad> of this ship's flux capacity.
-integrable|killing_quells_the_static|null|0	0	Hacks are <good>50%</good> stronger.
-integrable|killing_quells_the_static|null|1	1	Each hack adds hard flux equal to <bad>5%</bad> of this ship's flux capacity.
-integrable|killing_quells_the_static|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|killing_quells_the_static|null|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|killing_quells_the_static|null|4	0	Instead grants: Hacks are <builtIn>60%</builtIn> stronger.
-integrable|killing_quells_the_static|FRIGATE|0	0	Hacks are <good>50%</good> stronger.
-integrable|killing_quells_the_static|FRIGATE|1	1	Each hack adds hard flux equal to <bad>5%</bad> of this ship's flux capacity.
-integrable|killing_quells_the_static|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|killing_quells_the_static|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|killing_quells_the_static|FRIGATE|4	0	Instead grants: Hacks are <builtIn>60%</builtIn> stronger.
-integrable|killing_quells_the_static|DESTROYER|0	0	Hacks are <good>50%</good> stronger.
-integrable|killing_quells_the_static|DESTROYER|1	1	Each hack adds hard flux equal to <bad>5%</bad> of this ship's flux capacity.
-integrable|killing_quells_the_static|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|killing_quells_the_static|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|killing_quells_the_static|DESTROYER|4	0	Instead grants: Hacks are <builtIn>60%</builtIn> stronger.
-integrable|killing_quells_the_static|CRUISER|0	0	Hacks are <good>50%</good> stronger.
-integrable|killing_quells_the_static|CRUISER|1	1	Each hack adds hard flux equal to <bad>5%</bad> of this ship's flux capacity.
-integrable|killing_quells_the_static|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|killing_quells_the_static|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|killing_quells_the_static|CRUISER|4	0	Instead grants: Hacks are <builtIn>60%</builtIn> stronger.
-integrable|killing_quells_the_static|CAPITAL_SHIP|0	0	Hacks are <good>50%</good> stronger.
-integrable|killing_quells_the_static|CAPITAL_SHIP|1	1	Each hack adds hard flux equal to <bad>5%</bad> of this ship's flux capacity.
-integrable|killing_quells_the_static|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|killing_quells_the_static|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|killing_quells_the_static|CAPITAL_SHIP|4	0	Instead grants: Hacks are <builtIn>60%</builtIn> stronger.
-integrated|killing_quells_the_static|null|0	0	<builtIn>Integrated</builtIn>
-integrated|killing_quells_the_static|null|1	0	Hacks are <builtIn>60%</builtIn> stronger.
-integrated|killing_quells_the_static|null|2	1	Each hack adds hard flux equal to <bad>5%</bad> of this ship's flux capacity.
-integrated|killing_quells_the_static|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|killing_quells_the_static|FRIGATE|1	0	Hacks are <builtIn>60%</builtIn> stronger.
-integrated|killing_quells_the_static|FRIGATE|2	1	Each hack adds hard flux equal to <bad>5%</bad> of this ship's flux capacity.
-integrated|killing_quells_the_static|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|killing_quells_the_static|DESTROYER|1	0	Hacks are <builtIn>60%</builtIn> stronger.
-integrated|killing_quells_the_static|DESTROYER|2	1	Each hack adds hard flux equal to <bad>5%</bad> of this ship's flux capacity.
-integrated|killing_quells_the_static|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|killing_quells_the_static|CRUISER|1	0	Hacks are <builtIn>60%</builtIn> stronger.
-integrated|killing_quells_the_static|CRUISER|2	1	Each hack adds hard flux equal to <bad>5%</bad> of this ship's flux capacity.
-integrated|killing_quells_the_static|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|killing_quells_the_static|CAPITAL_SHIP|1	0	Hacks are <builtIn>60%</builtIn> stronger.
-integrated|killing_quells_the_static|CAPITAL_SHIP|2	1	Each hack adds hard flux equal to <bad>5%</bad> of this ship's flux capacity.
+type|killing_quells_the_static|null|0	0	Successful cyberwarfare intrusions add hard flux to the hacked ship equal to <hl>5%</hl> of this ship's flux capacity.
+type|killing_quells_the_static|FRIGATE|0	0	Successful cyberwarfare intrusions add hard flux to the hacked ship equal to <hl>5%</hl> of this ship's flux capacity.
+type|killing_quells_the_static|DESTROYER|0	0	Successful cyberwarfare intrusions add hard flux to the hacked ship equal to <hl>5%</hl> of this ship's flux capacity.
+type|killing_quells_the_static|CRUISER|0	0	Successful cyberwarfare intrusions add hard flux to the hacked ship equal to <hl>5%</hl> of this ship's flux capacity.
+type|killing_quells_the_static|CAPITAL_SHIP|0	0	Successful cyberwarfare intrusions add hard flux to the hacked ship equal to <hl>5%</hl> of this ship's flux capacity.
 flavour|kindred_shunt	0	"They will not have you."
 flavourAutomated|kindred_shunt	0	"They will not have you."
 type|kindred_shunt|null|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
@@ -13270,6 +13210,48 @@ integrated|make_yourselves_at_home|CRUISER|2	0	<builtIn>2%</builtIn> increased w
 integrated|make_yourselves_at_home|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|make_yourselves_at_home|CAPITAL_SHIP|1	0	<builtIn>1.5%</builtIn> increased top speed for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>30%</builtIn>.
 integrated|make_yourselves_at_home|CAPITAL_SHIP|2	0	<builtIn>2%</builtIn> increased weapon damage for every <hl>3/8/20/55</hl> maximum crew capacity, up to a maximum of <builtIn>40%</builtIn>.
+flavour|makeshift_cyberwarfare_suite	0	"// oh, how it all speaks to me;"
+flavourAutomated|makeshift_cyberwarfare_suite	0	"// oh, how it all speaks to me;"
+type|makeshift_cyberwarfare_suite|null|0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+type|makeshift_cyberwarfare_suite|FRIGATE|0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+type|makeshift_cyberwarfare_suite|DESTROYER|0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+type|makeshift_cyberwarfare_suite|CRUISER|0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+type|makeshift_cyberwarfare_suite|CAPITAL_SHIP|0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+integrable|makeshift_cyberwarfare_suite|null|0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+integrable|makeshift_cyberwarfare_suite|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|makeshift_cyberwarfare_suite|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|makeshift_cyberwarfare_suite|null|3	0	In addition, grants <builtIn>20%</builtIn> increased effectiveness of this ship's cyberwarfare intrusions.
+integrable|makeshift_cyberwarfare_suite|FRIGATE|0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+integrable|makeshift_cyberwarfare_suite|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|makeshift_cyberwarfare_suite|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|makeshift_cyberwarfare_suite|FRIGATE|3	0	In addition, grants <builtIn>20%</builtIn> increased effectiveness of this ship's cyberwarfare intrusions.
+integrable|makeshift_cyberwarfare_suite|DESTROYER|0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+integrable|makeshift_cyberwarfare_suite|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|makeshift_cyberwarfare_suite|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|makeshift_cyberwarfare_suite|DESTROYER|3	0	In addition, grants <builtIn>20%</builtIn> increased effectiveness of this ship's cyberwarfare intrusions.
+integrable|makeshift_cyberwarfare_suite|CRUISER|0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+integrable|makeshift_cyberwarfare_suite|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|makeshift_cyberwarfare_suite|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|makeshift_cyberwarfare_suite|CRUISER|3	0	In addition, grants <builtIn>20%</builtIn> increased effectiveness of this ship's cyberwarfare intrusions.
+integrable|makeshift_cyberwarfare_suite|CAPITAL_SHIP|0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+integrable|makeshift_cyberwarfare_suite|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|makeshift_cyberwarfare_suite|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|makeshift_cyberwarfare_suite|CAPITAL_SHIP|3	0	In addition, grants <builtIn>20%</builtIn> increased effectiveness of this ship's cyberwarfare intrusions.
+integrated|makeshift_cyberwarfare_suite|null|0	0	<builtIn>Integrated</builtIn>
+integrated|makeshift_cyberwarfare_suite|null|1	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+integrated|makeshift_cyberwarfare_suite|null|2	0	<builtIn>20%</builtIn> increased effectiveness of this ship's cyberwarfare intrusions.
+integrated|makeshift_cyberwarfare_suite|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|makeshift_cyberwarfare_suite|FRIGATE|1	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+integrated|makeshift_cyberwarfare_suite|FRIGATE|2	0	<builtIn>20%</builtIn> increased effectiveness of this ship's cyberwarfare intrusions.
+integrated|makeshift_cyberwarfare_suite|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|makeshift_cyberwarfare_suite|DESTROYER|1	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+integrated|makeshift_cyberwarfare_suite|DESTROYER|2	0	<builtIn>20%</builtIn> increased effectiveness of this ship's cyberwarfare intrusions.
+integrated|makeshift_cyberwarfare_suite|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|makeshift_cyberwarfare_suite|CRUISER|1	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+integrated|makeshift_cyberwarfare_suite|CRUISER|2	0	<builtIn>20%</builtIn> increased effectiveness of this ship's cyberwarfare intrusions.
+integrated|makeshift_cyberwarfare_suite|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|makeshift_cyberwarfare_suite|CAPITAL_SHIP|1	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
+integrated|makeshift_cyberwarfare_suite|CAPITAL_SHIP|2	0	<builtIn>20%</builtIn> increased effectiveness of this ship's cyberwarfare intrusions.
 type|makeshift_shield_generator|null|0	0	Installs a makeshift, front-facing shield if this ship has none.
 type-detail|makeshift_shield_generator|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Shield Shunt</hullmod>\n• <hullmod>Amorphous Alloy Armor</hullmod>\n• <hullmod>Blessed Halo</hullmod>\n• <hullmod>Navarchy Armor Plate</hullmod>\n• <hullmod>Lostech Engineering</hullmod>\n• <hullmod>Makeshift Shield Generator</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Shield Shunt</node>
 type|makeshift_shield_generator|FRIGATE|0	0	Installs a makeshift, front-facing shield if this ship has none.
@@ -16267,11 +16249,11 @@ integrated|seraph_hunting_routines|CAPITAL_SHIP|3	0	Up to <good>30%</good> incre
 integrated|seraph_hunting_routines|CAPITAL_SHIP|4	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>225000</hl> armor and hull damage.
 flavour|sever_the_head	0	"Sever the head, and the body dies..."
 flavourAutomated|sever_the_head	0	"Sever the head, and the body dies..."
-type|sever_the_head|null|0	0	When an enemy ship this ship hacked in the last <hl>10</hl> seconds is destroyed, Intrusion Arrays are ready again.
-type|sever_the_head|FRIGATE|0	0	When an enemy ship this ship hacked in the last <hl>10</hl> seconds is destroyed, Intrusion Arrays are ready again.
-type|sever_the_head|DESTROYER|0	0	When an enemy ship this ship hacked in the last <hl>10</hl> seconds is destroyed, Intrusion Arrays are ready again.
-type|sever_the_head|CRUISER|0	0	When an enemy ship this ship hacked in the last <hl>10</hl> seconds is destroyed, Intrusion Arrays are ready again.
-type|sever_the_head|CAPITAL_SHIP|0	0	When an enemy ship this ship hacked in the last <hl>10</hl> seconds is destroyed, Intrusion Arrays are ready again.
+type|sever_the_head|null|0	0	Enemy ships destroyed within <hl>5</hl> seconds of a successful cyberwarfare intrusion reset the cooldown of all this ship's cyberwarfare attacks.
+type|sever_the_head|FRIGATE|0	0	Enemy ships destroyed within <hl>5</hl> seconds of a successful cyberwarfare intrusion reset the cooldown of all this ship's cyberwarfare attacks.
+type|sever_the_head|DESTROYER|0	0	Enemy ships destroyed within <hl>5</hl> seconds of a successful cyberwarfare intrusion reset the cooldown of all this ship's cyberwarfare attacks.
+type|sever_the_head|CRUISER|0	0	Enemy ships destroyed within <hl>5</hl> seconds of a successful cyberwarfare intrusion reset the cooldown of all this ship's cyberwarfare attacks.
+type|sever_the_head|CAPITAL_SHIP|0	0	Enemy ships destroyed within <hl>5</hl> seconds of a successful cyberwarfare intrusion reset the cooldown of all this ship's cyberwarfare attacks.
 type|shared_damage_taken|null|0	0	Disperses <good>5%</good> of damage taken by shields to allied ships within <hl>1000</hl> su that aren't overloaded or venting, split evenly between them as hard flux.
 type|shared_damage_taken|FRIGATE|0	0	Disperses <good>5%</good> of damage taken by shields to allied ships within <hl>1000</hl> su that aren't overloaded or venting, split evenly between them as hard flux.
 type|shared_damage_taken|DESTROYER|0	0	Disperses <good>5%</good> of damage taken by shields to allied ships within <hl>1000</hl> su that aren't overloaded or venting, split evenly between them as hard flux.
@@ -16792,41 +16774,41 @@ integrated|sindrian_shielding|CAPITAL_SHIP|1	1	<builtIn>15%</builtIn> less damag
 integrated|sindrian_shielding|CAPITAL_SHIP|2	1	<bad>25%</bad> less combat readiness loss from being in a solar corona or a deep hyperspace storm.
 flavour|siren_song	0	"// my own little siren song"
 flavourAutomated|siren_song	0	"// my own little siren song"
-type|siren_song|null|0	0	Enemy ships hacked by this ship turn toward this ship for <good>3</good> seconds.
-type|siren_song|FRIGATE|0	0	Enemy ships hacked by this ship turn toward this ship for <good>3</good> seconds.
-type|siren_song|DESTROYER|0	0	Enemy ships hacked by this ship turn toward this ship for <good>3</good> seconds.
-type|siren_song|CRUISER|0	0	Enemy ships hacked by this ship turn toward this ship for <good>3</good> seconds.
-type|siren_song|CAPITAL_SHIP|0	0	Enemy ships hacked by this ship turn toward this ship for <good>3</good> seconds.
-integrable|siren_song|null|0	0	Enemy ships hacked by this ship turn toward this ship for <good>3</good> seconds.
+type|siren_song|null|0	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>3</good> seconds.
+type|siren_song|FRIGATE|0	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>3</good> seconds.
+type|siren_song|DESTROYER|0	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>3</good> seconds.
+type|siren_song|CRUISER|0	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>3</good> seconds.
+type|siren_song|CAPITAL_SHIP|0	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>3</good> seconds.
+integrable|siren_song|null|0	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>3</good> seconds.
 integrable|siren_song|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|siren_song|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|siren_song|null|3	0	Instead grants: Enemy ships hacked by this ship turn toward this ship for <builtIn>4</builtIn> seconds.
-integrable|siren_song|FRIGATE|0	0	Enemy ships hacked by this ship turn toward this ship for <good>3</good> seconds.
+integrable|siren_song|null|3	0	Instead grants: Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <builtIn>4</builtIn> seconds.
+integrable|siren_song|FRIGATE|0	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>3</good> seconds.
 integrable|siren_song|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|siren_song|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|siren_song|FRIGATE|3	0	Instead grants: Enemy ships hacked by this ship turn toward this ship for <builtIn>4</builtIn> seconds.
-integrable|siren_song|DESTROYER|0	0	Enemy ships hacked by this ship turn toward this ship for <good>3</good> seconds.
+integrable|siren_song|FRIGATE|3	0	Instead grants: Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <builtIn>4</builtIn> seconds.
+integrable|siren_song|DESTROYER|0	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>3</good> seconds.
 integrable|siren_song|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|siren_song|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|siren_song|DESTROYER|3	0	Instead grants: Enemy ships hacked by this ship turn toward this ship for <builtIn>4</builtIn> seconds.
-integrable|siren_song|CRUISER|0	0	Enemy ships hacked by this ship turn toward this ship for <good>3</good> seconds.
+integrable|siren_song|DESTROYER|3	0	Instead grants: Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <builtIn>4</builtIn> seconds.
+integrable|siren_song|CRUISER|0	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>3</good> seconds.
 integrable|siren_song|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|siren_song|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|siren_song|CRUISER|3	0	Instead grants: Enemy ships hacked by this ship turn toward this ship for <builtIn>4</builtIn> seconds.
-integrable|siren_song|CAPITAL_SHIP|0	0	Enemy ships hacked by this ship turn toward this ship for <good>3</good> seconds.
+integrable|siren_song|CRUISER|3	0	Instead grants: Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <builtIn>4</builtIn> seconds.
+integrable|siren_song|CAPITAL_SHIP|0	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <good>3</good> seconds.
 integrable|siren_song|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|siren_song|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|siren_song|CAPITAL_SHIP|3	0	Instead grants: Enemy ships hacked by this ship turn toward this ship for <builtIn>4</builtIn> seconds.
+integrable|siren_song|CAPITAL_SHIP|3	0	Instead grants: Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <builtIn>4</builtIn> seconds.
 integrated|siren_song|null|0	0	<builtIn>Integrated</builtIn>
-integrated|siren_song|null|1	0	Enemy ships hacked by this ship turn toward this ship for <builtIn>4</builtIn> seconds.
+integrated|siren_song|null|1	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <builtIn>4</builtIn> seconds.
 integrated|siren_song|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|siren_song|FRIGATE|1	0	Enemy ships hacked by this ship turn toward this ship for <builtIn>4</builtIn> seconds.
+integrated|siren_song|FRIGATE|1	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <builtIn>4</builtIn> seconds.
 integrated|siren_song|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|siren_song|DESTROYER|1	0	Enemy ships hacked by this ship turn toward this ship for <builtIn>4</builtIn> seconds.
+integrated|siren_song|DESTROYER|1	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <builtIn>4</builtIn> seconds.
 integrated|siren_song|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|siren_song|CRUISER|1	0	Enemy ships hacked by this ship turn toward this ship for <builtIn>4</builtIn> seconds.
+integrated|siren_song|CRUISER|1	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <builtIn>4</builtIn> seconds.
 integrated|siren_song|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|siren_song|CAPITAL_SHIP|1	0	Enemy ships hacked by this ship turn toward this ship for <builtIn>4</builtIn> seconds.
+integrated|siren_song|CAPITAL_SHIP|1	0	Successful cyberwarfare intrusions make the hacked ship turn toward this ship for <builtIn>4</builtIn> seconds.
 type|solar_shielding|null|0	1	<bad>75%</bad> less combat readiness loss from being in a solar corona or a deep hyperspace storm.
 type-detail|solar_shielding|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Dawntide</hullmod>\n• <hullmod>Stardust Core Field</hullmod>\n• <hullmod>Solar Shielding</hullmod>
 type|solar_shielding|FRIGATE|0	1	<bad>75%</bad> less combat readiness loss from being in a solar corona or a deep hyperspace storm.

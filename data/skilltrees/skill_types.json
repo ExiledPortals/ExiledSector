@@ -11631,20 +11631,20 @@
 			]
 		},
 		{
-			"id": "intrusion_arrays",
-			"name": "Intrusion Arrays",
-			"icon": "graphics/exiledSector/tree/dustkeeper/intrusion_arrays.png",
-			"tier": "NOTABLE",
+			"id": "makeshift_cyberwarfare_suite",
+			"name": "Makeshift Cyberwarfare Suite",
+			"icon": "graphics/exiledSector/tree/dustkeeper/makeshift_cyberwarfare_suite.png",
+			"tier": "KEYSTONE",
 			"effects": [
 				{
-					"effect": "INTRUSION_ARRAYS",
+					"effect": "MAKESHIFT_CYBERWARFARE_SUITE",
 					"magnitude": 0
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
-						"effect": "INTRUSION_ARRAYS",
+						"effect": "MAKESHIFT_CYBERWARFARE_SUITE",
 						"magnitude": 0
 					},
 					{
@@ -11864,31 +11864,57 @@
 			"tier": "NOTABLE",
 			"effects": [
 				{
-					"effect": "INTRUSION_STRENGTH_PERCENT",
-					"magnitude": 50
-				},
-				{
 					"effect": "INTRUSION_HARD_FLUX_PERCENT",
 					"magnitude": 5
 				}
 			],
-			"integrated": {
-				"effects": [
-					{
-						"effect": "INTRUSION_STRENGTH_PERCENT",
-						"magnitude": 60
-					},
-					{
-						"effect": "INTRUSION_HARD_FLUX_PERCENT",
-						"magnitude": 5
-					}
-				]
-			},
 			"flavour": "\"KILLING QUELLS THE STATIC!\"",
 			"flavourAutomated": "\"KILLING QUELLS THE STATIC!\"",
 			"tags": [
 				"electronic_warfare",
 				"flux"
+			]
+		},
+		{
+			"id": "cyberwarfare_cooldown",
+			"name": "Cyberwarfare Cooldown",
+			"icon": "graphics/exiledSector/tree/base/rat_ship_system_cooldown.png",
+			"effects": [
+				{
+					"effect": "INTRUSION_COOLDOWN_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"tags": [
+				"electronic_warfare"
+			]
+		},
+		{
+			"id": "cyberwarfare_effectiveness",
+			"name": "Cyberwarfare Effectiveness",
+			"icon": "graphics/exiledSector/tree/base/ecm_package.png",
+			"effects": [
+				{
+					"effect": "INTRUSION_STRENGTH_PERCENT",
+					"magnitude": 25
+				}
+			],
+			"tags": [
+				"electronic_warfare"
+			]
+		},
+		{
+			"id": "cyberwarfare_range",
+			"name": "Cyberwarfare Range",
+			"icon": "graphics/exiledSector/tree/base/high_resolution_sensors.png",
+			"effects": [
+				{
+					"effect": "INTRUSION_RANGE_PERCENT",
+					"magnitude": 25
+				}
+			],
+			"tags": [
+				"electronic_warfare"
 			]
 		},
 		{

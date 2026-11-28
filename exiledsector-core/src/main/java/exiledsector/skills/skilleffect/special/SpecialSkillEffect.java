@@ -77,7 +77,7 @@ public enum SpecialSkillEffect implements BackedSkillEffect {
     SERAPH_HUNTING_HEAL_CAP_PERCENT(listener(SeraphHuntingListener.HEAL_CAP_PERCENT_KEY, SeraphHuntingListener.class, SeraphHuntingListener::new)),
     SERAPH_HUNTING_DAMAGE_BONUS_PERCENT(listener(SeraphHuntingListener.DAMAGE_BONUS_PERCENT_KEY, SeraphHuntingListener.class, SeraphHuntingListener::new)),
     SERAPH_HUNTING_FULL_BONUS_DAMAGE_FLAT(listener(SeraphHuntingListener.FULL_BONUS_DAMAGE_KEY, SeraphHuntingListener.class, SeraphHuntingListener::new)),
-    INTRUSION_ARRAYS(flagListener(IntrusionListener.ARRAYS_KEY, IntrusionListener.class, IntrusionListener::new)) {
+    MAKESHIFT_CYBERWARFARE_SUITE(flagListener(IntrusionListener.MAKESHIFT_SUITE_KEY, IntrusionListener.class, IntrusionListener::new)) {
         @Override
         public StyledText description(float magnitude) {
             return EffectText.msg(this).arg("seconds", IntrusionHack.COOLDOWN_SECONDS).arg("range", IntrusionHack.BASE_RANGE).styled();
@@ -86,7 +86,8 @@ public enum SpecialSkillEffect implements BackedSkillEffect {
     INTRUSION_CHAIN_TARGETS_FLAT(listener(IntrusionListener.CHAIN_TARGETS_KEY, IntrusionListener.class, IntrusionListener::new)) {
         @Override
         public StyledText description(float magnitude) {
-            return EffectText.msg(this).count(Math.round(magnitude)).arg("value", magnitude).arg("range", IntrusionListener.CHAIN_RANGE).styled();
+            return EffectText.msg(this).count(Math.round(magnitude)).arg("value", magnitude)
+                    .arg("share", IntrusionListener.CHAIN_RANGE_SHARE * 100f).styled();
         }
     },
     INTRUSION_TURN_TOWARD_SECONDS_FLAT(listener(IntrusionListener.TURN_TOWARD_SECONDS_KEY, IntrusionListener.class, IntrusionListener::new)),
@@ -97,12 +98,9 @@ public enum SpecialSkillEffect implements BackedSkillEffect {
         }
     },
     INTRUSION_STRENGTH_PERCENT(listener(IntrusionListener.STRENGTH_PERCENT_KEY, IntrusionListener.class, IntrusionListener::new)),
-    INTRUSION_HARD_FLUX_PERCENT(listener(IntrusionListener.HARD_FLUX_PERCENT_KEY, IntrusionListener.class, IntrusionListener::new)) {
-        @Override
-        public boolean lowerIsBetter() {
-            return true;
-        }
-    },
+    INTRUSION_COOLDOWN_PERCENT(listener(IntrusionListener.COOLDOWN_PERCENT_KEY, IntrusionListener.class, IntrusionListener::new)),
+    INTRUSION_RANGE_PERCENT(listener(IntrusionListener.RANGE_PERCENT_KEY, IntrusionListener.class, IntrusionListener::new)),
+    INTRUSION_HARD_FLUX_PERCENT(listener(IntrusionListener.HARD_FLUX_PERCENT_KEY, IntrusionListener.class, IntrusionListener::new)),
     SACRIFICE_RESTORE_PERCENT(listener(SacrificeListener.RESTORE_PERCENT_KEY, SacrificeListener.class, SacrificeListener::new)) {
         @Override
         public StyledText description(float magnitude) {

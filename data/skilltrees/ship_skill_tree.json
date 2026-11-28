@@ -12487,8 +12487,8 @@
 				"affinity_204",
 				"affinity_205"
 			],
-			"x": 22981,
-			"y": 19284,
+			"x": -31893,
+			"y": -24937,
 			"orbitAnchorId": "mod_star_ring",
 			"orbitAngle": 40,
 			"wormholeColor": "#a066ff",
@@ -12503,8 +12503,8 @@
 				"affinity_203",
 				"affinity_202"
 			],
-			"x": 22981,
-			"y": 17874,
+			"x": -31893,
+			"y": -26347,
 			"tags": [
 				"melodic"
 			]
@@ -12517,8 +12517,8 @@
 				"affinity_204",
 				"affinity_219"
 			],
-			"x": 22464,
-			"y": 18505,
+			"x": -32410,
+			"y": -25716,
 			"tags": [
 				"melodic"
 			]
@@ -12531,8 +12531,8 @@
 				"affinity_219",
 				"affinity_205"
 			],
-			"x": 23499,
-			"y": 18505,
+			"x": -31375,
+			"y": -25716,
 			"tags": [
 				"melodic"
 			]
@@ -12547,8 +12547,8 @@
 				"affinity_202",
 				"melodic_wormhole_1"
 			],
-			"x": 21946,
-			"y": 19284,
+			"x": -32928,
+			"y": -24937,
 			"tags": [
 				"melodic"
 			]
@@ -12563,8 +12563,8 @@
 				"affinity_207",
 				"melodic_wormhole_1"
 			],
-			"x": 24016,
-			"y": 19284,
+			"x": -30858,
+			"y": -24937,
 			"tags": [
 				"melodic"
 			]
@@ -12577,8 +12577,8 @@
 				"affinity_208",
 				"affinity_204"
 			],
-			"x": 22249,
-			"y": 19920,
+			"x": -32625,
+			"y": -24301,
 			"tags": [
 				"melodic"
 			]
@@ -12591,8 +12591,8 @@
 				"affinity_205",
 				"affinity_208"
 			],
-			"x": 23713,
-			"y": 19920,
+			"x": -31161,
+			"y": -24301,
 			"tags": [
 				"melodic"
 			]
@@ -12606,8 +12606,8 @@
 				"affinity_207",
 				"affinity_206"
 			],
-			"x": 22981,
-			"y": 20184,
+			"x": -31893,
+			"y": -24037,
 			"tags": [
 				"melodic"
 			]
@@ -12620,8 +12620,8 @@
 				"affinity_211",
 				"affinity_213"
 			],
-			"x": 22216,
-			"y": 21084,
+			"x": -32658,
+			"y": -23137,
 			"tags": [
 				"melodic"
 			]
@@ -12634,8 +12634,8 @@
 				"affinity_215",
 				"affinity_217"
 			],
-			"x": 23746,
-			"y": 21084,
+			"x": -31128,
+			"y": -23137,
 			"tags": [
 				"melodic"
 			]
@@ -12647,8 +12647,8 @@
 				"affinity_209",
 				"concord_serenity_1"
 			],
-			"x": 21766,
-			"y": 22209,
+			"x": -33108,
+			"y": -22012,
 			"tags": [
 				"melodic"
 			]
@@ -12659,8 +12659,8 @@
 			"connectedTo": [
 				"affinity_211"
 			],
-			"x": 21721,
-			"y": 23334,
+			"x": -33153,
+			"y": -20887,
 			"tags": [
 				"melodic"
 			]
@@ -12672,8 +12672,8 @@
 				"affinity_209",
 				"concord_fervor_1"
 			],
-			"x": 22306,
-			"y": 22524,
+			"x": -32568,
+			"y": -21697,
 			"tags": [
 				"melodic"
 			]
@@ -12684,8 +12684,8 @@
 			"connectedTo": [
 				"affinity_213"
 			],
-			"x": 21901,
-			"y": 24324,
+			"x": -32973,
+			"y": -19897,
 			"tags": [
 				"melodic"
 			]
@@ -12697,8 +12697,8 @@
 				"affinity_210",
 				"concord_soulbond_1"
 			],
-			"x": 24241,
-			"y": 22209,
+			"x": -30633,
+			"y": -22012,
 			"tags": [
 				"melodic"
 			]
@@ -12709,8 +12709,8 @@
 			"connectedTo": [
 				"affinity_215"
 			],
-			"x": 24241,
-			"y": 23334,
+			"x": -30633,
+			"y": -20887,
 			"tags": [
 				"melodic"
 			]
@@ -12722,8 +12722,8 @@
 				"affinity_210",
 				"concord_wispersong_1"
 			],
-			"x": 23656,
-			"y": 22524,
+			"x": -31218,
+			"y": -21697,
 			"tags": [
 				"melodic"
 			]
@@ -12734,8 +12734,8 @@
 			"connectedTo": [
 				"affinity_217"
 			],
-			"x": 24061,
-			"y": 24324,
+			"x": -30813,
+			"y": -19897,
 			"tags": [
 				"melodic"
 			]
@@ -12747,8 +12747,8 @@
 				"affinity_202",
 				"missile_weapon_damage_18"
 			],
-			"x": 21766,
-			"y": 18204,
+			"x": -33108,
+			"y": -26017,
 			"tags": [
 				"melodic"
 			]
@@ -12760,8 +12760,8 @@
 				"missile_weapon_damage_17",
 				"hexed_warheads_1"
 			],
-			"x": 21586,
-			"y": 17799,
+			"x": -33288,
+			"y": -26422,
 			"tags": [
 				"melodic"
 			]
@@ -12772,8 +12772,8 @@
 			"connectedTo": [
 				"missile_weapon_damage_18"
 			],
-			"x": 21451,
-			"y": 17349,
+			"x": -33423,
+			"y": -26872,
 			"tags": [
 				"melodic"
 			]
@@ -12785,8 +12785,8 @@
 				"affinity_203",
 				"crew_capacity_13"
 			],
-			"x": 24196,
-			"y": 18204,
+			"x": -30678,
+			"y": -26017,
 			"tags": [
 				"melodic"
 			]
@@ -12798,8 +12798,8 @@
 				"crew_capacity_12",
 				"make_yourselves_at_home_1"
 			],
-			"x": 24376,
-			"y": 17799,
+			"x": -30498,
+			"y": -26422,
 			"tags": [
 				"melodic"
 			]
@@ -12810,8 +12810,8 @@
 			"connectedTo": [
 				"crew_capacity_13"
 			],
-			"x": 24466,
-			"y": 17349,
+			"x": -30408,
+			"y": -26872,
 			"tags": [
 				"melodic"
 			]
@@ -12823,8 +12823,8 @@
 				"affinity_204",
 				"top_speed_15"
 			],
-			"x": 21451,
-			"y": 19239,
+			"x": -33423,
+			"y": -24982,
 			"tags": [
 				"melodic"
 			]
@@ -12836,8 +12836,8 @@
 				"top_speed_14",
 				"grand_entrance_1"
 			],
-			"x": 20956,
-			"y": 18744,
+			"x": -33918,
+			"y": -25477,
 			"tags": [
 				"melodic"
 			]
@@ -12848,8 +12848,8 @@
 			"connectedTo": [
 				"top_speed_15"
 			],
-			"x": 20911,
-			"y": 17934,
+			"x": -33963,
+			"y": -26287,
 			"tags": [
 				"melodic"
 			]
@@ -12861,8 +12861,8 @@
 				"affinity_205",
 				"flux_capacity_10"
 			],
-			"x": 24511,
-			"y": 19239,
+			"x": -30363,
+			"y": -24982,
 			"tags": [
 				"melodic"
 			]
@@ -12874,8 +12874,8 @@
 				"flux_capacity_9",
 				"kindred_shunt_1"
 			],
-			"x": 25006,
-			"y": 18744,
+			"x": -29868,
+			"y": -25477,
 			"tags": [
 				"melodic"
 			]
@@ -12886,8 +12886,8 @@
 			"connectedTo": [
 				"flux_capacity_10"
 			],
-			"x": 25141,
-			"y": 17799,
+			"x": -29733,
+			"y": -26422,
 			"tags": [
 				"melodic"
 			]
@@ -12899,8 +12899,8 @@
 				"affinity_204",
 				"shield_upkeep_reduction_4"
 			],
-			"x": 21361,
-			"y": 19689,
+			"x": -33513,
+			"y": -24532,
 			"tags": [
 				"melodic"
 			]
@@ -12912,8 +12912,8 @@
 				"shield_upkeep_reduction_3",
 				"harmonic_tuning_1"
 			],
-			"x": 20866,
-			"y": 19869,
+			"x": -34008,
+			"y": -24352,
 			"tags": [
 				"melodic"
 			]
@@ -12924,8 +12924,8 @@
 			"connectedTo": [
 				"shield_upkeep_reduction_4"
 			],
-			"x": 20461,
-			"y": 20229,
+			"x": -34413,
+			"y": -23992,
 			"tags": [
 				"melodic"
 			]
@@ -12937,8 +12937,8 @@
 				"affinity_205",
 				"weapon_fire_rate_8"
 			],
-			"x": 24601,
-			"y": 19689,
+			"x": -30273,
+			"y": -24532,
 			"tags": [
 				"melodic"
 			]
@@ -12950,8 +12950,8 @@
 				"weapon_fire_rate_7",
 				"crescendo_1"
 			],
-			"x": 25096,
-			"y": 19869,
+			"x": -29778,
+			"y": -24352,
 			"tags": [
 				"melodic"
 			]
@@ -12962,8 +12962,8 @@
 			"connectedTo": [
 				"weapon_fire_rate_8"
 			],
-			"x": 25456,
-			"y": 20229,
+			"x": -29418,
+			"y": -23992,
 			"tags": [
 				"melodic"
 			]
@@ -12975,8 +12975,8 @@
 				"affinity_206",
 				"ballistic_or_energy_weapon_damage_4"
 			],
-			"x": 21856,
-			"y": 20499,
+			"x": -33018,
+			"y": -23722,
 			"tags": [
 				"melodic"
 			]
@@ -12988,8 +12988,8 @@
 				"ballistic_or_energy_weapon_damage_3",
 				"one_two_three_four_1"
 			],
-			"x": 21271,
-			"y": 20589,
+			"x": -33603,
+			"y": -23632,
 			"tags": [
 				"melodic"
 			]
@@ -13000,8 +13000,8 @@
 			"connectedTo": [
 				"ballistic_or_energy_weapon_damage_4"
 			],
-			"x": 21046,
-			"y": 21174,
+			"x": -33828,
+			"y": -23047,
 			"tags": [
 				"melodic"
 			]
@@ -13013,8 +13013,8 @@
 				"affinity_207",
 				"armor_25"
 			],
-			"x": 24106,
-			"y": 20499,
+			"x": -30768,
+			"y": -23722,
 			"tags": [
 				"melodic"
 			]
@@ -13026,8 +13026,8 @@
 				"armor_24",
 				"have_we_done_this_before_1"
 			],
-			"x": 24691,
-			"y": 20589,
+			"x": -30183,
+			"y": -23632,
 			"tags": [
 				"melodic"
 			]
@@ -13038,10 +13038,424 @@
 			"connectedTo": [
 				"armor_25"
 			],
-			"x": 24871,
-			"y": 21174,
+			"x": -30003,
+			"y": -23047,
 			"tags": [
 				"melodic"
+			]
+		},
+		{
+			"id": "dustkeeper_wormhole_1",
+			"type": "wormhole_exit",
+			"connectedTo": [
+				"affinity_54",
+				"affinity_55"
+			],
+			"x": 49500,
+			"y": -2041,
+			"wormholeColor": "#00ff9e",
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "point_defense_damage_to_missiles_and_fighters_8",
+			"type": "point_defense_damage_to_missiles_and_fighters",
+			"connectedTo": [
+				"point_defense_damage_to_missiles_and_fighters_9",
+				"affinity_55"
+			],
+			"x": 48051,
+			"y": -2961,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "escort_rewrites_1",
+			"type": "escort_rewrites",
+			"connectedTo": [
+				"point_defense_damage_to_missiles_and_fighters_9"
+			],
+			"x": 48165,
+			"y": -5856,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "point_defense_damage_to_missiles_and_fighters_9",
+			"type": "point_defense_damage_to_missiles_and_fighters",
+			"connectedTo": [
+				"point_defense_damage_to_missiles_and_fighters_8",
+				"escort_rewrites_1"
+			],
+			"x": 47522,
+			"y": -4046,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "in_sacrifice_meaning_1",
+			"type": "in_sacrifice_meaning",
+			"connectedTo": [
+				"armor_26"
+			],
+			"x": 47546,
+			"y": -5574,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "armor_26",
+			"type": "armor",
+			"connectedTo": [
+				"armor_27",
+				"in_sacrifice_meaning_1"
+			],
+			"x": 46734,
+			"y": -3967,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "armor_27",
+			"type": "armor",
+			"connectedTo": [
+				"armor_26",
+				"affinity_54"
+			],
+			"x": 47458,
+			"y": -2227,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "maneuverability_12",
+			"type": "maneuverability",
+			"connectedTo": [
+				"accelerated_sabotage_1",
+				"maneuverability_13"
+			],
+			"x": 51479,
+			"y": -4046,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "accelerated_sabotage_1",
+			"type": "accelerated_sabotage",
+			"connectedTo": [
+				"maneuverability_12"
+			],
+			"x": 50836,
+			"y": -5856,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "maneuverability_13",
+			"type": "maneuverability",
+			"connectedTo": [
+				"maneuverability_12",
+				"affinity_55"
+			],
+			"x": 50949,
+			"y": -2961,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "cascading_vulnerabilities_1",
+			"type": "cascading_vulnerabilities",
+			"connectedTo": [
+				"all_weapon_damage_4"
+			],
+			"x": 51455,
+			"y": -5574,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "all_weapon_damage_4",
+			"type": "all_weapon_damage",
+			"connectedTo": [
+				"cascading_vulnerabilities_1",
+				"all_weapon_damage_5"
+			],
+			"x": 52267,
+			"y": -3967,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "all_weapon_damage_5",
+			"type": "all_weapon_damage",
+			"connectedTo": [
+				"all_weapon_damage_4",
+				"affinity_54"
+			],
+			"x": 51542,
+			"y": -2227,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "affinity_54",
+			"type": "affinity",
+			"connectedTo": [
+				"armor_27",
+				"all_weapon_damage_5",
+				"dustkeeper_wormhole_1"
+			],
+			"x": 49500,
+			"y": -1584,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "affinity_55",
+			"type": "affinity",
+			"connectedTo": [
+				"maneuverability_13",
+				"point_defense_damage_to_missiles_and_fighters_8",
+				"dustkeeper_wormhole_1",
+				"affinity_114"
+			],
+			"x": 49500,
+			"y": -2498,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "affinity_114",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_55",
+				"makeshift_cyberwarfare_suite_1",
+				"cyberwarfare_cooldown_1",
+				"cyberwarfare_effectiveness_1"
+			],
+			"x": 49500,
+			"y": -3740,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "cyberwarfare_cooldown_1",
+			"type": "cyberwarfare_cooldown",
+			"connectedTo": [
+				"cyberwarfare_cooldown_2",
+				"affinity_114"
+			],
+			"x": 49833,
+			"y": -3360,
+			"orbitAnchorId": "anchor_12",
+			"orbitAngle": 70,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "sever_the_head_1",
+			"type": "sever_the_head",
+			"connectedTo": [
+				"cyberwarfare_cooldown_2"
+			],
+			"x": 50416,
+			"y": -3943,
+			"orbitAnchorId": "anchor_12",
+			"orbitAngle": 20,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "cyberwarfare_cooldown_2",
+			"type": "cyberwarfare_cooldown",
+			"connectedTo": [
+				"cyberwarfare_cooldown_1",
+				"sever_the_head_1"
+			],
+			"x": 50189,
+			"y": -3587,
+			"orbitAnchorId": "anchor_12",
+			"orbitAngle": 45,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "cyberwarfare_effectiveness_4",
+			"type": "cyberwarfare_effectiveness",
+			"connectedTo": [
+				"siren_song_1",
+				"cyberwarfare_effectiveness_3"
+			],
+			"x": 48811,
+			"y": -4965,
+			"orbitAnchorId": "anchor_12",
+			"orbitAngle": 225,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "siren_song_1",
+			"type": "siren_song",
+			"connectedTo": [
+				"cyberwarfare_effectiveness_4"
+			],
+			"x": 48584,
+			"y": -4609,
+			"orbitAnchorId": "anchor_12",
+			"orbitAngle": 200,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "cyberwarfare_effectiveness_3",
+			"type": "cyberwarfare_effectiveness",
+			"connectedTo": [
+				"cyberwarfare_effectiveness_4",
+				"affinity_56"
+			],
+			"x": 49167,
+			"y": -5192,
+			"orbitAnchorId": "anchor_12",
+			"orbitAngle": 250,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "cyberwarfare_range_2",
+			"type": "cyberwarfare_range",
+			"connectedTo": [
+				"a_million_fingers_1",
+				"cyberwarfare_range_1"
+			],
+			"x": 50189,
+			"y": -4965,
+			"orbitAnchorId": "anchor_12",
+			"orbitAngle": 315,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "a_million_fingers_1",
+			"type": "a_million_fingers",
+			"connectedTo": [
+				"cyberwarfare_range_2"
+			],
+			"x": 50416,
+			"y": -4609,
+			"orbitAnchorId": "anchor_12",
+			"orbitAngle": 340,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "cyberwarfare_range_1",
+			"type": "cyberwarfare_range",
+			"connectedTo": [
+				"cyberwarfare_range_2",
+				"affinity_56"
+			],
+			"x": 49833,
+			"y": -5192,
+			"orbitAnchorId": "anchor_12",
+			"orbitAngle": 290,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "cyberwarfare_effectiveness_1",
+			"type": "cyberwarfare_effectiveness",
+			"connectedTo": [
+				"cyberwarfare_effectiveness_2",
+				"affinity_114"
+			],
+			"x": 49167,
+			"y": -3360,
+			"orbitAnchorId": "anchor_12",
+			"orbitAngle": 110,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "killing_quells_the_static_1",
+			"type": "killing_quells_the_static",
+			"connectedTo": [
+				"cyberwarfare_effectiveness_2"
+			],
+			"x": 48584,
+			"y": -3943,
+			"orbitAnchorId": "anchor_12",
+			"orbitAngle": 160,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "cyberwarfare_effectiveness_2",
+			"type": "cyberwarfare_effectiveness",
+			"connectedTo": [
+				"killing_quells_the_static_1",
+				"cyberwarfare_effectiveness_1"
+			],
+			"x": 48811,
+			"y": -3587,
+			"orbitAnchorId": "anchor_12",
+			"orbitAngle": 135,
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "makeshift_cyberwarfare_suite_1",
+			"type": "makeshift_cyberwarfare_suite",
+			"connectedTo": [
+				"affinity_114",
+				"affinity_56"
+			],
+			"x": 49500,
+			"y": -4276,
+			"ringBeltColor": "#00ff9e",
+			"tags": [
+				"dustkeeper"
+			]
+		},
+		{
+			"id": "affinity_56",
+			"type": "affinity",
+			"connectedTo": [
+				"makeshift_cyberwarfare_suite_1",
+				"cyberwarfare_effectiveness_3",
+				"cyberwarfare_range_1"
+			],
+			"x": 49500,
+			"y": -4812,
+			"tags": [
+				"dustkeeper"
 			]
 		}
 	],
@@ -16433,266 +16847,386 @@
 		{
 			"a": "affinity_219",
 			"b": "affinity_203",
-			"controlX": 23163,
-			"controlY": 18253
+			"controlX": -31711,
+			"controlY": -25968
 		},
 		{
 			"a": "affinity_203",
 			"b": "affinity_205",
-			"controlX": 23877,
-			"controlY": 18834
+			"controlX": -30997,
+			"controlY": -25387
 		},
 		{
 			"a": "affinity_205",
 			"b": "affinity_207",
-			"controlX": 23937,
-			"controlY": 19628
+			"controlX": -30937,
+			"controlY": -24593
 		},
 		{
 			"a": "affinity_207",
 			"b": "affinity_208",
-			"controlX": 23377,
-			"controlY": 20115
+			"controlX": -31497,
+			"controlY": -24106
 		},
 		{
 			"a": "affinity_208",
 			"b": "affinity_206",
-			"controlX": 22585,
-			"controlY": 20115
+			"controlX": -32289,
+			"controlY": -24106
 		},
 		{
 			"a": "affinity_206",
 			"b": "affinity_204",
-			"controlX": 22025,
-			"controlY": 19628
+			"controlX": -32849,
+			"controlY": -24593
 		},
 		{
 			"a": "affinity_204",
 			"b": "affinity_202",
-			"controlX": 22085,
-			"controlY": 18834
+			"controlX": -32789,
+			"controlY": -25387
 		},
 		{
 			"a": "affinity_202",
 			"b": "affinity_219",
-			"controlX": 22800,
-			"controlY": 18253
+			"controlX": -32074,
+			"controlY": -25968
 		},
 		{
 			"a": "melodic_wormhole_1",
 			"b": "affinity_204",
-			"controlX": 22463,
-			"controlY": 19534
+			"controlX": -32411,
+			"controlY": -24687
 		},
 		{
 			"a": "melodic_wormhole_1",
 			"b": "affinity_205",
-			"controlX": 23499,
-			"controlY": 19034
+			"controlX": -31375,
+			"controlY": -25187
 		},
 		{
 			"a": "affinity_202",
 			"b": "missile_weapon_damage_17",
-			"controlX": 22076,
-			"controlY": 18360
+			"controlX": -32798,
+			"controlY": -25861
 		},
 		{
 			"a": "missile_weapon_damage_17",
 			"b": "missile_weapon_damage_18",
-			"controlX": 21631,
-			"controlY": 18012
+			"controlX": -33243,
+			"controlY": -26209
 		},
 		{
 			"a": "missile_weapon_damage_18",
 			"b": "hexed_warheads_1",
-			"controlX": 21513,
-			"controlY": 17579
+			"controlX": -33361,
+			"controlY": -26642
 		},
 		{
 			"a": "affinity_203",
 			"b": "crew_capacity_12",
-			"controlX": 23887,
-			"controlY": 18360
+			"controlX": -30987,
+			"controlY": -25861
 		},
 		{
 			"a": "crew_capacity_12",
 			"b": "crew_capacity_13",
-			"controlX": 24337,
-			"controlY": 18012
+			"controlX": -30537,
+			"controlY": -26209
 		},
 		{
 			"a": "crew_capacity_13",
 			"b": "make_yourselves_at_home_1",
-			"controlX": 24433,
-			"controlY": 17579
+			"controlX": -30441,
+			"controlY": -26642
 		},
 		{
 			"a": "affinity_204",
 			"b": "top_speed_14",
-			"controlX": 21700,
-			"controlY": 19317
+			"controlX": -33174,
+			"controlY": -24904
 		},
 		{
 			"a": "top_speed_14",
 			"b": "top_speed_15",
-			"controlX": 21148,
-			"controlY": 19087
+			"controlX": -33726,
+			"controlY": -25134
 		},
 		{
 			"a": "top_speed_15",
 			"b": "grand_entrance_1",
-			"controlX": 20878,
-			"controlY": 18378
+			"controlX": -33996,
+			"controlY": -25843
 		},
 		{
 			"a": "affinity_205",
 			"b": "flux_capacity_9",
-			"controlX": 24265,
-			"controlY": 19317
+			"controlX": -30609,
+			"controlY": -24904
 		},
 		{
 			"a": "flux_capacity_9",
 			"b": "flux_capacity_10",
-			"controlX": 24804,
-			"controlY": 19104
+			"controlX": -30070,
+			"controlY": -25117
 		},
 		{
 			"a": "flux_capacity_10",
 			"b": "kindred_shunt_1",
-			"controlX": 25119,
-			"controlY": 18327
+			"controlX": -29755,
+			"controlY": -25894
 		},
 		{
 			"a": "affinity_204",
 			"b": "shield_upkeep_reduction_3",
-			"controlX": 21644,
-			"controlY": 19514
+			"controlX": -33230,
+			"controlY": -24707
 		},
 		{
 			"a": "shield_upkeep_reduction_3",
 			"b": "shield_upkeep_reduction_4",
-			"controlX": 21091,
-			"controlY": 19784
+			"controlX": -33783,
+			"controlY": -24437
 		},
 		{
 			"a": "shield_upkeep_reduction_4",
 			"b": "harmonic_tuning_1",
-			"controlX": 20653,
-			"controlY": 20026
+			"controlX": -34221,
+			"controlY": -24195
 		},
 		{
 			"a": "affinity_205",
 			"b": "weapon_fire_rate_7",
-			"controlX": 24321,
-			"controlY": 19514
+			"controlX": -30553,
+			"controlY": -24707
 		},
 		{
 			"a": "weapon_fire_rate_7",
 			"b": "weapon_fire_rate_8",
-			"controlX": 24877,
-			"controlY": 19784
+			"controlX": -29997,
+			"controlY": -24437
 		},
 		{
 			"a": "weapon_fire_rate_8",
 			"b": "crescendo_1",
-			"controlX": 25293,
-			"controlY": 20026
+			"controlX": -29581,
+			"controlY": -24195
 		},
 		{
 			"a": "affinity_206",
 			"b": "ballistic_or_energy_weapon_damage_3",
-			"controlX": 22075,
-			"controlY": 20260
+			"controlX": -32799,
+			"controlY": -23961
 		},
 		{
 			"a": "ballistic_or_energy_weapon_damage_3",
 			"b": "ballistic_or_energy_weapon_damage_4",
-			"controlX": 21541,
-			"controlY": 20532
+			"controlX": -33333,
+			"controlY": -23689
 		},
 		{
 			"a": "ballistic_or_energy_weapon_damage_4",
 			"b": "one_two_three_four_1",
-			"controlX": 21114,
-			"controlY": 20819
+			"controlX": -33760,
+			"controlY": -23402
 		},
 		{
 			"a": "affinity_207",
 			"b": "armor_24",
-			"controlX": 23887,
-			"controlY": 20260
+			"controlX": -30987,
+			"controlY": -23961
 		},
 		{
 			"a": "armor_24",
 			"b": "armor_25",
-			"controlX": 24427,
-			"controlY": 20532
+			"controlX": -30447,
+			"controlY": -23689
 		},
 		{
 			"a": "armor_25",
 			"b": "have_we_done_this_before_1",
-			"controlX": 24832,
-			"controlY": 20819
+			"controlX": -30042,
+			"controlY": -23402
 		},
 		{
 			"a": "affinity_208",
 			"b": "affinity_209",
-			"controlX": 22559,
-			"controlY": 20583
+			"controlX": -32315,
+			"controlY": -23638
 		},
 		{
 			"a": "affinity_209",
 			"b": "affinity_211",
-			"controlX": 21901,
-			"controlY": 21596
+			"controlX": -32973,
+			"controlY": -22625
 		},
 		{
 			"a": "affinity_211",
 			"b": "concord_serenity_1",
-			"controlX": 21693,
-			"controlY": 22771
+			"controlX": -33181,
+			"controlY": -21450
 		},
 		{
 			"a": "affinity_208",
 			"b": "affinity_210",
-			"controlX": 23398,
-			"controlY": 20583
+			"controlX": -31476,
+			"controlY": -23638
 		},
 		{
 			"a": "affinity_210",
 			"b": "affinity_215",
-			"controlX": 24089,
-			"controlY": 21596
+			"controlX": -30785,
+			"controlY": -22625
 		},
 		{
 			"a": "affinity_215",
 			"b": "concord_soulbond_1",
-			"controlX": 24303,
-			"controlY": 22771
+			"controlX": -30571,
+			"controlY": -21450
 		},
 		{
 			"a": "affinity_209",
 			"b": "affinity_213",
-			"controlX": 22216,
-			"controlY": 21669
+			"controlX": -32658,
+			"controlY": -22552
 		},
 		{
 			"a": "affinity_213",
 			"b": "concord_fervor_1",
-			"controlX": 22166,
-			"controlY": 23379
+			"controlX": -32708,
+			"controlY": -20842
 		},
 		{
 			"a": "affinity_210",
 			"b": "affinity_217",
-			"controlX": 23746,
-			"controlY": 21669
+			"controlX": -31128,
+			"controlY": -22552
 		},
 		{
 			"a": "affinity_217",
 			"b": "concord_wispersong_1",
-			"controlX": 23797,
-			"controlY": 23379
+			"controlX": -31077,
+			"controlY": -20842
+		},
+		{
+			"a": "cyberwarfare_effectiveness_4",
+			"b": "siren_song_1",
+			"controlX": 48678,
+			"controlY": -4800
+		},
+		{
+			"a": "cyberwarfare_range_2",
+			"b": "a_million_fingers_1",
+			"controlX": 50322,
+			"controlY": -4800
+		},
+		{
+			"a": "killing_quells_the_static_1",
+			"b": "cyberwarfare_effectiveness_2",
+			"controlX": 48678,
+			"controlY": -3752
+		},
+		{
+			"a": "affinity_54",
+			"b": "all_weapon_damage_5",
+			"controlX": 50594,
+			"controlY": -1730
+		},
+		{
+			"a": "all_weapon_damage_4",
+			"b": "all_weapon_damage_5",
+			"controlX": 52041,
+			"controlY": -3012
+		},
+		{
+			"a": "all_weapon_damage_4",
+			"b": "cascading_vulnerabilities_1",
+			"controlX": 52035,
+			"controlY": -4878
+		},
+		{
+			"a": "affinity_55",
+			"b": "maneuverability_13",
+			"controlX": 50314,
+			"controlY": -2644
+		},
+		{
+			"a": "affinity_55",
+			"b": "point_defense_damage_to_missiles_and_fighters_8",
+			"controlX": 48687,
+			"controlY": -2644
+		},
+		{
+			"a": "affinity_54",
+			"b": "armor_27",
+			"controlX": 48406,
+			"controlY": -1730
+		},
+		{
+			"a": "armor_26",
+			"b": "armor_27",
+			"controlX": 46959,
+			"controlY": -3012
+		},
+		{
+			"a": "point_defense_damage_to_missiles_and_fighters_8",
+			"b": "point_defense_damage_to_missiles_and_fighters_9",
+			"controlX": 47705,
+			"controlY": -3432
+		},
+		{
+			"a": "armor_26",
+			"b": "in_sacrifice_meaning_1",
+			"controlX": 46966,
+			"controlY": -4878
+		},
+		{
+			"a": "escort_rewrites_1",
+			"b": "point_defense_damage_to_missiles_and_fighters_9",
+			"controlX": 47637,
+			"controlY": -5033
+		},
+		{
+			"a": "maneuverability_12",
+			"b": "maneuverability_13",
+			"controlX": 51296,
+			"controlY": -3432
+		},
+		{
+			"a": "accelerated_sabotage_1",
+			"b": "maneuverability_12",
+			"controlX": 51364,
+			"controlY": -5033
+		},
+		{
+			"a": "cyberwarfare_cooldown_2",
+			"b": "cyberwarfare_cooldown_1",
+			"controlX": 50024,
+			"controlY": -3454
+		},
+		{
+			"a": "sever_the_head_1",
+			"b": "cyberwarfare_cooldown_2",
+			"controlX": 50322,
+			"controlY": -3752
+		},
+		{
+			"a": "cyberwarfare_effectiveness_1",
+			"b": "cyberwarfare_effectiveness_2",
+			"controlX": 48976,
+			"controlY": -3454
+		},
+		{
+			"a": "cyberwarfare_effectiveness_4",
+			"b": "cyberwarfare_effectiveness_3",
+			"controlX": 48976,
+			"controlY": -5098
+		},
+		{
+			"a": "cyberwarfare_range_2",
+			"b": "cyberwarfare_range_1",
+			"controlX": 50024,
+			"controlY": -5098
 		}
 	],
 	"hiddenConnectors": [
@@ -17607,6 +18141,12 @@
 			"x": -15687,
 			"y": -25562,
 			"radius": 2700
+		},
+		{
+			"id": "anchor_12",
+			"x": 49500,
+			"y": -4276,
+			"radius": 975
 		}
 	],
 	"decorations": [
@@ -17811,13 +18351,25 @@
 		{
 			"kind": "star",
 			"id": "melodic_star",
-			"x": 22981,
-			"y": 19284,
+			"x": -31893,
+			"y": -24937,
 			"radius": 400,
 			"starType": "star_white",
 			"color": "#a066ff",
 			"tags": [
 				"melodic"
+			]
+		},
+		{
+			"kind": "star",
+			"id": "dustkeeper_star",
+			"x": 49500,
+			"y": -4275,
+			"radius": 400,
+			"starType": "star_white",
+			"color": "#00ff9e",
+			"tags": [
+				"dustkeeper"
 			]
 		},
 		{

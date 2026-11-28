@@ -11,6 +11,7 @@ final class IntrusionCycle {
 
     private static final String STATUS_ICON = "graphics/icons/hullsys/entropy_amplifier.png";
     private static final float BREACH_SECONDS = 3f;
+    static final float MIN_COOLDOWN_SHARE = 0.1f;
 
     private final IntrusionProfile profile;
     private final boolean cyberwarfare;
@@ -20,21 +21,22 @@ final class IntrusionCycle {
     private String shownStatusKey;
     private int shownSeconds;
 
-    private IntrusionCycle(IntrusionProfile profile, boolean cyberwarfare, String statusKey, String titleKey, ShipAPI ship) {
+    private IntrusionCycle(IntrusionProfile profile, boolean cyberwarfare, String statusKey, String titleKey, ShipAPI ship,
+                           float cooldownReducedPercent) {
         this.profile = profile;
         this.cyberwarfare = cyberwarfare;
         status = new PlayerStatus(statusKey, STATUS_ICON, titleKey);
-        cooldownRemaining = cooldown(ship) / 2f;
+        cooldownRemaining = cooldown(ship, cooldownReducedPercent) / 2f;
     }
 
-    static IntrusionCycle intrusionArrays(ShipAPI ship) {
-        return new IntrusionCycle(IntrusionProfile.INTRUSION_ARRAYS, false, "exiledSector_intrusionArrays_" + ship.getId(),
-                "combat.intrusion.arraysTitle", ship);
+    static IntrusionCycle makeshiftCyberwarfareSuite(ShipAPI ship, float cooldownReducedPercent) {
+        return new IntrusionCycle(IntrusionProfile.MAKESHIFT_CYBERWARFARE_SUITE, false, "exiledSector_makeshiftCyberwarfareSuite_" + ship.getId(),
+                "combat.intrusion.makeshiftSuiteTitle", ship, cooldownReducedPercent);
     }
 
-    static IntrusionCycle cyberwarfareProtocols(ShipAPI ship) {
+    static IntrusionCycle cyberwarfareProtocols(ShipAPI ship, float cooldownReducedPercent) {
         return new IntrusionCycle(IntrusionProfile.CYBERWARFARE_PROTOCOLS, true, "exiledSector_cyberwarfare_" + ship.getId(),
-                "combat.intrusion.cyberwarfareTitle", ship);
+                "combat.intrusion.cyberwarfareTitle", ship, cooldownReducedPercent);
     }
 
     IntrusionProfile profile() {
@@ -45,8 +47,13 @@ final class IntrusionCycle {
         return cyberwarfare;
     }
 
-    float cooldown(ShipAPI ship) {
-        return IntrusionHack.COOLDOWN_SECONDS * (cyberwarfare ? CyberwarfareTakeover.cooldownMult(ship) : 1f);
+    float cooldown(ShipAPI ship, float cooldownReducedPercent) {
+        return IntrusionHack.COOLDOWN_SECONDS * (cyberwarfare ? CyberwarfareTakeover.cooldownMult(ship) : 1f)
+                * reducedCooldownShare(cooldownReducedPercent);
+    }
+
+    static float reducedCooldownShare(float cooldownReducedPercent) {
+        return Math.max(MIN_COOLDOWN_SHARE, 1f - cooldownReducedPercent / 100f);
     }
 
     float penetration(ShipAPI ship) {
@@ -65,8 +72,8 @@ final class IntrusionCycle {
         cooldownRemaining = Math.max(0f, cooldownRemaining - seconds);
     }
 
-    void restart(ShipAPI ship) {
-        cooldownRemaining = cooldown(ship);
+    void restart(ShipAPI ship, float cooldownReducedPercent) {
+        cooldownRemaining = cooldown(ship, cooldownReducedPercent);
         hacksDone++;
     }
 
@@ -74,8 +81,8 @@ final class IntrusionCycle {
         cooldownRemaining = 0f;
     }
 
-    float chargedShare(ShipAPI ship) {
-        return 1f - cooldownRemaining / cooldown(ship);
+    float chargedShare(ShipAPI ship, float cooldownReducedPercent) {
+        return 1f - cooldownRemaining / cooldown(ship, cooldownReducedPercent);
     }
 
     void showStatus(CombatEngineAPI engine, TargetState targetState) {

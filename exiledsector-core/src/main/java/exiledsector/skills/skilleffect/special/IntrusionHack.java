@@ -78,11 +78,11 @@ final class IntrusionHack {
     private IntrusionHack() {
     }
 
-    static float range(ShipAPI attacker) {
-        return BASE_RANGE * attacker.getMutableStats().getEnergyWeaponRangeBonus().getBonusMult();
+    static float range(ShipAPI attacker, float rangeIncreasedPercent) {
+        return BASE_RANGE * (1f + rangeIncreasedPercent / 100f) * attacker.getMutableStats().getEnergyWeaponRangeBonus().getBonusMult();
     }
 
-    static boolean isValidTarget(ShipAPI attacker, ShipAPI target) {
+    static boolean isValidTarget(ShipAPI attacker, ShipAPI target, IntrusionProfile profile) {
         if (!target.isAlive() || target.getOwner() == attacker.getOwner() || target.isFighter() || target.isPhased()
                 || target.getCollisionClass() == CollisionClass.NONE || target.getVariant().hasHullMod(HullMods.VASTBULK)) {
             return false;
@@ -93,7 +93,7 @@ final class IntrusionHack {
                 return false;
             }
         }
-        if (attacker.getHullSpec().hasTag(Tags.MONSTER) || alreadyBouncedOffIce(attacker.getCaptain(), target)) {
+        if (attacker.getHullSpec().hasTag(Tags.MONSTER) || profile.remembersIce() && alreadyBouncedOffIce(attacker.getCaptain(), target)) {
             return false;
         }
         return !target.getUsableWeapons().isEmpty() || !target.getEngineController().getShipEngines().isEmpty()
@@ -120,12 +120,12 @@ final class IntrusionHack {
         return captain != null && captain.getStats().hasSkill(CONVICTION_FIREWALL_SKILL);
     }
 
-    static ShipAPI findTarget(ShipAPI attacker, float range) {
+    static ShipAPI findTarget(ShipAPI attacker, float range, IntrusionProfile profile) {
         ShipAPI playerShip = Global.getCombatEngine().getPlayerShip();
         ShipAPI best = null;
         float bestScore = -9999f;
         for (ShipAPI candidate : CombatQueries.shipsNear(attacker.getLocation(), range, other -> other.getOwner() != attacker.getOwner())) {
-            if (Misc.getDistance(attacker.getLocation(), candidate.getLocation()) > range || !isValidTarget(attacker, candidate)) {
+            if (Misc.getDistance(attacker.getLocation(), candidate.getLocation()) > range || !isValidTarget(attacker, candidate, profile)) {
                 continue;
             }
             float score = targetScore(attacker, candidate, range, playerShip);
@@ -203,7 +203,7 @@ final class IntrusionHack {
         Global.getSoundPlayer().playSound("system_recall_device", 1f, 1f, attacker.getLocation(), attacker.getVelocity());
         int beamCount = beamCount(target, effectiveness);
         if (isOmega(target) || hasConvictionFirewall(target)) {
-            bounceOffIce(attacker, target, beamCount);
+            bounceOffIce(attacker, target, beamCount, profile.remembersIce());
             return new Outcome(kind, true, 0);
         }
         int disabledParts = switch (kind) {
@@ -278,7 +278,7 @@ final class IntrusionHack {
         return beams;
     }
 
-    private static void bounceOffIce(ShipAPI attacker, ShipAPI target, int beamCount) {
+    private static void bounceOffIce(ShipAPI attacker, ShipAPI target, int beamCount, boolean remembersIce) {
         Global.getSoundPlayer().playSound("system_entropy_off", 1f, 1f, target.getLocation(), target.getVelocity());
         target.getFluxTracker().showOverloadFloatyIfNeeded(gameText("combat.intrusion.iceFailed"), HACK_COLOR, 4f, true);
         for (int beam = 0; beam < beamCount; beam++) {
@@ -288,7 +288,7 @@ final class IntrusionHack {
             drawBeam(spreadPoint(target), spreadPoint(attacker), 1f, 8f, Misc.getNegativeHighlightColor());
         }
         PersonAPI captain = attacker.getCaptain();
-        if (captain != null) {
+        if (remembersIce && captain != null) {
             captain.getMemoryWithoutUpdate().set(isOmega(target) ? TRIED_ON_OMEGA_FLAG : TRIED_ON_CONVICTION_FLAG, true);
         }
         attacker.getFluxTracker().beginOverloadWithTotalBaseDuration(ICE_BACKLASH_OVERLOAD_SECONDS);

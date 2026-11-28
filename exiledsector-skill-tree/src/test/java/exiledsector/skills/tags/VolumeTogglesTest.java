@@ -64,11 +64,12 @@ class VolumeTogglesTest {
     }
 
     @Test
-    void theMelodicVolumeNeedsSecretsOfTheFrontierAndCanStillBeSwitchedOff() {
-        Set<String> melodic = VolumeToggles.MELODIC_VOLUMES;
-        assertEquals(Set.of(), VolumeToggles.disabledRequiredModVolumes(melodic, VolumeToggles.AUTO, true));
-        assertEquals(melodic, VolumeToggles.disabledRequiredModVolumes(melodic, VolumeToggles.AUTO, false));
-        assertEquals(melodic, VolumeToggles.disabledRequiredModVolumes(melodic, VolumeToggles.OFF, true));
+    void theMelodicAndDustkeeperVolumesNeedSecretsOfTheFrontierAndCanStillBeSwitchedOff() {
+        Set<String> secretsOfTheFrontier = VolumeToggles.SECRETS_OF_THE_FRONTIER_VOLUMES;
+        assertEquals(Set.of(SkillTags.MELODIC_VOLUME, SkillTags.DUSTKEEPER_VOLUME), secretsOfTheFrontier);
+        assertEquals(Set.of(), VolumeToggles.disabledRequiredModVolumes(secretsOfTheFrontier, VolumeToggles.AUTO, true));
+        assertEquals(secretsOfTheFrontier, VolumeToggles.disabledRequiredModVolumes(secretsOfTheFrontier, VolumeToggles.AUTO, false));
+        assertEquals(secretsOfTheFrontier, VolumeToggles.disabledRequiredModVolumes(secretsOfTheFrontier, VolumeToggles.OFF, true));
     }
 
     @Test

@@ -56,9 +56,9 @@ Files: everything prefixed `ix_` under `graphics/exiledSector`, which covers the
 
 ## Secrets of the Frontier
 
-By Inventor Raccoon. The Melodic volume carries a note on each node that it comes from Secrets of the Frontier, and every node's flavour text is a line of Sierra's from it.
+By Inventor Raccoon. The Melodic and Dustkeeper volumes carry a note on each node that it comes from Secrets of the Frontier. Every Melodic node's flavour text is a line of Sierra's from it, and every Dustkeeper node's a line of the Dustkeepers'.
 
-Files: everything prefixed `sotf_` under `graphics/exiledSector`, which covers the circular copies of its Concord augment hull mod icons in `graphics/exiledSector/tree/melodic`. The Melodic nodes are a homage to Sierra and her Concord, but their code is Exiled Sector's own and is covered by the GPL.
+Files: everything prefixed `sotf_` under `graphics/exiledSector`, which covers the circular copies of its Concord augment hull mod icons in `graphics/exiledSector/tree/melodic`, and the circular copies of its icons in `graphics/exiledSector/tree/dustkeeper`. The Melodic nodes are a homage to Sierra and her Concord, and the Dustkeeper nodes to the Dustkeepers' warminds and their cyberwarfare, but their code is Exiled Sector's own and is covered by the GPL.
 
 ## Path of Exile
 

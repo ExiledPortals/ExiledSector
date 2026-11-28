@@ -20,6 +20,7 @@ public final class SecretsOfTheFrontierCompat {
     static final String FLASHBACK_ENCOUNTER_CLASS = "data.scripts.campaign.plugins.amemory.SotfAMemoryFEContext";
     static final String CONCORD_SHIFT_SYSTEM_ID = "sotf_concordshift";
     public static final String SIERRA_PERSON_ID = "sotf_sierra";
+    public static final String FORGESHIP_SUBMARKET = "sotf_forgeshipmarket";
     static final List<String> PHASE_CONCORD_HULL_MOD_IDS = List.of("sotf_sierrasconcord", "sotf_eidolonsconcord", "sotf_sirensconcord");
     static final List<String> CONCORD_AUGMENT_HULL_MOD_IDS = List.of("sotf_serenity", "sotf_fervor", "sotf_wispersong", "sotf_soulbond");
 

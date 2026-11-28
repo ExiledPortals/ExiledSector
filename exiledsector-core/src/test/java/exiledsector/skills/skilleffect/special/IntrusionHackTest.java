@@ -7,15 +7,17 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class IntrusionHackTest {
 
     @Test
-    void intrusionArraysHackAtTheReducedStrengthOfCyberwarfareProtocols() {
+    void theMakeshiftCyberwarfareSuiteHacksAtTheReducedStrengthOfCyberwarfareProtocols() {
         IntrusionProfile full = IntrusionProfile.CYBERWARFARE_PROTOCOLS;
-        IntrusionProfile reduced = IntrusionProfile.INTRUSION_ARRAYS;
+        IntrusionProfile reduced = IntrusionProfile.MAKESHIFT_CYBERWARFARE_SUITE;
 
         assertEquals(full.weaponShare() / 2f, reduced.weaponShare(), 1e-6f);
         assertEquals(0.5f, reduced.engineFlameoutShare(), 1e-6f);
@@ -25,10 +27,23 @@ class IntrusionHackTest {
     }
 
     @Test
+    void onlyCyberwarfareProtocolsRemembersIceOnTheCaptain() {
+        assertTrue(IntrusionProfile.CYBERWARFARE_PROTOCOLS.remembersIce());
+        assertFalse(IntrusionProfile.MAKESHIFT_CYBERWARFARE_SUITE.remembersIce());
+    }
+
+    @Test
+    void reducedCyberwarfareCooldownShortensEverySuiteDownToItsFloor() {
+        assertEquals(1f, IntrusionCycle.reducedCooldownShare(0f), 1e-6f);
+        assertEquals(0.8f, IntrusionCycle.reducedCooldownShare(20f), 1e-6f);
+        assertEquals(IntrusionCycle.MIN_COOLDOWN_SHARE, IntrusionCycle.reducedCooldownShare(150f), 1e-6f);
+    }
+
+    @Test
     void weaponHacksDisableTheShareOfHackableWeaponsPlusOne() {
-        assertEquals(4, IntrusionHack.weaponsToDisable(20, IntrusionProfile.INTRUSION_ARRAYS.weaponShare(), 1f));
+        assertEquals(4, IntrusionHack.weaponsToDisable(20, IntrusionProfile.MAKESHIFT_CYBERWARFARE_SUITE.weaponShare(), 1f));
         assertEquals(7, IntrusionHack.weaponsToDisable(20, IntrusionProfile.CYBERWARFARE_PROTOCOLS.weaponShare(), 1f));
-        assertEquals(1, IntrusionHack.weaponsToDisable(0, IntrusionProfile.INTRUSION_ARRAYS.weaponShare(), 2f));
+        assertEquals(1, IntrusionHack.weaponsToDisable(0, IntrusionProfile.MAKESHIFT_CYBERWARFARE_SUITE.weaponShare(), 2f));
     }
 
     @Test

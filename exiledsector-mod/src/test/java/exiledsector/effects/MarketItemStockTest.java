@@ -13,6 +13,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import com.fs.starfarer.api.impl.campaign.submarkets.BaseSubmarketPlugin;
 import exiledsector.MockSector;
 import exiledsector.compat.RandomAssortmentCompat;
+import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.anchor.JanusDevice;
@@ -146,8 +147,8 @@ class MarketItemStockTest {
     }
 
     @Test
-    void theOpenAndMilitaryMarketsOfTheAnchorsFactionListItForSaleWhenTheirStockRefreshes() {
-        for (String submarketId : List.of(Submarkets.SUBMARKET_OPEN, Submarkets.GENERIC_MILITARY)) {
+    void theOpenMilitaryAndForgeshipMarketsOfTheAnchorsFactionListItForSaleWhenTheirStockRefreshes() {
+        for (String submarketId : List.of(Submarkets.SUBMARKET_OPEN, Submarkets.GENERIC_MILITARY, SecretsOfTheFrontierCompat.FORGESHIP_SUBMARKET)) {
             CargoAPI cargo = emptyCargo();
 
             listener.reportSubmarketCargoAndShipsUpdated(submarket(submarketId, "hegemony", 0f, cargo));

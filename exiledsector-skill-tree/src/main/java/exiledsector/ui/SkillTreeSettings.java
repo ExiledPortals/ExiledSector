@@ -1,7 +1,7 @@
 package exiledsector.ui;
 
 import exiledsector.ModSettingsListener;
-import exiledsector.compat.MelodicCompat;
+import exiledsector.compat.SecretsOfTheFrontierVolumes;
 import exiledsector.effects.ModuleShareSetting;
 import exiledsector.effects.NpcBonusScale;
 import exiledsector.i18n.Translation;
@@ -123,8 +123,9 @@ public final class SkillTreeSettings {
         treePage.radioSetting(VolumeToggles.TANIA_FIELD_ID, "settings.volumes.tania", VolumeToggles.AUTO, VolumeToggles.REQUIRED_MOD_OPTIONS);
         treePage.radioSetting(VolumeToggles.IX_BATTLEGROUP_FIELD_ID, "settings.volumes.ixBattlegroup", VolumeToggles.AUTO,
                 VolumeToggles.REQUIRED_MOD_OPTIONS);
-        if (!MelodicCompat.HIDDEN_UNTIL_PERMISSION) {
-            treePage.radioSetting(VolumeToggles.MELODIC_FIELD_ID, "settings.volumes.melodic", VolumeToggles.AUTO, VolumeToggles.REQUIRED_MOD_OPTIONS);
+        if (!SecretsOfTheFrontierVolumes.HIDDEN_UNTIL_PERMISSION) {
+            treePage.radioSetting(VolumeToggles.SECRETS_OF_THE_FRONTIER_FIELD_ID, "settings.volumes.melodic", VolumeToggles.AUTO,
+                    VolumeToggles.REQUIRED_MOD_OPTIONS);
         }
     }
 

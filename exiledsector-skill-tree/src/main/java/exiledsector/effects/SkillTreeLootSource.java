@@ -13,6 +13,7 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.compat.NightcrossCompat;
 import exiledsector.compat.NightcrossUnlocks;
 import exiledsector.compat.RandomAssortmentCompat;
+import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
@@ -52,7 +53,7 @@ public final class SkillTreeLootSource implements LootSource, FleetDifficulty, M
     public static final SkillTreeLootSource INSTANCE = new SkillTreeLootSource();
     static final int SHOWCASE_PICKS = 3;
     static final Map<String, Float> ANCHOR_CHANCE_MULT_BY_SUBMARKET = Map.of(Submarkets.SUBMARKET_OPEN, 0.5f, Submarkets.GENERIC_MILITARY, 1f,
-            RandomAssortmentCompat.EXOSHIP_SUBMARKET, 1f);
+            RandomAssortmentCompat.EXOSHIP_SUBMARKET, 1f, SecretsOfTheFrontierCompat.FORGESHIP_SUBMARKET, 1f);
     private static final long ANCHOR_SALVAGE_SEED_SALT = 0x616E63686F7273L;
     private static final String BATTLE_FIND = "battle loot";
     private static final float FULL_DIFFICULTY_STRENGTH = 1f;

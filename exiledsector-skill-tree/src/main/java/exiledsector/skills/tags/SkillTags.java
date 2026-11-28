@@ -17,6 +17,7 @@ public final class SkillTags {
     public static final Set<String> ABYSSAL_VOLUMES = Set.of(ABYSS_VOLUME);
     public static final Set<String> NO_EXOSHIP_ANCHOR_VOLUMES = Set.of(ABYSS_VOLUME, REDACTED_VOLUME, OMEGA_VOLUME);
     public static final String MELODIC_VOLUME = "melodic";
+    public static final String DUSTKEEPER_VOLUME = "dustkeeper";
     public static final Set<String> JANUS_EXEMPT_VOLUMES = Set.of(EXOTECH_VOLUME, OMEGA_VOLUME, MELODIC_VOLUME);
 
     public static final List<String> FACTION_VOLUMES = List.of(
@@ -24,7 +25,7 @@ public final class SkillTags {
 
     public static final List<String> VOLUME = List.of(
             CORE_VOLUME, "luddic", "tritachyon", "hegemony", "sindrian_dictat", "pirate", REDACTED_VOLUME, OMEGA_VOLUME, "persean_league", "enigma", "kesteven",
-            EXOTECH_VOLUME, ABYSS_VOLUME, "nightcross", "stargazer", "tania", DOMAIN_DRONES_VOLUME, "ix_battlegroup", MELODIC_VOLUME);
+            EXOTECH_VOLUME, ABYSS_VOLUME, "nightcross", "stargazer", "tania", DOMAIN_DRONES_VOLUME, "ix_battlegroup", MELODIC_VOLUME, DUSTKEEPER_VOLUME);
 
     public static final List<String> HULL_REQUIREMENT = NodeRequirements.HULL_TAGS;
 

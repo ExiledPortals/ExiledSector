@@ -20,7 +20,7 @@ public enum ModCredit {
     NIGHTCROSS(VolumeToggles.NIGHTCROSS_VOLUMES, "node.modCredit.nightcross"),
     TANIA(VolumeToggles.TANIA_VOLUMES, "node.modCredit.tania"),
     IX_BATTLEGROUP(VolumeToggles.IX_BATTLEGROUP_VOLUMES, "node.modCredit.ixBattlegroup"),
-    MELODIC(VolumeToggles.MELODIC_VOLUMES, "node.modCredit.melodic"),
+    SECRETS_OF_THE_FRONTIER(VolumeToggles.SECRETS_OF_THE_FRONTIER_VOLUMES, "node.modCredit.melodic"),
     MORE_HULLMODS("mhmods_", "node.modCredit.moreHullmods"),
     EMERGENT_THREATS("vice_", "node.modCredit.emergentThreats");
 
