@@ -75,6 +75,8 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
             MissileReloader.advance(ship, modId, magnitude, amount);
         }
     },
+    PD_WEAPON_RANGE_FLAT(statEffect(FLAT, StatTarget.all(liveBonus(MutableShipStatsAPI::getBeamPDWeaponRangeBonus),
+            liveBonus(MutableShipStatsAPI::getNonBeamPDWeaponRangeBonus)), "stat.pointDefenseWeaponRange", false)),
     BALLISTIC_WEAPON_LARGE_OP_COST_FLAT(statEffect(FLAT, dynamicMod(Stats.LARGE_BALLISTIC_MOD), "stat.largeBallisticOpCost", true)),
     BALLISTIC_WEAPON_MEDIUM_OP_COST_FLAT(statEffect(FLAT, dynamicMod(Stats.MEDIUM_BALLISTIC_MOD), "stat.mediumBallisticOpCost", true)),
     SMALL_WEAPON_OP_COST_FLAT(statEffect(FLAT, StatTarget.all(dynamicMod(Stats.SMALL_BALLISTIC_MOD), dynamicMod(Stats.SMALL_ENERGY_MOD),

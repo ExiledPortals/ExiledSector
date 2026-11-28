@@ -133,6 +133,13 @@ public enum AuraSkillEffect implements BackedSkillEffect {
             return EffectText.msg(this).arg("value", magnitude).arg("range", MalfunctionAuraField.RANGE).styled();
         }
     },
+    DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT(listener(DisabledEnemyDamageListener.DAMAGE_TAKEN_PERCENT_KEY, DisabledEnemyDamageListener.class,
+            DisabledEnemyDamageListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("range", DisabledEnemyDamageField.RANGE).styled();
+        }
+    },
     RATE_OF_FIRE_AURA_MULT(listener(RateOfFireAuraListener.RATE_OF_FIRE_PERCENT_KEY, RateOfFireAuraListener.class,
             RateOfFireAuraListener::new)) {
         @Override

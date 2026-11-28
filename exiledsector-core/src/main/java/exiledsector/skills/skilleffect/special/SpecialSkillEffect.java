@@ -20,6 +20,8 @@ import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
 
+import java.util.List;
+
 import static exiledsector.skills.skilleffect.Backings.flagListener;
 import static exiledsector.skills.skilleffect.Backings.listener;
 
@@ -75,6 +77,51 @@ public enum SpecialSkillEffect implements BackedSkillEffect {
     SERAPH_HUNTING_HEAL_CAP_PERCENT(listener(SeraphHuntingListener.HEAL_CAP_PERCENT_KEY, SeraphHuntingListener.class, SeraphHuntingListener::new)),
     SERAPH_HUNTING_DAMAGE_BONUS_PERCENT(listener(SeraphHuntingListener.DAMAGE_BONUS_PERCENT_KEY, SeraphHuntingListener.class, SeraphHuntingListener::new)),
     SERAPH_HUNTING_FULL_BONUS_DAMAGE_FLAT(listener(SeraphHuntingListener.FULL_BONUS_DAMAGE_KEY, SeraphHuntingListener.class, SeraphHuntingListener::new)),
+    INTRUSION_ARRAYS(flagListener(IntrusionListener.ARRAYS_KEY, IntrusionListener.class, IntrusionListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("seconds", IntrusionHack.COOLDOWN_SECONDS).arg("range", IntrusionHack.BASE_RANGE).styled();
+        }
+    },
+    INTRUSION_CHAIN_TARGETS_FLAT(listener(IntrusionListener.CHAIN_TARGETS_KEY, IntrusionListener.class, IntrusionListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).count(Math.round(magnitude)).arg("value", magnitude).arg("range", IntrusionListener.CHAIN_RANGE).styled();
+        }
+    },
+    INTRUSION_TURN_TOWARD_SECONDS_FLAT(listener(IntrusionListener.TURN_TOWARD_SECONDS_KEY, IntrusionListener.class, IntrusionListener::new)),
+    INTRUSION_KILL_RESET(flagListener(IntrusionListener.KILL_RESET_KEY, IntrusionListener.class, IntrusionListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("seconds", IntrusionListener.KILL_RESET_WINDOW_SECONDS).styled();
+        }
+    },
+    INTRUSION_STRENGTH_PERCENT(listener(IntrusionListener.STRENGTH_PERCENT_KEY, IntrusionListener.class, IntrusionListener::new)),
+    INTRUSION_HARD_FLUX_PERCENT(listener(IntrusionListener.HARD_FLUX_PERCENT_KEY, IntrusionListener.class, IntrusionListener::new)) {
+        @Override
+        public boolean lowerIsBetter() {
+            return true;
+        }
+    },
+    SACRIFICE_RESTORE_PERCENT(listener(SacrificeListener.RESTORE_PERCENT_KEY, SacrificeListener.class, SacrificeListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return StyledText.join(StyledText.of("\n"), List.of(EffectText.msg(this).styled(),
+                    EffectText.msg(this, "bullet").arg("value", magnitude).arg("range", SacrificeListener.RANGE).styled()));
+        }
+    },
+    SACRIFICE_DAMAGE_TAKEN_MULT(listener(SacrificeListener.DAMAGE_TAKEN_PERCENT_KEY, SacrificeListener.class, SacrificeListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.signed(this, magnitude).arg("seconds", SacrificeListener.WARD_SECONDS).styled();
+        }
+    },
+    STEADY_AI(flagListener(SteadyAiListener.FLAG_KEY, SteadyAiListener.class, SteadyAiListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).styled();
+        }
+    },
     LOW_TECH_AFFINITY_FLAT(new AffinityTally()),
     HIGH_TECH_AFFINITY_FLAT(new AffinityTally()),
     MIDLINE_AFFINITY_FLAT(new AffinityTally()),

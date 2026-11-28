@@ -11631,6 +11631,267 @@
 			]
 		},
 		{
+			"id": "intrusion_arrays",
+			"name": "Intrusion Arrays",
+			"icon": "graphics/exiledSector/tree/dustkeeper/intrusion_arrays.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "INTRUSION_ARRAYS",
+					"magnitude": 0
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "INTRUSION_ARRAYS",
+						"magnitude": 0
+					},
+					{
+						"effect": "INTRUSION_STRENGTH_PERCENT",
+						"magnitude": 20
+					}
+				]
+			},
+			"flavour": "\"// oh, how it all speaks to me;\"",
+			"flavourAutomated": "\"// oh, how it all speaks to me;\"",
+			"tags": [
+				"electronic_warfare",
+				"weapon",
+				"mobility",
+				"ship_system"
+			]
+		},
+		{
+			"id": "cascading_vulnerabilities",
+			"name": "Cascading Vulnerabilities",
+			"icon": "graphics/exiledSector/tree/dustkeeper/cascading_vulnerabilities.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT",
+					"magnitude": 15
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT",
+						"magnitude": 20
+					}
+				]
+			},
+			"flavour": "\"A brutal mallet to cry havoc so the dogs can be let loose.\"",
+			"flavourAutomated": "\"A brutal mallet to cry havoc so the dogs can be let loose.\"",
+			"tags": [
+				"electronic_warfare",
+				"damage",
+				"nearby_ships"
+			]
+		},
+		{
+			"id": "accelerated_sabotage",
+			"name": "Accelerated Sabotage",
+			"icon": "graphics/exiledSector/tree/dustkeeper/accelerated_sabotage.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "PART_DISABLE_DAMAGE_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "PART_DISABLE_DAMAGE_PERCENT",
+						"magnitude": 15
+					}
+				]
+			},
+			"flavour": "\"This ought to be fun.\"",
+			"flavourAutomated": "\"This ought to be fun.\"",
+			"tags": [
+				"electronic_warfare",
+				"damage",
+				"mobility"
+			]
+		},
+		{
+			"id": "in_sacrifice_meaning",
+			"name": "In Sacrifice, Meaning",
+			"icon": "graphics/exiledSector/tree/dustkeeper/in_sacrifice_meaning.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "SACRIFICE_RESTORE_PERCENT",
+					"magnitude": 15
+				},
+				{
+					"effect": "SACRIFICE_DAMAGE_TAKEN_MULT",
+					"magnitude": -15
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "SACRIFICE_RESTORE_PERCENT",
+						"magnitude": 20
+					},
+					{
+						"effect": "SACRIFICE_DAMAGE_TAKEN_MULT",
+						"magnitude": -20
+					}
+				]
+			},
+			"flavour": "\"In today's sacrifice we receive meaning, in meaning we are victorious.\"",
+			"flavourAutomated": "\"In today's sacrifice we receive meaning, in meaning we are victorious.\"",
+			"tags": [
+				"fleet_support",
+				"hull",
+				"armour",
+				"damage_taken",
+				"nearby_ships"
+			]
+		},
+		{
+			"id": "escort_rewrites",
+			"name": "Escort Rewrites",
+			"icon": "graphics/exiledSector/tree/dustkeeper/escort_rewrites.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "STEADY_AI",
+					"magnitude": 0
+				},
+				{
+					"effect": "PD_WEAPON_RANGE_FLAT",
+					"magnitude": 100
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "STEADY_AI",
+						"magnitude": 0
+					},
+					{
+						"effect": "PD_WEAPON_RANGE_FLAT",
+						"magnitude": 150
+					}
+				]
+			},
+			"flavour": "\"The Cause does not accept mediocrity. The proxies shall serve with distinction.\"",
+			"flavourAutomated": "\"The Cause does not accept mediocrity. The proxies shall serve with distinction.\"",
+			"tags": [
+				"point_defense",
+				"range"
+			]
+		},
+		{
+			"id": "a_million_fingers",
+			"name": "A Million Fingers",
+			"icon": "graphics/exiledSector/tree/dustkeeper/a_million_fingers.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "INTRUSION_CHAIN_TARGETS_FLAT",
+					"magnitude": 1
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "INTRUSION_CHAIN_TARGETS_FLAT",
+						"magnitude": 2
+					}
+				]
+			},
+			"flavour": "\"// I reach out with a million fingers, and grasp at the seams;\"",
+			"flavourAutomated": "\"// I reach out with a million fingers, and grasp at the seams;\"",
+			"tags": [
+				"electronic_warfare",
+				"nearby_ships"
+			]
+		},
+		{
+			"id": "siren_song",
+			"name": "Siren Song",
+			"icon": "graphics/exiledSector/tree/dustkeeper/siren_song.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "INTRUSION_TURN_TOWARD_SECONDS_FLAT",
+					"magnitude": 3
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "INTRUSION_TURN_TOWARD_SECONDS_FLAT",
+						"magnitude": 4
+					}
+				]
+			},
+			"flavour": "\"// my own little siren song\"",
+			"flavourAutomated": "\"// my own little siren song\"",
+			"tags": [
+				"electronic_warfare",
+				"mobility"
+			]
+		},
+		{
+			"id": "sever_the_head",
+			"name": "Sever the Head",
+			"icon": "graphics/exiledSector/tree/dustkeeper/sever_the_head.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "INTRUSION_KILL_RESET",
+					"magnitude": 0
+				}
+			],
+			"flavour": "\"Sever the head, and the body dies...\"",
+			"flavourAutomated": "\"Sever the head, and the body dies...\"",
+			"tags": [
+				"electronic_warfare",
+				"on_kill"
+			]
+		},
+		{
+			"id": "killing_quells_the_static",
+			"name": "Killing Quells the Static",
+			"icon": "graphics/exiledSector/tree/dustkeeper/killing_quells_the_static.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "INTRUSION_STRENGTH_PERCENT",
+					"magnitude": 50
+				},
+				{
+					"effect": "INTRUSION_HARD_FLUX_PERCENT",
+					"magnitude": 5
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "INTRUSION_STRENGTH_PERCENT",
+						"magnitude": 60
+					},
+					{
+						"effect": "INTRUSION_HARD_FLUX_PERCENT",
+						"magnitude": 5
+					}
+				]
+			},
+			"flavour": "\"KILLING QUELLS THE STATIC!\"",
+			"flavourAutomated": "\"KILLING QUELLS THE STATIC!\"",
+			"tags": [
+				"electronic_warfare",
+				"flux"
+			]
+		},
+		{
 			"id": "invasion_conversion",
 			"name": "Invasion Conversion",
 			"icon": "graphics/exiledSector/tree/ix_battlegroup/invasion_conversion.png",
