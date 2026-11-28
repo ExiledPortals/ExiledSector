@@ -630,7 +630,7 @@
 		{
 			"id": "synergy_weapon_damage",
 			"name": "Synergy Weapon Damage",
-			"icon": "graphics/exiledSector/tree/base/missile_weapon_damage.png",
+			"icon": "graphics/exiledSector/tree/base/synergy_weapon_damage.png",
 			"effects": [
 				{
 					"effect": "MISSILE_WEAPON_DAMAGE_PERCENT",
@@ -3005,7 +3005,7 @@
 		{
 			"id": "synergy_weapon_flux_cost",
 			"name": "Synergy Weapon Flux Cost",
-			"icon": "graphics/exiledSector/tree/base/energy_weapon_flux_cost.png",
+			"icon": "graphics/exiledSector/tree/base/synergy_weapon_flux_cost.png",
 			"effects": [
 				{
 					"effect": "MISSILE_WEAPON_FLUX_COST_PERCENT",
