@@ -674,6 +674,8 @@
     "skillType.beam_weapon_damage.name": "光束武器伤害",
     "skillType.energy_weapon_damage.name": "能量武器伤害",
     "skillType.energy_weapon_flux_cost.name": "能量武器幅能消耗",
+    "skillType.synergy_weapon_damage.name": "协同武器伤害",
+    "skillType.synergy_weapon_flux_cost.name": "协同武器幅能消耗",
     "skillType.all_weapon_damage.name": "全武器伤害",
     "skillType.repair_time.name": "修复时间",
     "skillType.weapon_turn_rate.name": "武器转向速度",

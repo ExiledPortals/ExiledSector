@@ -628,6 +628,26 @@
 			]
 		},
 		{
+			"id": "synergy_weapon_damage",
+			"name": "Synergy Weapon Damage",
+			"icon": "graphics/exiledSector/tree/base/missile_weapon_damage.png",
+			"effects": [
+				{
+					"effect": "MISSILE_WEAPON_DAMAGE_PERCENT",
+					"magnitude": 3
+				},
+				{
+					"effect": "ENERGY_WEAPON_DAMAGE_PERCENT",
+					"magnitude": 3
+				}
+			],
+			"tags": [
+				"missile",
+				"energy",
+				"damage"
+			]
+		},
+		{
 			"id": "non_beam_energy_weapon_damage",
 			"name": "Non-Beam Energy Weapon Damage",
 			"icon": "graphics/exiledSector/tree/base/non_beam_energy_weapon_damage.png",
@@ -2980,6 +3000,26 @@
 				"energy",
 				"flux",
 				"req_energy"
+			]
+		},
+		{
+			"id": "synergy_weapon_flux_cost",
+			"name": "Synergy Weapon Flux Cost",
+			"icon": "graphics/exiledSector/tree/base/energy_weapon_flux_cost.png",
+			"effects": [
+				{
+					"effect": "MISSILE_WEAPON_FLUX_COST_PERCENT",
+					"magnitude": -3
+				},
+				{
+					"effect": "ENERGY_WEAPON_FLUX_COST_PERCENT",
+					"magnitude": -3
+				}
+			],
+			"tags": [
+				"missile",
+				"energy",
+				"flux"
 			]
 		},
 		{

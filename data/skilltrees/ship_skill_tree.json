@@ -5590,7 +5590,7 @@
 				"affinity_71",
 				"affinity_74",
 				"dynamic_grid_1",
-				"energy_weapon_flux_cost_8"
+				"synergy_weapon_flux_cost_1"
 			],
 			"x": -33756,
 			"y": -7074,
@@ -6659,12 +6659,12 @@
 			]
 		},
 		{
-			"id": "energy_weapon_flux_cost_8",
-			"type": "energy_weapon_flux_cost",
+			"id": "synergy_weapon_flux_cost_1",
+			"type": "synergy_weapon_flux_cost",
 			"connectedTo": [
 				"nightcross_wormhole_1",
-				"energy_weapon_flux_cost_9",
-				"energy_weapon_flux_cost_10"
+				"synergy_weapon_flux_cost_2",
+				"synergy_weapon_flux_cost_3"
 			],
 			"x": -33434,
 			"y": -6804,
@@ -6674,10 +6674,10 @@
 			]
 		},
 		{
-			"id": "energy_weapon_flux_cost_9",
-			"type": "energy_weapon_flux_cost",
+			"id": "synergy_weapon_flux_cost_2",
+			"type": "synergy_weapon_flux_cost",
 			"connectedTo": [
-				"energy_weapon_flux_cost_8",
+				"synergy_weapon_flux_cost_1",
 				"plasma_aggregator_1"
 			],
 			"x": -33322,
@@ -6688,10 +6688,10 @@
 			]
 		},
 		{
-			"id": "energy_weapon_flux_cost_10",
-			"type": "energy_weapon_flux_cost",
+			"id": "synergy_weapon_flux_cost_3",
+			"type": "synergy_weapon_flux_cost",
 			"connectedTo": [
-				"energy_weapon_flux_cost_8",
+				"synergy_weapon_flux_cost_1",
 				"plasma_aggregator_1"
 			],
 			"x": -33026,
@@ -6705,8 +6705,8 @@
 			"id": "plasma_aggregator_1",
 			"type": "plasma_aggregator",
 			"connectedTo": [
-				"energy_weapon_flux_cost_9",
-				"energy_weapon_flux_cost_10"
+				"synergy_weapon_flux_cost_2",
+				"synergy_weapon_flux_cost_3"
 			],
 			"x": -32913,
 			"y": -6367,
@@ -6720,8 +6720,8 @@
 			"type": "flux_capacity",
 			"connectedTo": [
 				"affinity_71",
-				"armor_22",
-				"armor_23"
+				"flux_capacity_11",
+				"flux_capacity_12"
 			],
 			"x": -34474,
 			"y": -8216,
@@ -6731,8 +6731,8 @@
 			]
 		},
 		{
-			"id": "armor_22",
-			"type": "armor",
+			"id": "flux_capacity_11",
+			"type": "flux_capacity",
 			"connectedTo": [
 				"flux_capacity_8",
 				"armor_energizer_matrix_1"
@@ -6745,8 +6745,8 @@
 			]
 		},
 		{
-			"id": "armor_23",
-			"type": "armor",
+			"id": "flux_capacity_12",
+			"type": "flux_capacity",
 			"connectedTo": [
 				"flux_capacity_8",
 				"armor_energizer_matrix_1"
@@ -6762,8 +6762,8 @@
 			"id": "armor_energizer_matrix_1",
 			"type": "armor_energizer_matrix",
 			"connectedTo": [
-				"armor_22",
-				"armor_23"
+				"flux_capacity_11",
+				"flux_capacity_12"
 			],
 			"x": -33953,
 			"y": -8653,
@@ -6777,8 +6777,8 @@
 			"type": "weapon_fire_rate",
 			"connectedTo": [
 				"affinity_74",
-				"missile_weapon_damage_15",
-				"missile_weapon_damage_16"
+				"synergy_weapon_damage_1",
+				"synergy_weapon_damage_2"
 			],
 			"x": -34078,
 			"y": -5404,
@@ -6788,8 +6788,8 @@
 			]
 		},
 		{
-			"id": "missile_weapon_damage_15",
-			"type": "missile_weapon_damage",
+			"id": "synergy_weapon_damage_1",
+			"type": "synergy_weapon_damage",
 			"connectedTo": [
 				"weapon_fire_rate_6",
 				"superconducting_conduits_1"
@@ -6802,8 +6802,8 @@
 			]
 		},
 		{
-			"id": "missile_weapon_damage_16",
-			"type": "missile_weapon_damage",
+			"id": "synergy_weapon_damage_2",
+			"type": "synergy_weapon_damage",
 			"connectedTo": [
 				"weapon_fire_rate_6",
 				"superconducting_conduits_1"
@@ -6819,8 +6819,8 @@
 			"id": "superconducting_conduits_1",
 			"type": "superconducting_conduits",
 			"connectedTo": [
-				"missile_weapon_damage_15",
-				"missile_weapon_damage_16"
+				"synergy_weapon_damage_1",
+				"synergy_weapon_damage_2"
 			],
 			"x": -34599,
 			"y": -4967,
