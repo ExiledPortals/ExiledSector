@@ -1,9 +1,5 @@
 package exiledsector.skills.unlock;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
-import com.fs.starfarer.api.campaign.CharacterDataAPI;
-import com.fs.starfarer.api.characters.PersonAPI;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillType;
 import org.apache.log4j.Logger;
@@ -42,52 +38,11 @@ public final class SkillTypeUnlockStatus {
         if (UnlockConditionOverrides.isDisabled(type)) return true;
 
         try {
-            return switch (type) {
-                case BLUEPRINT -> isBlueprintKnown(condition);
-                case CHARACTER_STAT -> hasCharacterStat(condition);
-                case MIN_SHIP_LEVEL -> hasMinShipLevel(condition, shipData);
-                case MEMORY_FLAG -> hasMemoryFlag(condition);
-                default -> type.isModGate()
-                        && type.modGate().isOpen(Global.getSector(), condition.getKey(), RelockedGates.isRelocked(Global.getSector(), type));
-            };
+            return type.isSatisfied(condition, shipData);
         } catch (RuntimeException e) {
             Logger.getLogger(SkillTypeUnlockStatus.class).error("Failed to check unlock condition " + condition
                     + (type.failsOpen() ? "; leaving it open" : "; leaving it locked"), e);
             return type.failsOpen();
         }
-    }
-
-    private static boolean isBlueprintKnown(UnlockCondition condition) {
-        String hullModId = condition.getKey();
-        if (hullModId == null) return false;
-        if (isFromAMissingMod(hullModId)) return true;
-
-        CharacterDataAPI playerCharacter = Global.getSector().getCharacterData();
-        return playerCharacter != null && playerCharacter.knowsHullMod(hullModId);
-    }
-
-    private static boolean isFromAMissingMod(String hullModId) {
-        SettingsAPI settings = Global.getSettings();
-        return settings != null && settings.getHullModSpec(hullModId) == null;
-    }
-
-    private static boolean hasCharacterStat(UnlockCondition condition) {
-        String statId = condition.getKey();
-        if (statId == null) return false;
-
-        CharacterDataAPI playerCharacter = Global.getSector().getCharacterData();
-        if (playerCharacter == null) return false;
-        PersonAPI playerPerson = playerCharacter.getPerson();
-        return playerPerson != null && playerPerson.getStats().getDynamic().getMod(statId).getFlatBonus() > 0f;
-    }
-
-    private static boolean hasMinShipLevel(UnlockCondition condition, ShipSkillData shipData) {
-        return shipData != null && shipData.getLevel() >= condition.getMinLevel();
-    }
-
-    private static boolean hasMemoryFlag(UnlockCondition condition) {
-        String flagKey = condition.getKey();
-        if (flagKey == null) return false;
-        return Global.getSector().getMemoryWithoutUpdate().getBoolean(flagKey);
     }
 }

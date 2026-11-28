@@ -1,5 +1,6 @@
 package exiledsector.skills.unlock;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.compat.AbyssSingularity;
 import exiledsector.compat.LostSectorCompat;
@@ -9,6 +10,7 @@ import exiledsector.compat.NightcrossUnlocks;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.compat.TaniaCompat;
 import exiledsector.compat.TaniaUnlocks;
+import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.tags.VolumeToggles;
 
 import java.util.function.BiPredicate;
@@ -16,10 +18,10 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
 public enum UnlockConditionType {
-    BLUEPRINT(UnlockConditionOverrides.DISABLE_BLUEPRINT_FIELD_ID, null),
-    CHARACTER_STAT(UnlockConditionOverrides.DISABLE_CHARACTER_STAT_FIELD_ID, null),
-    MIN_SHIP_LEVEL(UnlockConditionOverrides.DISABLE_MIN_SHIP_LEVEL_FIELD_ID, null),
-    MEMORY_FLAG(UnlockConditionOverrides.DISABLE_MEMORY_FLAG_FIELD_ID, null),
+    BLUEPRINT(UnlockConditionOverrides.DISABLE_BLUEPRINT_FIELD_ID, (condition, shipData) -> PlayerUnlockChecks.isBlueprintKnown(condition)),
+    CHARACTER_STAT(UnlockConditionOverrides.DISABLE_CHARACTER_STAT_FIELD_ID, (condition, shipData) -> PlayerUnlockChecks.hasCharacterStat(condition)),
+    MIN_SHIP_LEVEL(UnlockConditionOverrides.DISABLE_MIN_SHIP_LEVEL_FIELD_ID, PlayerUnlockChecks::hasMinShipLevel),
+    MEMORY_FLAG(UnlockConditionOverrides.DISABLE_MEMORY_FLAG_FIELD_ID, (condition, shipData) -> PlayerUnlockChecks.hasMemoryFlag(condition)),
     RAT_PLAYER_EXOSHIP(ModGate.of(RandomAssortmentCompat::isModEnabled, sector -> RandomAssortmentCompat.exoshipConfirmedRecovered())),
     RAT_SINGULARITY_DEFEATED(ModGate.of(RandomAssortmentCompat::isModEnabled, AbyssSingularity::isGateOpen)),
     ANCHOR_FOUND(new ModGate(VolumeToggles::modInstalledFor, AnchorFinds::isFound), true),
@@ -35,6 +37,11 @@ public enum UnlockConditionType {
     OMEGA_FOUND(ModGate.of(() -> true, sector -> FactionEncounterGate.OMEGA.isMet(sector))),
     MOTHERSHIP_DEFEATED(ModGate.of(() -> true, sector -> DefeatedHullGate.MOTHERSHIP.isMet(sector)));
 
+    interface Check {
+
+        boolean isSatisfied(UnlockCondition condition, ShipSkillData shipData);
+    }
+
     record ModGate(Predicate<String> modEnabled, BiPredicate<SectorAPI, String> passed) {
 
         static ModGate of(BooleanSupplier modEnabled, Predicate<SectorAPI> passed) {
@@ -49,6 +56,7 @@ public enum UnlockConditionType {
     private final String overrideFieldId;
     private final ModGate modGate;
     private final boolean takesVolume;
+    private final Check check;
 
     UnlockConditionType(ModGate modGate) {
         this(modGate, false);
@@ -58,12 +66,14 @@ public enum UnlockConditionType {
         this.overrideFieldId = UnlockConditionOverrides.DISABLE_MEMORY_FLAG_FIELD_ID;
         this.modGate = modGate;
         this.takesVolume = takesVolume;
+        this.check = (condition, shipData) -> isModGateOpen(condition);
     }
 
-    UnlockConditionType(String overrideFieldId, ModGate modGate) {
+    UnlockConditionType(String overrideFieldId, Check playerCheck) {
         this.overrideFieldId = overrideFieldId;
-        this.modGate = modGate;
+        this.modGate = null;
         this.takesVolume = false;
+        this.check = playerCheck;
     }
 
     public String overrideFieldId() {
@@ -84,6 +94,15 @@ public enum UnlockConditionType {
 
     public boolean failsOpen() {
         return isModGate();
+    }
+
+    boolean isSatisfied(UnlockCondition condition, ShipSkillData shipData) {
+        return check.isSatisfied(condition, shipData);
+    }
+
+    private boolean isModGateOpen(UnlockCondition condition) {
+        SectorAPI sector = Global.getSector();
+        return modGate.isOpen(sector, condition.getKey(), RelockedGates.isRelocked(sector, this));
     }
 
     ModGate modGate() {
