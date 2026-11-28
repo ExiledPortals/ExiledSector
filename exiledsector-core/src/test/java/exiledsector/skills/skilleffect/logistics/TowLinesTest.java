@@ -39,9 +39,7 @@ class TowLinesTest {
     }
 
     private static CampaignFleetAPI fleet(List<FleetMemberAPI> members) {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(fleet.getFleetData().getMembersListCopy()).thenReturn(members);
-        return fleet;
+        return FleetContributors.fleetOf(members);
     }
 
     private static float burnLevel(FleetMemberAPI member) {

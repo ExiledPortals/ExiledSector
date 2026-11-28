@@ -19,10 +19,8 @@ class FuelUsePerHullTypeTest {
 
     private static FleetMemberAPI member(String baseHullId, float fuelContribution, float supplyContribution, boolean mothballed,
                                          StatBonus fuelUse) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(member.isMothballed()).thenReturn(mothballed);
+        FleetMemberAPI member = FleetContributors.member(FleetWideEffects.FUEL_USE_PER_HULL_TYPE_KEY, fuelContribution, mothballed);
         when(member.getHullSpec().getBaseHullId()).thenReturn(baseHullId);
-        when(member.getStats().getDynamic().getValue(FleetWideEffects.FUEL_USE_PER_HULL_TYPE_KEY, 0f)).thenReturn(fuelContribution);
         when(member.getStats().getDynamic().getValue(FleetWideEffects.SUPPLY_USE_PER_HULL_TYPE_KEY, 0f)).thenReturn(supplyContribution);
         when(member.getStats().getFuelUseMod()).thenReturn(fuelUse);
         return member;

@@ -4,7 +4,6 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import org.junit.jupiter.api.Test;
-import org.mockito.Answers;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +13,6 @@ import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class ForgeSuppliesTest {
 
@@ -32,15 +30,11 @@ class ForgeSuppliesTest {
     }
 
     private static CampaignFleetAPI fleet(float... contributions) {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class, Answers.RETURNS_DEEP_STUBS);
         List<FleetMemberAPI> members = new ArrayList<>();
         for (float contribution : contributions) {
-            FleetMemberAPI member = mock(FleetMemberAPI.class, Answers.RETURNS_DEEP_STUBS);
-            when(member.getStats().getDynamic().getValue(ForgeSupplies.CONTRIBUTION_KEY, 0f)).thenReturn(contribution);
-            members.add(member);
+            members.add(FleetContributors.member(ForgeSupplies.CONTRIBUTION_KEY, contribution));
         }
-        when(fleet.getFleetData().getMembersListCopy()).thenReturn(members);
-        return fleet;
+        return FleetContributors.fleetOf(members);
     }
 
     @Test

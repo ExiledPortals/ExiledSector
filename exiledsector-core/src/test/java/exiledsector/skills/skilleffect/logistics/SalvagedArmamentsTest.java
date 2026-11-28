@@ -7,7 +7,6 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import org.junit.jupiter.api.Test;
-import org.mockito.Answers;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,15 +37,11 @@ class SalvagedArmamentsTest {
     }
 
     private static CampaignFleetAPI fleet(float... contributions) {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class, Answers.RETURNS_DEEP_STUBS);
         List<FleetMemberAPI> members = new ArrayList<>();
         for (float contribution : contributions) {
-            FleetMemberAPI member = mock(FleetMemberAPI.class, Answers.RETURNS_DEEP_STUBS);
-            when(member.getStats().getDynamic().getValue(SalvagedArmaments.CONTRIBUTION_KEY, 0f)).thenReturn(contribution);
-            members.add(member);
+            members.add(FleetContributors.member(SalvagedArmaments.CONTRIBUTION_KEY, contribution));
         }
-        when(fleet.getFleetData().getMembersListCopy()).thenReturn(members);
-        return fleet;
+        return FleetContributors.fleetOf(members);
     }
 
     private static CargoStackAPI weaponStack(String weaponId, float size) {

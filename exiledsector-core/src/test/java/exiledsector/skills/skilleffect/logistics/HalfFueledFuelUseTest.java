@@ -4,14 +4,12 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import org.junit.jupiter.api.Test;
-import org.mockito.Answers;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class HalfFueledFuelUseTest {
@@ -19,18 +17,16 @@ class HalfFueledFuelUseTest {
     private static final float EPSILON = 1e-4f;
 
     private static FleetMemberAPI member(float contribution, StatBonus fuelUse) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(member.getStats().getDynamic().getValue(FleetWideEffects.HALF_FUELED_FUEL_USE_KEY, 0f)).thenReturn(contribution);
+        FleetMemberAPI member = FleetContributors.member(FleetWideEffects.HALF_FUELED_FUEL_USE_KEY, contribution);
         when(member.getStats().getFuelUseMod()).thenReturn(fuelUse);
         return member;
     }
 
     private static CampaignFleetAPI fleet(boolean playerFleet, float fuel, float maxFuel, List<FleetMemberAPI> members) {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class, Answers.RETURNS_DEEP_STUBS);
+        CampaignFleetAPI fleet = FleetContributors.fleetOf(members);
         when(fleet.isPlayerFleet()).thenReturn(playerFleet);
         when(fleet.getCargo().getFuel()).thenReturn(fuel);
         when(fleet.getCargo().getMaxFuel()).thenReturn(maxFuel);
-        when(fleet.getFleetData().getMembersListCopy()).thenReturn(members);
         return fleet;
     }
 

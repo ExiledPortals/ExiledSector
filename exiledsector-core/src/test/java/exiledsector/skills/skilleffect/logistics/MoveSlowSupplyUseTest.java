@@ -1,6 +1,5 @@
 package exiledsector.skills.skilleffect.logistics;
 
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.StatBonus;
@@ -19,17 +18,13 @@ class MoveSlowSupplyUseTest {
     private static final float EPSILON = 1e-4f;
 
     private static FleetMemberAPI member(float contribution, boolean mothballed, MutableStat suppliesPerMonth) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(member.isMothballed()).thenReturn(mothballed);
-        when(member.getStats().getDynamic().getValue(FleetWideEffects.MOVE_SLOW_SUPPLY_USE_KEY, 0f)).thenReturn(contribution);
+        FleetMemberAPI member = FleetContributors.member(FleetWideEffects.MOVE_SLOW_SUPPLY_USE_KEY, contribution, mothballed);
         when(member.getStats().getSuppliesPerMonth()).thenReturn(suppliesPerMonth);
         return member;
     }
 
     private static void checkConditions(boolean slowMoving, List<FleetMemberAPI> members) {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(fleet.getFleetData().getMembersListCopy()).thenReturn(members);
-        FleetWideEffects.applyPlayerFleetConditions(fleet, slowMoving, false);
+        FleetWideEffects.applyPlayerFleetConditions(FleetContributors.fleetOf(members), slowMoving, false);
     }
 
     @Test

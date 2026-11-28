@@ -2,7 +2,6 @@ package exiledsector.skills.skilleffect.logistics;
 
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import org.junit.jupiter.api.Test;
-import org.mockito.Answers;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,16 +9,11 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class ShroudedSensorProfileTest {
 
     private static FleetMemberAPI member(float percentPerShip, boolean mothballed) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(member.isMothballed()).thenReturn(mothballed);
-        when(member.getStats().getDynamic().getValue(FleetWideEffects.SHROUDED_SENSOR_PROFILE_KEY, 0f)).thenReturn(percentPerShip);
-        return member;
+        return FleetContributors.member(FleetWideEffects.SHROUDED_SENSOR_PROFILE_KEY, percentPerShip, mothballed);
     }
 
     private static Predicate<FleetMemberAPI> shroudedAre(FleetMemberAPI... shrouded) {
