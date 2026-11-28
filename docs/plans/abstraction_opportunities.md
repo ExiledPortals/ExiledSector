@@ -89,7 +89,9 @@ Done 2026-11-28: `SE/logistics/FleetStat` (ten rows, `applyAll`/`clearAll`), tes
 
 `SE/logistics/FleetWideEffects.java`: about 11 setters of one shape (`:128, 148, 177, 207, 386, 408, 449` fleet-level, `:231, 268, 362` member-level), nine public `applyX` wrappers only tests call, and the hand-kept parallel `applyFleetSyncEffects`:87 / `clearFleetSyncEffects`:101. An enum `FleetStat` (mod key, source text, stat accessor, flat/percent setter via `StatMods`, value function, `apply`/`clear`) makes forgetting the clear side impossible. Sign rules and the terrain penalty's `MutableStat`/`percent / 100` need checking per entry; the tests would need rewriting.
 
-### C2. One dealt-damage router (tier 2)
+### C2. One dealt-damage router (tier 2, done)
+Done 2026-11-28: `SE/DealtDamage` (`register`, `onHullDamage`, `onEmpDamage`, `registerCountingDrones`, `creditDroneTo`), tested by `DealtDamageTest`. Drone damage still counts only for receivers that register counting drones, which today is only Seraph's hunt.
+
 `SE/DealtHullDamage:15`, `SE/flux/EmpDealtHardFluxVentListener:36` (DealtEmpRouter), `SE/special/SeraphHuntingListener:86` (DealtDamageRouter with drone aliasing). Same in-combat guard, `ensureEngineListener`, IdentityHashMap and forwarding; only the hull/EMP filter differs. Merge into `DealtDamage.register(dealer, receiver)` plus `alias(drone, firingShip)`. Decide whether drone damage should count for every receiver (today only Seraph's).
 
 ### C3. Hit listener bases (tier 2)

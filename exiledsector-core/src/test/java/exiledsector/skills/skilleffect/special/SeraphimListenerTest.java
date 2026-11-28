@@ -10,6 +10,7 @@ import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.CombatListenerManagerAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.skills.skilleffect.DealtDamage;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -112,8 +113,8 @@ class SeraphimListenerTest {
 
     private record CombatRouting(CombatListenerManagerAPI listenerManager, List<Object> engineListeners) {
 
-        SeraphHuntingListener.DealtDamageRouter router() {
-            return (SeraphHuntingListener.DealtDamageRouter) engineListeners.get(0);
+        DealtDamage router() {
+            return (DealtDamage) engineListeners.get(0);
         }
     }
 
@@ -123,8 +124,8 @@ class SeraphimListenerTest {
         List<Object> engineListeners = new ArrayList<>();
         when(engine.getListenerManager()).thenReturn(listenerManager);
         Mockito.doAnswer(call -> engineListeners.add(call.getArgument(0))).when(listenerManager).addListener(Mockito.any());
-        when(listenerManager.getListeners(SeraphHuntingListener.DealtDamageRouter.class))
-                .thenAnswer(call -> engineListeners.stream().map(SeraphHuntingListener.DealtDamageRouter.class::cast).toList());
+        when(listenerManager.getListeners(DealtDamage.class))
+                .thenAnswer(call -> engineListeners.stream().map(DealtDamage.class::cast).toList());
         global.when(Global::getCombatEngine).thenReturn(engine);
         global.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
         global.when(Global::getCurrentState).thenReturn(state);
@@ -139,7 +140,7 @@ class SeraphimListenerTest {
             SeraphHuntingListener seraphHunting = new SeraphHuntingListener(hunter);
             ShipAPI enemy = ship("enemy", 1, Map.of());
             ShipAPI drone = ship("drone", 0, Map.of());
-            SeraphHuntingListener.DealtDamageRouter.routeDroneDamage(hunter, drone);
+            DealtDamage.creditDroneTo(drone, hunter);
 
             routing.router().reportDamageApplied(ship("bystander", 0, Map.of()), enemy, hit(0f, 1000f));
             assertEquals(0f, seraphHunting.damageDealt(), 0.001f);

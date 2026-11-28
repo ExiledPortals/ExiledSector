@@ -3,13 +3,13 @@ package exiledsector.skills.skilleffect.defense;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.DealtHullDamage;
+import exiledsector.skills.skilleffect.DealtDamage;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.TickTimer;
 
 import java.util.List;
 
-final class HullDamageAllyRepairListener extends ShipCombatListener implements AdvanceableListener, DealtHullDamage.Receiver {
+final class HullDamageAllyRepairListener extends ShipCombatListener implements AdvanceableListener {
 
     static final String REPAIR_PERCENT_KEY = "exiledSector_hullDamageAllyRepairPercent";
     static final float RANGE = 2000f;
@@ -20,15 +20,14 @@ final class HullDamageAllyRepairListener extends ShipCombatListener implements A
 
     HullDamageAllyRepairListener(ShipAPI ownerShip) {
         super(ownerShip);
-        DealtHullDamage.register(ownerShip, this);
+        DealtDamage.onHullDamage(ownerShip, this::onHullDamageDealt);
     }
 
     float pendingRepair() {
         return pendingRepair;
     }
 
-    @Override
-    public void onHullDamageDealt(ShipAPI target, float hullDamage) {
+    void onHullDamageDealt(ShipAPI target, float hullDamage) {
         if (!target.isHulk() && CombatQueries.isHostile(ownerShip, target) && ownerIsAliveNotHulk()) {
             pendingRepair += hullDamage * magnitude(REPAIR_PERCENT_KEY) / 100f;
         }

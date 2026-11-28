@@ -25,7 +25,7 @@ import com.fs.starfarer.api.loading.WeaponGroupType;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import exiledsector.ExiledSector;
 import exiledsector.skills.skilleffect.CsvIdList;
-import exiledsector.skills.skilleffect.special.SeraphHuntingListener;
+import exiledsector.skills.skilleffect.DealtDamage;
 import org.apache.log4j.Logger;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -208,7 +208,7 @@ final class WeaponDroneFactory {
     }
 
     static void shareDamageListeners(ShipAPI firingShip, ShipAPI drone) {
-        SeraphHuntingListener.DealtDamageRouter.routeDroneDamage(firingShip, drone);
+        DealtDamage.creditDroneTo(drone, firingShip);
         for (DamageDealtModifier listener : firingShip.getListeners(DamageDealtModifier.class)) {
             if (listener instanceof DroneSpawner) {
                 continue;
