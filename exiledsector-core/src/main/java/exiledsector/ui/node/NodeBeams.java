@@ -1,5 +1,7 @@
 package exiledsector.ui.node;
 
+import exiledsector.ui.util.ColorUtil;
+
 import java.awt.Color;
 import java.util.HashMap;
 import java.util.Map;
@@ -73,11 +75,7 @@ public final class NodeBeams {
     }
 
     public static Color whitened(Color colour) {
-        return new Color(towardWhite(colour.getRed()), towardWhite(colour.getGreen()), towardWhite(colour.getBlue()));
-    }
-
-    private static int towardWhite(int channel) {
-        return Math.round(channel + (255 - channel) * WHITENESS);
+        return ColorUtil.lighten(colour, WHITENESS);
     }
 
     public BeamStroke.Look lit(Color colour) {

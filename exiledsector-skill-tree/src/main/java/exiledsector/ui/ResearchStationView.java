@@ -8,6 +8,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.decoration.ResearchStationOrbit;
+import exiledsector.ui.util.ColorUtil;
 import exiledsector.ui.util.SpriteDraw;
 import exiledsector.ui.util.TexturedQuadBatch;
 
@@ -267,13 +268,9 @@ final class ResearchStationView {
     private Color tintFor(float wake) {
         if (Float.compare(wake, shownTintWake) != 0) {
             shownTintWake = wake;
-            shownTint = new Color(lerp(DORMANT_TINT.getRed(), wake), lerp(DORMANT_TINT.getGreen(), wake), lerp(DORMANT_TINT.getBlue(), wake));
+            shownTint = ColorUtil.lighten(DORMANT_TINT, wake);
         }
         return shownTint;
-    }
-
-    private static int lerp(int dormantChannel, float wake) {
-        return Math.round(dormantChannel + (255 - dormantChannel) * wake);
     }
 
     private void drawStationGlow(TexturedQuadBatch quads, float screenX, float screenY, float screenSize, float angleDeg, float alphaMult) {

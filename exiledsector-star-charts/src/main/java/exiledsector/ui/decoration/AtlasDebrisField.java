@@ -2,6 +2,7 @@ package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.TexturedQuadBatch;
 import org.lwjgl.opengl.GL11;
@@ -116,8 +117,7 @@ final class AtlasDebrisField {
                     continue;
                 }
                 float side = Math.max(piece.size * zoom * INDICATOR_PADDING, MIN_INDICATOR_PIXELS);
-                GL11.glColor4f(INDICATOR.getRed() / 255f, INDICATOR.getGreen() / 255f, INDICATOR.getBlue() / 255f,
-                        INDICATOR_ALPHA * alpha * piece.indicator * piece.alpha);
+                GLDraw.color(INDICATOR, INDICATOR_ALPHA * alpha * piece.indicator * piece.alpha);
                 bracket(screenX + piece.x * zoom, screenY - piece.y * zoom, side / 2f, side * INDICATOR_CORNER_SHARE);
             }
             GL11.glEnd();

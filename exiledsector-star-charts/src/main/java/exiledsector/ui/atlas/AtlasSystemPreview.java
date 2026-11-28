@@ -8,6 +8,7 @@ import exiledsector.ui.decoration.PlanetSphere;
 import exiledsector.PlanetSpecs;
 import exiledsector.skills.skilleffect.render.CategorySprite;
 import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.ColorUtil;
 import exiledsector.charts.layout.sketch.ChartSystemSketch;
 import exiledsector.charts.layout.sketch.ChartSystemSketch.Belt;
 import exiledsector.charts.layout.sketch.ChartSystemSketch.Body;
@@ -491,11 +492,7 @@ final class AtlasSystemPreview {
     }
 
     static Color whitened(Color colour) {
-        return new Color(whiten(colour.getRed()), whiten(colour.getGreen()), whiten(colour.getBlue()));
-    }
-
-    private static int whiten(int channel) {
-        return Math.round(channel + (255 - channel) * PHOTOSPHERE_CORE_WHITENING);
+        return ColorUtil.lighten(colour, PHOTOSPHERE_CORE_WHITENING);
     }
 
     private boolean showsSatellites(ChartSystemSketch sketch, int parent) {

@@ -7,6 +7,7 @@ import com.fs.starfarer.api.impl.campaign.terrain.HyperspaceTerrainPlugin.CellSt
 import exiledsector.Seeds;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.TreeViewport;
+import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.GlScope;
 import org.apache.log4j.Logger;
 import org.lwjgl.opengl.GL11;
@@ -331,7 +332,7 @@ public final class HyperspaceClouds {
                     GL11.glBegin(GL11.GL_QUADS);
                     began = true;
                 }
-                colour(tile.colour, shade);
+                GLDraw.color(tile.colour, Math.min(1f, shade));
                 quad(tile.screen, tile.texX * texture.getTextureWidth(), tile.texY * texture.getTextureHeight(), cellWidth, cellHeight);
             }
             if (began) {
@@ -364,17 +365,13 @@ public final class HyperspaceClouds {
                     GL11.glBegin(GL11.GL_QUADS);
                     began = true;
                 }
-                colour(tile.colour, alpha * tile.alpha * tracker.flicker.getBrightness());
+                GLDraw.color(tile.colour, Math.min(1f, alpha * tile.alpha * tracker.flicker.getBrightness()));
                 quad(corners, tile.texX * texture.getTextureWidth(), tile.texY * texture.getTextureHeight(), cellWidth, cellHeight);
             }
             if (began) {
                 GL11.glEnd();
             }
         }
-    }
-
-    private static void colour(Color colour, float alpha) {
-        GL11.glColor4f(colour.getRed() / 255f, colour.getGreen() / 255f, colour.getBlue() / 255f, Math.min(1f, alpha));
     }
 
     private static void quad(float[] corners, float texX, float texY, float texWidth, float texHeight) {
