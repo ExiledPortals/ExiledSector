@@ -50,7 +50,7 @@ final class PlasmaAggregatorListener extends ShipCombatListener implements Advan
             if (SynergyWeapons.isSynergy(weapon) && !SynergyWeapons.isSustainedBeam(weapon)) {
                 fasterWeapons.add(weapon);
             }
-            if (!SynergyWeapons.isSynergyOrInSynergyMount(ownerShip, weapon)) {
+            if (!SynergyWeapons.isSynergyOrInSynergyMount(weapon)) {
                 continue;
             }
             if (SynergyWeapons.isSustainedBeam(weapon)) {

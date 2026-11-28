@@ -1,7 +1,6 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.AmmoTrackerAPI;
-import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
@@ -22,9 +21,9 @@ final class SynergyWeapons {
                 || spec != null && (spec.getType() == WeaponType.SYNERGY || spec.getMountType() == WeaponType.SYNERGY);
     }
 
-    static boolean isSynergyOrInSynergyMount(ShipAPI ship, WeaponAPI weapon) {
+    static boolean isSynergyOrInSynergyMount(WeaponAPI weapon) {
         WeaponSlotAPI slot = weapon.getSlot();
-        return isSynergy(weapon) || slot != null && WeaponSlotConversion.originalType(ship.getHullSpec(), slot) == WeaponType.SYNERGY;
+        return isSynergy(weapon) || slot != null && slot.getWeaponType() == WeaponType.SYNERGY;
     }
 
     static boolean isMissile(WeaponAPI weapon) {

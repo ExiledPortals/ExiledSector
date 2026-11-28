@@ -83,7 +83,7 @@ class PlasmaAggregatorListenerTest {
     }
 
     @Test
-    void aSynergyMountConvertedToAnotherTypeStillRefundsItsShots() {
+    void aSynergyMountConvertedToAnotherTypeRefundsNothing() {
         WeaponAPI energy = weapon(WeaponType.ENERGY, WeaponType.UNIVERSAL, false);
         when(energy.getSlot().getId()).thenReturn("WS0001");
         when(energy.getFluxCostToFire()).thenReturn(100f);
@@ -98,7 +98,7 @@ class PlasmaAggregatorListenerTest {
         listener.advance(0.1f);
         listener.advance(0.1f);
 
-        verify(ship.getFluxTracker()).decreaseFlux(eq(20f, 1e-5f));
+        verify(ship.getFluxTracker(), never()).decreaseFlux(anyFloat());
     }
 
     @Test
