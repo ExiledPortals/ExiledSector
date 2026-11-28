@@ -73,19 +73,19 @@ public final class DecorationLoader {
     }
 
     private static Rotation rotation(JSONObject decorationJson) {
-        return new Rotation((float) decorationJson.optDouble("rotation", 0.0), (float) decorationJson.optDouble("rotationSpeed", 0.0));
+        return new Rotation(TreeJson.floatOr(decorationJson, "rotation", 0f), TreeJson.floatOr(decorationJson, "rotationSpeed", 0f));
     }
 
     static Star parseStar(JSONObject starJson, Predicate<String> isVolume) throws JSONException {
         String overlayPath = starJson.optString("overlayPath", null);
         Star.Overlay overlay = overlayPath == null || overlayPath.isEmpty() ? null
-                : new Star.Overlay(overlayPath, (float) starJson.optDouble("overlaySize", 1.0), (float) starJson.optDouble("overlayAlpha", 1.0),
+                : new Star.Overlay(overlayPath, TreeJson.floatOr(starJson, "overlaySize", 1f), TreeJson.floatOr(starJson, "overlayAlpha", 1f),
                         starJson.optString("overlayColor", null));
         return new Star(
                 starJson.getString("id"),
-                (float) starJson.getDouble("x"),
-                (float) starJson.getDouble("y"),
-                (float) starJson.getDouble("radius"),
+                TreeJson.floatOf(starJson, "x"),
+                TreeJson.floatOf(starJson, "y"),
+                TreeJson.floatOf(starJson, "radius"),
                 starJson.optString("starType", "star_yellow"),
                 starJson.optString("color", null),
                 overlay,
@@ -96,66 +96,68 @@ public final class DecorationLoader {
     static StaticImage parseImage(JSONObject imageJson, Predicate<String> isVolume) throws JSONException {
         return new StaticImage(
                 imageJson.getString("id"),
-                (float) imageJson.getDouble("x"),
-                (float) imageJson.getDouble("y"),
-                new StaticImage.Shape((float) imageJson.getDouble("width"), (float) imageJson.getDouble("height"), imageJson.getString("imagePath"), rotation(imageJson)),
-                new StaticImage.Depth(imageJson.optBoolean("behindStars", false), (float) imageJson.optDouble("parallax", 1.0)),
+                TreeJson.floatOf(imageJson, "x"),
+                TreeJson.floatOf(imageJson, "y"),
+                new StaticImage.Shape(TreeJson.floatOf(imageJson, "width"), TreeJson.floatOf(imageJson, "height"), imageJson.getString("imagePath"),
+                        rotation(imageJson)),
+                new StaticImage.Depth(imageJson.optBoolean("behindStars", false), TreeJson.floatOr(imageJson, "parallax", 1f)),
                 tags(imageJson, isVolume));
     }
 
     static RingBelt parseRingBelt(JSONObject beltJson, Predicate<String> isVolume) throws JSONException {
         return new RingBelt(
                 beltJson.getString("id"),
-                (float) beltJson.getDouble("x"),
-                (float) beltJson.getDouble("y"),
-                new RingBelt.Shape((float) beltJson.getDouble("innerRadius"), (float) beltJson.getDouble("outerRadius"), beltJson.getString("ringArtPath"), rotation(beltJson)),
+                TreeJson.floatOf(beltJson, "x"),
+                TreeJson.floatOf(beltJson, "y"),
+                new RingBelt.Shape(TreeJson.floatOf(beltJson, "innerRadius"), TreeJson.floatOf(beltJson, "outerRadius"), beltJson.getString("ringArtPath"),
+                        rotation(beltJson)),
                 tags(beltJson, isVolume));
     }
 
     static ThreatUnit parseThreatUnit(JSONObject unitJson, Predicate<String> isVolume) throws JSONException {
         return new ThreatUnit(
                 unitJson.getString("id"),
-                (float) unitJson.getDouble("x"),
-                (float) unitJson.getDouble("y"),
+                TreeJson.floatOf(unitJson, "x"),
+                TreeJson.floatOf(unitJson, "y"),
                 unitJson.optString("unitType", ThreatUnit.FABRICATOR),
-                (float) unitJson.getDouble("length"),
-                (float) unitJson.optDouble("rotation", 0.0),
+                TreeJson.floatOf(unitJson, "length"),
+                TreeJson.floatOr(unitJson, "rotation", 0f),
                 tags(unitJson, isVolume));
     }
 
     static AbyssSerpent parseSerpent(JSONObject serpentJson, Predicate<String> isVolume) throws JSONException {
         return new AbyssSerpent(
                 serpentJson.getString("id"),
-                (float) serpentJson.getDouble("x"),
-                (float) serpentJson.getDouble("y"),
+                TreeJson.floatOf(serpentJson, "x"),
+                TreeJson.floatOf(serpentJson, "y"),
                 parseOrbit(serpentJson, true),
-                new AbyssSerpent.Wobble((float) serpentJson.optDouble("wobble", 0.0), serpentJson.optInt("wobbleWaves", 0),
-                        (float) serpentJson.optDouble("wobblePhase", 0.0)),
+                new AbyssSerpent.Wobble(TreeJson.floatOr(serpentJson, "wobble", 0f), serpentJson.optInt("wobbleWaves", 0),
+                        TreeJson.floatOr(serpentJson, "wobblePhase", 0f)),
                 tags(serpentJson, isVolume));
     }
 
     static Orbit parseOrbit(JSONObject orbitingJson, boolean defaultClockwise) throws JSONException {
-        return new Orbit((float) orbitingJson.getDouble("orbitRadius"), (float) orbitingJson.getDouble("orbitSeconds"),
-                orbitingJson.optBoolean("clockwise", defaultClockwise), (float) orbitingJson.optDouble("startAngle", 0.0));
+        return new Orbit(TreeJson.floatOf(orbitingJson, "orbitRadius"), TreeJson.floatOf(orbitingJson, "orbitSeconds"),
+                orbitingJson.optBoolean("clockwise", defaultClockwise), TreeJson.floatOr(orbitingJson, "startAngle", 0f));
     }
 
     static ShroudedMaw parseShroudedMaw(JSONObject mawJson, Predicate<String> isVolume) throws JSONException {
         return new ShroudedMaw(
                 mawJson.getString("id"),
-                (float) mawJson.getDouble("x"),
-                (float) mawJson.getDouble("y"),
-                (float) mawJson.getDouble("length"),
-                (float) mawJson.optDouble("rotation", 0.0),
+                TreeJson.floatOf(mawJson, "x"),
+                TreeJson.floatOf(mawJson, "y"),
+                TreeJson.floatOf(mawJson, "length"),
+                TreeJson.floatOr(mawJson, "rotation", 0f),
                 tags(mawJson, isVolume));
     }
 
     static Hypershunt parseHypershunt(JSONObject hypershuntJson, Predicate<String> isVolume) throws JSONException {
         return new Hypershunt(
                 hypershuntJson.getString("id"),
-                (float) hypershuntJson.getDouble("x"),
-                (float) hypershuntJson.getDouble("y"),
+                TreeJson.floatOf(hypershuntJson, "x"),
+                TreeJson.floatOf(hypershuntJson, "y"),
                 parseOrbit(hypershuntJson, false),
-                (float) hypershuntJson.getDouble("size"),
+                TreeJson.floatOf(hypershuntJson, "size"),
                 tags(hypershuntJson, isVolume));
     }
 }

@@ -1,0 +1,42 @@
+package exiledsector.skills.tags;
+
+import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import org.junit.jupiter.api.Test;
+
+import java.util.EnumSet;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+class ShipRequirementTest {
+
+    @Test
+    void theRequirementVocabularyListsShipTagsBeforeHullTags() {
+        assertEquals(List.of("req_shields", "req_no_shields", "req_front_shield", "req_omni_shield", "req_phase", "req_strikecraft_bays",
+                "req_no_strikecraft_bays", "req_ballistic", "req_missile", "req_energy", "req_beam", "req_offensive_beam", "req_non_beam_energy",
+                "req_flagship", "req_crewed", "req_automated", "req_unscripted_hull", "campaign_only", "player_only",
+                "req_civilian_hull", "req_non_phase_hull", "req_system_charges", "req_modules", "req_phase_concord"), NodeRequirements.TAGS);
+        assertEquals(HullRequirement.tags(), NodeRequirements.HULL_TAGS);
+    }
+
+    @Test
+    void tagsLookUpTheirOwnRequirementOnly() {
+        assertSame(ShipRequirement.CREWED, ShipRequirement.byTag(NodeRequirements.CREWED));
+        assertSame(HullRequirement.MODULES, HullRequirement.byTag("req_modules"));
+        assertNull(ShipRequirement.byTag("req_modules"));
+        assertNull(HullRequirement.byTag("req_shields"));
+        assertNull(ShipRequirement.byTag(null));
+    }
+
+    @Test
+    void campaignOnlyAndPlayerOnlyAreNeverMet() {
+        ShipProfile everything = new ShipProfile(HullSize.CAPITAL_SHIP, ShieldType.OMNI, 4, EnumSet.allOf(WeaponKind.class), true, 0f, true);
+
+        assertFalse(ShipRequirement.CAMPAIGN_ONLY.isMetBy(everything));
+        assertFalse(ShipRequirement.PLAYER_ONLY.isMetBy(everything));
+    }
+}

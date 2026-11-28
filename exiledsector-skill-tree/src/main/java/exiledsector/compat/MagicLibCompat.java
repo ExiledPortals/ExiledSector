@@ -1,10 +1,7 @@
 package exiledsector.compat;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import org.magiclib.util.MagicIncompatibleHullmods;
 
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,18 +12,19 @@ public final class MagicLibCompat {
     public static final List<String> TESTED_VERSIONS = List.of("1.5.6");
     public static final CompatTarget TARGET = new CompatTarget("MagicLib", List.of(MOD_ID), TESTED_VERSIONS,
             MagicLibCompat::missingFeatures);
+    private static final String CONFLICTS_CLASS = "org.magiclib.util.MagicIncompatibleHullmods";
+    private static final String VARIANT_CLASS = ShipVariantAPI.class.getName();
+    private static final String STRING_CLASS = String.class.getName();
+    static final List<ApiMember> USED_METHODS = List.of(
+            ApiMember.staticMethod(CONFLICTS_CLASS, "getReason", List.class.getName(), VARIANT_CLASS),
+            ApiMember.staticMethod(CONFLICTS_CLASS, "removeHullmodWithWarning", ApiMember.VOID, VARIANT_CLASS, STRING_CLASS, STRING_CLASS));
 
     private MagicLibCompat() {
     }
 
     static List<String> missingFeatures() {
         List<String> missing = new ArrayList<>(CompatTarget.missingHullMods(List.of(WARNING_HULLMOD_ID)));
-        try {
-            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
-            lookup.findStatic(MagicIncompatibleHullmods.class, "getReason", MethodType.methodType(List.class, ShipVariantAPI.class));
-            lookup.findStatic(MagicIncompatibleHullmods.class, "removeHullmodWithWarning",
-                    MethodType.methodType(void.class, ShipVariantAPI.class, String.class, String.class));
-        } catch (ReflectiveOperationException | LinkageError e) {
+        if (!ApiMember.missingFrom(USED_METHODS, MagicLibCompat.class.getClassLoader()).isEmpty()) {
             missing.add("MagicIncompatibleHullmods.getReason and removeHullmodWithWarning, used to resolve hull mod conflicts");
         }
         return missing;

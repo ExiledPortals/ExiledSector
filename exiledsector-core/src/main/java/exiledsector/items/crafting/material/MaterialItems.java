@@ -50,37 +50,30 @@ public final class MaterialItems {
     }
 
     public static MaterialTier tier(String itemId) {
-        CraftingMaterialFamily craftingItem = CraftingMaterialFamilies.byItemId(itemId);
-        if (craftingItem != null) {
-            return craftingItem.tier();
-        }
-        CraftingInhibitor inhibitor = CraftingInhibitor.byItemId(itemId);
-        if (inhibitor != null) {
-            return inhibitor.tier();
-        }
-        for (DomainMaterial material : DOMAIN_MATERIALS.all()) {
-            if (material.itemId().equals(itemId)) {
-                return material.tier();
-            }
-        }
-        return MaterialTier.COMMON;
+        DomainMaterial material = materialOf(itemId);
+        return material == null ? MaterialTier.COMMON : material.tier();
     }
 
     public static Color color(String itemId) {
+        DomainMaterial material = materialOf(itemId);
+        return material == null ? FEEDSTOCK_COLOR : material.color();
+    }
+
+    private static DomainMaterial materialOf(String itemId) {
         CraftingMaterialFamily craftingItem = CraftingMaterialFamilies.byItemId(itemId);
         if (craftingItem != null) {
-            return craftingItem.color();
+            return new DomainMaterial(itemId, craftingItem.tier(), craftingItem.color());
         }
         CraftingInhibitor inhibitor = CraftingInhibitor.byItemId(itemId);
         if (inhibitor != null) {
-            return inhibitor.color();
+            return new DomainMaterial(itemId, inhibitor.tier(), inhibitor.color());
         }
         for (DomainMaterial material : DOMAIN_MATERIALS.all()) {
             if (material.itemId().equals(itemId)) {
-                return material.color();
+                return material;
             }
         }
-        return FEEDSTOCK_COLOR;
+        return null;
     }
 
     public static SpecialItemData data(String itemId) {

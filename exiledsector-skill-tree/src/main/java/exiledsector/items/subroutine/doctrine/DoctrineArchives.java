@@ -32,11 +32,13 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 public final class DoctrineArchives {
 
@@ -193,12 +195,10 @@ public final class DoctrineArchives {
         boolean dropsFromFleets = !CsvRows.entries(ModCsv.text(row, DROP_FACTIONS_COLUMN)).isEmpty();
         String chanceText = ModCsv.text(row, DROP_CHANCE_COLUMN);
         String guaranteedText = ModCsv.text(row, GUARANTEED_DROP_COLUMN);
-        if (!CsvRows.isValidChance(chanceText)) {
-            problems.add(definitionId + " has the drop chance \"" + chanceText + "\"; expected a number of 0 or more");
-        }
-        if (!guaranteedText.isEmpty() && !"true".equalsIgnoreCase(guaranteedText) && !"false".equalsIgnoreCase(guaranteedText)) {
-            problems.add(definitionId + " has the guaranteed drop \"" + guaranteedText + "\"; expected true, false or blank");
-        }
+        Stream.of(CsvRows.chanceProblem(definitionId, "drop chance", chanceText),
+                        CsvRows.trueFalseOrBlankProblem(definitionId, "guaranteed drop", guaranteedText))
+                .filter(Objects::nonNull)
+                .forEach(problems::add);
         if (!dropsFromFleets && (!chanceText.isEmpty() || "true".equalsIgnoreCase(guaranteedText))) {
             problems.add(definitionId + " sets a fleet drop but lists no drop factions");
         }

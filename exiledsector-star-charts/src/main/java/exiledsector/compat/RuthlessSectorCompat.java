@@ -1,10 +1,9 @@
 package exiledsector.compat;
 
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.ModSettings;
 import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public final class RuthlessSectorCompat {
@@ -45,11 +44,7 @@ public final class RuthlessSectorCompat {
     }
 
     private static boolean playerAllowsVictoryReputation() {
-        try {
-            return !Boolean.FALSE.equals(LunaSettings.getBoolean(MOD_ID, VICTORY_REPUTATION_SETTING));
-        } catch (RuntimeException | LinkageError e) {
-            return true;
-        }
+        return ModSettings.otherModBooleanOr(MOD_ID, VICTORY_REPUTATION_SETTING, true);
     }
 
     static void resetForTests() {
@@ -58,10 +53,7 @@ public final class RuthlessSectorCompat {
     }
 
     static List<String> missingFeatures() {
-        List<String> missing = new ArrayList<>();
-        if (!VICTORY_REPUTATION_API.missingMembers().isEmpty()) {
-            missing.add("ModPlugin.GAIN_REPUTATION_FOR_IMPRESSIVE_VICTORIES, switched off so hard Star Chart battles change no reputation");
-        }
-        return missing;
+        return OptionalApi.missingFeatures(new OptionalApi.Feature(VICTORY_REPUTATION_API,
+                "ModPlugin.GAIN_REPUTATION_FOR_IMPRESSIVE_VICTORIES, switched off so hard Star Chart battles change no reputation"));
     }
 }

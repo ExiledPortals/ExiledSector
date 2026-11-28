@@ -54,8 +54,7 @@ public enum ItemUnlock {
     }
 
     public static boolean available(ItemType type, SectorAPI sector) {
-        ItemTypeSupport support = ItemTypes.of(type);
-        return support != null && support.available(sector);
+        return ItemTypes.supportOf(type).available(sector);
     }
 
     public static boolean craftingItemUsable(String itemId, SectorAPI sector) {
@@ -89,8 +88,7 @@ public enum ItemUnlock {
     }
 
     static int uniqueMinPlayerLevel(ItemDefinition definition) {
-        ItemTypeSupport support = ItemTypes.of(definition.type());
-        return support == null ? 0 : support.uniqueMinPlayerLevel();
+        return ItemTypes.supportOf(definition.type()).uniqueMinPlayerLevel();
     }
 
     public static boolean unlockConditionMet(ItemDefinition definition, SectorAPI sector) {

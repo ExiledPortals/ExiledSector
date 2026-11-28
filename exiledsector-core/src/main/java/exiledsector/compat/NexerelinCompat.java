@@ -3,7 +3,6 @@ package exiledsector.compat;
 import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public final class NexerelinCompat {
@@ -61,13 +60,9 @@ public final class NexerelinCompat {
     }
 
     static List<String> missingFeatures() {
-        List<String> missing = new ArrayList<>();
-        if (!ALLIANCE_API.missingMembers().isEmpty()) {
-            missing.add("AllianceManager.areFactionsAllied, used to send faction fleets to allied volumes");
-        }
-        if (!FACTION_API.missingMembers().isEmpty()) {
-            missing.add("SectorManager.isFactionAlive and NexFactionConfig.playableFaction, used to move eliminated factions' anchors to salvage");
-        }
-        return missing;
+        return OptionalApi.missingFeatures(
+                new OptionalApi.Feature(ALLIANCE_API, "AllianceManager.areFactionsAllied, used to send faction fleets to allied volumes"),
+                new OptionalApi.Feature(FACTION_API,
+                        "SectorManager.isFactionAlive and NexFactionConfig.playableFaction, used to move eliminated factions' anchors to salvage"));
     }
 }

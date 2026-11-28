@@ -3,14 +3,8 @@ package exiledsector.items.name;
 import exiledsector.ModJson;
 import exiledsector.items.ItemType;
 import org.apache.log4j.Logger;
-import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 
 public final class StarChartNames {
 
@@ -29,28 +23,7 @@ public final class StarChartNames {
             ItemNames.useTypeWords(ItemType.STAR_CHART, null);
             return;
         }
-        ItemNames.useTypeWords(ItemType.STAR_CHART, new ItemNames.NameWords(style(wordsJson.optString("style", "codename")),
-                words(wordsJson.optJSONArray("first")), words(wordsJson.optJSONArray("second")), words(wordsJson.optJSONArray("models"))));
-    }
-
-    private static ItemNames.Style style(String styleName) {
-        try {
-            return ItemNames.Style.valueOf(styleName.trim().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException e) {
-            LOG.warn("Unknown name style \"" + styleName + "\" in " + DATA_PATH + " - using codename");
-            return ItemNames.Style.CODENAME;
-        }
-    }
-
-    private static List<String> words(JSONArray wordsArray) throws JSONException {
-        Set<String> values = new LinkedHashSet<>();
-        for (int i = 0; wordsArray != null && i < wordsArray.length(); i++) {
-            String word = wordsArray.getString(i).trim();
-            if (!word.isEmpty()) {
-                values.add(word);
-            }
-        }
-        return List.copyOf(values);
+        ItemNames.useTypeWords(ItemType.STAR_CHART, ItemNames.NameWords.parse(wordsJson, "in " + DATA_PATH));
     }
 
     public static void clear() {

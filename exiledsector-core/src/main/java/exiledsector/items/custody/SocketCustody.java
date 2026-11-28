@@ -161,9 +161,8 @@ public final class SocketCustody {
         return false;
     }
 
-    public static void recordLostInCombat(Collection<FleetMemberAPI> members) {
-        Set<String> lostShipIds = lostInCombat();
-        members.forEach(member -> lostShipIds.add(member.getId()));
+    public static void recordLostInCombat(Collection<String> shipIds) {
+        lostInCombat().addAll(shipIds);
     }
 
     public static void recordRecovered(Collection<FleetMemberAPI> members) {

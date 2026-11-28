@@ -23,6 +23,14 @@ public final class TreeJson {
         return entryId != null ? "\"" + entryId + "\"" : "#" + entryIndex;
     }
 
+    public static float floatOf(JSONObject entryJson, String key) throws JSONException {
+        return (float) entryJson.getDouble(key);
+    }
+
+    public static float floatOr(JSONObject entryJson, String key, float fallback) {
+        return (float) entryJson.optDouble(key, fallback);
+    }
+
     public static List<String> stringList(JSONArray stringArray) throws JSONException {
         List<String> values = new ArrayList<>();
         if (stringArray == null) {

@@ -155,10 +155,6 @@ public final class WormholeAnchorDefinitions {
         return Boolean.parseBoolean(flagText);
     }
 
-    static boolean isValidFlag(String flagText) {
-        return flagText.isEmpty() || "true".equalsIgnoreCase(flagText) || "false".equalsIgnoreCase(flagText);
-    }
-
     static float dropChance(String definitionId, String chanceText) {
         return chance(definitionId, DROP_CHANCE_COLUMN, chanceText);
     }

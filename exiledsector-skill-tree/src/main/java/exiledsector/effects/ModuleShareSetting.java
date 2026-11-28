@@ -8,17 +8,17 @@ public final class ModuleShareSetting {
     public static final String STATION_FIELD_ID = "exiledSector_stationModuleTreeShare";
     public static final int DEFAULT_PERCENT = 50;
     public static final int DEFAULT_STATION_PERCENT = 100;
-    public static final int MAX_PERCENT = 100;
+    public static final int MAX_PERCENT = ModSettings.MAX_PERCENT;
 
     private ModuleShareSetting() {
     }
 
     public static int percent() {
-        return clamped(ModSettings.intOr(FIELD_ID, DEFAULT_PERCENT));
+        return ModSettings.percentOr(FIELD_ID, DEFAULT_PERCENT);
     }
 
     public static int stationPercent() {
-        return clamped(ModSettings.intOr(STATION_FIELD_ID, DEFAULT_STATION_PERCENT));
+        return ModSettings.percentOr(STATION_FIELD_ID, DEFAULT_STATION_PERCENT);
     }
 
     public static int percentFor(boolean station) {
@@ -31,9 +31,5 @@ public final class ModuleShareSetting {
 
     public static float shareFor(boolean station) {
         return percentFor(station) / 100f;
-    }
-
-    private static int clamped(int sharePercent) {
-        return Math.max(0, Math.min(MAX_PERCENT, sharePercent));
     }
 }

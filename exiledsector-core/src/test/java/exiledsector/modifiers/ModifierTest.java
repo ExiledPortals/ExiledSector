@@ -3,6 +3,7 @@ package exiledsector.modifiers;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -48,6 +49,16 @@ class ModifierTest {
         assertTrue(hybrid.isHybrid());
         assertSame(hull, hybrid.line("HULL_PERCENT"));
         assertNull(hybrid.line("TOP_SPEED_PERCENT"));
+    }
+
+    @Test
+    void aModifierListsItsEffectNamesAndSharesAnEffectWhenAnyLineMatches() {
+        Modifier hybrid = new Modifier("plated_frame", ModifierSlot.PREFIX,
+                List.of(ModifierLine.range("ARMOR_PERCENT", 5f, 10f), ModifierLine.range("HULL_PERCENT", 3f, 6f)));
+
+        assertEquals(List.of("ARMOR_PERCENT", "HULL_PERCENT"), List.copyOf(hybrid.effectNames()));
+        assertTrue(hybrid.sharesEffectWith(Set.of("HULL_PERCENT", "TOP_SPEED_PERCENT")));
+        assertFalse(hybrid.sharesEffectWith(Set.of("TOP_SPEED_PERCENT")));
     }
 
     @Test

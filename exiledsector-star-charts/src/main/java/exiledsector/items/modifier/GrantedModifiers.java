@@ -6,7 +6,6 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.crafting.material.Engram;
 import exiledsector.items.name.ItemNames;
 import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.TierRange;
 
@@ -14,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public final class GrantedModifiers {
 
@@ -53,12 +51,12 @@ public final class GrantedModifiers {
             return item;
         }
         Modifier granted = ItemModifiers.get(modifierId);
-        Set<String> grantedEffects = granted.lines().stream().map(ModifierLine::effectName).collect(Collectors.toSet());
+        Set<String> grantedEffects = granted.effectNames();
         if (present.stream().anyMatch(rolled -> rolled.warped() && displaces(rolled, modifierId, grantedEffects))) {
             return item;
         }
         List<RolledModifier> kept = new ArrayList<>(present.stream()
-                .filter(rolled -> rolled.lines().stream().noneMatch(line -> grantedEffects.contains(line.effectName())))
+                .filter(rolled -> !rolled.sharesEffectWith(grantedEffects))
                 .filter(rolled -> !ModifierExclusivity.clashes(modifierId, List.of(rolled.modifierId())))
                 .toList());
         if (present.stream().anyMatch(rolled -> rolled.overcharged() && !kept.contains(rolled))) {
@@ -88,7 +86,7 @@ public final class GrantedModifiers {
     }
 
     private static boolean displaces(RolledModifier rolled, String modifierId, Set<String> grantedEffects) {
-        return rolled.lines().stream().anyMatch(line -> grantedEffects.contains(line.effectName()))
+        return rolled.sharesEffectWith(grantedEffects)
                 || ModifierExclusivity.clashes(modifierId, List.of(rolled.modifierId()));
     }
 

@@ -164,14 +164,13 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         sector.addTransientScript(new PlayerFleetConditionScript());
         DOMAINS.forEach(ExiledSectorDomain::afterSaveRepair);
         sector.getListenerManager().addListener(new CargoCraftingTabListener(), true);
-        SocketLossListener socketLossListener = new SocketLossListener();
-        sector.getListenerManager().addListener(socketLossListener, true);
+        sector.getListenerManager().addListener(new SocketLossListener(), true);
         ItemLootListener itemLootListener = new ItemLootListener();
         sector.addTransientListener(itemLootListener);
         sector.getListenerManager().addListener(itemLootListener, true);
         sector.addTransientListener(new BattleLootTrigger());
         sector.getListenerManager().addListener(new LootScreenTrigger(), true);
-        sector.addTransientListener(PlayerEngagementPipeline.create(socketLossListener, itemLootListener));
+        sector.addTransientListener(PlayerEngagementPipeline.create(itemLootListener));
         sector.getListenerManager().addListener(new ItemSalvageListener(), true);
         sector.getListenerManager().addListener(new TechMiningItemListener(), true);
         sector.getListenerManager().addListener(new LootAlertListener(), true);

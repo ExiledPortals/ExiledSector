@@ -7,14 +7,12 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierExclusivity;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public final class ForgeInfusions {
 
@@ -61,8 +59,8 @@ public final class ForgeInfusions {
         if (present.stream().anyMatch(rolled -> rolled.modifierId().equals(modifierId))) {
             return Block.PRESENT;
         }
-        Set<String> effects = modifier.lines().stream().map(ModifierLine::effectName).collect(Collectors.toSet());
-        boolean sharesEffect = present.stream().anyMatch(rolled -> rolled.lines().stream().anyMatch(line -> effects.contains(line.effectName())));
+        Set<String> effects = modifier.effectNames();
+        boolean sharesEffect = present.stream().anyMatch(rolled -> rolled.sharesEffectWith(effects));
         if (sharesEffect || ModifierExclusivity.clashesWithRolled(modifierId, present)) {
             return Block.CLASH;
         }

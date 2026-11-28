@@ -4,7 +4,7 @@ import com.fs.starfarer.api.campaign.BaseCampaignEventListener;
 import com.fs.starfarer.api.combat.EngagementResultAPI;
 import exiledsector.skills.skilleffect.logistics.FleetWideEffects;
 import exiledsector.ExiledSector;
-import exiledsector.items.custody.SocketLossListener;
+import exiledsector.items.custody.SocketCustody;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -33,9 +33,9 @@ public final class PlayerEngagementPipeline extends BaseCampaignEventListener {
         this.stepsByStage = new EnumMap<>(stepsByStage);
     }
 
-    public static PlayerEngagementPipeline create(SocketLossListener socketLossListener, ItemLootListener itemLootListener) {
+    public static PlayerEngagementPipeline create(ItemLootListener itemLootListener) {
         Map<Stage, Step> stepsByStage = new EnumMap<>(Stage.class);
-        stepsByStage.put(Stage.RECORD_LOSSES, engagement -> socketLossListener.reportPlayerEngagement(engagement.result()));
+        stepsByStage.put(Stage.RECORD_LOSSES, engagement -> SocketCustody.recordLostInCombat(engagement.playerLossIds()));
         ExiledSector.domains().forEach(domain -> stepsByStage.putAll(domain.engagementSteps()));
         stepsByStage.put(Stage.SETTLE_CREW, engagement -> FleetCrewLedgerSettlement.schedule());
         stepsByStage.put(Stage.HOLD_LOOT, itemLootListener::holdLoot);

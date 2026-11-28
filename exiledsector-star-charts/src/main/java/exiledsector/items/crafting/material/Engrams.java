@@ -17,7 +17,6 @@ import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.i18n.StyledText;
 import exiledsector.ui.inspect.CodexModifierTable;
-import exiledsector.ui.util.ColorUtil;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -95,7 +94,7 @@ public final class Engrams {
             return null;
         }
         int minTier = ChartTiers.clamp(csv.integer(row, "min_tier", ChartTiers.LOWEST_TIER, id));
-        Color color = ColorUtil.parseHexColor(ModCsv.text(row, "color"), Engram.DEFAULT_COLOR, LOG, id + " color in " + PATH);
+        Color color = csv.colour(row, "color", Engram.DEFAULT_COLOR, id);
         return new Engram(id, ModCsv.text(row, "name"), modifierId, itemTypes, minTier, csv.number(row, "weight", 1f, id), color);
     }
 
@@ -142,13 +141,7 @@ public final class Engrams {
     }
 
     static void checkRows(ItemDataIntegrity integrity, JSONArray rows, String file) throws JSONException {
-        ModCsv.forEach(rows, (index, row) -> {
-            int line = index + ItemDataIntegrity.FIRST_DATA_LINE;
-            String craftingItemId = ModCsv.text(row, ID_COLUMN);
-            if (craftingItemId.isEmpty()) {
-                integrity.error(file, line, "the row has no id");
-                return;
-            }
+        integrity.forEachIdRow(rows, file, ID_COLUMN, (line, craftingItemId, row, firstUse) -> {
             Set<ModifierScope> scopes = takenScopes(row,
                     entry -> integrity.error(file, line, craftingItemId + " lists item type \"" + entry + "\"; expected hull_item"));
             if (scopes.isEmpty()) {

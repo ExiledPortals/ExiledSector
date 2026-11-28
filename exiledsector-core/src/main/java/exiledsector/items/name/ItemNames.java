@@ -44,6 +44,11 @@ public final class ItemNames {
     public enum Style {CODENAME, PRODUCT}
 
     public record NameWords(Style style, List<String> firstWords, List<String> secondWords, List<String> models) {
+
+        public static NameWords parse(JSONObject wordsJson, String source) throws JSONException {
+            return new NameWords(ItemNames.style(wordsJson.optString("style", "codename"), source), strings(wordsJson.optJSONArray("first")),
+                    strings(wordsJson.optJSONArray("second")), strings(wordsJson.optJSONArray("models")));
+        }
     }
 
     private ItemNames() {
@@ -71,8 +76,7 @@ public final class ItemNames {
         while (definitionIds.hasNext()) {
             String definitionId = String.valueOf(definitionIds.next());
             JSONObject wordsJson = namesJson.getJSONObject(definitionId);
-            loaded.put(definitionId, new NameWords(style(definitionId, wordsJson.optString("style", "codename")), strings(wordsJson.optJSONArray("first")),
-                    strings(wordsJson.optJSONArray("second")), strings(wordsJson.optJSONArray("models"))));
+            loaded.put(definitionId, NameWords.parse(wordsJson, "for " + definitionId + " in " + namesPath()));
         }
         WORDS.set(Map.copyOf(loaded));
     }
@@ -241,11 +245,11 @@ public final class ItemNames {
         return words.get(random.nextInt(words.size()));
     }
 
-    private static Style style(String definitionId, String styleName) {
+    private static Style style(String styleName, String source) {
         try {
             return Style.valueOf(styleName.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            LOG.warn("Unknown name style \"" + styleName + "\" for " + definitionId + " in " + namesPath() + " - using codename");
+            LOG.warn("Unknown name style \"" + styleName + "\" " + source + " - using codename");
             return Style.CODENAME;
         }
     }

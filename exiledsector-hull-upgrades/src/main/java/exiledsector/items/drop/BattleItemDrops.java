@@ -129,8 +129,7 @@ public final class BattleItemDrops {
 
     private static ItemData rolledUnique(Battle battle, Planned planned, Random random, Predicate<ItemDefinition> uniqueAllowed,
                                          ToDoubleFunction<DropType> uniqueChanceOf) {
-        Predicate<ItemDefinition> candidates = candidate -> candidate.isHullItem()
-                && (planned.kind() == null || candidate.kind() == planned.kind()) && uniqueAllowed.test(candidate);
+        Predicate<ItemDefinition> candidates = DroppableDefinitions.uniqueHullItems(planned.kind(), uniqueAllowed);
         ItemDefinition unique = UniqueDropRoll.roll(random, uniqueChanceOf,
                 picker -> DroppableDefinitions.pickUniqueFromFaction(battle.uniqueFactionId(), picker, candidates));
         return unique == null ? null : ItemData.rolled(unique, random.nextLong());

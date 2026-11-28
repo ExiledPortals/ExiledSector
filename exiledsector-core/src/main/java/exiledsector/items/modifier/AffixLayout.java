@@ -4,7 +4,6 @@ import exiledsector.data.WeightedPick;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemType;
-import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.ItemTypes;
 import exiledsector.modifiers.ModifierEffects;
 import exiledsector.modifiers.ModifierLine;
@@ -48,13 +47,11 @@ public final class AffixLayout {
     }
 
     public static Limits limits(ItemType type) {
-        ItemTypeSupport support = ItemTypes.of(type);
-        return support == null ? DEFAULT_LIMITS : support.affixLimits();
+        return ItemTypes.supportOf(type).affixLimits();
     }
 
     public static Limits dropLimits(ItemType type) {
-        ItemTypeSupport support = ItemTypes.of(type);
-        return support == null ? DEFAULT_LIMITS : support.dropLimits();
+        return ItemTypes.supportOf(type).dropLimits();
     }
 
     public static ItemRarity rarityFor(ItemDefinition definition, int modifierCount) {
@@ -123,7 +120,7 @@ public final class AffixLayout {
         for (RolledModifier modifier : modifiers) {
             presentModifiers.add(modifier.modifierId());
             if (ModifierSources.isReserved(modifier.modifierId())) {
-                modifier.lines().forEach(line -> reservedEffects.add(line.effectName()));
+                reservedEffects.addAll(modifier.effectNames());
             }
             if (modifier.slot() == ModifierSlot.PREFIX) {
                 takenPrefixes++;
@@ -185,7 +182,7 @@ public final class AffixLayout {
         List<PoolEntry> openEntries = rollablePool.stream()
                 .filter(entry -> !presentModifiers.contains(entry.modifier().id()))
                 .filter(entry -> !ModifierExclusivity.clashes(entry.modifier().id(), presentModifiers))
-                .filter(entry -> entry.modifier().lines().stream().noneMatch(line -> reservedEffects.contains(line.effectName()))).toList();
+                .filter(entry -> !entry.modifier().sharesEffectWith(reservedEffects)).toList();
         if (!openEntries.isEmpty()) {
             sides.add(openEntries);
         }

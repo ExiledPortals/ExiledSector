@@ -1,7 +1,6 @@
 package exiledsector.items.subroutine;
 
 import exiledsector.ModCsv;
-import exiledsector.data.CsvRows;
 import exiledsector.items.ItemDataIntegrity;
 import exiledsector.items.ItemDataRules;
 import exiledsector.items.ItemEffects;
@@ -26,7 +25,6 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -213,12 +211,8 @@ public final class SubroutineDataRules implements ItemDataRules {
     private static void checkCacheChances(ItemDataIntegrity integrity, String file, int line, String definitionId, JSONObject row) {
         String dropChance = ModCsv.text(row, ModspecCaches.DROP_CHANCE_COLUMN);
         String salvageChance = ModCsv.text(row, ModspecCaches.SALVAGE_CHANCE_COLUMN);
-        if (!CsvRows.isValidChance(dropChance)) {
-            integrity.error(file, line, definitionId + " has the drop chance \"" + dropChance + "\"; expected a number of 0 or more");
-        }
-        if (!CsvRows.isValidChance(salvageChance)) {
-            integrity.error(file, line, definitionId + " has the salvage chance \"" + salvageChance + "\"; expected a number of 0 or more");
-        }
+        integrity.checkChance(file, line, definitionId, "drop chance", dropChance);
+        integrity.checkChance(file, line, definitionId, "salvage chance", salvageChance);
         if (isZeroChance(dropChance) && isZeroChance(salvageChance)) {
             integrity.warning(file, line, definitionId + " has no drop chance and no salvage chance, so it never drops");
         }
@@ -260,18 +254,7 @@ public final class SubroutineDataRules implements ItemDataRules {
                 doctrineIds.add(ModCsv.text(row, "id"));
             }
         });
-        Map<String, Integer> linesById = new HashMap<>();
-        ModCsv.forEach(doctrineRows, (index, row) -> {
-            int line = index + FIRST_DATA_LINE;
-            String definitionId = ModCsv.text(row, DoctrineArchives.ID_COLUMN);
-            if (definitionId.isEmpty()) {
-                integrity.error(file, line, "the row has no id");
-                return;
-            }
-            Integer earlierLine = linesById.putIfAbsent(definitionId, line);
-            if (earlierLine != null) {
-                integrity.error(file, line, "id " + definitionId + " is already used on line " + earlierLine);
-            }
+        Map<String, Integer> linesById = integrity.forEachIdRow(doctrineRows, file, DoctrineArchives.ID_COLUMN, (line, definitionId, row, firstUse) -> {
             if (!doctrineIds.contains(definitionId)) {
                 integrity.error(file, line, definitionId + " is not a " + SubroutineKind.DOCTRINE.id() + " subroutine in "
                         + SubroutineDefinitions.dataPath());

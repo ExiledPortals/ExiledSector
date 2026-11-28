@@ -321,11 +321,11 @@ class ExiledSectorModPluginTest {
     }
 
     @Test
-    void onGameLoadRegistersOnePlayerEngagementPipelineAsTransient() {
+    void onGameLoadRegistersOnePlayerEngagementPipelineAsTransientAndTheRecoveryListenerOnTheListenerManager() {
         new ExiledSectorModPlugin().onGameLoad(true);
 
         verify(sector).addTransientListener(any(PlayerEngagementPipeline.class));
-        verify(sector, never()).addTransientListener(any(SocketLossListener.class));
+        verify(listenerManager).addListener(any(SocketLossListener.class), eq(true));
     }
 
     @Test

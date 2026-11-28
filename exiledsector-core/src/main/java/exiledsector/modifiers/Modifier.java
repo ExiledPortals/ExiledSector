@@ -63,6 +63,16 @@ public record Modifier(String id, ModifierSlot slot, List<ModifierLine> lines, S
         return lines.size() > 1;
     }
 
+    public Set<String> effectNames() {
+        Set<String> effectNames = new LinkedHashSet<>();
+        lines.forEach(line -> effectNames.add(line.effectName()));
+        return effectNames;
+    }
+
+    public boolean sharesEffectWith(Set<String> effectNames) {
+        return lines.stream().anyMatch(line -> effectNames.contains(line.effectName()));
+    }
+
     public ModifierLine line(String effectName) {
         for (ModifierLine candidate : lines) {
             if (candidate.effectName().equals(effectName)) {

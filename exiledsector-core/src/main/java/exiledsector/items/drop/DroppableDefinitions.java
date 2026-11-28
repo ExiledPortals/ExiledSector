@@ -75,6 +75,10 @@ public final class DroppableDefinitions {
         return kindsWithBasics;
     }
 
+    public static Predicate<ItemDefinition> uniqueHullItems(ItemKind kind, Predicate<ItemDefinition> allowedUniques) {
+        return candidate -> candidate.isHullItem() && (kind == null || candidate.kind() == kind) && allowedUniques.test(candidate);
+    }
+
     public static ItemDefinition pickUnique(Random random, Predicate<ItemDefinition> allowedUniques) {
         return pickUniqueAtSite(null, random, allowedUniques);
     }

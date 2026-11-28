@@ -19,7 +19,6 @@ import exiledsector.charts.layout.abyss.AbyssPalette;
 import exiledsector.charts.anomaly.ChartAnomaly;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
-import exiledsector.ui.util.ColorUtil;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -35,7 +34,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 public final class AtlasData {
 
@@ -51,7 +49,6 @@ public final class AtlasData {
     static final String ANOMALY_MARKER = "anomaly";
     static final String MODDED_FACTIONS = "modded_factions";
     private static final Logger LOG = Logger.getLogger(AtlasData.class);
-    private static final Pattern HEX_COLOUR = Pattern.compile("#?([0-9a-fA-F]{6}|[0-9a-fA-F]{8})");
     private static final CsvTable<Layouts> LAYOUTS = new CsvTable<>(LAYOUTS_PATH, ID_COLUMN, LOG, Layouts.EMPTY, AtlasData::parseLayouts);
     private static final CsvTable<Map<String, AtlasDecoration>> DECORATIONS = new CsvTable<>(DECORATIONS_PATH, ID_COLUMN, LOG, Map.of(),
             AtlasData::parseDecorations);
@@ -232,7 +229,7 @@ public final class AtlasData {
         }
         float nebulaChance = Math.max(0f, Math.min(1f, csv.fraction(row, "nebula_chance", Float.NaN, rowId)));
         return new ChartLook(CsvRows.entries(ModCsv.text(row, "backgrounds")), CsvRows.entries(ModCsv.text(row, "nebula_backgrounds")),
-                nebulaChance, colour(csv, row, "light_tint", rowId), csv.number(row, "light_tint_strength", 0f, rowId), stars,
+                nebulaChance, csv.colour(row, "light_tint", null, rowId), csv.number(row, "light_tint_strength", 0f, rowId), stars,
                 categoryWeights(csv, row, "planets", rowId), csv.flag(row, "keep_ruins", false, rowId), ModCsv.text(row, "music"),
                 paletteWeights(csv, row, rowId));
     }
@@ -251,8 +248,8 @@ public final class AtlasData {
     private static Map<String, AbyssPalette> parseAbyssPalettes(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, AbyssPalette> loaded = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
-            Color colour = colour(csv, row, "colour", id);
-            Color darkColour = colour(csv, row, "dark_colour", id);
+            Color colour = csv.colour(row, "colour", null, id);
+            Color darkColour = csv.colour(row, "dark_colour", null, id);
             if (colour == null || darkColour == null) {
                 csv.skipRow(id, "needs a colour and a dark_colour");
                 return;
@@ -260,15 +257,6 @@ public final class AtlasData {
             loaded.put(id, new AbyssPalette(id, colour, darkColour, csv.fraction(row, "vignette", 1f, id)));
         });
         return Map.copyOf(loaded);
-    }
-
-    private static Color colour(CsvRows csv, JSONObject row, String column, String rowId) {
-        String text = ModCsv.text(row, column);
-        Color colour = HEX_COLOUR.matcher(text).matches() ? ColorUtil.parseHexColorOrNull(text) : null;
-        if (colour == null && !text.isEmpty()) {
-            csv.problem(rowId, column, text);
-        }
-        return colour;
     }
 
     static List<String> registerRegions(JSONArray rows, Set<String> knownFactions) throws JSONException {
@@ -336,7 +324,7 @@ public final class AtlasData {
     private static AtlasAmbience ambience(CsvRows csv, JSONObject row, String rowId) {
         float storms = csv.fraction(row, "hyperspace_storms", 0f, rowId);
         Map<String, Float> picks = csv.weights(row, "decorations", rowId, DECORATIONS.get().keySet());
-        return new AtlasAmbience(storms, colour(csv, row, "cloud_colour", rowId), picks,
+        return new AtlasAmbience(storms, csv.colour(row, "cloud_colour", null, rowId), picks,
                 csv.number(row, "decoration_density", picks.isEmpty() ? 0f : 1f, rowId), csv.flag(row, "abyss", false, rowId));
     }
 
@@ -354,8 +342,8 @@ public final class AtlasData {
             }
             loaded.put(id, new AtlasDecoration(id, sprites, ModCsv.text(row, "glow"), csv.integer(row, "columns", 1, id), csv.integer(row, "rows", 1, id),
                     csv.number(row, "size", 0.05f, id), csv.fraction(row, "size_jitter", 0f, id), csv.integer(row, "count", 1, id),
-                    csv.number(row, "spread", 0f, id), csv.number(row, "spin", 0f, id), csv.number(row, "drift", 0f, id), colour(csv, row, "colour", id),
-                    colour(csv, row, "glow_colour", id), csv.number(row, "alpha", 1f, id), csv.number(row, "pulse", 0f, id),
+                    csv.number(row, "spread", 0f, id), csv.number(row, "spin", 0f, id), csv.number(row, "drift", 0f, id), csv.colour(row, "colour", null, id),
+                    csv.colour(row, "glow_colour", null, id), csv.number(row, "alpha", 1f, id), csv.number(row, "pulse", 0f, id),
                     csv.number(row, "ping", 0f, id), CsvRows.entries(ModCsv.text(row, "scatter"))));
         });
         loaded.replaceAll((id, decoration) -> knownScatter(csv, decoration, loaded.keySet()));

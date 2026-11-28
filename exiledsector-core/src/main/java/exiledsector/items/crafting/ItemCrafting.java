@@ -7,7 +7,6 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
-import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.UseVerdict;
 import exiledsector.items.crafting.material.CraftingInhibitor;
@@ -362,8 +361,7 @@ public final class ItemCrafting {
     }
 
     static List<CorruptionOutcome> corruptionOutcomes(Item item) {
-        ItemTypeSupport support = ItemTypes.of(item.type());
-        return support == null ? CorruptionOutcome.NANOSWARM_OUTCOMES : support.corruptionOutcomes(item);
+        return ItemTypes.supportOf(item.type()).corruptionOutcomes(item);
     }
 
     static boolean replaceImplicit(Item item, Random random) {
@@ -501,10 +499,9 @@ public final class ItemCrafting {
         if (locked == null) {
             return rerolled;
         }
-        Set<String> lockedEffects = new HashSet<>();
-        locked.lines().forEach(line -> lockedEffects.add(line.effectName()));
+        Set<String> lockedEffects = locked.effectNames();
         List<RolledModifier> merged = new ArrayList<>(rerolled.stream().filter(rolled -> !rolled.modifierId().equals(locked.modifierId()))
-                .filter(rolled -> rolled.lines().stream().noneMatch(line -> lockedEffects.contains(line.effectName())))
+                .filter(rolled -> !rolled.sharesEffectWith(lockedEffects))
                 .filter(rolled -> !ModifierExclusivity.clashes(rolled.modifierId(), List.of(locked.modifierId()))).toList());
         List<RolledModifier> sameSide = merged.stream().filter(rolled -> rolled.slot() == locked.slot()).toList();
         if (sameSide.size() >= maxPerSide) {
