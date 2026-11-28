@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.StatMods;
 import org.lwjgl.util.vector.Vector2f;
 
 final class BeamGlareListener extends ShipCombatListener implements DamageTakenModifier, AdvanceableListener {
@@ -42,10 +43,6 @@ final class BeamGlareListener extends ShipCombatListener implements DamageTakenM
             return;
         }
         appliedPercent = percent;
-        if (percent > 0f) {
-            ownerShip.getMutableStats().getFluxDissipation().modifyPercent(MOD_ID, percent);
-        } else {
-            ownerShip.getMutableStats().getFluxDissipation().unmodify(MOD_ID);
-        }
+        StatMods.setPercent(ownerShip.getMutableStats().getFluxDissipation(), MOD_ID, Math.max(0f, percent));
     }
 }

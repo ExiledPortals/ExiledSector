@@ -47,16 +47,6 @@ class EmpHardFluxVentListenerTest {
     }
 
     @Test
-    void ventingStopsWhenHardFluxRunsOut() {
-        FluxTrackerAPI flux = flux(500f, 50f);
-
-        assertEquals(50f, EmpHardFluxVentListener.ventHardFlux(flux, 200f), 0.001f);
-        assertEquals(0f, flux.getHardFlux(), 0.001f);
-        assertEquals(450f, flux.getCurrFlux(), 0.001f);
-        assertEquals(0f, EmpHardFluxVentListener.ventHardFlux(flux, 200f));
-    }
-
-    @Test
     void hitsWithoutEmpLeaveFluxAlone() {
         FluxTrackerAPI flux = flux(500f, 300f);
         ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);

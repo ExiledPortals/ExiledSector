@@ -11,6 +11,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.TickTimer;
 import org.apache.log4j.Logger;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -156,7 +157,7 @@ final class AutoforgeEscortsListener extends ShipCombatListener implements Advan
 
         private final ShipAPI drone;
         private final ShipAPI mothership;
-        private float secondsSinceCheck;
+        private final TickTimer checkTimer = new TickTimer(CHECK_INTERVAL_SECONDS);
 
         EscortTether(ShipAPI drone, ShipAPI mothership) {
             this.drone = drone;
@@ -165,11 +166,9 @@ final class AutoforgeEscortsListener extends ShipCombatListener implements Advan
 
         @Override
         public void advance(float amount) {
-            secondsSinceCheck += amount;
-            if (secondsSinceCheck < CHECK_INTERVAL_SECONDS) {
+            if (!checkTimer.advance(amount)) {
                 return;
             }
-            secondsSinceCheck = 0f;
             CombatEngineAPI engine = Global.getCombatEngine();
             if (engine != null && (!CombatQueries.isAliveNotHulk(mothership) || !engine.isEntityInPlay(mothership))) {
                 FighterWingAPI escortWing = drone.getWing();

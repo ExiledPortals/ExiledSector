@@ -1,18 +1,15 @@
 package exiledsector.skills.skilleffect.weapon;
 
-import com.fs.starfarer.api.combat.CombatEntityAPI;
-import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.skills.skilleffect.HitMix;
-import exiledsector.skills.skilleffect.HitSideEffectListener;
+import exiledsector.skills.skilleffect.HitMixListener;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
-import org.lwjgl.util.vector.Vector2f;
 
 import java.util.EnumMap;
 import java.util.Map;
 
-final class DamageTypeListener extends HitSideEffectListener implements HitMix.Resolver {
+final class DamageTypeListener extends HitMixListener {
 
     static final String KINETIC_PERCENT_KEY = "exiledSector_kineticDamagePercent";
     static final String HIGH_EXPLOSIVE_PERCENT_KEY = "exiledSector_highExplosiveDamagePercent";
@@ -27,11 +24,6 @@ final class DamageTypeListener extends HitSideEffectListener implements HitMix.R
 
     DamageTypeListener(ShipAPI ownerShip) {
         super(ownerShip);
-    }
-
-    @Override
-    protected void onHit(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
-        HitMix.resolve(ownerShip, this, param, target, damage, point, shieldHit);
     }
 
     @Override

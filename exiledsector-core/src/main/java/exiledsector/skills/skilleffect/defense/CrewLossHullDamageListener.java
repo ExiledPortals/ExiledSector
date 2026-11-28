@@ -9,6 +9,7 @@ import com.fs.starfarer.api.fleet.CrewCompositionAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.skills.skilleffect.ParameterBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.StatMods;
 
 final class CrewLossHullDamageListener extends ShipCombatListener implements DamageListener {
 
@@ -57,11 +58,7 @@ final class CrewLossHullDamageListener extends ShipCombatListener implements Dam
             return;
         }
         appliedReductionPercent = reductionPercent;
-        if (reductionPercent <= 0f) {
-            stats.getHullDamageTakenMult().unmodifyPercent(modId);
-        } else {
-            stats.getHullDamageTakenMult().modifyPercent(modId, -reductionPercent);
-        }
+        StatMods.setPercent(stats.getHullDamageTakenMult(), modId, reductionPercent > 0f ? -reductionPercent : 0f);
     }
 
     static float crewLost(float crewAboard, float hullDamageFraction, float crewLossMult) {

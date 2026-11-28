@@ -1,12 +1,11 @@
 package exiledsector.skills.skilleffect.defense;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.BeamAPI;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
+import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
@@ -62,8 +61,7 @@ final class FamiliarFoeListener extends ShipCombatListener implements DamageTake
 
     private void count(ShipAPI attacker, boolean beam) {
         if (beam) {
-            CombatEngineAPI engine = Global.getCombatEngine();
-            float now = engine == null ? 0f : engine.getTotalElapsedTime(false);
+            float now = LiveCombat.elapsedSeconds();
             if (!beamCountDue(lastBeamCountSeconds.get(attacker), now)) {
                 return;
             }

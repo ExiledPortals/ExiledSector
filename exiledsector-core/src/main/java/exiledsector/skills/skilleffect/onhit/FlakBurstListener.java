@@ -9,11 +9,10 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.skills.skilleffect.HitSideEffectListener;
 import exiledsector.skills.skilleffect.ParameterBonus;
-import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
@@ -24,7 +23,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
-final class FlakBurstListener extends ShipCombatListener implements DamageDealtModifier, AdvanceableListener {
+final class FlakBurstListener extends HitSideEffectListener implements AdvanceableListener {
 
     static final String DAMAGE_KEY = "exiledSector_flakBurstDamage";
     static final String RADIUS_BONUS_KEY = "exiledSector_flakBurstRadiusBonus";
@@ -40,11 +39,10 @@ final class FlakBurstListener extends ShipCombatListener implements DamageDealtM
     }
 
     @Override
-    public String modifyDamageDealt(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
+    protected void onHit(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         if (!bursting && param != null && target instanceof MissileAPI missile && isHostileMissile(missile)) {
             struckMissiles.add(missile);
         }
-        return null;
     }
 
     @Override

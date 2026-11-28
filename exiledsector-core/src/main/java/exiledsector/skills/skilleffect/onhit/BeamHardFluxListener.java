@@ -3,11 +3,11 @@ package exiledsector.skills.skilleffect.onhit;
 import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
-import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
+import exiledsector.skills.skilleffect.FluxMoves;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -21,12 +21,6 @@ final class BeamHardFluxListener implements DamageDealtModifier {
             SkillEffectSupport.ensureListener(targetShip, BeamHardFluxConverter.class, BeamHardFluxConverter::new);
         }
         return null;
-    }
-
-    static void convertToHardFlux(FluxTrackerAPI flux, float shieldFlux, float percent) {
-        float converted = shieldFlux * Math.min(percent, 100f) / 100f;
-        if (converted <= 0f) return;
-        flux.setHardFlux(Math.min(flux.getCurrFlux(), flux.getHardFlux() + converted));
     }
 
     private static final class BeamHardFluxConverter implements DamageListener {
@@ -44,7 +38,7 @@ final class BeamHardFluxListener implements DamageDealtModifier {
                     || !(shieldedShip.getParamAboutToApplyDamage() instanceof BeamAPI beam) || beam.getSource() == null
                     || beam.getDamage().isForceHardFlux()) return;
 
-            convertToHardFlux(shieldedShip.getFluxTracker(), shieldFlux,
+            FluxMoves.convertToHardFlux(shieldedShip.getFluxTracker(), shieldFlux,
                     beam.getSource().getMutableStats().getDynamic().getValue(HARD_FLUX_PERCENT_KEY, 0f));
         }
     }

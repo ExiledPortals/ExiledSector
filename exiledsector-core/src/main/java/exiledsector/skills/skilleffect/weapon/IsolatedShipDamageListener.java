@@ -21,9 +21,8 @@ final class IsolatedShipDamageListener extends TargetDamageBonusListener {
     }
 
     static boolean hasAllyNearby(ShipAPI target) {
-        return CombatQueries.anyNear(Global.getCombatEngine().getShipGrid(), target.getLocation(), ALLY_RANGE,
-                object -> object instanceof ShipAPI other && isAllyOf(target, other)
-                        && CombatQueries.withinRadius(other.getLocation(), target.getLocation(), ALLY_RANGE));
+        return CombatQueries.anyShipWithin(Global.getCombatEngine().getShipGrid(), target.getLocation(), ALLY_RANGE,
+                other -> isAllyOf(target, other));
     }
 
     private static boolean isAllyOf(ShipAPI target, ShipAPI other) {

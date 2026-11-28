@@ -1,6 +1,5 @@
 package exiledsector.skills.skilleffect.fighter;
 
-import com.fs.starfarer.api.combat.ArmorGridAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
@@ -51,7 +50,7 @@ public final class AffinityStrikecraft {
         carried.forEach(bonus -> bonus.effect().apply(stats, bonus.modId(), bonus.magnitude()));
 
         rescaleHull(fighter, ratio(hullBefore, effective(stats.getHullBonus(), hullBase)));
-        rescaleArmor(fighter.getArmorGrid(), ratio(armorBefore, effective(stats.getArmorBonus(), armorBase)));
+        ArmorCells.scale(fighter.getArmorGrid(), ratio(armorBefore, effective(stats.getArmorBonus(), armorBase)));
         carried.forEach(bonus -> bonus.effect().applyAfterShipCreation(fighter, bonus.modId(), bonus.magnitude()));
     }
 
@@ -85,12 +84,6 @@ public final class AffinityStrikecraft {
         if (hullRatio != 1f) {
             fighter.setMaxHitpoints(fighter.getMaxHitpoints() * hullRatio);
             fighter.setHitpoints(fighter.getHitpoints() * hullRatio);
-        }
-    }
-
-    private static void rescaleArmor(ArmorGridAPI grid, float armorRatio) {
-        if (armorRatio != 1f && grid != null) {
-            ArmorCells.update(grid, current -> current * armorRatio);
         }
     }
 

@@ -10,6 +10,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.skills.skilleffect.FluxMoves;
 import exiledsector.skills.skilleffect.HitDamageRestorer;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lazywizard.lazylib.MathUtils;
@@ -191,7 +192,7 @@ final class LionsGazeListener extends ShipCombatListener implements DamageDealtM
             endSimulatedHit();
         }
         if (!hitDamage.isForceHardFlux()) {
-            BeamHardFluxListener.convertToHardFlux(flux, flux.getCurrFlux() - fluxBefore,
+            FluxMoves.convertToHardFlux(flux, flux.getCurrFlux() - fluxBefore,
                     magnitude(BeamHardFluxListener.HARD_FLUX_PERCENT_KEY));
         }
 

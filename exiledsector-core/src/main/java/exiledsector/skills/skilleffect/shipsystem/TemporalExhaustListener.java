@@ -4,12 +4,13 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI.ShipEngineAPI;
-import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
+import exiledsector.skills.skilleffect.Countdown;
 import exiledsector.skills.skilleffect.ParameterBonus;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.StatTarget;
+import exiledsector.skills.skilleffect.SystemActivation;
 import exiledsector.skills.skilleffect.TaperedBonus;
 import exiledsector.skills.skilleffect.weapon.RiftSeries;
 import org.lwjgl.util.vector.Vector2f;
@@ -35,8 +36,8 @@ final class TemporalExhaustListener extends ShipCombatListener implements Advanc
 
     private final TaperedBonus timeflowBonus;
     private final Random random;
-    private boolean systemWasActive;
-    private float cooldownSecondsLeft;
+    private final SystemActivation systemActivation = new SystemActivation();
+    private final Countdown cooldown = new Countdown();
     private RiftSeries riftTrail;
 
     TemporalExhaustListener(ShipAPI ownerShip) {
@@ -60,24 +61,18 @@ final class TemporalExhaustListener extends ShipCombatListener implements Advanc
             timeflowBonus.stop();
             return;
         }
-        cooldownSecondsLeft = Math.max(0f, cooldownSecondsLeft - amount);
-        boolean systemActive = systemActive(ownerShip.getSystem());
-        if (systemActive && !systemWasActive && cooldownSecondsLeft <= 0f && magnitude(TIMEFLOW_PERCENT_KEY) > 0f) {
+        cooldown.advance(amount);
+        if (systemActivation.justActivated(ownerShip) && !cooldown.isRunning() && magnitude(TIMEFLOW_PERCENT_KEY) > 0f) {
             start();
         }
-        systemWasActive = systemActive;
         timeflowBonus.advance(amount);
         if (riftTrail != null) {
             riftTrail.advance(amount);
         }
     }
 
-    private static boolean systemActive(ShipSystemAPI system) {
-        return system != null && system.isActive();
-    }
-
     private void start() {
-        cooldownSecondsLeft = COOLDOWN_SECONDS;
+        cooldown.start(COOLDOWN_SECONDS);
         timeflowBonus.start(taperSeconds(magnitude(ADDITIONAL_TAPER_SECONDS_KEY)));
         riftTrail = new RiftSeries(ownerShip, RIFT_COUNT, SECONDS_BETWEEN_RIFTS, RIFT_DAMAGE, this::pointBehindEngines, random);
     }

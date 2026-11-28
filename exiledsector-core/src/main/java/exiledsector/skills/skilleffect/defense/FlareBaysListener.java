@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.skills.skilleffect.Countdown;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -26,7 +27,7 @@ final class FlareBaysListener extends ShipCombatListener implements AdvanceableL
 
     private final Random random;
     private float secondsUntilCheck;
-    private float cooldownSecondsLeft;
+    private final Countdown cooldown = new Countdown();
     private float secondsUntilNextFlare;
     private int flaresLeft;
 
@@ -56,13 +57,13 @@ final class FlareBaysListener extends ShipCombatListener implements AdvanceableL
             flaresLeft = 0;
             return;
         }
-        cooldownSecondsLeft = Math.max(0f, cooldownSecondsLeft - amount);
+        cooldown.advance(amount);
         if (flaresLeft > 0) {
             launchDueFlares(engine, amount);
             return;
         }
         secondsUntilCheck -= amount;
-        if (secondsUntilCheck > 0f || cooldownSecondsLeft > 0f) {
+        if (secondsUntilCheck > 0f || cooldown.isRunning()) {
             return;
         }
         secondsUntilCheck = CHECK_INTERVAL_SECONDS;
@@ -71,7 +72,7 @@ final class FlareBaysListener extends ShipCombatListener implements AdvanceableL
                 nearby -> homesOn(nearby, ownerShip))) {
             flaresLeft = burst;
             secondsUntilNextFlare = 0f;
-            cooldownSecondsLeft = COOLDOWN_SECONDS;
+            cooldown.start(COOLDOWN_SECONDS);
             launchDueFlares(engine, 0f);
         }
     }

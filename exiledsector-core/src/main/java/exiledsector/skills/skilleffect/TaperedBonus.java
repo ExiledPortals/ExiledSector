@@ -7,7 +7,7 @@ public final class TaperedBonus {
     private final ScaledBonus.Tracker bonus;
     private final MutableShipStatsAPI stats;
     private final String modId;
-    private final Taper taper = new Taper();
+    private final Countdown taper = new Countdown();
 
     public TaperedBonus(ScaledBonus bonus, MutableShipStatsAPI stats, String modId) {
         this.bonus = bonus.tracker();

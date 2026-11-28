@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.persistence.CombatData;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -45,12 +46,7 @@ final class MissilePrefabrication {
     }
 
     private static Set<WeaponAPI> stockedWeapons(ShipAPI ship) {
-        if (ship.getCustomData().get(STOCKED_WEAPONS_KEY) instanceof StockedWeapons existing) {
-            return existing.weapons;
-        }
-        StockedWeapons created = new StockedWeapons();
-        ship.setCustomData(STOCKED_WEAPONS_KEY, created);
-        return created.weapons;
+        return CombatData.getOrCreate(ship, STOCKED_WEAPONS_KEY, StockedWeapons.class, StockedWeapons::new).weapons;
     }
 
     private static final class StockedWeapons {

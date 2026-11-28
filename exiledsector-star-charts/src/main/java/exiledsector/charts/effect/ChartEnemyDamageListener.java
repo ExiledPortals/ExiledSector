@@ -1,17 +1,14 @@
 package exiledsector.charts.effect;
 
-import com.fs.starfarer.api.combat.CombatEntityAPI;
-import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.skills.skilleffect.HitMix;
-import exiledsector.skills.skilleffect.HitSideEffectListener;
-import org.lwjgl.util.vector.Vector2f;
+import exiledsector.skills.skilleffect.HitMixListener;
 
 import java.util.EnumMap;
 import java.util.Map;
 
-final class ChartEnemyDamageListener extends HitSideEffectListener implements HitMix.Resolver {
+final class ChartEnemyDamageListener extends HitMixListener {
 
     private final Map<DamageType, Float> multsByType;
 
@@ -47,11 +44,6 @@ final class ChartEnemyDamageListener extends HitSideEffectListener implements Hi
             case FRAGMENTATION -> ChartFleetStat.ENEMY_FRAGMENTATION_DAMAGE_DEALT;
             default -> null;
         };
-    }
-
-    @Override
-    protected void onHit(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
-        HitMix.resolve(ownerShip, this, param, target, damage, point, shieldHit);
     }
 
     @Override

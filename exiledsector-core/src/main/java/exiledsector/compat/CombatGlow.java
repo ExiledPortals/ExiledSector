@@ -1,11 +1,10 @@
 package exiledsector.compat;
 
-import com.fs.starfarer.api.GameState;
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import exiledsector.ExiledSector;
+import exiledsector.LiveCombat;
 import exiledsector.ModSettings;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -84,7 +83,7 @@ public final class CombatGlow {
     }
 
     public static void flash(Vector2f location, CombatEntityAPI attachedTo, Color color, float size, float intensity, float fadeSeconds) {
-        CombatEngineAPI engine = combatEngine();
+        CombatEngineAPI engine = LiveCombat.engineOrNull();
         Battle battle = battle(engine);
         if (battle == null || !battle.renderer.lightsOn() || !nearView(engine, location, size)
                 || !battle.lights.claim(engine.getTotalElapsedTime(false), fadeSeconds)) {
@@ -98,7 +97,7 @@ public final class CombatGlow {
     }
 
     public static void arc(Vector2f from, Vector2f to, Color color, float size, float intensity, float fadeSeconds) {
-        CombatEngineAPI engine = combatEngine();
+        CombatEngineAPI engine = LiveCombat.engineOrNull();
         Battle battle = battle(engine);
         if (battle == null || !battle.renderer.lightsOn() || !nearView(engine, from, size) && !nearView(engine, to, size)
                 || !battle.lights.claim(engine.getTotalElapsedTime(false), fadeSeconds)) {
@@ -112,7 +111,7 @@ public final class CombatGlow {
     }
 
     public static void ripple(Vector2f location, Vector2f velocity, float size, float intensity, float seconds, boolean inward) {
-        CombatEngineAPI engine = combatEngine();
+        CombatEngineAPI engine = LiveCombat.engineOrNull();
         Battle battle = battle(engine);
         if (battle == null || !battle.renderer.distortionOn() || !nearView(engine, location, size)
                 || !battle.ripples.claim(engine.getTotalElapsedTime(false), seconds)) {
@@ -126,7 +125,7 @@ public final class CombatGlow {
     }
 
     public static Lens lens(Vector2f location, float size, float intensity) {
-        Battle battle = battle(combatEngine());
+        Battle battle = battle(LiveCombat.engineOrNull());
         if (battle == null || !battle.renderer.distortionOn()) {
             return Lens.NONE;
         }
@@ -136,13 +135,6 @@ public final class CombatGlow {
             battle.giveUp(e);
             return Lens.NONE;
         }
-    }
-
-    private static CombatEngineAPI combatEngine() {
-        if (Global.getSettings() == null || Global.getCurrentState() != GameState.COMBAT) {
-            return null;
-        }
-        return Global.getCombatEngine();
     }
 
     private static Battle battle(CombatEngineAPI engine) {

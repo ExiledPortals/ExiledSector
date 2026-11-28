@@ -1,6 +1,5 @@
 package exiledsector.skills.skilleffect;
 
-import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
@@ -14,6 +13,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
+import exiledsector.LiveCombat;
 import exiledsector.compat.PrivateField;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -58,7 +58,7 @@ public final class EmpOnlyHits implements DamageListener {
     }
 
     private static EmpOnlyHits routerInCombat() {
-        if (Global.getSettings() == null || Global.getCurrentState() != GameState.COMBAT || Global.getCombatEngine() == null) {
+        if (LiveCombat.engineOrNull() == null) {
             return null;
         }
         return SkillEffectSupport.ensureEngineListener(EmpOnlyHits.class, EmpOnlyHits::inCombat);
@@ -177,8 +177,7 @@ public final class EmpOnlyHits implements DamageListener {
     }
 
     private List<ModifiedHit> modifiedHitsThisFrame() {
-        CombatEngineAPI engine = Global.getCombatEngine();
-        float now = engine == null ? 0f : engine.getTotalElapsedTime(false);
+        float now = LiveCombat.elapsedSeconds();
         if (now != modifiedHitsTime) {
             modifiedHits.clear();
             modifiedHitsTime = now;

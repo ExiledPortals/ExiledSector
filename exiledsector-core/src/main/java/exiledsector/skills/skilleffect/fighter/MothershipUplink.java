@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.fighter;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
+import exiledsector.skills.skilleffect.StatMods;
 
 import java.util.List;
 import java.util.function.Function;
@@ -24,11 +25,7 @@ final class MothershipUplink {
         for (Function<MutableShipStatsAPI, MutableStat> sharedStat : SHARED_STATS) {
             float carrierPercent = sharedStat.apply(carrierStats).getPercentMod();
             MutableStat fighterStat = sharedStat.apply(fighterStats);
-            if (carrierPercent > 0f && sharePercent > 0f) {
-                fighterStat.modifyPercent(modId, carrierPercent * sharePercent / 100f);
-            } else {
-                fighterStat.unmodifyPercent(modId);
-            }
+            StatMods.setPercent(fighterStat, modId, carrierPercent > 0f && sharePercent > 0f ? carrierPercent * sharePercent / 100f : 0f);
         }
     }
 }

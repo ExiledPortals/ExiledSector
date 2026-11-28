@@ -3,6 +3,7 @@ package exiledsector.skills.skilleffect.movement;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
+import exiledsector.skills.skilleffect.Countdown;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 
@@ -25,8 +26,8 @@ final class HullLossLungeListener extends ShipCombatListener implements Advancea
     private final ScaledBonus.Tracker speedBurst = SPEED_BURST.tracker();
     private final Predicate<ShipAPI> mantleLunging;
     private float highestHullLevel = Float.NaN;
-    private float burstSecondsLeft;
-    private float cooldownSecondsLeft;
+    private final Countdown burst = new Countdown();
+    private final Countdown cooldown = new Countdown();
 
     HullLossLungeListener(ShipAPI ownerShip) {
         this(ownerShip, MantleLunge::isLunging);
@@ -38,7 +39,7 @@ final class HullLossLungeListener extends ShipCombatListener implements Advancea
     }
 
     boolean bursting() {
-        return burstSecondsLeft > 0f;
+        return burst.isRunning();
     }
 
     @Override
@@ -48,8 +49,8 @@ final class HullLossLungeListener extends ShipCombatListener implements Advancea
             return;
         }
         advanceBurst(amount);
-        if (cooldownSecondsLeft > 0f) {
-            cooldownSecondsLeft -= amount;
+        if (cooldown.isRunning()) {
+            cooldown.advance(amount);
             return;
         }
         float hullLevel = ownerShip.getHullLevel();
@@ -61,23 +62,23 @@ final class HullLossLungeListener extends ShipCombatListener implements Advancea
 
     private void startBurst(float hullLevel) {
         highestHullLevel = hullLevel;
-        burstSecondsLeft = BURST_SECONDS;
-        cooldownSecondsLeft = COOLDOWN_SECONDS;
+        burst.start(BURST_SECONDS);
+        cooldown.start(COOLDOWN_SECONDS);
         speedBurst.apply(ownerShip.getMutableStats(), modId, 1f);
     }
 
     private void advanceBurst(float amount) {
-        if (burstSecondsLeft <= 0f) {
+        if (!bursting()) {
             return;
         }
-        burstSecondsLeft -= amount;
-        if (burstSecondsLeft <= 0f) {
+        burst.advance(amount);
+        if (!bursting()) {
             endBurst();
         }
     }
 
     private void endBurst() {
-        burstSecondsLeft = 0f;
+        burst.stop();
         speedBurst.apply(ownerShip.getMutableStats(), modId, 0f);
     }
 }

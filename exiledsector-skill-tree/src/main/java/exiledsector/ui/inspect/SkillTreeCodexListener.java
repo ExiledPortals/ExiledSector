@@ -1,6 +1,5 @@
 package exiledsector.ui.inspect;
 
-import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.listeners.CodexEventListener;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
@@ -9,6 +8,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.codex.CodexDataV2;
 import com.fs.starfarer.api.impl.codex.CodexEntryPlugin;
+import exiledsector.LiveCombat;
 import exiledsector.i18n.I18n;
 import exiledsector.skills.InstalledHullMods;
 import exiledsector.skills.PhantomHullModStatus;
@@ -74,7 +74,7 @@ public class SkillTreeCodexListener implements CodexEventListener {
     }
 
     private static FleetMemberAPI parentStationInCombat(FleetMemberAPI moduleMember) {
-        CombatEngineAPI engine = Global.getSettings() == null || Global.getCurrentState() != GameState.COMBAT ? null : Global.getCombatEngine();
+        CombatEngineAPI engine = LiveCombat.engineOrNull();
         if (engine == null) {
             return null;
         }

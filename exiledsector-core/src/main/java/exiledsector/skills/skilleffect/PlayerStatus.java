@@ -15,6 +15,8 @@ public final class PlayerStatus {
     private final String titleKey;
     private String title;
     private String text;
+    private float shownValue = Float.NaN;
+    private float otherShownValue = Float.NaN;
 
     public PlayerStatus(String statusKey, String iconPath, String titleKey) {
         this.statusKey = statusKey;
@@ -43,6 +45,19 @@ public final class PlayerStatus {
             setText(gameText);
         }
         show(engine, debuff);
+    }
+
+    public void showIfPlayer(ShipAPI ship, boolean debuff, float shownValue, Supplier<String> gameText) {
+        showIfPlayer(ship, debuff, shownValue, 0f, gameText);
+    }
+
+    public void showIfPlayer(ShipAPI ship, boolean debuff, float shownValue, float otherShownValue, Supplier<String> gameText) {
+        if (Float.compare(shownValue, this.shownValue) != 0 || Float.compare(otherShownValue, this.otherShownValue) != 0) {
+            this.shownValue = shownValue;
+            this.otherShownValue = otherShownValue;
+            invalidate();
+        }
+        showIfPlayer(ship, debuff, gameText);
     }
 
     public void show(CombatEngineAPI engine, boolean debuff) {

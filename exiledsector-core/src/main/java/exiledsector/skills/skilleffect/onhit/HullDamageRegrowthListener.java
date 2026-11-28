@@ -3,11 +3,11 @@ package exiledsector.skills.skilleffect.onhit;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.impl.combat.threat.RoilingSwarmEffect;
 import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.DealtHullDamage;
+import exiledsector.skills.skilleffect.DealtDamage;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.shipsystem.FragmentSwarms;
 
-final class HullDamageRegrowthListener extends ShipCombatListener implements DealtHullDamage.Receiver {
+final class HullDamageRegrowthListener extends ShipCombatListener {
 
     static final String FRAGMENTS_PER_STEP_KEY = "exiledSector_hullDamageFragmentRegrowth";
     static final float HULL_DAMAGE_PER_STEP = 300f;
@@ -16,11 +16,10 @@ final class HullDamageRegrowthListener extends ShipCombatListener implements Dea
 
     HullDamageRegrowthListener(ShipAPI ownerShip) {
         super(ownerShip);
-        DealtHullDamage.register(ownerShip, this);
+        DealtDamage.onHullDamage(ownerShip, this::onHullDamageDealt);
     }
 
-    @Override
-    public void onHullDamageDealt(ShipAPI target, float hullDamage) {
+    void onHullDamageDealt(ShipAPI target, float hullDamage) {
         if (target.isHulk() || !CombatQueries.isHostile(ownerShip, target) || !ownerIsAliveNotHulk()) {
             return;
         }

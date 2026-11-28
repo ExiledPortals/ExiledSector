@@ -57,7 +57,7 @@ class HyperEngineListenerTest {
 
         when(flux.isEngineBoostActive()).thenReturn(false);
         listener.advance(0.1f);
-        verify(ship.getMutableStats().getZeroFluxSpeedBoost()).unmodify(modId);
+        verify(ship.getMutableStats().getZeroFluxSpeedBoost()).unmodifyFlat(modId);
     }
 
     @Test

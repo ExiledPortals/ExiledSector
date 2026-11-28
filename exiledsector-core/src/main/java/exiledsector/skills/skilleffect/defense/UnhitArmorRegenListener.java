@@ -160,8 +160,7 @@ final class UnhitArmorRegenListener extends ShipCombatListener implements Advanc
     }
 
     private boolean enemyShipNear(CombatEngineAPI engine) {
-        return CombatQueries.anyNear(engine.getShipGrid(), ownerShip.getLocation(), ENEMY_SHIP_RANGE, candidate -> candidate instanceof ShipAPI ship
-                && !ship.isFighter() && CombatQueries.isHostile(ownerShip, ship) && CombatQueries.isAliveNotHulk(ship)
-                && CombatQueries.withinRadius(ship.getLocation(), ownerShip.getLocation(), ENEMY_SHIP_RANGE));
+        return CombatQueries.anyShipWithin(engine.getShipGrid(), ownerShip.getLocation(), ENEMY_SHIP_RANGE,
+                ship -> !ship.isFighter() && CombatQueries.isHostile(ownerShip, ship) && CombatQueries.isAliveNotHulk(ship));
     }
 }

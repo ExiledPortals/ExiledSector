@@ -1,6 +1,7 @@
 package exiledsector.skills.skilleffect.fighter;
 
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.persistence.CombatData;
 import exiledsector.skills.skilleffect.ExpiringStacks;
 
 final class AccretionStacks {
@@ -12,12 +13,7 @@ final class AccretionStacks {
     private final ExpiringStacks<Void> lostStrikecraft = new ExpiringStacks<>(MAX_STACKS, STACK_SECONDS);
 
     static AccretionStacks of(ShipAPI carrier) {
-        if (carrier.getCustomData().get(CUSTOM_DATA_KEY) instanceof AccretionStacks stacks) {
-            return stacks;
-        }
-        AccretionStacks stacks = new AccretionStacks();
-        carrier.setCustomData(CUSTOM_DATA_KEY, stacks);
-        return stacks;
+        return CombatData.getOrCreate(carrier, CUSTOM_DATA_KEY, AccretionStacks.class, AccretionStacks::new);
     }
 
     void add(float now) {

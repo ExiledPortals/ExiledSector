@@ -1,8 +1,7 @@
 package exiledsector.skills.skilleffect.phase;
 
-import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.SkillEffectSupport;
+import exiledsector.skills.skilleffect.FluxMoves;
 
 final class PhaseEntryFluxShedListener extends PhaseTransitionListener {
 
@@ -14,13 +13,6 @@ final class PhaseEntryFluxShedListener extends PhaseTransitionListener {
 
     @Override
     void onPhaseEntry() {
-        softenHardFlux(ownerShip.getFluxTracker(), magnitude(SHED_PERCENT_KEY));
-    }
-
-    static void softenHardFlux(FluxTrackerAPI flux, float percent) {
-        float hardFlux = flux.getHardFlux();
-        if (percent > 0f && hardFlux > 0f) {
-            flux.setHardFlux(hardFlux * SkillEffectSupport.reductionMult(percent));
-        }
+        FluxMoves.softenHardFlux(ownerShip.getFluxTracker(), magnitude(SHED_PERCENT_KEY));
     }
 }

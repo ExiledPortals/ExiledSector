@@ -9,6 +9,8 @@ import exiledsector.effects.ResolvedTree;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.PlacedNode;
+import exiledsector.skills.skilleffect.PerCountPercentEffect;
+import exiledsector.skills.skilleffect.StatTarget;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -24,6 +26,10 @@ public final class ShroudedCount {
     private static final Object NODE_SOURCES_KEY = new Object();
 
     private ShroudedCount() {
+    }
+
+    public static PerCountPercentEffect percentPerShrouded(StatTarget target, String statKey, boolean lowerIsBetter) {
+        return new PerCountPercentEffect(target, statKey, lowerIsBetter, stats -> of(stats.getFleetMember(), stats.getVariant()));
     }
 
     public static int of(FleetMemberAPI member, ShipVariantAPI variant) {

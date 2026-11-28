@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
+import exiledsector.skills.skilleffect.Countdown;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
@@ -24,14 +25,14 @@ final class ArcStrikeSpeedListener extends ShipCombatListener implements DamageT
             percent(Maneuverability.target(), SPEED_PERCENT_KEY));
 
     private final ScaledBonus.Tracker speedBurst = SPEED_BURST.tracker();
-    private float burstSecondsLeft;
+    private final Countdown burst = new Countdown();
 
     ArcStrikeSpeedListener(ShipAPI ownerShip) {
         super(ownerShip, MOD_ID_PREFIX);
     }
 
     boolean bursting() {
-        return burstSecondsLeft > 0f;
+        return burst.isRunning();
     }
 
     // java:S3516: the engine reads a null return as "leave the damage unchanged"; the burst starts as a side effect instead
@@ -39,7 +40,7 @@ final class ArcStrikeSpeedListener extends ShipCombatListener implements DamageT
     @Override
     public String modifyDamageTaken(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         if (param instanceof EmpArcEntityAPI && target == ownerShip && ownerIsAliveNotHulk()) {
-            burstSecondsLeft = BURST_SECONDS;
+            burst.start(BURST_SECONDS);
             speedBurst.apply(ownerShip.getMutableStats(), modId, 1f);
         }
         return null;
@@ -47,12 +48,15 @@ final class ArcStrikeSpeedListener extends ShipCombatListener implements DamageT
 
     @Override
     public void advance(float amount) {
-        if (burstSecondsLeft <= 0f) {
+        if (!bursting()) {
             return;
         }
-        burstSecondsLeft = ownerIsAliveNotHulk() ? burstSecondsLeft - amount : 0f;
-        if (burstSecondsLeft <= 0f) {
-            burstSecondsLeft = 0f;
+        if (ownerIsAliveNotHulk()) {
+            burst.advance(amount);
+        } else {
+            burst.stop();
+        }
+        if (!bursting()) {
             speedBurst.apply(ownerShip.getMutableStats(), modId, 0f);
         }
     }

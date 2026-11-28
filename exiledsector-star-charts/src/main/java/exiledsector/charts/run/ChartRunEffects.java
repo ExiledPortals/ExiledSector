@@ -11,6 +11,7 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.starchart.StarChart;
+import exiledsector.skills.skilleffect.StatMods;
 
 import java.util.Objects;
 
@@ -61,11 +62,7 @@ public final class ChartRunEffects {
     public static void apply(CampaignFleetAPI fleet, ChartGenContext runContext, String sensorSource) {
         MutableFleetStatsAPI stats = fleet == null ? null : fleet.getStats();
         if (stats != null && stats.getSensorRangeMod() != null) {
-            if (runContext.sensorRangeMult() != 1f) {
-                stats.getSensorRangeMod().modifyMult(ChartIds.SENSOR_MOD_ID, runContext.sensorRangeMult(), sensorSource);
-            } else {
-                stats.getSensorRangeMod().unmodify(ChartIds.SENSOR_MOD_ID);
-            }
+            StatMods.setMult(stats.getSensorRangeMod(), ChartIds.SENSOR_MOD_ID, runContext.sensorRangeMult(), sensorSource);
         }
         ChartPlayerModifiers.set(runContext.fleetStatMults(), fleet);
         ChartPlayerModifiers.setBattleRules(runContext.battleRules());

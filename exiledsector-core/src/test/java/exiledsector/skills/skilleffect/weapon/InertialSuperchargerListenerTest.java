@@ -112,7 +112,7 @@ class InertialSuperchargerListenerTest {
         listener.advance(0.016f);
 
         verify(ship.getMutableStats().getProjectileSpeedMult()).modifyPercent("exiledSector_inertialSupercharger_a", 12f);
-        verify(ship.getMutableStats().getProjectileSpeedMult()).unmodify("exiledSector_inertialSupercharger_a");
+        verify(ship.getMutableStats().getProjectileSpeedMult()).unmodifyPercent("exiledSector_inertialSupercharger_a");
     }
 
     @Test

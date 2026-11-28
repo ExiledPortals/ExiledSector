@@ -5,10 +5,12 @@ import com.fs.starfarer.api.SoundPlayerAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.skills.skilleffect.Countdown;
+import exiledsector.skills.skilleffect.FluxMoves;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.SystemActivation;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
@@ -27,9 +29,9 @@ final class FluxShuntCouplingListener extends ShipCombatListener implements Adva
     private static final float PLUME_END_SIZE_MULT = 1.5f;
     private static final float PLUME_SECONDS = 0.8f;
 
-    private boolean systemWasActive;
-    private float cooldownRemaining;
-    private float ventRemaining;
+    private final SystemActivation systemActivation = new SystemActivation();
+    private final Countdown cooldown = new Countdown();
+    private final Countdown vent = new Countdown();
     private float softFluxPerSecond;
     private float hardFluxPerSecond;
     private float plumeTimer;
@@ -39,28 +41,26 @@ final class FluxShuntCouplingListener extends ShipCombatListener implements Adva
     }
 
     float cooldownRemaining() {
-        return cooldownRemaining;
+        return cooldown.secondsLeft();
     }
 
     float ventRemaining() {
-        return ventRemaining;
+        return vent.secondsLeft();
     }
 
     @Override
     public void advance(float amount) {
-        cooldownRemaining = Math.max(0f, cooldownRemaining - amount);
-        boolean systemActive = systemActive(ownerShip.getSystem());
-        boolean activated = systemActive && !systemWasActive;
-        systemWasActive = systemActive;
+        cooldown.advance(amount);
+        boolean activated = systemActivation.justActivated(ownerShip);
         FluxTrackerAPI flux = ownerShip.getFluxTracker();
         if (flux == null || !ownerIsAliveNotHulk()) {
-            ventRemaining = 0f;
+            vent.stop();
             return;
         }
-        if (activated && cooldownRemaining <= 0f) {
+        if (activated && !cooldown.isRunning()) {
             beginVent(flux);
         }
-        if (ventRemaining > 0f) {
+        if (vent.isRunning()) {
             continueVent(flux, amount);
         }
     }
@@ -75,8 +75,8 @@ final class FluxShuntCouplingListener extends ShipCombatListener implements Adva
         }
         hardFluxPerSecond = hardTotal / VENT_SECONDS;
         softFluxPerSecond = softTotal / VENT_SECONDS;
-        ventRemaining = VENT_SECONDS;
-        cooldownRemaining = COOLDOWN_SECONDS;
+        vent.start(VENT_SECONDS);
+        cooldown.start(COOLDOWN_SECONDS);
         plumeTimer = 0f;
         SoundPlayerAPI sounds = Global.getSoundPlayer();
         if (sounds != null) {
@@ -85,10 +85,9 @@ final class FluxShuntCouplingListener extends ShipCombatListener implements Adva
     }
 
     private void continueVent(FluxTrackerAPI flux, float amount) {
-        float step = Math.min(amount, ventRemaining);
-        ventRemaining -= step;
-        EmpHardFluxVentListener.ventHardFlux(flux, hardFluxPerSecond * step);
-        ventSoftFlux(flux, softFluxPerSecond * step);
+        float ventedSeconds = vent.advance(amount);
+        FluxMoves.ventHardFlux(flux, hardFluxPerSecond * ventedSeconds);
+        FluxMoves.ventSoftFlux(flux, softFluxPerSecond * ventedSeconds);
         plumeTimer -= amount;
         while (plumeTimer <= 0f) {
             plumeTimer += PLUME_INTERVAL_SECONDS;
@@ -115,23 +114,10 @@ final class FluxShuntCouplingListener extends ShipCombatListener implements Adva
         return color == null ? Color.WHITE : color;
     }
 
-    static boolean systemActive(ShipSystemAPI system) {
-        return system != null && system.isActive();
-    }
-
     static float share(float flux, float percent) {
         if (!(percent > 0f) || !(flux > 0f)) {
             return 0f;
         }
         return flux * Math.min(percent, 100f) / 100f;
-    }
-
-    static float ventSoftFlux(FluxTrackerAPI flux, float amount) {
-        float vented = Math.min(flux.getCurrFlux() - flux.getHardFlux(), amount);
-        if (!(vented > 0f)) {
-            return 0f;
-        }
-        flux.setCurrFlux(flux.getCurrFlux() - vented);
-        return vented;
     }
 }

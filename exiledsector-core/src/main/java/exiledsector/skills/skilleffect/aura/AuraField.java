@@ -1,11 +1,11 @@
 package exiledsector.skills.skilleffect.aura;
 
-import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
+import exiledsector.LiveCombat;
 import exiledsector.persistence.CombatData;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.TickTimer;
@@ -50,10 +50,7 @@ abstract class AuraField<S extends AuraField.Source> extends BaseEveryFrameComba
 
     public static <S extends Source, F extends AuraField<S>> void register(S source, String customDataKey, Class<F> fieldType, Supplier<F> fieldFactory,
                                                                    BiConsumer<CombatEngineAPI, F> onCreated) {
-        if (Global.getSettings() == null || Global.getCurrentState() != GameState.COMBAT) {
-            return;
-        }
-        CombatEngineAPI engine = Global.getCombatEngine();
+        CombatEngineAPI engine = LiveCombat.engineOrNull();
         if (engine == null) {
             return;
         }

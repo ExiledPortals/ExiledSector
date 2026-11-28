@@ -8,10 +8,10 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.EmpOnlyHits;
 import exiledsector.skills.skilleffect.HitMix;
-import exiledsector.skills.skilleffect.HitSideEffectListener;
+import exiledsector.skills.skilleffect.HitMixListener;
 import org.lwjgl.util.vector.Vector2f;
 
-abstract class EmpConversionListener extends HitSideEffectListener implements HitMix.Resolver {
+abstract class EmpConversionListener extends HitMixListener {
 
     private final String sharePercentKey;
     private final boolean convertsShieldHits;
@@ -30,7 +30,7 @@ abstract class EmpConversionListener extends HitSideEffectListener implements Hi
     @Override
     protected final void onHit(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         if (shieldHit == convertsShieldHits) {
-            HitMix.resolve(ownerShip, this, param, target, damage, point, shieldHit);
+            super.onHit(param, target, damage, point, shieldHit);
         }
     }
 

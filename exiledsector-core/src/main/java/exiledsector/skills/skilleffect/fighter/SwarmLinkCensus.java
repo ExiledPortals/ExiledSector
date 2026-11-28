@@ -1,11 +1,11 @@
 package exiledsector.skills.skilleffect.fighter;
 
-import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
+import exiledsector.LiveCombat;
 import exiledsector.persistence.CombatData;
 import exiledsector.skills.skilleffect.CombatQueries;
 
@@ -27,10 +27,7 @@ final class SwarmLinkCensus extends BaseEveryFrameCombatPlugin {
     private float secondsSinceRefresh;
 
     static void register(SwarmLinkListener listener) {
-        if (Global.getSettings() == null || Global.getCurrentState() != GameState.COMBAT) {
-            return;
-        }
-        CombatEngineAPI engine = Global.getCombatEngine();
+        CombatEngineAPI engine = LiveCombat.engineOrNull();
         if (engine == null) {
             return;
         }

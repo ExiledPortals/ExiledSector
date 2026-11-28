@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.impl.campaign.skills.NeuralLinkScript;
 import exiledsector.compat.CombatGlow;
 import exiledsector.i18n.Translation;
+import exiledsector.skills.skilleffect.Countdown;
 import exiledsector.skills.skilleffect.PlayerStatus;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
@@ -34,7 +35,7 @@ final class RiseFromTheAshesListener extends ShipCombatListener implements Letha
             StatMode.MULT, 1f));
 
     private final PlayerStatus status;
-    private float remainingSeconds;
+    private final Countdown riseTimer = new Countdown();
 
     RiseFromTheAshesListener(ShipAPI ownerShip) {
         super(ownerShip, MOD_ID_PREFIX);
@@ -43,7 +44,7 @@ final class RiseFromTheAshesListener extends ShipCombatListener implements Letha
     }
 
     boolean rising() {
-        return remainingSeconds > 0f;
+        return riseTimer.isRunning();
     }
 
     @Override
@@ -68,7 +69,7 @@ final class RiseFromTheAshesListener extends ShipCombatListener implements Letha
         ownerShip.setHitpoints(Math.max(1f, ownerShip.getMaxHitpoints() * magnitude(HULL_PERCENT_KEY) / 100f));
         restoreArmor(magnitude(ARMOR_RESTORE_PERCENT_KEY));
         DAMAGE_TAKEN.apply(ownerShip.getMutableStats(), modId, 1f);
-        remainingSeconds = DURATION_SECONDS;
+        riseTimer.start(DURATION_SECONDS);
         RISE_GLOW.play(ownerShip.getLocation(), ownerShip, ownerShip.getVelocity(), ownerShip.getCollisionRadius());
         if (ownerShip.getFluxTracker() != null && ownerShip.getFluxTracker().showFloaty()) {
             engine.addFloatingTextAlways(ownerShip.getLocation(), Translation.gameText("combat.riseFromTheAshes"),
@@ -92,13 +93,13 @@ final class RiseFromTheAshesListener extends ShipCombatListener implements Letha
         if (!rising()) {
             return;
         }
-        remainingSeconds -= amount;
+        riseTimer.advance(amount);
         if (!rising() || !ownerIsAliveNotHulk()) {
-            remainingSeconds = 0f;
+            riseTimer.stop();
             DAMAGE_TAKEN.remove(ownerShip.getMutableStats(), modId);
             return;
         }
-        ownerShip.setJitterUnder(this, JITTER_COLOR, remainingSeconds / DURATION_SECONDS, 6, 0f, ownerShip.getCollisionRadius() * 0.15f);
+        ownerShip.setJitterUnder(this, JITTER_COLOR, riseTimer.share(), 6, 0f, ownerShip.getCollisionRadius() * 0.15f);
         status.showIfPlayer(ownerShip, false, () -> Translation.text("combat.riseFromTheAshes.status"));
     }
 }

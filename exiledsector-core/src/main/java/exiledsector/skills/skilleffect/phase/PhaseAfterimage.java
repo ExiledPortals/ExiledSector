@@ -21,8 +21,8 @@ import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.ModSounds;
 import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.skills.skilleffect.Countdown;
 import exiledsector.skills.skilleffect.DeploymentRecordPruner;
-import exiledsector.skills.skilleffect.Taper;
 import exiledsector.skills.skilleffect.TemporaryCombatSpawn;
 import org.apache.log4j.Logger;
 import org.lwjgl.util.vector.Vector2f;
@@ -51,7 +51,7 @@ final class PhaseAfterimage extends BaseEveryFrameCombatPlugin {
     private final ShipAPI afterimage;
     private final FleetMemberAPI temporaryMember;
     private final CombatFleetManagerAPI fleetManager;
-    private final Taper fade = new Taper();
+    private final Countdown fade = new Countdown();
     private float fadeEmp;
     private boolean dismissed;
 

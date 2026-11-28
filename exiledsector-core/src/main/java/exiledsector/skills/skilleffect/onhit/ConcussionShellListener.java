@@ -7,15 +7,14 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI.ShipEngineAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.HitSideEffectListener;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.function.DoubleSupplier;
 
-final class ConcussionShellListener extends ShipCombatListener implements DamageDealtModifier {
+final class ConcussionShellListener extends HitSideEffectListener {
 
     static final String CHANCE_PERCENT_KEY = "exiledSector_concussionShellChancePercent";
     static final String MEDIUM_CHANCE_PERCENT_KEY = "exiledSector_concussionShellMediumChancePercent";
@@ -32,7 +31,7 @@ final class ConcussionShellListener extends ShipCombatListener implements Damage
     }
 
     @Override
-    public String modifyDamageDealt(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
+    protected void onHit(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         ShipAPI hitShip = CombatQueries.hostileLiveShip(ownerShip, target);
         if (!shieldHit && param instanceof DamagingProjectileAPI projectile && hitShip != null && !hitShip.isFighter()) {
             float chancePercent = chancePercentFor(projectile.getWeapon());
@@ -40,7 +39,6 @@ final class ConcussionShellListener extends ShipCombatListener implements Damage
                 disableNearest(hitShip, point);
             }
         }
-        return null;
     }
 
     private float chancePercentFor(WeaponAPI weapon) {

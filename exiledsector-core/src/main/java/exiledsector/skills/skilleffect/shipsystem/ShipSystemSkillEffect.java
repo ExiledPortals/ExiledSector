@@ -8,6 +8,7 @@ import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.skills.skilleffect.EffectBacking;
 import exiledsector.skills.skilleffect.EffectText;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.StatMods;
 
 import java.util.Set;
 
@@ -53,11 +54,7 @@ public enum ShipSystemSkillEffect implements BackedSkillEffect {
     AUGMENTED_SYSTEM_REGEN_PERCENT {
         @Override
         public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
-            if (LostSectorCompat.hasAugmentedSystems(stats.getVariant())) {
-                stats.getSystemRegenBonus().modifyPercent(modId, magnitude);
-            } else {
-                stats.getSystemRegenBonus().unmodify(modId);
-            }
+            StatMods.setPercent(stats.getSystemRegenBonus(), modId, LostSectorCompat.hasAugmentedSystems(stats.getVariant()) ? magnitude : 0f);
         }
 
         @Override

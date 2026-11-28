@@ -29,7 +29,6 @@ final class UnstableShieldsListener extends ShipCombatListener implements Advanc
     private float raisedSeconds;
     private float recoveryDelayLeft;
     private float appliedMult = Float.NaN;
-    private float shownMult = Float.NaN;
 
     UnstableShieldsListener(ShipAPI ownerShip) {
         super(ownerShip, MOD_ID_PREFIX);
@@ -98,10 +97,6 @@ final class UnstableShieldsListener extends ShipCombatListener implements Advanc
 
     private void showStatus(float damageTakenMult) {
         float rounded = Math.round(damageTakenMult * 100f) / 100f;
-        if (rounded != shownMult) {
-            shownMult = rounded;
-            status.invalidate();
-        }
-        status.showIfPlayer(ownerShip, rounded > 1f, () -> Translation.msg("combat.unstableShields.status").arg("value", rounded).text());
+        status.showIfPlayer(ownerShip, rounded > 1f, rounded, () -> Translation.msg("combat.unstableShields.status").arg("value", rounded).text());
     }
 }

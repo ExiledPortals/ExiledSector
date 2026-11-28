@@ -5,19 +5,18 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import exiledsector.skills.skilleffect.Chance;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.CsvIdList;
 import exiledsector.skills.skilleffect.HitDamageRestorer;
-import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.HitSideEffectListener;
 import exiledsector.skills.skilleffect.weapon.BallisticAsEnergy;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
-final class RefractionListener extends ShipCombatListener implements DamageDealtModifier, DroneSpawner {
+final class RefractionListener extends HitSideEffectListener implements DroneSpawner {
 
     static final String CHANCE_KEY = "exiledSector_energyChainChance";
     static final String HULL_CHANCE_KEY = "exiledSector_energyChainHullChance";
@@ -35,11 +34,10 @@ final class RefractionListener extends ShipCombatListener implements DamageDealt
     }
 
     @Override
-    public String modifyDamageDealt(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
+    protected void onHit(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         if (param instanceof DamagingProjectileAPI projectile) {
             handleHit(projectile, target, damage, point, shieldHit);
         }
-        return null;
     }
 
     void handleHit(DamagingProjectileAPI projectile, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {

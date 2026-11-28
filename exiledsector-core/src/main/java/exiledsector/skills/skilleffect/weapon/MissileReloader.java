@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
+import exiledsector.persistence.CombatData;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -39,14 +40,7 @@ final class MissileReloader {
     }
 
     private static MissileReloader reloaderFor(ShipAPI ship, String modId) {
-        Reloaders reloaders;
-        Map<String, Object> customData = ship.getCustomData();
-        if (customData != null && customData.get(RELOADERS_KEY) instanceof Reloaders existing) {
-            reloaders = existing;
-        } else {
-            reloaders = new Reloaders();
-            ship.setCustomData(RELOADERS_KEY, reloaders);
-        }
+        Reloaders reloaders = CombatData.getOrCreate(ship, RELOADERS_KEY, Reloaders.class, Reloaders::new);
         MissileReloader reloader = reloaders.byModId.get(modId);
         if (reloader == null) {
             reloader = new MissileReloader(launchersOf(ship));

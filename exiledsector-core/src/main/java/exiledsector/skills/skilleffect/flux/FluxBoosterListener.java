@@ -34,7 +34,6 @@ final class FluxBoosterListener extends ShipCombatListener implements Advanceabl
     private final PlayerStatus status;
     private float ventStartFluxLevel;
     private float secondsLeft;
-    private int shownSeconds = -1;
 
     FluxBoosterListener(ShipAPI ownerShip) {
         super(ownerShip, MOD_ID_PREFIX);
@@ -71,10 +70,6 @@ final class FluxBoosterListener extends ShipCombatListener implements Advanceabl
 
     private void showStatus() {
         int seconds = (int) Math.ceil(Math.max(0f, secondsLeft));
-        if (seconds != shownSeconds) {
-            shownSeconds = seconds;
-            status.invalidate();
-        }
-        status.showIfPlayer(ownerShip, false, () -> Translation.msg("combat.fluxBooster.status").arg("seconds", seconds).text());
+        status.showIfPlayer(ownerShip, false, seconds, () -> Translation.msg("combat.fluxBooster.status").arg("seconds", seconds).text());
     }
 }

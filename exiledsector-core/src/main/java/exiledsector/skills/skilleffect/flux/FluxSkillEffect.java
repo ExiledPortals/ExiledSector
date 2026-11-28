@@ -13,7 +13,7 @@ import exiledsector.skills.skilleffect.EffectBacking;
 import exiledsector.skills.skilleffect.EffectText;
 import exiledsector.skills.skilleffect.StatTarget;
 import exiledsector.skills.skilleffect.PerDModMultEffect;
-import exiledsector.skills.skilleffect.special.PerShroudedPercentEffect;
+import exiledsector.skills.skilleffect.special.ShroudedCount;
 
 import java.util.List;
 
@@ -46,7 +46,7 @@ public enum FluxSkillEffect implements BackedSkillEffect {
     },
     FLUX_DISSIPATION_MULT_PER_DMOD(new PerDModMultEffect(liveStat(MutableShipStatsAPI::getFluxDissipation), "stat.fluxDissipationPerDMod", false)),
     VENT_RATE_PERCENT(statEffect(PERCENT, stat(MutableShipStatsAPI::getVentRateMult), "stat.ventingSpeed", false)),
-    VENT_RATE_PERCENT_PER_SHROUDED(new PerShroudedPercentEffect(stat(MutableShipStatsAPI::getVentRateMult), "stat.ventingSpeedPerShrouded", false)),
+    VENT_RATE_PERCENT_PER_SHROUDED(ShroudedCount.percentPerShrouded(stat(MutableShipStatsAPI::getVentRateMult), "stat.ventingSpeedPerShrouded", false)),
     VENT_RATE_MULT(statEffect(MULT, stat(MutableShipStatsAPI::getVentRateMult), "stat.ventingSpeed", false)),
     ACTIVE_VENTING_DISABLED {
         @Override

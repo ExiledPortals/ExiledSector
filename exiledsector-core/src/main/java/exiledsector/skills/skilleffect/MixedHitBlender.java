@@ -12,6 +12,7 @@ import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
 import com.fs.starfarer.api.input.InputEventAPI;
+import exiledsector.LiveCombat;
 import exiledsector.persistence.CombatData;
 import exiledsector.skills.skilleffect.DamageTypeMults.Mults;
 import org.lwjgl.util.vector.Vector2f;
@@ -135,7 +136,7 @@ public final class MixedHitBlender implements DamageDealtModifier, DamageTakenMo
 
     @Override
     public String modifyDamageDealt(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
-        dropStaleHits(now());
+        dropStaleHits(LiveCombat.elapsedSeconds());
         if (damage == null) {
             return null;
         }
@@ -149,7 +150,7 @@ public final class MixedHitBlender implements DamageDealtModifier, DamageTakenMo
 
     @Override
     public String modifyDamageTaken(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
-        float now = now();
+        float now = LiveCombat.elapsedSeconds();
         dropStaleHits(now);
         if (damage == null) {
             return null;
@@ -288,17 +289,12 @@ public final class MixedHitBlender implements DamageDealtModifier, DamageTakenMo
     }
 
     private Map<HitKey, HitMix.Hit> hitsThisFrame() {
-        float now = now();
+        float now = LiveCombat.elapsedSeconds();
         if (now != hitsFrameTime) {
             hitsThisFrame.clear();
             hitsFrameTime = now;
         }
         return hitsThisFrame;
-    }
-
-    private static float now() {
-        CombatEngineAPI engine = Global.getCombatEngine();
-        return engine == null ? 0f : engine.getTotalElapsedTime(false);
     }
 
     static final class FrameReset extends BaseEveryFrameCombatPlugin {

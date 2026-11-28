@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.StatMods;
 
 import java.awt.Color;
 
@@ -37,11 +38,7 @@ final class HyperEngineListener extends ShipCombatListener implements Advanceabl
                 && ownerShip.getFluxTracker().getFluxLevel() * 100f <= FLUX_LEVEL_PERCENT;
         if (boost != boosted) {
             boosted = boost;
-            if (boost) {
-                stats.getZeroFluxSpeedBoost().modifyFlat(modId, speedBonus);
-            } else {
-                stats.getZeroFluxSpeedBoost().unmodify(modId);
-            }
+            StatMods.setFlat(stats.getZeroFluxSpeedBoost(), modId, boost ? speedBonus : 0f);
         }
         if (boost) {
             ownerShip.getEngineController().fadeToOtherColor(this, ENGINE_COLOR, null, 1f, 0.6f);

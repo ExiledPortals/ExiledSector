@@ -9,17 +9,16 @@ import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
-import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import exiledsector.skills.skilleffect.Chance;
 import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.HitSideEffectListener;
 import org.lazywizard.lazylib.VectorUtils;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
 import java.util.concurrent.ThreadLocalRandom;
 
-final class ProjectileEchoListener extends ShipCombatListener implements DamageDealtModifier {
+final class ProjectileEchoListener extends HitSideEffectListener {
 
     static final String CHANCE_KEY = "exiledSector_projectileEchoChance";
     static final String ECHO_KEY = "exiledSector_projectileEcho";
@@ -32,11 +31,10 @@ final class ProjectileEchoListener extends ShipCombatListener implements DamageD
     }
 
     @Override
-    public String modifyDamageDealt(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
+    protected void onHit(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         if (param instanceof DamagingProjectileAPI projectile && target instanceof ShipAPI hitShip) {
             handleHit(projectile, hitShip);
         }
-        return null;
     }
 
     void handleHit(DamagingProjectileAPI projectile, ShipAPI hitShip) {
