@@ -65,8 +65,7 @@ public final class HullItemDrops {
 
     private static ItemData uniqueOrCommon(ItemData common, String siteId, ItemKind kind, SalvageSiteDrops.Rule rule, ItemChances chances,
                                            Random random, Predicate<ItemDefinition> uniqueAllowed) {
-        Predicate<ItemDefinition> candidates = candidate -> candidate.isHullItem() && (kind == null || candidate.kind() == kind)
-                && uniqueAllowed.test(candidate);
+        Predicate<ItemDefinition> candidates = DroppableDefinitions.uniqueHullItems(kind, uniqueAllowed);
         ItemDefinition unique = UniqueDropRoll.rollConversion(random, rule.hullItemUniqueShareOfCascade(), chances,
                 picker -> DroppableDefinitions.pickUniqueAtSite(siteId, picker, candidates));
         return unique == null ? common : ItemData.rolled(unique, random.nextLong());
