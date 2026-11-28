@@ -1,6 +1,6 @@
 package exiledsector.compat;
 
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.ModSettings;
 import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
 
@@ -45,11 +45,7 @@ public final class RuthlessSectorCompat {
     }
 
     private static boolean playerAllowsVictoryReputation() {
-        try {
-            return !Boolean.FALSE.equals(LunaSettings.getBoolean(MOD_ID, VICTORY_REPUTATION_SETTING));
-        } catch (RuntimeException | LinkageError e) {
-            return true;
-        }
+        return ModSettings.otherModBooleanOr(MOD_ID, VICTORY_REPUTATION_SETTING, true);
     }
 
     static void resetForTests() {

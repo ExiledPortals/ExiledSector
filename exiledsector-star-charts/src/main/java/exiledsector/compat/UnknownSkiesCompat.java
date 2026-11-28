@@ -3,7 +3,7 @@ package exiledsector.compat;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.StarAge;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.ModSettings;
 import org.apache.log4j.Logger;
 import org.magiclib.util.MagicSettings;
 
@@ -92,11 +92,7 @@ public final class UnknownSkiesCompat {
     }
 
     private static String starMode() {
-        try {
-            return LunaSettings.getString(MOD_ID, STAR_MODE_SETTING);
-        } catch (RuntimeException | LinkageError e) {
-            return null;
-        }
+        return ModSettings.otherModStringOr(MOD_ID, STAR_MODE_SETTING, null);
     }
 
     private static String spriteName(String id) {

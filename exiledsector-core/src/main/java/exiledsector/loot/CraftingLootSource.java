@@ -1,14 +1,11 @@
 package exiledsector.loot;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
-import com.fs.starfarer.api.util.Misc;
 import exiledsector.data.RandomRounding;
-import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.drop.CraftingDrops;
-import exiledsector.ui.CampaignMessages;
 import exiledsector.ui.cargo.MaterialDropAnnouncer;
 
 import java.util.List;
@@ -48,11 +45,7 @@ public final class CraftingLootSource implements LootSource {
 
     private static void announceFeedstock(int wholeFeedstock) {
         String feedstockName = MaterialItems.displayName(ItemDisassembly.FEEDSTOCK_ITEM_ID);
-        if (CampaignMessages.available()) {
-            String salvageMessage = I18n.forGameText(() -> Translation.msg("socketable.salvaged").arg("name",
-                    Translation.msg("socketable.techMining.material").arg("count", wholeFeedstock).arg("name", feedstockName).text()).text());
-            CampaignMessages.plain(salvageMessage, Misc.getPositiveHighlightColor());
-        }
+        LootDelivery.announceSalvaged(() -> Translation.msg("socketable.techMining.material").arg("count", wholeFeedstock).arg("name", feedstockName).text());
     }
 
     static float feedstock(List<FleetLoss> engagementLosses) {

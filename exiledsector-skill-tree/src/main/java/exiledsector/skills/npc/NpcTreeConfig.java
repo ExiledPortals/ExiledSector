@@ -46,8 +46,7 @@ public final class NpcTreeConfig {
     }
 
     public static float otherShipChance() {
-        int chancePercent = ModSettings.intOr(OTHER_SHIP_CHANCE_FIELD_ID, DEFAULT_OTHER_SHIP_CHANCE_PERCENT);
-        return Math.max(0, Math.min(100, chancePercent)) / 100f;
+        return ModSettings.percentOr(OTHER_SHIP_CHANCE_FIELD_ID, DEFAULT_OTHER_SHIP_CHANCE_PERCENT) / 100f;
     }
 
     public static boolean levelsStations() {
@@ -60,7 +59,7 @@ public final class NpcTreeConfig {
     }
 
     public static int fixedMinPercent() {
-        return Math.max(0, Math.min(100, ModSettings.intOr(FIXED_MIN_PERCENT_FIELD_ID, DEFAULT_FIXED_MIN_PERCENT)));
+        return ModSettings.percentOr(FIXED_MIN_PERCENT_FIELD_ID, DEFAULT_FIXED_MIN_PERCENT);
     }
 
     public static boolean recoveredShipsStartBlank() {
