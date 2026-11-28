@@ -5,10 +5,10 @@ import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
-import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
+import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import exiledsector.skills.skilleffect.CombatTestShips;
 import exiledsector.skills.skilleffect.weapon.BallisticAsEnergy;
 import org.junit.jupiter.api.Test;
@@ -37,26 +37,34 @@ class IonArcListenerTest {
         return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id(id).owner(owner).dynamic(magnitudes).alive().at(new Vector2f()).build();
     }
 
-    private static ShipAPI fluxedTarget(float hardFlux, float maxFlux) {
+    private static ShipAPI fluxedTarget(float hardFluxLevel) {
+        return fluxedTarget(hardFluxLevel, 1f);
+    }
+
+    private static ShipAPI fluxedTarget(float hardFluxLevel, float shieldPiercedMult) {
         ShipAPI target = ship("target", 1, Map.of());
-        FluxTrackerAPI flux = mock(FluxTrackerAPI.class);
-        when(flux.getHardFlux()).thenReturn(hardFlux);
-        when(flux.getMaxFlux()).thenReturn(maxFlux);
-        when(target.getFluxTracker()).thenReturn(flux);
+        when(target.getHardFluxLevel()).thenReturn(hardFluxLevel);
+        when(target.getMutableStats().getDynamic().getValue(Stats.SHIELD_PIERCED_MULT)).thenReturn(shieldPiercedMult);
         return target;
     }
 
     @Test
     void ionArcChanceScalesWithTheTargetsHardFluxLevel() {
-        assertEquals(0.075f, IonArcListener.arcChance(15f, fluxedTarget(500f, 1000f)), 0.0001f);
-        assertEquals(0.15f, IonArcListener.arcChance(15f, fluxedTarget(1000f, 1000f)), 0.0001f);
-        assertEquals(0f, IonArcListener.arcChance(15f, fluxedTarget(0f, 1000f)), 0.0001f);
+        assertEquals(0.075f, IonArcListener.arcChance(15f, fluxedTarget(0.5f)), 0.0001f);
+        assertEquals(0.15f, IonArcListener.arcChance(15f, fluxedTarget(1f)), 0.0001f);
+        assertEquals(0f, IonArcListener.arcChance(15f, fluxedTarget(0f)), 0.0001f);
+    }
+
+    @Test
+    void ionArcChanceShrinksWithTheTargetsShieldPierceResistance() {
+        assertEquals(0.075f, IonArcListener.arcChance(15f, fluxedTarget(1f, 0.5f)), 0.0001f);
+        assertEquals(0f, IonArcListener.arcChance(15f, fluxedTarget(1f, 0f)), 0.0001f);
     }
 
     @Test
     void ionArcFiresAShieldPiercingArcOnlyForEnergyShotsThatHitAShield() {
         ShipAPI ship = ship("ion", 0, Map.of(IonArcListener.CHANCE_AT_FULL_HARD_FLUX_KEY, 100f));
-        ShipAPI target = fluxedTarget(1000f, 1000f);
+        ShipAPI target = fluxedTarget(1f);
         Random alwaysArcs = mock(Random.class);
         when(alwaysArcs.nextFloat()).thenReturn(0f);
         IonArcListener ion = new IonArcListener(ship, alwaysArcs);
@@ -83,7 +91,7 @@ class IonArcListenerTest {
     @Test
     void ionArcFiresForBallisticShotsOnlyWhileBallisticCountsAsEnergy() {
         ShipAPI ship = ship("ion", 0, Map.of(IonArcListener.CHANCE_AT_FULL_HARD_FLUX_KEY, 100f));
-        ShipAPI target = fluxedTarget(1000f, 1000f);
+        ShipAPI target = fluxedTarget(1f);
         Random alwaysArcs = mock(Random.class);
         when(alwaysArcs.nextFloat()).thenReturn(0f);
         IonArcListener ion = new IonArcListener(ship, alwaysArcs);

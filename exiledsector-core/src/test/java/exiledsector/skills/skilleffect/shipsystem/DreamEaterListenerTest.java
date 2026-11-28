@@ -53,6 +53,32 @@ class DreamEaterListenerTest {
     }
 
     @Test
+    void motesTrimmedDownToTheCeilingRepairNothing() {
+        FakeStardust.Swarm swarm = stardust.give(ship, 40);
+        swarm.moteCeiling = 30;
+        DreamEaterListener listener = new DreamEaterListener(ship, stardust);
+        listener.advance(0.1f);
+
+        swarm.activeMotes = 32;
+        listener.advance(0.1f);
+
+        verify(ship, never()).setHitpoints(anyFloat());
+    }
+
+    @Test
+    void motesLostBelowTheCeilingStillCountAsSpent() {
+        FakeStardust.Swarm swarm = stardust.give(ship, 40);
+        swarm.moteCeiling = 30;
+        DreamEaterListener listener = new DreamEaterListener(ship, stardust);
+        listener.advance(0.1f);
+
+        swarm.activeMotes = 25;
+        listener.advance(0.1f);
+
+        verify(ship).setHitpoints(550f);
+    }
+
+    @Test
     void regrowingMotesRepairsNothing() {
         FakeStardust.Swarm swarm = stardust.give(ship, 15);
         DreamEaterListener listener = new DreamEaterListener(ship, stardust);

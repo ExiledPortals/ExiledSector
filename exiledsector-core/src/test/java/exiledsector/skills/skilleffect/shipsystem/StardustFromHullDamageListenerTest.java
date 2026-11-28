@@ -50,6 +50,20 @@ class StardustFromHullDamageListenerTest {
     }
 
     @Test
+    void roundsFractionalMoteGainsToTheNearestWholeMote() {
+        when(ship.getMutableStats().getDynamic().getValue(StardustFromHullDamageListener.MOTES_KEY, 0f)).thenReturn(1.5f);
+        FakeStardust.Swarm swarm = stardust.give(ship, 10);
+        StardustFromHullDamageListener listener = new StardustFromHullDamageListener(ship, stardust);
+
+        listener.reportDamageApplied(null, ship, hullHit(40f));
+        assertEquals(2, swarm.spawnedMotes);
+
+        when(ship.getMutableStats().getDynamic().getValue(StardustFromHullDamageListener.MOTES_KEY, 0f)).thenReturn(0.4f);
+        listener.reportDamageApplied(null, ship, hullHit(40f));
+        assertEquals(2, swarm.spawnedMotes);
+    }
+
+    @Test
     void ignoresDamageToOtherShips() {
         FakeStardust.Swarm swarm = stardust.give(ship, 10);
         ShipAPI other = CombatTestShips.ship().build();

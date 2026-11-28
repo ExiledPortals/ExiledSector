@@ -37,6 +37,7 @@ final class FakeStardust implements StardustSwarms {
 
         int activeMotes;
         int maintainedMotes;
+        int moteCeiling = Integer.MAX_VALUE;
         float regenerationPerSecond;
         int spawnedMotes;
         Vector2f spawnCenter;
@@ -50,6 +51,11 @@ final class FakeStardust implements StardustSwarms {
         @Override
         public int maintainedMotes() {
             return maintainedMotes;
+        }
+
+        @Override
+        public int moteCeiling() {
+            return moteCeiling;
         }
 
         @Override
@@ -68,7 +74,9 @@ final class FakeStardust implements StardustSwarms {
 
         @Override
         public void takeAllMotesFrom(StardustSwarm other) {
-            Swarm donor = (Swarm) other;
+            if (!(other instanceof Swarm donor) || donor == this) {
+                return;
+            }
             activeMotes += donor.activeMotes;
             donor.activeMotes = 0;
         }

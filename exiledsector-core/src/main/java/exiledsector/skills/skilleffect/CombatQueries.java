@@ -13,6 +13,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.util.Misc;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -33,6 +34,10 @@ public final class CombatQueries {
 
     public static boolean isAliveNotHulk(ShipAPI ship) {
         return ship.isAlive() && !ship.isHulk();
+    }
+
+    public static float hardFluxShieldPierceChance(ShipAPI target) {
+        return target.getHardFluxLevel() * target.getMutableStats().getDynamic().getValue(Stats.SHIELD_PIERCED_MULT);
     }
 
     public static boolean isHostile(ShipAPI source, ShipAPI other) {

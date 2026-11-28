@@ -33,7 +33,7 @@ final class CosmicShuntListener extends StardustListener implements AdvanceableL
 
     @Override
     public void advance(float amount) {
-        StardustSwarm swarm = ownerIsAliveNotHulk() ? swarm() : null;
+        StardustSwarm swarm = liveSwarm();
         int motes = swarm == null ? 0 : swarm.activeMotes();
         StatMods.setFlat(ownerShip.getMutableStats().getFluxDissipation(), modId, motes * magnitude(DISSIPATION_PER_MOTE_KEY));
         if (swarm != null) {

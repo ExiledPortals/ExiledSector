@@ -50,7 +50,7 @@ final class RageFueledListener extends StardustListener implements AdvanceableLi
         float missingHull = alive ? missingHullShare(ownerShip.getHullLevel()) : 0f;
         StatMods.setPercent(regeneration, fluxLevelModId, magnitude(FLUX_LEVEL_REGENERATION_PERCENT_KEY) * fluxLevel);
         StatMods.setPercent(regeneration, missingHullModId, magnitude(MISSING_HULL_REGENERATION_PERCENT_KEY) * missingHull);
-        StardustSwarm swarm = alive ? swarm() : null;
+        StardustSwarm swarm = alive ? stardust.swarm() : null;
         if (swarm != null) {
             float arcsPerSecond = BASE_ARCS_PER_SECOND + FLUX_LEVEL_ARCS_PER_SECOND * fluxLevel
                     + MISSING_HULL_ARCS_PER_SECOND * (1f - ownerShip.getHullLevel());

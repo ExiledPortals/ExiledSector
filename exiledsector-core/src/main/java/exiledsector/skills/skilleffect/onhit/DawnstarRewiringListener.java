@@ -9,7 +9,6 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import exiledsector.ModSounds;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.HitDamageRestorer;
@@ -137,7 +136,7 @@ final class DawnstarRewiringListener extends ShipCombatListener implements Advan
                 }
             }
             case ELECTRON -> {
-                if (!shieldHit || random.nextFloat() < electronPierceChance(target)) {
+                if (!shieldHit || random.nextFloat() < CombatQueries.hardFluxShieldPierceChance(target)) {
                     arc(engine, target, point, scaled(ELECTRON_EMP, bonusPercent));
                 }
             }
@@ -147,10 +146,6 @@ final class DawnstarRewiringListener extends ShipCombatListener implements Advan
     static boolean isShieldHit(ShipAPI target, Vector2f point) {
         ShieldAPI shield = target.getShield();
         return shield != null && shield.isOn() && shield.isWithinArc(point);
-    }
-
-    static float electronPierceChance(ShipAPI target) {
-        return target.getHardFluxLevel() * target.getMutableStats().getDynamic().getValue(Stats.SHIELD_PIERCED_MULT);
     }
 
     private void dealSideDamage(CombatEngineAPI engine, ShipAPI target, Vector2f point, float damage, DamageType type) {

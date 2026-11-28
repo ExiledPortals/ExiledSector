@@ -214,6 +214,18 @@ class WingScrambleListenerTest {
         assertEquals(longestWingRange, wingRange.computeEffective(4000f), 0.01f);
     }
 
+    @Test
+    void rematchingTheRangeFollowsRangeBonusesThatChangeLater() {
+        StatBonus wingRange = new StatBonus();
+        wingRange.modifyPercent("hull mod", 25f);
+        WingScrambleListener.matchRangeTo(wingRange, 4000f);
+
+        wingRange.modifyPercent("system", 50f);
+        WingScrambleListener.matchRangeTo(wingRange, 4000f);
+
+        assertEquals(7000f, wingRange.computeEffective(2500f), 0.01f);
+    }
+
     private static FighterLaunchBayAPI bayWithSpeed(float maxSpeed, int wingSize) {
         ShipHullSpecAPI.EngineSpecAPI engineSpec = mock(ShipHullSpecAPI.EngineSpecAPI.class);
         when(engineSpec.getMaxSpeed()).thenReturn(maxSpeed);

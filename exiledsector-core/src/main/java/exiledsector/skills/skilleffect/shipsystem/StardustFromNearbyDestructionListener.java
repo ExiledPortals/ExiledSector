@@ -13,7 +13,7 @@ final class StardustFromNearbyDestructionListener extends NearbyDestructionListe
     static final String MOTES_KEY = "exiledSector_stardustMotesOnNearbyDestruction";
     static final float RANGE = 1000f;
 
-    private final StardustSwarms swarms;
+    private final StardustLookup stardust;
 
     StardustFromNearbyDestructionListener(ShipAPI ownerShip) {
         this(ownerShip, NightcrossStardust.SWARMS);
@@ -21,7 +21,7 @@ final class StardustFromNearbyDestructionListener extends NearbyDestructionListe
 
     StardustFromNearbyDestructionListener(ShipAPI ownerShip, StardustSwarms swarms) {
         super(ownerShip, destroyed -> destroyed.wasEnemyShipOf(ownerShip));
-        this.swarms = swarms;
+        stardust = new StardustLookup(ownerShip, swarms);
     }
 
     @Override
@@ -31,13 +31,12 @@ final class StardustFromNearbyDestructionListener extends NearbyDestructionListe
 
     @Override
     protected void onDestroyed(List<ShipAPI> wrecks) {
-        int motes = Math.round(magnitude(MOTES_KEY));
-        StardustSwarm swarm = motes > 0 ? swarms.of(ownerShip) : null;
+        StardustSwarm swarm = stardust.swarm();
         if (swarm == null) {
             return;
         }
         for (ShipAPI wreck : wrecks) {
-            swarm.spawnMotes(motes, wreck.getLocation(), wreck.getCollisionRadius());
+            swarm.spawnMotesAround(wreck, magnitude(MOTES_KEY));
         }
     }
 }

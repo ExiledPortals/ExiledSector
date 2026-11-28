@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
@@ -9,6 +10,7 @@ import exiledsector.skills.skilleffect.CombatTestShips;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.mockito.AdditionalMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -74,6 +76,25 @@ class PlasmaAggregatorListenerTest {
         PlasmaAggregatorListener listener = new PlasmaAggregatorListener(ship);
 
         listener.advance(0.1f);
+        listener.advance(0.1f);
+        listener.advance(0.1f);
+
+        verify(ship.getFluxTracker()).decreaseFlux(eq(20f, 1e-5f));
+    }
+
+    @Test
+    void aSynergyMountConvertedToAnotherTypeStillRefundsItsShots() {
+        WeaponAPI energy = weapon(WeaponType.ENERGY, WeaponType.UNIVERSAL, false);
+        when(energy.getSlot().getId()).thenReturn("WS0001");
+        when(energy.getFluxCostToFire()).thenReturn(100f);
+        when(energy.isFiring()).thenReturn(false, true);
+        ShipAPI ship = ship(List.of(energy));
+        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
+        when(hullSpec.hasTag(WeaponSlotConversion.HULL_TAG)).thenReturn(true);
+        when(hullSpec.getTags()).thenReturn(Set.of(WeaponSlotConversion.HULL_TAG, WeaponSlotConversion.SLOT_TAG_PREFIX + "WS0001:SYNERGY"));
+        when(ship.getHullSpec()).thenReturn(hullSpec);
+        PlasmaAggregatorListener listener = new PlasmaAggregatorListener(ship);
+
         listener.advance(0.1f);
         listener.advance(0.1f);
 

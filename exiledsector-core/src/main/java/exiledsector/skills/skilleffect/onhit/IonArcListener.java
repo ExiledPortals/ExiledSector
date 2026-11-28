@@ -7,7 +7,6 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.EmpArcEntityAPI;
-import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.ModSounds;
@@ -50,10 +49,7 @@ final class IonArcListener extends HitSideEffectListener {
     }
 
     static float arcChance(float chanceAtFullHardFluxPercent, ShipAPI target) {
-        FluxTrackerAPI flux = target.getFluxTracker();
-        float maxFlux = flux.getMaxFlux();
-        float hardFluxLevel = maxFlux <= 0f ? 0f : Math.min(1f, flux.getHardFlux() / maxFlux);
-        return chanceAtFullHardFluxPercent / 100f * hardFluxLevel;
+        return chanceAtFullHardFluxPercent / 100f * CombatQueries.hardFluxShieldPierceChance(target);
     }
 
     @Override

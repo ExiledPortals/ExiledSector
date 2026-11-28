@@ -30,7 +30,7 @@ final class StardustFromHullDamageListener extends StardustListener implements D
         if (target != ownerShip || result == null || result.getDamageToHull() <= 0f || maxHull <= 0f || !ownerIsAliveNotHulk()) {
             return;
         }
-        StardustSwarm swarm = swarm();
+        StardustSwarm swarm = stardust.swarm();
         if (swarm == null) {
             return;
         }
@@ -40,9 +40,6 @@ final class StardustFromHullDamageListener extends StardustListener implements D
             return;
         }
         hullPercentLost -= steps * HULL_PERCENT_PER_STEP;
-        int motes = Math.round(steps * magnitude(MOTES_KEY));
-        if (motes > 0) {
-            swarm.spawnMotes(motes, ownerShip.getLocation(), ownerShip.getCollisionRadius());
-        }
+        swarm.spawnMotesAround(ownerShip, steps * magnitude(MOTES_KEY));
     }
 }

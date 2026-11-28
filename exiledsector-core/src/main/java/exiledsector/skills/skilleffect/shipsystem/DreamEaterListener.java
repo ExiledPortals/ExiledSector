@@ -25,15 +25,19 @@ final class DreamEaterListener extends StardustListener implements AdvanceableLi
         super(ownerShip, MOD_ID_PREFIX, swarms);
     }
 
+    static int spentMotes(int previousMotes, int motes, int moteCeiling) {
+        return previousMotes < 0 ? 0 : Math.max(0, Math.min(previousMotes, moteCeiling) - motes);
+    }
+
     @Override
     public void advance(float amount) {
-        StardustSwarm swarm = ownerIsAliveNotHulk() ? swarm() : null;
+        StardustSwarm swarm = liveSwarm();
         if (swarm == null) {
             previousMotes = -1;
             return;
         }
         int motes = swarm.activeMotes();
-        int spent = previousMotes - motes;
+        int spent = spentMotes(previousMotes, motes, swarm.moteCeiling());
         previousMotes = motes;
         if (spent <= 0) {
             return;

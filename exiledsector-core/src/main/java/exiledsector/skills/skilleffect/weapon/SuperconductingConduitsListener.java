@@ -39,16 +39,7 @@ final class SuperconductingConduitsListener extends ShipCombatListener implement
         if (bonusShare < 0f) {
             collectWeapons();
         }
-        float extraRate = bonusShare * magnitude(FIRE_RATE_PERCENT_KEY) / 100f;
-        if (extraRate <= 0f) {
-            return;
-        }
-        for (WeaponAPI weapon : boostedWeapons) {
-            if (!SynergyWeapons.isSustainedBeam(weapon)) {
-                SynergyWeapons.hastenCooldown(weapon, amount, extraRate);
-            }
-            SynergyWeapons.hastenReload(weapon, amount, extraRate);
-        }
+        SynergyWeapons.hasten(boostedWeapons, amount, bonusShare * magnitude(FIRE_RATE_PERCENT_KEY) / 100f, true);
     }
 
     private void collectWeapons() {

@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatFleetManagerAPI;
 import com.fs.starfarer.api.combat.FighterLaunchBayAPI;
 import com.fs.starfarer.api.combat.FighterWingAPI;
+import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
@@ -37,6 +38,7 @@ final class WingScrambleListener extends ShipCombatListener implements Advanceab
             Tags.WING_RAPID_REFORM, Tags.WING_LEADER_NO_SWARM, Tags.WING_WINGMEN_NO_SWARM, Tags.WING_MATCH_LEADER_FACING,
             Tags.WING_ATTACK_AT_AN_ANGLE, Tags.WING_KEEP_AT_RANGE, Tags.WING_TARGET_ESCORT_TARGET, Tags.SWARM_FIGHTER);
     static final float MAX_WAIT_FOR_LAUNCH_SECONDS = 4f;
+    static final float MAX_WAIT_FOR_WINGS_SECONDS = 30f;
     static final float LAUNCH_JITTER = 10f;
     private static final String FEATURE_NAME = "Coalition Flight Doctrine";
     private static final Logger LOG = Logger.getLogger(WingScrambleListener.class);
@@ -50,6 +52,8 @@ final class WingScrambleListener extends ShipCombatListener implements Advanceab
     private final Set<ShipAPI> speedMatchedFighters = Collections.newSetFromMap(new IdentityHashMap<>());
     private List<List<FighterLaunchBayAPI>> bayGroups;
     private List<Float> groupBaseSpeeds;
+    private Float matchedBaseRange;
+    private float secondsSinceDeployment;
     private float secondsWaited;
     private boolean routingNeeded;
 
@@ -59,7 +63,13 @@ final class WingScrambleListener extends ShipCombatListener implements Advanceab
 
     @Override
     public void advance(float amount) {
-        if (bayGroups != null && (bayGroups.isEmpty() || !routingNeeded) || ownerShip.isFighter() || !ownerIsAliveNotHulk()) {
+        if (ownerShip.isFighter() || !ownerIsAliveNotHulk()) {
+            return;
+        }
+        if (matchedBaseRange != null) {
+            matchRangeTo(ownerShip.getMutableStats().getFighterWingRange(), matchedBaseRange);
+        }
+        if (bayGroups != null && (bayGroups.isEmpty() || !routingNeeded)) {
             return;
         }
         CombatEngineAPI engine = Global.getCombatEngine();
@@ -72,22 +82,30 @@ final class WingScrambleListener extends ShipCombatListener implements Advanceab
         }
         if (bayGroups == null) {
             List<FighterLaunchBayAPI> bays = ownerShip.getLaunchBaysCopy();
-            if (!everyBayHasAWing(bays)) {
-                return;
-            }
-            secondsWaited += amount;
-            if (!initialLaunchDone(bays) && secondsWaited < MAX_WAIT_FOR_LAUNCH_SECONDS) {
+            if (!readyToGroup(bays, amount)) {
                 return;
             }
             bayGroups = WingScramble.groups(bays, WingScrambleListener::doctrineGroupOf);
             groupBaseSpeeds = bayGroups.stream().map(WingScrambleListener::averageBaseSpeedOf).toList();
-            Float longestBaseRange = bayGroups.isEmpty() ? null : longestBaseRangeOf(bays);
-            if (longestBaseRange != null) {
-                matchRangeTo(ownerShip.getMutableStats().getFighterWingRange(), longestBaseRange);
+            matchedBaseRange = bayGroups.isEmpty() ? null : longestBaseRangeOf(bays);
+            if (matchedBaseRange != null) {
+                matchRangeTo(ownerShip.getMutableStats().getFighterWingRange(), matchedBaseRange);
             }
         }
         routingNeeded = false;
         routeAll(engine, copiesPerType);
+    }
+
+    private boolean readyToGroup(List<FighterLaunchBayAPI> bays, float amount) {
+        secondsSinceDeployment += amount;
+        if (secondsSinceDeployment >= MAX_WAIT_FOR_WINGS_SECONDS) {
+            return true;
+        }
+        if (!everyBayHasAWing(bays)) {
+            return false;
+        }
+        secondsWaited += amount;
+        return initialLaunchDone(bays) || secondsWaited >= MAX_WAIT_FOR_LAUNCH_SECONDS;
     }
 
     void fighterLaunched() {
@@ -108,7 +126,8 @@ final class WingScrambleListener extends ShipCombatListener implements Advanceab
     }
 
     static void matchRangeTo(StatBonus wingRange, float baseRange) {
-        float otherPercent = wingRange.getPercentMod();
+        MutableStat.StatMod ownPercent = wingRange.getPercentBonus(RANGE_MOD_ID);
+        float otherPercent = wingRange.getPercentMod() - (ownPercent == null ? 0f : ownPercent.getValue());
         wingRange.modifyPercent(RANGE_MOD_ID, -100f - otherPercent);
         wingRange.modifyFlat(RANGE_MOD_ID, baseRange * (1f + otherPercent / 100f));
     }

@@ -35,12 +35,7 @@ final class PlasmaAggregatorListener extends ShipCombatListener implements Advan
         if (!sorted) {
             sortWeapons();
         }
-        float extraRate = magnitude(FIRE_RATE_PERCENT_KEY) / 100f;
-        if (extraRate > 0f) {
-            for (WeaponAPI weapon : fasterWeapons) {
-                SynergyWeapons.hastenCooldown(weapon, amount, extraRate);
-            }
-        }
+        SynergyWeapons.hasten(fasterWeapons, amount, magnitude(FIRE_RATE_PERCENT_KEY) / 100f, false);
         float fluxShare = magnitude(FLUX_COST_PERCENT_KEY) / 100f;
         refundShots(fluxShare);
         ownerShip.getMutableStats().getFluxDissipation().modifyFlat(modId, sustainedBeamRefund(fluxShare));
@@ -55,7 +50,7 @@ final class PlasmaAggregatorListener extends ShipCombatListener implements Advan
             if (SynergyWeapons.isSynergy(weapon) && !SynergyWeapons.isSustainedBeam(weapon)) {
                 fasterWeapons.add(weapon);
             }
-            if (!SynergyWeapons.isSynergyOrInSynergyMount(weapon)) {
+            if (!SynergyWeapons.isSynergyOrInSynergyMount(ownerShip, weapon)) {
                 continue;
             }
             if (SynergyWeapons.isSustainedBeam(weapon)) {

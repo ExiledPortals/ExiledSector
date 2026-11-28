@@ -22,7 +22,6 @@ final class SoulStealerListener extends StardustListener implements AdvanceableL
     static final String MOTES_PER_KILL_KEY = "exiledSector_soulStealerMotesPerKill";
     static final float MAX_DAMAGE_PERCENT = 30f;
     private static final String MOD_ID_PREFIX = "exiledSector_soulStealer_";
-    private static final String STATUS_ICON = "graphics/icons/tactical/nebula_slowdown.png";
 
     private final PlayerStatus status;
 
@@ -47,14 +46,14 @@ final class SoulStealerListener extends StardustListener implements AdvanceableL
 
     @Override
     public void advance(float amount) {
-        StardustSwarm swarm = ownerIsAliveNotHulk() ? swarm() : null;
+        StardustSwarm swarm = liveSwarm();
         int motes = swarm == null ? 0 : swarm.activeMotes();
         float damagePercent = Math.min(MAX_DAMAGE_PERCENT, motes * magnitude(DAMAGE_PERCENT_PER_MOTE_KEY));
         MutableShipStatsAPI stats = ownerShip.getMutableStats();
         StatMods.setPercent(stats.getEnergyWeaponDamageMult(), modId, damagePercent);
         StatMods.setPercent(stats.getMissileWeaponDamageMult(), modId, damagePercent);
         if (damagePercent > 0f) {
-            int shownPercent = (int) damagePercent;
+            int shownPercent = Math.round(damagePercent);
             status.showIfPlayer(ownerShip, false, shownPercent,
                     () -> Translation.msg("combat.soulStealer.status").arg("value", shownPercent).text());
         }
@@ -70,15 +69,12 @@ final class SoulStealerListener extends StardustListener implements AdvanceableL
 
     @Override
     public void onKill(ShipAPI victim) {
-        StardustSwarm swarm = ownerIsAliveNotHulk() ? swarm() : null;
+        StardustSwarm swarm = liveSwarm();
         if (swarm == null) {
             return;
         }
-        int motes = Math.round(magnitude(MOTES_PER_KILL_KEY) * killMultiple(victim.getHullSize()));
-        if (motes > 0) {
-            swarm.spawnMotes(motes, victim.getLocation(), victim.getCollisionRadius());
-        }
-        StardustSwarm victimSwarm = swarms.of(victim);
+        swarm.spawnMotesAround(victim, magnitude(MOTES_PER_KILL_KEY) * killMultiple(victim.getHullSize()));
+        StardustSwarm victimSwarm = stardust.swarmOf(victim);
         if (victimSwarm != null) {
             swarm.takeAllMotesFrom(victimSwarm);
         }

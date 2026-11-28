@@ -1,14 +1,17 @@
 package exiledsector.compat;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.util.FaderUtil;
+import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.WeightedRandomPicker;
 import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public final class NightcrossStardust implements StardustSwarms {
@@ -18,6 +21,7 @@ public final class NightcrossStardust implements StardustSwarms {
     public static final NightcrossStardust SWARMS = new NightcrossStardust();
     static final float MOTE_CEILING_MULT = 1.5f;
     static final float SPAWN_FADE_IN_SECONDS = 0.3f;
+    static final String SWARM_DATA_KEY = "exiledSector_nightcrossStardust";
     static final String SWARM_CLASS = "data.scripts.stardust.NA_StargazerStardust";
     static final String PARAMS_CLASS = SWARM_CLASS + "$StardustParams";
     static final String MEMBER_CLASS = SWARM_CLASS + "$SwarmMember";
@@ -56,8 +60,7 @@ public final class NightcrossStardust implements StardustSwarms {
         if (ship == null || Global.getCombatEngine() == null) {
             return null;
         }
-        Object swarm = API.call(api -> api.handle(GET_SWARM_FOR).invoke(ship), null);
-        return swarm == null ? null : new NightcrossSwarm(swarm);
+        return shared(ship, API.call(api -> api.handle(GET_SWARM_FOR).invoke(ship), null));
     }
 
     @Override
@@ -65,25 +68,41 @@ public final class NightcrossStardust implements StardustSwarms {
         if (ship == null || Global.getCombatEngine() == null) {
             return null;
         }
-        Object swarm = API.call(api -> api.handle(CREATE_SWARM_FOR).invoke(ship), null);
-        return swarm == null ? null : new NightcrossSwarm(swarm);
+        return shared(ship, API.call(api -> api.handle(CREATE_SWARM_FOR).invoke(ship), null));
     }
 
     public static boolean reachable() {
         return API.missingMembers().isEmpty();
     }
 
-    private Vector2f randomPointWithin(Vector2f center, float radius) {
-        double angle = random.nextDouble() * Math.PI * 2d;
-        float distance = radius * (float) Math.sqrt(random.nextDouble());
-        return new Vector2f(center.x + distance * (float) Math.cos(angle), center.y + distance * (float) Math.sin(angle));
+    private StardustSwarm shared(ShipAPI ship, Object swarm) {
+        if (swarm == null) {
+            return null;
+        }
+        Map<String, Object> customData = ship.getCustomData();
+        if (customData != null && customData.get(SWARM_DATA_KEY) instanceof NightcrossSwarm known && known.swarm == swarm) {
+            return known;
+        }
+        NightcrossSwarm wrapped = new NightcrossSwarm(swarm);
+        if (customData != null) {
+            customData.put(SWARM_DATA_KEY, wrapped);
+        }
+        return wrapped;
+    }
+
+    private static float frameTime() {
+        CombatEngineAPI engine = Global.getCombatEngine();
+        return engine == null ? Float.NaN : engine.getTotalElapsedTime(false);
     }
 
     private final class NightcrossSwarm implements StardustSwarm {
 
         private final Object swarm;
-        private int maintainedMotes = -1;
-        private float maintainedRegeneration = -1f;
+        private Object params;
+        private int writtenMotes = -1;
+        private float writtenRegeneration = -1f;
+        private int countedMotes;
+        private float countedAt = Float.NaN;
 
         private NightcrossSwarm(Object swarm) {
             this.swarm = swarm;
@@ -91,7 +110,12 @@ public final class NightcrossStardust implements StardustSwarms {
 
         @Override
         public int activeMotes() {
-            return API.call(api -> (int) api.handle(ACTIVE_MEMBERS).invoke(swarm), 0);
+            float now = frameTime();
+            if (Float.compare(now, countedAt) != 0 || Float.isNaN(now)) {
+                countedMotes = API.call(api -> (int) api.handle(ACTIVE_MEMBERS).invoke(swarm), 0);
+                countedAt = now;
+            }
+            return countedMotes;
         }
 
         @Override
@@ -100,30 +124,43 @@ public final class NightcrossStardust implements StardustSwarms {
         }
 
         @Override
+        public int moteCeiling() {
+            return (int) ((writtenMotes >= 0 ? writtenMotes : maintainedMotes()) * MOTE_CEILING_MULT);
+        }
+
+        @Override
         public void maintain(int motes, float regenerationPerSecond) {
-            if (motes == maintainedMotes && Float.compare(regenerationPerSecond, maintainedRegeneration) == 0) {
-                return;
-            }
-            boolean written = API.call(api -> {
-                Object params = api.handle(GET_PARAMS).invoke(swarm);
-                api.handle(SET_MEMBERS_TO_MAINTAIN).invoke(params, motes);
-                api.handle(SET_INITIAL_MEMBERS).invoke(params, motes);
-                api.handle(SET_MEMBER_CEILING).invoke(params, (int) (motes * MOTE_CEILING_MULT));
-                api.handle(SET_RESPAWN_RATE).invoke(params, regenerationPerSecond);
+            if (motes != writtenMotes && API.call(api -> {
+                Object swarmParams = params(api);
+                api.handle(SET_MEMBERS_TO_MAINTAIN).invoke(swarmParams, motes);
+                api.handle(SET_INITIAL_MEMBERS).invoke(swarmParams, motes);
+                api.handle(SET_MEMBER_CEILING).invoke(swarmParams, (int) (motes * MOTE_CEILING_MULT));
                 return true;
-            }, false);
-            if (written) {
-                maintainedMotes = motes;
-                maintainedRegeneration = regenerationPerSecond;
+            }, false)) {
+                writtenMotes = motes;
             }
+            if (Float.compare(regenerationPerSecond, writtenRegeneration) != 0 && API.call(api -> {
+                api.handle(SET_RESPAWN_RATE).invoke(params(api), regenerationPerSecond);
+                return true;
+            }, false)) {
+                writtenRegeneration = regenerationPerSecond;
+            }
+        }
+
+        private Object params(OptionalApi api) throws Throwable {
+            if (params == null) {
+                params = api.handle(GET_PARAMS).invoke(swarm);
+            }
+            return params;
         }
 
         @Override
         public void spawnMotes(int count, Vector2f center, float radius) {
+            countedAt = Float.NaN;
             API.call(api -> {
                 for (int index = 0; index < count; index++) {
                     Object member = api.handle(ADD_MEMBER).invoke(swarm);
-                    ((Vector2f) api.handle(MEMBER_LOCATION).invoke(member)).set(randomPointWithin(center, radius));
+                    ((Vector2f) api.handle(MEMBER_LOCATION).invoke(member)).set(Misc.getPointWithinRadiusUniform(center, radius, random));
                     ((FaderUtil) api.handle(MEMBER_FADER).invoke(member)).setDurationIn(SPAWN_FADE_IN_SECONDS);
                 }
                 return null;
@@ -137,6 +174,8 @@ public final class NightcrossStardust implements StardustSwarms {
             }
             int motes = donor.activeMotes();
             if (motes > 0) {
+                countedAt = Float.NaN;
+                donor.countedAt = Float.NaN;
                 API.call(api -> {
                     api.handle(TRANSFER_MEMBERS).invoke(donor.swarm, swarm, motes);
                     return null;

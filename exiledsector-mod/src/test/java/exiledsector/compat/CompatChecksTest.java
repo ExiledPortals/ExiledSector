@@ -243,13 +243,23 @@ class CompatChecksTest {
     }
 
     @Test
-    void nightcrossNodesExcludeExactlyTheHullModsTheSelfCheckWatches() throws Exception {
+    void theNightcrossSelfCheckWatchesExactlyTheHullModsTheNodesUse() throws Exception {
         JSONArray types = ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(RealSkillData.TYPES_FILE)).getJSONArray("skillTypes");
         List<String> excludedHullMods = new ArrayList<>();
         for (int i = 0; i < types.length(); i++) {
-            JSONArray exclusive = types.getJSONObject(i).optJSONArray("exclusiveHullMods");
-            for (int j = 0; exclusive != null && j < exclusive.length(); j++) {
-                excludedHullMods.add(exclusive.getString(j));
+            JSONObject type = types.getJSONObject(i);
+            for (String listKey : List.of("exclusiveHullMods", "phantomHullMods")) {
+                JSONArray hullModIds = type.optJSONArray(listKey);
+                for (int j = 0; hullModIds != null && j < hullModIds.length(); j++) {
+                    excludedHullMods.add(hullModIds.getString(j));
+                }
+            }
+            JSONArray unlocks = type.optJSONArray("unlockConditions");
+            for (int j = 0; unlocks != null && j < unlocks.length(); j++) {
+                JSONObject unlock = unlocks.getJSONObject(j);
+                if ("hullmod".equals(unlock.optString("category"))) {
+                    excludedHullMods.add(unlock.getString("id"));
+                }
             }
         }
         JSONArray conflictRows = RealSkillData.conflictRows(ProjectFiles.projectRoot());

@@ -1,10 +1,13 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.AmmoTrackerAPI;
+import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+
+import java.util.List;
 
 final class SynergyWeapons {
 
@@ -19,9 +22,9 @@ final class SynergyWeapons {
                 || spec != null && (spec.getType() == WeaponType.SYNERGY || spec.getMountType() == WeaponType.SYNERGY);
     }
 
-    static boolean isSynergyOrInSynergyMount(WeaponAPI weapon) {
+    static boolean isSynergyOrInSynergyMount(ShipAPI ship, WeaponAPI weapon) {
         WeaponSlotAPI slot = weapon.getSlot();
-        return isSynergy(weapon) || slot != null && slot.getWeaponType() == WeaponType.SYNERGY;
+        return isSynergy(weapon) || slot != null && WeaponSlotConversion.originalType(ship.getHullSpec(), slot) == WeaponType.SYNERGY;
     }
 
     static boolean isMissile(WeaponAPI weapon) {
@@ -32,6 +35,20 @@ final class SynergyWeapons {
 
     static boolean isSustainedBeam(WeaponAPI weapon) {
         return weapon.isBeam() && !weapon.isBurstBeam();
+    }
+
+    static void hasten(List<WeaponAPI> weapons, float amount, float extraRate, boolean reloadsToo) {
+        if (extraRate <= 0f) {
+            return;
+        }
+        for (WeaponAPI weapon : weapons) {
+            if (!isSustainedBeam(weapon)) {
+                hastenCooldown(weapon, amount, extraRate);
+            }
+            if (reloadsToo) {
+                hastenReload(weapon, amount, extraRate);
+            }
+        }
     }
 
     static void hastenCooldown(WeaponAPI weapon, float amount, float extraRate) {
