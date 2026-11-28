@@ -4,6 +4,7 @@ import exiledsector.data.EnumKeys;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierFlags;
+import exiledsector.items.modifier.ModifierIdAliases;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.FrozenName;
@@ -190,7 +191,7 @@ public final class ItemCodec {
             }
             lines.add(line);
         }
-        return new RolledModifier(RolledLine.currentName(fields[1]), slot, lines, flags);
+        return new RolledModifier(ModifierIdAliases.currentId(fields[1]), slot, lines, flags);
     }
 
     private static RolledLine decodeEffect(String entry) {

@@ -12,9 +12,9 @@ class FamiliarFoeListenerTest {
 
     @Test
     void eachLandedHitReducesDamageUpToTheCap() {
-        assertEquals(0f, FamiliarFoeListener.reductionPercent(0, 1f), EPSILON);
-        assertEquals(12f, FamiliarFoeListener.reductionPercent(12, 1f), EPSILON);
-        assertEquals(FamiliarFoeListener.MAX_REDUCTION_PERCENT, FamiliarFoeListener.reductionPercent(100, 1f), EPSILON);
+        assertEquals(0f, FamiliarFoeListener.reductionAfterHits(0, 1f), EPSILON);
+        assertEquals(12f, FamiliarFoeListener.reductionAfterHits(12, 1f), EPSILON);
+        assertEquals(FamiliarFoeListener.MAX_REDUCTION_PERCENT, FamiliarFoeListener.reductionAfterHits(100, 1f), EPSILON);
     }
 
     @Test

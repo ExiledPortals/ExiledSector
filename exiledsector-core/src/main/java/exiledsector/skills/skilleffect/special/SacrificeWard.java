@@ -55,7 +55,9 @@ final class SacrificeWard implements AdvanceableListener {
     private void applyStrongest() {
         float strongest = 0f;
         for (Grant grant : grants) {
-            strongest = Math.min(strongest, grant.damageTakenPercent);
+            if (Math.abs(grant.damageTakenPercent) > Math.abs(strongest)) {
+                strongest = grant.damageTakenPercent;
+            }
         }
         if (strongest != appliedPercent) {
             appliedPercent = strongest;

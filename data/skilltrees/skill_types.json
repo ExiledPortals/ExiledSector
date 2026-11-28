@@ -11587,6 +11587,11 @@
 					}
 				]
 			},
+			"requiredHullSizes": [
+				"FRIGATE",
+				"DESTROYER",
+				"CRUISER"
+			],
 			"flavour": "\"They will not have you.\"",
 			"flavourAutomated": "\"They will not have you.\"",
 			"tags": [

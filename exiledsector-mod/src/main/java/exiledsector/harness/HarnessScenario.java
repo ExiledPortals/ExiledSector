@@ -15,8 +15,8 @@ import java.util.function.Predicate;
 record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSetup newGame, List<String> skippedCases) {
 
     static final String KNOWN_STEPS = "wait, mark, startClip, endClip, showcase, openAtlas, openAtlasTree, openSkillTree, openRefit, closeScreen, zoom, focusAtlasSystem, screenshot, expectScreen, "
-            + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, autopilot, speed, recordStats, recordDamage, endSimulation, "
-            + "moveMouse, drag, click, scroll, dumpUi, growAtlas, aimAtlas, officerTurns, dressOfficers, addShip, levelShip, buildTree, clearFleets, readyFleet, saveGame, addItem, addSpecial, addSchematic, addCargo, foundColony, visitColony, visitNearest, openRuleDialog, setMemory, moveFleet, transponder, destroyFleet, surveyPlanets, closeDialog, campaignZoom, openCoreTab, console, openChart, lockPhasePlanet, defeatChartBoss, leaveChart, passDays, expectPhasePull, advancePhasePull, "
+            + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, autopilot, expectPhased, speed, recordStats, recordDamage, endSimulation, "
+            + "moveMouse, drag, click, key, scroll, dumpUi, growAtlas, aimAtlas, officerTurns, dressOfficers, addShip, levelShip, buildTree, clearFleets, readyFleet, saveGame, addItem, addSpecial, addSchematic, addCargo, foundColony, visitColony, visitNearest, openRuleDialog, setMemory, moveFleet, transponder, destroyFleet, surveyPlanets, closeDialog, campaignZoom, openCoreTab, console, openChart, lockPhasePlanet, defeatChartBoss, leaveChart, passDays, expectPhasePull, advancePhasePull, "
             + "expectPhasedPlanet";
     static final int DEFAULT_COLONY_SIZE = 4;
     static final long DEFAULT_CHART_SEED = 1L;
@@ -62,6 +62,7 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             case "drag" -> new DragStep(step.getString("to"), (float) step.optDouble("seconds", 0d), step.optString("button", ClickStep.LEFT));
             case "click" -> new ClickStep(step.optString("button", ClickStep.LEFT), step.optBoolean("ctrl", false), step.optBoolean("shift", false),
                     (float) step.optDouble("seconds", 0d));
+            case "key" -> new KeyStep(step.getString("key"));
             case "scroll" -> new ScrollStep(ScrollStep.scrollsOut(step.optString("direction", "out")), step.optInt("notches", 1), (float) step.optDouble("seconds", 0d));
             case "closeScreen" -> new CloseScreenStep();
             case "zoom" -> new ZoomStep((float) step.getDouble("to"));
@@ -75,6 +76,8 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             case "simulate" -> new SimulateStep(step.optString("ship", OpenSkillTreeStep.FLAGSHIP));
             case "spawn" -> new SpawnStep(step.getString("variant"), SpawnStep.side(step.optString("side", CombatShips.ENEMY)),
                     (float) step.optDouble("distance", SpawnStep.DEFAULT_DISTANCE), step.optInt("count", 1));
+            case "expectPhased" -> new ExpectPhasedStep(step.optString("ship", CombatShips.PLAYER), step.optBoolean("phased", true),
+                    (float) step.optDouble("seconds", ExpectPhasedStep.DEFAULT_SECONDS));
             case "autopilot" -> new AutopilotStep(step.optBoolean("on", true));
             case "speed" -> new SpeedStep((float) step.getDouble("mult"));
             case "recordStats" -> {

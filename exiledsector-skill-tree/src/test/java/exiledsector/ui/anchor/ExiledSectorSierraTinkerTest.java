@@ -4,10 +4,13 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ModManagerAPI;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.rulecmd.AddRemoveCommodity;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.util.Misc;
@@ -34,7 +37,9 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -42,6 +47,7 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -61,6 +67,8 @@ class ExiledSectorSierraTinkerTest {
     private CargoAPI cargo;
     private InteractionDialogAPI dialog;
     private LabelAPI label;
+    private final Map<String, Object> sectorMemory = new HashMap<>();
+    private final List<FleetMemberAPI> members = new ArrayList<>();
     private boolean melodicEnabled = true;
     private final ExiledSectorSierraTinker command = new ExiledSectorSierraTinker(new Random(5L), () -> melodicEnabled);
 
@@ -70,7 +78,15 @@ class ExiledSectorSierraTinkerTest {
         lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
         addRemoveMock = Mockito.mockStatic(AddRemoveCommodity.class);
         mockSector = new MockSector();
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(mock(MemoryAPI.class));
+        MemoryAPI memory = mock(MemoryAPI.class);
+        when(memory.getBoolean(anyString())).thenAnswer(call -> Boolean.TRUE.equals(sectorMemory.get(call.<String>getArgument(0))));
+        when(memory.getFloat(anyString())).thenAnswer(call -> sectorMemory.get(call.<String>getArgument(0)) instanceof Number number
+                ? number.floatValue() : 0f);
+        Mockito.doAnswer(call -> sectorMemory.put(call.getArgument(0), call.getArgument(1))).when(memory).set(anyString(), any());
+        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(memory);
+        FleetDataAPI fleetData = mock(FleetDataAPI.class);
+        when(fleetData.getMembersListCopy()).thenAnswer(call -> new ArrayList<>(members));
+        when(mockSector.playerFleet().getFleetData()).thenReturn(fleetData);
         SettingsAPI settings = mock(SettingsAPI.class);
         when(settings.getModManager()).thenReturn(mock(ModManagerAPI.class));
         mockSector.global.when(Global::getSettings).thenReturn(settings);
@@ -103,16 +119,58 @@ class ExiledSectorSierraTinkerTest {
         return command.execute("rule", dialog, tokens, Map.of());
     }
 
+    private void addMember(String baseHullId) {
+        ShipHullSpecAPI hull = mock(ShipHullSpecAPI.class);
+        when(hull.getBaseHullId()).thenReturn(baseHullId);
+        FleetMemberAPI member = mock(FleetMemberAPI.class);
+        when(member.getHullSpec()).thenReturn(hull);
+        members.add(member);
+    }
+
     @Test
     void theTopicsAreOfferedOnlyWhileTheMelodicVolumeAndTheSkillTreeAreOn() {
-        assertTrue(run());
+        assertTrue(run(ExiledSectorSierraTinker.NEXT, ExiledSectorSierraTinker.PLEDGE));
 
         melodicEnabled = false;
-        assertFalse(run());
+        assertFalse(run(ExiledSectorSierraTinker.NEXT, ExiledSectorSierraTinker.PLEDGE));
 
         melodicEnabled = true;
         SkillTreeSetting.setEnabledForTests(false);
-        assertFalse(run());
+        assertFalse(run(ExiledSectorSierraTinker.NEXT, ExiledSectorSierraTinker.PLEDGE));
+    }
+
+    @Test
+    void onlyTheFirstTopicStillOwedIsOfferedSoTheyPlayInOrder() {
+        addMember(ExiledSectorSierraTinker.VOW_HULL_ID);
+        addMember(ExiledSectorSierraTinker.RAPHAEL_HULL_ID);
+        sectorMemory.put(ExiledSectorSierraTinker.DAYS_WITH_SIERRA_KEY, 200f);
+
+        for (String topic : ExiledSectorSierraTinker.TOPICS) {
+            assertTrue(run(ExiledSectorSierraTinker.NEXT, topic), topic);
+            ExiledSectorSierraTinker.TOPICS.stream().filter(later -> !later.equals(topic))
+                    .forEach(other -> assertFalse(run(ExiledSectorSierraTinker.NEXT, other), topic + " before " + other));
+            assertTrue(run(ExiledSectorSierraTinker.GIVE, topic), topic);
+        }
+
+        assertNull(ExiledSectorSierraTinker.nextTopic(mockSector.sector.getMemoryWithoutUpdate(), mockSector.playerFleet()));
+    }
+
+    @Test
+    void aTopicWhoseShipOrTimeIsMissingIsSkippedUntilItIsDue() {
+        sectorMemory.put(ExiledSectorSierraTinker.givenFlag(ExiledSectorSierraTinker.PLEDGE), true);
+        addMember(ExiledSectorSierraTinker.RAPHAEL_HULL_ID);
+
+        assertTrue(run(ExiledSectorSierraTinker.NEXT, ExiledSectorSierraTinker.RAPHAEL));
+
+        addMember(ExiledSectorSierraTinker.VOW_HULL_ID);
+        assertTrue(run(ExiledSectorSierraTinker.NEXT, ExiledSectorSierraTinker.VOW));
+        assertFalse(run(ExiledSectorSierraTinker.NEXT, ExiledSectorSierraTinker.RAPHAEL));
+    }
+
+    @Test
+    void theGivenFlagsKeepTheirSavedNames() {
+        assertEquals("$exiledSector_sierraTinkeredPledge", ExiledSectorSierraTinker.givenFlag(ExiledSectorSierraTinker.PLEDGE));
+        assertEquals("$exiledSector_sierraTinkeredMusing", ExiledSectorSierraTinker.givenFlag(ExiledSectorSierraTinker.MUSING));
     }
 
     @Test

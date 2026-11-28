@@ -4,7 +4,7 @@
   "steps": [
     {"step": "wait", "seconds": 3},
     {"step": "ignoreErrorsSoFar"},
-    {"step": "addShip", "variant": "sotf_pledge_Base", "name": "ISS Pledge", "flagship": true},
+    {"step": "addShip", "variant": "sotf_pledge_Base", "name": "ISS Pledge", "captain": "sotf_sierra"},
     {"step": "passDays", "days": 1},
     {"step": "openRuleDialog", "trigger": "SierraConvOpen"},
     {"step": "wait", "seconds": 1},

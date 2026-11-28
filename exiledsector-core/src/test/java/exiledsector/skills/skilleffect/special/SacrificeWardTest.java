@@ -48,6 +48,20 @@ class SacrificeWardTest {
     }
 
     @Test
+    void aPositiveGrantStillAppliesAsTheOneFurthestFromZero() {
+        List<Object> listeners = new ArrayList<>();
+        ShipAPI ally = ally(listeners);
+
+        SacrificeWard ward = SacrificeWard.refresh(ally, 10f, 20f);
+        assertEquals(10f, ward.appliedPercent());
+
+        SacrificeWard.refresh(ally, 25f, 5f);
+        assertEquals(25f, ward.appliedPercent());
+        ward.advance(5f);
+        assertEquals(10f, ward.appliedPercent());
+    }
+
+    @Test
     void theWardEndsAfterItsDurationAndRemovesItself() {
         List<Object> listeners = new ArrayList<>();
         ShipAPI ally = ally(listeners);

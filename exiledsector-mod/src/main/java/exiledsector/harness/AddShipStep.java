@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
+import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
@@ -46,14 +47,15 @@ final class AddShipStep extends CampaignStep {
         }
     }
 
-    record Loadout(String shipName, Fitting fitting, boolean flagship, boolean replaceFleet) {
+    record Loadout(String shipName, Fitting fitting, boolean flagship, boolean replaceFleet, String captainId) {
 
-        static final Loadout STOCK = new Loadout(null, Fitting.STOCK, false, false);
+        static final Loadout STOCK = new Loadout(null, Fitting.STOCK, false, false, null);
 
         static Loadout parse(JSONObject step) throws JSONException {
             String shipName = step.optString("name", "");
+            String captainId = step.optString("captain", "");
             return new Loadout(shipName.isEmpty() ? null : shipName, Fitting.parse(step), step.optBoolean("flagship", false),
-                    step.optBoolean("replaceFleet", false));
+                    step.optBoolean("replaceFleet", false), captainId.isEmpty() ? null : captainId);
         }
     }
 
@@ -67,8 +69,11 @@ final class AddShipStep extends CampaignStep {
 
     AddShipStep(String variantId, int count, Loadout loadout) {
         HarnessScenario.requirePositive("addShip needs a count", count);
-        if (count > 1 && (loadout.flagship() || loadout.shipName() != null)) {
-            throw new IllegalArgumentException("addShip with a name or as the flagship adds one ship, not " + count);
+        if (count > 1 && (loadout.flagship() || loadout.shipName() != null || loadout.captainId() != null)) {
+            throw new IllegalArgumentException("addShip with a name, a captain or as the flagship adds one ship, not " + count);
+        }
+        if (loadout.flagship() && loadout.captainId() != null) {
+            throw new IllegalArgumentException("addShip as the flagship seats the player, so it takes no captain");
         }
         this.variantId = variantId;
         this.count = count;
@@ -78,13 +83,17 @@ final class AddShipStep extends CampaignStep {
     @Override
     public String name() {
         return "addShip " + count + " " + variantId + (loadout.shipName() == null ? "" : " as " + loadout.shipName())
-                + (loadout.flagship() ? " (flagship)" : "");
+                + (loadout.flagship() ? " (flagship)" : "") + (loadout.captainId() == null ? "" : " captained by " + loadout.captainId());
     }
 
     @Override
     protected StepOutcome advanceInCampaign(StepContext context) {
         if (!Global.getSettings().doesVariantExist(variantId)) {
             return StepOutcome.failed("no ship variant \"" + variantId + "\"");
+        }
+        PersonAPI captain = loadout.captainId() == null ? null : Global.getSector().getImportantPeople().getPerson(loadout.captainId());
+        if (loadout.captainId() != null && captain == null) {
+            return StepOutcome.failed("no important person \"" + loadout.captainId() + "\"");
         }
         CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
         FleetDataAPI fleetData = playerFleet.getFleetData();
@@ -105,6 +114,9 @@ final class AddShipStep extends CampaignStep {
         if (loadout.flagship()) {
             makeFlagship(playerFleet, lastAdded);
         }
+        if (captain != null) {
+            lastAdded.setCaptain(captain);
+        }
         int removed = 0;
         if (loadout.replaceFleet()) {
             for (FleetMemberAPI previous : previousMembers) {
@@ -115,6 +127,7 @@ final class AddShipStep extends CampaignStep {
         fleetData.setSyncNeeded();
         return StepOutcome.passed("added " + String.join(", ", added) + " to the player fleet"
                 + (loadout.flagship() ? " as the flagship" : "")
+                + (captain == null ? "" : " captained by " + captain.getNameString())
                 + (removed > 0 ? ", removed the " + removed + " ships it had" : "")
                 + (skipped.isEmpty() ? "" : "; skipped unknown " + String.join(", ", skipped)));
     }

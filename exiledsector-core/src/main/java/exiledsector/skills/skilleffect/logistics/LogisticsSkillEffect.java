@@ -10,6 +10,7 @@ import exiledsector.skills.skilleffect.DerivedStatEffect;
 import exiledsector.skills.skilleffect.EffectBacking;
 import exiledsector.skills.skilleffect.EffectText;
 import exiledsector.skills.skilleffect.GatedStatEffect;
+import exiledsector.skills.skilleffect.MaxCrewSteps;
 import exiledsector.skills.skilleffect.PerCountPercentEffect;
 import exiledsector.skills.skilleffect.PerDModMultEffect;
 import exiledsector.skills.skilleffect.StatMode;
@@ -340,9 +341,7 @@ public enum LogisticsSkillEffect implements BackedSkillEffect {
     }
 
     private static void applyCrewGroundSupport(MutableShipStatsAPI stats, String modId, float magnitude) {
-        ShipVariantAPI variant = stats.getVariant();
-        if (variant == null || variant.getHullSpec() == null) return;
-        float maxCrew = (int) stats.getMaxCrewMod().computeEffective(variant.getHullSpec().getMaxCrew());
+        float maxCrew = MaxCrewSteps.effectiveMaxCrew(stats);
         stats.getDynamic().getMod(Stats.FLEET_GROUND_SUPPORT).modifyFlat(modId + CREW_GROUND_SUPPORT_SUFFIX, maxCrew * magnitude / 100f);
     }
 

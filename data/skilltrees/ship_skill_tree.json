@@ -19263,7 +19263,7 @@
 			"y": -25562,
 			"innerRadius": 2650,
 			"outerRadius": 2750,
-			"ringArtPath": "graphics/planets/ring_band_asteroids.png",
+			"ringArtPath": "graphics/exiledSector/scenery/rings/ring_band_asteroids.png",
 			"rotationSpeed": -1.3,
 			"tags": [
 				"ix_battlegroup"
@@ -19276,7 +19276,7 @@
 			"y": 17125,
 			"innerRadius": 2550,
 			"outerRadius": 2650,
-			"ringArtPath": "graphics/planets/ring_band_asteroids.png",
+			"ringArtPath": "graphics/exiledSector/scenery/rings/ring_band_asteroids.png",
 			"rotationSpeed": 0.8,
 			"tags": [
 				"luddic"

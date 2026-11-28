@@ -3940,12 +3940,12 @@ effect|STARDUST_REGENERATION_PERCENT|12.5	0	<good>12.5%</good> increased stardus
 effect|STARDUST_REGENERATION_PERCENT|100.0	0	<good>100%</good> increased stardust regeneration.
 effect|STARDUST_REGENERATION_PERCENT|-10.0	0	<bad>10%</bad> reduced stardust regeneration.
 effect|STARDUST_REGENERATION_PERCENT|-12.5	0	<bad>12.5%</bad> reduced stardust regeneration.
-effect|STEADY_AI|1.0	0	This ship's AI fights as Steady.
-effect|STEADY_AI|10.0	0	This ship's AI fights as Steady.
-effect|STEADY_AI|12.5	0	This ship's AI fights as Steady.
-effect|STEADY_AI|100.0	0	This ship's AI fights as Steady.
-effect|STEADY_AI|-10.0	0	This ship's AI fights as Steady.
-effect|STEADY_AI|-12.5	0	This ship's AI fights as Steady.
+effect|STEADY_AI|1.0	0	This ship's AI core fights as Steady.
+effect|STEADY_AI|10.0	0	This ship's AI core fights as Steady.
+effect|STEADY_AI|12.5	0	This ship's AI core fights as Steady.
+effect|STEADY_AI|100.0	0	This ship's AI core fights as Steady.
+effect|STEADY_AI|-10.0	0	This ship's AI core fights as Steady.
+effect|STEADY_AI|-12.5	0	This ship's AI core fights as Steady.
 effect|STRIKECRAFT_DAMAGE_PER_LOST_STRIKECRAFT_PERCENT|1.0	0	Strikecraft launched from this ship deal <good>1%</good> increased damage for each strikecraft this ship lost in the last <hl>20</hl> seconds, up to a maximum of <hl>20</hl> strikecraft.
 effect|STRIKECRAFT_DAMAGE_PER_LOST_STRIKECRAFT_PERCENT|10.0	0	Strikecraft launched from this ship deal <good>10%</good> increased damage for each strikecraft this ship lost in the last <hl>20</hl> seconds, up to a maximum of <hl>20</hl> strikecraft.
 effect|STRIKECRAFT_DAMAGE_PER_LOST_STRIKECRAFT_PERCENT|12.5	0	Strikecraft launched from this ship deal <good>12.5%</good> increased damage for each strikecraft this ship lost in the last <hl>20</hl> seconds, up to a maximum of <hl>20</hl> strikecraft.
@@ -9324,55 +9324,55 @@ integrated|escort_package|CAPITAL_SHIP|3	0	While within <hl>700</hl> su of a lar
 integrated|escort_package|CAPITAL_SHIP|4	0	While within <hl>700</hl> su of a larger friendly ship, up to <builtIn>10%</builtIn> reduced damage taken by shields and armor, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
 flavour|escort_rewrites	0	"The Cause does not accept mediocrity. The proxies shall serve with distinction."
 flavourAutomated|escort_rewrites	0	"The Cause does not accept mediocrity. The proxies shall serve with distinction."
-type|escort_rewrites|null|0	0	This ship's AI fights as Steady.
+type|escort_rewrites|null|0	0	This ship's AI core fights as Steady.
 type|escort_rewrites|null|1	0	<good>+100</good> to point-defense weapon range.
-type|escort_rewrites|FRIGATE|0	0	This ship's AI fights as Steady.
+type|escort_rewrites|FRIGATE|0	0	This ship's AI core fights as Steady.
 type|escort_rewrites|FRIGATE|1	0	<good>+100</good> to point-defense weapon range.
-type|escort_rewrites|DESTROYER|0	0	This ship's AI fights as Steady.
+type|escort_rewrites|DESTROYER|0	0	This ship's AI core fights as Steady.
 type|escort_rewrites|DESTROYER|1	0	<good>+100</good> to point-defense weapon range.
-type|escort_rewrites|CRUISER|0	0	This ship's AI fights as Steady.
+type|escort_rewrites|CRUISER|0	0	This ship's AI core fights as Steady.
 type|escort_rewrites|CRUISER|1	0	<good>+100</good> to point-defense weapon range.
-type|escort_rewrites|CAPITAL_SHIP|0	0	This ship's AI fights as Steady.
+type|escort_rewrites|CAPITAL_SHIP|0	0	This ship's AI core fights as Steady.
 type|escort_rewrites|CAPITAL_SHIP|1	0	<good>+100</good> to point-defense weapon range.
-integrable|escort_rewrites|null|0	0	This ship's AI fights as Steady.
+integrable|escort_rewrites|null|0	0	This ship's AI core fights as Steady.
 integrable|escort_rewrites|null|1	0	<good>+100</good> to point-defense weapon range.
 integrable|escort_rewrites|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|escort_rewrites|null|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|escort_rewrites|null|4	0	Instead grants <builtIn>+150</builtIn> to point-defense weapon range.
-integrable|escort_rewrites|FRIGATE|0	0	This ship's AI fights as Steady.
+integrable|escort_rewrites|FRIGATE|0	0	This ship's AI core fights as Steady.
 integrable|escort_rewrites|FRIGATE|1	0	<good>+100</good> to point-defense weapon range.
 integrable|escort_rewrites|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|escort_rewrites|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|escort_rewrites|FRIGATE|4	0	Instead grants <builtIn>+150</builtIn> to point-defense weapon range.
-integrable|escort_rewrites|DESTROYER|0	0	This ship's AI fights as Steady.
+integrable|escort_rewrites|DESTROYER|0	0	This ship's AI core fights as Steady.
 integrable|escort_rewrites|DESTROYER|1	0	<good>+100</good> to point-defense weapon range.
 integrable|escort_rewrites|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|escort_rewrites|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|escort_rewrites|DESTROYER|4	0	Instead grants <builtIn>+150</builtIn> to point-defense weapon range.
-integrable|escort_rewrites|CRUISER|0	0	This ship's AI fights as Steady.
+integrable|escort_rewrites|CRUISER|0	0	This ship's AI core fights as Steady.
 integrable|escort_rewrites|CRUISER|1	0	<good>+100</good> to point-defense weapon range.
 integrable|escort_rewrites|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|escort_rewrites|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|escort_rewrites|CRUISER|4	0	Instead grants <builtIn>+150</builtIn> to point-defense weapon range.
-integrable|escort_rewrites|CAPITAL_SHIP|0	0	This ship's AI fights as Steady.
+integrable|escort_rewrites|CAPITAL_SHIP|0	0	This ship's AI core fights as Steady.
 integrable|escort_rewrites|CAPITAL_SHIP|1	0	<good>+100</good> to point-defense weapon range.
 integrable|escort_rewrites|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|escort_rewrites|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|escort_rewrites|CAPITAL_SHIP|4	0	Instead grants <builtIn>+150</builtIn> to point-defense weapon range.
 integrated|escort_rewrites|null|0	0	<builtIn>Integrated</builtIn>
-integrated|escort_rewrites|null|1	0	This ship's AI fights as Steady.
+integrated|escort_rewrites|null|1	0	This ship's AI core fights as Steady.
 integrated|escort_rewrites|null|2	0	<builtIn>+150</builtIn> to point-defense weapon range.
 integrated|escort_rewrites|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|escort_rewrites|FRIGATE|1	0	This ship's AI fights as Steady.
+integrated|escort_rewrites|FRIGATE|1	0	This ship's AI core fights as Steady.
 integrated|escort_rewrites|FRIGATE|2	0	<builtIn>+150</builtIn> to point-defense weapon range.
 integrated|escort_rewrites|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|escort_rewrites|DESTROYER|1	0	This ship's AI fights as Steady.
+integrated|escort_rewrites|DESTROYER|1	0	This ship's AI core fights as Steady.
 integrated|escort_rewrites|DESTROYER|2	0	<builtIn>+150</builtIn> to point-defense weapon range.
 integrated|escort_rewrites|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|escort_rewrites|CRUISER|1	0	This ship's AI fights as Steady.
+integrated|escort_rewrites|CRUISER|1	0	This ship's AI core fights as Steady.
 integrated|escort_rewrites|CRUISER|2	0	<builtIn>+150</builtIn> to point-defense weapon range.
 integrated|escort_rewrites|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|escort_rewrites|CAPITAL_SHIP|1	0	This ship's AI fights as Steady.
+integrated|escort_rewrites|CAPITAL_SHIP|1	0	This ship's AI core fights as Steady.
 integrated|escort_rewrites|CAPITAL_SHIP|2	0	<builtIn>+150</builtIn> to point-defense weapon range.
 flavour|executors_decree	0	A standing decree of the Supreme Executor names retreat as treason. It has no provision for appeal.
 type|executors_decree|null|0	0	This ship can't retreat.
@@ -12603,10 +12603,15 @@ type|killing_quells_the_static|CAPITAL_SHIP|0	0	Successful cyberwarfare intrusio
 flavour|kindred_shunt	0	"They will not have you."
 flavourAutomated|kindred_shunt	0	"They will not have you."
 type|kindred_shunt|null|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+type-detail|kindred_shunt|null|0	0	Restricted to <hl>hull sizes</hl>: Frigate, Destroyer, Cruiser.
 type|kindred_shunt|FRIGATE|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+type-detail|kindred_shunt|FRIGATE|0	0	Restricted to <hl>hull sizes</hl>: Frigate, Destroyer, Cruiser.
 type|kindred_shunt|DESTROYER|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+type-detail|kindred_shunt|DESTROYER|0	0	Restricted to <hl>hull sizes</hl>: Frigate, Destroyer, Cruiser.
 type|kindred_shunt|CRUISER|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+type-detail|kindred_shunt|CRUISER|0	0	Restricted to <hl>hull sizes</hl>: Frigate, Destroyer, Cruiser.
 type|kindred_shunt|CAPITAL_SHIP|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
+type-detail|kindred_shunt|CAPITAL_SHIP|0	0	Restricted to <hl>hull sizes</hl>: Frigate, Destroyer, Cruiser.
 integrable|kindred_shunt|null|0	0	When the fleet's flagship falls below <good>50%</good> hull, this ship phases to its side and gains hard flux equal to <hl>30%</hl> of its flux capacity on arrival, at most once every <hl>45</hl> seconds.
 integrable|kindred_shunt|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|kindred_shunt|null|2	0	<muted>When integrated, for 2 story points:</muted>

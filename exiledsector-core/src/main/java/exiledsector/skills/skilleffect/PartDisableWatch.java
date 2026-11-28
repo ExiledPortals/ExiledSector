@@ -1,16 +1,19 @@
 package exiledsector.skills.skilleffect;
 
 import com.fs.starfarer.api.combat.CombatEntityAPI;
+import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI.ShipEngineAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
+import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
+import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
 
-public final class PartDisableWatch implements DamageListener {
+public final class PartDisableWatch implements DamageTakenModifier, DamageListener {
 
     public interface Reaction {
         void onEnemyPartDisabled(ShipAPI enemy);
@@ -45,6 +48,12 @@ public final class PartDisableWatch implements DamageListener {
                 reaction.onEnemyPartDisabled(enemy);
             }
         }
+    }
+
+    @Override
+    public String modifyDamageTaken(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
+        refreshFindingNewlyDisabled();
+        return null;
     }
 
     @Override

@@ -36,14 +36,13 @@ final class KindredShuntListener extends ShipCombatListener implements Advanceab
     }
 
     static Vector2f arrivalPoint(Vector2f flagshipLocation, float flagshipRadius, Vector2f shipLocation, float shipRadius) {
-        float deltaX = shipLocation.x - flagshipLocation.x;
-        float deltaY = shipLocation.y - flagshipLocation.y;
-        float length = (float) Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-        float standOff = flagshipRadius + shipRadius + ARRIVAL_GAP;
-        if (length <= 0f) {
-            return new Vector2f(flagshipLocation.x + standOff, flagshipLocation.y);
+        Vector2f outward = Vector2f.sub(shipLocation, flagshipLocation, null);
+        if (outward.lengthSquared() <= 0f) {
+            outward.set(1f, 0f);
         }
-        return new Vector2f(flagshipLocation.x + deltaX / length * standOff, flagshipLocation.y + deltaY / length * standOff);
+        outward.normalise(outward);
+        outward.scale(flagshipRadius + shipRadius + ARRIVAL_GAP);
+        return Vector2f.add(flagshipLocation, outward, null);
     }
 
     static float hardFluxToBuild(float maxFlux, float currentFlux) {
@@ -71,7 +70,7 @@ final class KindredShuntListener extends ShipCombatListener implements Advanceab
 
     private boolean canShunt() {
         FluxTrackerAPI flux = ownerShip.getFluxTracker();
-        return ownerIsAliveNotHulk() && !ownerShip.isCapital() && !ownerShip.isRetreating() && !ownerShip.isPhased()
+        return ownerIsAliveNotHulk() && !ownerShip.isRetreating() && !ownerShip.isPhased()
                 && ownerShip.getParentStation() == null && flux != null && !flux.isOverloadedOrVenting();
     }
 
@@ -83,31 +82,31 @@ final class KindredShuntListener extends ShipCombatListener implements Advanceab
     private void continueShunt(float amount) {
         shuntSeconds += amount;
         if (!ownerIsAliveNotHulk() || !CombatQueries.isAliveNotHulk(shuntTarget) || shuntSeconds > MAX_SHUNT_SECONDS) {
-            finishShunt();
+            finishShunt(false);
             return;
         }
         ForcedPhase.hold(ownerShip);
         Vector2f location = ownerShip.getLocation();
         Vector2f destination = arrivalPoint(shuntTarget.getLocation(), shuntTarget.getCollisionRadius(), location,
                 ownerShip.getCollisionRadius());
-        float deltaX = destination.x - location.x;
-        float deltaY = destination.y - location.y;
-        float distance = (float) Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+        Vector2f toDestination = Vector2f.sub(destination, location, null);
+        float distance = toDestination.length();
         float step = SHUNT_SPEED * amount;
         ownerShip.getVelocity().set(shuntTarget.getVelocity());
         if (distance <= step) {
             location.set(destination);
-            finishShunt();
+            finishShunt(true);
             return;
         }
-        location.set(location.x + deltaX / distance * step, location.y + deltaY / distance * step);
+        toDestination.scale(step / distance);
+        Vector2f.add(location, toDestination, location);
     }
 
-    private void finishShunt() {
+    private void finishShunt(boolean arrived) {
         shuntTarget = null;
         ForcedPhase.release(ownerShip);
         FluxTrackerAPI flux = ownerShip.getFluxTracker();
-        if (flux != null && ownerIsAliveNotHulk()) {
+        if (arrived && flux != null && ownerIsAliveNotHulk()) {
             flux.increaseFlux(hardFluxToBuild(flux.getMaxFlux(), flux.getCurrFlux()), true);
         }
     }

@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.skills.skilleffect.PhaseCloak;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.StatMods;
 import exiledsector.skills.skilleffect.TickTimer;
@@ -27,7 +28,7 @@ final class WreckShelterListener extends ShipCombatListener implements Advanceab
 
     @Override
     public void advance(float amount) {
-        if (ownerShip.getPhaseCloak() == null) {
+        if (PhaseCloak.of(ownerShip) == null) {
             return;
         }
         if (!checkTimer.advance(amount)) {

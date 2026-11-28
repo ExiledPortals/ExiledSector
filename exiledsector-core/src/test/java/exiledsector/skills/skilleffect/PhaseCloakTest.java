@@ -1,4 +1,4 @@
-package exiledsector.skills.skilleffect.phase;
+package exiledsector.skills.skilleffect;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI;

@@ -41,6 +41,7 @@ import exiledsector.loot.BattleLootTrigger;
 import exiledsector.loot.LootScreenTrigger;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.ItemModifiers;
+import exiledsector.items.modifier.ModifierIdAliases;
 import exiledsector.items.name.ItemNames;
 import exiledsector.items.ItemIdAliases;
 import exiledsector.items.ItemSaveAliases;
@@ -94,6 +95,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         ThemeTags.load();
         DOMAINS.forEach(ExiledSectorDomain::loadData);
         ItemIdAliases.load();
+        ModifierIdAliases.load();
         ItemModifiers.load();
         ItemDefinitions.load();
         ItemImplicits.load();

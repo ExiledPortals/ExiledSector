@@ -1,5 +1,7 @@
 package exiledsector.skills.skilleffect.phase;
 
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
@@ -20,7 +22,8 @@ final class GrandEntranceListener extends ShipCombatListener implements Advancea
         super(ownerShip);
     }
 
-    static float realSeconds(float shipSeconds, float timeMult) {
+    static float realSeconds(float shipSeconds, float shipTimeMult, float engineTimeMult) {
+        float timeMult = shipTimeMult * engineTimeMult;
         return timeMult > 0f ? shipSeconds / timeMult : shipSeconds;
     }
 
@@ -39,7 +42,9 @@ final class GrandEntranceListener extends ShipCombatListener implements Advancea
             }
             stats.getMaxSpeed().modifyFlat(MOD_ID, magnitude(TOP_SPEED_KEY));
         }
-        realSecondsElapsed += realSeconds(amount, stats.getTimeMult().getModifiedValue());
+        CombatEngineAPI engine = Global.getCombatEngine();
+        float engineTimeMult = engine == null ? 1f : engine.getTimeMult().getModifiedValue();
+        realSecondsElapsed += realSeconds(amount, stats.getTimeMult().getModifiedValue(), engineTimeMult);
         if (realSecondsElapsed >= seconds || !ownerIsAliveNotHulk()) {
             finish(stats);
             return;

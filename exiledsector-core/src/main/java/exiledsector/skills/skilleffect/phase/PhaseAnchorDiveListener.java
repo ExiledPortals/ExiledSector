@@ -12,6 +12,7 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.ModSounds;
 import exiledsector.compat.CombatGlow;
 import exiledsector.i18n.Translation;
+import exiledsector.skills.skilleffect.PhaseCloak;
 import exiledsector.skills.skilleffect.special.LethalHitArbiter;
 import org.lwjgl.util.vector.Vector2f;
 

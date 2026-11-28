@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
+import exiledsector.skills.skilleffect.Countdown;
 import exiledsector.skills.skilleffect.PartDisableWatch;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
@@ -14,6 +15,10 @@ import exiledsector.skills.skilleffect.special.IntrusionListener;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
 import org.lwjgl.util.vector.Vector2f;
+
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
 
 final class SabotageListener extends ShipCombatListener implements DamageDealtModifier, PartDisableWatch.Reaction, AdvanceableListener {
 
@@ -25,7 +30,8 @@ final class SabotageListener extends ShipCombatListener implements DamageDealtMo
             ScaledBonus.percent(WeaponStatFamily.DAMAGE.target(WeaponScope.ALL), DAMAGE_PERCENT_KEY),
             ScaledBonus.fixed(Maneuverability.target(), StatMode.PERCENT, MANEUVERABILITY_PERCENT));
 
-    private float remainingSeconds;
+    private final Set<ShipAPI> watchedTargets = Collections.newSetFromMap(new IdentityHashMap<>());
+    private final Countdown buff = new Countdown();
 
     SabotageListener(ShipAPI ownerShip) {
         super(ownerShip, MOD_ID_PREFIX);
@@ -33,12 +39,14 @@ final class SabotageListener extends ShipCombatListener implements DamageDealtMo
     }
 
     float remainingSeconds() {
-        return remainingSeconds;
+        return buff.secondsLeft();
     }
 
     @Override
     public String modifyDamageDealt(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
-        PartDisableWatch.watch(ownerShip, target);
+        if (target instanceof ShipAPI targetShip && !targetShip.isFighter() && watchedTargets.add(targetShip)) {
+            PartDisableWatch.watch(ownerShip, targetShip);
+        }
         return null;
     }
 
@@ -47,20 +55,19 @@ final class SabotageListener extends ShipCombatListener implements DamageDealtMo
         if (!ownerIsAliveNotHulk()) {
             return;
         }
-        if (remainingSeconds <= 0f) {
+        if (!buff.isRunning()) {
             SABOTAGE_BONUS.apply(ownerShip.getMutableStats(), modId, 1f);
         }
-        remainingSeconds = SECONDS;
+        buff.start(SECONDS);
     }
 
     @Override
     public void advance(float amount) {
-        if (remainingSeconds <= 0f) {
+        if (!buff.isRunning()) {
             return;
         }
-        remainingSeconds -= amount;
-        if (remainingSeconds <= 0f) {
-            remainingSeconds = 0f;
+        buff.advance(amount);
+        if (!buff.isRunning()) {
             SABOTAGE_BONUS.remove(ownerShip.getMutableStats(), modId);
         }
     }

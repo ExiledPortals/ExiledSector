@@ -10,6 +10,7 @@ import com.fs.starfarer.api.combat.ShipwideAIFlags;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.util.IntervalUtil;
 import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.skills.skilleffect.PhaseCloak;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -103,8 +104,8 @@ final class RamPilotListener extends ShipCombatListener implements AdvanceableLi
         if (!CombatQueries.withinRadius(ownerShip.getLocation(), target.getLocation(), defenseDropRange)) {
             return;
         }
-        ShipSystemAPI phaseCloak = ownerShip.getPhaseCloak();
-        if (phaseCloak != null) {
+        ShipSystemAPI phaseCloak = PhaseCloak.of(ownerShip);
+        if (phaseCloak != null && ownerShip.isPhased()) {
             holdPhaseUntilInside(phaseCloak, target);
             return;
         }
@@ -120,15 +121,16 @@ final class RamPilotListener extends ShipCombatListener implements AdvanceableLi
     }
 
     private void holdPhaseUntilInside(ShipSystemAPI phaseCloak, ShipAPI target) {
-        if (!ownerShip.isPhased() || phaseCloak.isChargedown()) {
+        if (phaseCloak.isChargedown()) {
             return;
         }
         float touchingRange = ownerShip.getCollisionRadius() + target.getCollisionRadius();
+        ShipCommand toggle = PhaseCloak.toggleCommand(ownerShip, phaseCloak);
         if (CombatQueries.withinRadius(ownerShip.getLocation(), target.getLocation(), touchingRange)
                 && CombatQueries.boundsOverlap(ownerShip, target)) {
-            ownerShip.giveCommand(ShipCommand.TOGGLE_SHIELD_OR_PHASE_CLOAK, null, 0);
+            ownerShip.giveCommand(toggle, null, 0);
         } else {
-            ownerShip.blockCommandForOneFrame(ShipCommand.TOGGLE_SHIELD_OR_PHASE_CLOAK);
+            ownerShip.blockCommandForOneFrame(toggle);
         }
     }
 

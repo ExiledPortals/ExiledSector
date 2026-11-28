@@ -1,20 +1,16 @@
 package exiledsector.skills.skilleffect.defense;
 
 import com.fs.starfarer.api.combat.BeamAPI;
-import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
 import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.ShipCombatListener;
-import exiledsector.skills.skilleffect.SkillEffectSupport;
-import org.lwjgl.util.vector.Vector2f;
+import exiledsector.skills.skilleffect.DamageTakenReductionListener;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
 
-final class FamiliarFoeListener extends ShipCombatListener implements DamageTakenModifier {
+final class FamiliarFoeListener extends DamageTakenReductionListener {
 
     static final String PERCENT_PER_HIT_KEY = "exiledSector_familiarFoePercentPerHit";
     static final float MAX_REDUCTION_PERCENT = 30f;
@@ -25,10 +21,10 @@ final class FamiliarFoeListener extends ShipCombatListener implements DamageTake
     private final Map<ShipAPI, Float> lastBeamCountSeconds = new IdentityHashMap<>();
 
     FamiliarFoeListener(ShipAPI ownerShip) {
-        super(ownerShip, MOD_ID_PREFIX);
+        super(ownerShip, MOD_ID_PREFIX, PERCENT_PER_HIT_KEY);
     }
 
-    static float reductionPercent(int hitsLanded, float percentPerHit) {
+    static float reductionAfterHits(int hitsLanded, float percentPerHit) {
         return Math.max(0f, Math.min(MAX_REDUCTION_PERCENT, hitsLanded * percentPerHit));
     }
 
@@ -41,22 +37,21 @@ final class FamiliarFoeListener extends ShipCombatListener implements DamageTake
     }
 
     @Override
-    public String modifyDamageTaken(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
-        if (target != ownerShip) {
-            return null;
-        }
-        ShipAPI attacker = CombatQueries.owningShip(CombatQueries.attackingShip(null, param));
-        float percentPerHit = magnitude(PERCENT_PER_HIT_KEY);
-        if (attacker == null || percentPerHit <= 0f || !CombatQueries.isHostile(ownerShip, attacker)) {
-            return null;
-        }
-        float reduction = reductionPercent(hitsLandedBy(attacker), percentPerHit);
+    protected boolean isReducedHit(Object param, DamageAPI damage, boolean shieldHit) {
+        ShipAPI attacker = attackerOf(param);
+        return attacker != null && CombatQueries.isHostile(ownerShip, attacker);
+    }
+
+    @Override
+    protected float reductionPercent(Object param, float percentPerHit) {
+        ShipAPI attacker = attackerOf(param);
+        float reduction = reductionAfterHits(hitsLandedBy(attacker), percentPerHit);
         count(attacker, param instanceof BeamAPI);
-        if (reduction <= 0f) {
-            return null;
-        }
-        damage.getModifier().modifyMult(modId, SkillEffectSupport.reductionMult(reduction));
-        return modId;
+        return reduction;
+    }
+
+    private static ShipAPI attackerOf(Object param) {
+        return CombatQueries.owningShip(CombatQueries.attackingShip(null, param));
     }
 
     private void count(ShipAPI attacker, boolean beam) {

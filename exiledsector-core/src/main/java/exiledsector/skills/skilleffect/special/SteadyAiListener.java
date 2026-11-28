@@ -1,5 +1,6 @@
 package exiledsector.skills.skilleffect.special;
 
+import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipAIConfig;
 import com.fs.starfarer.api.combat.ShipAIPlugin;
 import com.fs.starfarer.api.combat.ShipAPI;
@@ -21,14 +22,18 @@ final class SteadyAiListener extends ShipCombatListener implements AdvanceableLi
 
     @Override
     public void advance(float amount) {
-        if (checkTimer.advance(amount)) {
+        if (checkTimer.advance(amount) && isAiCore(ownerShip.getCaptain())) {
             makeSteady(ownerShip.getShipAI());
         }
     }
 
+    static boolean isAiCore(PersonAPI captain) {
+        return captain != null && captain.isAICore();
+    }
+
     static boolean makeSteady(ShipAIPlugin shipAi) {
         ShipAIConfig config = shipAi == null ? null : shipAi.getConfig();
-        if (config == null || Personalities.STEADY.equals(config.personalityOverride)) {
+        if (config == null || config.personalityOverride != null) {
             return false;
         }
         config.personalityOverride = Personalities.STEADY;

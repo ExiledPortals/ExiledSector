@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipCommand;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
+import com.fs.starfarer.api.combat.ShipSystemSpecAPI;
 import com.fs.starfarer.api.combat.ShipwideAIFlags.AIFlags;
 import com.fs.starfarer.api.combat.ShipwideAIFlags;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
@@ -319,6 +320,33 @@ class RamPilotListenerTest {
         when(rammer.getExactBounds()).thenReturn(insideBounds);
         listener.advance(0.01f);
         verify(rammer).giveCommand(ShipCommand.TOGGLE_SHIELD_OR_PHASE_CLOAK, null, 0);
+    }
+
+    @Test
+    void aConcordShiftShipLowersItsShieldUntilPhasedThenHoldsItsSystemPhase() {
+        ShipAPI rammer = rammer();
+        ShipSystemSpecAPI concordSpec = mock(ShipSystemSpecAPI.class);
+        when(concordSpec.isPhaseCloak()).thenReturn(true);
+        ShipSystemAPI concordShift = mock(ShipSystemAPI.class);
+        when(concordShift.getSpecAPI()).thenReturn(concordSpec);
+        when(rammer.getSystem()).thenReturn(concordShift);
+        ShieldAPI shield = mock(ShieldAPI.class);
+        when(shield.isOn()).thenReturn(true);
+        when(rammer.getShield()).thenReturn(shield);
+        BoundsAPI rammerBounds = square(0f, 0f, 20f);
+        when(rammer.getExactBounds()).thenReturn(rammerBounds);
+        ShipAPI target = enemy(HullSize.CRUISER, 100f, 0f);
+        BoundsAPI targetBounds = square(100f, 0f, 40f);
+        when(target.getExactBounds()).thenReturn(targetBounds);
+        RamPilotListener listener = new RamPilotListener(rammer);
+
+        listener.advance(0.01f);
+        verify(rammer).giveCommand(ShipCommand.TOGGLE_SHIELD_OR_PHASE_CLOAK, null, 0);
+
+        when(rammer.isPhased()).thenReturn(true);
+        listener.advance(0.01f);
+        verify(rammer).blockCommandForOneFrame(ShipCommand.USE_SYSTEM);
+        verify(rammer, never()).giveCommand(ShipCommand.USE_SYSTEM, null, 0);
     }
 
     @Test

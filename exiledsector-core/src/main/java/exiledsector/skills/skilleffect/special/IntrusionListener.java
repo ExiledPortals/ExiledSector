@@ -16,9 +16,11 @@ import exiledsector.skills.skilleffect.SkillEffectSupport;
 import exiledsector.skills.skilleffect.TickTimer;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class IntrusionListener extends ShipCombatListener implements AdvanceableListener, ShipDestructionWatch.Subscriber {
 
@@ -30,21 +32,25 @@ public final class IntrusionListener extends ShipCombatListener implements Advan
     static final String KILL_RESET_KEY = "exiledSector_intrusionKillReset";
     static final String COOLDOWN_PERCENT_KEY = "exiledSector_intrusionCooldownPercent";
     static final String RANGE_PERCENT_KEY = "exiledSector_intrusionRangePercent";
+    static final List<String> SHIP_INTRUSION_MODIFIER_KEYS = List.of(STRENGTH_PERCENT_KEY, HARD_FLUX_PERCENT_KEY, CHAIN_TARGETS_KEY,
+            TURN_TOWARD_SECONDS_KEY, KILL_RESET_KEY, COOLDOWN_PERCENT_KEY, RANGE_PERCENT_KEY);
+    static final List<String> FIGHTER_OVERRIDE_MODIFIER_KEYS = List.of(KILL_RESET_KEY, RANGE_PERCENT_KEY);
     static final float CHAIN_RANGE_SHARE = 0.7f;
     static final float KILL_RESET_WINDOW_SECONDS = 5f;
     static final float TAKEOVER_CHECK_SECONDS = 1f;
     static final float TARGET_SEARCH_SECONDS = 0.25f;
 
-    private final List<IntrusionCycle> cycles = new ArrayList<>(2);
+    private final List<CyberwarfareCycle> cycles = new ArrayList<>(3);
     private final Map<ShipAPI, Float> hackedAt = new IdentityHashMap<>();
+    private final Set<ShipAPI> bouncedOffIce = Collections.newSetFromMap(new IdentityHashMap<>());
     private final TickTimer takeoverCheck = TickTimer.dueOnFirstAdvance(TAKEOVER_CHECK_SECONDS);
-    private boolean sawShipHackScript;
-    private float secondsUntilTargetSearch;
+    private final CyberwarfareTakeover takeover;
 
     IntrusionListener(ShipAPI ownerShip) {
         super(ownerShip);
+        takeover = new CyberwarfareTakeover(ownerShip);
         if (magnitude(MAKESHIFT_SUITE_KEY) > 0f) {
-            cycles.add(IntrusionCycle.makeshiftCyberwarfareSuite(ownerShip, magnitude(COOLDOWN_PERCENT_KEY)));
+            cycles.add(new CyberwarfareCycle(CyberwarfareAttack.MAKESHIFT_SUITE, ownerShip, magnitude(COOLDOWN_PERCENT_KEY)));
         }
         ShipDestructionWatch.subscribe(this);
     }
@@ -53,7 +59,7 @@ public final class IntrusionListener extends ShipCombatListener implements Advan
         SkillEffectSupport.ensureListener(ship, IntrusionListener.class, IntrusionListener::new);
     }
 
-    List<IntrusionCycle> cycles() {
+    List<CyberwarfareCycle> cycles() {
         return cycles;
     }
 
@@ -69,127 +75,139 @@ public final class IntrusionListener extends ShipCombatListener implements Advan
                 || ownerShip.isStationModule()) {
             return;
         }
-        checkTakeover(amount);
-        secondsUntilTargetSearch = Math.max(0f, secondsUntilTargetSearch - amount);
+        if (takeoverCheck.advance(amount)) {
+            checkTakeover();
+        }
         float scaledAmount = amount * engine.getTimeMult().getModifiedValue();
-        for (IntrusionCycle cycle : cycles) {
+        for (CyberwarfareCycle cycle : cycles) {
+            cycle.tickTargetSearch(amount);
             advanceCycle(engine, cycle, scaledAmount);
         }
     }
 
-    private void checkTakeover(float amount) {
-        if (!takeoverCheck.advance(amount)) {
-            return;
-        }
-        IntrusionCycle cyberwarfareCycle = cyberwarfareCycle();
-        if (!CyberwarfareTakeover.hasShipHackScript(ownerShip)) {
-            sawShipHackScript = false;
-            if (cyberwarfareCycle != null && !CyberwarfareTakeover.captainHasCyberwarfare(ownerShip)) {
-                cycles.remove(cyberwarfareCycle);
-            }
-            return;
-        }
-        if (cyberwarfareCycle == null && !changesHacks()) {
-            return;
-        }
-        if (cyberwarfareCycle == null && !sawShipHackScript && !CyberwarfareTakeover.ringVisualCreated(ownerShip)) {
-            sawShipHackScript = true;
-            return;
-        }
-        CyberwarfareTakeover.removeShipHackScript(ownerShip);
-        sawShipHackScript = false;
-        if (cyberwarfareCycle == null) {
-            cycles.add(IntrusionCycle.cyberwarfareProtocols(ownerShip, magnitude(COOLDOWN_PERCENT_KEY)));
+    private void checkTakeover() {
+        cycles.removeIf(cycle -> takeover.handsBack(cycle.attack()));
+        for (CyberwarfareAttack attack : takeover.takeOver(this::wantsToRun)) {
+            cycles.add(new CyberwarfareCycle(attack, ownerShip, magnitude(COOLDOWN_PERCENT_KEY)));
         }
     }
 
-    private IntrusionCycle cyberwarfareCycle() {
-        for (IntrusionCycle cycle : cycles) {
-            if (cycle.cyberwarfare()) {
-                return cycle;
+    boolean wantsToRun(CyberwarfareAttack attack) {
+        if (runs(attack)) {
+            return false;
+        }
+        boolean fighterOverride = attack == CyberwarfareAttack.FIGHTER_OVERRIDE;
+        for (String key : fighterOverride ? FIGHTER_OVERRIDE_MODIFIER_KEYS : SHIP_INTRUSION_MODIFIER_KEYS) {
+            if (magnitude(key) > 0f) {
+                return true;
             }
         }
-        return null;
-    }
-
-    boolean changesHacks() {
-        if (magnitude(STRENGTH_PERCENT_KEY) > 0f || magnitude(HARD_FLUX_PERCENT_KEY) > 0f || magnitude(CHAIN_TARGETS_KEY) > 0f
-                || magnitude(TURN_TOWARD_SECONDS_KEY) > 0f || magnitude(KILL_RESET_KEY) > 0f || magnitude(COOLDOWN_PERCENT_KEY) > 0f
-                || magnitude(RANGE_PERCENT_KEY) > 0f) {
-            return true;
+        if (fighterOverride) {
+            return false;
         }
         List<PartDisableWatch.Reaction> reactions = ownerShip.getListeners(PartDisableWatch.Reaction.class);
         return reactions != null && !reactions.isEmpty();
     }
 
-    private void advanceCycle(CombatEngineAPI engine, IntrusionCycle cycle, float scaledAmount) {
+    private boolean runs(CyberwarfareAttack attack) {
+        for (CyberwarfareCycle cycle : cycles) {
+            if (cycle.attack() == attack) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void advanceCycle(CombatEngineAPI engine, CyberwarfareCycle cycle, float scaledAmount) {
         FluxTrackerAPI flux = ownerShip.getFluxTracker();
         if (!flux.isOverloaded()) {
             cycle.countDown(scaledAmount);
         }
+        CyberwarfareAttack attack = cycle.attack();
         boolean playerShip = ownerShip == engine.getPlayerShip();
         float range = IntrusionHack.range(ownerShip, magnitude(RANGE_PERCENT_KEY));
         float cooldownReducedPercent = magnitude(COOLDOWN_PERCENT_KEY);
         ShipAPI playerTarget = playerShip ? ownerShip.getShipTarget() : null;
-        IntrusionCycle.TargetState targetState = targetState(cycle, playerTarget, range);
+        CyberwarfareCycle.TargetState targetState = targetState(attack, playerTarget, range);
         if (playerShip) {
-            cycle.showStatus(engine, targetState);
+            cycle.showStatus(ownerShip, targetState);
         }
-        if (cycle.cyberwarfare()) {
-            CyberwarfareTakeover.updateRing(ownerShip, cycle.chargedShare(ownerShip, cooldownReducedPercent), cycle.ready(), playerShip);
+        if (attack.ringVisualKey() != null) {
+            CyberwarfareTakeover.updateRing(ownerShip, attack, cycle.chargedShare(ownerShip, cooldownReducedPercent), cycle.ready(), playerShip);
+        }
+        if (attack == CyberwarfareAttack.SHIP_INTRUSION) {
             CyberwarfareTakeover.updateRangeCircle(ownerShip, range);
         }
         if (!cycle.ready() || ownerShip.isPhased() || flux.isOverloadedOrVenting()) {
             return;
         }
-        ShipAPI target;
+        ShipAPI target = null;
         if (playerShip) {
-            target = playerTarget != null && targetState == IntrusionCycle.TargetState.NONE ? playerTarget : null;
-        } else if (secondsUntilTargetSearch <= 0f) {
-            target = IntrusionHack.findTarget(ownerShip, range, cycle.profile());
-            secondsUntilTargetSearch = target == null ? TARGET_SEARCH_SECONDS : 0f;
+            target = targetState == CyberwarfareCycle.TargetState.NONE ? playerTarget : null;
+        } else if (cycle.targetSearchDue()) {
+            target = findTarget(attack, range);
+            cycle.searchAgainIn(target == null ? TARGET_SEARCH_SECONDS : 0f);
+        }
+        if (target == null) {
+            return;
+        }
+        if (attack.intrusion()) {
+            intrude(attack, target, range, cycle.penetration(ownerShip));
         } else {
-            target = null;
+            FighterOverride.execute(ownerShip, target);
         }
-        if (target != null) {
-            hack(cycle, target, range);
-            cycle.restart(ownerShip, cooldownReducedPercent);
-        }
+        cycle.restart(ownerShip, cooldownReducedPercent);
     }
 
-    private IntrusionCycle.TargetState targetState(IntrusionCycle cycle, ShipAPI playerTarget, float range) {
-        if (playerTarget == null) {
-            return IntrusionCycle.TargetState.NONE;
+    private ShipAPI findTarget(CyberwarfareAttack attack, float range) {
+        return attack.intrusion() ? IntrusionTargeting.findTarget(ownerShip, range, candidate -> canAttack(attack, candidate))
+                : FighterOverride.findTarget(ownerShip, range);
+    }
+
+    private boolean canAttack(CyberwarfareAttack attack, ShipAPI target) {
+        if (!attack.intrusion()) {
+            return FighterOverride.isValidTarget(ownerShip, target);
         }
-        if (!IntrusionHack.isValidTarget(ownerShip, playerTarget, cycle.profile())) {
-            return IntrusionCycle.TargetState.INVALID;
+        return !bouncedOffIce.contains(target) && IntrusionTargeting.isValidTarget(ownerShip, target, attack.profile());
+    }
+
+    private CyberwarfareCycle.TargetState targetState(CyberwarfareAttack attack, ShipAPI playerTarget, float range) {
+        if (playerTarget == null) {
+            return CyberwarfareCycle.TargetState.NONE;
+        }
+        if (!canAttack(attack, playerTarget)) {
+            return CyberwarfareCycle.TargetState.INVALID;
         }
         return Misc.getDistance(ownerShip.getLocation(), playerTarget.getLocation()) > range
-                ? IntrusionCycle.TargetState.OUT_OF_RANGE : IntrusionCycle.TargetState.NONE;
+                ? CyberwarfareCycle.TargetState.OUT_OF_RANGE : CyberwarfareCycle.TargetState.NONE;
     }
 
-    private void hack(IntrusionCycle cycle, ShipAPI primaryTarget, float range) {
+    private void intrude(CyberwarfareAttack attack, ShipAPI primaryTarget, float range, float penetration) {
         float strengthMult = 1f + magnitude(STRENGTH_PERCENT_KEY) / 100f;
-        float penetration = cycle.penetration(ownerShip);
-        hackOne(cycle, primaryTarget, strengthMult, penetration);
+        if (backlashedFrom(attack, primaryTarget, strengthMult, penetration)) {
+            return;
+        }
         int chainTargets = Math.round(magnitude(CHAIN_TARGETS_KEY));
         if (chainTargets <= 0) {
             return;
         }
         List<ShipAPI> candidates = CombatQueries.shipsWithin(primaryTarget.getLocation(), range * CHAIN_RANGE_SHARE,
-                other -> other != primaryTarget && IntrusionHack.isValidTarget(ownerShip, other, cycle.profile()));
+                other -> other != primaryTarget && canAttack(attack, other));
         for (ShipAPI chained : new ArrayList<>(CombatQueries.nearestFirst(candidates, primaryTarget.getLocation(), chainTargets))) {
-            hackOne(cycle, chained, strengthMult, penetration);
+            if (backlashedFrom(attack, chained, strengthMult, penetration)) {
+                return;
+            }
         }
     }
 
-    private void hackOne(IntrusionCycle cycle, ShipAPI target, float strengthMult, float penetration) {
-        IntrusionHack.Outcome outcome = IntrusionHack.execute(ownerShip, target, cycle.profile(), strengthMult, penetration);
+    private boolean backlashedFrom(CyberwarfareAttack attack, ShipAPI target, float strengthMult, float penetration) {
+        IntrusionHack.Outcome outcome = IntrusionHack.execute(ownerShip, target, attack.profile(), strengthMult, penetration);
         if (outcome == null) {
-            return;
+            return false;
         }
         if (outcome.blockedByIce()) {
-            return;
+            bouncedOffIce.add(target);
+            return true;
         }
         addHackFlux(target);
         recordHack(target);
@@ -200,6 +218,7 @@ public final class IntrusionListener extends ShipCombatListener implements Advan
         if (outcome.disabledParts() > 0) {
             PartDisableWatch.reportDisabledBy(ownerShip, target);
         }
+        return false;
     }
 
     private void addHackFlux(ShipAPI target) {
@@ -226,7 +245,7 @@ public final class IntrusionListener extends ShipCombatListener implements Advan
         for (DestroyedShip destroyed : destroyedShips) {
             Float hackTime = hackedAt.remove(destroyed.wreck());
             if (hackTime != null && now - hackTime <= KILL_RESET_WINDOW_SECONDS) {
-                for (IntrusionCycle cycle : cycles) {
+                for (CyberwarfareCycle cycle : cycles) {
                     cycle.makeReady();
                 }
             }

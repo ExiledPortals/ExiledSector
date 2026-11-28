@@ -94,6 +94,36 @@ class PartDisableWatchTest {
     }
 
     @Test
+    void aPartDisabledBeforeTheHitIsNotCreditedToTheAttacker() {
+        WeaponAPI weapon = weapon(false);
+        ShipAPI enemy = ship(1, List.of(weapon), List.of());
+        ShipAPI attacker = ship(0, List.of(), List.of());
+        PartDisableWatch.Reaction reaction = reactionOn(attacker);
+        PartDisableWatch watch = new PartDisableWatch(enemy);
+
+        when(weapon.isDisabled()).thenReturn(true);
+        watch.modifyDamageTaken(attacker, enemy, null, null, false);
+        watch.reportDamageApplied(attacker, enemy, hullHit());
+
+        verify(reaction, never()).onEnemyPartDisabled(enemy);
+    }
+
+    @Test
+    void aPartDisabledByTheHitItselfIsCreditedToTheAttacker() {
+        WeaponAPI weapon = weapon(false);
+        ShipAPI enemy = ship(1, List.of(weapon), List.of());
+        ShipAPI attacker = ship(0, List.of(), List.of());
+        PartDisableWatch.Reaction reaction = reactionOn(attacker);
+        PartDisableWatch watch = new PartDisableWatch(enemy);
+
+        watch.modifyDamageTaken(attacker, enemy, null, null, false);
+        when(weapon.isDisabled()).thenReturn(true);
+        watch.reportDamageApplied(attacker, enemy, hullHit());
+
+        verify(reaction).onEnemyPartDisabled(enemy);
+    }
+
+    @Test
     void shieldHitsDoNotScanForDisabledParts() {
         WeaponAPI weapon = weapon(false);
         ShipAPI enemy = ship(1, List.of(weapon), List.of());

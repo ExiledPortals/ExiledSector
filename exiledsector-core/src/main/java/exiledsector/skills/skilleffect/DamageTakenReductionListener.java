@@ -17,13 +17,21 @@ public abstract class DamageTakenReductionListener extends ShipCombatListener im
 
     protected abstract boolean isReducedHit(Object param, DamageAPI damage, boolean shieldHit);
 
+    protected float reductionPercent(Object param, float magnitude) {
+        return magnitude;
+    }
+
     @Override
     public final String modifyDamageTaken(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         if (target != ownerShip) {
             return null;
         }
-        float percent = magnitude(reductionPercentKey);
-        if (percent <= 0f || !isReducedHit(param, damage, shieldHit)) {
+        float magnitude = magnitude(reductionPercentKey);
+        if (magnitude <= 0f || !isReducedHit(param, damage, shieldHit)) {
+            return null;
+        }
+        float percent = reductionPercent(param, magnitude);
+        if (percent <= 0f) {
             return null;
         }
         damage.getModifier().modifyMult(modId, SkillEffectSupport.reductionMult(percent));

@@ -62,7 +62,7 @@ public final class RolledModifier {
     }
 
     private Object readResolve() {
-        String currentId = RolledLine.currentName(modifierId);
+        String currentId = ModifierIdAliases.currentId(modifierId);
         return Objects.equals(currentId, modifierId) ? this : withModifierId(currentId);
     }
 

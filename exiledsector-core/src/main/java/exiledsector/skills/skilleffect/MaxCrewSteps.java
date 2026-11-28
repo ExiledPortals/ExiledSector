@@ -17,7 +17,13 @@ public final class MaxCrewSteps {
     public static int of(MutableShipStatsAPI stats) {
         ShipVariantAPI variant = stats.getVariant();
         if (variant == null || variant.getHullSpec() == null) return 0;
-        return steps(stats.getMaxCrewMod().computeEffective(variant.getHullSpec().getMaxCrew()), variant.getHullSize());
+        return steps(effectiveMaxCrew(stats), variant.getHullSize());
+    }
+
+    public static float effectiveMaxCrew(MutableShipStatsAPI stats) {
+        ShipVariantAPI variant = stats.getVariant();
+        if (variant == null || variant.getHullSpec() == null) return 0f;
+        return (int) stats.getMaxCrewMod().computeEffective(variant.getHullSpec().getMaxCrew());
     }
 
     public static int steps(float maxCrew, HullSize hullSize) {

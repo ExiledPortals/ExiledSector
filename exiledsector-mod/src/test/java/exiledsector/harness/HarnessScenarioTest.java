@@ -109,10 +109,14 @@ class HarnessScenarioTest {
         assertEquals(List.of("addShip 1 astral_Elite as ISS Aldebaran Rising (flagship)", "levelShip 0 to 15", "buildTree from root_midline toward 2 goals",
                 "readyFleet", "readyFleet with cleared cargo", "clearFleets", "clearFleets within 2000"), names);
         AddShipStep.Fitting fitting = new AddShipStep.Fitting(true, Map.of("WS 001", "harpoon"), List.of("dagger_wing"), List.of("eccm"), 44, 0);
-        assertEquals(new AddShipStep.Loadout("ISS Aldebaran Rising", fitting, true, true), AddShipStep.Loadout.parse(new JSONObject("""
+        assertEquals(new AddShipStep.Loadout("ISS Aldebaran Rising", fitting, true, true, null), AddShipStep.Loadout.parse(new JSONObject("""
                 {"name": "ISS Aldebaran Rising", "strip": true, "weapons": {"WS 001": "harpoon"}, "wings": ["dagger_wing"], "hullMods": ["eccm"],
                  "vents": 44, "capacitors": 0, "flagship": true, "replaceFleet": true}""")));
         assertEquals(AddShipStep.Loadout.STOCK, AddShipStep.Loadout.parse(new JSONObject("{}")));
+        assertEquals("sotf_sierra", AddShipStep.Loadout.parse(new JSONObject("{\"captain\": \"sotf_sierra\"}")).captainId());
+        assertEquals("addShip 1 sotf_pledge_Base as Voidwretch captained by sotf_sierra", HarnessScenario.parse(
+                "{\"steps\": [{\"step\": \"addShip\", \"variant\": \"sotf_pledge_Base\", \"name\": \"Voidwretch\", \"captain\": \"sotf_sierra\"}]}")
+                .steps().get(0).name());
         assertFalse(AddShipStep.Fitting.STOCK.customisesVariant());
         assertTrue(AddShipStep.Fitting.parse(new JSONObject("{\"strip\": true}")).customisesVariant());
         assertTrue(AddShipStep.Fitting.parse(new JSONObject("{\"vents\": 0}")).customisesVariant());
@@ -122,6 +126,10 @@ class HarnessScenarioTest {
     void fleetSetupStepsRejectImpossibleSettings() {
         assertThrows(IllegalArgumentException.class,
                 () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 2, \"flagship\": true}]}"));
+        assertThrows(IllegalArgumentException.class,
+                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 2, \"captain\": \"c\"}]}"));
+        assertThrows(IllegalArgumentException.class,
+                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addShip\", \"variant\": \"x\", \"flagship\": true, \"captain\": \"c\"}]}"));
         assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"levelShip\", \"level\": 0}]}"));
         assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"buildTree\", \"root\": \"r\", \"goals\": []}]}"));
         assertThrows(IllegalArgumentException.class,
@@ -311,6 +319,27 @@ class HarnessScenarioTest {
         assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"scroll\", \"direction\": \"up\"}]}"));
         assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"scroll\", \"notches\": 0}]}"));
         assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"click\", \"button\": \"middle\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"key\", \"key\": \"F13\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"key\", \"key\": \"ctrl\"}]}"));
+    }
+
+    @Test
+    void expectPhasedNamesItsShipStateAndWindow() throws JSONException {
+        HarnessScenario scenario = HarnessScenario.parse("""
+                {"steps": [{"step": "expectPhased"}, {"step": "expectPhased", "ship": "afflictor", "phased": false, "seconds": 1}]}""");
+
+        assertEquals(List.of("expectPhased player phased for 2.0 s", "expectPhased afflictor not phased for 1.0 s"),
+                scenario.steps().stream().map(HarnessStep::name).toList());
+        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"expectPhased\", \"seconds\": 0}]}"));
+    }
+
+    @Test
+    void keyStepsNameFunctionKeysLettersAndNamedKeys() throws JSONException {
+        assertEquals("key F1", HarnessScenario.parse("{\"steps\": [{\"step\": \"key\", \"key\": \"f1\"}]}").steps().get(0).name());
+        assertEquals(112, KeyStep.keyCode("F1"));
+        assertEquals(123, KeyStep.keyCode("F12"));
+        assertEquals(65, KeyStep.keyCode("A"));
+        assertEquals(27, KeyStep.keyCode("ESCAPE"));
     }
 
     @Test

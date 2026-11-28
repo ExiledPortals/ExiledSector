@@ -10,7 +10,12 @@ class GrandEntranceListenerTest {
 
     @Test
     void theEntranceCountsRealSecondsWhileTimeFlowIsRaised() {
-        assertEquals(0.5f, GrandEntranceListener.realSeconds(1f, 2f), EPSILON);
-        assertEquals(1f, GrandEntranceListener.realSeconds(1f, 0f), EPSILON);
+        assertEquals(0.5f, GrandEntranceListener.realSeconds(1f, 2f, 1f), EPSILON);
+        assertEquals(1f, GrandEntranceListener.realSeconds(1f, 0f, 1f), EPSILON);
+    }
+
+    @Test
+    void thePlayersEntranceCountsRealSecondsWhileTheBattleSlowsAroundIt() {
+        assertEquals(1f, GrandEntranceListener.realSeconds(1f, 3f, 1f / 3f), EPSILON);
     }
 }
