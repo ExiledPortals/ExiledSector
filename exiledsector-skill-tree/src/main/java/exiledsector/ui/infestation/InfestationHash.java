@@ -7,16 +7,6 @@ public final class InfestationHash {
     private InfestationHash() {
     }
 
-    public static float unit(int index, int life, int salt) {
-        int mixed = index * 0x9E3779B1 + life * 0x85EBCA77 + salt * 0xC2B2AE3D;
-        mixed ^= mixed >>> 16;
-        mixed *= 0x7FEB352D;
-        mixed ^= mixed >>> 15;
-        mixed *= 0x846CA68B;
-        mixed ^= mixed >>> 16;
-        return (mixed >>> 8) / (float) (1 << 24);
-    }
-
     public static float between(float low, float high, float share) {
         return low + (high - low) * share;
     }

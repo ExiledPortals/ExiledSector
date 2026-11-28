@@ -1,6 +1,7 @@
 package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.Seeds;
 import exiledsector.skills.decoration.ShroudedMaw;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.util.TexturedQuadBatch;
@@ -171,8 +172,8 @@ public final class ShroudedMawRenderer extends UnitDecorationRenderer<ShroudedMa
     }
 
     static float warp(int vertex, int axis, float atSeconds) {
-        float rate = MIN_WARP_RATE + EXTRA_WARP_RATE * hash(vertex, axis, 1);
-        return (float) Math.sin(atSeconds * rate + TWO_PI * hash(vertex, axis, 2));
+        float rate = MIN_WARP_RATE + EXTRA_WARP_RATE * Seeds.unitHash(vertex, axis, 1);
+        return (float) Math.sin(atSeconds * rate + TWO_PI * Seeds.unitHash(vertex, axis, 2));
     }
 
     private static void drawPuff(TexturedQuadBatch quads, Placement placement, Puff puff, float sizeMult, Color tint, float alphaMult) {
@@ -185,16 +186,16 @@ public final class ShroudedMawRenderer extends UnitDecorationRenderer<ShroudedMa
     }
 
     static Puff shroudPuff(int index, float atSeconds) {
-        float lifeSeconds = MIN_PUFF_SECONDS + EXTRA_PUFF_SECONDS * hash(index, 0, 3);
-        float aged = atSeconds / lifeSeconds + hash(index, 0, 4);
+        float lifeSeconds = MIN_PUFF_SECONDS + EXTRA_PUFF_SECONDS * Seeds.unitHash(index, 0, 3);
+        float aged = atSeconds / lifeSeconds + Seeds.unitHash(index, 0, 4);
         int life = (int) Math.floor(aged);
         float age = aged - life;
-        float spawnShare = MIN_SPAWN_SHARE + (MAX_SPAWN_SHARE - MIN_SPAWN_SHARE) * (float) Math.sqrt(hash(index, life, 5));
+        float spawnShare = MIN_SPAWN_SHARE + (MAX_SPAWN_SHARE - MIN_SPAWN_SHARE) * (float) Math.sqrt(Seeds.unitHash(index, life, 5));
         float radiusShare = spawnShare + (1f - spawnShare) * OUTWARD_DRIFT * age;
         float swirl = (index % 2 == 0 ? 1f : -1f) * SWIRL_RAD_PER_SECOND * atSeconds;
-        float angle = TWO_PI * hash(index, life, 6) + swirl;
-        float size = SHROUD_PUFF_LENGTHS * (0.75f + 0.5f * hash(index, life, 7)) * (0.85f + 0.3f * age);
-        float spinDeg = 360f * hash(index, life, 8) + (hash(index, life, 9) - 0.5f) * 2f * SPIN_DEG_PER_SECOND * age * lifeSeconds;
+        float angle = TWO_PI * Seeds.unitHash(index, life, 6) + swirl;
+        float size = SHROUD_PUFF_LENGTHS * (0.75f + 0.5f * Seeds.unitHash(index, life, 7)) * (0.85f + 0.3f * age);
+        float spinDeg = 360f * Seeds.unitHash(index, life, 8) + (Seeds.unitHash(index, life, 9) - 0.5f) * 2f * SPIN_DEG_PER_SECOND * age * lifeSeconds;
         return new Puff(
                 (float) Math.cos(angle) * radiusShare * SHROUD_RADIUS_LENGTHS,
                 (float) Math.sin(angle) * radiusShare * SHROUD_RADIUS_LENGTHS * FORWARD_SQUASH,
@@ -202,13 +203,13 @@ public final class ShroudedMawRenderer extends UnitDecorationRenderer<ShroudedMa
     }
 
     static Puff darkPuff(int index, float atSeconds) {
-        float lifeSeconds = MIN_DARK_SECONDS + EXTRA_DARK_SECONDS * hash(index, 0, 10);
-        float aged = atSeconds / lifeSeconds + hash(index, 0, 11);
+        float lifeSeconds = MIN_DARK_SECONDS + EXTRA_DARK_SECONDS * Seeds.unitHash(index, 0, 10);
+        float aged = atSeconds / lifeSeconds + Seeds.unitHash(index, 0, 11);
         int life = (int) Math.floor(aged);
         float age = aged - life;
-        float radiusShare = DARK_RADIUS_SHARE * (float) Math.sqrt(hash(index, life, 12));
-        float angle = TWO_PI * hash(index, life, 13);
-        float spinDeg = 360f * hash(index, life, 14);
+        float radiusShare = DARK_RADIUS_SHARE * (float) Math.sqrt(Seeds.unitHash(index, life, 12));
+        float angle = TWO_PI * Seeds.unitHash(index, life, 13);
+        float spinDeg = 360f * Seeds.unitHash(index, life, 14);
         return new Puff(
                 (float) Math.cos(angle) * radiusShare * SHROUD_RADIUS_LENGTHS,
                 (float) Math.sin(angle) * radiusShare * SHROUD_RADIUS_LENGTHS * FORWARD_SQUASH,
@@ -216,26 +217,16 @@ public final class ShroudedMawRenderer extends UnitDecorationRenderer<ShroudedMa
     }
 
     private static float flash(int index, float atSeconds) {
-        float slotted = atSeconds / FLASH_SLOT_SECONDS + hash(index, 0, 15);
+        float slotted = atSeconds / FLASH_SLOT_SECONDS + Seeds.unitHash(index, 0, 15);
         int slot = (int) Math.floor(slotted);
         float intoSlotSeconds = (slotted - slot) * FLASH_SLOT_SECONDS;
-        if (intoSlotSeconds >= FLASH_SECONDS || hash(index, slot, 16) >= FLASH_CHANCE) {
+        if (intoSlotSeconds >= FLASH_SECONDS || Seeds.unitHash(index, slot, 16) >= FLASH_CHANCE) {
             return 0f;
         }
         return (float) Math.sin(Math.PI * intoSlotSeconds / FLASH_SECONDS);
     }
 
     private static int cell(int index, int life) {
-        return (int) (hash(index, life, 17) * SHEET_SIDE * SHEET_SIDE);
-    }
-
-    static float hash(int index, int life, int salt) {
-        int mixed = index * 0x9E3779B1 + life * 0x85EBCA77 + salt * 0xC2B2AE3D;
-        mixed ^= mixed >>> 16;
-        mixed *= 0x7FEB352D;
-        mixed ^= mixed >>> 15;
-        mixed *= 0x846CA68B;
-        mixed ^= mixed >>> 16;
-        return (mixed >>> 8) / (float) (1 << 24);
+        return (int) (Seeds.unitHash(index, life, 17) * SHEET_SIDE * SHEET_SIDE);
     }
 }

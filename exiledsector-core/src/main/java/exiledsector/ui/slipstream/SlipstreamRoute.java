@@ -1,5 +1,6 @@
 package exiledsector.ui.slipstream;
 
+import exiledsector.skills.skilleffect.render.Fade;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -44,7 +45,7 @@ public final class SlipstreamRoute {
         Vector2f from = points.get(index);
         Vector2f to = points.get(index + 1);
         float segmentLength = distanceAtPoint[index + 1] - distanceAtPoint[index];
-        float along = segmentLength <= 0f ? 0f : clamp((distance - distanceAtPoint[index]) / segmentLength);
+        float along = segmentLength <= 0f ? 0f : Fade.unit((distance - distanceAtPoint[index]) / segmentLength);
         return new Vector2f(from.x + (to.x - from.x) * along, from.y + (to.y - from.y) * along);
     }
 
@@ -74,7 +75,7 @@ public final class SlipstreamRoute {
         Vector2f from = points.get(index);
         Vector2f to = points.get(index + 1);
         float segmentLength = distanceAtPoint[index + 1] - distanceAtPoint[index];
-        float along = segmentLength <= 0f ? 0f : clamp((distance - distanceAtPoint[index]) / segmentLength);
+        float along = segmentLength <= 0f ? 0f : Fade.unit((distance - distanceAtPoint[index]) / segmentLength);
         float headingX = segmentLength <= 0f ? 1f : (to.x - from.x) / segmentLength;
         float headingY = segmentLength <= 0f ? 0f : (to.y - from.y) / segmentLength;
         out.set(from.x + (to.x - from.x) * along - headingY * lateralOffset, from.y + (to.y - from.y) * along + headingX * lateralOffset);
@@ -92,9 +93,5 @@ public final class SlipstreamRoute {
             }
         }
         return low;
-    }
-
-    private static float clamp(float value) {
-        return Math.max(0f, Math.min(1f, value));
     }
 }

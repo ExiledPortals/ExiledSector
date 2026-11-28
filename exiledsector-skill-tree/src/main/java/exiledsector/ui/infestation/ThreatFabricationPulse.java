@@ -1,13 +1,14 @@
 package exiledsector.ui.infestation;
 
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.infestation.InfestedGeometry.InfestedNode;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import static exiledsector.Seeds.unitHash;
 import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
 import static exiledsector.ui.infestation.InfestationHash.between;
-import static exiledsector.ui.infestation.InfestationHash.unit;
 
 final class ThreatFabricationPulse {
 
@@ -50,7 +51,7 @@ final class ThreatFabricationPulse {
     }
 
     static float arrivalSeconds(float distanceShare) {
-        float clamped = Math.max(0f, Math.min(1f, distanceShare));
+        float clamped = Fade.unit(distanceShare);
         return (1f - (float) Math.sqrt(1f - clamped)) * WAVE_SECONDS;
     }
 
@@ -106,13 +107,13 @@ final class ThreatFabricationPulse {
         int seed = geometry.sceneSeed();
         List<Spark> laidOut = new ArrayList<>(count);
         for (int index = 0; index < count; index++) {
-            float angle = TWO_PI * unit(seed, index, SALT);
+            float angle = TWO_PI * unitHash(seed, index, SALT);
             laidOut.add(new Spark(
-                    FARTHEST_SPARK_SHARE * (float) Math.sqrt(unit(seed, index, SALT + 1)),
+                    FARTHEST_SPARK_SHARE * (float) Math.sqrt(unitHash(seed, index, SALT + 1)),
                     (float) Math.cos(angle),
                     (float) Math.sin(angle),
-                    between(MIN_SPARK_WORLD_SIZE, MAX_SPARK_WORLD_SIZE, unit(seed, index, SALT + 2)),
-                    360f * unit(seed, index, SALT + 3)));
+                    between(MIN_SPARK_WORLD_SIZE, MAX_SPARK_WORLD_SIZE, unitHash(seed, index, SALT + 2)),
+                    360f * unitHash(seed, index, SALT + 3)));
         }
         return List.copyOf(laidOut);
     }

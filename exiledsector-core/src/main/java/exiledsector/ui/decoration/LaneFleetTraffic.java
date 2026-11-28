@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.RepLevel;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import exiledsector.Seeds;
 import exiledsector.compat.NexerelinCompat;
 
 import java.awt.Color;
@@ -133,7 +134,7 @@ public final class LaneFleetTraffic {
             return null;
         }
         Port home = crewed.get(random.nextInt(crewed.size()));
-        float travelSpeed = MIN_TRAVEL_SPEED + random.nextFloat() * (MAX_TRAVEL_SPEED - MIN_TRAVEL_SPEED);
+        float travelSpeed = Seeds.between(random, MIN_TRAVEL_SPEED, MAX_TRAVEL_SPEED);
         Color colour = factions.colour(home.factionId());
         FactionFleet fleet = new FactionFleet(home.factionId(), colour == null ? Color.WHITE : colour, String.valueOf(home.id()),
                 volumes.get(home.id()), List.of(), travelSpeed, random, this::arrive);

@@ -1,5 +1,7 @@
 package exiledsector.ui.slipstream;
 
+import exiledsector.Seeds;
+
 import java.util.Random;
 
 final class Wobble {
@@ -15,7 +17,7 @@ final class Wobble {
     private float offsetY;
 
     Wobble(float maxRadius, Random random) {
-        float angleReach = 360f * (MIN_ANGLE_TURNS + random.nextFloat() * (MAX_ANGLE_TURNS - MIN_ANGLE_TURNS));
+        float angleReach = 360f * (Seeds.between(random, MIN_ANGLE_TURNS, MAX_ANGLE_TURNS));
         angleDegrees = new Drift(-angleReach, angleReach, ANGLE_DEGREES_PER_SECOND, random);
         radius = new Drift(0f, maxRadius, maxRadius * RADIUS_RATE_SHARE, random);
         advance(0f);
@@ -49,7 +51,7 @@ final class Wobble {
             this.minimum = minimum;
             this.maximum = maximum;
             this.rate = rate;
-            value = minimum + random.nextFloat() * (maximum - minimum);
+            value = Seeds.between(random, minimum, maximum);
             direction = random.nextBoolean() ? 1f : -1f;
         }
 

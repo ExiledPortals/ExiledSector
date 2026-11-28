@@ -5,9 +5,9 @@ import exiledsector.ui.infestation.InfestedGeometry.InfestedNode;
 import java.util.ArrayList;
 import java.util.List;
 
+import static exiledsector.Seeds.unitHash;
 import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
 import static exiledsector.ui.infestation.InfestationHash.between;
-import static exiledsector.ui.infestation.InfestationHash.unit;
 
 final class ThreatNodeKnots {
 
@@ -79,18 +79,18 @@ final class ThreatNodeKnots {
             int count = fragmentsPerNode(node.large(), nodeCount);
             for (int index = 0; index < count; index++) {
                 int seed = node.nodeSeed();
-                float ellipseAngle = TWO_PI * unit(seed, index, SALT);
+                float ellipseAngle = TWO_PI * unitHash(seed, index, SALT);
                 laidOut.add(new KnotFragment(node,
-                        between(MIN_ORBIT_RADIUS_SHARE, MAX_ORBIT_RADIUS_SHARE, unit(seed, index, SALT + 1)),
-                        between(MIN_TILT, MAX_TILT, unit(seed, index, SALT + 2)),
+                        between(MIN_ORBIT_RADIUS_SHARE, MAX_ORBIT_RADIUS_SHARE, unitHash(seed, index, SALT + 1)),
+                        between(MIN_TILT, MAX_TILT, unitHash(seed, index, SALT + 2)),
                         (float) Math.cos(ellipseAngle),
                         (float) Math.sin(ellipseAngle),
-                        MIN_ORBIT_SECONDS + EXTRA_ORBIT_SECONDS * unit(seed, index, SALT + 3),
-                        InfestationHash.direction(unit(seed, index, SALT + 4)),
-                        TWO_PI * unit(seed, index, SALT + 5),
-                        MIN_LUNGE_RATE + EXTRA_LUNGE_RATE * unit(seed, index, SALT + 6),
-                        TWO_PI * unit(seed, index, SALT + 7),
-                        between(MIN_FRAGMENT_WORLD_SIZE, MAX_FRAGMENT_WORLD_SIZE, unit(seed, index, SALT + 8))));
+                        MIN_ORBIT_SECONDS + EXTRA_ORBIT_SECONDS * unitHash(seed, index, SALT + 3),
+                        InfestationHash.direction(unitHash(seed, index, SALT + 4)),
+                        TWO_PI * unitHash(seed, index, SALT + 5),
+                        MIN_LUNGE_RATE + EXTRA_LUNGE_RATE * unitHash(seed, index, SALT + 6),
+                        TWO_PI * unitHash(seed, index, SALT + 7),
+                        between(MIN_FRAGMENT_WORLD_SIZE, MAX_FRAGMENT_WORLD_SIZE, unitHash(seed, index, SALT + 8))));
             }
         }
         return List.copyOf(laidOut);

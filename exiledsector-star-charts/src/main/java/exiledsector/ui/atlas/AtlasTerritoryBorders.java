@@ -495,7 +495,7 @@ final class AtlasTerritoryBorders {
             float shiftY = ROUGH_CELLS * roughness(seed, ROUGH_Y_SALT, noiseX, noiseY);
             float room = (float) Math.hypot(point[0] - Math.round(point[0]), point[1] - Math.round(point[1])) - INSET_CELLS - SYSTEM_CLEARANCE_CELLS;
             float shift = (float) Math.hypot(shiftX, shiftY);
-            float kept = shift <= 0f ? 0f : Math.max(0f, Math.min(1f, room / shift));
+            float kept = shift <= 0f ? 0f : Fade.unit(room / shift);
             roughened.add(new float[] {point[0] + shiftX * kept, point[1] + shiftY * kept});
         }
         return roughened;

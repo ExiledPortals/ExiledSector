@@ -5,6 +5,7 @@ import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.campaign.terrain.HyperspaceAutomaton;
 import com.fs.starfarer.api.impl.campaign.terrain.HyperspaceTerrainPlugin.CellStateTracker;
 import exiledsector.Seeds;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.util.GLDraw;
@@ -277,7 +278,7 @@ public final class HyperspaceClouds {
         boolean stormProne = storms > 0f && unit(hash(seed, STORM_SALT, tileX, tileY)) < storms;
         Color colour = cover.colour(baseX, baseY);
         Tile tile = new Tile(tileX, tileY, true, stormProne, centreX, centreY, angle, sheetCell, colour == null ? Color.WHITE : colour,
-                Math.max(0f, Math.min(1f, cover.alpha(baseX, baseY))), lens.depthAt(centreX, centreY) + depthOffset);
+                Fade.unit(cover.alpha(baseX, baseY)), lens.depthAt(centreX, centreY) + depthOffset);
         for (int corner = 0; corner < 4; corner++) {
             float spin = (shape.nextFloat() * 3f + 1f) * (float) Math.toRadians(360.0);
             float rate = (30f + 70f * shape.nextFloat()) * (float) Math.toRadians(1.0) * WOBBLE_SPEED;

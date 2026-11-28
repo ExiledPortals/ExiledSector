@@ -2,6 +2,7 @@ package exiledsector.ui.util;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import org.lwjgl.opengl.GL11;
 
@@ -124,7 +125,7 @@ public final class HoloBeams {
     }
 
     static float ringArtShare(float ringLineWidth) {
-        return Math.max(0f, Math.min(1f, (ringLineWidth - RING_LINE_FADE_FROM) / (RING_LINE_FADE_TO - RING_LINE_FADE_FROM)));
+        return Fade.unit((ringLineWidth - RING_LINE_FADE_FROM) / (RING_LINE_FADE_TO - RING_LINE_FADE_FROM));
     }
 
     public static void circle(float cx, float cy, float radius, float width, Color color, float alpha) {

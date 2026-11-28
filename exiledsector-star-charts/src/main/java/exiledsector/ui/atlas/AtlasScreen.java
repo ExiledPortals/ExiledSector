@@ -608,7 +608,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         BenchLayout layout = chartLayout();
         float chartX = panelPosition.getX() + layout.panel().left() + layout.socketX();
         float chartY = panelPosition.getY() + panelPosition.getHeight() - layout.panel().top() - layout.socketY();
-        return new AtlasMapCanvas.Focus(AtlasMapCanvas.lerp(focusCentreX(), chartX, chart), AtlasMapCanvas.lerp(focusCentreY(), chartY, chart),
+        return new AtlasMapCanvas.Focus(Fade.lerp(focusCentreX(), chartX, chart), Fade.lerp(focusCentreY(), chartY, chart),
                 focusReach(), level, new AtlasSystemPreview.Spotlight(chart, layout.socketRadius() * CHART_STAR_SHARE));
     }
 

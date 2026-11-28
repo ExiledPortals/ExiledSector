@@ -1,5 +1,6 @@
 package exiledsector.ui.atlas;
 
+import exiledsector.Seeds;
 import exiledsector.ui.atlas.AtlasBodyPainter.Lighting;
 import org.junit.jupiter.api.Test;
 
@@ -74,8 +75,8 @@ class StormWeatherTest {
         int shared = 0;
         int slots = 400;
         for (int slot = 0; slot < slots; slot++) {
-            boolean first = StormWeather.unit(1, slot, 0) < 0.5f;
-            boolean second = StormWeather.unit(2, slot, 0) < 0.5f;
+            boolean first = Seeds.unitHash(1, slot, 0) < 0.5f;
+            boolean second = Seeds.unitHash(2, slot, 0) < 0.5f;
             if (first == second) {
                 shared++;
             }
@@ -88,7 +89,7 @@ class StormWeatherTest {
     void picksAndUnitsStayInRange() {
         for (int slot = -50; slot < 500; slot++) {
             int picked = StormWeather.pick(SEED, slot, 5);
-            float unit = StormWeather.unit(SEED, slot, 3);
+            float unit = Seeds.unitHash(SEED, slot, 3);
             float signed = StormWeather.signedUnit(SEED, slot, 4);
             assertTrue(picked >= 0 && picked < 5);
             assertTrue(unit >= 0f && unit < 1f);

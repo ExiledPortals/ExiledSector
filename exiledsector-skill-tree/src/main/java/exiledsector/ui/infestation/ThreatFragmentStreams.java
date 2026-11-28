@@ -5,10 +5,10 @@ import exiledsector.ui.infestation.InfestedGeometry.InfestedLink;
 import java.util.ArrayList;
 import java.util.List;
 
+import static exiledsector.Seeds.unitHash;
 import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
 import static exiledsector.ui.infestation.InfestationHash.between;
 import static exiledsector.ui.infestation.InfestationHash.fraction;
-import static exiledsector.ui.infestation.InfestationHash.unit;
 
 final class ThreatFragmentStreams {
 
@@ -53,7 +53,7 @@ final class ThreatFragmentStreams {
             float directionY = link.directionY();
             float travelShare = atSeconds * stream.speedWorldPerSecond() / Math.max(1f, link.worldLength() * span);
             for (int index = 0; index < stream.fragmentCount(); index++) {
-                float progress = fraction(index / (float) stream.fragmentCount() + travelShare + unit(link.linkSeed(), index, SALT) * 0.3f);
+                float progress = fraction(index / (float) stream.fragmentCount() + travelShare + unitHash(link.linkSeed(), index, SALT) * 0.3f);
                 float alongShare = stream.startShare() + span * progress;
                 float envelope = (float) Math.sin(Math.PI * progress);
                 float wiggle = WIGGLE_WORLD * envelope
@@ -71,7 +71,7 @@ final class ThreatFragmentStreams {
 
     static float flicker(int linkSeed, int index, float atSeconds) {
         int dropoutSlot = (int) Math.floor(atSeconds * DROPOUT_SLOTS_PER_SECOND);
-        if (unit(linkSeed + index, dropoutSlot, SALT + 1) < DROPOUT_CHANCE) {
+        if (unitHash(linkSeed + index, dropoutSlot, SALT + 1) < DROPOUT_CHANCE) {
             return DROPOUT_BRIGHTNESS;
         }
         float flicker = (float) Math.sin(atSeconds * FLICKER_RATE + index * 2.3f + linkSeed);
@@ -89,10 +89,10 @@ final class ThreatFragmentStreams {
             float endShare = Math.max(0.55f, 1f - link.to().visualRadius() / length);
             int seed = link.linkSeed();
             laidOut.add(new Stream(link, startShare, endShare,
-                    between(MIN_SPEED_WORLD_PER_SECOND, MAX_SPEED_WORLD_PER_SECOND, unit(seed, 0, SALT + 2)),
-                    TWO_PI * unit(seed, 0, SALT + 3),
+                    between(MIN_SPEED_WORLD_PER_SECOND, MAX_SPEED_WORLD_PER_SECOND, unitHash(seed, 0, SALT + 2)),
+                    TWO_PI * unitHash(seed, 0, SALT + 3),
                     fragmentCount(length * (endShare - startShare)),
-                    between(MIN_FRAGMENT_WORLD_SIZE, MAX_FRAGMENT_WORLD_SIZE, unit(seed, 0, SALT + 4))));
+                    between(MIN_FRAGMENT_WORLD_SIZE, MAX_FRAGMENT_WORLD_SIZE, unitHash(seed, 0, SALT + 4))));
         }
         return List.copyOf(laidOut);
     }

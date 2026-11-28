@@ -1,5 +1,6 @@
 package exiledsector.ui.slipstream;
 
+import exiledsector.Seeds;
 import exiledsector.ui.util.LineBatch;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -98,7 +99,7 @@ final class StreamParticles {
         speed[i] = stream.baseWidth() * (MIN_SPEED_WIDTHS + (MAX_SPEED_WIDTHS - MIN_SPEED_WIDTHS) * speedRoll)
                 * (EDGE_SPEED_SHARE + (1f - EDGE_SPEED_SHARE) * calm);
         age[i] = 0f;
-        life[i] = MIN_LIFE_SECONDS + random.nextFloat() * (MAX_LIFE_SECONDS - MIN_LIFE_SECONDS);
+        life[i] = Seeds.between(random, MIN_LIFE_SECONDS, MAX_LIFE_SECONDS);
         colour[i] = mixed(speedRoll * calm);
     }
 

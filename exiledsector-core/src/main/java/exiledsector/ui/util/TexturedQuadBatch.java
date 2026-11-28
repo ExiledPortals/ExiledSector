@@ -1,6 +1,7 @@
 package exiledsector.ui.util;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.skills.skilleffect.render.Fade;
 import org.lwjgl.opengl.GL11;
 
 import java.awt.Color;
@@ -92,7 +93,7 @@ public final class TexturedQuadBatch implements AutoCloseable {
 
     public void bandAtCenter(float bottomFraction, float topFraction, float centerX, float centerY, float quadWidth, float quadHeight,
                              float angleDeg, Color tint, float alphaMult) {
-        float bottom = Math.max(0f, Math.min(1f, bottomFraction));
+        float bottom = Fade.unit(bottomFraction);
         float top = Math.max(bottom, Math.min(1f, topFraction));
         if (top <= bottom) {
             return;

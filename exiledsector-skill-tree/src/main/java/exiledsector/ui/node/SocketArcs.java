@@ -1,5 +1,7 @@
 package exiledsector.ui.node;
 
+import exiledsector.Seeds;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -75,14 +77,11 @@ final class SocketArcs {
         return wrapped < 0f ? wrapped + EDGES : Math.min(wrapped, Math.nextDown((float) EDGES));
     }
 
-    private float between(float min, float max) {
-        return min + random.nextFloat() * (max - min);
-    }
 
     private final class NodeArcs {
 
         private final List<Arc> arcs = new ArrayList<>(MAX_ARCS);
-        private float secondsUntilSpawn = between(0f, MAX_SPAWN_GAP);
+        private float secondsUntilSpawn = Seeds.between(random, 0f, MAX_SPAWN_GAP);
 
         void advance(float amount) {
             Iterator<Arc> arcIterator = arcs.iterator();
@@ -100,9 +99,9 @@ final class SocketArcs {
             }
             secondsUntilSpawn -= amount;
             if (secondsUntilSpawn <= 0f) {
-                secondsUntilSpawn = between(MIN_SPAWN_GAP, MAX_SPAWN_GAP);
+                secondsUntilSpawn = Seeds.between(random, MIN_SPAWN_GAP, MAX_SPAWN_GAP);
                 if (arcs.size() < MAX_ARCS) {
-                    arcs.add(new Arc(between(0f, EDGES), between(MIN_SPAN, MAX_SPAN), between(MIN_LIFE, MAX_LIFE)));
+                    arcs.add(new Arc(Seeds.between(random, 0f, EDGES), Seeds.between(random, MIN_SPAN, MAX_SPAN), Seeds.between(random, MIN_LIFE, MAX_LIFE)));
                 }
             }
         }
@@ -131,14 +130,14 @@ final class SocketArcs {
 
         private void reshape() {
             secondsUntilReshape = RESHAPE_INTERVAL;
-            flicker = between(MIN_FLICKER, 1f);
+            flicker = Seeds.between(random, MIN_FLICKER, 1f);
             int last = pointXs.length - 1;
             float scale = 1f - BORDER_INSET;
             for (int i = 0; i <= last; i++) {
                 float position = startPosition + span * i / last;
                 float x = perimeterX(position) * scale;
                 float y = perimeterY(position) * scale;
-                float offset = i == 0 || i == last ? 0f : between(-JITTER, JITTER);
+                float offset = i == 0 || i == last ? 0f : Seeds.between(random, -JITTER, JITTER);
                 int edge = (int) wrap(position);
                 pointXs[i] = x + offset * (edge == 1 ? -1f : edge == 3 ? 1f : 0f);
                 pointYs[i] = y + offset * (edge == 0 ? 1f : edge == 2 ? -1f : 0f);

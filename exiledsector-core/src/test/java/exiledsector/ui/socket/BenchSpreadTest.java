@@ -1,5 +1,6 @@
 package exiledsector.ui.socket;
 
+import exiledsector.skills.skilleffect.render.Fade;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -142,11 +143,11 @@ class BenchSpreadTest {
         BenchSpread full = BenchSpread.full(mode, 4f, HULL_BENCH);
         BenchSpread contracted = BenchSpread.contracted(mode, 4f, HULL_BENCH);
 
-        assertSame(full, full.towards(contracted, BenchSpread.eased(0f)));
-        assertSame(contracted, full.towards(contracted, BenchSpread.eased(1f)));
+        assertSame(full, full.towards(contracted, Fade.smooth(0f)));
+        assertSame(contracted, full.towards(contracted, Fade.smooth(1f)));
         float previousWidth = full.artWidth();
         for (int step = 1; step <= 20; step++) {
-            float width = full.towards(contracted, BenchSpread.eased(step / 20f)).artWidth();
+            float width = full.towards(contracted, Fade.smooth(step / 20f)).artWidth();
             assertTrue(width <= previousWidth, "step " + step);
             previousWidth = width;
         }
@@ -161,7 +162,7 @@ class BenchSpreadTest {
         float previousTrayLeft = full.trayLeft();
         float previousSocket = full.socketX();
         for (int step = 1; step <= 20; step++) {
-            BenchSpread shown = full.towards(trayOpen, BenchSpread.eased(step / 20f));
+            BenchSpread shown = full.towards(trayOpen, Fade.smooth(step / 20f));
             assertTrue(shown.trayLeft() <= previousTrayLeft, "step " + step + " tray edge");
             assertTrue(shown.socketX() <= previousSocket, "step " + step + " socket");
             previousTrayLeft = shown.trayLeft();

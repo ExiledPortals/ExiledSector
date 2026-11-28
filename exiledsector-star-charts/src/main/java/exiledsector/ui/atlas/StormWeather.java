@@ -1,5 +1,6 @@
 package exiledsector.ui.atlas;
 
+import exiledsector.Seeds;
 import exiledsector.ui.atlas.AtlasBodyPainter.Lighting;
 
 final class StormWeather {
@@ -8,8 +9,6 @@ final class StormWeather {
     static final float NO_BURST = -1f;
     static final float SCATTERED_FLASH_SECONDS = 1.4f;
     private static final int SLOT_OFFSET_SALT = 0x51ed27;
-    private static final int UNIT_BITS = 24;
-    private static final float UNIT_SCALE = 1f / (1 << UNIT_BITS);
 
     private StormWeather() {
     }
@@ -62,7 +61,7 @@ final class StormWeather {
     static float burstProgress(int seed, float seconds, float slotSeconds, float chance, float burstShareOfSlot) {
         float position = slotPosition(seed, seconds, slotSeconds);
         int slot = (int) Math.floor(position);
-        if (unit(seed, slot, 0) >= chance) {
+        if (Seeds.unitHash(seed, slot, 0) >= chance) {
             return NO_BURST;
         }
         float progress = (position - slot) / Math.max(burstShareOfSlot, 0.01f);
@@ -70,28 +69,14 @@ final class StormWeather {
     }
 
     static int pick(int seed, int slot, int count) {
-        return count <= 0 ? 0 : Math.min(count - 1, (int) (unit(seed, slot, 1) * count));
-    }
-
-    static float unit(int seed, int slot, int salt) {
-        return (mix(seed, slot, salt) >>> (Integer.SIZE - UNIT_BITS)) * UNIT_SCALE;
+        return count <= 0 ? 0 : Math.min(count - 1, (int) (Seeds.unitHash(seed, slot, 1) * count));
     }
 
     static float signedUnit(int seed, int slot, int salt) {
-        return unit(seed, slot, salt) * 2f - 1f;
+        return Seeds.unitHash(seed, slot, salt) * 2f - 1f;
     }
 
     private static float slotPosition(int seed, float seconds, float slotSeconds) {
-        return seconds / Math.max(slotSeconds, 0.01f) + unit(seed, SLOT_OFFSET_SALT, SLOT_OFFSET_SALT);
-    }
-
-    private static int mix(int seed, int slot, int salt) {
-        int hash = seed * 0x9E3779B1 + slot * 0x85EBCA77 + salt * 0xC2B2AE3D;
-        hash ^= hash >>> 16;
-        hash *= 0x7FEB352D;
-        hash ^= hash >>> 15;
-        hash *= 0x846CA68B;
-        hash ^= hash >>> 16;
-        return hash;
+        return seconds / Math.max(slotSeconds, 0.01f) + Seeds.unitHash(seed, SLOT_OFFSET_SALT, SLOT_OFFSET_SALT);
     }
 }

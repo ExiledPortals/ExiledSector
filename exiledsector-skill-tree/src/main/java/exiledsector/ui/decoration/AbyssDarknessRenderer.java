@@ -89,7 +89,7 @@ public class AbyssDarknessRenderer {
     }
 
     static float darkness(float depth) {
-        float clamped = Math.max(0f, Math.min(1f, depth));
+        float clamped = Fade.unit(depth);
         return Fade.smooth(clamped);
     }
 

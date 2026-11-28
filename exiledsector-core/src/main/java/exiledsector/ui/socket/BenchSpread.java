@@ -1,5 +1,7 @@
 package exiledsector.ui.socket;
 
+import exiledsector.skills.skilleffect.render.Fade;
+
 record BenchSpread(float artWidth, float socketX, float columnLeft, float controlsLeft, float trayLeft, float trayWidth, float artShift) {
 
     record Contents(boolean orbit, boolean column, boolean trays) {
@@ -67,16 +69,8 @@ record BenchSpread(float artWidth, float socketX, float columnLeft, float contro
         if (share >= 1f) {
             return target;
         }
-        return new BenchSpread(lerp(artWidth, target.artWidth, share), lerp(socketX, target.socketX, share), lerp(columnLeft, target.columnLeft, share),
-                lerp(controlsLeft, target.controlsLeft, share), lerp(trayLeft, target.trayLeft, share), lerp(trayWidth, target.trayWidth, share),
-                lerp(artShift, target.artShift, share));
-    }
-
-    static float eased(float progress) {
-        return progress * progress * (3f - 2f * progress);
-    }
-
-    private static float lerp(float from, float to, float share) {
-        return from + (to - from) * share;
+        return new BenchSpread(Fade.lerp(artWidth, target.artWidth, share), Fade.lerp(socketX, target.socketX, share),
+                Fade.lerp(columnLeft, target.columnLeft, share), Fade.lerp(controlsLeft, target.controlsLeft, share),
+                Fade.lerp(trayLeft, target.trayLeft, share), Fade.lerp(trayWidth, target.trayWidth, share), Fade.lerp(artShift, target.artShift, share));
     }
 }

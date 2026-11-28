@@ -1,5 +1,6 @@
 package exiledsector.ui.decoration;
 
+import exiledsector.Seeds;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -89,7 +90,7 @@ class ShroudedMawRendererTest {
         int count = 0;
         for (int index = 0; index < 200; index++) {
             for (int life = -5; life < 5; life++) {
-                float value = ShroudedMawRenderer.hash(index, life, 3);
+                float value = Seeds.unitHash(index, life, 3);
                 assertTrue(value >= 0f && value < 1f);
                 smallest = Math.min(smallest, value);
                 largest = Math.max(largest, value);

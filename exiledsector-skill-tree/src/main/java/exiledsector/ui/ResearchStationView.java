@@ -152,7 +152,7 @@ final class ResearchStationView {
             flashLevel = 1f;
         }
         integrated = stationIntegrated;
-        holdProgress = stationIntegrated ? 0f : Math.max(0f, Math.min(1f, stationHoldProgress));
+        holdProgress = stationIntegrated ? 0f : Fade.unit(stationHoldProgress);
     }
 
     float wakeLevel() {

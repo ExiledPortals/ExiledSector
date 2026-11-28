@@ -1,6 +1,7 @@
 package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.Seeds;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.GlScope;
@@ -188,6 +189,6 @@ final class AtlasDebrisField {
     }
 
     private float hash(int slot, int life, int salt) {
-        return ShroudedMawRenderer.hash(slot + seed * 31, life, salt + 40);
+        return Seeds.unitHash(slot + seed * 31, life, salt + 40);
     }
 }

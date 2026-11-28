@@ -1,6 +1,7 @@
 package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.Global;
+import exiledsector.Seeds;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.ui.hyperspace.HyperspaceAnchor;
@@ -94,7 +95,7 @@ public final class FactionFleetRenderer implements DecorationRenderer {
         Random random = traffic.random();
         String factionId = factionIds.get(random.nextInt(factionIds.size()));
         Color factionColor = factions.colour(factionId);
-        float travelSpeed = MIN_TRAVEL_SPEED + random.nextFloat() * (MAX_TRAVEL_SPEED - MIN_TRAVEL_SPEED);
+        float travelSpeed = Seeds.between(random, MIN_TRAVEL_SPEED, MAX_TRAVEL_SPEED);
         FactionFleet fleet = new FactionFleet(factionId, factionColor == null ? Color.WHITE : factionColor, volume, home,
                 alliedVolumes(factionId, volume), travelSpeed, random, this::arrive);
         return traffic.addFleet(fleet, factions.hulls(factionId), FLEET_RADIUS);

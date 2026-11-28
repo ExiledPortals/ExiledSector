@@ -6,10 +6,10 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 
+import static exiledsector.Seeds.unitHash;
 import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
 import static exiledsector.ui.infestation.InfestationHash.between;
 import static exiledsector.ui.infestation.InfestationHash.fraction;
-import static exiledsector.ui.infestation.InfestationHash.unit;
 
 final class ShroudTendrils {
 
@@ -84,7 +84,7 @@ final class ShroudTendrils {
             float puffY = link.from().worldY() + directionY * along + directionX * sway;
             float size = tendril.meanVisualRadius() * thicknessShare(alongShare) * sizeMult;
             int life = (int) Math.floor((index + slotOffset) / count + crawlShare);
-            sink.puff(puffX, puffY, size, 360f * unit(puffKey, life, SALT) + atSeconds * 8f, ShroudPuffs.cell(puffKey, life), tint, alpha * flash);
+            sink.puff(puffX, puffY, size, 360f * unitHash(puffKey, life, SALT) + atSeconds * 8f, ShroudPuffs.cell(puffKey, life), tint, alpha * flash);
         }
     }
 
@@ -96,8 +96,8 @@ final class ShroudTendrils {
             }
             int seed = link.linkSeed();
             laidOut.add(new Tendril(link,
-                    between(MIN_CRAWL_WORLD_PER_SECOND, MAX_CRAWL_WORLD_PER_SECOND, unit(seed, 0, SALT + 1)),
-                    TWO_PI * unit(seed, 0, SALT + 2),
+                    between(MIN_CRAWL_WORLD_PER_SECOND, MAX_CRAWL_WORLD_PER_SECOND, unitHash(seed, 0, SALT + 1)),
+                    TWO_PI * unitHash(seed, 0, SALT + 2),
                     puffCount(link.worldLength()),
                     (link.from().visualRadius() + link.to().visualRadius()) / 2f));
         }

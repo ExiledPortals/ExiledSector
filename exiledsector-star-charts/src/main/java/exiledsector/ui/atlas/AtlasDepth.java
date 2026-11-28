@@ -1,6 +1,7 @@
 package exiledsector.ui.atlas;
 
 import exiledsector.Seeds;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.decoration.DepthLens;
 
@@ -43,7 +44,7 @@ final class AtlasDepth implements DepthLens.Field {
     static float strength(float zoom) {
         double span = Math.log(AtlasMapCanvas.MAX_ZOOM / AtlasMapCanvas.MIN_ZOOM);
         float level = (float) (Math.log(Math.max(zoom, 1e-6f) / AtlasMapCanvas.MIN_ZOOM) / span);
-        level = Math.max(0f, Math.min(1f, level));
+        level = Fade.unit(level);
         return STRENGTH_ZOOMED_OUT + (STRENGTH_ZOOMED_IN - STRENGTH_ZOOMED_OUT) * level;
     }
 
@@ -58,30 +59,22 @@ final class AtlasDepth implements DepthLens.Field {
     }
 
     static float fade(float depth) {
-        return 1f - FAR_FADE * Math.max(0f, Math.min(1f, -depth));
+        return 1f - FAR_FADE * Fade.unit(-depth);
     }
 
     static float valueNoise(long salt, float u, float v) {
         int cellU = (int) Math.floor(u);
         int cellV = (int) Math.floor(v);
-        float fracU = smooth(u - cellU);
-        float fracV = smooth(v - cellV);
-        float bottom = lerp(lattice(salt, cellU, cellV), lattice(salt, cellU + 1, cellV), fracU);
-        float top = lerp(lattice(salt, cellU, cellV + 1), lattice(salt, cellU + 1, cellV + 1), fracU);
-        return lerp(bottom, top, fracV);
+        float fracU = Fade.smooth(u - cellU);
+        float fracV = Fade.smooth(v - cellV);
+        float bottom = Fade.lerp(lattice(salt, cellU, cellV), lattice(salt, cellU + 1, cellV), fracU);
+        float top = Fade.lerp(lattice(salt, cellU, cellV + 1), lattice(salt, cellU + 1, cellV + 1), fracU);
+        return Fade.lerp(bottom, top, fracV);
     }
 
     private static float lattice(long salt, int cellU, int cellV) {
         long mixed = Seeds.mix(salt + cellU * 0xc2b2ae3d27d4eb4fL);
         mixed = Seeds.mix(mixed + cellV * 0x165667b19e3779f9L);
         return (float) ((mixed >>> 11) * 0x1.0p-53) * 2f - 1f;
-    }
-
-    private static float smooth(float fraction) {
-        return fraction * fraction * (3f - 2f * fraction);
-    }
-
-    private static float lerp(float from, float to, float share) {
-        return from + (to - from) * share;
     }
 }

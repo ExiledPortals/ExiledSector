@@ -1,5 +1,6 @@
 package exiledsector.ui.slipstream;
 
+import exiledsector.Seeds;
 import exiledsector.ui.TreeViewport;
 
 import java.util.Random;
@@ -38,7 +39,7 @@ public final class SlipstreamSky {
         this.shade = shade;
         this.pace = pace;
         this.random = random;
-        untilNext = between(pace.minFirstSeconds(), pace.maxFirstSeconds());
+        untilNext = Seeds.between(random, pace.minFirstSeconds(), pace.maxFirstSeconds());
     }
 
     public void advance(float amount) {
@@ -46,7 +47,7 @@ public final class SlipstreamSky {
             event.advance(amount);
             if (event.isOver()) {
                 event = null;
-                untilNext = between(pace.minRestSeconds(), pace.maxRestSeconds());
+                untilNext = Seeds.between(random, pace.minRestSeconds(), pace.maxRestSeconds());
             }
             return;
         }
@@ -56,7 +57,7 @@ public final class SlipstreamSky {
         }
         SlipstreamRoute route = lastView == null ? null : routes.plan(lastView, random);
         if (route == null) {
-            untilNext = between(MIN_RETRY_SECONDS, MAX_RETRY_SECONDS);
+            untilNext = Seeds.between(random, MIN_RETRY_SECONDS, MAX_RETRY_SECONDS);
             return;
         }
         float startDistance = route.firstDistanceInside(lastView.expanded(route.width() * LEAD_IN_WIDTHS));
@@ -88,14 +89,10 @@ public final class SlipstreamSky {
 
     public void clear() {
         event = null;
-        untilNext = between(pace.minFirstSeconds(), pace.maxFirstSeconds());
+        untilNext = Seeds.between(random, pace.minFirstSeconds(), pace.maxFirstSeconds());
     }
 
     SlipstreamEvent event() {
         return event;
-    }
-
-    private float between(float minimum, float maximum) {
-        return minimum + random.nextFloat() * (maximum - minimum);
     }
 }

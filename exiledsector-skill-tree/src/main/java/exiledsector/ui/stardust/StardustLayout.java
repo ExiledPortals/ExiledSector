@@ -8,10 +8,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static exiledsector.Seeds.unitHash;
 import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
 import static exiledsector.ui.infestation.InfestationHash.between;
 import static exiledsector.ui.infestation.InfestationHash.direction;
-import static exiledsector.ui.infestation.InfestationHash.unit;
 
 final class StardustLayout {
 
@@ -64,29 +64,29 @@ final class StardustLayout {
 
     static List<StardustMote> motesFor(SkillNode node) {
         int nodeSeed = node.getId().hashCode();
-        int count = moteCount(node.getTier(), unit(nodeSeed, 0, SALT));
-        float sharedDirection = direction(unit(nodeSeed, 0, SALT + 1));
+        int count = moteCount(node.getTier(), unitHash(nodeSeed, 0, SALT));
+        float sharedDirection = direction(unitHash(nodeSeed, 0, SALT + 1));
         List<StardustMote> motes = new ArrayList<>(count);
         for (int moteIndex = 0; moteIndex < count; moteIndex++) {
-            float spreadPhase = TWO_PI * (moteIndex + PHASE_JITTER_SHARE * unit(nodeSeed, moteIndex, SALT + 2)) / count;
-            boolean contrary = unit(nodeSeed, moteIndex, SALT + 3) < CONTRARY_MOTE_SHARE;
+            float spreadPhase = TWO_PI * (moteIndex + PHASE_JITTER_SHARE * unitHash(nodeSeed, moteIndex, SALT + 2)) / count;
+            boolean contrary = unitHash(nodeSeed, moteIndex, SALT + 3) < CONTRARY_MOTE_SHARE;
             motes.add(new StardustMote(
-                    between(MIN_ORBIT_SHARE, MAX_ORBIT_SHARE, unit(nodeSeed, moteIndex, SALT + 4)),
-                    MIN_ORBIT_SECONDS + EXTRA_ORBIT_SECONDS * unit(nodeSeed, moteIndex, SALT + 5),
+                    between(MIN_ORBIT_SHARE, MAX_ORBIT_SHARE, unitHash(nodeSeed, moteIndex, SALT + 4)),
+                    MIN_ORBIT_SECONDS + EXTRA_ORBIT_SECONDS * unitHash(nodeSeed, moteIndex, SALT + 5),
                     contrary ? -sharedDirection : sharedDirection,
                     spreadPhase,
-                    between(MIN_DRIFT_SHARE, MAX_DRIFT_SHARE, unit(nodeSeed, moteIndex, SALT + 6)),
-                    MIN_DRIFT_RATE + EXTRA_DRIFT_RATE * unit(nodeSeed, moteIndex, SALT + 7),
-                    TWO_PI * unit(nodeSeed, moteIndex, SALT + 8),
-                    MAX_SWAY_RADIANS * unit(nodeSeed, moteIndex, SALT + 9),
-                    MIN_SWAY_RATE + EXTRA_SWAY_RATE * unit(nodeSeed, moteIndex, SALT + 10),
-                    TWO_PI * unit(nodeSeed, moteIndex, SALT + 11),
-                    between(MIN_SIZE_SHARE, MAX_SIZE_SHARE, unit(nodeSeed, moteIndex, SALT + 12)),
-                    (int) (unit(nodeSeed, moteIndex, SALT + 13) * StardustPalette.size()),
-                    MIN_TWINKLE_RATE + EXTRA_TWINKLE_RATE * unit(nodeSeed, moteIndex, SALT + 14),
-                    TWO_PI * unit(nodeSeed, moteIndex, SALT + 15),
-                    MIN_FLASH_SECONDS + EXTRA_FLASH_SECONDS * unit(nodeSeed, moteIndex, SALT + 16),
-                    unit(nodeSeed, moteIndex, SALT + 17)));
+                    between(MIN_DRIFT_SHARE, MAX_DRIFT_SHARE, unitHash(nodeSeed, moteIndex, SALT + 6)),
+                    MIN_DRIFT_RATE + EXTRA_DRIFT_RATE * unitHash(nodeSeed, moteIndex, SALT + 7),
+                    TWO_PI * unitHash(nodeSeed, moteIndex, SALT + 8),
+                    MAX_SWAY_RADIANS * unitHash(nodeSeed, moteIndex, SALT + 9),
+                    MIN_SWAY_RATE + EXTRA_SWAY_RATE * unitHash(nodeSeed, moteIndex, SALT + 10),
+                    TWO_PI * unitHash(nodeSeed, moteIndex, SALT + 11),
+                    between(MIN_SIZE_SHARE, MAX_SIZE_SHARE, unitHash(nodeSeed, moteIndex, SALT + 12)),
+                    (int) (unitHash(nodeSeed, moteIndex, SALT + 13) * StardustPalette.size()),
+                    MIN_TWINKLE_RATE + EXTRA_TWINKLE_RATE * unitHash(nodeSeed, moteIndex, SALT + 14),
+                    TWO_PI * unitHash(nodeSeed, moteIndex, SALT + 15),
+                    MIN_FLASH_SECONDS + EXTRA_FLASH_SECONDS * unitHash(nodeSeed, moteIndex, SALT + 16),
+                    unitHash(nodeSeed, moteIndex, SALT + 17)));
         }
         return List.copyOf(motes);
     }

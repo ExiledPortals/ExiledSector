@@ -1,6 +1,7 @@
 package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.Seeds;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.TexturedQuadBatch;
 
@@ -68,7 +69,7 @@ public final class SensorGhostRenderer {
             float angle = random.nextFloat() * (float) (Math.PI * 2);
             float radiusFraction = scatterRadiusRatio * random.nextFloat();
             float rotationDeg = random.nextFloat() * 360f;
-            float blinkPeriod = MIN_BLINK_PERIOD + random.nextFloat() * (MAX_BLINK_PERIOD - MIN_BLINK_PERIOD);
+            float blinkPeriod = Seeds.between(random, MIN_BLINK_PERIOD, MAX_BLINK_PERIOD);
             float blinkPhase = random.nextFloat();
             ghosts.add(new Ghost((float) Math.cos(angle) * radiusFraction, (float) Math.sin(angle) * radiusFraction,
                     rotationDeg, blinkPeriod, blinkPhase));

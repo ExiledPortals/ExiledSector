@@ -2,6 +2,7 @@ package exiledsector.ui.cargo;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Seeds;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.ColorUtil;
@@ -219,11 +220,11 @@ public final class DoctrineIconFx {
     }
 
     static int rowsNeeded(int seed, int row) {
-        return 1 + Math.min(2, (int) (CargoIconFx.hash(seed, row, 61) * 3f));
+        return 1 + Math.min(2, (int) (Seeds.splitMixUnit(seed, row, 61) * 3f));
     }
 
     static float writeProgress(float cycle) {
-        return Math.max(0f, Math.min(1f, (cycle - WRITE_START) / (WRITE_END - WRITE_START))) * ROWS;
+        return Fade.unit((cycle - WRITE_START) / (WRITE_END - WRITE_START)) * ROWS;
     }
 
     static float pageAlpha(float cycle) {
@@ -320,7 +321,7 @@ public final class DoctrineIconFx {
             float glyph = TEXT_LEFT;
             int index = 0;
             while (glyph < TITLE_END) {
-                float glyphWidth = 0.03f + 0.05f * CargoIconFx.hash(seed, 900, index++);
+                float glyphWidth = 0.03f + 0.05f * Seeds.splitMixUnit(seed, 900, index++);
                 screenQuad(glyph, TITLE_TOP, Math.min(TITLE_END, glyph + glyphWidth), TITLE_BOTTOM);
                 glyph += glyphWidth + 0.02f;
             }
@@ -345,17 +346,17 @@ public final class DoctrineIconFx {
     }
 
     private static float rowEnd(int seed, int row, float fromU, float toU) {
-        return fromU + (toU - fromU) * (0.55f + 0.45f * CargoIconFx.hash(seed, row, 97));
+        return fromU + (toU - fromU) * (0.55f + 0.45f * Seeds.splitMixUnit(seed, row, 97));
     }
 
     private static void words(int seed, int row, float v, float fromU, float toU, float revealU, float shiftU, float thickness, float wobble) {
         float end = Math.min(rowEnd(seed, row, fromU, toU), revealU);
         float wordU = fromU;
         for (int word = 0; word < MAX_WORDS && wordU < end; word++) {
-            float wordWidth = 0.04f + 0.12f * CargoIconFx.hash(seed, row, word);
+            float wordWidth = 0.04f + 0.12f * Seeds.splitMixUnit(seed, row, word);
             float from = Math.max(0.02f, wordU + shiftU);
             float to = Math.min(0.98f, Math.min(wordU + wordWidth, end) + shiftU);
-            float wordV = v + (wobble == 0f ? 0f : (CargoIconFx.hash(seed, row, word + 50) - 0.5f) * wobble);
+            float wordV = v + (wobble == 0f ? 0f : (Seeds.splitMixUnit(seed, row, word + 50) - 0.5f) * wobble);
             if (to > from) {
                 screenQuad(from, wordV - thickness / 2f, to, wordV + thickness / 2f);
             }
@@ -400,7 +401,7 @@ public final class DoctrineIconFx {
                 Misc.setColor(color, TEXT_ALPHA * alphaMult);
                 words(seed, row, v, TEXT_LEFT, TEXT_RIGHT, TEXT_RIGHT, 0f, ROW_THICKNESS, 0f);
             } else {
-                Misc.setColor(color, (0.2f + 0.3f * CargoIconFx.hash(seed, row + 200, scramble)) * alphaMult);
+                Misc.setColor(color, (0.2f + 0.3f * Seeds.splitMixUnit(seed, row + 200, scramble)) * alphaMult);
                 words(seed, row * 31 + scramble * 977, v, TEXT_LEFT, TEXT_RIGHT, TEXT_RIGHT, 0f, ROW_THICKNESS, 0f);
             }
         }
@@ -411,7 +412,7 @@ public final class DoctrineIconFx {
             if (age >= BLIP_LIFE) {
                 continue;
             }
-            float blipV = ROW_TOP + (ROW_BOTTOM - ROW_TOP - 0.03f) * CargoIconFx.hash(seed, 71 + blip, round);
+            float blipV = ROW_TOP + (ROW_BOTTOM - ROW_TOP - 0.03f) * Seeds.splitMixUnit(seed, 71 + blip, round);
             Misc.setColor(ColorUtil.lighten(color, 0.5f), (1f - age / BLIP_LIFE) * alphaMult);
             screenQuad(0.955f, blipV, 0.975f, blipV + 0.03f);
         }
@@ -463,10 +464,10 @@ public final class DoctrineIconFx {
             }
             int row = first + slot;
             Misc.setColor(color, TEXT_ALPHA * fade * alphaMult);
-            int blocks = 8 + (int) (CargoIconFx.hash(seed, row, 97) * 3f);
+            int blocks = 8 + (int) (Seeds.splitMixUnit(seed, row, 97) * 3f);
             for (int block = 0; block < blocks; block++) {
                 float blockU = TEXT_LEFT + block * DRILL_STEP;
-                if (blockU + DRILL_BLOCK > TEXT_RIGHT || CargoIconFx.hash(seed, row, block) > 0.8f) {
+                if (blockU + DRILL_BLOCK > TEXT_RIGHT || Seeds.splitMixUnit(seed, row, block) > 0.8f) {
                     continue;
                 }
                 screenQuad(blockU, v - ROW_THICKNESS / 2f, blockU + DRILL_BLOCK, v + ROW_THICKNESS / 2f);
@@ -488,13 +489,13 @@ public final class DoctrineIconFx {
             }
             int row = first + slot;
             float shiftU = 0f;
-            if (CargoIconFx.hash(seed, row, jitterStep) < JITTER_CHANCE) {
-                shiftU = (CargoIconFx.hash(seed, row + 500, jitterStep) - 0.5f) * JITTER_REACH;
+            if (Seeds.splitMixUnit(seed, row, jitterStep) < JITTER_CHANCE) {
+                shiftU = (Seeds.splitMixUnit(seed, row + 500, jitterStep) - 0.5f) * JITTER_REACH;
             }
             if (Math.abs(v - tearV) < TEAR_HALF) {
                 shiftU += TEAR_SHIFT;
             }
-            float patch = CargoIconFx.hash(seed, row, 33);
+            float patch = Seeds.splitMixUnit(seed, row, 33);
             float alpha = TEXT_ALPHA * fade * alphaMult;
             if (patch < PATCH_CHANCE) {
                 setMix(color, PATCH_TINTS[(int) (patch / PATCH_CHANCE * PATCH_TINTS.length) % PATCH_TINTS.length], PATCH_MIX, alpha);
@@ -510,7 +511,7 @@ public final class DoctrineIconFx {
         if (t - tear * TEAR_PERIOD >= TEAR_LIFE) {
             return -1f;
         }
-        return 0.25f + 0.5f * CargoIconFx.hash(seed, 7, tear);
+        return 0.25f + 0.5f * Seeds.splitMixUnit(seed, 7, tear);
     }
 
     private static void drawCommitteeRows(Color color, int seed, float t, float cycle, float alphaMult) {
@@ -557,19 +558,19 @@ public final class DoctrineIconFx {
     }
 
     static int editedLine(int seed, int session, int edit) {
-        return (int) (CargoIconFx.hash(seed, 310 + edit, session) * ROWS * 2);
+        return (int) (Seeds.splitMixUnit(seed, 310 + edit, session) * ROWS * 2);
     }
 
     private static void drawRedactedRows(Color color, int seed, float t, float cycle, float alphaMult) {
         int flicker = (int) (t / FLICKER_SECONDS);
         float boost = IconFxKit.flash(cycle, REDACTED_KEY);
         for (int row = 0; row < ROWS; row++) {
-            if (CargoIconFx.hash(seed, row + 400, flicker) < FLICKER_CHANCE) {
+            if (Seeds.splitMixUnit(seed, row + 400, flicker) < FLICKER_CHANCE) {
                 continue;
             }
             float v = rowCentre(row, 0f);
-            float end = TEXT_LEFT + (TEXT_RIGHT - TEXT_LEFT) * (0.3f + 0.6f * CargoIconFx.hash(seed, row, 97));
-            float split = CargoIconFx.hash(seed, row, 98) < 0.4f ? TEXT_LEFT + (end - TEXT_LEFT) * 0.45f : -1f;
+            float end = TEXT_LEFT + (TEXT_RIGHT - TEXT_LEFT) * (0.3f + 0.6f * Seeds.splitMixUnit(seed, row, 97));
+            float split = Seeds.splitMixUnit(seed, row, 98) < 0.4f ? TEXT_LEFT + (end - TEXT_LEFT) * 0.45f : -1f;
             Misc.setColor(color, (REDACT_ALPHA + 0.6f * boost) * alphaMult);
             if (split > 0f) {
                 screenQuad(TEXT_LEFT, v - REDACT_THICKNESS / 2f, split, v + REDACT_THICKNESS / 2f);
@@ -597,7 +598,7 @@ public final class DoctrineIconFx {
                 }
                 emblemAlpha = 0.3f + 0.7f * cleared / ROWS;
                 if (cleared < ROWS) {
-                    shiftU = (CargoIconFx.hash(seed, 13, (int) (t / SCRAMBLE_SECONDS)) - 0.5f) * 0.02f;
+                    shiftU = (Seeds.splitMixUnit(seed, 13, (int) (t / SCRAMBLE_SECONDS)) - 0.5f) * 0.02f;
                 }
             }
             case MANUSCRIPT -> emblemAlpha = 0.85f;
@@ -689,9 +690,9 @@ public final class DoctrineIconFx {
         int step = (int) (t / NOISE_SECONDS);
         GL11.glBegin(GL11.GL_QUADS);
         for (int speck = 0; speck < NOISE_SPECKS; speck++) {
-            float speckU = 0.03f + 0.92f * CargoIconFx.hash(seed, speck, step);
-            float speckV = 0.03f + 0.92f * CargoIconFx.hash(seed, speck + 100, step);
-            setMix(color, Color.WHITE, 0.5f, 0.5f * CargoIconFx.hash(seed, speck + 200, step) * alphaMult);
+            float speckU = 0.03f + 0.92f * Seeds.splitMixUnit(seed, speck, step);
+            float speckV = 0.03f + 0.92f * Seeds.splitMixUnit(seed, speck + 100, step);
+            setMix(color, Color.WHITE, 0.5f, 0.5f * Seeds.splitMixUnit(seed, speck + 200, step) * alphaMult);
             screenQuad(speckU, speckV, speckU + 0.025f, speckV + 0.025f);
         }
         GL11.glEnd();
@@ -727,6 +728,6 @@ public final class DoctrineIconFx {
     private static void setMix(Color base, Color other, float amount, float alpha) {
         GL11.glColor4f((base.getRed() + (other.getRed() - base.getRed()) * amount) / 255f,
                 (base.getGreen() + (other.getGreen() - base.getGreen()) * amount) / 255f,
-                (base.getBlue() + (other.getBlue() - base.getBlue()) * amount) / 255f, Math.max(0f, Math.min(1f, alpha)));
+                (base.getBlue() + (other.getBlue() - base.getBlue()) * amount) / 255f, Fade.unit(alpha));
     }
 }

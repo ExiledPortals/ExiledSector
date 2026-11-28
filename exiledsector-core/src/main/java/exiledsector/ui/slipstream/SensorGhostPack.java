@@ -1,5 +1,6 @@
 package exiledsector.ui.slipstream;
 
+import exiledsector.Seeds;
 import exiledsector.ui.util.TexturedQuadBatch;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -42,9 +43,9 @@ final class SensorGhostPack {
         ghosts.add(new Ghost(new BlipCloud(width * LEADER_RADIUS_WIDTHS, LEADER_BLIPS), 0f, 0f, 0f, 0f, 0f));
         int companions = MIN_COMPANIONS + random.nextInt(MAX_COMPANIONS - MIN_COMPANIONS + 1);
         for (int i = 0; i < companions; i++) {
-            float along = width * (MIN_COMPANION_ALONG_WIDTHS + random.nextFloat() * (MAX_COMPANION_ALONG_WIDTHS - MIN_COMPANION_ALONG_WIDTHS));
+            float along = width * (Seeds.between(random, MIN_COMPANION_ALONG_WIDTHS, MAX_COMPANION_ALONG_WIDTHS));
             float lateral = width * COMPANION_LATERAL_WIDTHS * (random.nextFloat() * 2f - 1f);
-            float swayRate = MIN_SWAY_PER_SECOND + random.nextFloat() * (MAX_SWAY_PER_SECOND - MIN_SWAY_PER_SECOND);
+            float swayRate = Seeds.between(random, MIN_SWAY_PER_SECOND, MAX_SWAY_PER_SECOND);
             ghosts.add(new Ghost(new BlipCloud(width * COMPANION_RADIUS_WIDTHS, COMPANION_BLIPS), along, lateral, width * COMPANION_SWAY_WIDTHS,
                     swayRate, random.nextFloat() * 10f));
         }

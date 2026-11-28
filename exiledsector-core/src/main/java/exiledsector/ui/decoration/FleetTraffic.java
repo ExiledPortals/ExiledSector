@@ -1,6 +1,7 @@
 package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import exiledsector.Seeds;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.TreeViewport;
 
@@ -103,7 +104,7 @@ final class FleetTraffic {
             FactionFleet fleet = iterator.next();
             if (fleet.isDestroyed()) {
                 iterator.remove();
-                respawns.add(new Respawn(fleet.homeRegion(), minRespawnSeconds + random.nextFloat() * (maxRespawnSeconds - minRespawnSeconds)));
+                respawns.add(new Respawn(fleet.homeRegion(), Seeds.between(random, minRespawnSeconds, maxRespawnSeconds)));
             }
         }
         effects.advance(amount);

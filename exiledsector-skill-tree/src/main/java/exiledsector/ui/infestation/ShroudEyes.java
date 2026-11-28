@@ -5,9 +5,9 @@ import exiledsector.ui.infestation.InfestedGeometry.InfestedNode;
 import java.util.ArrayList;
 import java.util.List;
 
+import static exiledsector.Seeds.unitHash;
 import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
 import static exiledsector.ui.infestation.InfestationHash.between;
-import static exiledsector.ui.infestation.InfestationHash.unit;
 
 final class ShroudEyes {
 
@@ -99,16 +99,16 @@ final class ShroudEyes {
         List<Eye> laidOut = new ArrayList<>();
         for (InfestedNode node : geometry.nodes()) {
             int seed = node.nodeSeed();
-            int count = node.large() ? LARGE_NODE_EYES : SMALL_NODE_EYES + (unit(seed, 0, SALT) < SECOND_SMALL_EYE_CHANCE ? 1 : 0);
-            float firstAngle = TWO_PI * unit(seed, 0, SALT + 1);
+            int count = node.large() ? LARGE_NODE_EYES : SMALL_NODE_EYES + (unitHash(seed, 0, SALT) < SECOND_SMALL_EYE_CHANCE ? 1 : 0);
+            float firstAngle = TWO_PI * unitHash(seed, 0, SALT + 1);
             for (int index = 0; index < count; index++) {
                 int eyeKey = seed * 17 + index;
-                float spread = TWO_PI * index / count + (unit(eyeKey, 0, SALT + 2) - 0.5f) * 0.8f;
+                float spread = TWO_PI * index / count + (unitHash(eyeKey, 0, SALT + 2) - 0.5f) * 0.8f;
                 laidOut.add(new Eye(node, eyeKey, firstAngle + spread,
-                        InfestationHash.direction(unit(eyeKey, 0, SALT + 3)),
-                        between(MIN_EYE_SIZE_SHARE, MAX_EYE_SIZE_SHARE, unit(eyeKey, 0, SALT + 4)),
-                        MIN_CYCLE_SECONDS + EXTRA_CYCLE_SECONDS * unit(eyeKey, 0, SALT + 5),
-                        unit(eyeKey, 0, SALT + 6)));
+                        InfestationHash.direction(unitHash(eyeKey, 0, SALT + 3)),
+                        between(MIN_EYE_SIZE_SHARE, MAX_EYE_SIZE_SHARE, unitHash(eyeKey, 0, SALT + 4)),
+                        MIN_CYCLE_SECONDS + EXTRA_CYCLE_SECONDS * unitHash(eyeKey, 0, SALT + 5),
+                        unitHash(eyeKey, 0, SALT + 6)));
             }
         }
         return List.copyOf(laidOut);
