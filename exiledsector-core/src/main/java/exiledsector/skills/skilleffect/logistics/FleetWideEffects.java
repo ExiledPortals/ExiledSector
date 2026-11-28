@@ -2,14 +2,9 @@ package exiledsector.skills.skilleffect.logistics;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
-import com.fs.starfarer.api.combat.MutableStat;
-import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.impl.hullmods.PhaseField;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
-import com.fs.starfarer.api.util.Misc;
 import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.i18n.Translation;
@@ -32,35 +27,25 @@ public final class FleetWideEffects {
     static final String SENSOR_STRENGTH_ALWAYS_COUNTS_KEY = "exiledSector_sensorStrengthAlwaysCountsFlag";
     static final String MOVE_SLOW_BURN_LEVEL_KEY = "exiledSector_moveSlowBurnLevelContribution";
     static final float MAX_MOVE_SLOW_BURN_LEVEL_BONUS = 6f;
-    private static final String MOVE_SLOW_BURN_LEVEL_FLEET_MOD = "moveSlowBurnLevel";
     static final String TRANSPONDER_OFF_SENSOR_PROFILE_KEY = "exiledSector_transponderOffSensorProfileContribution";
     static final float MAX_TRANSPONDER_OFF_SENSOR_PROFILE_REDUCTION = 30f;
-    private static final String TRANSPONDER_OFF_SENSOR_PROFILE_FLEET_MOD = "transponderOffSensorProfile";
     static final String TRANSPONDER_OFF_BURN_LEVEL_KEY = "exiledSector_transponderOffBurnLevelContribution";
-    private static final String TRANSPONDER_OFF_BURN_LEVEL_FLEET_MOD = "transponderOffBurnLevel";
     static final String CORONA_RESISTANCE_CONTRIBUTION_KEY = "exiledSector_fleetCoronaResistanceContribution";
     static final float MAX_CORONA_RESISTANCE_PERCENT = 100f;
-    private static final String CORONA_RESISTANCE_FLEET_MOD = "fleetCoronaResistance";
     static final String MOVE_SLOW_SUPPLY_USE_KEY = "exiledSector_moveSlowSupplyUseContribution";
     private static final String MOVE_SLOW_SUPPLY_USE_MEMBER_MOD = "moveSlowSupplyUse";
     static final String SUPPLY_USE_PER_HULL_TYPE_KEY = "exiledSector_supplyUsePerHullTypeContribution";
     static final float MAX_SUPPLY_USE_PER_HULL_TYPE_REDUCTION = 15f;
-    private static final String SUPPLY_USE_PER_HULL_TYPE_MEMBER_MOD = "supplyUsePerHullType";
     static final String FUEL_USE_PER_HULL_TYPE_KEY = "exiledSector_fuelUsePerHullTypeContribution";
     static final float MAX_FUEL_USE_PER_HULL_TYPE_REDUCTION = 5f;
-    private static final String FUEL_USE_PER_HULL_TYPE_MEMBER_MOD = "fuelUsePerHullType";
     static final String HALF_FUELED_FUEL_USE_KEY = "exiledSector_halfFueledFuelUseContribution";
     static final float HALF_FUELED_SHARE = 0.5f;
     private static final String HALF_FUELED_FUEL_USE_MEMBER_MOD = "halfFueledFuelUse";
     static final String SWARM_SENSOR_STRENGTH_KEY = "exiledSector_swarmSensorStrengthPercent";
-    private static final String SWARM_SENSOR_STRENGTH_FLEET_MOD = "swarmSensorStrength";
     static final String SHROUDED_SENSOR_PROFILE_KEY = "exiledSector_shroudedSensorProfilePercent";
     static final float MAX_SHROUDED_SENSOR_PROFILE_REDUCTION = 30f;
-    private static final String SHROUDED_SENSOR_PROFILE_FLEET_MOD = "shroudedSensorProfile";
     static final String TERRAIN_MOVEMENT_PENALTY_KEY = "exiledSector_terrainMovementPenaltyContribution";
     static final float MAX_TERRAIN_MOVEMENT_PENALTY_REDUCTION_PERCENT = 50f;
-    private static final String TERRAIN_MOVEMENT_PENALTY_FLEET_MOD = "terrainMovementPenalty";
-    private static final String SENSOR_STRENGTH_ALWAYS_COUNTS_FLEET_MOD = "sensorStrengthAlwaysCounts";
     private static final String MAX_SENSOR_SHIPS_SETTING = "maxSensorShips";
     private static final int DEFAULT_MAX_SENSOR_SHIPS = 5;
     private static final String POST_BATTLE_SALVAGE_FLEET_MOD = "postBattleSalvage";
@@ -85,106 +70,21 @@ public final class FleetWideEffects {
     }
 
     public static void applyFleetSyncEffects(CampaignFleetAPI fleet, List<FleetMemberAPI> members) {
-        applyAlwaysCountingSensorStrength(fleet, members);
-        applyMoveSlowBurnLevel(fleet, members);
-        applyTransponderOffSensorProfile(fleet, members);
-        applyTransponderOffBurnLevel(fleet, members);
-        setCoronaResistance(members, coronaResistancePercent(members));
-        setSwarmSensorStrength(fleet, swarmSensorStrengthPercent(members));
-        setShroudedSensorProfile(fleet, shroudedSensorProfilePercent(members, FleetWideEffects::isShrouded));
-        setTerrainMovementPenalty(fleet, terrainMovementPenaltyPercent(members));
-        applySupplyUsePerHullType(fleet, members);
-        applyFuelUsePerHullType(fleet, members);
+        FleetStat.applyAll(fleet, members);
         TowLines.apply(members);
     }
 
     public static void clearFleetSyncEffects(CampaignFleetAPI fleet, List<FleetMemberAPI> members) {
-        setAlwaysCountingSensorStrength(fleet, 0f);
-        setMoveSlowBurnLevel(fleet, 0f);
-        setTransponderOffSensorProfile(fleet, 0f);
-        setTransponderOffBurnLevel(fleet, 0f);
-        setCoronaResistance(members, 0f);
-        setSwarmSensorStrength(fleet, 0f);
-        setShroudedSensorProfile(fleet, 0f);
-        setTerrainMovementPenalty(fleet, 0f);
-        if (fleet.isPlayerFleet()) {
-            setSupplyUsePerHullType(members, 0f);
-            setFuelUsePerHullType(members, 0f);
-        }
+        FleetStat.clearAll(fleet, members);
         TowLines.clear(members);
     }
 
-    public static void applyAlwaysCountingSensorStrength(CampaignFleetAPI fleet) {
-        if (fleet == null || fleet.getFleetData() == null) {
-            return;
-        }
-        applyAlwaysCountingSensorStrength(fleet, fleet.getFleetData().getMembersListCopy());
-    }
-
-    private static void applyAlwaysCountingSensorStrength(CampaignFleetAPI fleet, List<FleetMemberAPI> members) {
-        setAlwaysCountingSensorStrength(fleet, anyAlwaysCounts(members) ? alwaysCountingStrength(members) : 0f);
-    }
-
-    private static void setAlwaysCountingSensorStrength(CampaignFleetAPI fleet, float extra) {
-        if (extra > 0f) {
-            fleet.getStats().getSensorStrengthMod().modifyFlat(ExiledSector.key(SENSOR_STRENGTH_ALWAYS_COUNTS_FLEET_MOD), extra,
-                    Translation.gameText("fleet.sensorStrengthAlwaysCounts"));
-        } else {
-            fleet.getStats().getSensorStrengthMod().unmodifyFlat(ExiledSector.key(SENSOR_STRENGTH_ALWAYS_COUNTS_FLEET_MOD));
-        }
-    }
-
-    public static void applyMoveSlowBurnLevel(CampaignFleetAPI fleet) {
-        if (fleet == null || fleet.getFleetData() == null) {
-            return;
-        }
-        applyMoveSlowBurnLevel(fleet, fleet.getFleetData().getMembersListCopy());
-    }
-
-    private static void applyMoveSlowBurnLevel(CampaignFleetAPI fleet, List<FleetMemberAPI> members) {
-        setMoveSlowBurnLevel(fleet, moveSlowBurnLevelBonus(members));
-    }
-
-    private static void setMoveSlowBurnLevel(CampaignFleetAPI fleet, float bonus) {
-        DynamicStatsAPI fleetDynamic = fleet.getStats() == null ? null : fleet.getStats().getDynamic();
-        if (fleetDynamic == null) {
-            return;
-        }
-        StatBonus moveSlowMod = fleetDynamic.getMod(Stats.MOVE_SLOW_SPEED_BONUS_MOD);
-        if (bonus > 0f) {
-            moveSlowMod.modifyFlat(ExiledSector.key(MOVE_SLOW_BURN_LEVEL_FLEET_MOD), bonus, Translation.gameText("fleet.moveSlowBurnLevel"));
-        } else {
-            moveSlowMod.unmodifyFlat(ExiledSector.key(MOVE_SLOW_BURN_LEVEL_FLEET_MOD));
-        }
+    static float alwaysCountingSensorStrength(List<FleetMemberAPI> members) {
+        return anyAlwaysCounts(members) ? leftOutAlwaysCountingStrength(members) : 0f;
     }
 
     static float moveSlowBurnLevelBonus(List<FleetMemberAPI> members) {
         return Math.min(MAX_MOVE_SLOW_BURN_LEVEL_BONUS, FleetContributions.sum(members, MOVE_SLOW_BURN_LEVEL_KEY));
-    }
-
-    public static void applyTransponderOffSensorProfile(CampaignFleetAPI fleet) {
-        if (fleet == null || fleet.getFleetData() == null) {
-            return;
-        }
-        setTransponderOffSensorProfile(fleet, fleet.isTransponderOn() ? 0f
-                : transponderOffSensorProfilePercent(fleet.getFleetData().getMembersListCopy()));
-    }
-
-    private static void applyTransponderOffSensorProfile(CampaignFleetAPI fleet, List<FleetMemberAPI> members) {
-        setTransponderOffSensorProfile(fleet, fleet.isTransponderOn() ? 0f : transponderOffSensorProfilePercent(members));
-    }
-
-    private static void setTransponderOffSensorProfile(CampaignFleetAPI fleet, float percent) {
-        StatBonus detectedRangeMod = fleet.getStats() == null ? null : fleet.getStats().getDetectedRangeMod();
-        if (detectedRangeMod == null) {
-            return;
-        }
-        if (percent < 0f) {
-            detectedRangeMod.modifyPercent(ExiledSector.key(TRANSPONDER_OFF_SENSOR_PROFILE_FLEET_MOD), percent,
-                    Translation.gameText("fleet.transponderOffSensorProfile"));
-        } else {
-            detectedRangeMod.unmodifyPercent(ExiledSector.key(TRANSPONDER_OFF_SENSOR_PROFILE_FLEET_MOD));
-        }
     }
 
     static float transponderOffSensorProfilePercent(List<FleetMemberAPI> members) {
@@ -192,54 +92,8 @@ public final class FleetWideEffects {
         return Math.max(-MAX_TRANSPONDER_OFF_SENSOR_PROFILE_REDUCTION, Math.min(0f, percent));
     }
 
-    public static void applyTransponderOffBurnLevel(CampaignFleetAPI fleet) {
-        if (fleet == null || fleet.getFleetData() == null) {
-            return;
-        }
-        setTransponderOffBurnLevel(fleet, fleet.isTransponderOn() ? 0f
-                : transponderOffBurnLevelBonus(fleet.getFleetData().getMembersListCopy()));
-    }
-
-    private static void applyTransponderOffBurnLevel(CampaignFleetAPI fleet, List<FleetMemberAPI> members) {
-        setTransponderOffBurnLevel(fleet, fleet.isTransponderOn() ? 0f : transponderOffBurnLevelBonus(members));
-    }
-
-    private static void setTransponderOffBurnLevel(CampaignFleetAPI fleet, float bonus) {
-        StatBonus fleetBurnMod = fleet.getStats() == null ? null : fleet.getStats().getFleetwideMaxBurnMod();
-        if (fleetBurnMod == null) {
-            return;
-        }
-        if (bonus > 0f) {
-            fleetBurnMod.modifyFlat(ExiledSector.key(TRANSPONDER_OFF_BURN_LEVEL_FLEET_MOD), bonus, Translation.gameText("fleet.transponderOffBurnLevel"));
-        } else {
-            fleetBurnMod.unmodifyFlat(ExiledSector.key(TRANSPONDER_OFF_BURN_LEVEL_FLEET_MOD));
-        }
-    }
-
     static float transponderOffBurnLevelBonus(List<FleetMemberAPI> members) {
         return FleetContributions.largestPositive(members, TRANSPONDER_OFF_BURN_LEVEL_KEY);
-    }
-
-    public static void applyCoronaResistance(CampaignFleetAPI fleet) {
-        if (fleet == null || fleet.getFleetData() == null) {
-            return;
-        }
-        List<FleetMemberAPI> members = fleet.getFleetData().getMembersListCopy();
-        setCoronaResistance(members, coronaResistancePercent(members));
-    }
-
-    private static void setCoronaResistance(List<FleetMemberAPI> members, float resistancePercent) {
-        String modId = ExiledSector.key(CORONA_RESISTANCE_FLEET_MOD);
-        if (resistancePercent <= 0f) {
-            for (FleetMemberAPI member : members) {
-                member.getStats().getDynamic().getStat(Stats.CORONA_EFFECT_MULT).unmodifyMult(modId);
-            }
-            return;
-        }
-        String source = Translation.gameText("fleet.coronaResistance");
-        for (FleetMemberAPI member : members) {
-            member.getStats().getDynamic().getStat(Stats.CORONA_EFFECT_MULT).modifyMult(modId, SkillEffectSupport.reductionMult(resistancePercent), source);
-        }
     }
 
     static float coronaResistancePercent(List<FleetMemberAPI> members) {
@@ -257,14 +111,6 @@ public final class FleetWideEffects {
         }
     }
 
-    public static void applyMoveSlowSupplyUse(CampaignFleetAPI fleet) {
-        if (fleet == null || fleet.getFleetData() == null) {
-            return;
-        }
-        List<FleetMemberAPI> members = fleet.getFleetData().getMembersListCopy();
-        setMoveSlowSupplyUse(members, Misc.isSlowMoving(fleet) ? strongestMoveSlowSupplyUse(members) : 0f);
-    }
-
     private static void setMoveSlowSupplyUse(List<FleetMemberAPI> members, float percent) {
         String modId = ExiledSector.key(MOVE_SLOW_SUPPLY_USE_MEMBER_MOD);
         String source = percent != 0f ? Translation.gameText("fleet.moveSlowSupplyUse") : null;
@@ -277,61 +123,12 @@ public final class FleetWideEffects {
         return SkillEffect.addedMultiplier(FleetContributions.largestMagnitude(members, MOVE_SLOW_SUPPLY_USE_KEY));
     }
 
-    public static void applySupplyUsePerHullType(CampaignFleetAPI fleet) {
-        if (fleet == null || fleet.getFleetData() == null) {
-            return;
-        }
-        applySupplyUsePerHullType(fleet, fleet.getFleetData().getMembersListCopy());
-    }
-
-    private static void applySupplyUsePerHullType(CampaignFleetAPI fleet, List<FleetMemberAPI> members) {
-        if (fleet.isPlayerFleet()) {
-            setSupplyUsePerHullType(members, supplyUsePerHullTypeReduction(members));
-        }
-    }
-
-    private static void setSupplyUsePerHullType(List<FleetMemberAPI> members, float reductionPercent) {
-        setMemberReduction(members, reductionPercent, SUPPLY_USE_PER_HULL_TYPE_MEMBER_MOD, "fleet.supplyUsePerHullType",
-                (member, modId, percent, source) -> StatMods.setPercent(member.getStats().getSuppliesPerMonth(), modId, percent, source));
-    }
-
     static float supplyUsePerHullTypeReduction(List<FleetMemberAPI> members) {
         return perHullTypeReduction(members, SUPPLY_USE_PER_HULL_TYPE_KEY, MAX_SUPPLY_USE_PER_HULL_TYPE_REDUCTION);
     }
 
-    public static void applyFuelUsePerHullType(CampaignFleetAPI fleet) {
-        if (fleet == null || fleet.getFleetData() == null) {
-            return;
-        }
-        applyFuelUsePerHullType(fleet, fleet.getFleetData().getMembersListCopy());
-    }
-
-    private static void applyFuelUsePerHullType(CampaignFleetAPI fleet, List<FleetMemberAPI> members) {
-        if (fleet.isPlayerFleet()) {
-            setFuelUsePerHullType(members, fuelUsePerHullTypeReduction(members));
-        }
-    }
-
-    private static void setFuelUsePerHullType(List<FleetMemberAPI> members, float reductionPercent) {
-        setMemberReduction(members, reductionPercent, FUEL_USE_PER_HULL_TYPE_MEMBER_MOD, "fleet.fuelUsePerHullType",
-                (member, modId, percent, source) -> StatMods.setPercent(member.getStats().getFuelUseMod(), modId, percent, source));
-    }
-
     static float fuelUsePerHullTypeReduction(List<FleetMemberAPI> members) {
         return perHullTypeReduction(members, FUEL_USE_PER_HULL_TYPE_KEY, MAX_FUEL_USE_PER_HULL_TYPE_REDUCTION);
-    }
-
-    private interface MemberPercentStat {
-        void set(FleetMemberAPI member, String modId, float percent, String source);
-    }
-
-    private static void setMemberReduction(List<FleetMemberAPI> members, float reductionPercent, String memberMod, String sourceKey,
-                                           MemberPercentStat stat) {
-        String modId = ExiledSector.key(memberMod);
-        String source = reductionPercent > 0f ? Translation.gameText(sourceKey) : null;
-        for (FleetMemberAPI member : members) {
-            stat.set(member, modId, -reductionPercent, source);
-        }
     }
 
     private static float perHullTypeReduction(List<FleetMemberAPI> members, String contributionKey, float maxReduction) {
@@ -352,13 +149,6 @@ public final class FleetWideEffects {
         return baseHullIds.size();
     }
 
-    public static void applyHalfFueledFuelUse(CampaignFleetAPI fleet) {
-        if (fleet == null || !fleet.isPlayerFleet() || fleet.getFleetData() == null || fleet.getCargo() == null) {
-            return;
-        }
-        setHalfFueledFuelUse(fleet.getFleetData().getMembersListCopy(), isHalfFueled(fleet));
-    }
-
     private static void setHalfFueledFuelUse(List<FleetMemberAPI> members, boolean halfFueled) {
         String modId = ExiledSector.key(HALF_FUELED_FUEL_USE_MEMBER_MOD);
         String source = halfFueled ? Translation.gameText("fleet.halfFueledFuelUse") : null;
@@ -376,25 +166,6 @@ public final class FleetWideEffects {
         return maxFuel > 0f && fuel >= maxFuel * HALF_FUELED_SHARE;
     }
 
-    public static void applySwarmSensorStrength(CampaignFleetAPI fleet) {
-        if (fleet == null || fleet.getFleetData() == null) {
-            return;
-        }
-        setSwarmSensorStrength(fleet, swarmSensorStrengthPercent(fleet.getFleetData().getMembersListCopy()));
-    }
-
-    private static void setSwarmSensorStrength(CampaignFleetAPI fleet, float percent) {
-        if (fleet.getStats() == null) {
-            return;
-        }
-        StatBonus sensorStrengthMod = fleet.getStats().getSensorStrengthMod();
-        if (percent > 0f) {
-            sensorStrengthMod.modifyPercent(ExiledSector.key(SWARM_SENSOR_STRENGTH_FLEET_MOD), percent, Translation.gameText("fleet.swarmSensorStrength"));
-        } else {
-            sensorStrengthMod.unmodifyPercent(ExiledSector.key(SWARM_SENSOR_STRENGTH_FLEET_MOD));
-        }
-    }
-
     static float swarmSensorStrengthPercent(List<FleetMemberAPI> members) {
         int swarms = 0;
         for (FleetMemberAPI member : members) {
@@ -405,17 +176,8 @@ public final class FleetWideEffects {
         return swarms == 0 ? 0f : FleetContributions.largestPositive(members, SWARM_SENSOR_STRENGTH_KEY) * swarms;
     }
 
-    private static void setShroudedSensorProfile(CampaignFleetAPI fleet, float percent) {
-        StatBonus detectedRangeMod = fleet.getStats() == null ? null : fleet.getStats().getDetectedRangeMod();
-        if (detectedRangeMod == null) {
-            return;
-        }
-        if (percent < 0f) {
-            detectedRangeMod.modifyPercent(ExiledSector.key(SHROUDED_SENSOR_PROFILE_FLEET_MOD), percent,
-                    Translation.gameText("fleet.shroudedSensorProfile"));
-        } else {
-            detectedRangeMod.unmodifyPercent(ExiledSector.key(SHROUDED_SENSOR_PROFILE_FLEET_MOD));
-        }
+    static float shroudedSensorProfilePercent(List<FleetMemberAPI> members) {
+        return shroudedSensorProfilePercent(members, FleetWideEffects::isShrouded);
     }
 
     static float shroudedSensorProfilePercent(List<FleetMemberAPI> members, Predicate<FleetMemberAPI> shrouded) {
@@ -439,27 +201,6 @@ public final class FleetWideEffects {
         return ShroudedCount.of(member, member.getVariant()) > 0;
     }
 
-    public static void applyTerrainMovementPenalty(CampaignFleetAPI fleet) {
-        if (fleet == null || fleet.getFleetData() == null) {
-            return;
-        }
-        setTerrainMovementPenalty(fleet, terrainMovementPenaltyPercent(fleet.getFleetData().getMembersListCopy()));
-    }
-
-    private static void setTerrainMovementPenalty(CampaignFleetAPI fleet, float percent) {
-        MutableCharacterStatsAPI commanderStats = fleet.getCommanderStats();
-        if (commanderStats == null || commanderStats.getDynamic() == null) {
-            return;
-        }
-        MutableStat penaltyMult = commanderStats.getDynamic().getStat(Stats.NAVIGATION_PENALTY_MULT);
-        if (percent != 0f) {
-            penaltyMult.modifyFlat(ExiledSector.key(TERRAIN_MOVEMENT_PENALTY_FLEET_MOD), percent / 100f,
-                    Translation.gameText("fleet.terrainMovementPenalty"));
-        } else {
-            penaltyMult.unmodifyFlat(ExiledSector.key(TERRAIN_MOVEMENT_PENALTY_FLEET_MOD));
-        }
-    }
-
     static float terrainMovementPenaltyPercent(List<FleetMemberAPI> members) {
         return Math.max(-MAX_TERRAIN_MOVEMENT_PENALTY_REDUCTION_PERCENT, FleetContributions.sum(members, TERRAIN_MOVEMENT_PENALTY_KEY));
     }
@@ -477,7 +218,7 @@ public final class FleetWideEffects {
         return false;
     }
 
-    private static float alwaysCountingStrength(List<FleetMemberAPI> members) {
+    private static float leftOutAlwaysCountingStrength(List<FleetMemberAPI> members) {
         float[] strengths = new float[members.size()];
         boolean[] alwaysCounts = new boolean[members.size()];
         for (int i = 0; i < members.size(); i++) {
@@ -533,8 +274,16 @@ public final class FleetWideEffects {
         phaseFieldStale = false;
         lastTransponderOn = transponderOn;
         recomputeExtendedPhaseField(playerFleet);
-        applyTransponderOffSensorProfile(playerFleet);
-        applyTransponderOffBurnLevel(playerFleet);
+        applyTransponderOffEffects(playerFleet);
+    }
+
+    private static void applyTransponderOffEffects(CampaignFleetAPI playerFleet) {
+        if (playerFleet.getFleetData() == null) {
+            return;
+        }
+        List<FleetMemberAPI> members = playerFleet.isTransponderOn() ? List.of() : playerFleet.getFleetData().getMembersListCopy();
+        FleetStat.TRANSPONDER_OFF_SENSOR_PROFILE.apply(playerFleet, members);
+        FleetStat.TRANSPONDER_OFF_BURN_LEVEL.apply(playerFleet, members);
     }
 
     private static void recomputeExtendedPhaseField(CampaignFleetAPI playerFleet) {

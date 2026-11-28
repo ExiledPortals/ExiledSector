@@ -34,6 +34,10 @@ class HalfFueledFuelUseTest {
         return fleet;
     }
 
+    private static void checkConditions(CampaignFleetAPI fleet) {
+        FleetWideEffects.applyPlayerFleetConditions(fleet, false, FleetWideEffects.isHalfFueled(fleet));
+    }
+
     @Test
     void halfOfTheFleetsFuelCapacityIsEnough() {
         assertTrue(FleetWideEffects.isHalfFueled(50f, 100f));
@@ -47,12 +51,12 @@ class HalfFueledFuelUseTest {
         StatBonus otherFuelUse = new StatBonus();
         List<FleetMemberAPI> members = List.of(member(10f, contributingFuelUse), member(0f, otherFuelUse));
 
-        FleetWideEffects.applyHalfFueledFuelUse(fleet(true, 60f, 100f, members));
+        checkConditions(fleet(true, 60f, 100f, members));
 
         assertEquals(0.9f, contributingFuelUse.computeEffective(1f), EPSILON);
         assertEquals(1f, otherFuelUse.computeEffective(1f), EPSILON);
 
-        FleetWideEffects.applyHalfFueledFuelUse(fleet(true, 40f, 100f, members));
+        checkConditions(fleet(true, 40f, 100f, members));
 
         assertEquals(1f, contributingFuelUse.computeEffective(1f), EPSILON);
     }
@@ -61,7 +65,7 @@ class HalfFueledFuelUseTest {
     void otherFleetsAreLeftAlone() {
         StatBonus fuelUse = new StatBonus();
 
-        FleetWideEffects.applyHalfFueledFuelUse(fleet(false, 100f, 100f, List.of(member(10f, fuelUse))));
+        checkConditions(fleet(false, 100f, 100f, List.of(member(10f, fuelUse))));
 
         assertEquals(1f, fuelUse.computeEffective(1f), EPSILON);
     }

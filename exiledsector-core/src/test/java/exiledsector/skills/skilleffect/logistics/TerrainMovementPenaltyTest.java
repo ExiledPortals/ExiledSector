@@ -28,10 +28,11 @@ class TerrainMovementPenaltyTest {
         return member;
     }
 
-    private static CampaignFleetAPI fleet(List<FleetMemberAPI> members) {
+    private static MutableStat syncFleet(List<FleetMemberAPI> members) {
         CampaignFleetAPI fleet = mock(CampaignFleetAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(fleet.getFleetData().getMembersListCopy()).thenReturn(members);
-        return fleet;
+        MutableStat penaltyMult = fleet.getCommanderStats().getDynamic().getStat(Stats.NAVIGATION_PENALTY_MULT);
+        FleetStat.TERRAIN_MOVEMENT_PENALTY.apply(fleet, members);
+        return penaltyMult;
     }
 
     @Test
@@ -49,20 +50,14 @@ class TerrainMovementPenaltyTest {
 
     @Test
     void theReductionLowersTheCommandersNavigationPenaltyMultiplier() {
-        CampaignFleetAPI fleet = fleet(List.of(member(-5f, false), member(-5f, false), member(-5f, false)));
-        MutableStat penaltyMult = fleet.getCommanderStats().getDynamic().getStat(Stats.NAVIGATION_PENALTY_MULT);
-
-        FleetWideEffects.applyTerrainMovementPenalty(fleet);
+        MutableStat penaltyMult = syncFleet(List.of(member(-5f, false), member(-5f, false), member(-5f, false)));
 
         verify(penaltyMult).modifyFlat(anyString(), eq(-0.15f), any());
     }
 
     @Test
     void aFleetWithoutTheEffectClearsItsModifier() {
-        CampaignFleetAPI fleet = fleet(List.of(member(0f, false)));
-        MutableStat penaltyMult = fleet.getCommanderStats().getDynamic().getStat(Stats.NAVIGATION_PENALTY_MULT);
-
-        FleetWideEffects.applyTerrainMovementPenalty(fleet);
+        MutableStat penaltyMult = syncFleet(List.of(member(0f, false)));
 
         verify(penaltyMult, never()).modifyFlat(anyString(), anyFloat(), any());
         verify(penaltyMult).unmodifyFlat(anyString());

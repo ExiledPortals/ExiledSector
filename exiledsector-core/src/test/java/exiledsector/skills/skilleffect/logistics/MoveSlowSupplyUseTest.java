@@ -26,15 +26,10 @@ class MoveSlowSupplyUseTest {
         return member;
     }
 
-    private static CampaignFleetAPI fleet(float currentBurnLevel, List<FleetMemberAPI> members) {
+    private static void checkConditions(boolean slowMoving, List<FleetMemberAPI> members) {
         CampaignFleetAPI fleet = mock(CampaignFleetAPI.class, Answers.RETURNS_DEEP_STUBS);
         when(fleet.getFleetData().getMembersListCopy()).thenReturn(members);
-        when(fleet.getFleetData().getMinBurnLevel()).thenReturn(4f);
-        StatBonus moveSlowBonus = new StatBonus();
-        moveSlowBonus.modifyFlat("test", 5f);
-        when(fleet.getStats().getDynamic().getMod("move_slow_speed_bonus_mod")).thenReturn(moveSlowBonus);
-        when(fleet.getCurrBurnLevel()).thenReturn(currentBurnLevel);
-        return fleet;
+        FleetWideEffects.applyPlayerFleetConditions(fleet, slowMoving, false);
     }
 
     @Test
@@ -51,12 +46,12 @@ class MoveSlowSupplyUseTest {
         MutableStat escortSupplies = new MutableStat(4f);
         List<FleetMemberAPI> members = List.of(member(-5f, false, carrierSupplies), member(0f, false, escortSupplies));
 
-        FleetWideEffects.applyMoveSlowSupplyUse(fleet(1f, members));
+        checkConditions(true, members);
 
         assertEquals(9.5f, carrierSupplies.getModifiedValue(), EPSILON);
         assertEquals(3.8f, escortSupplies.getModifiedValue(), EPSILON);
 
-        FleetWideEffects.applyMoveSlowSupplyUse(fleet(20f, members));
+        checkConditions(false, members);
 
         assertEquals(10f, carrierSupplies.getModifiedValue(), EPSILON);
         assertEquals(4f, escortSupplies.getModifiedValue(), EPSILON);

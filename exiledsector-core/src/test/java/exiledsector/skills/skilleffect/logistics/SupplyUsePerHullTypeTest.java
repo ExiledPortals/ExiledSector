@@ -31,11 +31,10 @@ class SupplyUsePerHullTypeTest {
         return member(baseHullId, contribution, false, new MutableStat(1f));
     }
 
-    private static CampaignFleetAPI fleet(boolean playerFleet, List<FleetMemberAPI> members) {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class, Answers.RETURNS_DEEP_STUBS);
+    private static void syncFleet(boolean playerFleet, List<FleetMemberAPI> members) {
+        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
         when(fleet.isPlayerFleet()).thenReturn(playerFleet);
-        when(fleet.getFleetData().getMembersListCopy()).thenReturn(members);
-        return fleet;
+        FleetStat.SUPPLY_USE_PER_HULL_TYPE.apply(fleet, members);
     }
 
     @Test
@@ -65,12 +64,12 @@ class SupplyUsePerHullTypeTest {
         FleetMemberAPI contributingEagle = member("eagle", 3f, false, eagleSupplies);
         FleetMemberAPI falcon = member("falcon", 0f, false, falconSupplies);
 
-        FleetWideEffects.applySupplyUsePerHullType(fleet(true, List.of(contributingEagle, falcon)));
+        syncFleet(true, List.of(contributingEagle, falcon));
 
         assertEquals(9.4f, eagleSupplies.getModifiedValue(), EPSILON);
         assertEquals(4.7f, falconSupplies.getModifiedValue(), EPSILON);
 
-        FleetWideEffects.applySupplyUsePerHullType(fleet(true, List.of(member("eagle", 0f, false, eagleSupplies), falcon)));
+        syncFleet(true, List.of(member("eagle", 0f, false, eagleSupplies), falcon));
 
         assertEquals(10f, eagleSupplies.getModifiedValue(), EPSILON);
         assertEquals(5f, falconSupplies.getModifiedValue(), EPSILON);
@@ -80,7 +79,7 @@ class SupplyUsePerHullTypeTest {
     void otherFleetsAreLeftAlone() {
         MutableStat supplies = new MutableStat(10f);
 
-        FleetWideEffects.applySupplyUsePerHullType(fleet(false, List.of(member("eagle", 3f, false, supplies), member("falcon", 0f))));
+        syncFleet(false, List.of(member("eagle", 3f, false, supplies), member("falcon", 0f)));
 
         assertEquals(10f, supplies.getModifiedValue(), EPSILON);
     }

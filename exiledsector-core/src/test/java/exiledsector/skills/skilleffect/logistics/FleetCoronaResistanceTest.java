@@ -24,10 +24,8 @@ class FleetCoronaResistanceTest {
         return member;
     }
 
-    private static CampaignFleetAPI fleet(List<FleetMemberAPI> members) {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(fleet.getFleetData().getMembersListCopy()).thenReturn(members);
-        return fleet;
+    private static void syncFleet(List<FleetMemberAPI> members) {
+        FleetStat.CORONA_RESISTANCE.apply(mock(CampaignFleetAPI.class), members);
     }
 
     @Test
@@ -45,7 +43,7 @@ class FleetCoronaResistanceTest {
         escortEffect.modifyMult("solar_shielding", 0.5f);
 
         try (HeadlessGameText ignored = HeadlessGameText.install(() -> false)) {
-            FleetWideEffects.applyCoronaResistance(fleet(List.of(member(5f, false, carrierEffect), member(5f, false, escortEffect))));
+            syncFleet(List.of(member(5f, false, carrierEffect), member(5f, false, escortEffect)));
         }
 
         assertEquals(0.9f, carrierEffect.getModifiedValue(), 0.0001f);
@@ -56,7 +54,7 @@ class FleetCoronaResistanceTest {
     void aFleetWithoutCarriersIsLeftAlone() {
         MutableStat coronaEffect = new MutableStat(1f);
 
-        FleetWideEffects.applyCoronaResistance(fleet(List.of(member(0f, false, coronaEffect))));
+        syncFleet(List.of(member(0f, false, coronaEffect)));
 
         assertEquals(1f, coronaEffect.getModifiedValue());
     }

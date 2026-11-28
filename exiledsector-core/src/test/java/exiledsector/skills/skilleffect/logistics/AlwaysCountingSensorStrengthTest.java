@@ -80,8 +80,7 @@ class AlwaysCountingSensorStrengthTest {
     }
 
     private static StatBonus syncFleet(List<FleetMemberAPI> members, StatBonus sensorStrength) {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(fleet.getFleetData().getMembersListCopy()).thenReturn(members);
+        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
         MutableFleetStatsAPI fleetStats = mock(MutableFleetStatsAPI.class);
         when(fleet.getStats()).thenReturn(fleetStats);
         when(fleetStats.getSensorStrengthMod()).thenReturn(sensorStrength);
@@ -89,7 +88,7 @@ class AlwaysCountingSensorStrengthTest {
         when(settings.getInt("maxSensorShips")).thenReturn(5);
         try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
             global.when(Global::getSettings).thenReturn(settings);
-            FleetWideEffects.applyAlwaysCountingSensorStrength(fleet);
+            FleetStat.ALWAYS_COUNTING_SENSOR_STRENGTH.apply(fleet, members);
         }
         return sensorStrength;
     }

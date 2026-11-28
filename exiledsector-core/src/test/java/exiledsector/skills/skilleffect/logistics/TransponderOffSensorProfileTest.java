@@ -29,12 +29,11 @@ class TransponderOffSensorProfileTest {
         return member;
     }
 
-    private static CampaignFleetAPI fleet(boolean transponderOn, StatBonus detectedRangeMod, FleetMemberAPI... members) {
+    private static void syncFleet(boolean transponderOn, StatBonus detectedRangeMod, FleetMemberAPI... members) {
         CampaignFleetAPI fleet = mock(CampaignFleetAPI.class, Answers.RETURNS_DEEP_STUBS);
         when(fleet.isTransponderOn()).thenReturn(transponderOn);
         when(fleet.getStats().getDetectedRangeMod()).thenReturn(detectedRangeMod);
-        when(fleet.getFleetData().getMembersListCopy()).thenReturn(List.of(members));
-        return fleet;
+        FleetStat.TRANSPONDER_OFF_SENSOR_PROFILE.apply(fleet, List.of(members));
     }
 
     @Test
@@ -55,8 +54,8 @@ class TransponderOffSensorProfileTest {
         StatBonus darkProfile = mock(StatBonus.class);
         StatBonus litProfile = mock(StatBonus.class);
 
-        FleetWideEffects.applyTransponderOffSensorProfile(fleet(false, darkProfile, member(-10f, false)));
-        FleetWideEffects.applyTransponderOffSensorProfile(fleet(true, litProfile, member(-10f, false)));
+        syncFleet(false, darkProfile, member(-10f, false));
+        syncFleet(true, litProfile, member(-10f, false));
 
         verify(darkProfile).modifyPercent(eq(FLEET_MOD_ID), eq(-10f), anyString());
         verify(litProfile).unmodifyPercent(FLEET_MOD_ID);

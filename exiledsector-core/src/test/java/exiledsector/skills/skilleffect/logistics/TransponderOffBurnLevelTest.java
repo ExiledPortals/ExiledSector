@@ -29,12 +29,11 @@ class TransponderOffBurnLevelTest {
         return member;
     }
 
-    private static CampaignFleetAPI fleet(boolean transponderOn, StatBonus fleetBurnMod, FleetMemberAPI... members) {
+    private static void syncFleet(boolean transponderOn, StatBonus fleetBurnMod, FleetMemberAPI... members) {
         CampaignFleetAPI fleet = mock(CampaignFleetAPI.class, Answers.RETURNS_DEEP_STUBS);
         when(fleet.isTransponderOn()).thenReturn(transponderOn);
         when(fleet.getStats().getFleetwideMaxBurnMod()).thenReturn(fleetBurnMod);
-        when(fleet.getFleetData().getMembersListCopy()).thenReturn(List.of(members));
-        return fleet;
+        FleetStat.TRANSPONDER_OFF_BURN_LEVEL.apply(fleet, List.of(members));
     }
 
     @Test
@@ -48,8 +47,8 @@ class TransponderOffBurnLevelTest {
         StatBonus darkBurn = mock(StatBonus.class);
         StatBonus litBurn = mock(StatBonus.class);
 
-        FleetWideEffects.applyTransponderOffBurnLevel(fleet(false, darkBurn, member(1f, false)));
-        FleetWideEffects.applyTransponderOffBurnLevel(fleet(true, litBurn, member(1f, false)));
+        syncFleet(false, darkBurn, member(1f, false));
+        syncFleet(true, litBurn, member(1f, false));
 
         verify(darkBurn).modifyFlat(eq(FLEET_MOD_ID), eq(1f), anyString());
         verify(litBurn).unmodifyFlat(FLEET_MOD_ID);
