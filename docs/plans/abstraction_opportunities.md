@@ -177,6 +177,7 @@ Done 2026-11-28: `charts/ui/atlas/TermSearch<K>` replaces AtlasSearch; AtlasTree
 
 - `CombatTestShips` (68 users) is bypassed by about 52 listener tests that hand-mock ships and dynamic stats (e.g. `ArmorEnergizerListenerTest:25`, `PlasmaAggregatorListenerTest:34`). Add a deep-stub stats option and migrate package by package. Tier 2.
 - `CombatEngineExtension`: grid helpers return void, so about eight tests stub `getCheckIterator` themselves to verify; and about 20 tests hand-roll `mockStatic(Global)` for the engine. Return the grid mocks, add `missileGridOver`, migrate. Tier 2.
+  - Done 2026-11-28: grid helpers return `CollisionGridAPI`, new `missileGridOver`; used by `CollisionDamageListenerTest`, `PhantomWakeListenerTest`, `SharedShieldDamageListenerTest`, `FlakBurstListenerTest`, `AuxiliaryScreenFieldTest`, `TerrifyingPresenceFieldTest`, `FlagshipGuardTest` and `FlagshipPaceListenerTest`. Left: tests that swap engines mid-test, use `MockSector`'s Global mock or a deep-stub engine, and the onhit tests in the skill-effects refactor's scope.
 - `TestSaves` in core test (`plain()`, `withItemAliases()`, `roundTrip`) for 12 copies of XStream setup across three modules; a mod-side `withPlugin()`. Tier 2.
   - Done 2026-11-28: core test `exiledsector.TestSaves` and mod test `exiledsector.ModTestSaves`, used by the ten mod save tests, `ShipSkillDataSocketTest` and `ChartRunTest`.
 - `TestAtlasRules` builder for 25 positional `AtlasRules` constructions and 22 `AtlasRegion(..., Map.of(), Map.of(), Map.of())`. Tier 2.
