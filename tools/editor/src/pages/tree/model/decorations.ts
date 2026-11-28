@@ -1,3 +1,4 @@
+import { always, refuseUnknownFields, writeFields, type JsonField } from './fieldSchema.ts';
 import { angleDegrees, normalizeDegrees, rotateAroundOrigin, type Point } from './geometry.ts';
 
 export type DecorationKind = 'star' | 'image' | 'ringBelt' | 'threatUnit' | 'serpent' | 'shroudedMaw' | 'hypershunt';
@@ -98,13 +99,16 @@ export interface NewDecorationContext {
 
 type JsonRecord = Record<string, unknown>;
 
+export interface DecorationField<TDecoration> extends JsonField<TDecoration> {
+  read: (value: unknown) => unknown;
+}
+
 export interface DecorationKindSpec<TKind extends DecorationKind> {
   kind: TKind;
   label: string;
   idPrefix: string;
+  fields: readonly DecorationField<DecorationOfKind<TKind>>[];
   create: (id: string, at: Point, context: NewDecorationContext) => DecorationOfKind<TKind>;
-  parse: (json: JsonRecord) => Omit<DecorationOfKind<TKind>, 'id' | 'x' | 'y' | 'tags' | 'kind'>;
-  serialize: (decoration: DecorationOfKind<TKind>) => JsonRecord;
   handles: (decoration: DecorationOfKind<TKind>) => DecorationHandle[];
   dragHandle: (decoration: DecorationOfKind<TKind>, handle: string, world: Point) => void;
   reach: (decoration: DecorationOfKind<TKind>) => number;
@@ -189,22 +193,28 @@ function rotationTowards(decoration: Point, world: Point): number {
   return Math.round(normalizeDegrees(angleDegrees(decoration.x, decoration.y, world.x, world.y) + 90));
 }
 
-function numberOr(value: unknown, fallback: number): number {
-  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
-}
-
-function textOr(value: unknown, fallback: string): string {
-  return typeof value === 'string' && value !== '' ? value : fallback;
-}
-
-function optionalNumber(value: unknown): number | undefined {
+function readOptionalNumber(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
 
-function putIf(out: JsonRecord, key: string, value: unknown, keep: boolean): void {
-  if (keep) {
-    out[key] = value;
-  }
+function readNumber(fallback: number): (value: unknown) => number {
+  return (value) => readOptionalNumber(value) ?? fallback;
+}
+
+function readOptionalText(value: unknown): string | undefined {
+  return typeof value === 'string' && value !== '' ? value : undefined;
+}
+
+function readTextOrNull(value: unknown): string | null {
+  return readOptionalText(value) ?? null;
+}
+
+function readText(fallback: string): (value: unknown) => string {
+  return (value) => readOptionalText(value) ?? fallback;
+}
+
+function readFlag(value: unknown): true | undefined {
+  return value === true || undefined;
 }
 
 function createBase<TKind extends DecorationKind>(kind: TKind, id: string, at: Point, context: NewDecorationContext): DecorationBase & { kind: TKind } {
@@ -245,20 +255,13 @@ export function pointOnCircle(center: Point, radius: number, angleInDegrees: num
   return { x: center.x + radius * Math.cos(angle), y: center.y + radius * Math.sin(angle) };
 }
 
-function parseOrbit(json: JsonRecord, clockwiseDefault: boolean): OrbitFields {
-  return {
-    orbitRadius: numberOr(json.orbitRadius, 0),
-    orbitSeconds: numberOr(json.orbitSeconds, 0),
-    clockwise: typeof json.clockwise === 'boolean' ? json.clockwise : clockwiseDefault,
-    startAngle: numberOr(json.startAngle, 0),
-  };
-}
-
-function serializeOrbit(orbit: OrbitFields, writeClockwise: boolean): JsonRecord {
-  const out: JsonRecord = { orbitRadius: orbit.orbitRadius, orbitSeconds: orbit.orbitSeconds };
-  putIf(out, 'clockwise', orbit.clockwise, writeClockwise);
-  putIf(out, 'startAngle', orbit.startAngle, Boolean(orbit.startAngle));
-  return out;
+function orbitFields(clockwiseWhenMissing: boolean, keepClockwise: (clockwise: unknown) => boolean): readonly DecorationField<OrbitFields>[] {
+  return [
+    { key: 'orbitRadius', read: readNumber(0), keep: always },
+    { key: 'orbitSeconds', read: readNumber(0), keep: always },
+    { key: 'clockwise', read: (clockwise) => (typeof clockwise === 'boolean' ? clockwise : clockwiseWhenMissing), keep: keepClockwise },
+    { key: 'startAngle', read: readNumber(0) },
+  ];
 }
 
 function orbitHandles(orbit: CentredOrbit, startPoint: Point): DecorationHandle[] {
@@ -281,29 +284,17 @@ const STAR: DecorationKindSpec<'star'> = {
   kind: 'star',
   label: 'Star',
   idPrefix: 'star',
+  fields: [
+    { key: 'radius', read: readNumber(0), keep: always },
+    { key: 'starType', read: readText('star_yellow'), write: (star) => star.starType || 'star_yellow', keep: always },
+    { key: 'color', read: readTextOrNull },
+    { key: 'overlayPath', read: readOptionalText },
+    { key: 'overlaySize', read: readOptionalNumber, keep: (size, star) => Boolean(star.overlayPath) && size !== undefined },
+    { key: 'overlayAlpha', read: readOptionalNumber, keep: (alpha, star) => Boolean(star.overlayPath) && alpha !== undefined },
+    { key: 'overlayColor', read: readOptionalText, keep: (color, star) => Boolean(star.overlayPath) && Boolean(color) },
+    { key: 'noAurora', read: readFlag },
+  ],
   create: (id, at, context) => ({ ...createBase('star', id, at, context), radius: 850, starType: 'star_yellow', color: null }),
-  parse: (json) => ({
-    radius: numberOr(json.radius, 0),
-    starType: textOr(json.starType, 'star_yellow'),
-    color: typeof json.color === 'string' && json.color !== '' ? json.color : null,
-    overlayPath: typeof json.overlayPath === 'string' && json.overlayPath !== '' ? json.overlayPath : undefined,
-    overlaySize: optionalNumber(json.overlaySize),
-    overlayAlpha: optionalNumber(json.overlayAlpha),
-    overlayColor: typeof json.overlayColor === 'string' && json.overlayColor !== '' ? json.overlayColor : undefined,
-    noAurora: json.noAurora === true || undefined,
-  }),
-  serialize: (star) => {
-    const out: JsonRecord = { radius: star.radius, starType: star.starType || 'star_yellow' };
-    putIf(out, 'color', star.color, Boolean(star.color));
-    if (star.overlayPath) {
-      out.overlayPath = star.overlayPath;
-      putIf(out, 'overlaySize', star.overlaySize, star.overlaySize !== undefined);
-      putIf(out, 'overlayAlpha', star.overlayAlpha, star.overlayAlpha !== undefined);
-      putIf(out, 'overlayColor', star.overlayColor, Boolean(star.overlayColor));
-    }
-    putIf(out, 'noAurora', true, Boolean(star.noAurora));
-    return out;
-  },
   handles: (star) => [{ name: 'radius', x: star.x + star.radius, y: star.y, rotates: false }],
   dragHandle: (star, _handle, world) => {
     star.radius = clampDecorationSize(Math.round(distance(star, world)));
@@ -311,10 +302,26 @@ const STAR: DecorationKindSpec<'star'> = {
   reach: (star) => star.radius,
 };
 
+const NO_PARALLAX = 1;
+
+function readParallax(value: unknown): number | undefined {
+  const parallax = readOptionalNumber(value);
+  return parallax === NO_PARALLAX ? undefined : parallax;
+}
+
 const IMAGE: DecorationKindSpec<'image'> = {
   kind: 'image',
   label: 'Image',
   idPrefix: 'image',
+  fields: [
+    { key: 'width', read: readNumber(0), keep: always },
+    { key: 'height', read: readNumber(0), keep: always },
+    { key: 'imagePath', read: readTextOrNull, write: (image) => image.imagePath || '', keep: always },
+    { key: 'rotation', read: readNumber(0) },
+    { key: 'rotationSpeed', read: readNumber(0) },
+    { key: 'behindStars', read: readFlag },
+    { key: 'parallax', read: readParallax, keep: (parallax) => parallax !== undefined && parallax !== NO_PARALLAX },
+  ],
   create: (id, at, context) => ({
     ...createBase('image', id, at, context),
     width: 800,
@@ -323,26 +330,6 @@ const IMAGE: DecorationKindSpec<'image'> = {
     rotation: 0,
     rotationSpeed: 0,
   }),
-  parse: (json) => {
-    const parallax = optionalNumber(json.parallax);
-    return {
-      width: numberOr(json.width, 0),
-      height: numberOr(json.height, 0),
-      imagePath: typeof json.imagePath === 'string' && json.imagePath !== '' ? json.imagePath : null,
-      rotation: numberOr(json.rotation, 0),
-      rotationSpeed: numberOr(json.rotationSpeed, 0),
-      behindStars: json.behindStars === true || undefined,
-      parallax: parallax === undefined || parallax === 1 ? undefined : parallax,
-    };
-  },
-  serialize: (image) => {
-    const out: JsonRecord = { width: image.width, height: image.height, imagePath: image.imagePath || '' };
-    putIf(out, 'rotation', image.rotation, Boolean(image.rotation));
-    putIf(out, 'rotationSpeed', image.rotationSpeed, Boolean(image.rotationSpeed));
-    putIf(out, 'behindStars', true, Boolean(image.behindStars));
-    putIf(out, 'parallax', image.parallax, image.parallax !== undefined && image.parallax !== 1);
-    return out;
-  },
   handles: (image) => rotatedHandles(image, image.height / 2, image.rotation || 0, rotateAroundOrigin(image.width / 2, image.height / 2, image.rotation || 0)),
   dragHandle: (image, handle, world) => {
     if (handle === 'rotate') {
@@ -360,6 +347,13 @@ const RING_BELT: DecorationKindSpec<'ringBelt'> = {
   kind: 'ringBelt',
   label: 'Ring belt',
   idPrefix: 'ring_belt',
+  fields: [
+    { key: 'innerRadius', read: readNumber(0), keep: always },
+    { key: 'outerRadius', read: readNumber(0), keep: always },
+    { key: 'ringArtPath', read: readText(ringBeltArtPath('asteroids')), keep: always },
+    { key: 'rotation', read: readNumber(0) },
+    { key: 'rotationSpeed', read: readNumber(0) },
+  ],
   create: (id, at, context) => ({
     ...createBase('ringBelt', id, at, context),
     innerRadius: 1400,
@@ -368,19 +362,6 @@ const RING_BELT: DecorationKindSpec<'ringBelt'> = {
     rotation: 0,
     rotationSpeed: 0,
   }),
-  parse: (json) => ({
-    innerRadius: numberOr(json.innerRadius, 0),
-    outerRadius: numberOr(json.outerRadius, 0),
-    ringArtPath: textOr(json.ringArtPath, ringBeltArtPath('asteroids')),
-    rotation: numberOr(json.rotation, 0),
-    rotationSpeed: numberOr(json.rotationSpeed, 0),
-  }),
-  serialize: (belt) => {
-    const out: JsonRecord = { innerRadius: belt.innerRadius, outerRadius: belt.outerRadius, ringArtPath: belt.ringArtPath };
-    putIf(out, 'rotation', belt.rotation, Boolean(belt.rotation));
-    putIf(out, 'rotationSpeed', belt.rotationSpeed, Boolean(belt.rotationSpeed));
-    return out;
-  },
   handles: (belt) => [
     { name: 'inner', x: belt.x + belt.innerRadius, y: belt.y, rotates: false },
     { name: 'outer', x: belt.x + belt.outerRadius, y: belt.y, rotates: false },
@@ -400,17 +381,12 @@ const THREAT_UNIT: DecorationKindSpec<'threatUnit'> = {
   kind: 'threatUnit',
   label: 'Threat unit',
   idPrefix: 'threat_unit',
+  fields: [
+    { key: 'unitType', read: readText('fabricator'), write: (unit) => unit.unitType || 'fabricator', keep: always },
+    { key: 'length', read: readNumber(DEFAULT_THREAT_UNIT_LENGTH), keep: always },
+    { key: 'rotation', read: readNumber(0) },
+  ],
   create: (id, at, context) => ({ ...createBase('threatUnit', id, at, context), unitType: 'fabricator', length: DEFAULT_THREAT_UNIT_LENGTH, rotation: 0 }),
-  parse: (json) => ({
-    unitType: textOr(json.unitType, 'fabricator'),
-    length: numberOr(json.length, DEFAULT_THREAT_UNIT_LENGTH),
-    rotation: numberOr(json.rotation, 0),
-  }),
-  serialize: (unit) => {
-    const out: JsonRecord = { unitType: unit.unitType || 'fabricator', length: unit.length };
-    putIf(out, 'rotation', unit.rotation, Boolean(unit.rotation));
-    return out;
-  },
   handles: (unit) => lengthAndRotationHandles(unit, { x: 0, y: 1 }, unit.length / 2),
   dragHandle: dragLengthOrRotation,
   reach: (unit) => (unit.length * Math.max(1, threatUnitSprite(unit.unitType).widthPerLength)) / 2,
@@ -426,6 +402,12 @@ const SERPENT: DecorationKindSpec<'serpent'> = {
   kind: 'serpent',
   label: 'Serpent',
   idPrefix: 'serpent',
+  fields: [
+    ...orbitFields(true, always),
+    { key: 'wobble', read: readNumber(0) },
+    { key: 'wobbleWaves', read: readNumber(0) },
+    { key: 'wobblePhase', read: readNumber(0) },
+  ],
   create: (id, at, context) => ({
     ...createBase('serpent', id, at, context),
     orbitRadius: 1500,
@@ -436,19 +418,6 @@ const SERPENT: DecorationKindSpec<'serpent'> = {
     wobbleWaves: 9,
     wobblePhase: 0,
   }),
-  parse: (json) => ({
-    ...parseOrbit(json, true),
-    wobble: numberOr(json.wobble, 0),
-    wobbleWaves: numberOr(json.wobbleWaves, 0),
-    wobblePhase: numberOr(json.wobblePhase, 0),
-  }),
-  serialize: (serpent) => {
-    const out = serializeOrbit(serpent, true);
-    putIf(out, 'wobble', serpent.wobble, Boolean(serpent.wobble));
-    putIf(out, 'wobbleWaves', serpent.wobbleWaves, Boolean(serpent.wobbleWaves));
-    putIf(out, 'wobblePhase', serpent.wobblePhase, Boolean(serpent.wobblePhase));
-    return out;
-  },
   handles: (serpent) => orbitHandles(serpent, serpentPathPoint(serpent, serpent.startAngle)),
   dragHandle: dragOrbitHandle,
   reach: (serpent) => serpent.orbitRadius * (1 + Math.abs(serpent.wobble)),
@@ -458,16 +427,11 @@ const SHROUDED_MAW: DecorationKindSpec<'shroudedMaw'> = {
   kind: 'shroudedMaw',
   label: 'Shrouded Maw',
   idPrefix: 'shrouded_maw',
+  fields: [
+    { key: 'length', read: readNumber(DEFAULT_SHROUDED_MAW_LENGTH), keep: always },
+    { key: 'rotation', read: readNumber(0) },
+  ],
   create: (id, at, context) => ({ ...createBase('shroudedMaw', id, at, context), length: DEFAULT_SHROUDED_MAW_LENGTH, rotation: 0 }),
-  parse: (json) => ({
-    length: numberOr(json.length, DEFAULT_SHROUDED_MAW_LENGTH),
-    rotation: numberOr(json.rotation, 0),
-  }),
-  serialize: (maw) => {
-    const out: JsonRecord = { length: maw.length };
-    putIf(out, 'rotation', maw.rotation, Boolean(maw.rotation));
-    return out;
-  },
   handles: (maw) => lengthAndRotationHandles(maw, { x: 1, y: 0 }, (maw.length * SHROUDED_MAW_HEIGHT_PER_LENGTH) / 2),
   dragHandle: dragLengthOrRotation,
   reach: (maw) => maw.length / 2,
@@ -481,6 +445,7 @@ const HYPERSHUNT: DecorationKindSpec<'hypershunt'> = {
   kind: 'hypershunt',
   label: 'Coronal hypershunt',
   idPrefix: 'hypershunt',
+  fields: [...orbitFields(false, (clockwise) => clockwise === true), { key: 'size', read: readNumber(DEFAULT_HYPERSHUNT_SIZE), keep: always }],
   create: (id, at, context) => ({
     ...createBase('hypershunt', id, at, context),
     orbitRadius: 1100,
@@ -489,15 +454,6 @@ const HYPERSHUNT: DecorationKindSpec<'hypershunt'> = {
     startAngle: 0,
     size: DEFAULT_HYPERSHUNT_SIZE,
   }),
-  parse: (json) => ({
-    ...parseOrbit(json, false),
-    size: numberOr(json.size, DEFAULT_HYPERSHUNT_SIZE),
-  }),
-  serialize: (hypershunt) => {
-    const out = serializeOrbit(hypershunt, hypershunt.clockwise);
-    out.size = hypershunt.size;
-    return out;
-  },
   handles: (hypershunt) => {
     const shunt = hypershuntPosition(hypershunt);
     const size = pointOnCircle(hypershunt, hypershunt.orbitRadius + hypershunt.size / 2, hypershunt.startAngle);
@@ -535,30 +491,40 @@ function isDecorationKind(value: unknown): value is DecorationKind {
 
 export const RETIRED_DECORATION_LISTS = ['stars', 'staticImages', 'ringBelts', 'threatUnits'];
 
+const LEADING_FIELDS: readonly DecorationField<Decoration>[] = [
+  { key: 'kind', read: (kind) => kind, keep: always },
+  { key: 'id', read: (id) => (typeof id === 'string' ? id : ''), keep: always },
+  { key: 'x', read: readNumber(0), keep: always },
+  { key: 'y', read: readNumber(0), keep: always },
+];
+
+const TAGS_FIELD: DecorationField<Decoration> = { key: 'tags', read: (tags) => (Array.isArray(tags) ? (tags as string[]).slice() : undefined) };
+
+function fieldsOfKind(kind: DecorationKind): readonly DecorationField<never>[] {
+  return [...LEADING_FIELDS, ...DECORATION_KINDS[kind].fields, TAGS_FIELD];
+}
+
+function readFields(json: JsonRecord, fields: readonly DecorationField<never>[]): JsonRecord {
+  return Object.fromEntries(fields.map((field) => [field.key, field.read(json[field.key])]));
+}
+
 export function parseDecorations(entries: unknown, fileName: string): Decoration[] {
   if (!Array.isArray(entries)) {
     return [];
   }
-  return entries.flatMap((entry): Decoration[] => {
+  return entries.map((entry): Decoration => {
     const json = (entry ?? {}) as JsonRecord;
     if (!isDecorationKind(json.kind)) {
       throw new Error(`${fileName} has decoration "${String(json.id)}" of unknown kind "${String(json.kind)}"; the editor would drop it on save`);
     }
-    const base = {
-      id: typeof json.id === 'string' ? json.id : '',
-      x: numberOr(json.x, 0),
-      y: numberOr(json.y, 0),
-      tags: Array.isArray(json.tags) ? (json.tags as string[]).slice() : undefined,
-    };
-    return [{ kind: json.kind, ...base, ...DECORATION_KINDS[json.kind].parse(json) } as Decoration];
+    const fields = fieldsOfKind(json.kind);
+    refuseUnknownFields(json, fields, fileName, `${DECORATION_KINDS[json.kind].label.toLowerCase()} decoration "${String(json.id)}"`);
+    return readFields(json, fields) as unknown as Decoration;
   });
 }
 
 export function serializeDecoration(decoration: Decoration): JsonRecord {
-  const spec = DECORATION_KINDS[decoration.kind] as DecorationKindSpec<DecorationKind>;
-  const out: JsonRecord = { kind: decoration.kind, id: decoration.id, x: decoration.x, y: decoration.y, ...spec.serialize(decoration as never) };
-  putIf(out, 'tags', decoration.tags, Boolean(decoration.tags?.length));
-  return out;
+  return writeFields(decoration as never, fieldsOfKind(decoration.kind));
 }
 
 export function decorationHandles(decoration: Decoration): DecorationHandle[] {

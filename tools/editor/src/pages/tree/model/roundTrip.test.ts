@@ -148,6 +148,17 @@ describe('decoration serialisation', () => {
     expect(() => parseTreeDocument(SHIP_TREE_FILES, typesText, JSON.stringify({ nodes, decorations: [{ kind: 'comet', id: 'c', x: 0, y: 0 }] }))).toThrow(/unknown kind "comet"/);
     expect(() => parseTreeDocument(SHIP_TREE_FILES, typesText, JSON.stringify({ nodes, stars: [{ id: 's', x: 0, y: 0, radius: 100 }] }))).toThrow(/still has stars/);
   });
+
+  it('refuses a field the decoration kind does not know rather than dropping it on save', () => {
+    const load = (decorations: Record<string, unknown>[]) => parseTreeDocument(SHIP_TREE_FILES, typesText, JSON.stringify({ nodes, decorations }));
+    expect(() => load([{ kind: 'star', id: 'star_1', x: 0, y: 0, radius: 400, starType: 'star_yellow', corona: 2 }])).toThrow(
+      'ship_skill_tree.json has unknown field "corona" in star decoration "star_1"; the editor would drop it on save',
+    );
+    expect(() => load([{ kind: 'hypershunt', id: 'shunt', x: 0, y: 0, orbitRadius: 1100, orbitSeconds: 550, size: 300, wobble: 0.1, spin: 1 }])).toThrow(
+      /unknown fields "wobble", "spin" in coronal hypershunt decoration "shunt"/,
+    );
+    expect(() => load([{ kind: 'serpent', id: 'worm', x: 0, y: 0, orbitRadius: 10, orbitSeconds: 20, clockwise: true, startAngle: 5, wobble: 0.1, tags: ['abyss'] }])).not.toThrow();
+  });
 });
 
 describe('field schema', () => {

@@ -87,8 +87,19 @@ class EditorRoundTripTest {
         return new EditorSource(TREE_FIELD_SCHEMA, symbol);
     }
 
+    private static final List<EditorSource> DECORATION_BASE = List.of(new EditorSource(TREE_DECORATIONS, "LEADING_FIELDS"),
+            new EditorSource(TREE_DECORATIONS, "TAGS_FIELD"));
+
     private static List<EditorSource> decoration(String kindSymbol) {
-        return List.of(new EditorSource(TREE_DECORATIONS, "serializeDecoration"), new EditorSource(TREE_DECORATIONS, kindSymbol));
+        List<EditorSource> sources = new ArrayList<>(DECORATION_BASE);
+        sources.add(new EditorSource(TREE_DECORATIONS, kindSymbol));
+        return sources;
+    }
+
+    private static List<EditorSource> orbitingDecoration(String kindSymbol) {
+        List<EditorSource> sources = new ArrayList<>(decoration(kindSymbol));
+        sources.add(new EditorSource(TREE_DECORATIONS, "orbitFields"));
+        return sources;
     }
 
     private static final List<Pin> PINS = List.of(
@@ -110,14 +121,14 @@ class EditorRoundTripTest {
             new Pin("atlas_tree_types.json type", ATLAS_TREE_DATA, List.of("parseType"), List.of(schema("SKILL_TYPE_FIELDS")), false),
             new Pin("atlas_tree_types.json effects", ATLAS_TREE_DATA, List.of("parseEffects"), List.of(schema("EFFECT_ENTRY_FIELDS")), false),
             new Pin("ship_skill_tree.json decorations list", DECORATION_LOADER, List.of("parse", "parseDecoration", "tags"),
-                    List.of(tree("treeFileObject"), new EditorSource(TREE_DECORATIONS, "serializeDecoration")), true),
+                    List.of(tree("treeFileObject"), DECORATION_BASE.get(0), DECORATION_BASE.get(1)), true),
             new Pin("ship_skill_tree.json star decoration", DECORATION_LOADER, List.of("parseStar"), decoration("STAR"), true),
             new Pin("ship_skill_tree.json image decoration", DECORATION_LOADER, List.of("parseImage", "rotation"), decoration("IMAGE"), true),
             new Pin("ship_skill_tree.json ring belt decoration", DECORATION_LOADER, List.of("parseRingBelt", "rotation"), decoration("RING_BELT"), true),
             new Pin("ship_skill_tree.json threat unit decoration", DECORATION_LOADER, List.of("parseThreatUnit"), decoration("THREAT_UNIT"), true),
-            new Pin("ship_skill_tree.json serpent decoration", DECORATION_LOADER, List.of("parseSerpent", "parseOrbit"), decoration("SERPENT"), true),
+            new Pin("ship_skill_tree.json serpent decoration", DECORATION_LOADER, List.of("parseSerpent", "parseOrbit"), orbitingDecoration("SERPENT"), true),
             new Pin("ship_skill_tree.json shrouded maw decoration", DECORATION_LOADER, List.of("parseShroudedMaw"), decoration("SHROUDED_MAW"), true),
-            new Pin("ship_skill_tree.json hypershunt decoration", DECORATION_LOADER, List.of("parseHypershunt", "parseOrbit"), decoration("HYPERSHUNT"), true),
+            new Pin("ship_skill_tree.json hypershunt decoration", DECORATION_LOADER, List.of("parseHypershunt", "parseOrbit"), orbitingDecoration("HYPERSHUNT"), true),
             new Pin("subroutines.csv and hull_items.csv row key", ITEM_DEFINITIONS, List.of("load"),
                     List.of(new EditorSource(ITEM_DEFINITIONS_MODEL, "SUBROUTINE_COLUMNS"), new EditorSource(ITEM_DEFINITIONS_MODEL, "HULL_ITEM_COLUMNS")), true),
             new Pin("subroutines.csv columns", SUBROUTINE_DEFINITIONS, List.of("parse"),
