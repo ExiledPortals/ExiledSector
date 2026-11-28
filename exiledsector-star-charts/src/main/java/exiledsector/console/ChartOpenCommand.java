@@ -43,16 +43,20 @@ public class ChartOpenCommand extends CampaignCommand {
     }
 
     @Override
+    protected String usage() {
+        return "ExiledSectorChartOpen [seed] [type] [tier] [breach], where type is one of "
+                + ChartLayoutGenerator.ALLOWED_TYPES + ", tier is " + ChartTiers.LOWEST_TIER + " to " + ChartTiers.HIGHEST_TIER
+                + " (default " + DEFAULT_TIER + "), breach adds a Spatial Breach, region=ID and layout=ID build the system from the"
+                + " atlas tables, and each anomaly=ID adds that anomaly."
+                + " All are optional and can come in any order; write the tier as tier=N when the seed is also a"
+                + " small number.";
+    }
+
+    @Override
     protected CommandResult runInCampaign(String args) {
         OpenArguments arguments = OpenArguments.parse(args);
         if (arguments.problem() != null) {
-            Console.showMessage(arguments.problem() + "\nUsage: ExiledSectorChartOpen [seed] [type] [tier] [breach], where type is one of "
-                    + ChartLayoutGenerator.ALLOWED_TYPES + ", tier is " + ChartTiers.LOWEST_TIER + " to " + ChartTiers.HIGHEST_TIER
-                    + " (default " + DEFAULT_TIER + "), breach adds a Spatial Breach, region=ID and layout=ID build the system from the"
-                    + " atlas tables, and each anomaly=ID adds that anomaly."
-                    + " All are optional and can come in any order; write the tier as tier=N when the seed is also a"
-                    + " small number.");
-            return CommandResult.BAD_SYNTAX;
+            return badSyntax(arguments.problem());
         }
         ChartLayoutRequest layoutRequest = new ChartLayoutRequest(arguments.seed() != null ? arguments.seed() : random.nextLong(),
                 arguments.systemType(), arguments.tierOrDefault(), null);

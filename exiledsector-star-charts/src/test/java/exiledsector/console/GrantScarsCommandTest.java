@@ -22,6 +22,11 @@ class GrantScarsCommandTest {
     }
 
     @Test
+    void tooManyStacksNameTheScarAndTheLimit() {
+        assertEquals("Stacks for rammed must be a whole number from 1 to 30.", GrantScarsCommand.GrantArguments.parse("rammed:31").problem());
+    }
+
+    @Test
     void scarsWithAndWithoutStacksAreRead() {
         GrantScarsCommand.GrantArguments arguments = GrantScarsCommand.GrantArguments.parse("rammed:2 Kited rammed");
         assertNull(arguments.problem());

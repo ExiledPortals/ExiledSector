@@ -28,12 +28,15 @@ public class AtlasGrantCommand extends CampaignCommand {
     }
 
     @Override
+    protected String usage() {
+        return "ExiledSectorAtlasGrant [points] [fragments], points default " + DEFAULT_POINTS + ", fragments default 0.";
+    }
+
+    @Override
     protected CommandResult runInCampaign(String args) {
         GrantArguments arguments = GrantArguments.parse(args);
         if (arguments.problem() != null) {
-            Console.showMessage(arguments.problem() + "\nUsage: ExiledSectorAtlasGrant [points] [fragments], points default " + DEFAULT_POINTS
-                    + ", fragments default 0.");
-            return CommandResult.BAD_SYNTAX;
+            return badSyntax(arguments.problem());
         }
         AtlasState state = AtlasState.get(Global.getSector());
         state.addAtlasPoints(arguments.points());

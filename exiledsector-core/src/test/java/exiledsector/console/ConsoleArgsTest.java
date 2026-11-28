@@ -49,6 +49,12 @@ class ConsoleArgsTest {
     }
 
     @Test
+    void aRangeProblemNamesTheValueAndItsBounds() {
+        assertEquals("The tier must be a whole number from 1 to 15.", ConsoleArgs.rangeProblem("The tier", 1, 15));
+        assertEquals("Stacks for rammed must be a whole number from 1 to 30.", ConsoleArgs.rangeProblem("Stacks for rammed", 1, 30));
+    }
+
+    @Test
     void countedPicksTheSingularOnlyForOne() {
         assertEquals("1 copy", CampaignCommand.counted(1, "copy", "copies"));
         assertEquals("0 copies", CampaignCommand.counted(0, "copy", "copies"));

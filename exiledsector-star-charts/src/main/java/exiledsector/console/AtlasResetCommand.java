@@ -29,11 +29,15 @@ public class AtlasResetCommand extends CampaignCommand {
     }
 
     @Override
+    protected String usage() {
+        return "ExiledSectorAtlasReset [seed | " + SAME_WORD + "].";
+    }
+
+    @Override
     protected CommandResult runInCampaign(String args) {
         ResetArguments arguments = ResetArguments.parse(args);
         if (arguments.problem() != null) {
-            Console.showMessage(arguments.problem() + "\nUsage: ExiledSectorAtlasReset [seed | " + SAME_WORD + "].");
-            return CommandResult.BAD_SYNTAX;
+            return badSyntax(arguments.problem());
         }
         if (ChartRuns.hasRun()) {
             Console.showMessage(ChartConsoleText.RUN_ALREADY_OPEN);
