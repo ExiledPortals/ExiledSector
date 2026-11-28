@@ -34,8 +34,6 @@ final class ArmorEnergizerListener extends ShipCombatListener implements Advance
     private final PlayerStatus status = new PlayerStatus(STATUS_KEY, STATUS_ICON, "combat.armorEnergizer");
     private float charge;
     private float lastHardFlux = -1f;
-    private int shownArmor = -1;
-    private int shownDamageTakenPercent = -1;
 
     ArmorEnergizerListener(ShipAPI ownerShip) {
         super(ownerShip, MOD_ID_PREFIX);
@@ -95,12 +93,7 @@ final class ArmorEnergizerListener extends ShipCombatListener implements Advance
     private void showStatus(float armor, float damageTakenPercent) {
         int roundedArmor = Math.round(armor);
         int roundedDamageTakenPercent = Math.round(damageTakenPercent);
-        if (roundedArmor != shownArmor || roundedDamageTakenPercent != shownDamageTakenPercent) {
-            shownArmor = roundedArmor;
-            shownDamageTakenPercent = roundedDamageTakenPercent;
-            status.invalidate();
-        }
-        status.showIfPlayer(ownerShip, false, () -> Translation.msg("combat.armorEnergizer.active")
+        status.showIfPlayer(ownerShip, false, roundedArmor, roundedDamageTakenPercent, () -> Translation.msg("combat.armorEnergizer.active")
                 .arg("armor", roundedArmor).arg("value", roundedDamageTakenPercent).text());
     }
 

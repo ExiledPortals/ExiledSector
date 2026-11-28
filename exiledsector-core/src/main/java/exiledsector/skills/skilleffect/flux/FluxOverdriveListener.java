@@ -24,7 +24,6 @@ final class FluxOverdriveListener extends ShipCombatListener implements Advancea
 
     private final ScaledBonus.Tracker overdrive = OVERDRIVE_BONUS.tracker();
     private final PlayerStatus status;
-    private int shownDamagePercent = -1;
 
     FluxOverdriveListener(ShipAPI ownerShip) {
         super(ownerShip, MOD_ID_PREFIX);
@@ -43,10 +42,6 @@ final class FluxOverdriveListener extends ShipCombatListener implements Advancea
             return;
         }
         int damagePercent = Math.round(magnitude(DAMAGE_PERCENT_KEY) * fluxLevel);
-        if (damagePercent != shownDamagePercent) {
-            shownDamagePercent = damagePercent;
-            status.invalidate();
-        }
-        status.showIfPlayer(ownerShip, false, () -> Translation.msg("combat.fluxOverdrive.status").arg("value", damagePercent).text());
+        status.showIfPlayer(ownerShip, false, damagePercent, () -> Translation.msg("combat.fluxOverdrive.status").arg("value", damagePercent).text());
     }
 }

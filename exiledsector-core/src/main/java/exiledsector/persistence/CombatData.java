@@ -2,6 +2,7 @@ package exiledsector.persistence;
 
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.EveryFrameCombatPlugin;
+import com.fs.starfarer.api.combat.ShipAPI;
 
 import java.util.Map;
 import java.util.function.Supplier;
@@ -19,6 +20,17 @@ public final class CombatData {
         }
         T created = creator.get();
         customData.put(key, created);
+        return created;
+    }
+
+    public static <T> T getOrCreate(ShipAPI ship, String key, Class<T> storedType, Supplier<T> creator) {
+        Map<String, Object> customData = ship.getCustomData();
+        Object storedValue = customData == null ? null : customData.get(key);
+        if (storedType.isInstance(storedValue)) {
+            return storedType.cast(storedValue);
+        }
+        T created = creator.get();
+        ship.setCustomData(key, created);
         return created;
     }
 

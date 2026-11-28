@@ -104,7 +104,8 @@ Done 2026-11-28: `SE/DamageTakenReductionListener` (now told about shield hits) 
 
 `scar/DamageTakenReductionListener` is generic framework; move it to the root beside `DamagePercentListener` and let `shield/AutomatedShieldDamageListener:23` extend it. Shared flux operations sit as statics on unrelated listeners (`EmpHardFluxVentListener.ventHardFlux`, `FluxShuntCouplingListener.share/ventSoftFlux`, `PhaseEntryFluxShedListener.softenHardFlux`, `BeamHardFluxListener.convertToHardFlux`); a root `FluxMoves` would read better. `PerDModPercentEffect` and `special/PerShroudedPercentEffect` differ only in the count.
 
-### C5. Small combat helpers (tier 3)
+### C5. Small combat helpers (tier 3, done)
+Done 2026-11-28: `CombatData.getOrCreate(ShipAPI, ...)` (`CombatDataTest`) in the four combat copies, and `PlayerStatus.showIfPlayer` with one or two shown values (`PlayerStatusTest`) in the five listeners. `SkillTreeHullMod` keeps its own lookup, since its creator captures the ship and would be allocated every frame for every ship.
 `CombatData.getOrCreate(ShipAPI, key, type, creator)` for five custom-data get-or-create copies (`AccretionStacks:14`, `MissilePrefabrication:47`, `MissileReloader:42`, `AllyProximity:23`, `SkillTreeHullMod:292`). `PlayerStatus.showIfPlayer(ship, debuff, shownValue, text)` for five "shown value" invalidation blocks (`HullfoamListener:56`, `FluxBoosterListener:74`, `FluxOverdriveListener:46`, `UnstableShieldsListener:101`, `ArmorEnergizerListener:98`).
 
 ## D. Core

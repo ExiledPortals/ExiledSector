@@ -18,7 +18,6 @@ final class HullfoamListener extends ShipCombatListener implements AdvanceableLi
 
     private final DeploymentRepairTally foamUsed = new DeploymentRepairTally();
     private final PlayerStatus status;
-    private int shownPercentLeft = -1;
 
     HullfoamListener(ShipAPI ownerShip) {
         super(ownerShip, MOD_ID_PREFIX);
@@ -54,11 +53,7 @@ final class HullfoamListener extends ShipCombatListener implements AdvanceableLi
 
     private void showStatus(float shareLeft) {
         int percentLeft = (int) Math.ceil(shareLeft * 100f);
-        if (percentLeft != shownPercentLeft) {
-            shownPercentLeft = percentLeft;
-            status.invalidate();
-        }
-        status.showIfPlayer(ownerShip, percentLeft <= 0, () -> percentLeft <= 0 ? Translation.text("combat.hullfoam.empty")
+        status.showIfPlayer(ownerShip, percentLeft <= 0, percentLeft, () -> percentLeft <= 0 ? Translation.text("combat.hullfoam.empty")
                 : Translation.msg("combat.hullfoam.status").arg("value", percentLeft).text());
     }
 }
