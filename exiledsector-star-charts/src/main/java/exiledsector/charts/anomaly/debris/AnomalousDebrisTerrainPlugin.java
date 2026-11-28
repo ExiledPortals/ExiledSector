@@ -10,12 +10,10 @@ import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
-import exiledsector.charts.anomaly.ChartAnomalyTerrain;
-import exiledsector.i18n.Translation;
+import exiledsector.charts.anomaly.CircularAnomalyTerrain;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.SpriteDraw;
-import exiledsector.ui.VanillaText;
 import org.apache.log4j.Logger;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -25,7 +23,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
 
-public class AnomalousDebrisTerrainPlugin extends ChartAnomalyTerrain {
+public class AnomalousDebrisTerrainPlugin extends CircularAnomalyTerrain {
 
     public static final String SPRITE_CATEGORY = "terrain";
     public static final String SHEET_KEY = "debrisFieldSheet";
@@ -99,6 +97,7 @@ public class AnomalousDebrisTerrainPlugin extends ChartAnomalyTerrain {
         return fleetId;
     }
 
+    @Override
     public float radius() {
         return radius;
     }
@@ -155,13 +154,8 @@ public class AnomalousDebrisTerrainPlugin extends ChartAnomalyTerrain {
     }
 
     @Override
-    public boolean containsPoint(Vector2f point, float pointRadius) {
-        return entity != null && point != null && Misc.getDistance(entity.getLocation(), point) < radius + pointRadius;
-    }
-
-    @Override
-    public float getRenderRange() {
-        return radius + RENDER_MARGIN;
+    protected float renderMargin() {
+        return RENDER_MARGIN;
     }
 
     @Override
@@ -270,6 +264,6 @@ public class AnomalousDebrisTerrainPlugin extends ChartAnomalyTerrain {
 
     @Override
     protected void tooltipLines(TooltipMakerAPI tooltip) {
-        VanillaText.plainPara(tooltip, Translation.gameText("chart.anomaly.anomalous_debris.description"), TOOLTIP_PAD, Misc.getTextColor());
+        descriptionPara(tooltip, "chart.anomaly.anomalous_debris.description");
     }
 }

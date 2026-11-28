@@ -2,8 +2,10 @@ package exiledsector.charts.anomaly;
 
 import com.fs.starfarer.api.impl.campaign.terrain.BaseTerrain;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
+import com.fs.starfarer.api.util.Misc;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
+import exiledsector.ui.VanillaText;
 
 public abstract class ChartAnomalyTerrain extends BaseTerrain {
 
@@ -14,6 +16,10 @@ public abstract class ChartAnomalyTerrain extends BaseTerrain {
     protected abstract void tooltipLines(TooltipMakerAPI tooltip);
 
     protected abstract void advanceLive(float amount);
+
+    protected static void descriptionPara(TooltipMakerAPI tooltip, String key) {
+        VanillaText.plainPara(tooltip, Translation.gameText(key), TOOLTIP_PAD, Misc.getTextColor());
+    }
 
     protected boolean isGone() {
         return false;

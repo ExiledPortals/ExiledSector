@@ -1,29 +1,22 @@
 package exiledsector.charts.layout.abyss;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CampaignEngineLayers;
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
-import com.fs.starfarer.api.impl.campaign.terrain.BaseTerrain;
-import org.lwjgl.util.vector.Vector2f;
+import exiledsector.charts.layout.SystemOverlayTerrain;
 
 import java.awt.Color;
-import java.util.EnumSet;
 
-public class AbyssalDarknessTerrainPlugin extends BaseTerrain {
+public class AbyssalDarknessTerrainPlugin extends SystemOverlayTerrain {
 
     public static final String TERRAIN_ID = "exiledSector_chart_abyssal_darkness";
-    static final float RENDER_RANGE = 100000f;
     static final float VIGNETTE_ALPHA = 0.85f;
     static final float VIGNETTE_OVERHANG = 400f;
     static final float BACKGROUND_FADE_OUT_SECONDS = 1f;
     static final float MAP_INNER_HALO_ALPHA = 0.6f;
     static final float MAP_OUTER_HALO_ALPHA = 0.8f;
-    private static final EnumSet<CampaignEngineLayers> LAYERS = EnumSet.of(CampaignEngineLayers.ABOVE);
 
     public record Params(AbyssPalette palette) {
     }
@@ -41,59 +34,18 @@ public class AbyssalDarknessTerrainPlugin extends BaseTerrain {
     }
 
     @Override
-    protected boolean shouldCheckFleetsToApplyEffect() {
-        return false;
-    }
-
-    @Override
-    public void advance(float amount) {
-        LocationAPI location = entity == null ? null : entity.getContainingLocation();
-        if (darkColour == null || location == null || !playerIsIn(location)) {
-            return;
+    protected void advanceWhilePlayerInside(float amount, LocationAPI location) {
+        if (darkColour != null) {
+            location.getBackgroundColorShifter().shift(this, darkColour, 0f, BACKGROUND_FADE_OUT_SECONDS, 1f);
         }
-        location.getBackgroundColorShifter().shift(this, darkColour, 0f, BACKGROUND_FADE_OUT_SECONDS, 1f);
-    }
-
-    private static boolean playerIsIn(LocationAPI location) {
-        CampaignFleetAPI player = Global.getSector().getPlayerFleet();
-        return player != null && player.getContainingLocation() == location;
     }
 
     @Override
-    public EnumSet<CampaignEngineLayers> getActiveLayers() {
-        return LAYERS;
-    }
-
-    @Override
-    public float getRenderRange() {
-        return RENDER_RANGE;
-    }
-
-    @Override
-    public boolean containsPoint(Vector2f point, float radius) {
-        return false;
-    }
-
-    @Override
-    public boolean hasTooltip() {
-        return false;
-    }
-
-    @Override
-    public void render(CampaignEngineLayers layer, ViewportAPI viewport) {
-        if (darkColour == null || layer != CampaignEngineLayers.ABOVE || !playerIsIn(entity.getContainingLocation())) {
-            return;
+    protected void renderOverlay(ViewportAPI viewport) {
+        SpriteAPI vignette = darkColour == null ? null : AbyssArt.sprite(AbyssArt.VIGNETTE);
+        if (vignette != null) {
+            coverViewport(vignette, viewport, VIGNETTE_OVERHANG, Color.WHITE, VIGNETTE_ALPHA * vignetteLevel);
         }
-        SpriteAPI vignette = AbyssArt.sprite(AbyssArt.VIGNETTE);
-        if (vignette == null) {
-            return;
-        }
-        vignette.setSize(viewport.getVisibleWidth() + VIGNETTE_OVERHANG, viewport.getVisibleHeight() + VIGNETTE_OVERHANG);
-        vignette.setColor(Color.WHITE);
-        vignette.setAlphaMult(VIGNETTE_ALPHA * vignetteLevel * viewport.getAlphaMult());
-        vignette.setAngle(0f);
-        vignette.setNormalBlend();
-        vignette.render(viewport.getLLX() - VIGNETTE_OVERHANG / 2f, viewport.getLLY() - VIGNETTE_OVERHANG / 2f);
     }
 
     @Override
