@@ -6,6 +6,7 @@ import exiledsector.charts.atlas.AtlasNames;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.charts.tree.AtlasTreeEffectGroups;
+import exiledsector.charts.tree.AtlasTreeEffects;
 import exiledsector.i18n.Catalogue;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.RealCatalogue;
@@ -28,7 +29,7 @@ class AtlasTreeEffectsPanelTest {
     }
 
     private static AtlasTreeEffectGroups.Group group(List<String> anomalyIds) {
-        return new AtlasTreeEffectGroups.Group(anomalyIds, List.of(), List.of());
+        return new AtlasTreeEffectGroups.Group(anomalyIds, AtlasTreeEffects.NONE);
     }
 
     @Test
@@ -41,9 +42,9 @@ class AtlasTreeEffectsPanelTest {
 
     @Test
     void aGroupShowsItsChartLinesThenItsAtlasLinesAsTheTreeWordsThem() {
-        AtlasTreeEffectGroups.Group group = new AtlasTreeEffectGroups.Group(List.of("spatial_breach"),
+        AtlasTreeEffectGroups.Group group = new AtlasTreeEffectGroups.Group(List.of("spatial_breach"), new AtlasTreeEffects(
                 List.of(new AppliedEffect(ChartModifier.CHART_SPATIAL_BREACH_CHANCE_PERCENT, 16f)),
-                List.of(new AtlasEffects.Line(AtlasModifier.ATLAS_VISIBILITY_LANES, 2f)));
+                List.of(new AtlasEffects.Line(AtlasModifier.ATLAS_VISIBILITY_LANES, 2f))));
 
         assertEquals(List.of(AtlasTreeNodeText.chartLine(ChartModifier.CHART_SPATIAL_BREACH_CHANCE_PERCENT, 16f).plain(),
                         AtlasTreeNodeText.atlasLine(AtlasModifier.ATLAS_VISIBILITY_LANES, 2f).plain()),

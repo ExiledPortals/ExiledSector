@@ -44,10 +44,10 @@ class AtlasTreeEffectGroupsTest {
         assertEquals(List.of(List.of(), List.of("spatial_breach"), List.of("anomalous_debris", "spatial_breach")),
                 groups.stream().map(AtlasTreeEffectGroups.Group::anomalyIds).toList());
         assertTrue(groups.get(0).everyChart());
-        assertEquals(List.of(new AppliedEffect(ChartModifier.CHART_BOSS_STAR_CHART_PERCENT, 4f)), groups.get(0).chartLines());
-        assertEquals(List.of(new AppliedEffect(ChartModifier.CHART_SPATIAL_BREACH_CHANCE_PERCENT, 16f)), groups.get(1).chartLines());
-        assertEquals(List.of(new AppliedEffect(ChartModifier.CHART_ANOMALOUS_DEBRIS_CHANCE_PERCENT, 8f)), groups.get(2).chartLines());
-        assertEquals(List.of(new AtlasEffects.Line(AtlasModifier.ATLAS_VISIBILITY_LANES, 1f)), groups.get(2).atlasLines());
+        assertEquals(List.of(new AppliedEffect(ChartModifier.CHART_BOSS_STAR_CHART_PERCENT, 4f)), groups.get(0).effects().chartLines());
+        assertEquals(List.of(new AppliedEffect(ChartModifier.CHART_SPATIAL_BREACH_CHANCE_PERCENT, 16f)), groups.get(1).effects().chartLines());
+        assertEquals(List.of(new AppliedEffect(ChartModifier.CHART_ANOMALOUS_DEBRIS_CHANCE_PERCENT, 8f)), groups.get(2).effects().chartLines());
+        assertEquals(List.of(new AtlasEffects.Line(AtlasModifier.ATLAS_VISIBILITY_LANES, 1f)), groups.get(2).effects().atlasLines());
     }
 
     @Test
