@@ -71,7 +71,7 @@ The two modifier-line types (`ChartGenContext.AppliedEffect` and `AtlasEffects.L
 
 ### B9. Small existing-helper bypasses (tier 3)
 - Stat on/off toggles beside `StatMods`/`ScaledBonus.Tracker`: `BeamGlareListener:41`, `HyperEngineListener:38`, `PhaseVoidUpkeepListener:80`, `InertialSuperchargerListener:43`, `MothershipUplink:27`, `CrewLossHullDamageListener:60`, `ShipSystemSkillEffect:56`, charts `ChartRunEffects:64`, `TraitEffect:114`.
-- Sprite loading beside `SpriteCache`: `BreachTerrainPlugin:472`, `BreachCorePlugin:80`, `AnomalousDebrisTerrainPlugin:221`, `StormOverlay:149` (maybe a `SpriteCache.sprite(category, key)` overload).
+- Sprite loading beside `SpriteCache`: `BreachTerrainPlugin:472`, `BreachCorePlugin:80`, `AnomalousDebrisTerrainPlugin:221`, `StormOverlay:149` (maybe a `SpriteCache.sprite(category, key)` overload). Done 2026-11-28: `SpriteCache.sprite(category, key)`; the Storm Front overlay reads the terrain plugin's cache.
 - `ColorUtil.lighten` re-derived: `NodeBeams:75`, `HoloBeams:66`, `ResearchStationView:276`, `AtlasSystemPreview:498`, `AtlasTerritoryBorders:274`, `DoctrineIconFx:728`. Raw `glColor4f` unpacking: `HyperspaceClouds:377`, `NodeRadiusRingRenderer:120` (also a hand `glBlendFunc` inside a GlScope at :97), `PhaseArcs:96`, `AtlasTerritoryBorders:178`, `AtlasDebrisField:119`; add `GLDraw.color(Color, alpha)`.
 - `VanillaText.escapeFormat` re-implemented in `ChartObjectiveIntel:93`; `RandomRounding.round` in `ChartDrops:174` and `ConvoyRules:53` (keep RNG draw order).
 - LunaSettings read directly in `RuthlessSectorCompat:49` and `UnknownSkiesCompat:96` instead of `ModSettings.otherModBooleanOr/StringOr` (ModSettings doesn't catch LinkageError yet).

@@ -222,15 +222,16 @@ public class AnomalousDebrisTerrainPlugin extends ChartAnomalyTerrain {
         if (sheet != null) {
             return true;
         }
-        String sheetPath = sheetPath(SHEET_KEY);
-        if (!ensurePhases() || !SPRITES.ensureLoaded(sheetPath)) {
+        if (!ensurePhases()) {
             return false;
         }
-        SpriteAPI loaded = Global.getSettings().getSprite(sheetPath);
+        SpriteAPI loaded = SPRITES.sprite(sheetPath(SHEET_KEY));
+        if (loaded == null) {
+            return false;
+        }
         sheetColumns = Math.max(1, (int) (loaded.getWidth() / CELL_SIZE));
         sheetRows = Math.max(1, (int) (loaded.getHeight() / CELL_SIZE));
-        String glowPath = sheetPath(GLOW_SHEET_KEY);
-        glowSheet = SPRITES.ensureLoaded(glowPath) ? Global.getSettings().getSprite(glowPath) : null;
+        glowSheet = SPRITES.sprite(sheetPath(GLOW_SHEET_KEY));
         sheet = loaded;
         return true;
     }

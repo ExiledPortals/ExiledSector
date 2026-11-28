@@ -22,6 +22,7 @@ import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunEffects;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.charts.content.ChartSites;
+import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.belt.RadialBand;
 import org.apache.log4j.Logger;
@@ -46,6 +47,7 @@ public class BreachTerrainPlugin extends ChartAnomalyTerrain {
     static final Color BODY_COLOUR = new Color(120, 60, 200);
     private static final EnumSet<CampaignEngineLayers> LAYERS = EnumSet.of(CampaignEngineLayers.TERRAIN_1);
     private static final Logger LOG = Logger.getLogger(BreachTerrainPlugin.class);
+    private static final SpriteCache SPRITES = new SpriteCache(BreachTerrainPlugin.class);
 
     public record Params(String runId, int tier, BreachRules.Growth growth, List<BreachRules.CacheSite> caches, float cacheItemMult, long seed,
                          BreachTuning tuning) {
@@ -473,11 +475,7 @@ public class BreachTerrainPlugin extends ChartAnomalyTerrain {
         if (bodySprite != null) {
             return true;
         }
-        try {
-            bodySprite = Global.getSettings().getSprite("misc", "fx_radial");
-        } catch (RuntimeException e) {
-            bodySprite = null;
-        }
+        bodySprite = SPRITES.sprite("misc", "fx_radial");
         return bodySprite != null;
     }
 

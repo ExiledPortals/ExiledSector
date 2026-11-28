@@ -1,6 +1,5 @@
 package exiledsector.charts.anomaly.breach;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignEngineLayers;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
@@ -76,11 +75,7 @@ public class BreachCorePlugin extends BaseCustomEntityPlugin {
     }
 
     public static SpriteAPI loadRing() {
-        try {
-            return Global.getSettings().getSprite("misc", "wormhole_ring");
-        } catch (RuntimeException e) {
-            return null;
-        }
+        return SPRITES.sprite("misc", "wormhole_ring");
     }
 
     private static void drawHole(Vector2f at, float holeRadius, float alpha) {
@@ -94,11 +89,7 @@ public class BreachCorePlugin extends BaseCustomEntityPlugin {
         if (haloSprite != null && ringSprite != null) {
             return true;
         }
-        try {
-            haloSprite = SPRITES.sprite(HALO_TEXTURE);
-        } catch (RuntimeException e) {
-            haloSprite = null;
-        }
+        haloSprite = SPRITES.sprite(HALO_TEXTURE);
         ringSprite = loadRing();
         return haloSprite != null && ringSprite != null;
     }
