@@ -1,104 +1,71 @@
 package exiledsector.charts.anomaly.stormfront;
 
-import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.input.InputEventAPI;
 import exiledsector.ModSounds;
+import exiledsector.charts.effect.TimedStrikePlugin;
+import exiledsector.charts.run.ChartRun;
 import exiledsector.compat.CombatGlow;
 import exiledsector.compat.FirstFailureLog;
-import exiledsector.charts.effect.ChartCombatPlugins;
-import exiledsector.charts.run.ChartRun;
 import org.apache.log4j.Logger;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
 import java.util.Random;
 
-public class StormBattlePlugin extends BaseEveryFrameCombatPlugin {
+public class StormBattlePlugin extends TimedStrikePlugin {
 
-    static final float ARC_RANGE = 100000f;
-    static final float ARC_THICKNESS = 30f;
-    static final String IMPACT_SOUND = "tachyon_lance_emp_impact";
     static final String THUNDER_SOUND = "terrain_hyperspace_lightning";
     static final float LIGHT_SIZE = 600f;
     static final float LIGHT_INTENSITY = 1f;
     static final float LIGHT_SECONDS = 0.5f;
+    private static final String FAILURE_MESSAGE = "[ExiledSector] The Storm Front's battle strikes failed; they are off for this battle";
     private static final FirstFailureLog FAILURES = FirstFailureLog.errors(Logger.getLogger(StormBattlePlugin.class));
 
-    private CombatEngineAPI engine;
-    private boolean active;
     private int tier;
     private float strikeSeconds;
-    private float secondsToStrike;
     private Random random;
     private StormPalette palette = StormPalette.ION;
     private StormOverlay overlay;
 
-    @Override
-    public void init(CombatEngineAPI engine) {
-        this.engine = engine;
-        active = false;
-        overlay = null;
-        try {
-            if (!ChartCombatPlugins.isCampaignBattle(engine)) {
-                return;
-            }
-            StormFrontTerrainPlugin front = StormBattles.playerFront();
-            if (front == null) {
-                return;
-            }
-            ChartRun run = StormBattles.runOf(front);
-            tier = run == null ? 1 : run.tier();
-            strikeSeconds = StormRules.strikeSeconds(StormBattles.contextOf(run).anomalyMult(StormFront.STRIKE_KEY));
-            secondsToStrike = strikeSeconds;
-            random = new Random();
-            palette = front.palette();
-            overlay = new StormOverlay(engine.getMapWidth(), engine.getMapHeight(), random.nextLong(), palette);
-            engine.addLayeredRenderingPlugin(overlay);
-            active = true;
-        } catch (RuntimeException | LinkageError e) {
-            reportFailure(e);
-        }
-    }
-
-    public boolean isActive() {
-        return active;
+    public StormBattlePlugin() {
+        super(FAILURES, FAILURE_MESSAGE, FAILURE_MESSAGE);
     }
 
     @Override
-    public void advance(float amount, List<InputEventAPI> events) {
-        if (!active || engine == null || engine.isPaused() || engine.isCombatOver() || amount <= 0f) {
-            return;
+    protected boolean activate(CombatEngineAPI engine) {
+        StormFrontTerrainPlugin front = StormBattles.playerFront();
+        if (front == null) {
+            return false;
         }
-        secondsToStrike -= amount;
-        if (secondsToStrike > 0f) {
-            return;
-        }
-        secondsToStrike += strikeSeconds;
-        try {
-            strike();
-        } catch (RuntimeException | LinkageError e) {
-            active = false;
-            reportFailure(e);
-        }
+        ChartRun run = StormBattles.runOf(front);
+        tier = run == null ? 1 : run.tier();
+        strikeSeconds = StormRules.strikeSeconds(StormBattles.contextOf(run).anomalyMult(StormFront.STRIKE_KEY));
+        random = new Random();
+        palette = front.palette();
+        overlay = new StormOverlay(engine.getMapWidth(), engine.getMapHeight(), random.nextLong(), palette);
+        engine.addLayeredRenderingPlugin(overlay);
+        return true;
     }
 
-    void strike() {
-        ShipAPI target = StormStrikes.pickTarget(engine.getShips(), random);
-        if (target == null) {
-            return;
-        }
+    @Override
+    protected float strikeIntervalSeconds() {
+        return strikeSeconds;
+    }
+
+    @Override
+    protected ShipAPI pickTarget(List<ShipAPI> ships) {
+        return StormStrikes.pickTarget(ships, random);
+    }
+
+    @Override
+    protected void strike(CombatEngineAPI engine, ShipAPI target) {
         Vector2f origin = StormStrikes.origin(target.getLocation(), random);
         engine.spawnEmpArc(null, origin, null, target, DamageType.ENERGY, StormRules.strikeDamage(tier), StormRules.strikeEmp(tier), ARC_RANGE,
                 ModSounds.orSilent(IMPACT_SOUND), ARC_THICKNESS, palette.arcFringe(), palette.arcCore());
         ModSounds.playAt(THUNDER_SOUND, 1f, origin, new Vector2f());
         overlay.flash(target.getLocation());
         CombatGlow.flash(new Vector2f(target.getLocation()), null, palette.arcFringe(), LIGHT_SIZE, LIGHT_INTENSITY, LIGHT_SECONDS);
-    }
-
-    private static void reportFailure(Throwable failure) {
-        FAILURES.report("[ExiledSector] The Storm Front's battle strikes failed; they are off for this battle", failure);
     }
 }

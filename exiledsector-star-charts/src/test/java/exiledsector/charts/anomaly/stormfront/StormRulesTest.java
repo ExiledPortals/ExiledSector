@@ -69,6 +69,17 @@ class StormRulesTest {
     }
 
     @Test
+    void stormsStrikeEitherSideAndShuttlePodsToo() {
+        ShipAPI enemy = ship(HullSize.DESTROYER);
+        when(enemy.getOwner()).thenReturn(1);
+        ShipAPI shuttlePod = ship(HullSize.FRIGATE);
+        when(shuttlePod.isShuttlePod()).thenReturn(true);
+
+        assertTrue(StormStrikes.canBeStruck(enemy));
+        assertTrue(StormStrikes.canBeStruck(shuttlePod));
+    }
+
+    @Test
     void largerHullsAreStruckMoreOften() {
         ShipAPI frigate = ship(HullSize.FRIGATE);
         ShipAPI capital = ship(HullSize.CAPITAL_SHIP);

@@ -25,14 +25,6 @@ public final class BreachLines {
     private BreachLines() {
     }
 
-    static boolean on(ChartGenContext context, String tuningKey) {
-        return context != null && context.anomalyPercent(tuningKey) > 0f;
-    }
-
-    static int count(ChartGenContext context, String tuningKey) {
-        return context == null ? 0 : Math.max(0, Math.round(context.anomalyPercent(tuningKey)));
-    }
-
     static ChartGenContext contextIn(LocationAPI location) {
         return ChartRunEffects.contextOf(ChartRuns.liveIn(location));
     }

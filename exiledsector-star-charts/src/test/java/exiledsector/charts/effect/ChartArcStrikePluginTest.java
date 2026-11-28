@@ -83,6 +83,8 @@ class ChartArcStrikePluginTest {
         when(wreck.isHulk()).thenReturn(true);
         ShipAPI module = ship(ChartBattlePlugin.PLAYER_OWNER);
         when(module.getParentStation()).thenReturn(playerShip);
+        ShipAPI shuttlePod = ship(ChartBattlePlugin.PLAYER_OWNER);
+        when(shuttlePod.isShuttlePod()).thenReturn(true);
 
         assertTrue(ChartArcStrikePlugin.canBeStruck(playerShip));
         assertFalse(ChartArcStrikePlugin.canBeStruck(ship(ChartBattlePlugin.ENEMY_OWNER)));
@@ -90,6 +92,7 @@ class ChartArcStrikePluginTest {
         assertFalse(ChartArcStrikePlugin.canBeStruck(phased));
         assertFalse(ChartArcStrikePlugin.canBeStruck(wreck));
         assertFalse(ChartArcStrikePlugin.canBeStruck(module));
+        assertFalse(ChartArcStrikePlugin.canBeStruck(shuttlePod));
         assertSame(playerShip, ChartArcStrikePlugin.pickTarget(List.of(fighter, phased, playerShip, wreck), new Random(1L)));
     }
 

@@ -58,10 +58,12 @@ class BreachLightningPluginTest {
         when(phased.isPhased()).thenReturn(true);
         ShipAPI wreck = ship(BreachLightningPlugin.ENEMY_OWNER);
         when(wreck.isHulk()).thenReturn(true);
+        ShipAPI shuttlePod = ship(BreachLightningPlugin.PLAYER_OWNER);
+        when(shuttlePod.isShuttlePod()).thenReturn(true);
 
         assertTrue(BreachLightningPlugin.canBeStruck(player));
         assertTrue(BreachLightningPlugin.canBeStruck(enemy));
-        for (ShipAPI spared : List.of(neutral, fighter, phased, wreck)) {
+        for (ShipAPI spared : List.of(neutral, fighter, phased, wreck, shuttlePod)) {
             assertFalse(BreachLightningPlugin.canBeStruck(spared));
         }
         assertFalse(BreachLightningPlugin.canBeStruck(null));

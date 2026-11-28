@@ -1,9 +1,9 @@
 package exiledsector.charts.anomaly.stormfront;
 
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.charts.effect.TimedStrikePlugin;
 import exiledsector.charts.layout.ChartGeometry;
 import exiledsector.data.WeightedPick;
-import exiledsector.skills.skilleffect.CombatQueries;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
@@ -18,8 +18,7 @@ final class StormStrikes {
     }
 
     static boolean canBeStruck(ShipAPI ship) {
-        return ship != null && ship.isAlive() && !ship.isHulk() && !ship.isFighter() && !ship.isPhased() && ship.getParentStation() == null
-                && !CombatQueries.isAfterimage(ship) && StormRules.hullWeight(ship.getHullSize()) > 0f;
+        return TimedStrikePlugin.isStrikable(ship) && StormRules.hullWeight(ship.getHullSize()) > 0f;
     }
 
     static ShipAPI pickTarget(List<ShipAPI> ships, Random random) {

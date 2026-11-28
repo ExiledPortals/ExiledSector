@@ -1,86 +1,60 @@
 package exiledsector.charts.effect;
 
-import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
-import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.input.InputEventAPI;
-import exiledsector.ModSounds;
-import exiledsector.charts.layout.ChartGeometry;
 import exiledsector.compat.FirstFailureLog;
-import exiledsector.skills.skilleffect.CombatQueries;
 import org.apache.log4j.Logger;
-import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
 import java.util.List;
 import java.util.Random;
 
-public class ChartArcStrikePlugin extends BaseEveryFrameCombatPlugin {
+public class ChartArcStrikePlugin extends TimedStrikePlugin {
 
     static final int INTERVAL_SECONDS = 8;
-    static final float ORIGIN_DISTANCE = 400f;
-    static final float ARC_RANGE = 100000f;
-    static final float ARC_THICKNESS = 30f;
-    static final String IMPACT_SOUND = "tachyon_lance_emp_impact";
     static final Color ARC_FRINGE = new Color(110, 130, 255, 255);
     static final Color ARC_CORE = new Color(235, 240, 255, 255);
+    private static final String FAILURE_MESSAGE = "[ExiledSector] The Star Chart's EMP arc strikes failed; they are off for this battle";
     private static final FirstFailureLog FAILURES = FirstFailureLog.errors(Logger.getLogger(ChartArcStrikePlugin.class));
 
     private final Random random;
-    private CombatEngineAPI engine;
     private float emp;
-    private float secondsToStrike;
 
     public ChartArcStrikePlugin() {
         this(new Random());
     }
 
     ChartArcStrikePlugin(Random random) {
+        super(FAILURES, FAILURE_MESSAGE, FAILURE_MESSAGE);
         this.random = random;
     }
 
     @Override
-    public void init(CombatEngineAPI engine) {
-        this.engine = engine;
-        secondsToStrike = INTERVAL_SECONDS;
-        emp = ChartCombatPlugins.isCampaignBattle(engine) ? ChartPlayerModifiers.battleRules().arcStrikeEmp() : 0f;
+    protected boolean activate(CombatEngineAPI engine) {
+        emp = ChartPlayerModifiers.battleRules().arcStrikeEmp();
+        return emp > 0f;
     }
 
     @Override
-    public void advance(float amount, List<InputEventAPI> events) {
-        if (emp <= 0f || engine.isPaused() || engine.isCombatOver() || amount <= 0f) {
-            return;
-        }
-        secondsToStrike -= amount;
-        if (secondsToStrike > 0f) {
-            return;
-        }
-        secondsToStrike += INTERVAL_SECONDS;
-        try {
-            strike(pickTarget(engine.getShips(), random));
-        } catch (RuntimeException | LinkageError e) {
-            emp = 0f;
-            FAILURES.report("[ExiledSector] The Star Chart's EMP arc strikes failed; they are off for this battle", e);
-        }
+    protected float strikeIntervalSeconds() {
+        return INTERVAL_SECONDS;
+    }
+
+    @Override
+    protected ShipAPI pickTarget(List<ShipAPI> ships) {
+        return pickTarget(ships, random);
     }
 
     static ShipAPI pickTarget(List<ShipAPI> ships, Random random) {
-        List<ShipAPI> targets = ships.stream().filter(ChartArcStrikePlugin::canBeStruck).toList();
-        return targets.isEmpty() ? null : targets.get(random.nextInt(targets.size()));
+        return uniformPick(ships, ChartArcStrikePlugin::canBeStruck, random);
     }
 
     static boolean canBeStruck(ShipAPI ship) {
-        return ship != null && ship.getOwner() == ChartBattlePlugin.PLAYER_OWNER && ship.isAlive() && !ship.isHulk() && !ship.isFighter()
-                && !ship.isShuttlePod() && !ship.isPhased() && ship.getParentStation() == null && !CombatQueries.isAfterimage(ship);
+        return isStrikable(ship) && ship.getOwner() == ChartBattlePlugin.PLAYER_OWNER && !ship.isShuttlePod();
     }
 
-    private void strike(ShipAPI target) {
-        if (target == null) {
-            return;
-        }
-        Vector2f origin = ChartGeometry.pointAtRandomAngle(target.getLocation(), target.getCollisionRadius() + ORIGIN_DISTANCE, random);
-        engine.spawnEmpArcPierceShields(null, origin, null, target, DamageType.ENERGY, 0f, emp, ARC_RANGE, ModSounds.orSilent(IMPACT_SOUND), ARC_THICKNESS,
-                ARC_FRINGE, ARC_CORE);
+    @Override
+    protected void strike(CombatEngineAPI engine, ShipAPI target) {
+        spawnPiercingArc(engine, target, 0f, emp, ARC_FRINGE, ARC_CORE, random);
     }
 }
