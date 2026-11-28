@@ -196,6 +196,14 @@ public final class CombatQueries {
         return false;
     }
 
+    public static boolean anyShipNear(CollisionGridAPI grid, Vector2f loc, float radius, Predicate<ShipAPI> test) {
+        return anyNear(grid, loc, radius, nearby -> nearby instanceof ShipAPI ship && test.test(ship));
+    }
+
+    public static boolean anyShipWithin(CollisionGridAPI grid, Vector2f loc, float radius, Predicate<ShipAPI> test) {
+        return anyShipNear(grid, loc, radius, ship -> test.test(ship) && withinRadius(ship.getLocation(), loc, radius));
+    }
+
     public static Iterator<Object> objectsNear(CollisionGridAPI grid, Vector2f loc, float radius) {
         return grid.getCheckIterator(loc, radius * 2f, radius * 2f);
     }

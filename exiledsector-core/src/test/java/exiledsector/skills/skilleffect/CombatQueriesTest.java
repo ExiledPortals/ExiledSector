@@ -130,4 +130,17 @@ class CombatQueriesTest {
         assertTrue(CombatQueries.anyNear(grid, new Vector2f(), 50f, "b"::equals));
         assertFalse(CombatQueries.anyNear(grid, new Vector2f(), 50f, "z"::equals));
     }
+
+    @Test
+    void anyShipWithinSkipsNonShipsAndShipsOutsideTheRadius() {
+        ShipAPI far = mock(ShipAPI.class);
+        when(far.getLocation()).thenReturn(new Vector2f(80f, 0f));
+        ShipAPI close = mock(ShipAPI.class);
+        when(close.getLocation()).thenReturn(new Vector2f(30f, 0f));
+
+        assertTrue(CombatQueries.anyShipNear(gridOf("not a ship", far), new Vector2f(), 50f, ship -> true));
+        assertFalse(CombatQueries.anyShipWithin(gridOf("not a ship", far), new Vector2f(), 50f, ship -> true));
+        assertTrue(CombatQueries.anyShipWithin(gridOf(far, close), new Vector2f(), 50f, ship -> true));
+        assertFalse(CombatQueries.anyShipWithin(gridOf(far, close), new Vector2f(), 50f, ship -> ship == far));
+    }
 }

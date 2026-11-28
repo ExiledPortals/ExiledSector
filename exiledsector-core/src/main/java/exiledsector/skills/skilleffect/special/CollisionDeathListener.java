@@ -49,8 +49,7 @@ final class CollisionDeathListener extends ShipCombatListener implements Advance
         Vector2f loc = ownerShip.getLocation();
         float queryRadius = ownerShip.getCollisionRadius() * BROAD_PHASE_MARGIN;
         CombatEngineAPI engine = Global.getCombatEngine();
-        return CombatQueries.anyNear(engine.getShipGrid(), loc, queryRadius,
-                candidate -> candidate instanceof ShipAPI other && isCollidableShip(other) && isTouching(other));
+        return CombatQueries.anyShipNear(engine.getShipGrid(), loc, queryRadius, other -> isCollidableShip(other) && isTouching(other));
     }
 
     private boolean isCollidableShip(ShipAPI other) {

@@ -2,12 +2,12 @@ package exiledsector.skills.skilleffect.phase;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
-import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.impl.combat.threat.RoilingSwarmEffect;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
+import exiledsector.skills.skilleffect.StatMods;
 import exiledsector.skills.skilleffect.TickTimer;
 import exiledsector.skills.skilleffect.shipsystem.FragmentCover;
 import exiledsector.skills.skilleffect.shipsystem.FragmentSwarms;
@@ -82,11 +82,7 @@ final class PhaseVoidUpkeepListener extends ShipCombatListener implements Advanc
             return;
         }
         covering = nowCovering;
-        StatBonus upkeep = ownerShip.getMutableStats().getPhaseCloakUpkeepCostBonus();
-        if (nowCovering) {
-            upkeep.modifyMult(modId, SkillEffectSupport.reductionMult(coveredPercent));
-        } else {
-            upkeep.unmodify(modId);
-        }
+        StatMods.setMult(ownerShip.getMutableStats().getPhaseCloakUpkeepCostBonus(), modId,
+                nowCovering ? SkillEffectSupport.reductionMult(coveredPercent) : 1f);
     }
 }

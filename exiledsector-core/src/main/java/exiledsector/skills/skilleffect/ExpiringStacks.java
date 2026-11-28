@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.function.IntSupplier;
 import java.util.function.ToDoubleFunction;
 
 public final class ExpiringStacks<V> {
@@ -9,11 +10,15 @@ public final class ExpiringStacks<V> {
     private record Stack<V>(float expiresAtSeconds, V value) {
     }
 
-    private final int maxStacks;
+    private final IntSupplier maxStacks;
     private final float stackSeconds;
     private final Deque<Stack<V>> stacks = new ArrayDeque<>();
 
     public ExpiringStacks(int maxStacks, float stackSeconds) {
+        this(() -> maxStacks, stackSeconds);
+    }
+
+    public ExpiringStacks(IntSupplier maxStacks, float stackSeconds) {
         this.maxStacks = maxStacks;
         this.stackSeconds = stackSeconds;
     }
@@ -24,7 +29,7 @@ public final class ExpiringStacks<V> {
 
     public void add(float nowSeconds, V value) {
         dropExpired(nowSeconds);
-        if (stacks.size() >= maxStacks) {
+        if (stacks.size() >= maxStacks.getAsInt()) {
             stacks.pollFirst();
         }
         stacks.addLast(new Stack<>(nowSeconds + stackSeconds, value));

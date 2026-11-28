@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import exiledsector.i18n.Translation;
+import exiledsector.skills.skilleffect.StatMods;
 
 import java.util.List;
 
@@ -111,11 +112,7 @@ public sealed interface TraitEffect {
                 if (industry == null) {
                     continue;
                 }
-                if (industry.isFunctional()) {
-                    industry.getSupply(commodityId).getQuantity().modifyFlat(modId, amount, source);
-                } else {
-                    industry.getSupply(commodityId).getQuantity().unmodifyFlat(modId);
-                }
+                StatMods.setFlat(industry.getSupply(commodityId).getQuantity(), modId, industry.isFunctional() ? amount : 0f, source);
             }
         }
 

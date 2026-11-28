@@ -1,6 +1,5 @@
 package exiledsector.skills.skilleffect.fighter;
 
-import com.fs.starfarer.api.combat.ArmorGridAPI;
 import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShieldAPI;
@@ -508,7 +507,7 @@ public enum FighterSkillEffect implements BackedSkillEffect {
                 float before = armor.computeEffective(baseArmor);
                 super.applyTo(fighter, modId, magnitude);
                 if (before > 0f) {
-                    scaleArmorCells(fighter.getArmorGrid(), armor.computeEffective(baseArmor) / before);
+                    ArmorCells.scale(fighter.getArmorGrid(), armor.computeEffective(baseArmor) / before);
                 }
             }
         },
@@ -532,13 +531,6 @@ public enum FighterSkillEffect implements BackedSkillEffect {
 
         void applyTo(ShipAPI fighter, String modId, float magnitude) {
             stat.apply(fighter.getMutableStats(), modId, magnitude);
-        }
-
-        private static void scaleArmorCells(ArmorGridAPI grid, float factor) {
-            if (grid == null || factor == 1f) {
-                return;
-            }
-            ArmorCells.update(grid, current -> current * factor);
         }
     }
 }

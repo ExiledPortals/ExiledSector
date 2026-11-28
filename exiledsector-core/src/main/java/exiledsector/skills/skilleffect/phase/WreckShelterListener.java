@@ -8,7 +8,6 @@ import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.StatMods;
 import exiledsector.skills.skilleffect.TickTimer;
-import org.lwjgl.util.vector.Vector2f;
 
 final class WreckShelterListener extends ShipCombatListener implements AdvanceableListener {
 
@@ -66,8 +65,7 @@ final class WreckShelterListener extends ShipCombatListener implements Advanceab
         if (engine == null) {
             return false;
         }
-        Vector2f location = ship.getLocation();
-        return CombatQueries.anyNear(engine.getShipGrid(), location, range, nearby -> nearby instanceof ShipAPI other && other != ship
-                && other.isHulk() && !other.isFighter() && CombatQueries.withinRadius(other.getLocation(), location, range));
+        return CombatQueries.anyShipWithin(engine.getShipGrid(), ship.getLocation(), range,
+                other -> other != ship && other.isHulk() && !other.isFighter());
     }
 }

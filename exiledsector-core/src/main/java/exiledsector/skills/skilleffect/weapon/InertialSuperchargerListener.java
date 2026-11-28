@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.compat.LostSectorCompat;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.StatMods;
 import exiledsector.skills.skilleffect.StatTarget;
 
 import static exiledsector.skills.skilleffect.ScaledBonus.percent;
@@ -45,11 +46,7 @@ final class InertialSuperchargerListener extends ShipCombatListener implements A
         if (share <= 0f) {
             return;
         }
-        if (percent <= 0) {
-            stats.getProjectileSpeedMult().unmodify(modId);
-        } else {
-            stats.getProjectileSpeedMult().modifyPercent(modId, percent * share / 100f);
-        }
+        StatMods.setPercent(stats.getProjectileSpeedMult(), modId, percent > 0 ? percent * share / 100f : 0f);
     }
 
     private float projectileSpeedShare() {

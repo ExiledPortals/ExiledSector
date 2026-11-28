@@ -8,15 +8,13 @@ import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.skilleffect.EffectText;
+import exiledsector.skills.skilleffect.ExpiringStacks;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
-
-import java.util.ArrayDeque;
-import java.util.Deque;
 
 import static exiledsector.skills.skilleffect.ScaledBonus.fixed;
 import static exiledsector.skills.skilleffect.StatTarget.all;
@@ -39,7 +37,7 @@ final class BorrowedGraceListener extends ShipCombatListener implements DamageLi
                     stat(MutableShipStatsAPI::getHullDamageTakenMult), stat(MutableShipStatsAPI::getShieldDamageTakenMult),
                     stat(MutableShipStatsAPI::getEmpDamageTakenMult)), -1f), StatMode.PERCENT, PERCENT_PER_STACK));
 
-    private final Deque<Float> stackExpiryTimes = new ArrayDeque<>();
+    private final ExpiringStacks<Void> graceStacks = new ExpiringStacks<>(this::maxStacks, STACK_DURATION_SECONDS);
     private final ScaledBonus.Tracker graceBonus = GRACE_BONUS.tracker();
     private float graceClockSeconds;
     private float damageTowardNextStack;
@@ -54,7 +52,7 @@ final class BorrowedGraceListener extends ShipCombatListener implements DamageLi
     }
 
     int stacks() {
-        return stackExpiryTimes.size();
+        return graceStacks.size();
     }
 
     int maxStacks() {
@@ -75,10 +73,7 @@ final class BorrowedGraceListener extends ShipCombatListener implements DamageLi
         float damagePerStack = damagePerStack();
         while (damageTowardNextStack >= damagePerStack && maxStacks > 0) {
             damageTowardNextStack -= damagePerStack;
-            if (stackExpiryTimes.size() >= maxStacks) {
-                stackExpiryTimes.pollFirst();
-            }
-            stackExpiryTimes.addLast(graceClockSeconds + STACK_DURATION_SECONDS);
+            graceStacks.add(graceClockSeconds);
         }
         applyIfChanged();
     }
@@ -86,17 +81,15 @@ final class BorrowedGraceListener extends ShipCombatListener implements DamageLi
     @Override
     public void advance(float amount) {
         if (!ownerIsAliveNotHulk()) {
-            stackExpiryTimes.clear();
+            graceStacks.clear();
         } else if (!ownerShip.isPhased()) {
             graceClockSeconds += amount;
         }
-        while (!stackExpiryTimes.isEmpty() && stackExpiryTimes.peekFirst() <= graceClockSeconds) {
-            stackExpiryTimes.pollFirst();
-        }
+        graceStacks.dropExpired(graceClockSeconds);
         applyIfChanged();
     }
 
     private void applyIfChanged() {
-        graceBonus.apply(ownerShip.getMutableStats(), modId, stackExpiryTimes.size());
+        graceBonus.apply(ownerShip.getMutableStats(), modId, graceStacks.size());
     }
 }

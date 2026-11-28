@@ -100,7 +100,7 @@ class LostSectorCompatEffectsTest {
 
         verify(augmentedRegen).modifyPercent("node", 10f);
         verify(plainRegen, never()).modifyPercent(anyString(), anyFloat());
-        verify(plainRegen).unmodify("node");
+        verify(plainRegen).unmodifyPercent("node");
     }
 
     @Test

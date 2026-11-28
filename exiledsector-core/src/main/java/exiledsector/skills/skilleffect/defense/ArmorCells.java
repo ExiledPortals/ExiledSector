@@ -23,6 +23,12 @@ public final class ArmorCells {
         }
     }
 
+    public static void scale(ArmorGridAPI grid, float factor) {
+        if (grid != null && factor != 1f) {
+            update(grid, current -> current * factor);
+        }
+    }
+
     public static int[] mostDamaged(ArmorGridAPI grid) {
         float[][] cells = grid.getGrid();
         int[] worst = {0, 0};
