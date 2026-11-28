@@ -1333,7 +1333,7 @@
     "effect.GRAND_ENTRANCE_TOP_SPEED_FLAT": "部署后被保持在相位状态时，最高速度<good>+{value}</good>。",
     "effect.DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT": "某艘敌舰每命中本舰一次，本舰受到该敌舰的伤害降低<good>{value}%</good>（乘算），最多降低<hl>{max}%</hl>。",
     "effect.CRESCENDO_WEAPON_DAMAGE_PERCENT": "本舰每持续<hl>{seconds}</hl>秒未过载或主动排散，武器伤害提高<good>{value}%</good>，最多提高<hl>{max}%</hl>。本舰过载或主动排散时重置。",
-    "effect.ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT": "<hl>{range}</hl> su内的友方舰船护盾维持和相位斗篷维持消耗降低<good>{value}%</good>。同一效果的增益在任意时刻仅最强者生效。",
+    "effect.ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT": "塞拉部署时，你舰队中舰船的护盾维持和相位斗篷维持消耗降低<good>{value}%</good>。此效果不可叠加。",
     "effect.FIGHTER_RELAY_ARC_DAMAGE_FLAT": "每<hl>{seconds}</hl>秒，本舰的每架战机向<hl>{range}</hl> su内最近的敌人释放电弧，造成<good>{value}</good>点能量伤害和<good>{value}</good>点EMP伤害。",
     "effect.STRIKECRAFT_SHARE_OF_CARRIER_WEAPON_BONUSES_PERCENT": "本舰放出的战机在出击时获得本舰武器伤害和射速提高幅度的<good>{value}%</good>。",
     "effect.FIGHTER_REPLACEMENT_RATE_RESTORED_BY_FRAGMENTS_PERCENT": "每补充一架战机时，若本舰碎片集群有足够碎片，便消耗<hl>{fragments}</hl>个碎片，恢复因此损失的战机补充率的<good>{value}%</good>。",

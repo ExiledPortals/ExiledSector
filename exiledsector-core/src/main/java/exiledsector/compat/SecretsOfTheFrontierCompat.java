@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ public final class SecretsOfTheFrontierCompat {
             SecretsOfTheFrontierCompat::missingFeatures);
     static final String FLASHBACK_ENCOUNTER_CLASS = "data.scripts.campaign.plugins.amemory.SotfAMemoryFEContext";
     static final String CONCORD_SHIFT_SYSTEM_ID = "sotf_concordshift";
+    public static final String SIERRA_PERSON_ID = "sotf_sierra";
     static final List<String> PHASE_CONCORD_HULL_MOD_IDS = List.of("sotf_sierrasconcord", "sotf_eidolonsconcord", "sotf_sirensconcord");
     static final List<String> CONCORD_AUGMENT_HULL_MOD_IDS = List.of("sotf_serenity", "sotf_fervor", "sotf_wispersong", "sotf_soulbond");
 
@@ -26,6 +28,10 @@ public final class SecretsOfTheFrontierCompat {
 
     public static boolean hasConcordShift(ShipHullSpecAPI hullSpec) {
         return hullSpec != null && CONCORD_SHIFT_SYSTEM_ID.equals(hullSpec.getShipSystemId());
+    }
+
+    public static boolean isSierra(PersonAPI person) {
+        return person != null && SIERRA_PERSON_ID.equals(person.getId());
     }
 
     public static boolean hasPhaseConcord(Predicate<String> hasHullMod) {

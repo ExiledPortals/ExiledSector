@@ -58,12 +58,12 @@ effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|12.5	0	Allied ships within <hl>1
 effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|100.0	0	Allied ships within <hl>1000</hl> su have <good>100%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|-10.0	0	Allied ships within <hl>1000</hl> su have <good>-10%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|-12.5	0	Allied ships within <hl>1000</hl> su have <good>-12.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
-effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|1.0	0	Allied ships within <hl>1500</hl> su have <good>1%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
-effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|10.0	0	Allied ships within <hl>1500</hl> su have <good>10%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
-effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|12.5	0	Allied ships within <hl>1500</hl> su have <good>12.5%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
-effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|100.0	0	Allied ships within <hl>1500</hl> su have <good>100%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
-effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|-10.0	0	Allied ships within <hl>1500</hl> su have <good>-10%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
-effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|-12.5	0	Allied ships within <hl>1500</hl> su have <good>-12.5%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|1.0	0	While Sierra is deployed, ships in your fleet have <good>1%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|10.0	0	While Sierra is deployed, ships in your fleet have <good>10%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|12.5	0	While Sierra is deployed, ships in your fleet have <good>12.5%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|100.0	0	While Sierra is deployed, ships in your fleet have <good>100%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|-10.0	0	While Sierra is deployed, ships in your fleet have <good>-10%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|-12.5	0	While Sierra is deployed, ships in your fleet have <good>-12.5%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|1.0	0	Allied ships within <hl>1000</hl> su have <good>1%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|10.0	0	Allied ships within <hl>1000</hl> su have <good>10%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|12.5	0	Allied ships within <hl>1000</hl> su have <good>12.5%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
@@ -10804,41 +10804,41 @@ integrated|hardlight_marking|CAPITAL_SHIP|1	0	Each hit by a strikecraft launched
 integrated|hardlight_marking|CAPITAL_SHIP|2	0	Strikecraft marks grant up to a maximum of <builtIn>35%</builtIn> increased damage taken.
 flavour|harmonic_tuning	0	"I could try manually tuning a vessel's coils to match my Concord's - 'harmonic tuning', I suppose."
 flavourAutomated|harmonic_tuning	0	"I could try manually tuning a vessel's coils to match my Concord's - 'harmonic tuning', I suppose."
-type|harmonic_tuning|null|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
-type|harmonic_tuning|FRIGATE|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
-type|harmonic_tuning|DESTROYER|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
-type|harmonic_tuning|CRUISER|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
-type|harmonic_tuning|CAPITAL_SHIP|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
-integrable|harmonic_tuning|null|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+type|harmonic_tuning|null|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+type|harmonic_tuning|FRIGATE|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+type|harmonic_tuning|DESTROYER|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+type|harmonic_tuning|CRUISER|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+type|harmonic_tuning|CAPITAL_SHIP|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|null|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrable|harmonic_tuning|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|harmonic_tuning|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|harmonic_tuning|null|3	0	Instead grants: Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
-integrable|harmonic_tuning|FRIGATE|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrable|harmonic_tuning|null|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|FRIGATE|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrable|harmonic_tuning|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|harmonic_tuning|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|harmonic_tuning|FRIGATE|3	0	Instead grants: Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
-integrable|harmonic_tuning|DESTROYER|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrable|harmonic_tuning|FRIGATE|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|DESTROYER|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrable|harmonic_tuning|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|harmonic_tuning|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|harmonic_tuning|DESTROYER|3	0	Instead grants: Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
-integrable|harmonic_tuning|CRUISER|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrable|harmonic_tuning|DESTROYER|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|CRUISER|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrable|harmonic_tuning|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|harmonic_tuning|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|harmonic_tuning|CRUISER|3	0	Instead grants: Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
-integrable|harmonic_tuning|CAPITAL_SHIP|0	0	Allied ships within <hl>1500</hl> su have <good>15%</good> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrable|harmonic_tuning|CRUISER|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|CAPITAL_SHIP|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrable|harmonic_tuning|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|harmonic_tuning|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|harmonic_tuning|CAPITAL_SHIP|3	0	Instead grants: Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrable|harmonic_tuning|CAPITAL_SHIP|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrated|harmonic_tuning|null|0	0	<builtIn>Integrated</builtIn>
-integrated|harmonic_tuning|null|1	0	Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrated|harmonic_tuning|null|1	0	While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrated|harmonic_tuning|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|harmonic_tuning|FRIGATE|1	0	Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrated|harmonic_tuning|FRIGATE|1	0	While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrated|harmonic_tuning|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|harmonic_tuning|DESTROYER|1	0	Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrated|harmonic_tuning|DESTROYER|1	0	While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrated|harmonic_tuning|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|harmonic_tuning|CRUISER|1	0	Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrated|harmonic_tuning|CRUISER|1	0	While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrated|harmonic_tuning|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|harmonic_tuning|CAPITAL_SHIP|1	0	Allied ships within <hl>1500</hl> su have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. Only the strongest buff of this effect applies at any one time.
+integrated|harmonic_tuning|CAPITAL_SHIP|1	0	While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 flavour|haul_the_prize	0	Pirates tow their prizes home on cables welded straight to the drive spine. It is slow, but nothing gets left behind.
 type|haul_the_prize|null|0	0	<bad>-1</bad> to max burn level.
 type|haul_the_prize|null|1	0	The slowest ship in your fleet of this ship's hull size or smaller has <good>+1</good> to max burn level, up to this ship's max burn level.

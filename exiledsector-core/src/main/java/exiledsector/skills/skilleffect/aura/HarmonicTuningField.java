@@ -1,15 +1,19 @@
 package exiledsector.skills.skilleffect.aura;
 
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.skills.skilleffect.CombatQueries;
 
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
 final class HarmonicTuningField extends AuraField<HarmonicTuningListener> {
 
-    static final float RANGE = 1500f;
     static final String MOD_ID = "exiledSector_harmonicTuning";
     private static final String CUSTOM_DATA_KEY = "exiledSector_harmonicTuningField";
 
@@ -25,7 +29,9 @@ final class HarmonicTuningField extends AuraField<HarmonicTuningListener> {
 
     @Override
     void update(float elapsedSeconds) {
-        appliedPercent.update(strongestPerTarget(sources, ENGINE_SHIPS_NEAR), HarmonicTuningField::remove, HarmonicTuningField::apply);
+        CombatEngineAPI engine = Global.getCombatEngine();
+        List<ShipAPI> ships = engine == null ? List.of() : engine.getShips();
+        appliedPercent.update(strongestPerTarget(sources, ships), HarmonicTuningField::remove, HarmonicTuningField::apply);
     }
 
     static void apply(ShipAPI target, float percent) {
@@ -40,7 +46,33 @@ final class HarmonicTuningField extends AuraField<HarmonicTuningListener> {
         stats.getPhaseCloakUpkeepCostBonus().unmodifyPercent(MOD_ID);
     }
 
-    static Map<ShipAPI, Float> strongestPerTarget(List<HarmonicTuningListener> sources, ShipsNear shipsNear) {
-        return strongestPerShip(sources, shipsNear, RANGE, HarmonicTuningListener::upkeepReductionPercent, CombatQueries::isAlliedShip);
+    static Map<ShipAPI, Float> strongestPerTarget(List<HarmonicTuningListener> sources, List<ShipAPI> ships) {
+        Map<Integer, Float> strongestPerSide = new HashMap<>();
+        for (HarmonicTuningListener source : sources) {
+            float percent = source.upkeepReductionPercent();
+            if (percent > 0f) {
+                strongestPerSide.merge(source.source().getOwner(), percent, Float::max);
+            }
+        }
+        Map<ShipAPI, Float> tuning = new IdentityHashMap<>();
+        for (Map.Entry<Integer, Float> side : strongestPerSide.entrySet()) {
+            if (sierraDeployed(side.getKey(), ships)) {
+                for (ShipAPI ship : ships) {
+                    if (CombatQueries.isAlliedShipOfSide(side.getKey(), ship)) {
+                        tuning.put(ship, side.getValue());
+                    }
+                }
+            }
+        }
+        return tuning;
+    }
+
+    private static boolean sierraDeployed(int side, List<ShipAPI> ships) {
+        for (ShipAPI ship : ships) {
+            if (CombatQueries.isAlliedShipOfSide(side, ship) && SecretsOfTheFrontierCompat.isSierra(ship.getCaptain())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

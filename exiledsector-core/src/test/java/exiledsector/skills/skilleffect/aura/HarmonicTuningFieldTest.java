@@ -1,9 +1,11 @@
 package exiledsector.skills.skilleffect.aura;
 
+import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
+import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.skills.skilleffect.CombatTestShips;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
@@ -13,6 +15,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -21,26 +24,45 @@ class HarmonicTuningFieldTest {
 
     private static final float EPSILON = 1e-4f;
 
-    private static ShipAPI ship(int owner, Vector2f location, Map<String, Float> magnitudes) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).owner(owner).dynamic(magnitudes).alive().at(location).build();
+    private static ShipAPI ship(int owner, Map<String, Float> magnitudes) {
+        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).owner(owner).dynamic(magnitudes).alive().at(new Vector2f()).build();
+    }
+
+    private static ShipAPI sierra(int owner) {
+        ShipAPI ship = ship(owner, Map.of());
+        PersonAPI captain = mock(PersonAPI.class);
+        when(captain.getId()).thenReturn(SecretsOfTheFrontierCompat.SIERRA_PERSON_ID);
+        when(ship.getCaptain()).thenReturn(captain);
+        return ship;
     }
 
     @Test
-    void onlyAlliesInRangeGetTheStrongestTuning() {
-        ShipAPI strongShip = ship(0, new Vector2f(), Map.of(HarmonicTuningListener.UPKEEP_PERCENT_KEY, 15f));
+    void wholeSideGetsTheStrongestTuningWhileSierraIsDeployed() {
+        ShipAPI strongShip = ship(0, Map.of(HarmonicTuningListener.UPKEEP_PERCENT_KEY, 15f));
         HarmonicTuningListener strong = new HarmonicTuningListener(strongShip);
-        HarmonicTuningListener weak = new HarmonicTuningListener(ship(0, new Vector2f(), Map.of(HarmonicTuningListener.UPKEEP_PERCENT_KEY, 5f)));
-        ShipAPI ally = ship(0, new Vector2f(HarmonicTuningField.RANGE, 0f), Map.of());
-        ShipAPI distantAlly = ship(0, new Vector2f(HarmonicTuningField.RANGE + 1f, 0f), Map.of());
-        ShipAPI enemy = ship(1, new Vector2f(100f, 0f), Map.of());
-        AuraField.ShipsNear everyone = (source, radius, filter) -> List.of(strongShip, ally, distantAlly, enemy).stream().filter(filter).toList();
+        ShipAPI weakShip = ship(0, Map.of(HarmonicTuningListener.UPKEEP_PERCENT_KEY, 5f));
+        HarmonicTuningListener weak = new HarmonicTuningListener(weakShip);
+        ShipAPI sierra = sierra(0);
+        ShipAPI ally = ship(0, Map.of());
+        ShipAPI enemy = ship(1, Map.of());
 
-        Map<ShipAPI, Float> tuning = HarmonicTuningField.strongestPerTarget(List.of(strong, weak), everyone);
+        Map<ShipAPI, Float> tuning = HarmonicTuningField.strongestPerTarget(List.of(strong, weak), List.of(strongShip, weakShip, sierra, ally, enemy));
 
+        assertEquals(15f, tuning.get(strongShip), EPSILON);
+        assertEquals(15f, tuning.get(weakShip), EPSILON);
+        assertEquals(15f, tuning.get(sierra), EPSILON);
         assertEquals(15f, tuning.get(ally), EPSILON);
-        assertEquals(5f, tuning.get(strongShip), EPSILON);
-        assertFalse(tuning.containsKey(distantAlly));
         assertFalse(tuning.containsKey(enemy));
+    }
+
+    @Test
+    void noTuningWithoutSierraOnTheSameSide() {
+        ShipAPI tunedShip = ship(0, Map.of(HarmonicTuningListener.UPKEEP_PERCENT_KEY, 15f));
+        HarmonicTuningListener tuned = new HarmonicTuningListener(tunedShip);
+        ShipAPI ally = ship(0, Map.of());
+
+        assertTrue(HarmonicTuningField.strongestPerTarget(List.of(tuned), List.of(tunedShip, ally)).isEmpty());
+        assertTrue(HarmonicTuningField.strongestPerTarget(List.of(tuned), List.of(tunedShip, ally, sierra(1))).isEmpty());
     }
 
     @Test
