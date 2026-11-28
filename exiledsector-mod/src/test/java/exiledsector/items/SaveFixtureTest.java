@@ -3,10 +3,7 @@ package exiledsector.items;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.loading.IndustrySpecAPI;
-import com.thoughtworks.xstream.XStream;
-import com.thoughtworks.xstream.io.xml.DomDriver;
-import com.thoughtworks.xstream.security.AnyTypePermission;
-import exiledsector.ExiledSectorModPlugin;
+import exiledsector.ModTestSaves;
 import exiledsector.charts.objective.ChartObjectiveIntel;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunState;
@@ -68,14 +65,6 @@ class SaveFixtureTest {
         ItemModifiers.clear();
     }
 
-    private static XStream xstream() {
-        XStream xstream = new XStream(new DomDriver());
-        XStream.setupDefaultSecurity(xstream);
-        xstream.addPermission(AnyTypePermission.ANY);
-        new ExiledSectorModPlugin().configureXStream(xstream);
-        return xstream;
-    }
-
     // the fixture is a Map<String, Object> keyed like the sector's persistent data
     @SuppressWarnings("unchecked")
     private static Map<String, Object> load() throws IOException {
@@ -83,7 +72,7 @@ class SaveFixtureTest {
         when(settings.getIndustrySpec(WormholeGateway.INDUSTRY_ID)).thenReturn(mock(IndustrySpecAPI.class));
         try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
             global.when(Global::getSettings).thenReturn(settings);
-            return (Map<String, Object>) xstream().fromXML(Files.readString(FIXTURE, StandardCharsets.UTF_8));
+            return (Map<String, Object>) ModTestSaves.withPlugin().fromXML(Files.readString(FIXTURE, StandardCharsets.UTF_8));
         }
     }
 
@@ -120,7 +109,7 @@ class SaveFixtureTest {
     @Test
     void noClassIsSavedUnderItsJavaNameSoClassesCanChangePackage() throws IOException {
         String written = Files.readString(FIXTURE, StandardCharsets.UTF_8);
-        String resaved = xstream().toXML(load());
+        String resaved = ModTestSaves.withPlugin().toXML(load());
 
         assertEquals(List.of(), javaClassNames(written));
         assertEquals(List.of(), javaClassNames(resaved));
@@ -131,7 +120,7 @@ class SaveFixtureTest {
         String written = Files.readString(ATLAS_BEFORE_ALIAS, StandardCharsets.UTF_8);
         assertEquals(List.of("exiledsector.charts.atlas.AtlasState"), javaClassNames(written));
 
-        Map<?, ?> saved = (Map<?, ?>) xstream().fromXML(written);
+        Map<?, ?> saved = (Map<?, ?>) ModTestSaves.withPlugin().fromXML(written);
         AtlasState atlas = (AtlasState) saved.get(AtlasState.PERSISTENT_KEY);
         assertEquals(424242L, atlas.seed());
         assertTrue(atlas.isCompleted(new AtlasCell(1, 0)));
@@ -144,7 +133,7 @@ class SaveFixtureTest {
         assertEquals(Boolean.TRUE, atlas.unlockedAtReveal(0L, "fixture_unlock"));
         assertEquals(List.of("spatial_breach"), atlas.anomalyRecords(new AtlasCell(2, -1)).stream().map(AtlasAnomalyRecord::anomalyId).toList());
 
-        String resaved = xstream().toXML(saved);
+        String resaved = ModTestSaves.withPlugin().toXML(saved);
         assertEquals(List.of(), javaClassNames(resaved));
         assertTrue(resaved.contains("<exiledSector.AtlasState>"), resaved);
     }

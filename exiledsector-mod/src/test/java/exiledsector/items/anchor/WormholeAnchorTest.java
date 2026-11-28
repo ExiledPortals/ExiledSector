@@ -2,16 +2,13 @@ package exiledsector.items.anchor;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
-import com.thoughtworks.xstream.XStream;
-import com.thoughtworks.xstream.io.xml.DomDriver;
-import com.thoughtworks.xstream.security.AnyTypePermission;
+import exiledsector.TestSaves;
 import exiledsector.i18n.StyledText;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemFixtures;
-import exiledsector.items.ItemSaveAliases;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTraits;
 import exiledsector.items.ItemType;
@@ -112,14 +109,6 @@ class WormholeAnchorTest {
         WormholeAnchorDefinitions.clear();
         ItemDefinitions.clear();
         SalvageSiteDrops.clear();
-    }
-
-    private static XStream xstream() {
-        XStream xstream = new XStream(new DomDriver());
-        XStream.setupDefaultSecurity(xstream);
-        xstream.addPermission(AnyTypePermission.ANY);
-        ItemSaveAliases.register(xstream);
-        return xstream;
     }
 
     private static Item anchor(String definitionId) {
@@ -225,18 +214,18 @@ class WormholeAnchorTest {
         Item stored = store.add(ItemDefinitions.get(HEGEMONY_ANCHOR), 5L);
         assertInstanceOf(WormholeAnchor.class, stored);
 
-        String xml = xstream().toXML(store);
+        String xml = TestSaves.withItemAliases().toXML(store);
         assertTrue(xml.contains("<exiledSector.WormholeAnchor>"), xml);
-        Item restored = ((ItemStore) xstream().fromXML(xml)).owned().get(0);
+        Item restored = ((ItemStore) TestSaves.withItemAliases().fromXML(xml)).owned().get(0);
         assertInstanceOf(WormholeAnchor.class, restored);
         assertEquals(stored.id(), restored.id());
 
         WormholeAnchorDefinitions.clear();
-        Item orphaned = ((ItemStore) xstream().fromXML(xml)).owned().get(0);
+        Item orphaned = ((ItemStore) TestSaves.withItemAliases().fromXML(xml)).owned().get(0);
         assertInstanceOf(UnresolvedItem.class, orphaned);
-        String orphanXml = xstream().toXML(orphaned);
+        String orphanXml = TestSaves.withItemAliases().toXML(orphaned);
         WormholeAnchorDefinitions.register(new JSONArray().put(AnchorRows.row(HEGEMONY_ANCHOR, "hegemony", "hegemony_2")));
-        assertInstanceOf(WormholeAnchor.class, xstream().fromXML(orphanXml));
+        assertInstanceOf(WormholeAnchor.class, TestSaves.withItemAliases().fromXML(orphanXml));
     }
 
     @Test

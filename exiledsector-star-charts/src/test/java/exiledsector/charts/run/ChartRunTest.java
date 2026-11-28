@@ -1,10 +1,8 @@
 package exiledsector.charts.run;
 
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
-import com.thoughtworks.xstream.XStream;
-import com.thoughtworks.xstream.io.xml.DomDriver;
-import com.thoughtworks.xstream.security.AnyTypePermission;
 import exiledsector.MockSector;
+import exiledsector.TestSaves;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.content.ChartBossType;
 import exiledsector.charts.content.ChartContent;
@@ -243,16 +241,13 @@ class ChartRunTest {
 
     @Test
     void anomalyStateIsKeptAsTextOnTheRunAndSurvivesASave() {
-        XStream xstream = new XStream(new DomDriver());
-        XStream.setupDefaultSecurity(xstream);
-        xstream.addPermission(AnyTypePermission.ANY);
         ChartRun run = new ChartRun("abc", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
 
         run.recordAnomalyState("relay_network.nav_buoy", "5");
         run.recordAnomalyState("relay_network.comm_relay", "2");
         run.recordAnomalyState("bad;key", "1");
         run.recordAnomalyState("relay_network.sensor_array", "a;b");
-        ChartRun loaded = (ChartRun) xstream.fromXML(xstream.toXML(run));
+        ChartRun loaded = TestSaves.roundTrip(TestSaves.plain(), run);
 
         assertEquals("5", loaded.anomalyState("relay_network.nav_buoy"));
         assertEquals("2", loaded.anomalyState("relay_network.comm_relay"));
