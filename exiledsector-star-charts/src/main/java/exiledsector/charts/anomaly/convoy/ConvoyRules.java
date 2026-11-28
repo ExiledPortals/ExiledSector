@@ -2,6 +2,7 @@ package exiledsector.charts.anomaly.convoy;
 
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
+import exiledsector.data.RandomRounding;
 
 import java.util.Random;
 
@@ -49,10 +50,7 @@ public final class ConvoyRules {
 
     static int convoyCount(float extraConvoys, float extraConvoyChancePercent, Random random) {
         float chance = Math.max(0f, extraConvoyChancePercent) / PERCENT;
-        int chanced = (int) Math.floor(chance);
-        if (random.nextFloat() < chance - chanced) {
-            chanced++;
-        }
+        int chanced = RandomRounding.roundWithOneDraw(chance, random);
         return convoyCount(Math.round(extraConvoys) + (float) chanced);
     }
 
