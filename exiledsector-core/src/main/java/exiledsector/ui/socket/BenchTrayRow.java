@@ -45,9 +45,7 @@ final class BenchTrayRow extends BaseCustomUIPanelPlugin {
         if (rowPosition == null) {
             return;
         }
-        TileChrome.Frame idleFrame = available ? CraftingBenchTile.IDLE_FRAME : CraftingBenchTile.DULL_FRAME;
-        TileChrome.Frame frame = lit.getAsBoolean() ? litFrame : rowInput.isHovered() ? CraftingBenchTile.HOVER_FRAME : idleFrame;
-        TileChrome.draw(rowPosition, frame, alphaMult);
+        TileChrome.draw(rowPosition, CraftingBenchTile.frameFor(available, lit.getAsBoolean(), litFrame, rowInput.isHovered()), alphaMult);
     }
 
     @Override

@@ -54,6 +54,10 @@ final class CraftingBenchTile extends BaseCustomUIPanelPlugin {
         return new TileChrome.Frame(onAccent, GLOW_WIDTH, style.onGlowAlpha(), style.onBorderWidth(), 1f);
     }
 
+    static TileChrome.Frame frameFor(boolean available, boolean lit, TileChrome.Frame litFrame, boolean hovered) {
+        return lit ? litFrame : hovered ? HOVER_FRAME : available ? IDLE_FRAME : DULL_FRAME;
+    }
+
     static CraftingBenchTile usable(List<String> iconPaths, CargoIconLook iconLook, BooleanSupplier available, TileInput.Handler tileHandler) {
         return new CraftingBenchTile(iconPaths, unframed(iconLook), available, NEVER, TOGGLE_STYLE, tileHandler);
     }
@@ -96,8 +100,7 @@ final class CraftingBenchTile extends BaseCustomUIPanelPlugin {
         if (tilePosition == null) {
             return;
         }
-        TileChrome.Frame idleFrame = available.getAsBoolean() ? IDLE_FRAME : DULL_FRAME;
-        TileChrome.draw(tilePosition, toggledOn.getAsBoolean() ? onFrame : tileInput.isHovered() ? HOVER_FRAME : idleFrame, alphaMult);
+        TileChrome.draw(tilePosition, frameFor(available.getAsBoolean(), toggledOn.getAsBoolean(), onFrame, tileInput.isHovered()), alphaMult);
     }
 
     @Override

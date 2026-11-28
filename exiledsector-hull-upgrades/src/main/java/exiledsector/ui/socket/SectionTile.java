@@ -14,7 +14,6 @@ import java.util.List;
 
 public final class SectionTile extends BaseCustomUIPanelPlugin {
 
-    private static final Color BACKGROUND = new Color(0, 0, 0, 200);
     private static final float BORDER_WIDTH = 1.5f;
     private static final float FLAIR_SHARE = 0.42f;
     private static final float HOVER_SECONDS = 0.15f;
@@ -65,7 +64,7 @@ public final class SectionTile extends BaseCustomUIPanelPlugin {
         Color accent = state == SectionState.RESTRICTED ? SectionFlair.inactiveColor() : SectionFlair.colorOf(section);
         float x = tilePosition.getX();
         float y = tilePosition.getY();
-        GLDraw.fillQuad(x, y, tilePosition.getWidth(), tilePosition.getHeight(), BACKGROUND, alphaMult);
+        GLDraw.fillQuad(x, y, tilePosition.getWidth(), tilePosition.getHeight(), TileChrome.BACKGROUND, alphaMult);
         GLDraw.strokeQuad(x, y, tilePosition.getWidth(), tilePosition.getHeight(), accent, BORDER_WIDTH,
                 (state == SectionState.UNLOCKED ? 1f : DIMMED_ALPHA + 0.5f * hoverLevel) * alphaMult);
     }
