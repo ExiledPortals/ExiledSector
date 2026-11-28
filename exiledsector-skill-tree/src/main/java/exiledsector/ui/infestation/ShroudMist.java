@@ -2,9 +2,9 @@ package exiledsector.ui.infestation;
 
 import java.awt.Color;
 
+import static exiledsector.Seeds.unitHash;
 import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
 import static exiledsector.ui.infestation.InfestationHash.between;
-import static exiledsector.ui.infestation.InfestationHash.unit;
 
 final class ShroudMist {
 
@@ -46,19 +46,19 @@ final class ShroudMist {
         int seed = geometry.sceneSeed();
         for (int index = 0; index < puffCount; index++) {
             int puffKey = seed + index * 131;
-            float lifeSeconds = MIN_LIFE_SECONDS + EXTRA_LIFE_SECONDS * unit(puffKey, 0, SALT);
-            float lifeOffset = unit(puffKey, 0, SALT + 1);
+            float lifeSeconds = MIN_LIFE_SECONDS + EXTRA_LIFE_SECONDS * unitHash(puffKey, 0, SALT);
+            float lifeOffset = unitHash(puffKey, 0, SALT + 1);
             int life = ShroudPuffs.lifeIndex(atSeconds, lifeSeconds, lifeOffset);
             float age = ShroudPuffs.age(atSeconds, lifeSeconds, lifeOffset);
-            float startShare = FARTHEST_CENTRE_SHARE * (float) Math.pow(unit(puffKey, life, SALT + 2), CENTRE_BIAS);
+            float startShare = FARTHEST_CENTRE_SHARE * (float) Math.pow(unitHash(puffKey, life, SALT + 2), CENTRE_BIAS);
             float distanceShare = Math.min(FARTHEST_CENTRE_SHARE, startShare + OUTWARD_DRIFT_SHARE * age);
-            float swirl = InfestationHash.direction(unit(puffKey, 0, SALT + 3)) * SWIRL_RAD_PER_SECOND * atSeconds;
-            float angle = TWO_PI * unit(puffKey, life, SALT + 4) + swirl;
-            float size = worldRadius * between(MIN_SIZE_SHARE, MAX_SIZE_SHARE, unit(puffKey, life, SALT + 5)) * (0.9f + 0.2f * age);
-            Color tint = unit(puffKey, life, SALT + 6) < DEEP_PURPLE_SHARE ? ShroudPuffs.DEEP_PURPLE : ShroudPuffs.DARKNESS;
+            float swirl = InfestationHash.direction(unitHash(puffKey, 0, SALT + 3)) * SWIRL_RAD_PER_SECOND * atSeconds;
+            float angle = TWO_PI * unitHash(puffKey, life, SALT + 4) + swirl;
+            float size = worldRadius * between(MIN_SIZE_SHARE, MAX_SIZE_SHARE, unitHash(puffKey, life, SALT + 5)) * (0.9f + 0.2f * age);
+            Color tint = unitHash(puffKey, life, SALT + 6) < DEEP_PURPLE_SHARE ? ShroudPuffs.DEEP_PURPLE : ShroudPuffs.DARKNESS;
             float puffX = geometry.socketX() + (float) Math.cos(angle) * distanceShare * worldRadius;
             float puffY = geometry.socketY() + (float) Math.sin(angle) * distanceShare * worldRadius;
-            sink.puff(puffX, puffY, size, 360f * unit(puffKey, life, SALT + 7) + swirl * 57f, ShroudPuffs.cell(puffKey, life), tint,
+            sink.puff(puffX, puffY, size, 360f * unitHash(puffKey, life, SALT + 7) + swirl * 57f, ShroudPuffs.cell(puffKey, life), tint,
                     alphaAt(distanceShare) * ShroudPuffs.fade(age));
         }
     }

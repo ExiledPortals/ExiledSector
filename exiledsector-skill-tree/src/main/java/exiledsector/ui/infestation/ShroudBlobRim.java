@@ -2,9 +2,9 @@ package exiledsector.ui.infestation;
 
 import java.awt.Color;
 
+import static exiledsector.Seeds.unitHash;
 import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
 import static exiledsector.ui.infestation.InfestationHash.between;
-import static exiledsector.ui.infestation.InfestationHash.unit;
 
 final class ShroudBlobRim {
 
@@ -64,7 +64,7 @@ final class ShroudBlobRim {
         float sizeBreath = 1f + SIZE_BREATH_SHARE * breath(atSeconds);
         for (int index = 0; index < puffCount; index++) {
             int puffKey = seed + index * 197;
-            boolean dark = unit(puffKey, 0, SALT) < DARK_SHARE;
+            boolean dark = unitHash(puffKey, 0, SALT) < DARK_SHARE;
             float flash = 1f;
             if (flashesOnly) {
                 if (dark) {
@@ -75,16 +75,16 @@ final class ShroudBlobRim {
                     continue;
                 }
             }
-            float lifeSeconds = MIN_LIFE_SECONDS + EXTRA_LIFE_SECONDS * unit(puffKey, 0, SALT + 1);
-            float lifeOffset = unit(puffKey, 0, SALT + 2);
+            float lifeSeconds = MIN_LIFE_SECONDS + EXTRA_LIFE_SECONDS * unitHash(puffKey, 0, SALT + 1);
+            float lifeOffset = unitHash(puffKey, 0, SALT + 2);
             int life = ShroudPuffs.lifeIndex(atSeconds, lifeSeconds, lifeOffset);
             float age = ShroudPuffs.age(atSeconds, lifeSeconds, lifeOffset);
-            float angle = TWO_PI * (index + unit(puffKey, life, SALT + 3) - 0.5f) / puffCount + drift;
-            float ragged = 1f + (unit(puffKey, life, SALT + 4) - 0.5f) * RAGGED_SHARE
+            float angle = TWO_PI * (index + unitHash(puffKey, life, SALT + 3) - 0.5f) / puffCount + drift;
+            float ragged = 1f + (unitHash(puffKey, life, SALT + 4) - 0.5f) * RAGGED_SHARE
                     + BREATH_SHARE * (float) Math.sin(TWO_PI * atSeconds / BREATH_SECONDS + BREATH_LOBES * angle);
             float puffX = geometry.socketX() + (float) Math.cos(angle) * worldRadius * ragged;
             float puffY = geometry.socketY() + (float) Math.sin(angle) * worldRadius * ragged;
-            float size = worldRadius * between(MIN_SIZE_SHARE, MAX_SIZE_SHARE, unit(puffKey, life, SALT + 5)) * sizeBreath;
+            float size = worldRadius * between(MIN_SIZE_SHARE, MAX_SIZE_SHARE, unitHash(puffKey, life, SALT + 5)) * sizeBreath;
             Color tint;
             float alpha;
             if (flashesOnly) {
@@ -96,7 +96,7 @@ final class ShroudBlobRim {
                 alpha = dark ? DARK_ALPHA : RED_ALPHA;
             }
             float fadeFloor = 0.35f + 0.65f * ShroudPuffs.fade(age);
-            sink.puff(puffX, puffY, size, 360f * unit(puffKey, life, SALT + 6) + atSeconds * 6f, ShroudPuffs.cell(puffKey, life), tint,
+            sink.puff(puffX, puffY, size, 360f * unitHash(puffKey, life, SALT + 6) + atSeconds * 6f, ShroudPuffs.cell(puffKey, life), tint,
                     alpha * fadeFloor);
         }
     }

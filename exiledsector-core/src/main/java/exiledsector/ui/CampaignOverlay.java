@@ -132,8 +132,8 @@ public final class CampaignOverlay {
     }
 
     private static boolean overlayOpenIn(UIPanelAPI hostPanel, CustomPanelAPI replacedPanel) throws Throwable {
-        for (Object child : UiReflection.children(hostPanel)) {
-            if (child != replacedPanel && child instanceof CustomPanelAPI panel && panel.getPlugin() instanceof Screen) return true;
+        for (CustomPanelAPI panel : UiReflection.childPanelsWithPlugin(hostPanel, Screen.class)) {
+            if (panel != replacedPanel) return true;
         }
         return false;
     }

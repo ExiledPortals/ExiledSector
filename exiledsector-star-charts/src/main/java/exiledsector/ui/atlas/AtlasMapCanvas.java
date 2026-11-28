@@ -495,16 +495,12 @@ final class AtlasMapCanvas {
         float boardRadius = previewRadius(view, cell);
         float focusRadius = focus.reach() / AtlasSystemPreview.ORBIT_REACH_SHARE;
         float focusOuter = sketch.sketch().outerRadius() > 0f ? sketch.sketch().outerRadius() : sketch.outerRadius();
-        float x = lerp(screenX(view, cell), focus.x(), level);
-        float y = lerp(screenY(view, cell), focus.y(), level);
+        float x = Fade.lerp(screenX(view, cell), focus.x(), level);
+        float y = Fade.lerp(screenY(view, cell), focus.y(), level);
         float radius = boardRadius * (float) Math.pow(focusRadius / boardRadius, level);
         float outer = sketch.outerRadius() * (float) Math.pow(focusOuter / sketch.outerRadius(), level);
-        float alpha = lerp(previewAlpha(cell) * openness, 1f, level) * alphaMult;
+        float alpha = Fade.lerp(previewAlpha(cell) * openness, 1f, level) * alphaMult;
         preview.render(sketch, x, y, radius, outer, ringArt.elapsedSeconds(), alpha, focus.spotlight(), level);
-    }
-
-    static float lerp(float from, float to, float level) {
-        return from + (to - from) * level;
     }
 
     private float previewRadius(TreeViewport view, AtlasCell cell) {
@@ -709,7 +705,7 @@ final class AtlasMapCanvas {
         for (int ping = 0; ping < pings; ping++) {
             float progress = pingProgress(ringArt.elapsedSeconds(), seconds, ping, pings);
             float fade = (1f - progress) * (1f - progress);
-            beams.ring(x, y, lerp(startRadius, endRadius, progress), null, look, PING_ALPHA * fade * alpha, ringWidthScale);
+            beams.ring(x, y, Fade.lerp(startRadius, endRadius, progress), null, look, PING_ALPHA * fade * alpha, ringWidthScale);
         }
         if (chain.isLast()) {
             float breath = Fade.pulse(ringArt.elapsedSeconds() * FINAL_HALO_SPEED);

@@ -2,6 +2,7 @@ package exiledsector.ui.cargo;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Seeds;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.charts.atlas.AtlasCatalysts;
@@ -200,7 +201,7 @@ public final class CatalystIconFx {
         }
         float scar = scarAlpha(cycle) * alphaMult;
         if (scar > 0f) {
-            int cell = (int) (CargoIconFx.hash(phaseSeed, round, 7) * SCAR_CELLS * SCAR_CELLS);
+            int cell = (int) (Seeds.splitMixUnit(phaseSeed, round, 7) * SCAR_CELLS * SCAR_CELLS);
             SpriteDraw.drawCellAtCenter(FX_SPRITES.sprite(SCAR_TEXTURE), SCAR_CELLS, SCAR_CELLS, cell, cx, cy, SCAR_SIZE * unit, SCAR_SIZE * unit, 0f,
                     SCAR_COLOR, scar, false);
         }
@@ -261,7 +262,7 @@ public final class CatalystIconFx {
             if (progress <= 0f || progress >= 1f) {
                 continue;
             }
-            float lane = (CargoIconFx.hash(phaseSeed, round, streak) * 2f - 1f) * STREAK_LANE_SPREAD;
+            float lane = (Seeds.splitMixUnit(phaseSeed, round, streak) * 2f - 1f) * STREAK_LANE_SPREAD;
             float along = -STREAK_TRAVEL + 2f * STREAK_TRAVEL * progress;
             float streakX = cx + (alongX * along - alongY * lane) * unit;
             float streakY = cy + (alongY * along + alongX * lane) * unit;

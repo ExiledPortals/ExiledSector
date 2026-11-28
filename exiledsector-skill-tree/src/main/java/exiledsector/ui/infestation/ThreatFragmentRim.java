@@ -1,7 +1,7 @@
 package exiledsector.ui.infestation;
 
+import static exiledsector.Seeds.unitHash;
 import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
-import static exiledsector.ui.infestation.InfestationHash.unit;
 
 final class ThreatFragmentRim {
 
@@ -23,7 +23,7 @@ final class ThreatFragmentRim {
     ThreatFragmentRim(InfestedGeometry geometry) {
         this.geometry = geometry;
         this.fragmentCount = fragmentCount(geometry.worldRadius());
-        this.marchDirection = InfestationHash.direction(unit(geometry.sceneSeed(), 0, SALT));
+        this.marchDirection = InfestationHash.direction(unitHash(geometry.sceneSeed(), 0, SALT));
     }
 
     static int fragmentCount(float worldRadius) {

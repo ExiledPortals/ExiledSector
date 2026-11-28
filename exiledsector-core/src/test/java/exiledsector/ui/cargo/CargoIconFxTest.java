@@ -1,5 +1,6 @@
 package exiledsector.ui.cargo;
 
+import exiledsector.Seeds;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.MaterialItems;
@@ -20,11 +21,11 @@ class CargoIconFxTest {
     @Test
     void hashesStayInTheUnitRangeAndRepeatForTheSameInputs() {
         for (int seed = -50; seed < 50; seed++) {
-            float value = CargoIconFx.hash(seed, seed * 3, seed * 7);
+            float value = Seeds.splitMixUnit(seed, seed * 3, seed * 7);
             assertTrue(value >= 0f && value < 1f);
-            assertEquals(value, CargoIconFx.hash(seed, seed * 3, seed * 7));
+            assertEquals(value, Seeds.splitMixUnit(seed, seed * 3, seed * 7));
         }
-        assertTrue(CargoIconFx.hash(1, 2, 3) != CargoIconFx.hash(1, 2, 4));
+        assertTrue(Seeds.splitMixUnit(1, 2, 3) != Seeds.splitMixUnit(1, 2, 4));
     }
 
     @Test

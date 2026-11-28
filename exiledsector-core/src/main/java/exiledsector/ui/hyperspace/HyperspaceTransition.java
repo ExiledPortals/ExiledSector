@@ -53,7 +53,7 @@ public final class HyperspaceTransition {
         if (travelDirection == 0) {
             return;
         }
-        transitionProgress = Math.max(0f, Math.min(1f, transitionProgress + travelDirection * amount / DURATION_SECONDS));
+        transitionProgress = Fade.unit(transitionProgress + travelDirection * amount / DURATION_SECONDS);
         if (transitionProgress == 0f || transitionProgress == 1f) {
             travelDirection = 0;
         }

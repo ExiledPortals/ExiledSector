@@ -6,9 +6,9 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 
+import static exiledsector.Seeds.unitHash;
 import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
 import static exiledsector.ui.infestation.InfestationHash.between;
-import static exiledsector.ui.infestation.InfestationHash.unit;
 
 final class ShroudBlobShells {
 
@@ -84,16 +84,16 @@ final class ShroudBlobShells {
         float distanceShare;
         float sizeShare;
         if (puff.overRim()) {
-            distanceShare = between(MIN_RIM_DISTANCE_SHARE, MAX_RIM_DISTANCE_SHARE, unit(key, life, SALT));
-            sizeShare = between(MIN_RIM_SIZE_SHARE, MAX_RIM_SIZE_SHARE, unit(key, life, SALT + 1));
+            distanceShare = between(MIN_RIM_DISTANCE_SHARE, MAX_RIM_DISTANCE_SHARE, unitHash(key, life, SALT));
+            sizeShare = between(MIN_RIM_SIZE_SHARE, MAX_RIM_SIZE_SHARE, unitHash(key, life, SALT + 1));
         } else {
-            distanceShare = between(MIN_DISTANCE_SHARE, MAX_DISTANCE_SHARE, unit(key, life, SALT)) * (0.95f + 0.1f * age);
-            sizeShare = between(MIN_SIZE_SHARE, MAX_SIZE_SHARE, unit(key, life, SALT + 1)) * (0.85f + 0.3f * age);
+            distanceShare = between(MIN_DISTANCE_SHARE, MAX_DISTANCE_SHARE, unitHash(key, life, SALT)) * (0.95f + 0.1f * age);
+            sizeShare = between(MIN_SIZE_SHARE, MAX_SIZE_SHARE, unitHash(key, life, SALT + 1)) * (0.85f + 0.3f * age);
         }
-        float angle = TWO_PI * unit(key, life, SALT + 2) + puff.swirlDirection() * SWIRL_RAD_PER_SECOND * atSeconds;
+        float angle = TWO_PI * unitHash(key, life, SALT + 2) + puff.swirlDirection() * SWIRL_RAD_PER_SECOND * atSeconds;
         float puffX = puff.node().worldX() + (float) Math.cos(angle) * distanceShare * visualRadius;
         float puffY = puff.node().worldY() + (float) Math.sin(angle) * distanceShare * visualRadius;
-        float spinDeg = 360f * unit(key, life, SALT + 3) + puff.swirlDirection() * SPIN_DEG_PER_SECOND * age * puff.lifeSeconds();
+        float spinDeg = 360f * unitHash(key, life, SALT + 3) + puff.swirlDirection() * SPIN_DEG_PER_SECOND * age * puff.lifeSeconds();
         sink.puff(puffX, puffY, sizeShare * visualRadius * sizeMult, spinDeg, ShroudPuffs.cell(key, life), tint, alpha * ShroudPuffs.fade(age));
     }
 
@@ -107,9 +107,9 @@ final class ShroudBlobShells {
                 int puffKey = node.nodeSeed() * 61 + index;
                 boolean overRim = index >= shellCount;
                 laidOut.add(new ShellPuff(node, puffKey,
-                        MIN_LIFE_SECONDS + EXTRA_LIFE_SECONDS * unit(puffKey, 0, SALT + 4),
-                        unit(puffKey, 0, SALT + 5),
-                        InfestationHash.direction(unit(node.nodeSeed(), 0, SALT + 6)),
+                        MIN_LIFE_SECONDS + EXTRA_LIFE_SECONDS * unitHash(puffKey, 0, SALT + 4),
+                        unitHash(puffKey, 0, SALT + 5),
+                        InfestationHash.direction(unitHash(node.nodeSeed(), 0, SALT + 6)),
                         !overRim && index % DARK_PUFF_EVERY == 0,
                         overRim));
             }

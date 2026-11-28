@@ -3,6 +3,7 @@ package exiledsector.ui.cargo;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Seeds;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.GlScope;
@@ -210,8 +211,8 @@ public final class CargoIconFx {
             if (phase >= 1f) {
                 continue;
             }
-            float sparkX = cx + (hash(phaseSeed, slot * 2, cycle) * 2f - 1f) * half * SPARKLE_SPREAD;
-            float sparkY = cy + (hash(phaseSeed, slot * 2 + 1, cycle) * 2f - 1f) * half * SPARKLE_SPREAD;
+            float sparkX = cx + (Seeds.splitMixUnit(phaseSeed, slot * 2, cycle) * 2f - 1f) * half * SPARKLE_SPREAD;
+            float sparkY = cy + (Seeds.splitMixUnit(phaseSeed, slot * 2 + 1, cycle) * 2f - 1f) * half * SPARKLE_SPREAD;
             float envelope = (float) Math.sin(phase * Math.PI);
             float arm = half * SPARKLE_ARM * envelope;
             float diagonal = arm * 0.4f;
@@ -226,16 +227,16 @@ public final class CargoIconFx {
 
     private static void drawArcs(Color color, float cx, float cy, float boxHalf, float t, int phaseSeed, float alphaMult) {
         for (int slot = 0; slot < ARC_SLOTS; slot++) {
-            float local = t + slot * ARC_PERIOD * 0.5f + hash(phaseSeed, 7, slot) * ARC_PERIOD;
+            float local = t + slot * ARC_PERIOD * 0.5f + Seeds.splitMixUnit(phaseSeed, 7, slot) * ARC_PERIOD;
             int cycle = (int) Math.floor(local / ARC_PERIOD);
             float age = local - cycle * ARC_PERIOD;
             if (age >= ARC_LIFE) {
                 continue;
             }
-            float start = hash(phaseSeed, 11 + slot, cycle) * 4f;
-            float span = 0.35f + hash(phaseSeed, 23 + slot, cycle) * 0.55f;
+            float start = Seeds.splitMixUnit(phaseSeed, 11 + slot, cycle) * 4f;
+            float span = 0.35f + Seeds.splitMixUnit(phaseSeed, 23 + slot, cycle) * 0.55f;
             int shape = (int) (age / ARC_RESHAPE_SECONDS);
-            float fade = (1f - age / ARC_LIFE) * (0.6f + 0.4f * hash(phaseSeed, 31 + shape, cycle));
+            float fade = (1f - age / ARC_LIFE) * (0.6f + 0.4f * Seeds.splitMixUnit(phaseSeed, 31 + shape, cycle));
             drawArcStrip(cx, cy, boxHalf, start, span, phaseSeed, cycle * 97 + shape, 4f, color, 0.3f * fade * alphaMult);
             drawArcStrip(cx, cy, boxHalf, start, span, phaseSeed, cycle * 97 + shape, 1.5f, ARC_CORE_COLOR, 0.9f * fade * alphaMult);
         }
@@ -249,7 +250,7 @@ public final class CargoIconFx {
         int last = ARC_POINTS - 1;
         for (int i = 0; i <= last; i++) {
             float position = start + span * i / last;
-            float jitter = i == 0 || i == last ? 0f : (hash(phaseSeed, shapeKey, i) * 2f - 1f) * ARC_JITTER;
+            float jitter = i == 0 || i == last ? 0f : (Seeds.splitMixUnit(phaseSeed, shapeKey, i) * 2f - 1f) * ARC_JITTER;
             int edge = edgeOf(position);
             float pointX = perimeterX(position) + jitter * (edge == 1 ? -1f : edge == 3 ? 1f : 0f);
             float pointY = perimeterY(position) + jitter * (edge == 0 ? 1f : edge == 2 ? -1f : 0f);
@@ -298,25 +299,25 @@ public final class CargoIconFx {
         int jitterStep = (int) (t / FERAL_JITTER_SECONDS);
         int lifeStep = (int) (t / FERAL_LIFE_SECONDS);
         for (int index = 0; index < count; index++) {
-            float radius = iconHalf * (0.18f + 0.5f * hash(phaseSeed, 41, index));
-            float direction = hash(phaseSeed, 47, index) < 0.5f ? -1f : 1f;
-            float angularSpeed = speed * (0.6f + 0.8f * hash(phaseSeed, 43, index)) * direction;
-            float phase = hash(phaseSeed, 53, index) * HoloShapes.TWO_PI;
+            float radius = iconHalf * (0.18f + 0.5f * Seeds.splitMixUnit(phaseSeed, 41, index));
+            float direction = Seeds.splitMixUnit(phaseSeed, 47, index) < 0.5f ? -1f : 1f;
+            float angularSpeed = speed * (0.6f + 0.8f * Seeds.splitMixUnit(phaseSeed, 43, index)) * direction;
+            float phase = Seeds.splitMixUnit(phaseSeed, 53, index) * HoloShapes.TWO_PI;
             float angle = phase + t * angularSpeed;
             float wobble = 1f + 0.12f * (float) Math.sin(t * 1.9f + phase);
             float speckX = cx + (float) Math.cos(angle) * radius * wobble;
             float speckY = cy + (float) Math.sin(angle) * radius * wobble * ORBIT_SQUASH;
             float alpha = (0.55f + 0.45f * (float) Math.sin(t * 3.1f + phase * 2f)) * SPECK_ALPHA * alphaMult;
             if (motion == SwarmMotion.FERAL) {
-                if (hash(phaseSeed, 67 + index, lifeStep) < FERAL_DEATH_CHANCE) {
+                if (Seeds.splitMixUnit(phaseSeed, 67 + index, lifeStep) < FERAL_DEATH_CHANCE) {
                     continue;
                 }
-                speckX += (hash(phaseSeed, 61 + index, jitterStep) * 2f - 1f) * iconHalf * FERAL_JITTER;
-                speckY += (hash(phaseSeed, 63 + index, jitterStep) * 2f - 1f) * iconHalf * FERAL_JITTER;
-                alpha = (0.35f + 0.65f * hash(phaseSeed, 71 + index, jitterStep)) * SPECK_ALPHA * alphaMult;
+                speckX += (Seeds.splitMixUnit(phaseSeed, 61 + index, jitterStep) * 2f - 1f) * iconHalf * FERAL_JITTER;
+                speckY += (Seeds.splitMixUnit(phaseSeed, 63 + index, jitterStep) * 2f - 1f) * iconHalf * FERAL_JITTER;
+                alpha = (0.35f + 0.65f * Seeds.splitMixUnit(phaseSeed, 71 + index, jitterStep)) * SPECK_ALPHA * alphaMult;
             }
             if (motion == SwarmMotion.REPLICATING) {
-                float splitCycle = (t * SPLIT_RATE + hash(phaseSeed, 59, index)) % 1f;
+                float splitCycle = (t * SPLIT_RATE + Seeds.splitMixUnit(phaseSeed, 59, index)) % 1f;
                 float separation = (float) Math.sin(splitCycle * Math.PI) * iconHalf * SPLIT_DISTANCE;
                 float offsetX = -(float) Math.sin(angle) * separation;
                 float offsetY = (float) Math.cos(angle) * separation;
@@ -330,8 +331,8 @@ public final class CargoIconFx {
 
     private static void drawSlurry(float cx, float cy, float iconHalf, float t, int phaseSeed, float alphaMult) {
         for (int index = 0; index < SLURRY_BUBBLES; index++) {
-            float progress = (t / SLURRY_RISE_SECONDS + hash(phaseSeed, 73, index)) % 1f;
-            float bubbleX = cx + (hash(phaseSeed, 79, index) * 2f - 1f) * iconHalf * 0.5f + (float) Math.sin(t * 1.3f + index) * iconHalf * 0.04f;
+            float progress = (t / SLURRY_RISE_SECONDS + Seeds.splitMixUnit(phaseSeed, 73, index)) % 1f;
+            float bubbleX = cx + (Seeds.splitMixUnit(phaseSeed, 79, index) * 2f - 1f) * iconHalf * 0.5f + (float) Math.sin(t * 1.3f + index) * iconHalf * 0.04f;
             float bubbleY = cy - iconHalf * 0.6f + progress * iconHalf * 0.9f;
             float alpha = (float) Math.sin(progress * Math.PI) * SLURRY_ALPHA * alphaMult;
             speck(bubbleX, bubbleY, SLURRY_SIZE, SLURRY_RED, SLURRY_GREEN, SLURRY_BLUE, alpha);
@@ -481,15 +482,5 @@ public final class CargoIconFx {
             case 2 -> 1f;
             default -> 1f - 2f * along;
         };
-    }
-
-    static float hash(int seed, int first, int second) {
-        long mixed = seed * 0x9E3779B97F4A7C15L ^ first * 0xBF58476D1CE4E5B9L ^ second * 0x94D049BB133111EBL;
-        mixed ^= mixed >>> 31;
-        mixed *= 0x7FB5D329728EA185L;
-        mixed ^= mixed >>> 27;
-        mixed *= 0x81DADEF4BC2DD44DL;
-        mixed ^= mixed >>> 33;
-        return (mixed >>> 40) / (float) (1 << 24);
     }
 }

@@ -54,7 +54,7 @@ public class StormFrontTerrainPlugin extends ChartAnomalyTerrain implements Slow
     static final String SENSOR_MOD_ID = StormFront.TERRAIN_ID + "_stat_mod";
     static final String IN_FRONT_MEMORY_KEY = "$terrain_" + StormFront.TERRAIN_ID;
     static final int INTEL_MARKS = 3;
-    private static final SpriteCache SPRITES = new SpriteCache(StormFrontTerrainPlugin.class);
+    static final SpriteCache SPRITES = new SpriteCache(StormFrontTerrainPlugin.class);
     private static final EnumSet<CampaignEngineLayers> LAYERS = EnumSet.of(CampaignEngineLayers.TERRAIN_6);
 
     public record Params(String runId, StormCourse course, List<String> markIds, long startTimestamp, long seed, boolean solar,

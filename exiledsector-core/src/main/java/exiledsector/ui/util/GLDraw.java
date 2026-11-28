@@ -11,6 +11,10 @@ public final class GLDraw {
     private GLDraw() {
     }
 
+    public static void color(Color color, float alpha) {
+        GL11.glColor4f(color.getRed() / 255f, color.getGreen() / 255f, color.getBlue() / 255f, alpha);
+    }
+
     public static void fillQuad(PositionAPI area, Color color, float alphaMult) {
         fillQuad(area.getX(), area.getY(), area.getWidth(), area.getHeight(), color, alphaMult);
     }

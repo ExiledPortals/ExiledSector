@@ -1,5 +1,7 @@
 package exiledsector.ui.slipstream;
 
+import exiledsector.Seeds;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.util.TexturedQuadBatch;
 
 import java.awt.Color;
@@ -61,7 +63,7 @@ final class BlipCloud {
             float bounce = age[i] < half ? age[i] / half : (duration[i] - age[i]) / half;
             projection.place(centerX + offsetX[i], centerY + offsetY[i], placed);
             quads.quadAtCenter(placed[SlipstreamProjection.X], placed[SlipstreamProjection.Y], blipPixels, blipPixels, 0f,
-                    colour, Math.max(0f, Math.min(1f, bounce)) * alphaMult);
+                    colour, Fade.unit(bounce) * alphaMult);
         }
     }
 
@@ -72,7 +74,7 @@ final class BlipCloud {
         offsetX[i] = (float) Math.cos(angle) * reach;
         offsetY[i] = (float) Math.sin(angle) * reach;
         age[i] = 0f;
-        duration[i] = MIN_BLIP_SECONDS + random.nextFloat() * (MAX_BLIP_SECONDS - MIN_BLIP_SECONDS);
+        duration[i] = Seeds.between(random, MIN_BLIP_SECONDS, MAX_BLIP_SECONDS);
         if (!spawnedAny) {
             duration[i] *= FIRST_BLIP_SHARE;
             spawnedAny = true;

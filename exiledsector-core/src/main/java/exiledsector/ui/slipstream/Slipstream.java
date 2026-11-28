@@ -1,5 +1,7 @@
 package exiledsector.ui.slipstream;
 
+import exiledsector.Seeds;
+import exiledsector.skills.skilleffect.render.Fade;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -152,7 +154,7 @@ public final class Slipstream {
             return 0f;
         }
         int index = Math.min(segments.size() - 2, (int) (distance / spacing));
-        float along = Math.max(0f, Math.min(1f, (distance - segments.get(index).distance) / spacing));
+        float along = Fade.unit((distance - segments.get(index).distance) / spacing);
         return alphaOf(index) * (1f - along) + alphaOf(index + 1) * along;
     }
 
@@ -165,12 +167,12 @@ public final class Slipstream {
     }
 
     private float headFade(float distance) {
-        return Math.max(0f, Math.min(1f, (headDistance - distance) / (baseWidth * HEAD_FADE_WIDTHS)));
+        return Fade.unit((headDistance - distance) / (baseWidth * HEAD_FADE_WIDTHS));
     }
 
     private void addSegment(float distance) {
         Vector2f center = route.pointAt(distance);
-        float width = baseWidth * (1f + random.nextFloat() * (MAX_START_WIDTH_SHARE - 1f));
+        float width = baseWidth * Seeds.between(random, 1f, MAX_START_WIDTH_SHARE);
         segments.add(new StreamSegment(distance, center.x, center.y, shade.visibilityAt(center.x, center.y), width, baseWidth * MAX_WIDTH_SHARE, baseWidth * WOBBLE_SHARE, random));
     }
 

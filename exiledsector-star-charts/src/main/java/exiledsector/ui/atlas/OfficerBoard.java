@@ -397,7 +397,7 @@ final class OfficerBoard {
         if (mover.departs()) {
             return geometry.centreX(mover.from());
         }
-        return OfficerBoardShuffle.lerp(geometry.centreX(mover.from()), geometry.centreX(mover.to()), OfficerBoardShuffle.slideProgress(shuffleSeconds));
+        return Fade.lerp(geometry.centreX(mover.from()), geometry.centreX(mover.to()), OfficerBoardShuffle.slideProgress(shuffleSeconds));
     }
 
     private float centreY(OfficerBoardShuffle.Mover mover) {
@@ -407,7 +407,7 @@ final class OfficerBoard {
         if (mover.departs()) {
             return geometry.centreY(mover.from());
         }
-        return OfficerBoardShuffle.lerp(geometry.centreY(mover.from()), geometry.centreY(mover.to()), OfficerBoardShuffle.slideProgress(shuffleSeconds));
+        return Fade.lerp(geometry.centreY(mover.from()), geometry.centreY(mover.to()), OfficerBoardShuffle.slideProgress(shuffleSeconds));
     }
 
     private float moverAlpha(OfficerBoardShuffle.Mover mover) {

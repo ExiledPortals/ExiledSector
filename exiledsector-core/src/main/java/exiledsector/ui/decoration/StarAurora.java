@@ -4,6 +4,7 @@ import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.campaign.terrain.AuroraRenderer;
 import com.fs.starfarer.api.impl.campaign.terrain.RangeBlockerUtil;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.util.GlScope;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.vector.Vector2f;
@@ -66,7 +67,7 @@ public final class StarAurora {
             return 1f;
         }
         float sine = (float) Math.sin(Math.toRadians(angleDegrees));
-        float backShare = Math.max(0f, Math.min(1f, 0.5f + sine / (2f * SIDE_BLEND_SINE)));
+        float backShare = Fade.unit(0.5f + sine / (2f * SIDE_BLEND_SINE));
         return side == Side.BACK ? backShare : 1f - backShare;
     }
 

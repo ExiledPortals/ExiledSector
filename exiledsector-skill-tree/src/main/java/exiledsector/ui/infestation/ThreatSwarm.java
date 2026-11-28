@@ -3,10 +3,10 @@ package exiledsector.ui.infestation;
 import java.util.ArrayList;
 import java.util.List;
 
+import static exiledsector.Seeds.unitHash;
 import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
 import static exiledsector.ui.infestation.InfestationHash.between;
 import static exiledsector.ui.infestation.InfestationHash.clamp;
-import static exiledsector.ui.infestation.InfestationHash.unit;
 
 final class ThreatSwarm {
 
@@ -93,31 +93,31 @@ final class ThreatSwarm {
     private static List<Flock> layout(InfestedGeometry geometry) {
         int count = flockCount(geometry.worldRadius());
         int sceneSeed = geometry.sceneSeed();
-        float sharedDirection = InfestationHash.direction(unit(sceneSeed, 0, SALT));
+        float sharedDirection = InfestationHash.direction(unitHash(sceneSeed, 0, SALT));
         List<Flock> laidOut = new ArrayList<>(count);
         for (int flockIndex = 0; flockIndex < count; flockIndex++) {
-            int memberCount = FEWEST_FRAGMENTS_PER_FLOCK + (int) (unit(sceneSeed, flockIndex, SALT + 1) * EXTRA_FRAGMENTS_PER_FLOCK);
+            int memberCount = FEWEST_FRAGMENTS_PER_FLOCK + (int) (unitHash(sceneSeed, flockIndex, SALT + 1) * EXTRA_FRAGMENTS_PER_FLOCK);
             List<SchoolMember> members = new ArrayList<>(memberCount);
             for (int memberIndex = 0; memberIndex < memberCount; memberIndex++) {
                 int memberKey = flockIndex * 97 + memberIndex;
                 members.add(new SchoolMember(
-                        unit(sceneSeed, memberKey, SALT + 2) - 0.5f,
-                        (unit(sceneSeed, memberKey, SALT + 3) - 0.5f) * (1f - Math.abs(unit(sceneSeed, memberKey, SALT + 2) - 0.5f)),
-                        between(0.8f, 2.4f, unit(sceneSeed, memberKey, SALT + 4)),
-                        TWO_PI * unit(sceneSeed, memberKey, SALT + 5),
-                        between(MIN_FRAGMENT_WORLD_SIZE, MAX_FRAGMENT_WORLD_SIZE, unit(sceneSeed, memberKey, SALT + 6)),
-                        InfestationHash.direction(unit(sceneSeed, memberKey, SALT + 7))
-                                * (MIN_SPIN_DEG_PER_SECOND + EXTRA_SPIN_DEG_PER_SECOND * unit(sceneSeed, memberKey, SALT + 8)),
-                        360f * unit(sceneSeed, memberKey, SALT + 9)));
+                        unitHash(sceneSeed, memberKey, SALT + 2) - 0.5f,
+                        (unitHash(sceneSeed, memberKey, SALT + 3) - 0.5f) * (1f - Math.abs(unitHash(sceneSeed, memberKey, SALT + 2) - 0.5f)),
+                        between(0.8f, 2.4f, unitHash(sceneSeed, memberKey, SALT + 4)),
+                        TWO_PI * unitHash(sceneSeed, memberKey, SALT + 5),
+                        between(MIN_FRAGMENT_WORLD_SIZE, MAX_FRAGMENT_WORLD_SIZE, unitHash(sceneSeed, memberKey, SALT + 6)),
+                        InfestationHash.direction(unitHash(sceneSeed, memberKey, SALT + 7))
+                                * (MIN_SPIN_DEG_PER_SECOND + EXTRA_SPIN_DEG_PER_SECOND * unitHash(sceneSeed, memberKey, SALT + 8)),
+                        360f * unitHash(sceneSeed, memberKey, SALT + 9)));
             }
-            boolean contrary = unit(sceneSeed, flockIndex, SALT + 10) < CONTRARY_FLOCK_SHARE;
+            boolean contrary = unitHash(sceneSeed, flockIndex, SALT + 10) < CONTRARY_FLOCK_SHARE;
             laidOut.add(new Flock(
-                    between(LOWEST_ORBIT_SHARE, HIGHEST_ORBIT_SHARE, unit(sceneSeed, flockIndex, SALT + 11)),
-                    MIN_ORBIT_SECONDS + EXTRA_ORBIT_SECONDS * unit(sceneSeed, flockIndex, SALT + 12),
+                    between(LOWEST_ORBIT_SHARE, HIGHEST_ORBIT_SHARE, unitHash(sceneSeed, flockIndex, SALT + 11)),
+                    MIN_ORBIT_SECONDS + EXTRA_ORBIT_SECONDS * unitHash(sceneSeed, flockIndex, SALT + 12),
                     contrary ? -sharedDirection : sharedDirection,
-                    TWO_PI * unit(sceneSeed, flockIndex, SALT + 13),
-                    MIN_WEAVE_SECONDS + EXTRA_WEAVE_SECONDS * unit(sceneSeed, flockIndex, SALT + 14),
-                    TWO_PI * unit(sceneSeed, flockIndex, SALT + 15),
+                    TWO_PI * unitHash(sceneSeed, flockIndex, SALT + 13),
+                    MIN_WEAVE_SECONDS + EXTRA_WEAVE_SECONDS * unitHash(sceneSeed, flockIndex, SALT + 14),
+                    TWO_PI * unitHash(sceneSeed, flockIndex, SALT + 15),
                     flockIndex % FLOCKS_OVER_NODES_EVERY == FLOCKS_OVER_NODES_EVERY - 1,
                     List.copyOf(members)));
         }

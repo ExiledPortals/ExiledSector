@@ -98,7 +98,7 @@ public final class WormholeButtonFx {
     }
 
     private static void vertex(float x, float y, float left, float width, float alpha) {
-        float share = Math.max(0f, Math.min(1f, (x - left) / width));
+        float share = Fade.unit((x - left) / width);
         Misc.setColor(Misc.interpolateColor(VIOLET, CYAN, share), alpha);
         GL11.glVertex2f(x, y);
     }

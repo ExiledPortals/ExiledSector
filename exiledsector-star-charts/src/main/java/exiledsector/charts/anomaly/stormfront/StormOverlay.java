@@ -7,7 +7,6 @@ import com.fs.starfarer.api.combat.CombatEngineLayers;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.ui.util.SpriteDraw;
-import org.apache.log4j.Logger;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -28,7 +27,6 @@ final class StormOverlay extends BaseCombatLayeredRenderingPlugin {
     static final float FLASH_SIZE = 500f;
     static final float GLOW_SIZE = 200f;
     static final float RENDER_RADIUS = 1_000_000f;
-    private static final Logger LOG = Logger.getLogger(StormOverlay.class);
     private static final EnumSet<CombatEngineLayers> LAYERS = EnumSet.of(CombatEngineLayers.BELOW_SHIPS_LAYER,
             CombatEngineLayers.ABOVE_SHIPS_AND_MISSILES_LAYER);
 
@@ -68,7 +66,6 @@ final class StormOverlay extends BaseCombatLayeredRenderingPlugin {
     private SpriteAPI cloudSheet;
     private SpriteAPI flashSprite;
     private SpriteAPI glowSprite;
-    private boolean spritesFailed;
 
     StormOverlay(float mapWidth, float mapHeight, long seed, StormPalette palette) {
         this.palette = palette;
@@ -142,19 +139,13 @@ final class StormOverlay extends BaseCombatLayeredRenderingPlugin {
         if (cloudSheet != null) {
             return true;
         }
-        if (spritesFailed) {
+        flashSprite = StormFrontTerrainPlugin.SPRITES.sprite(StormFrontTerrainPlugin.FLASH_TEXTURE);
+        glowSprite = StormFrontTerrainPlugin.SPRITES.sprite(HIT_GLOW_TEXTURE);
+        if (flashSprite == null || glowSprite == null) {
             return false;
         }
-        try {
-            flashSprite = Global.getSettings().getSprite(StormFrontTerrainPlugin.FLASH_TEXTURE);
-            glowSprite = Global.getSettings().getSprite(HIT_GLOW_TEXTURE);
-            cloudSheet = Global.getSettings().getSprite(StormFrontTerrainPlugin.CLOUD_TEXTURE);
-            return true;
-        } catch (RuntimeException e) {
-            spritesFailed = true;
-            LOG.error("[ExiledSector] The Storm Front overlay could not load its sprites", e);
-            return false;
-        }
+        cloudSheet = StormFrontTerrainPlugin.SPRITES.sprite(StormFrontTerrainPlugin.CLOUD_TEXTURE);
+        return cloudSheet != null;
     }
 
     @Override

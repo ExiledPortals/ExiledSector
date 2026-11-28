@@ -21,6 +21,30 @@ public final class Seeds {
         return new Random(mix(seed ^ salt));
     }
 
+    public static float between(Random random, float minimum, float maximum) {
+        return minimum + random.nextFloat() * (maximum - minimum);
+    }
+
+    public static float unitHash(int first, int second, int third) {
+        int mixed = first * 0x9E3779B1 + second * 0x85EBCA77 + third * 0xC2B2AE3D;
+        mixed ^= mixed >>> 16;
+        mixed *= 0x7FEB352D;
+        mixed ^= mixed >>> 15;
+        mixed *= 0x846CA68B;
+        mixed ^= mixed >>> 16;
+        return (mixed >>> 8) / (float) (1 << 24);
+    }
+
+    public static float splitMixUnit(int seed, int first, int second) {
+        long mixed = seed * 0x9E3779B97F4A7C15L ^ first * 0xBF58476D1CE4E5B9L ^ second * 0x94D049BB133111EBL;
+        mixed ^= mixed >>> 31;
+        mixed *= 0x7FB5D329728EA185L;
+        mixed ^= mixed >>> 27;
+        mixed *= 0x81DADEF4BC2DD44DL;
+        mixed ^= mixed >>> 33;
+        return (mixed >>> 40) / (float) (1 << 24);
+    }
+
     public static long scramble(long seed) {
         return mix(seed + GOLDEN_GAMMA);
     }

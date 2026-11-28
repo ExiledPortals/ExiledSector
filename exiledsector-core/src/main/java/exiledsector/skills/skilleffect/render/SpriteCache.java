@@ -18,6 +18,8 @@ public final class SpriteCache {
     private final Set<String> failedSprites = new HashSet<>();
     private final Map<String, SpriteAPI> drawnSprites = new HashMap<>();
     private final Map<String, SpriteAPI> textures = new HashMap<>();
+    private final Map<String, SpriteAPI> categorySprites = new HashMap<>();
+    private final Set<String> failedCategorySprites = new HashSet<>();
 
     public SpriteCache(Class<?> owner) {
         this.logger = Logger.getLogger(owner);
@@ -45,6 +47,20 @@ public final class SpriteCache {
 
     public SpriteAPI texture(String path) {
         return cached(textures, path);
+    }
+
+    public SpriteAPI sprite(String category, String key) {
+        String spriteId = category + ":" + key;
+        SpriteAPI sprite = categorySprites.get(spriteId);
+        if (sprite != null || failedCategorySprites.contains(spriteId)) return sprite;
+        try {
+            sprite = Global.getSettings().getSprite(category, key);
+            categorySprites.put(spriteId, sprite);
+        } catch (RuntimeException e) {
+            logger.error("Failed to load sprite " + category + " " + key, e);
+            failedCategorySprites.add(spriteId);
+        }
+        return sprite;
     }
 
     private SpriteAPI cached(Map<String, SpriteAPI> sprites, String path) {

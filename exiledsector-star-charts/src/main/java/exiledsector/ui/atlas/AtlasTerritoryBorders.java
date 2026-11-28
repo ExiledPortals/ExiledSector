@@ -7,6 +7,8 @@ import exiledsector.charts.atlas.AtlasNoise;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.UiFonts;
 import exiledsector.ui.decoration.DepthLens;
+import exiledsector.ui.util.ColorUtil;
+import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.TextFont;
 import exiledsector.ui.util.TextLabel;
@@ -120,7 +122,7 @@ final class AtlasTerritoryBorders {
         loopDepths.clear();
         regions = build(seed, known, groupAt, hasSystem, joinedCorners);
         tints = regions.stream().map(this::colour).toList();
-        outlines = tints.stream().map(tint -> towardWhite(tint, OUTLINE_WHITENESS)).toList();
+        outlines = tints.stream().map(tint -> ColorUtil.lighten(tint, OUTLINE_WHITENESS)).toList();
         for (int index = 0; index < regions.size(); index++) {
             labels.add(null);
         }
@@ -175,7 +177,7 @@ final class AtlasTerritoryBorders {
             for (int index : onScreenIndexes) {
                 Region region = regions.get(index);
                 Color outline = outlines.get(index);
-                GL11.glColor4f(outline.getRed() / 255f, outline.getGreen() / 255f, outline.getBlue() / 255f, OUTLINE_ALPHA * alpha);
+                GLDraw.color(outline, OUTLINE_ALPHA * alpha);
                 for (Loop loop : region.loops()) {
                     if (visible(view, loop.minX(), loop.minY(), loop.maxX(), loop.maxY())) {
                         project(lens, loop, false);
@@ -268,11 +270,6 @@ final class AtlasTerritoryBorders {
 
     private static boolean visible(TreeViewport view, float minX, float minY, float maxX, float maxY) {
         return view.overlaps(view.screenX(minX), view.screenY(maxY), view.screenX(maxX), view.screenY(minY));
-    }
-
-    static Color towardWhite(Color colour, float share) {
-        return new Color(Math.round(colour.getRed() + (255 - colour.getRed()) * share), Math.round(colour.getGreen() + (255 - colour.getGreen()) * share),
-                Math.round(colour.getBlue() + (255 - colour.getBlue()) * share));
     }
 
     static long cornerBetween(AtlasCell cell, AtlasCell diagonal) {
@@ -498,7 +495,7 @@ final class AtlasTerritoryBorders {
             float shiftY = ROUGH_CELLS * roughness(seed, ROUGH_Y_SALT, noiseX, noiseY);
             float room = (float) Math.hypot(point[0] - Math.round(point[0]), point[1] - Math.round(point[1])) - INSET_CELLS - SYSTEM_CLEARANCE_CELLS;
             float shift = (float) Math.hypot(shiftX, shiftY);
-            float kept = shift <= 0f ? 0f : Math.max(0f, Math.min(1f, room / shift));
+            float kept = shift <= 0f ? 0f : Fade.unit(room / shift);
             roughened.add(new float[] {point[0] + shiftX * kept, point[1] + shiftY * kept});
         }
         return roughened;

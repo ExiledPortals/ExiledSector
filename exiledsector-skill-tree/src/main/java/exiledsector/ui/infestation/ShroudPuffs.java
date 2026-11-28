@@ -2,7 +2,7 @@ package exiledsector.ui.infestation;
 
 import java.awt.Color;
 
-import static exiledsector.ui.infestation.InfestationHash.unit;
+import static exiledsector.Seeds.unitHash;
 
 final class ShroudPuffs {
 
@@ -33,14 +33,14 @@ final class ShroudPuffs {
     }
 
     static int cell(int puffKey, int life) {
-        return (int) (unit(puffKey, life, CELL_SALT) * InfestationSprites.SHROUD_SHEET_CELLS);
+        return (int) (unitHash(puffKey, life, CELL_SALT) * InfestationSprites.SHROUD_SHEET_CELLS);
     }
 
     static float flash(int puffKey, float atSeconds, float chance) {
-        float slotted = atSeconds / FLASH_SLOT_SECONDS + unit(puffKey, 0, FLASH_SALT);
+        float slotted = atSeconds / FLASH_SLOT_SECONDS + unitHash(puffKey, 0, FLASH_SALT);
         int slot = (int) Math.floor(slotted);
         float intoSlotSeconds = (slotted - slot) * FLASH_SLOT_SECONDS;
-        if (intoSlotSeconds >= FLASH_SECONDS || unit(puffKey, slot, FLASH_SALT + 1) >= chance) {
+        if (intoSlotSeconds >= FLASH_SECONDS || unitHash(puffKey, slot, FLASH_SALT + 1) >= chance) {
             return 0f;
         }
         return (float) Math.sin(Math.PI * intoSlotSeconds / FLASH_SECONDS);

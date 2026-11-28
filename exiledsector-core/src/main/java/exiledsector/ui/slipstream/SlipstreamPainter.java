@@ -1,6 +1,7 @@
 package exiledsector.ui.slipstream;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.decoration.GhostFlight;
 import exiledsector.ui.util.GlScope;
@@ -119,7 +120,7 @@ final class SlipstreamPainter {
         GL11.glBegin(GL11.GL_QUAD_STRIP);
         for (int i = 0; i < segments.size(); i++) {
             float textureX = segments.get(i).distance / repeat + scroll;
-            GL11.glColor4f(1f, 1f, 1f, Math.max(0f, Math.min(1f, stream.alphaOf(i) * alphaMult)));
+            GL11.glColor4f(1f, 1f, 1f, Fade.unit(stream.alphaOf(i) * alphaMult));
             int first = (i * CORNERS_PER_SEGMENT + firstCorner) * 2;
             int second = (i * CORNERS_PER_SEGMENT + secondCorner) * 2;
             GL11.glTexCoord2f(textureX, firstV);

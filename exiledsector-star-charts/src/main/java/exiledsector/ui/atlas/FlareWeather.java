@@ -1,5 +1,6 @@
 package exiledsector.ui.atlas;
 
+import exiledsector.Seeds;
 import exiledsector.charts.tree.AtlasBodyArt.Flare;
 import exiledsector.ui.atlas.AtlasBodyPainter.Lighting;
 import exiledsector.ui.atlas.StarFlareGlow.Rise;
@@ -75,7 +76,7 @@ final class FlareWeather {
             case PERFECT -> streamSeed + slot * GOLDEN_ANGLE_DEGREES;
             case LICKING -> ConvoyOrbit.angleDegreesAt(headingDegrees, flareSeconds)
                     + StormWeather.signedUnit(streamSeed, slot, ANGLE_SALT) * LICK_SPREAD_DEGREES;
-            default -> StormWeather.unit(streamSeed, slot, ANGLE_SALT) * 360f;
+            default -> Seeds.unitHash(streamSeed, slot, ANGLE_SALT) * 360f;
         };
     }
 

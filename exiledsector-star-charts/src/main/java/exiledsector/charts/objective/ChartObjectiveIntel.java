@@ -91,7 +91,7 @@ public class ChartObjectiveIntel extends ChartRunIntel {
     }
 
     static String safe(String text) {
-        return text == null ? "" : text.replace("%", "%%");
+        return text == null ? "" : VanillaText.escapeFormat(text);
     }
 
     @Override

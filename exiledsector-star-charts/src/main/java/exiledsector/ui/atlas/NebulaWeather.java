@@ -1,5 +1,6 @@
 package exiledsector.ui.atlas;
 
+import exiledsector.Seeds;
 import exiledsector.charts.tree.AtlasBodyArt.Nebula;
 
 final class NebulaWeather {
@@ -64,9 +65,9 @@ final class NebulaWeather {
         float halfSize = style.backPuffHalfSize() + (style.frontPuffHalfSize() - style.backPuffHalfSize()) * depth
                 + HALF_SIZE_JITTER * StormWeather.signedUnit(seed, puff, JITTER_SALT);
         place.halfSize = Math.max(0.05f, Math.min(0.95f, halfSize));
-        place.cell = (int) (StormWeather.unit(seed, puff, CELL_SALT) * SHEET_CELLS);
+        place.cell = (int) (Seeds.unitHash(seed, puff, CELL_SALT) * SHEET_CELLS);
         float spinSign = puff % 2 == 0 ? 1f : -1f;
-        place.turnDegrees = StormWeather.unit(seed, puff, TURN_SALT) * 360f + spinSign * cloudSeconds * TURN_DEGREES_PER_SECOND;
+        place.turnDegrees = Seeds.unitHash(seed, puff, TURN_SALT) * 360f + spinSign * cloudSeconds * TURN_DEGREES_PER_SECOND;
         float room = 1f - place.halfSize;
         switch (style.drift()) {
             case TRAIL -> placeOnTrail(style, seed, puff, cloudSeconds, room, place);
@@ -77,9 +78,9 @@ final class NebulaWeather {
 
     private static void placeSwirling(Style style, int seed, int puff, float cloudSeconds, float room, PuffPlace place) {
         float spinSign = puff % 2 == 0 ? 1f : -1f;
-        float share = SWIRL_INNER_SHARE + (1f - SWIRL_INNER_SHARE - SWIRL_BREATH) * StormWeather.unit(seed, puff, REACH_SALT);
+        float share = SWIRL_INNER_SHARE + (1f - SWIRL_INNER_SHARE - SWIRL_BREATH) * Seeds.unitHash(seed, puff, REACH_SALT);
         float breath = SWIRL_BREATH * (0.5f + 0.5f * (float) Math.sin(cloudSeconds * SWIRL_BREATH_RATE + puff * 2.1f + seed));
-        double angle = Math.toRadians(StormWeather.unit(seed, puff, ANGLE_SALT) * 360f + spinSign * cloudSeconds * style.driftDegreesPerSecond());
+        double angle = Math.toRadians(Seeds.unitHash(seed, puff, ANGLE_SALT) * 360f + spinSign * cloudSeconds * style.driftDegreesPerSecond());
         setOffset(place, angle, room * (share + breath));
         place.presence = 1f;
     }
@@ -99,7 +100,7 @@ final class NebulaWeather {
 
     private static void placeSettling(Style style, int seed, int puff, float cloudSeconds, float room, PuffPlace place) {
         float settled = cycleShare(style, seed, puff, cloudSeconds);
-        double angle = Math.toRadians(StormWeather.unit(seed, puff, ANGLE_SALT) * 360f
+        double angle = Math.toRadians(Seeds.unitHash(seed, puff, ANGLE_SALT) * 360f
                 + cloudSeconds * style.driftDegreesPerSecond() * (1f + SETTLE_SPIN_SHARE * settled));
         setOffset(place, angle, room * (1f - settled));
         place.presence = (float) Math.sin(Math.PI * settled);
@@ -107,7 +108,7 @@ final class NebulaWeather {
 
     private static float cycleShare(Style style, int seed, int puff, float cloudSeconds) {
         float position = cloudSeconds / Math.max(style.cycleSeconds(), 0.01f) + puff / (float) style.puffs()
-                + StormWeather.unit(seed, 0, REACH_SALT) / style.puffs();
+                + Seeds.unitHash(seed, 0, REACH_SALT) / style.puffs();
         return position - (float) Math.floor(position);
     }
 
@@ -136,15 +137,15 @@ final class NebulaWeather {
         if (progress < 0f || progress >= 1f) {
             return 0f;
         }
-        int spikes = MIN_SPIKES + Math.min(EXTRA_SPIKES, (int) (StormWeather.unit(streamSeed, slot, SPIKE_COUNT_SALT) * (EXTRA_SPIKES + 1)));
+        int spikes = MIN_SPIKES + Math.min(EXTRA_SPIKES, (int) (Seeds.unitHash(streamSeed, slot, SPIKE_COUNT_SALT) * (EXTRA_SPIKES + 1)));
         float brightness = 0f;
         for (int spike = 0; spike < spikes; spike++) {
-            float start = spike == 0 ? 0f : StormWeather.unit(streamSeed, slot, SPIKE_START_SALT + spike) * LATEST_SPIKE_START;
+            float start = spike == 0 ? 0f : Seeds.unitHash(streamSeed, slot, SPIKE_START_SALT + spike) * LATEST_SPIKE_START;
             float since = (progress - start) / SPIKE_SHARE;
             if (since < 0f || since >= 1f) {
                 continue;
             }
-            float peak = spike == 0 ? 1f : 0.55f + 0.45f * StormWeather.unit(streamSeed, slot, SPIKE_PEAK_SALT + spike);
+            float peak = spike == 0 ? 1f : 0.55f + 0.45f * Seeds.unitHash(streamSeed, slot, SPIKE_PEAK_SALT + spike);
             float fade = 1f - since;
             brightness = Math.max(brightness, fade * fade * peak);
         }

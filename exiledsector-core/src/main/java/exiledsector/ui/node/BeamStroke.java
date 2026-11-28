@@ -1,6 +1,7 @@
 package exiledsector.ui.node;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.UnitCircle;
@@ -212,8 +213,8 @@ public final class BeamStroke {
             float endU = (end - tileStart) / tile * textureWidth;
             path.at(start, point);
             path.at(end, nextPoint);
-            float startShade = layerAlpha * lerp(startAlpha, endAlpha, start / length) * path.shade(start);
-            float endShade = layerAlpha * lerp(startAlpha, endAlpha, end / length) * path.shade(end);
+            float startShade = layerAlpha * Fade.lerp(startAlpha, endAlpha, start / length) * path.shade(start);
+            float endShade = layerAlpha * Fade.lerp(startAlpha, endAlpha, end / length) * path.shade(end);
             buffer.vertex(point, half, startU, 0f, red, green, blue, startShade);
             buffer.vertex(nextPoint, half, endU, 0f, red, green, blue, endShade);
             buffer.vertex(nextPoint, -half, endU, textureHeight, red, green, blue, endShade);
@@ -245,10 +246,6 @@ public final class BeamStroke {
     static float positiveModulo(float value, float modulus) {
         float result = value % modulus;
         return result < 0f ? result + modulus : result;
-    }
-
-    private static float lerp(float from, float to, float fraction) {
-        return from + (to - from) * fraction;
     }
 
     private static final class QuadBuffer {
@@ -419,7 +416,7 @@ public final class BeamStroke {
         public void at(float distance, float[] out) {
             base.at(distance, out);
             float length = base.length();
-            float share = lerp(startShare, endShare, length > 0f ? distance / length : 0f);
+            float share = Fade.lerp(startShare, endShare, length > 0f ? distance / length : 0f);
             out[2] *= share;
             out[3] *= share;
         }
@@ -510,9 +507,9 @@ public final class BeamStroke {
                     segment++;
                 }
                 float segmentLength = cumulative[segment + 1] - cumulative[segment];
-                float fraction = segmentLength > 0f ? Math.max(0f, Math.min(1f, (distance - cumulative[segment]) / segmentLength)) : 0f;
+                float fraction = segmentLength > 0f ? Fade.unit((distance - cumulative[segment]) / segmentLength) : 0f;
                 angle = (segment + fraction) * 2.0 * Math.PI / samples;
-                pointRadius = radius * lerp(outlineRadii[segment], outlineRadii[(segment + 1) % samples], fraction);
+                pointRadius = radius * Fade.lerp(outlineRadii[segment], outlineRadii[(segment + 1) % samples], fraction);
             }
             float cos = (float) Math.cos(angle);
             float sin = (float) Math.sin(angle);

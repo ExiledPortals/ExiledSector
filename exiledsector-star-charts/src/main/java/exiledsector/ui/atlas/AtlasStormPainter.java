@@ -2,6 +2,7 @@ package exiledsector.ui.atlas;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Seeds;
 import exiledsector.charts.anomaly.stormfront.StormFrontTerrainPlugin;
 import exiledsector.charts.tree.AtlasBodyArt;
 import exiledsector.skills.skilleffect.render.SpriteCache;
@@ -195,7 +196,7 @@ final class AtlasStormPainter {
         int flashing = strength > 0f ? StormWeather.pick(seed, StormWeather.slotOf(seed, seconds, StormWeather.SCATTERED_FLASH_SECONDS), SCATTERED_PUFFS) : -1;
         flashPlaced = false;
         for (int puff = 0; puff < SCATTERED_PUFFS; puff++) {
-            float reach = radius * (SCATTERED_INNER + SCATTERED_SPREAD * StormWeather.unit(seed, puff, 2));
+            float reach = radius * (SCATTERED_INNER + SCATTERED_SPREAD * Seeds.unitHash(seed, puff, 2));
             double angle = Math.toRadians(seed * 7f + puff * 360f / SCATTERED_PUFFS + StormWeather.signedUnit(seed, puff, 3) * 25f
                     + stormSeconds * SCATTERED_TURN_DEGREES_PER_SECOND);
             float puffX = centreX + (float) Math.cos(angle) * reach;
@@ -222,7 +223,7 @@ final class AtlasStormPainter {
             return;
         }
         int slot = StormWeather.slotOf(seed, seconds, ROD_STRIKE_SECONDS);
-        double fromAngle = StormWeather.unit(seed, slot, 4) * Math.PI * 2.0;
+        double fromAngle = Seeds.unitHash(seed, slot, 4) * Math.PI * 2.0;
         float fromX = rodX + (float) Math.cos(fromAngle) * radius * ROD_BOLT_REACH;
         float fromY = rodY + (float) Math.sin(fromAngle) * radius * ROD_BOLT_REACH;
         bolt(fromX, fromY, rodX, rodY, radius, slot, strength);

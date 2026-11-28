@@ -30,6 +30,7 @@ import exiledsector.items.ItemUnlock;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.modifier.SlottedRows;
 import exiledsector.items.UseVerdict;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.SkillTreeSounds;
@@ -307,12 +308,12 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     private BenchSpread currentSpread() {
         BenchSpread full = BenchSpread.full(benchMode, sceneScale, spreadContents);
-        BenchSpread contracted = full.towards(BenchSpread.contracted(benchMode, sceneScale, spreadContents), BenchSpread.eased(contractProgress));
-        return contracted.towards(BenchSpread.trayOpen(benchMode, sceneScale, spreadContents, shownTrayWidth()), BenchSpread.eased(trayProgress));
+        BenchSpread contracted = full.towards(BenchSpread.contracted(benchMode, sceneScale, spreadContents), Fade.smooth(contractProgress));
+        return contracted.towards(BenchSpread.trayOpen(benchMode, sceneScale, spreadContents, shownTrayWidth()), Fade.smooth(trayProgress));
     }
 
     private float shownTrayWidth() {
-        return trayFromWidth + (trayToWidth - trayFromWidth) * BenchSpread.eased(trayResizeProgress);
+        return Fade.lerp(trayFromWidth, trayToWidth, Fade.smooth(trayResizeProgress));
     }
 
     private float wantedTrayWidth(BenchTray tray) {

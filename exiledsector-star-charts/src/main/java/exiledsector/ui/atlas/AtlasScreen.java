@@ -15,7 +15,6 @@ import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
 import exiledsector.i18n.I18n;
-import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
@@ -44,7 +43,7 @@ import exiledsector.ui.ChromeMetrics;
 import exiledsector.ui.PointerGesture;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.SkillTreeSounds;
-import exiledsector.ui.TooltipText;
+import exiledsector.ui.TitleBodyTooltip;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.UiFonts;
 import exiledsector.ui.VanillaText;
@@ -101,7 +100,6 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
     static final float DEBUG_WIDTH = 90f;
     static final float DEBUG_HEIGHT = 24f;
     static final float DEBUG_TOOLTIP_WIDTH = 340f;
-    static final float TOOLTIP_MAX_TEXT_HEIGHT = 800f;
     static final Color HINT_COLOUR = new Color(150, 150, 150);
 
     static final float OFFICERS_WIDTH = 120f;
@@ -122,9 +120,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
     private final PointerGesture<Void> gesture = drag.gesture();
     private final AtlasOverlayFrame frame = new AtlasOverlayFrame();
     private final TextLabel titleLabel = new TextLabel(UiFonts.TITLE, SkillTreePanelStyle.TOOLTIP_TITLE_COLOR);
-    private final TooltipText tooltipText = SkillTreePanelStyle.tooltipText();
-    private final TextLabel tooltipTitle = new TextLabel(tooltipText.title(), SkillTreePanelStyle.TOOLTIP_TITLE_COLOR);
-    private final TextLabel tooltipBody = new TextLabel(tooltipText.body(), SkillTreePanelStyle.TOOLTIP_BODY_COLOR);
+    private final TitleBodyTooltip titleBodyTooltip = new TitleBodyTooltip();
     private final TermSearch<AtlasCell> search = new TermSearch<>();
     private CanvasSearchBar searchBar;
     private AtlasMapCanvas map;
@@ -608,7 +604,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         BenchLayout layout = chartLayout();
         float chartX = panelPosition.getX() + layout.panel().left() + layout.socketX();
         float chartY = panelPosition.getY() + panelPosition.getHeight() - layout.panel().top() - layout.socketY();
-        return new AtlasMapCanvas.Focus(AtlasMapCanvas.lerp(focusCentreX(), chartX, chart), AtlasMapCanvas.lerp(focusCentreY(), chartY, chart),
+        return new AtlasMapCanvas.Focus(Fade.lerp(focusCentreX(), chartX, chart), Fade.lerp(focusCentreY(), chartY, chart),
                 focusReach(), level, new AtlasSystemPreview.Spotlight(chart, layout.socketRadius() * CHART_STAR_SHARE));
     }
 
@@ -1032,18 +1028,12 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
             tooltipSubject = subject;
             I18n.forGameText(writer);
         }
-        panelStyle.drawTitleBodyTooltip(tooltipTitle, tooltipBody, mouseX, mouseY, alpha);
+        titleBodyTooltip.draw(panelStyle, mouseX, mouseY, alpha);
     }
 
     private void writeAnomalyTooltip() {
-        writeTooltipText(AtlasNames.anomaly(hoveredAnomaly.anomalyId()),
-                AtlasNodeText.anomalyBody(map.generator(), map.state(), hoveredAnomaly.cell(), hoveredAnomaly.anomalyId()));
-    }
-
-    private void writeTooltipText(String title, StyledText body) {
-        tooltipTitle.setWrapped(title, tooltipText.maxTextWidth(), TOOLTIP_MAX_TEXT_HEIGHT);
-        tooltipBody.setParagraphs(List.of(body), tooltipText.maxTextWidth(), TOOLTIP_MAX_TEXT_HEIGHT,
-                SkillTreePanelStyle::standardHighlightColor);
+        titleBodyTooltip.write(AtlasNames.anomaly(hoveredAnomaly.anomalyId()),
+                List.of(AtlasNodeText.anomalyBody(map.generator(), map.state(), hoveredAnomaly.cell(), hoveredAnomaly.anomalyId())));
     }
 
     private void writeSystemCard() {

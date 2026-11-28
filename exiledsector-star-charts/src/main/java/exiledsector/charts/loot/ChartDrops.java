@@ -173,10 +173,7 @@ public final class ChartDrops {
 
     static int chartCount(ChartDropRules.Rule rule, float chanceMult, Random random) {
         float expected = rule.chance() * chanceMult;
-        int count = (int) expected;
-        if (random.nextFloat() < expected - count) {
-            count++;
-        }
+        int count = RandomRounding.roundWithOneDraw(expected, random);
         if (count > 0 && random.nextFloat() < rule.extraChance() * chanceMult) {
             count++;
         }

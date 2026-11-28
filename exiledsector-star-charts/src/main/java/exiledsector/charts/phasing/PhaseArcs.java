@@ -1,6 +1,7 @@
 package exiledsector.charts.phasing;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.ui.util.GLDraw;
 import org.lwjgl.opengl.GL11;
 
 import java.awt.Color;
@@ -93,7 +94,7 @@ final class PhaseArcs {
     }
 
     private static void strip(SpriteAPI texture, Arc arc, float centreX, float centreY, float width, Color colour, float alpha) {
-        GL11.glColor4f(colour.getRed() / 255f, colour.getGreen() / 255f, colour.getBlue() / 255f, alpha);
+        GLDraw.color(colour, alpha);
         GL11.glBegin(GL11.GL_QUAD_STRIP);
         int last = arc.offsetsX.length - 1;
         for (int point = 0; point <= last; point++) {

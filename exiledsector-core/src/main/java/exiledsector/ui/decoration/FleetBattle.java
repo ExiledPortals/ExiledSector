@@ -1,6 +1,7 @@
 package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.Seeds;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -41,7 +42,7 @@ final class FleetBattle {
         float strengthFirst = strength(first.ships());
         float strengthSecond = strength(second.ships());
         FactionFleet winner = random.nextFloat() * (strengthFirst + strengthSecond) < strengthFirst ? first : second;
-        float fightSeconds = MIN_FIGHT_SECONDS + random.nextFloat() * (MAX_FIGHT_SECONDS - MIN_FIGHT_SECONDS);
+        float fightSeconds = Seeds.between(random, MIN_FIGHT_SECONDS, MAX_FIGHT_SECONDS);
         FleetBattle battle = new FleetBattle(first, second, winner, fightSeconds);
         battle.scheduleLosses(random);
         RoamVolume firstVolume = first.flight().roamVolume();
@@ -80,13 +81,13 @@ final class FleetBattle {
         for (int index = 0; index < losing.size(); index++) {
             float latest = (index + 1f) / losing.size();
             float earliest = Math.max(FIRST_LOSS_FRACTION, (float) index / losing.size());
-            deathSeconds.put(losing.get(losing.size() - 1 - index), fightSeconds * (index == losing.size() - 1 ? 1f : earliest + random.nextFloat() * (latest - earliest)));
+            deathSeconds.put(losing.get(losing.size() - 1 - index), fightSeconds * (index == losing.size() - 1 ? 1f : Seeds.between(random, earliest, latest)));
         }
         List<RoamingShip> escorts = new ArrayList<>(winner.ships().subList(1, winner.ships().size()));
         int winnerLosses = escorts.isEmpty() ? 0 : random.nextInt(escorts.size() / 2 + 1);
         for (int loss = 0; loss < winnerLosses; loss++) {
             RoamingShip ship = escorts.remove(random.nextInt(escorts.size()));
-            deathSeconds.put(ship, fightSeconds * (FIRST_LOSS_FRACTION + random.nextFloat() * (WINNER_LOSS_END_FRACTION - FIRST_LOSS_FRACTION)));
+            deathSeconds.put(ship, fightSeconds * Seeds.between(random, FIRST_LOSS_FRACTION, WINNER_LOSS_END_FRACTION));
         }
         for (FactionFleet fleet : List.of(first, second)) {
             for (RoamingShip ship : fleet.ships()) {
@@ -126,7 +127,7 @@ final class FleetBattle {
             if (due != null && fightElapsed >= due) {
                 RoamingShip target = targets.ships().get(random.nextInt(targets.ships().size()));
                 effects.shot(BattleEffects.ShipSpot.of(shooters, shooter), BattleEffects.ShipSpot.of(targets, target), shooters.factionColor());
-                nextShotSeconds.put(shooter, fightElapsed + MIN_SHOT_SECONDS + random.nextFloat() * (MAX_SHOT_SECONDS - MIN_SHOT_SECONDS));
+                nextShotSeconds.put(shooter, fightElapsed + Seeds.between(random, MIN_SHOT_SECONDS, MAX_SHOT_SECONDS));
             }
         }
     }

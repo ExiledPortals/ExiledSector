@@ -14,7 +14,6 @@ import exiledsector.compat.ExoticaCompat;
 import exiledsector.domain.DomainContributions;
 import exiledsector.i18n.Translation;
 import exiledsector.ui.CraftingBenchRefitButton;
-import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,13 +34,13 @@ public final class RefitButtonColumn {
     static final float X_ALIGN_OFFSET = -5f;
     static final float HIDDEN_OFFSET = -10000f;
     static final String MAGICLIB_PAINTJOB_BUTTON_ID = "PAINTJOB_BUTTON";
-    private static final Logger LOG = Logger.getLogger(RefitButtonColumn.class);
     private static final DomainContributions<ButtonSpec> DOMAIN_BUTTONS = DomainContributions.fromEveryDomain(domain -> domain.refitButtons().stream()
             .map(button -> new ButtonSpec(button.id(), button.labelKey(), button.hotkey(),
                     () -> domain.enabled() && button.wanted().getAsBoolean(), button.press()))
             .toList());
 
-    private static boolean failed;
+    private static final InjectionGuard GUARD = new InjectionGuard(RefitButtonColumn.class,
+            "[ExiledSector] Could not add the buttons under the hull mods in the refit screen; they stay off until the game restarts");
 
     private RefitButtonColumn() {
     }
@@ -53,9 +52,9 @@ public final class RefitButtonColumn {
     }
 
     public static void attach(Object modWidget) {
-        if (failed || !(modWidget instanceof UIPanelAPI widget)) return;
+        if (GUARD.failed() || !(modWidget instanceof UIPanelAPI widget)) return;
         try {
-            List<CustomPanelAPI> attachedContainers = attached(widget);
+            List<CustomPanelAPI> attachedContainers = UiReflection.childPanelsWithPlugin(widget, ColumnButton.class);
             if (!attachedContainers.isEmpty()) {
                 boolean changed = false;
                 for (CustomPanelAPI container : attachedContainers) {
@@ -82,7 +81,7 @@ public final class RefitButtonColumn {
             stack(containers, buildIn);
             placeMagicLibPaintjobButton(widget, containers, buildIn);
         } catch (Throwable e) {
-            disable(e);
+            GUARD.disable(e);
         }
     }
 
@@ -139,23 +138,8 @@ public final class RefitButtonColumn {
         return container;
     }
 
-    private static List<CustomPanelAPI> attached(UIPanelAPI widget) throws Throwable {
-        List<CustomPanelAPI> containers = new ArrayList<>();
-        for (Object child : UiReflection.children(widget)) {
-            if (child instanceof CustomPanelAPI panel && panel.getPlugin() instanceof ColumnButton) {
-                containers.add(panel);
-            }
-        }
-        return containers;
-    }
-
     static void resetForTests() {
-        failed = false;
-    }
-
-    private static void disable(Throwable e) {
-        failed = true;
-        LOG.error("[ExiledSector] Could not add the buttons under the hull mods in the refit screen; they stay off until the game restarts", e);
+        GUARD.reset();
     }
 
     static final class ColumnButton extends BaseCustomUIPanelPlugin {
@@ -188,7 +172,7 @@ public final class RefitButtonColumn {
             try {
                 button.press().run();
             } catch (RuntimeException | LinkageError e) {
-                disable(e);
+                GUARD.disable(e);
             }
         }
     }

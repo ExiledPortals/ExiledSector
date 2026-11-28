@@ -3,11 +3,13 @@ package exiledsector.ui.atlas;
 import com.fs.starfarer.api.campaign.PlanetSpecAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.decoration.PlanetClouds;
 import exiledsector.ui.decoration.PlanetSphere;
 import exiledsector.PlanetSpecs;
 import exiledsector.skills.skilleffect.render.CategorySprite;
 import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.ColorUtil;
 import exiledsector.charts.layout.sketch.ChartSystemSketch;
 import exiledsector.charts.layout.sketch.ChartSystemSketch.Belt;
 import exiledsector.charts.layout.sketch.ChartSystemSketch.Body;
@@ -300,10 +302,10 @@ final class AtlasSystemPreview {
         if (spotlight.level() <= 0f) {
             return;
         }
-        stars.screenX[0] = AtlasMapCanvas.lerp(stars.screenX[0], fit.cx(), spotlight.level());
-        stars.screenY[0] = AtlasMapCanvas.lerp(stars.screenY[0], fit.cy(), spotlight.level());
+        stars.screenX[0] = Fade.lerp(stars.screenX[0], fit.cx(), spotlight.level());
+        stars.screenY[0] = Fade.lerp(stars.screenY[0], fit.cy(), spotlight.level());
         if (spotlight.starPixels() > 0f) {
-            stars.screenPixels[0] = AtlasMapCanvas.lerp(stars.screenPixels[0], spotlight.starPixels(), spotlight.level());
+            stars.screenPixels[0] = Fade.lerp(stars.screenPixels[0], spotlight.starPixels(), spotlight.level());
         }
     }
 
@@ -474,11 +476,11 @@ final class AtlasSystemPreview {
     }
 
     private void drawPhotosphere(Color colour, Fit fit, Spotlight spotlight, float alpha) {
-        float x = AtlasMapCanvas.lerp(centreScreenX, fit.cx(), spotlight.level());
-        float y = AtlasMapCanvas.lerp(centreScreenY, fit.cy(), spotlight.level());
+        float x = Fade.lerp(centreScreenX, fit.cx(), spotlight.level());
+        float y = Fade.lerp(centreScreenY, fit.cy(), spotlight.level());
         float radius = fit.radius() * camera.sizeAt(0f);
         if (spotlight.starPixels() > 0f) {
-            radius = AtlasMapCanvas.lerp(radius, spotlight.starPixels() * PHOTOSPHERE_SPOTLIGHT_SHARE, spotlight.level());
+            radius = Fade.lerp(radius, spotlight.starPixels() * PHOTOSPHERE_SPOTLIGHT_SHARE, spotlight.level());
         }
         try (GlScope glow = GlScope.flat().blend(GL11.GL_SRC_ALPHA, GL11.GL_ONE)) {
             HoloShapes.centreGlow(x, y, radius * PHOTOSPHERE_GLOW_SHARE, GLOW_CIRCLE, colour, PHOTOSPHERE_GLOW_ALPHA * alpha);
@@ -491,11 +493,7 @@ final class AtlasSystemPreview {
     }
 
     static Color whitened(Color colour) {
-        return new Color(whiten(colour.getRed()), whiten(colour.getGreen()), whiten(colour.getBlue()));
-    }
-
-    private static int whiten(int channel) {
-        return Math.round(channel + (255 - channel) * PHOTOSPHERE_CORE_WHITENING);
+        return ColorUtil.lighten(colour, PHOTOSPHERE_CORE_WHITENING);
     }
 
     private boolean showsSatellites(ChartSystemSketch sketch, int parent) {

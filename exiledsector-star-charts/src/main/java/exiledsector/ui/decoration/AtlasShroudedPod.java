@@ -2,6 +2,7 @@ package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.Seeds;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.TexturedQuadBatch;
 
@@ -259,6 +260,6 @@ final class AtlasShroudedPod {
     }
 
     private static float hash(Swimmer swimmer, int index, int life, int salt) {
-        return ShroudedMawRenderer.hash(index + swimmer.index() * 997, life, salt + 60);
+        return Seeds.unitHash(index + swimmer.index() * 997, life, salt + 60);
     }
 }

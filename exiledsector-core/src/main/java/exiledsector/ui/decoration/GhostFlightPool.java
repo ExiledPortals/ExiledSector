@@ -1,6 +1,7 @@
 package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.Seeds;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.util.TexturedQuadBatch;
@@ -30,7 +31,7 @@ public final class GhostFlightPool {
             if (secondsUntilLaunch > 0f) {
                 return false;
             }
-            secondsUntilLaunch = minSeconds + random.nextFloat() * (maxSeconds - minSeconds);
+            secondsUntilLaunch = Seeds.between(random, minSeconds, maxSeconds);
             return true;
         }
     }

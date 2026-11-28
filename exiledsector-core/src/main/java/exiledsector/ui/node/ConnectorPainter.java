@@ -1,6 +1,7 @@
 package exiledsector.ui.node;
 
 import exiledsector.skills.SkillTier;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.SkillTreePanelStyle;
 
 import java.awt.Color;
@@ -129,7 +130,7 @@ public final class ConnectorPainter {
     }
 
     private static float helixAlpha(float zoom) {
-        return Math.max(0f, Math.min(1f, (zoom - HELIX_MIN_ZOOM) / HELIX_FADE_IN_ZOOM));
+        return Fade.unit((zoom - HELIX_MIN_ZOOM) / HELIX_FADE_IN_ZOOM);
     }
 
     private static float tipFraction(boolean fades, float visibleLength, float zoom) {

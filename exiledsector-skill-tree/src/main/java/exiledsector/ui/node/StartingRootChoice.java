@@ -126,12 +126,12 @@ final class StartingRootChoice {
 
     float offsetX(SkillNode node) {
         Vector2f clusterOffset = clusterOffsets.get(node.getId());
-        return clusterOffset == null ? node.getOffsetX() : lerp(clusterOffset.x, node.getOffsetX(), progress());
+        return clusterOffset == null ? node.getOffsetX() : Fade.lerp(clusterOffset.x, node.getOffsetX(), progress());
     }
 
     float offsetY(SkillNode node) {
         Vector2f clusterOffset = clusterOffsets.get(node.getId());
-        return clusterOffset == null ? node.getOffsetY() : lerp(clusterOffset.y, node.getOffsetY(), progress());
+        return clusterOffset == null ? node.getOffsetY() : Fade.lerp(clusterOffset.y, node.getOffsetY(), progress());
     }
 
     float cameraTargetX() {
@@ -151,7 +151,7 @@ final class StartingRootChoice {
     }
 
     float treeAlpha() {
-        return lerp(NodeSearch.DIM_ALPHA, 1f, progress());
+        return Fade.lerp(NodeSearch.DIM_ALPHA, 1f, progress());
     }
 
     float promptOffsetY() {
@@ -169,9 +169,5 @@ final class StartingRootChoice {
             case FLYING -> Fade.smooth(flightElapsed / FLIGHT_SECONDS);
             case RETURNING -> 1f - Fade.smooth(flightElapsed / FLIGHT_SECONDS);
         };
-    }
-
-    private static float lerp(float from, float to, float t) {
-        return from + (to - from) * t;
     }
 }

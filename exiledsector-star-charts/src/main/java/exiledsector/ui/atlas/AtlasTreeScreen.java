@@ -18,7 +18,6 @@ import exiledsector.charts.tree.AtlasTreeAllocation;
 import exiledsector.charts.tree.AtlasTreeData;
 import exiledsector.charts.tree.AtlasTreeNode;
 import exiledsector.i18n.I18n;
-import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.SkillTier;
 import exiledsector.ui.CampaignOverlay;
@@ -31,7 +30,7 @@ import exiledsector.ui.PointerGesture;
 import exiledsector.ui.ReadoutBar;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.SkillTreeSounds;
-import exiledsector.ui.TooltipText;
+import exiledsector.ui.TitleBodyTooltip;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.UiFonts;
 import exiledsector.ui.ZoomableScreen;
@@ -60,7 +59,6 @@ public final class AtlasTreeScreen extends BaseCustomUIPanelPlugin implements Ca
     private static final float OPEN_SECONDS = AtlasScreen.OPEN_SECONDS;
     private static final float START_ZOOM = 0.3f;
     private static final float TITLE_GAP = 8f;
-    private static final float TOOLTIP_MAX_TEXT_HEIGHT = AtlasScreen.TOOLTIP_MAX_TEXT_HEIGHT;
     private static final float LOADOUT_ROW_GAP = 8f;
     private static final float LOADOUT_TOOLTIP_WIDTH = 360f;
     static final float POINTS_BAR_WIDTH = 360f;
@@ -84,9 +82,7 @@ public final class AtlasTreeScreen extends BaseCustomUIPanelPlugin implements Ca
             () -> new AtlasTreeView(data.bodies().withRolledWheels(new Random()), panelStyle));
     private final TextLabel titleLabel = new TextLabel(UiFonts.TITLE, SkillTreePanelStyle.TOOLTIP_TITLE_COLOR);
     private final ReadoutBar pointsBar = new ReadoutBar(AtlasTreeScreen.class, POINTS_BAR_WIDTH, null, null);
-    private final TooltipText tooltipText = SkillTreePanelStyle.tooltipText();
-    private final TextLabel tooltipTitle = new TextLabel(tooltipText.title(), SkillTreePanelStyle.TOOLTIP_TITLE_COLOR);
-    private final TextLabel tooltipBody = new TextLabel(tooltipText.body(), SkillTreePanelStyle.TOOLTIP_BODY_COLOR);
+    private final TitleBodyTooltip titleBodyTooltip = new TitleBodyTooltip();
     private final OverlayFade fade = new OverlayFade(OPEN_SECONDS);
     private final AtlasTreeEffectsPanel effectsPanel;
     private final AtlasTreeSearch search = new AtlasTreeSearch();
@@ -501,7 +497,7 @@ public final class AtlasTreeScreen extends BaseCustomUIPanelPlugin implements Ca
             tooltipSubject = node;
             I18n.forGameText(() -> writeTooltip(node));
         }
-        panelStyle.drawTitleBodyTooltip(tooltipTitle, tooltipBody, mouseX, mouseY, alpha);
+        titleBodyTooltip.draw(panelStyle, mouseX, mouseY, alpha);
     }
 
     private void drawCatalystTooltip(AtlasCatalysts.Catalyst catalyst, float alpha) {
@@ -509,19 +505,15 @@ public final class AtlasTreeScreen extends BaseCustomUIPanelPlugin implements Ca
             tooltipSubject = catalyst;
             I18n.forGameText(() -> writeCatalystTooltip(catalyst.anomalyId()));
         }
-        panelStyle.drawTitleBodyTooltip(tooltipTitle, tooltipBody, mouseX, mouseY, alpha);
+        titleBodyTooltip.draw(panelStyle, mouseX, mouseY, alpha);
     }
 
     private void writeCatalystTooltip(String anomalyId) {
-        tooltipTitle.setWrapped(AtlasNames.anomaly(anomalyId), tooltipText.maxTextWidth(), TOOLTIP_MAX_TEXT_HEIGHT);
-        tooltipBody.setParagraphs(List.of(AtlasNodeText.anomalyBody(anomalyId)), tooltipText.maxTextWidth(), TOOLTIP_MAX_TEXT_HEIGHT,
-                SkillTreePanelStyle::standardHighlightColor);
+        titleBodyTooltip.write(AtlasNames.anomaly(anomalyId), List.of(AtlasNodeText.anomalyBody(anomalyId)));
     }
 
     private void writeTooltip(AtlasTreeNode node) {
-        tooltipTitle.setWrapped(node.getDisplayName(), tooltipText.maxTextWidth(), TOOLTIP_MAX_TEXT_HEIGHT);
-        List<StyledText> body = AtlasTreeNodeText.tooltipBody(node.type(), FlareLuck.treeRolls(AtlasTree.chartLines(state)));
-        tooltipBody.setParagraphs(body, tooltipText.maxTextWidth(), TOOLTIP_MAX_TEXT_HEIGHT, SkillTreePanelStyle::standardHighlightColor);
+        titleBodyTooltip.write(node.getDisplayName(), AtlasTreeNodeText.tooltipBody(node.type(), FlareLuck.treeRolls(AtlasTree.chartLines(state))));
     }
 
     private AtlasTreeNode nodeAt(float screenX, float screenY) {

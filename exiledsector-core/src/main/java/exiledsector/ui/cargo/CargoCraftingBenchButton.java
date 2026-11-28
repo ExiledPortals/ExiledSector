@@ -13,9 +13,12 @@ import com.fs.starfarer.api.ui.UIPanelAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.i18n.Translation;
 import exiledsector.ui.CraftingBenchCargoLauncher;
+import exiledsector.ui.refit.InjectionGuard;
 import exiledsector.ui.refit.RefitButtonConfig;
 import exiledsector.ui.refit.UiReflection;
 import org.apache.log4j.Logger;
+
+import java.util.List;
 
 public final class CargoCraftingBenchButton extends BaseCustomUIPanelPlugin {
 
@@ -25,7 +28,8 @@ public final class CargoCraftingBenchButton extends BaseCustomUIPanelPlugin {
     static final float BUTTON_HEIGHT = 25f;
     static final float GAP_BELOW_TRANSACTION_PANEL = 10f;
 
-    private static boolean failed;
+    private static final InjectionGuard GUARD = new InjectionGuard(CargoCraftingBenchButton.class,
+            "[ExiledSector] Could not add the Crafting button to the inventory screen; it stays off until the game restarts");
 
     private final UIPanelAPI tradePanel;
     private CustomPanelAPI buttonContainer;
@@ -39,30 +43,28 @@ public final class CargoCraftingBenchButton extends BaseCustomUIPanelPlugin {
     }
 
     static boolean failed() {
-        return failed;
+        return GUARD.failed();
     }
 
     static UIPanelAPI tradePanel(CampaignUIAPI campaignUI) {
-        if (failed) return null;
+        if (GUARD.failed()) return null;
         try {
             Object cargoTab = UiReflection.call(UiReflection.coreUI(campaignUI), "getCurrentTab");
             if (Boolean.TRUE.equals(UiReflection.call(cargoTab, "isLootMode"))) return null;
             return UiReflection.call(cargoTab, "getTradePanel") instanceof UIPanelAPI panel ? panel : null;
         } catch (Throwable e) {
-            disable(e);
+            GUARD.disable(e);
             return null;
         }
     }
 
     static CargoCraftingBenchButton attachIfMissing(UIPanelAPI tradePanel) {
-        if (failed || tradePanel == null) return null;
+        if (GUARD.failed() || tradePanel == null) return null;
         try {
-            for (Object child : UiReflection.children(tradePanel)) {
-                if (child instanceof CustomPanelAPI panel && panel.getPlugin() instanceof CargoCraftingBenchButton attached) return attached;
-            }
-            return attach(tradePanel);
+            List<CustomPanelAPI> attached = UiReflection.childPanelsWithPlugin(tradePanel, CargoCraftingBenchButton.class);
+            return attached.isEmpty() ? attach(tradePanel) : (CargoCraftingBenchButton) attached.get(0).getPlugin();
         } catch (Throwable e) {
-            disable(e);
+            GUARD.disable(e);
             return null;
         }
     }
@@ -106,12 +108,7 @@ public final class CargoCraftingBenchButton extends BaseCustomUIPanelPlugin {
     }
 
     static void resetForTests() {
-        failed = false;
-    }
-
-    private static void disable(Throwable e) {
-        failed = true;
-        LOG.error("[ExiledSector] Could not add the Crafting button to the inventory screen; it stays off until the game restarts", e);
+        GUARD.reset();
     }
 
     @Override
@@ -121,13 +118,13 @@ public final class CargoCraftingBenchButton extends BaseCustomUIPanelPlugin {
         try {
             refreshState();
         } catch (Throwable e) {
-            disable(e);
+            GUARD.disable(e);
             show(false, false);
         }
     }
 
     private void refreshState() throws Throwable {
-        boolean nowShown = !failed && RefitButtonConfig.buttonUnderHullMods() && !Boolean.TRUE.equals(UiReflection.call(tradePanel, "isShowingMarketInfo"));
+        boolean nowShown = !GUARD.failed() && RefitButtonConfig.buttonUnderHullMods() && !Boolean.TRUE.equals(UiReflection.call(tradePanel, "isShowingMarketInfo"));
         show(nowShown, nowShown && !transferPending());
     }
 
@@ -149,7 +146,7 @@ public final class CargoCraftingBenchButton extends BaseCustomUIPanelPlugin {
 
     @Override
     public void buttonPressed(Object buttonId) {
-        if (!usable || failed || !BUTTON_ID.equals(buttonId)) return;
+        if (!usable || GUARD.failed() || !BUTTON_ID.equals(buttonId)) return;
         CraftingBenchCargoLauncher.open(Global.getSector().getCampaignUI(), this::refreshCargoViews);
     }
 

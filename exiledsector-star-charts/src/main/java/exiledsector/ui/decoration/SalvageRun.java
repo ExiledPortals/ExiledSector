@@ -1,5 +1,8 @@
 package exiledsector.ui.decoration;
 
+import exiledsector.Seeds;
+import exiledsector.skills.skilleffect.render.Fade;
+
 import java.util.Random;
 
 final class SalvageRun implements EscortPath {
@@ -67,16 +70,11 @@ final class SalvageRun implements EscortPath {
     float shareAt(float seconds) {
         float into = intoCycle(seconds);
         return switch (legAt(seconds)) {
-            case OUT -> smooth(into / OUT_SECONDS);
+            case OUT -> Fade.smooth(Fade.unit(into / OUT_SECONDS));
             case WORKING -> 1f;
-            case BACK -> 1f - smooth((into - OUT_SECONDS - WORK_SECONDS) / BACK_SECONDS);
+            case BACK -> 1f - Fade.smooth(Fade.unit((into - OUT_SECONDS - WORK_SECONDS) / BACK_SECONDS));
             case RESTING -> 0f;
         };
-    }
-
-    private static float smooth(float share) {
-        float clamped = Math.max(0f, Math.min(1f, share));
-        return clamped * clamped * (3f - 2f * clamped);
     }
 
     private float targetAngleRadians(int cycle) {
@@ -99,7 +97,7 @@ final class SalvageRun implements EscortPath {
     }
 
     private float hash(int cycle, int salt) {
-        return ShroudedMawRenderer.hash(seed, cycle, salt + 80);
+        return Seeds.unitHash(seed, cycle, salt + 80);
     }
 
     float forwardAt(float seconds) {

@@ -10,6 +10,7 @@ import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.TreeLayers;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.belt.RingWave;
+import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.HoloShapes;
 import exiledsector.ui.util.UnitCircle;
@@ -117,7 +118,7 @@ public final class NodeRadiusRingRenderer {
         float shimmer = worldPerSegment * BAND_SHIMMER_SHARE;
         float texProgress = textureStartShare * BAND_SEGMENTS * texPerSegment;
         float alpha = BAND_ALPHA * layerAlpha;
-        GL11.glColor4f(socketedColor.getRed() / 255f, socketedColor.getGreen() / 255f, socketedColor.getBlue() / 255f, alpha);
+        GLDraw.color(socketedColor, alpha);
         GL11.glBegin(GL11.GL_QUAD_STRIP);
         for (int i = 0; i <= BAND_SEGMENTS; i++) {
             int segment = i % BAND_SEGMENTS;

@@ -1,6 +1,7 @@
 package exiledsector.ui.node;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.TexturedQuadBatch;
 
@@ -234,7 +235,7 @@ final class RootCircuitRenderer {
 
     private void drawSpark(TexturedQuadBatch quads, RootCircuit.Trace trace, float headDistance, float centerX, float centerY, float rootRadius,
                            float alphaMult, Color rootColour, Color headColour) {
-        float endFade = Math.max(0f, Math.min(1f, (trace.length() - headDistance) / END_FADE_RADII));
+        float endFade = Fade.unit((trace.length() - headDistance) / END_FADE_RADII);
         for (int copy = TAIL_COPIES; copy >= 0; copy--) {
             float copyDistance = headDistance - copy * TAIL_SPACING_RADII;
             if (copyDistance < 0f) {

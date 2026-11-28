@@ -10,7 +10,6 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.skills.template.SkillTreeTemplate;
 import exiledsector.ui.util.GLDraw;
-import exiledsector.ui.util.HoloFrame;
 import exiledsector.ui.util.SpriteDraw;
 import exiledsector.ui.util.TextFont;
 import exiledsector.ui.util.TextLabel;
@@ -48,7 +47,7 @@ final class SkillTreeTemplateListOverlay {
     private static final Color META_COLOR = new Color(170, 170, 170);
     private static final Color CONFIRM_COLOR = SkillTreePanelStyle.NEGATIVE_STAT_COLOR;
 
-    private final HoloFrame modalFrame = new HoloFrame(HoloFrame.Look.MODAL);
+    private final ModalDialogFrame dialogFrame = new ModalDialogFrame();
     private final SkillTreePanelStyle panelStyle;
     private final Map<HullSize, SkillTreeUiButton> hullSizeChips = new EnumMap<>(HullSize.class);
     private final SkillTreeUiButton clearButton = new SkillTreeUiButton(Translation.text("ui.template.list.clear"));
@@ -64,7 +63,6 @@ final class SkillTreeTemplateListOverlay {
     private final TextLabel emptyLine = new TextLabel(FONT, META_COLOR);
     private final SpriteCache rootIcons = new SpriteCache(SkillTreeTemplateListOverlay.class);
 
-    private boolean overlayOpen;
     private TemplateListState templateListState;
     private String assignedTemplateId;
     private ScreenRect overlayBox = ScreenRect.NONE;
@@ -81,8 +79,7 @@ final class SkillTreeTemplateListOverlay {
     void open(HullSize currentHullSize, Collection<SkillTreeTemplate> templates, String assignedTemplateId) {
         this.templateListState = new TemplateListState(templates, currentHullSize);
         this.assignedTemplateId = assignedTemplateId;
-        this.overlayOpen = true;
-        modalFrame.open();
+        dialogFrame.open();
         hideButtons();
         deleteConfirmation.disarm();
     }
@@ -96,8 +93,7 @@ final class SkillTreeTemplateListOverlay {
     }
 
     void close() {
-        overlayOpen = false;
-        modalFrame.close();
+        dialogFrame.close();
         hideButtons();
         overlayBox = ScreenRect.NONE;
         listArea = ScreenRect.NONE;
@@ -105,11 +101,11 @@ final class SkillTreeTemplateListOverlay {
     }
 
     boolean isOpen() {
-        return overlayOpen;
+        return dialogFrame.isOpen();
     }
 
     boolean isBlocking() {
-        return overlayOpen || modalFrame.isBlocking();
+        return dialogFrame.isBlocking();
     }
 
     private void hideButtons() {
@@ -139,7 +135,7 @@ final class SkillTreeTemplateListOverlay {
     }
 
     void advance(float amount) {
-        modalFrame.advance(amount);
+        dialogFrame.advance(amount);
         deleteConfirmation.advance(amount);
     }
 
@@ -175,15 +171,10 @@ final class SkillTreeTemplateListOverlay {
     void render(PositionAPI canvasPosition, float mouseX, float mouseY, float alphaMult) {
         float overlayWidth = Math.min(MAX_WIDTH, canvasPosition.getWidth() - SIDE_CLEARANCE * 2f);
         float overlayHeight = Math.min(MAX_HEIGHT, canvasPosition.getHeight() - VERTICAL_CLEARANCE * 2f);
-        if (!modalFrame.isVisible()) {
-            return;
-        }
-        ScreenRect drawnBox = ScreenRect.centeredIn(canvasPosition, overlayWidth, overlayHeight);
-        modalFrame.renderBackdrop(canvasPosition, alphaMult);
-        modalFrame.render(drawnBox.left(), drawnBox.bottom(), overlayWidth, overlayHeight, panelStyle.getAccentColor(), alphaMult,
+        ScreenRect drawnBox = dialogFrame.render(canvasPosition, overlayWidth, overlayHeight, panelStyle.getAccentColor(), alphaMult,
                 (frameLeft, frameBottom, frameWidth, frameHeight, frameAlpha) -> renderContent(frameLeft, frameBottom, frameWidth, frameHeight,
                         mouseX, mouseY, frameAlpha));
-        if (overlayOpen) {
+        if (drawnBox != null && dialogFrame.isOpen()) {
             overlayBox = drawnBox;
         }
     }
