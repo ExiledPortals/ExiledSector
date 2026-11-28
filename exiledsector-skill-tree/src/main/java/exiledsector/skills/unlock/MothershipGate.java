@@ -7,8 +7,8 @@ import com.fs.starfarer.api.campaign.EngagementResultForFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.EngagementResultAPI;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.HullIds;
 
 import java.util.List;
 
@@ -51,15 +51,11 @@ public final class MothershipGate {
             return false;
         }
         for (FleetMemberAPI member : members) {
-            if (member != null && isMothershipHull(member.getHullSpec())) {
+            if (member != null && HullIds.isOrDerivesFrom(member.getHullSpec(), MOTHERSHIP_HULL_ID)) {
                 return true;
             }
         }
         return false;
-    }
-
-    private static boolean isMothershipHull(ShipHullSpecAPI hullSpec) {
-        return hullSpec != null && (MOTHERSHIP_HULL_ID.equals(hullSpec.getHullId()) || MOTHERSHIP_HULL_ID.equals(hullSpec.getBaseHullId()));
     }
 
     public static final class BattleListener extends BaseCampaignEventListener {

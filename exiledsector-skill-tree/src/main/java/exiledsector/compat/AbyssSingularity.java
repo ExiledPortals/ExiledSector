@@ -13,6 +13,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.DerelictShipEntityPlugin;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.special.ShipRecoverySpecial;
+import exiledsector.HullIds;
 import exiledsector.skills.unlock.GateTriggers;
 import exiledsector.skills.unlock.UnlockConditionType;
 import org.apache.log4j.Logger;
@@ -96,8 +97,7 @@ public final class AbyssSingularity {
     }
 
     private static boolean isGenesisHull(ShipHullSpecAPI hullSpec) {
-        return hullSpec != null && (RandomAssortmentCompat.GENESIS_HULL_ID.equals(hullSpec.getHullId())
-                || RandomAssortmentCompat.GENESIS_HULL_ID.equals(hullSpec.getBaseHullId()));
+        return HullIds.isOrDerivesFrom(hullSpec, RandomAssortmentCompat.GENESIS_HULL_ID);
     }
 
     private static boolean playerHasRequiem(SectorAPI sector) {
