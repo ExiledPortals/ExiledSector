@@ -30,6 +30,7 @@ import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -39,6 +40,8 @@ public final class ChartRunCloser {
     private static final Logger LOG = Logger.getLogger(ChartRunCloser.class);
 
     static final List<CloseStep> STEPS = List.of(
+            new CloseStep("record the failed atlas system", whenRunKnown(AtlasProgress::closed)),
+            new CloseStep("hand the phase lock to the Phase Displacement Gate", whenRunKnown(PhaseLock::runClosing)),
             new CloseStep("clear the player's interaction target and course", ChartRunCloser::clearPlayerTargetAndCourse),
             new CloseStep("lift the chart's effects from the player fleet", target -> ChartRunEffects.lift(target.sector().getPlayerFleet())),
             new CloseStep("reset the campaign map location", ChartRunCloser::resetCampaignMapLocation),
@@ -60,22 +63,15 @@ public final class ChartRunCloser {
     }
 
     public static int close(SectorAPI sector, ChartRun run) {
-        try {
-            AtlasProgress.closed(sector, run);
-        } catch (RuntimeException e) {
-            LOG.warn("[ExiledSector] Recording the failed atlas system for run " + run.runId() + " failed", e);
-        }
-        try {
-            PhaseLock.runClosing(sector, run);
-        } catch (RuntimeException e) {
-            LOG.warn("[ExiledSector] Handing the phase lock of run " + run.runId() + " to the Phase Displacement Gate failed", e);
-        }
-        StarSystemAPI system = sector.getStarSystem(run.systemId());
-        return close(sector, run.runId(), system);
+        return close(new CloseTarget(sector, run.runId(), sector.getStarSystem(run.systemId()), run));
     }
 
     public static int close(SectorAPI sector, String runId, StarSystemAPI system) {
-        CloseTarget target = new CloseTarget(sector, runId, system);
+        return close(new CloseTarget(sector, runId, system));
+    }
+
+    private static int close(CloseTarget target) {
+        String runId = target.runId();
         int failedSteps = 0;
         for (CloseStep step : STEPS) {
             try {
@@ -87,6 +83,14 @@ public final class ChartRunCloser {
         }
         LOG.info("[ExiledSector] Closed Star Chart run " + runId + (failedSteps == 0 ? "" : " with " + failedSteps + " failed step(s)"));
         return failedSteps;
+    }
+
+    private static Consumer<CloseTarget> whenRunKnown(BiConsumer<SectorAPI, ChartRun> action) {
+        return target -> {
+            if (target.run() != null) {
+                action.accept(target.sector(), target.run());
+            }
+        };
     }
 
     public static void removeOuterWormhole(SectorAPI sector, ChartRun run) {
@@ -351,7 +355,11 @@ public final class ChartRunCloser {
         }
     }
 
-    public record CloseTarget(SectorAPI sector, String runId, StarSystemAPI system) {
+    public record CloseTarget(SectorAPI sector, String runId, StarSystemAPI system, ChartRun run) {
+
+        public CloseTarget(SectorAPI sector, String runId, StarSystemAPI system) {
+            this(sector, runId, system, null);
+        }
     }
 
     record CloseStep(String name, Consumer<CloseTarget> action) {

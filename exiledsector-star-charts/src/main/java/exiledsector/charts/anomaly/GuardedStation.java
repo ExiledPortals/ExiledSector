@@ -1,5 +1,6 @@
 package exiledsector.charts.anomaly;
 
+import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
@@ -10,7 +11,8 @@ import exiledsector.i18n.Translation;
 
 import java.util.List;
 
-public record GuardedStation(String entityType, String tag, String idPrefix, String nameKey, long guardSalt) {
+public record GuardedStation(String anomalyId, String entityType, String tag, String idPrefix, String nameKey, long guardSalt,
+                             VanillaDefenders.Factory guards) {
 
     public SectorEntityToken place(AnomalyContentSite site, ChartSites.Orbit orbit) {
         String name = nameKey == null ? null : Translation.gameText(nameKey);
@@ -33,8 +35,20 @@ public record GuardedStation(String entityType, String tag, String idPrefix, Str
         return found.isEmpty() ? null : found.get(0);
     }
 
-    public ChartRun liveRun(SectorEntityToken entity, String anomalyId) {
+    public ChartRun liveRun(SectorEntityToken entity) {
         ChartRun run = holds(entity) ? ChartRuns.liveOwning(entity) : null;
         return run != null && run.anomalyIds().contains(anomalyId) ? run : null;
+    }
+
+    public CampaignFleetAPI musterGuards(SectorEntityToken entity) {
+        return musterGuards(entity, liveRun(entity));
+    }
+
+    public CampaignFleetAPI musterGuards(SectorEntityToken entity, ChartRun run) {
+        return VanillaDefenders.muster(entity, run, guardSalt, guards);
+    }
+
+    public String textKey(String suffix) {
+        return "chart.anomaly." + anomalyId + "." + suffix;
     }
 }

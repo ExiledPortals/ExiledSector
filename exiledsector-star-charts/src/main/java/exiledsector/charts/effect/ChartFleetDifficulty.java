@@ -2,7 +2,7 @@ package exiledsector.charts.effect;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.charts.ChartIds;
+import exiledsector.charts.content.ChartFleetMarks;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.officer.OfficerFleets;
 import exiledsector.loot.FleetDifficulty;
@@ -25,7 +25,7 @@ public final class ChartFleetDifficulty implements FleetDifficulty {
 
     @Override
     public String levelSeed(MemoryAPI fleetMemory) {
-        return ChartIds.fleetSeed(fleetMemory);
+        return ChartFleetMarks.seedOf(fleetMemory);
     }
 
     @Override

@@ -16,8 +16,36 @@ public final class SettlingDust {
     static final Set<String> IONIZED_ANOMALY_IDS = Set.of(MagneticStorm.ANOMALY_ID, StormFront.ANOMALY_ID);
     static final String STATE_ID = "settling_dust";
     static final String STACKS_FIELD = "stacks";
-    static final String STACKS_KEY = STATE_ID + AnomalyState.FIELD_SEPARATOR + STACKS_FIELD;
     private static final String INTEL_KEY = "chart.anomaly.dense_nebula.intel";
+    public static final RunWideRule RULE = new Rule();
+
+    private static final class Rule implements RunWideRule {
+
+        @Override
+        public ChartAnomaly owner() {
+            return DenseNebula.INSTANCE;
+        }
+
+        @Override
+        public String hookName() {
+            return "settling dust";
+        }
+
+        @Override
+        public String intelText(ChartRun run) {
+            return SettlingDust.intelText(run);
+        }
+
+        @Override
+        public void battleWon(AnomalyRun run) {
+            SettlingDust.battleWon(run);
+        }
+
+        @Override
+        public float bossStarChartPercent(ChartRun run) {
+            return SettlingDust.bossStarChartPercent(run);
+        }
+    }
 
     private SettlingDust() {
     }
@@ -39,12 +67,7 @@ public final class SettlingDust {
     }
 
     public static int storedStacks(ChartRun run) {
-        String stored = run == null ? null : run.anomalyState(STACKS_KEY);
-        try {
-            return stored == null ? 0 : Integer.parseInt(stored);
-        } catch (NumberFormatException e) {
-            return 0;
-        }
+        return AnomalyState.of(run, STATE_ID).integer(STACKS_FIELD);
     }
 
     public static void battleWon(AnomalyRun anomalyRun) {

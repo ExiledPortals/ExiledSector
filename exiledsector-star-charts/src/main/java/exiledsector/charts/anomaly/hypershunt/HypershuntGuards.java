@@ -2,7 +2,6 @@ package exiledsector.charts.anomaly.hypershunt;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
-import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
@@ -10,11 +9,9 @@ import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropData;
 import exiledsector.i18n.Translation;
-import exiledsector.charts.anomaly.VanillaDefenders;
 import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
-import exiledsector.charts.run.ChartRun;
 
 import java.util.List;
 import java.util.Random;
@@ -38,10 +35,6 @@ public final class HypershuntGuards {
         drop.chances = chances;
         drop.maxChances = maxChances;
         return drop;
-    }
-
-    static CampaignFleetAPI muster(SectorEntityToken hypershunt, ChartRun run) {
-        return VanillaDefenders.muster(hypershunt, run, GUARD_SALT, HypershuntGuards::create);
     }
 
     static CampaignFleetAPI create(int runTier, ChartGenContext context, long seed) {

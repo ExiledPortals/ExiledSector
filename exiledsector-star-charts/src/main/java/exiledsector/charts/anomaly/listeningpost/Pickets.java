@@ -155,14 +155,8 @@ final class Pickets {
     }
 
     static void merge(CampaignFleetAPI picket, CampaignFleetAPI guard) {
-        MemoryAPI guardMemory = guard.getMemoryWithoutUpdate();
-        MemoryAPI picketMemory = picket.getMemoryWithoutUpdate();
-        if (guardMemory.contains(ChartIds.START_DP_MEMORY_KEY) && picketMemory.contains(ChartIds.START_DP_MEMORY_KEY)) {
-            addTo(guardMemory, picketMemory, ChartIds.START_DP_MEMORY_KEY);
-            addTo(guardMemory, picketMemory, ChartIds.START_FP_MEMORY_KEY);
-            addTo(guardMemory, picketMemory, ChartIds.LOOT_DP_PAID_MEMORY_KEY);
-            addTo(guardMemory, picketMemory, SettlingDustFleets.ADDED_FLEET_POINTS_KEY);
-            guardMemory.set(ChartFleetLedger.LOOT_FLEETS_MEMORY_KEY, ChartFleetLedger.lootFleets(guard) + ChartFleetLedger.lootFleets(picket));
+        if (ChartFleetLedger.absorb(guard, picket)) {
+            ChartFleetLedger.sumInto(guard.getMemoryWithoutUpdate(), picket.getMemoryWithoutUpdate(), SettlingDustFleets.ADDED_FLEET_POINTS_KEY);
         }
         picket.getDropRandom().forEach(guard::addDropRandom);
         picket.getDropValue().forEach(guard::addDropValue);
@@ -177,12 +171,5 @@ final class Pickets {
         guard.getFleetData().sort();
         guard.forceSync();
         picket.despawn(FleetDespawnReason.OTHER, null);
-    }
-
-    private static void addTo(MemoryAPI guardMemory, MemoryAPI picketMemory, String key) {
-        float sum = Math.max(0f, guardMemory.getFloat(key)) + Math.max(0f, picketMemory.getFloat(key));
-        if (sum > 0f) {
-            guardMemory.set(key, sum);
-        }
     }
 }

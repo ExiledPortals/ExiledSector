@@ -4,16 +4,13 @@ import com.fs.starfarer.api.campaign.CampaignEngineLayers;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
-import com.fs.starfarer.api.util.Misc;
-import exiledsector.charts.anomaly.ChartAnomalyTerrain;
-import exiledsector.i18n.Translation;
-import exiledsector.ui.VanillaText;
+import exiledsector.charts.anomaly.CircularAnomalyTerrain;
 import exiledsector.ui.belt.RadialBand;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.EnumSet;
 
-public class EventHorizonTerrainPlugin extends ChartAnomalyTerrain {
+public class EventHorizonTerrainPlugin extends CircularAnomalyTerrain {
 
     private static final EnumSet<CampaignEngineLayers> LAYERS = EnumSet.of(CampaignEngineLayers.TERRAIN_1);
 
@@ -32,6 +29,7 @@ public class EventHorizonTerrainPlugin extends ChartAnomalyTerrain {
         }
     }
 
+    @Override
     public float radius() {
         return radius;
     }
@@ -47,13 +45,8 @@ public class EventHorizonTerrainPlugin extends ChartAnomalyTerrain {
     }
 
     @Override
-    public boolean containsPoint(Vector2f point, float pointRadius) {
-        return radius > 0f && entity != null && point != null && Misc.getDistance(entity.getLocation(), point) < radius + pointRadius;
-    }
-
-    @Override
-    public float getRenderRange() {
-        return radius + BreachTerrainPlugin.RENDER_MARGIN;
+    protected float renderMargin() {
+        return BreachTerrainPlugin.RENDER_MARGIN;
     }
 
     @Override
@@ -72,7 +65,7 @@ public class EventHorizonTerrainPlugin extends ChartAnomalyTerrain {
 
     @Override
     protected void tooltipLines(TooltipMakerAPI tooltip) {
-        VanillaText.plainPara(tooltip, Translation.gameText("chart.anomaly.black_hole.eventHorizon.description"), TOOLTIP_PAD, Misc.getTextColor());
+        descriptionPara(tooltip, "chart.anomaly.black_hole.eventHorizon.description");
     }
 
     @Override

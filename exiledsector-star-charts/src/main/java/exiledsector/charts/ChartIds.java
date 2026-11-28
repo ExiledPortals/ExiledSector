@@ -4,7 +4,6 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.loot.FleetFactions;
 
 public final class ChartIds {
@@ -45,11 +44,6 @@ public final class ChartIds {
     public static final String ENEMY_SENSOR_MOD_ID = PREFIX + "enemy_sensor_range";
 
     private ChartIds() {
-    }
-
-    public static String fleetSeed(MemoryAPI fleetMemory) {
-        Object stored = fleetMemory == null ? null : fleetMemory.get(SEED_MEMORY_KEY);
-        return stored instanceof String seed && !seed.isEmpty() ? seed : null;
     }
 
     public static String fleetRunKey(String runId) {

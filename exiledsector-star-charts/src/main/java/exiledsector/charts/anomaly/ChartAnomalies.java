@@ -64,6 +64,7 @@ public final class ChartAnomalies {
             StormFront.INSTANCE,
             DerelictForge.INSTANCE, ListeningPost.INSTANCE, PreCollapseFacility.INSTANCE, CoronalHypershunt.INSTANCE,
             RemnantNexusStation.INSTANCE, DomainMothership.INSTANCE, AbyssalShipyard.INSTANCE, AbyssalResearchComplex.INSTANCE, AbyssalStorm.INSTANCE);
+    static final List<RunWideRule> RUN_WIDE_RULES = List.of(SettlingDust.RULE);
     private static final Logger LOG = Logger.getLogger(ChartAnomalies.class);
     private static volatile List<ChartAnomaly> anomalies = BUILT_IN;
     private static final CsvTable<Map<String, Definition>> DEFINITIONS = new CsvTable<>(PATH, ID_COLUMN, LOG, Map.of(), ChartAnomalies::parseTable);
@@ -253,9 +254,11 @@ public final class ChartAnomalies {
                 lines.add(line);
             }
         }
-        String dustLine = askSafely(DenseNebula.INSTANCE, "settling dust intel", () -> SettlingDust.intelText(run.run()));
-        if (dustLine != null) {
-            lines.add(dustLine);
+        for (RunWideRule rule : RUN_WIDE_RULES) {
+            String line = askSafely(rule.owner(), rule.hookName() + " intel", () -> rule.intelText(run.run()));
+            if (line != null) {
+                lines.add(line);
+            }
         }
         return lines;
     }
@@ -301,7 +304,9 @@ public final class ChartAnomalies {
         for (LootShaper anomaly : inRun(run.run(), LootShaper.class)) {
             runSafely(anomaly, "battle won", () -> anomaly.battleWon(run));
         }
-        runSafely(DenseNebula.INSTANCE, "settling dust", () -> SettlingDust.battleWon(run));
+        for (RunWideRule rule : RUN_WIDE_RULES) {
+            runSafely(rule.owner(), rule.hookName(), () -> rule.battleWon(run));
+        }
     }
 
     public static float bossStarChartPercent(ChartRun run) {
@@ -310,8 +315,11 @@ public final class ChartAnomalies {
             Float added = askSafely(anomaly, "boss star charts", () -> anomaly.bossStarChartPercent(run));
             percent += added == null ? 0f : added;
         }
-        Float dustPercent = askSafely(DenseNebula.INSTANCE, "settling dust boss star charts", () -> SettlingDust.bossStarChartPercent(run));
-        return percent + (dustPercent == null ? 0f : dustPercent);
+        for (RunWideRule rule : RUN_WIDE_RULES) {
+            Float added = askSafely(rule.owner(), rule.hookName() + " boss star charts", () -> rule.bossStarChartPercent(run));
+            percent += added == null ? 0f : added;
+        }
+        return percent;
     }
 
     public static List<LootShaper> holdingPlayerBattle() {

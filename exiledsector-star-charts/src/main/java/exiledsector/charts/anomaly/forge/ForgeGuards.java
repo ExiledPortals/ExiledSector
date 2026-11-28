@@ -1,16 +1,13 @@
 package exiledsector.charts.anomaly.forge;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import exiledsector.i18n.Translation;
-import exiledsector.charts.anomaly.VanillaDefenders;
 import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
-import exiledsector.charts.run.ChartRun;
 
 import java.util.Random;
 
@@ -20,10 +17,6 @@ public final class ForgeGuards {
     static final long GUARD_SALT = 0x4755415244L;
 
     private ForgeGuards() {
-    }
-
-    static CampaignFleetAPI muster(SectorEntityToken forge, ChartRun run) {
-        return VanillaDefenders.muster(forge, run, GUARD_SALT, ForgeGuards::create);
     }
 
     static CampaignFleetAPI create(int runTier, ChartGenContext context, long seed) {

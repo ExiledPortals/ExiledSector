@@ -3,7 +3,6 @@ package exiledsector.charts.anomaly;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
-import com.fs.starfarer.api.campaign.CoreInteractionListener;
 import com.fs.starfarer.api.campaign.GroundRaidTargetPickerDelegate;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.OptionPanelAPI;
@@ -550,12 +549,7 @@ public class ChartRaid {
             finished();
             return;
         }
-        dialog.getVisualPanel().showLoot(Translation.gameText("chart.raid.loot.title"), raidLoot, false, true, true, new CoreInteractionListener() {
-            @Override
-            public void coreUIDismissed() {
-                finished();
-            }
-        });
+        AnomalyDialog.showLootThen(dialog, "chart.raid.loot.title", raidLoot, this::finished);
     }
 
     private void finished() {

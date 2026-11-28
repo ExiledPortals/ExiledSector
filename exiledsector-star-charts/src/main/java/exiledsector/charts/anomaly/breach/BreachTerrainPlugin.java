@@ -17,7 +17,7 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.generation.ChartGenContext;
-import exiledsector.charts.anomaly.ChartAnomalyTerrain;
+import exiledsector.charts.anomaly.CircularAnomalyTerrain;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunEffects;
 import exiledsector.charts.run.ChartRuns;
@@ -33,7 +33,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
 
-public class BreachTerrainPlugin extends ChartAnomalyTerrain {
+public class BreachTerrainPlugin extends CircularAnomalyTerrain {
 
     static final float TICK_DAYS = 0.1f;
     public static final String MOD_ID = SpatialBreach.TERRAIN_ID + "_stat_mod";
@@ -134,6 +134,7 @@ public class BreachTerrainPlugin extends ChartAnomalyTerrain {
         return tier;
     }
 
+    @Override
     public float radius() {
         return radius;
     }
@@ -183,20 +184,16 @@ public class BreachTerrainPlugin extends ChartAnomalyTerrain {
             return;
         }
         daysSinceTick += Global.getSector().getClock().convertToDays(amount);
-        try {
-            elapse(amount);
-            if (drifts && !closed) {
-                driftTowardPlayer(amount);
-            }
-            if (closed || daysSinceTick < TICK_DAYS) {
-                return;
-            }
-            float days = daysSinceTick;
-            daysSinceTick = 0f;
-            tick(days);
-        } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] The Spatial Breach in Star Chart run " + runId + " failed to update", e);
+        elapse(amount);
+        if (drifts && !closed) {
+            driftTowardPlayer(amount);
         }
+        if (closed || daysSinceTick < TICK_DAYS) {
+            return;
+        }
+        float days = daysSinceTick;
+        daysSinceTick = 0f;
+        tick(days);
     }
 
     private void makeCoreUnclickable() {
@@ -429,13 +426,13 @@ public class BreachTerrainPlugin extends ChartAnomalyTerrain {
     }
 
     @Override
-    public boolean containsPoint(Vector2f point, float pointRadius) {
-        return !closed && radius > 0f && entity != null && point != null && Misc.getDistance(entity.getLocation(), point) < radius + pointRadius;
+    protected boolean hasArea() {
+        return !closed && radius > 0f;
     }
 
     @Override
-    public float getRenderRange() {
-        return radius + RENDER_MARGIN;
+    protected float renderMargin() {
+        return RENDER_MARGIN;
     }
 
     @Override
@@ -484,7 +481,7 @@ public class BreachTerrainPlugin extends ChartAnomalyTerrain {
     @Override
     protected void tooltipLines(TooltipMakerAPI tooltip) {
         Color text = Misc.getTextColor();
-        VanillaText.plainPara(tooltip, Translation.gameText("chart.anomaly.spatial_breach.description"), TOOLTIP_PAD, text);
+        descriptionPara(tooltip, "chart.anomaly.spatial_breach.description");
         int supplyIncrease = Math.round(BreachRules.SUPPLY_USE_PERCENT * drainMult());
         VanillaText.addPara(tooltip, Translation.msg("chart.anomaly.spatial_breach.effect.supplies").arg("value", supplyIncrease).styled(), TOOLTIP_PAD, text);
         VanillaText.addPara(tooltip, Translation.msg("chart.anomaly.spatial_breach.effect.fuel").styled(), TOOLTIP_PAD, text);

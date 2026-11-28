@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import exiledsector.charts.effect.ChartPlayerModifiers;
+import exiledsector.compat.Guarded;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunBound;
@@ -41,12 +42,12 @@ public final class ChartLoadSweep {
 
     public static void sweep(SectorAPI sector) {
         leftForNowSystemId = null;
-        runSafely("repair the run record", () -> repairRunRecord(sector));
-        runSafely("purge orphan systems", () -> purgeOrphanSystems(sector));
-        runSafely("remove leftover chart entities", () -> removeLeftoverEntities(sector));
-        runSafely("remove scripts, listeners and intel of dead runs", () -> removeDeadRunObjects(sector));
-        runSafely("lift chart effects outside the run's system", () -> liftEffectsOutsideSystem(sector));
-        runSafely("catch up on the objective", () -> ChartObjectives.reconcile(sector));
+        Guarded.run(ChartLoadSweep::stepFailed, "repair the run record", () -> repairRunRecord(sector));
+        Guarded.run(ChartLoadSweep::stepFailed, "purge orphan systems", () -> purgeOrphanSystems(sector));
+        Guarded.run(ChartLoadSweep::stepFailed, "remove leftover chart entities", () -> removeLeftoverEntities(sector));
+        Guarded.run(ChartLoadSweep::stepFailed, "remove scripts, listeners and intel of dead runs", () -> removeDeadRunObjects(sector));
+        Guarded.run(ChartLoadSweep::stepFailed, "lift chart effects outside the run's system", () -> liftEffectsOutsideSystem(sector));
+        Guarded.run(ChartLoadSweep::stepFailed, "catch up on the objective", () -> ChartObjectives.reconcile(sector));
     }
 
     public static void liftEffectsOutsideSystem(SectorAPI sector) {
@@ -224,11 +225,7 @@ public final class ChartLoadSweep {
         return run == null ? null : run.runId();
     }
 
-    private static void runSafely(String stepName, Runnable step) {
-        try {
-            step.run();
-        } catch (RuntimeException | LinkageError e) {
-            LOG.warn("[ExiledSector] The Star Chart load sweep could not " + stepName, e);
-        }
+    private static void stepFailed(String stepName, Throwable cause) {
+        LOG.warn("[ExiledSector] The Star Chart load sweep could not " + stepName, cause);
     }
 }

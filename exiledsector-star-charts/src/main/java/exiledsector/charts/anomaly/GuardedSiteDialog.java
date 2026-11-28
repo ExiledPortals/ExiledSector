@@ -12,13 +12,12 @@ public abstract class GuardedSiteDialog extends AnomalyDialog {
 
     public static final String BEAT_DEFENDERS_CONTINUE = "salBeatDefendersContinue";
 
+    private final GuardedStation station;
     private SectorEntityToken site;
 
-    protected abstract String descriptionKey();
-
-    protected abstract String guardedKey();
-
-    protected abstract CampaignFleetAPI musterGuards();
+    protected GuardedSiteDialog(GuardedStation station) {
+        this.station = station;
+    }
 
     protected abstract void showSite();
 
@@ -34,18 +33,18 @@ public abstract class GuardedSiteDialog extends AnomalyDialog {
     protected final void open() {
         site = dialog().getInteractionTarget();
         showEntityVisual(site);
-        VanillaText.plainPara(text(), Translation.gameText(descriptionKey()));
+        VanillaText.plainPara(text(), Translation.gameText(station.textKey("description")));
         if (!engageGuards()) {
             showSite();
         }
     }
 
     private boolean engageGuards() {
-        CampaignFleetAPI guards = musterGuards();
+        CampaignFleetAPI guards = station.musterGuards(site);
         if (guards == null) {
             return false;
         }
-        VanillaText.plainPara(text(), Translation.gameText(guardedKey()));
+        VanillaText.plainPara(text(), Translation.gameText(station.textKey("guarded")));
         return new SalvageDefenderInteraction().execute(null, dialog(), new ArrayList<>(), getMemoryMap());
     }
 

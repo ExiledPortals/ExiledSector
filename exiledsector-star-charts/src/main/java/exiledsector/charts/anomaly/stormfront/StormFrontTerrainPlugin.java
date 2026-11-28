@@ -418,7 +418,7 @@ public class StormFrontTerrainPlugin extends ChartAnomalyTerrain implements Slow
     @Override
     protected void tooltipLines(TooltipMakerAPI tooltip) {
         Color text = Misc.getTextColor();
-        VanillaText.plainPara(tooltip, Translation.gameText("chart.anomaly.storm_front.description"), TOOLTIP_PAD, text);
+        descriptionPara(tooltip, "chart.anomaly.storm_front.description");
         int sensorLess = Math.round((1f - StormRules.SENSOR_RANGE_MULT) * 100f);
         VanillaText.addPara(tooltip, Translation.msg("chart.anomaly.storm_front.effect.sensors").arg("value", sensorLess).styled(), TOOLTIP_PAD, text);
         VanillaText.plainPara(tooltip, Translation.gameText("chart.anomaly.storm_front.effect.strikes"), TOOLTIP_PAD, text);

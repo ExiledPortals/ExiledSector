@@ -1,17 +1,18 @@
 package exiledsector.charts.content;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
 import exiledsector.charts.effect.ChartEnemyShipEffects;
-import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.RunFactionDress;
 import exiledsector.charts.content.ChartContentPlan.FleetRole;
 import exiledsector.charts.content.ChartContentPlan.PlannedFleet;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
+import exiledsector.charts.loot.ChartFleetLedger;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
@@ -108,7 +109,7 @@ public final class ChartAnomalyFleets {
         ChartContentGenerator.prepareFleet(fleet, runId, tier, FleetRole.PATROL, 0, fleetSeed);
         ChartFleetMarks.markAnomalyFleet(fleet);
         if (!lootable) {
-            fleet.getMemoryWithoutUpdate().unset(ChartIds.START_DP_MEMORY_KEY);
+            ChartFleetLedger.forgetStart(fleet);
             ChartEnemyShipEffects.grant(fleet, context);
             return;
         }
@@ -155,5 +156,17 @@ public final class ChartAnomalyFleets {
 
     public static void tag(SectorEntityToken entity, String runId) {
         ChartContentGenerator.tagContent(entity, runId);
+    }
+
+    public static CampaignFleetAPI aliveWithTag(LocationAPI location, String tag) {
+        if (location == null) {
+            return null;
+        }
+        for (CampaignFleetAPI fleet : location.getFleets()) {
+            if (fleet.hasTag(tag) && fleet.isAlive()) {
+                return fleet;
+            }
+        }
+        return null;
     }
 }

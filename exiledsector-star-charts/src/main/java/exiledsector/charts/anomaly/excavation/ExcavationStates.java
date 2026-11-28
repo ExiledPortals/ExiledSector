@@ -1,7 +1,6 @@
 package exiledsector.charts.anomaly.excavation;
 
 import exiledsector.charts.anomaly.AnomalyState;
-import exiledsector.charts.anomaly.StateFields;
 import exiledsector.charts.run.ChartRun;
 
 import java.util.ArrayList;
@@ -59,18 +58,11 @@ public final class ExcavationStates {
     }
 
     static boolean scouted(ChartRun run, ExcavationSite site) {
-        return StateFields.list(of(run).text(SCOUTED_FIELD)).contains(site.planetId());
+        return of(run).listHas(SCOUTED_FIELD, site.planetId());
     }
 
     static boolean scout(ChartRun run, ExcavationSite site) {
-        AnomalyState state = of(run);
-        List<String> scouted = StateFields.list(state.text(SCOUTED_FIELD));
-        if (scouted.contains(site.planetId())) {
-            return false;
-        }
-        scouted.add(site.planetId());
-        state.put(SCOUTED_FIELD, StateFields.join(scouted));
-        return true;
+        return of(run).addToList(SCOUTED_FIELD, site.planetId());
     }
 
     static boolean clear(ChartRun run, ExcavationSite site) {

@@ -31,8 +31,8 @@ public final class DerelictForge implements ContentPlacer, RunParticipant {
     public static final String FORGE_TAG = ChartIds.PREFIX + "derelict_forge";
     public static final DerelictForge INSTANCE = new DerelictForge();
     static final String ENTITY_TYPE = ChartIds.PREFIX + "derelict_forge_station";
-    public static final GuardedStation STATION = new GuardedStation(ENTITY_TYPE, FORGE_TAG, ChartIds.PREFIX + "derelict_forge_",
-            "chart.anomaly.derelict_forge.name", ForgeGuards.GUARD_SALT);
+    public static final GuardedStation STATION = new GuardedStation(ANOMALY_ID, ENTITY_TYPE, FORGE_TAG, ChartIds.PREFIX + "derelict_forge_",
+            "chart.anomaly.derelict_forge.name", ForgeGuards.GUARD_SALT, ForgeGuards::create);
     static final long PLACEMENT_SALT = 0x464f524745L;
 
     private DerelictForge() {

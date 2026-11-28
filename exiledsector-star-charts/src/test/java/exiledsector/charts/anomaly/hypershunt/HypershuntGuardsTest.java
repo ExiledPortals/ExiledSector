@@ -74,7 +74,7 @@ class HypershuntGuardsTest {
 
     @Test
     void theGuardsAreAnOfficeredOmegaFleetNeverWeakerThanVanillasDefenders() {
-        HypershuntGuards.muster(hypershunt, run(1));
+        CoronalHypershunt.STATION.musterGuards(hypershunt, run(1));
 
         assertEquals(1, engine.fleetParams.size());
         FleetParamsV3 params = engine.fleetParams.get(0);
@@ -85,16 +85,16 @@ class HypershuntGuardsTest {
 
     @Test
     void theGuardsGrowWithTheTier() {
-        HypershuntGuards.muster(hypershunt, run(1));
+        CoronalHypershunt.STATION.musterGuards(hypershunt, run(1));
         hypershuntMemory.unset(VanillaDefenders.DEFENDER_FLEET_KEY);
-        HypershuntGuards.muster(hypershunt, run(15));
+        CoronalHypershunt.STATION.musterGuards(hypershunt, run(15));
 
         assertTrue(engine.fleetParams.get(1).combatPts > engine.fleetParams.get(0).combatPts);
     }
 
     @Test
     void theGuardsDropOmegaWeaponsAndCarryTheRun() {
-        CampaignFleetAPI guards = HypershuntGuards.muster(hypershunt, run(6));
+        CampaignFleetAPI guards = CoronalHypershunt.STATION.musterGuards(hypershunt, run(6));
 
         ArgumentCaptor<DropData> drops = ArgumentCaptor.forClass(DropData.class);
         verify(guards, atLeastOnce()).addDropRandom(drops.capture());
@@ -106,7 +106,7 @@ class HypershuntGuardsTest {
 
     @Test
     void theGuardsSitInTheHypershuntsMemoryTheWayVanillaDefendersDo() {
-        CampaignFleetAPI guards = HypershuntGuards.muster(hypershunt, run(4));
+        CampaignFleetAPI guards = CoronalHypershunt.STATION.musterGuards(hypershunt, run(4));
 
         assertSame(guards, hypershuntMemory.get(ChartIds.VANILLA_DEFENDER_FLEET_MEMORY_KEY));
         assertTrue(hypershuntMemory.getBoolean(VanillaDefenders.HAS_DEFENDERS_KEY));
@@ -118,21 +118,21 @@ class HypershuntGuardsTest {
     @Test
     void storedGuardsComeBackInsteadOfANewFleet() {
         ChartRun run = run(4);
-        CampaignFleetAPI first = HypershuntGuards.muster(hypershunt, run);
+        CampaignFleetAPI first = CoronalHypershunt.STATION.musterGuards(hypershunt, run);
 
-        assertSame(first, HypershuntGuards.muster(hypershunt, run));
+        assertSame(first, CoronalHypershunt.STATION.musterGuards(hypershunt, run));
         assertEquals(1, engine.fleets.size());
     }
 
     @Test
     void keptGuardsArePreparedAgainAndLeaveTheirLootLedgerToTheHypershunt() {
         ChartRun run = run(4);
-        CampaignFleetAPI guards = HypershuntGuards.muster(hypershunt, run);
+        CampaignFleetAPI guards = CoronalHypershunt.STATION.musterGuards(hypershunt, run);
         assertFalse(guards.getMemoryWithoutUpdate().contains(ChartIds.START_DP_MEMORY_KEY));
         MemoryAPI guardMemory = guards.getMemoryWithoutUpdate();
         guardMemory.getKeys().forEach(guardMemory::unset);
 
-        assertSame(guards, HypershuntGuards.muster(hypershunt, run));
+        assertSame(guards, CoronalHypershunt.STATION.musterGuards(hypershunt, run));
 
         assertTrue(guardMemory.getBoolean(ChartIds.fleetRunKey(RUN_ID)));
         assertEquals(4, guardMemory.get(ChartIds.TIER_MEMORY_KEY));
@@ -144,8 +144,8 @@ class HypershuntGuardsTest {
         hypershuntMemory.set(VanillaDefenders.DEFEATED_KEY, true);
 
         assertFalse(VanillaDefenders.guarded(hypershunt));
-        assertNull(HypershuntGuards.muster(hypershunt, run(4)));
-        assertNull(HypershuntGuards.muster(hypershunt, null));
+        assertNull(CoronalHypershunt.STATION.musterGuards(hypershunt, run(4)));
+        assertNull(CoronalHypershunt.STATION.musterGuards(hypershunt, null));
         assertTrue(engine.fleetParams.isEmpty());
     }
 }

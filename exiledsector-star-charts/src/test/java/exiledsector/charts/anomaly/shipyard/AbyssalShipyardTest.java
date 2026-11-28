@@ -166,7 +166,7 @@ class AbyssalShipyardTest {
 
     @Test
     void theGuardsGrowFromThreeEscortsToTheFullLineupWithTier() {
-        CoredLineup lineup = ShipyardGuards.LINEUP;
+        CoredLineup lineup = AbyssalShipyard.GUARD_LINEUP;
         assertEquals(3, lineup.escortCount(ChartTiers.LOWEST_TIER));
         assertEquals(lineup.escorts().size(), lineup.escortCount(ChartTiers.HIGHEST_DROP_TIER));
         for (int tier = ChartTiers.LOWEST_TIER; tier < ChartTiers.HIGHEST_DROP_TIER; tier++) {
@@ -178,13 +178,13 @@ class AbyssalShipyardTest {
     void theGuardsAreAChronosCoredMorkothAndItsEscorts() {
         FakeChartContentEngine engine = FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing());
 
-        CampaignFleetAPI guards = ShipyardGuards.create(1, ChartGenContext.none(), 7L);
+        CampaignFleetAPI guards = AbyssalShipyard.STATION.guards().create(1, ChartGenContext.none(), 7L);
 
         assertNotNull(guards);
         assertEquals(1, engine.flagships.size());
         assertEquals("rat_morkoth_Anchor", engine.flagships.get(0).variantId());
-        assertEquals(ShipyardGuards.CHRONOS_CORE, engine.flagships.get(0).aiCoreId());
-        assertEquals(ShipyardGuards.LINEUP.escortCount(1), engine.coreShips.size());
-        assertEquals(ShipyardGuards.LINEUP.escorts().get(0).variantId(), engine.coreShips.get(0).variantId());
+        assertEquals(AbyssalShipyard.CHRONOS_CORE, engine.flagships.get(0).aiCoreId());
+        assertEquals(AbyssalShipyard.GUARD_LINEUP.escortCount(1), engine.coreShips.size());
+        assertEquals(AbyssalShipyard.GUARD_LINEUP.escorts().get(0).variantId(), engine.coreShips.get(0).variantId());
     }
 }

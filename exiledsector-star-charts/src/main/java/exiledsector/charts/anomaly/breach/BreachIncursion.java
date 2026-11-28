@@ -128,12 +128,7 @@ final class BreachIncursion {
     }
 
     private static CampaignFleetAPI guardIn(LocationAPI location) {
-        for (CampaignFleetAPI fleet : location.getFleets()) {
-            if (isGuard(fleet) && fleet.isAlive()) {
-                return fleet;
-            }
-        }
-        return null;
+        return ChartAnomalyFleets.aliveWithTag(location, GUARD_TAG);
     }
 
     static SectorEntityToken stationIn(LocationAPI location) {

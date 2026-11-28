@@ -184,11 +184,7 @@ public final class ChartRun {
     }
 
     public List<ChartGenContext.AppliedEffect> atlasTreeLines() {
-        try {
-            return AppliedEffectCodec.decode(atlasTreeLines);
-        } catch (NumberFormatException e) {
-            return List.of();
-        }
+        return AppliedEffectCodec.decode(atlasTreeLines);
     }
 
     String atlasTreeLinesData() {
