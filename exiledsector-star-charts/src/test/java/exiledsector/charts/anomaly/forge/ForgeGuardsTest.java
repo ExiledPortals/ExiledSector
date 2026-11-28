@@ -88,7 +88,7 @@ class ForgeGuardsTest {
 
     @Test
     void theGuardsAreDerelictDronesUnderOneAlphaCoreGuardian() {
-        CampaignFleetAPI guards = ForgeGuards.muster(forge, run(4));
+        CampaignFleetAPI guards = DerelictForge.STATION.musterGuards(forge, run(4));
 
         assertEquals(1, engine.fleetParams.size());
         FleetParamsV3 escort = engine.fleetParams.get(0);
@@ -110,9 +110,9 @@ class ForgeGuardsTest {
 
     @Test
     void theEscortGrowsWithTheTierWhileTheGuardianStaysAlone() {
-        ForgeGuards.muster(forge, run(1));
+        DerelictForge.STATION.musterGuards(forge, run(1));
         forgeMemory.unset(VanillaDefenders.DEFENDER_FLEET_KEY);
-        ForgeGuards.muster(forge, run(12));
+        DerelictForge.STATION.musterGuards(forge, run(12));
 
         assertTrue(engine.fleetParams.get(1).combatPts > engine.fleetParams.get(0).combatPts);
         assertEquals(2, engine.flagships.size());
@@ -121,7 +121,7 @@ class ForgeGuardsTest {
 
     @Test
     void theGuardsSitInTheForgesMemoryTheWayVanillaDefendersDo() {
-        CampaignFleetAPI guards = ForgeGuards.muster(forge, run(4));
+        CampaignFleetAPI guards = DerelictForge.STATION.musterGuards(forge, run(4));
 
         assertSame(guards, forgeMemory.get(ChartIds.VANILLA_DEFENDER_FLEET_MEMORY_KEY));
         assertTrue(forgeMemory.getBoolean(VanillaDefenders.HAS_DEFENDERS_KEY));
@@ -132,7 +132,7 @@ class ForgeGuardsTest {
 
     @Test
     void theGuardsCarryTheChartTierForTheirSkillTrees() {
-        CampaignFleetAPI guards = ForgeGuards.muster(forge, run(6));
+        CampaignFleetAPI guards = DerelictForge.STATION.musterGuards(forge, run(6));
 
         assertEquals(6, guards.getMemoryWithoutUpdate().get(ChartIds.TIER_MEMORY_KEY));
         assertTrue(guards.getMemoryWithoutUpdate().getBoolean(ChartIds.fleetRunKey(RUN_ID)));
@@ -142,10 +142,10 @@ class ForgeGuardsTest {
     @Test
     void storedGuardsComeBackInsteadOfANewFleet() {
         ChartRun run = run(4);
-        CampaignFleetAPI first = ForgeGuards.muster(forge, run);
+        CampaignFleetAPI first = DerelictForge.STATION.musterGuards(forge, run);
         first.getMemoryWithoutUpdate().unset(ChartIds.TIER_MEMORY_KEY);
 
-        CampaignFleetAPI second = ForgeGuards.muster(forge, run);
+        CampaignFleetAPI second = DerelictForge.STATION.musterGuards(forge, run);
 
         assertSame(first, second);
         assertEquals(1, engine.fleets.size());
@@ -157,7 +157,7 @@ class ForgeGuardsTest {
         forgeMemory.set(VanillaDefenders.DEFEATED_KEY, true);
 
         assertFalse(VanillaDefenders.guarded(forge));
-        assertNull(ForgeGuards.muster(forge, run(4)));
+        assertNull(DerelictForge.STATION.musterGuards(forge, run(4)));
         assertTrue(engine.fleetParams.isEmpty());
     }
 
@@ -165,7 +165,7 @@ class ForgeGuardsTest {
     void theGuardianStandsAloneWhenNoDronesFit() {
         engine.withEmptyFleets();
 
-        CampaignFleetAPI guards = ForgeGuards.muster(forge, run(4));
+        CampaignFleetAPI guards = DerelictForge.STATION.musterGuards(forge, run(4));
 
         assertEquals(List.of(guards), engine.emptyFleetsCreated);
         assertEquals(1, engine.flagships.size());
@@ -175,13 +175,13 @@ class ForgeGuardsTest {
     void withNeitherDronesNorAGuardianTheForgeStandsOpen() {
         engine.withEmptyFleets().withoutFlagships();
 
-        assertNull(ForgeGuards.muster(forge, run(4)));
+        assertNull(DerelictForge.STATION.musterGuards(forge, run(4)));
         assertFalse(forgeMemory.contains(ChartIds.VANILLA_DEFENDER_FLEET_MEMORY_KEY));
     }
 
     @Test
     void noRunMeansNoGuards() {
-        assertNull(ForgeGuards.muster(forge, null));
+        assertNull(DerelictForge.STATION.musterGuards(forge, null));
     }
 
     @Test

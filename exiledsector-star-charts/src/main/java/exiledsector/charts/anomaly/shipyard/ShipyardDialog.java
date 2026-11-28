@@ -1,7 +1,6 @@
 package exiledsector.charts.anomaly.shipyard;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CoreInteractionListener;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
@@ -23,19 +22,8 @@ public class ShipyardDialog extends GuardedSiteDialog {
     static final AnomalyLoot LOOT = new AnomalyLoot(LOOT_SCOPE, LOOT_SITE, 2f, 0.35f, LOOT_QUANTITY_PERCENT, null, 0f);
     static final long LOOT_SALT = 0x5348504c4f4fL;
 
-    @Override
-    protected String descriptionKey() {
-        return "chart.anomaly.abyssal_shipyard.description";
-    }
-
-    @Override
-    protected String guardedKey() {
-        return "chart.anomaly.abyssal_shipyard.guarded";
-    }
-
-    @Override
-    protected CampaignFleetAPI musterGuards() {
-        return ShipyardGuards.muster(site(), AbyssalShipyard.liveRunFor(site()));
+    public ShipyardDialog() {
+        super(AbyssalShipyard.STATION);
     }
 
     @Override
@@ -52,7 +40,7 @@ public class ShipyardDialog extends GuardedSiteDialog {
 
     @Override
     protected void siteOptionSelected(Object optionData) {
-        ChartRun run = AbyssalShipyard.liveRunFor(site());
+        ChartRun run = AbyssalShipyard.STATION.liveRun(site());
         if (!SALVAGE.equals(optionData) || run == null || AbyssalShipyard.salvaged(site())) {
             dialog().dismiss();
             return;

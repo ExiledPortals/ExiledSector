@@ -1,7 +1,6 @@
 package exiledsector.charts.anomaly.forge;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.OptionPanelAPI;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
@@ -32,22 +31,8 @@ public class ForgeDialog extends GuardedSiteDialog {
     private String ranMessage;
 
     public ForgeDialog(ForgeSite forgeSite) {
+        super(forgeSite.station());
         this.forgeSite = forgeSite;
-    }
-
-    @Override
-    protected String descriptionKey() {
-        return forgeSite.textKey("description");
-    }
-
-    @Override
-    protected String guardedKey() {
-        return forgeSite.textKey("guarded");
-    }
-
-    @Override
-    protected CampaignFleetAPI musterGuards() {
-        return forgeSite.musterGuards(site(), liveRun());
     }
 
     @Override

@@ -24,7 +24,6 @@ import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.atlas.AtlasTraits;
 import exiledsector.charts.content.ChartSites;
-import exiledsector.charts.run.ChartRun;
 import exiledsector.items.UseVerdict;
 
 import java.util.Random;
@@ -37,8 +36,8 @@ public final class CoronalHypershunt implements StarRule, AtlasRule, ContentPlac
     public static final float MIN_DISTANCE = 15f;
     public static final String TOO_CLOSE_KEY = "catalyst.refused.hypershunt.too_close";
     static final String ENTITY_TYPE = Entities.CORONAL_TAP;
-    public static final GuardedStation STATION = new GuardedStation(ENTITY_TYPE, HYPERSHUNT_TAG, ChartIds.PREFIX + "coronal_hypershunt_", null,
-            HypershuntGuards.GUARD_SALT);
+    public static final GuardedStation STATION = new GuardedStation(ANOMALY_ID, ENTITY_TYPE, HYPERSHUNT_TAG, ChartIds.PREFIX + "coronal_hypershunt_", null,
+            HypershuntGuards.GUARD_SALT, HypershuntGuards::create);
     static final float ORBIT_GAP = 250f;
     static final long PLACEMENT_SALT = 0x48595053484e54L;
 
@@ -89,10 +88,6 @@ public final class CoronalHypershunt implements StarRule, AtlasRule, ContentPlac
             orbit = AnomalyContentSite.orbit(star, random.nextFloat() * 360f, radius);
         }
         return STATION.place(site, orbit);
-    }
-
-    static ChartRun liveRunFor(SectorEntityToken hypershunt) {
-        return STATION.liveRun(hypershunt, ANOMALY_ID);
     }
 
     @Override

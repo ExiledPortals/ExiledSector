@@ -155,13 +155,13 @@ class AbyssalResearchComplexTest {
     void theGuardsAreAGabrielAndSeraphsGrowingWithTier() {
         FakeChartContentEngine engine = FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing());
 
-        CampaignFleetAPI guards = ComplexGuards.create(ChartTiers.HIGHEST_DROP_TIER, ChartGenContext.none(), 7L);
+        CampaignFleetAPI guards = AbyssalResearchComplex.STATION.guards().create(ChartTiers.HIGHEST_DROP_TIER, ChartGenContext.none(), 7L);
 
         assertNotNull(guards);
         assertEquals("rat_gabriel_Attack", engine.flagships.get(0).variantId());
-        assertEquals(ComplexGuards.SERAPH_CORE, engine.flagships.get(0).aiCoreId());
-        assertEquals(ComplexGuards.LINEUP.escorts().size(), engine.coreShips.size());
-        assertTrue(engine.coreShips.stream().allMatch(ship -> ComplexGuards.SERAPH_CORE.equals(ship.aiCoreId())));
-        assertEquals(3, ComplexGuards.LINEUP.escortCount(ChartTiers.LOWEST_TIER));
+        assertEquals(AbyssalResearchComplex.SERAPH_CORE, engine.flagships.get(0).aiCoreId());
+        assertEquals(AbyssalResearchComplex.GUARD_LINEUP.escorts().size(), engine.coreShips.size());
+        assertTrue(engine.coreShips.stream().allMatch(ship -> AbyssalResearchComplex.SERAPH_CORE.equals(ship.aiCoreId())));
+        assertEquals(3, AbyssalResearchComplex.GUARD_LINEUP.escortCount(ChartTiers.LOWEST_TIER));
     }
 }

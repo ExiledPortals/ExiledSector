@@ -23,6 +23,10 @@ public record CoredLineup(String factionId, String fleetType, CoredShip flagship
         return Math.min(escorts.size(), escortsAtLowestTier + extra);
     }
 
+    public VanillaDefenders.Factory guards(String nameKey) {
+        return (runTier, context, seed) -> create(runTier, nameKey, new Random(seed));
+    }
+
     public CampaignFleetAPI create(int tier, String nameKey, Random random) {
         CampaignFleetAPI fleet = ChartAnomalyFleets.emptyFleet(factionId, fleetType);
         if (fleet == null || !ChartAnomalyFleets.addCoreFlagship(fleet, flagship.variantId(), flagship.aiCoreId(), random)) {
