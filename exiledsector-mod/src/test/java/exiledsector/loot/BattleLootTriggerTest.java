@@ -4,12 +4,12 @@ import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import exiledsector.MockSector;
+import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
 import org.json.JSONArray;
-import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,9 +33,7 @@ class BattleLootTriggerTest {
     @BeforeEach
     void setUp() throws Exception {
         mockSector = new MockSector();
-        ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", BRIDGE_ID).put("name", "Military-grade Bridge")
-                .put("icon", "graphics/icons/cargo/chip1.png").put("rarity", "20").put("prefixes", "FLUX_CAPACITY_MULT:4:6")
-                .put("suffixes", "ARMOR_PERCENT:6:9").put("section", "bridge")));
+        ItemDefinitions.register(new JSONArray().put(HullItemRows.row(BRIDGE_ID, "bridge", "FLUX_CAPACITY_MULT:4:6", "ARMOR_PERCENT:6:9")));
         lootedBridge = mock(CargoStackAPI.class);
         when(lootedBridge.getSpecialDataIfSpecial()).thenReturn(new ItemData(BRIDGE_ID, 5L).toSpecialItem());
         when(lootedBridge.getSize()).thenReturn(1f);

@@ -188,6 +188,7 @@ Done 2026-11-28: `charts/ui/atlas/TermSearch<K>` replaces AtlasSearch; AtlasTree
   - Done 2026-11-28: core test `skilleffect.logistics.FleetContributors` (`member`, `fleetOf`), used by 18 logistics tests.
   - Done 2026-11-28: core test `skilleffect.TestHits` (`damage`, `rolling`), used by 11 weapon, shield, defense and onhit tests. Left: the hit tests in the skill-effects refactor's scope.
   - Done 2026-11-28: skill-tree test `TestTrees.placed`/`standardRadii` and the `items.subroutine.SocketTreeFixture` extension (one teardown, the union of the four old ones), used by `EmptyShellsTest`, `GatedSubroutinesTest`, `SubroutineScalingTest` and `DoctrineOverridesTest`; `SkillTreeRadiiTest` uses `standardRadii`.
+  - Done 2026-11-28: the six inline hull item rows (`ForgeInfusionsTest`, `ItemForgingTest`, `InfusedCraftTest`, `ItemOverchargeTest`, `ChartForgeTest`, `BattleLootTriggerTest`) go through `HullItemRows.row`. Skipped `SubroutineRows.row`: skill-tree test `AnchorRows.row` already is that helper, and the remaining inline anchor rows use their own names.
 
 ## Looked at and left alone
 

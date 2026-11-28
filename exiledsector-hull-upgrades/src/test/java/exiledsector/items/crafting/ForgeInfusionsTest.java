@@ -1,5 +1,6 @@
 package exiledsector.items.crafting;
 
+import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
@@ -48,8 +49,7 @@ class ForgeInfusionsTest {
     }
 
     private static JSONObject row(String id, String prefixes, String suffixes) throws Exception {
-        return new JSONObject().put("id", id).put("name", "Infusion Plate").put("icon", "graphics/icons/cargo/chip1.png").put("rarity", "20")
-                .put("prefixes", prefixes).put("suffixes", suffixes).put("section", "armor_plating");
+        return HullItemRows.row(id, "armor_plating", prefixes, suffixes);
     }
 
     private static Item plate(RolledLine... effects) {
