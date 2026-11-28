@@ -47,20 +47,8 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
 
     public ItemDefinition(String id, ItemKind kind, String name, String icon, float rarity, boolean unique, String description,
                           List<PoolEntry> prefixes, List<PoolEntry> suffixes, String unlock, ItemType type, Enum<?> subtype,
-                          List<UniqueSource> uniqueSources, int socketLimit, String mechanic, String volume) {
-        this(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, unlock, type, subtype, uniqueSources, socketLimit, mechanic, volume, null);
-    }
-
-    public ItemDefinition(String id, ItemKind kind, String name, String icon, float rarity, boolean unique, String description,
-                          List<PoolEntry> prefixes, List<PoolEntry> suffixes, String unlock, ItemType type, Enum<?> subtype,
-                          List<UniqueSource> uniqueSources, int socketLimit, String mechanic) {
-        this(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, unlock, type, subtype, uniqueSources, socketLimit, mechanic, null);
-    }
-
-    public ItemDefinition(String id, ItemKind kind, String name, String icon, float rarity, boolean unique, String description,
-                          List<PoolEntry> prefixes, List<PoolEntry> suffixes, String unlock, ItemType type, Enum<?> subtype,
                           List<UniqueSource> uniqueSources, int socketLimit) {
-        this(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, unlock, type, subtype, uniqueSources, socketLimit, null);
+        this(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, unlock, type, subtype, uniqueSources, socketLimit, null, null, null);
     }
 
     public ItemDefinition(String id, ItemKind kind, String name, String icon, float rarity, boolean unique, String description,

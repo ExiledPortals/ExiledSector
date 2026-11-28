@@ -118,13 +118,13 @@ Done 2026-11-28: `skills/tags/ShipRequirement` and `HullRequirement`, each tag b
 `core/skills/tags/NodeRequirements.java:17-24` lists the tags and `:59-91` switches on the same literals. Two enums (`ShipRequirement`, `HullRequirement`) holding tag plus predicate. `campaign_only`/`player_only` must stay explicitly never-met (`NodeRequirementsTest:195`).
 
 ### D3. Smaller core items (tier 3)
-- `DecorationLoader.java:82-160`: seven parsers each read id/x/y/tags with 29 float casts; a `Placement` record and `TreeJson.floatOf/floatOr`, optionally parsers on `DecorationKind`.
-- `MaterialItems.java:29-84` walks the same three sources in `ids`, `tier`, `color`; one private `entry(itemId)`.
-- `ItemNames.NameWords.parse` for the copy in `charts/items/name/StarChartNames:32`.
-- `SocketLossListener:18` re-derives player losses that `PlayerEngagement.playerLossIds()` already computes.
-- `ItemDefinition.java:48-101`: five telescoping constructors and four withers restating 17 components; group late fields into an `Extras` record.
-- `CargoIconLook.java:5-27`: 13 positional components, nine booleans; an `EnumSet<Trait>`.
-- `ShipHullSizes.rank(HullSize)` for `ExcavationRules:96`, `StormRules:45`, `ValueScaling:62`.
+- `DecorationLoader.java:82-160`: seven parsers each read id/x/y/tags with 29 float casts; a `Placement` record and `TreeJson.floatOf/floatOr`, optionally parsers on `DecorationKind`. Done 2026-11-28: `TreeJson.floatOf`/`floatOr`, which `EditorRoundTripTest` now reads keys from. Skipped the `Placement` record and the `DecorationKind` parsers: they would change the seven decoration records the renderers and editor tests build.
+- `MaterialItems.java:29-84` walks the same three sources in `ids`, `tier`, `color`; one private `entry(itemId)`. Done 2026-11-28: private `materialOf(itemId)` returning a `DomainMaterial` for `tier` and `color`; `ids` keeps its own walk.
+- `ItemNames.NameWords.parse` for the copy in `charts/items/name/StarChartNames:32`. Done 2026-11-28: `NameWords.parse(json, source)`; the unknown-style warning for star charts now logs under ItemNames.
+- `SocketLossListener:18` re-derives player losses that `PlayerEngagement.playerLossIds()` already computes. Done 2026-11-28: the RECORD_LOSSES step passes `playerLossIds()` to `SocketCustody.recordLostInCombat`; SocketLossListener is only the recovery listener now.
+- `ItemDefinition.java:48-101`: five telescoping constructors and four withers restating 17 components; group late fields into an `Extras` record. Done 2026-11-28: removed the two constructors that only added `mechanic` and `volume` (one test used them; it calls `withMechanic` now). Skipped the `Extras` record: its accessors are read across every module and the gain is small.
+- `CargoIconLook.java:5-27`: 13 positional components, nine booleans; an `EnumSet<Trait>`. Skipped 2026-11-28: cargo icon rendering is outside the core items scope.
+- `ShipHullSizes.rank(HullSize)` for `ExcavationRules:96`, `StormRules:45`, `ValueScaling:62`. Skipped 2026-11-28: `ValueScaling`'s `ORDER.indexOf` reads fine on its own, and the other two are anomaly code.
 
 ## E. UI
 

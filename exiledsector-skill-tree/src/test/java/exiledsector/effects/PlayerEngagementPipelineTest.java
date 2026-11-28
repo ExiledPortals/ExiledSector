@@ -15,7 +15,7 @@ import exiledsector.MockShips;
 import exiledsector.skills.skilleffect.logistics.FleetWideEffects;
 import exiledsector.effects.PlayerEngagementPipeline.Stage;
 import exiledsector.effects.PlayerEngagementPipeline.Step;
-import exiledsector.items.custody.SocketLossListener;
+import exiledsector.items.custody.SocketCustody;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -164,26 +164,27 @@ class PlayerEngagementPipelineTest {
     @Test
     void theRealPipelineRunsLossesTreesXpCrewLootThenSalvage() {
         List<String> calls = new ArrayList<>();
-        SocketLossListener socketLossListener = mock(SocketLossListener.class);
-        doAnswer(invocation -> calls.add("losses")).when(socketLossListener).reportPlayerEngagement(any());
         ItemLootListener itemLootListener = mock(ItemLootListener.class);
         doAnswer(invocation -> calls.add("loot")).when(itemLootListener).holdLoot(any());
         EngagementResultAPI result = wonEngagement(List.of(), List.of(), List.of());
 
-        try (MockedStatic<ShipTreeSync> treeSync = Mockito.mockStatic(ShipTreeSync.class);
+        try (MockedStatic<SocketCustody> socketCustody = Mockito.mockStatic(SocketCustody.class);
+             MockedStatic<ShipTreeSync> treeSync = Mockito.mockStatic(ShipTreeSync.class);
              MockedStatic<CombatXpAward> xpAward = Mockito.mockStatic(CombatXpAward.class);
              MockedStatic<FleetCrewLedgerSettlement> crewSettlement = Mockito.mockStatic(FleetCrewLedgerSettlement.class);
              MockedStatic<FleetWideEffects> fleetWideEffects = Mockito.mockStatic(FleetWideEffects.class)) {
+            socketCustody.when(() -> SocketCustody.recordLostInCombat(any())).thenAnswer(invocation -> calls.add("losses"));
             treeSync.when(() -> ShipTreeSync.afterPlayerEngagement(any())).thenAnswer(invocation -> calls.add("trees"));
             xpAward.when(() -> CombatXpAward.award(any())).thenAnswer(invocation -> calls.add("xp"));
             crewSettlement.when(FleetCrewLedgerSettlement::schedule).thenAnswer(invocation -> calls.add("crew"));
             fleetWideEffects.when(() -> FleetWideEffects.recomputeSalvageBonus(any())).thenAnswer(invocation -> calls.add("salvage"));
 
-            PlayerEngagementPipeline.create(socketLossListener, itemLootListener).reportPlayerEngagement(result);
+            PlayerEngagementPipeline.create(itemLootListener).reportPlayerEngagement(result);
+
+            socketCustody.verify(() -> SocketCustody.recordLostInCombat(Set.of()));
         }
 
         assertEquals(List.of("losses", "trees", "xp", "crew", "loot", "salvage"), calls);
-        verify(socketLossListener).reportPlayerEngagement(result);
     }
 
     private static FleetMemberAPI memberContributing(String id, float percent) {

@@ -34,7 +34,7 @@ class UniquePoolRepairTest {
     private static void register(boolean unique, String mechanic) {
         ItemDefinitions.register(List.of(new ItemDefinition("cell", ItemKind.BRIDGE, "Cell", ItemDefinition.FALLBACK_ICON, 1f, unique, "",
                 List.of(new PoolEntry(ZEAL, 1f), new PoolEntry(PENANCE, 1f)), List.of(new PoolEntry(VOW, 1f)), "", null, null, List.of(),
-                ItemDefinition.NO_SOCKET_LIMIT, mechanic)));
+                ItemDefinition.NO_SOCKET_LIMIT).withMechanic(mechanic)));
     }
 
     private static List<String> modifierIds(Item item) {

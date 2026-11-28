@@ -168,7 +168,8 @@ class EditorRoundTripTest {
                     List.of(new EditorSource(ITEM_DEFINITIONS_MODEL, "SUBROUTINE_COLUMNS")), true));
 
     private static final String JAVA_KEY_READ_PREFIX = "(?:\\.\\s*(?:opt|get|has|isNull)[A-Za-z]*\\s*\\(\\s*"
-            + "|\\bModCsv\\.text\\s*\\([^,()\"]*,\\s*|\\bModCsv\\.(?:load|rows(?:OrEmpty)?)\\s*\\(\\s*|\\bcsv\\.(?:integer|number|flag)\\s*\\([^,()\"]*,\\s*)";
+            + "|\\bModCsv\\.text\\s*\\([^,()\"]*,\\s*|\\bModCsv\\.(?:load|rows(?:OrEmpty)?)\\s*\\(\\s*|\\bcsv\\.(?:integer|number|flag)\\s*\\([^,()\"]*,\\s*"
+            + "|\\bTreeJson\\.(?:floatOf|floatOr)\\s*\\([^,()\"]*,\\s*)";
     private static final Pattern JAVA_KEY_READ = Pattern.compile(JAVA_KEY_READ_PREFIX + "\"([^\"\\\\]*)\"");
     private static final Pattern JAVA_CONSTANT_KEY_READ = Pattern.compile(JAVA_KEY_READ_PREFIX + "([A-Z][A-Z0-9_]*)\\s*[,)]");
     private static final Pattern JAVA_STRING_CONSTANT = Pattern.compile("\\bstatic\\s+final\\s+String\\s+([A-Z][A-Z0-9_]*)\\s*=\\s*\"([^\"\\\\]*)\"\\s*;");
@@ -269,6 +270,7 @@ class EditorRoundTripTest {
                 "        char c = '}';",
                 "        if (json . has ( \"alpha\" )) {",
                 "            json.optJSONArray(\"beta\");",
+                "            TreeJson.floatOr(json, \"epsilon\", 1f);",
                 "        }",
                 "        return json",
                 "                .getDouble(\"gamma\");",
@@ -277,7 +279,7 @@ class EditorRoundTripTest {
                 "    static <T> T other(JSONObject j) { return j.getString(\"delta\"); }",
                 "}");
         Map<String, Set<String>> keys = keysReadByMethod(java);
-        assertEquals(Set.of("alpha", "beta", "gamma"), keys.get("parseThing"));
+        assertEquals(Set.of("alpha", "beta", "epsilon", "gamma"), keys.get("parseThing"));
         assertEquals(Set.of("delta"), keys.get("other"));
         assertFalse(keys.values().stream().anyMatch(set -> set.contains("commented") || set.contains("block")));
 
