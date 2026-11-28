@@ -10,7 +10,7 @@ import exiledsector.charts.atlas.AtlasUnlocks;
 import exiledsector.charts.atlas.TerritoryContext;
 import exiledsector.charts.atlas.TestTerritories;
 import exiledsector.charts.officer.AtlasOfficer;
-import exiledsector.charts.officer.FlagshipCatalogue;
+import exiledsector.charts.officer.OfficerRolls;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -131,7 +131,7 @@ class OfficerTurnsTest {
         AtlasCell centre = new AtlasCell(4, 0);
         AtlasOfficer predecessor = TestTerritories.establish(state, centre, "pirates");
 
-        TurnResult result = OfficerTurns.take(generator, state, TurnCause.forced(), new TerritoryContext("pirates", null, FlagshipCatalogue.NONE));
+        TurnResult result = OfficerTurns.take(generator, state, TurnCause.forced(), new TerritoryContext("pirates", null, Set.of(), OfficerRolls.NONE));
 
         AtlasOfficer successor = state.officerAt(centre);
         assertEquals("hegemony", successor.factionId());

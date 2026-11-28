@@ -18,7 +18,7 @@ public final class OfficerRewardRepair {
         for (AtlasOfficer officer : state.officers()) {
             if (officer.carried().isEmpty()) {
                 Random random = Seeds.derived(state.seed(), REFILL_SALT ^ officer.recordId());
-                AtlasOfficer dealt = OfficerStartingItems.dealt(officer, context.startingItems(), random);
+                AtlasOfficer dealt = OfficerStartingItems.dealt(officer, context.rolls().startingItems(), random);
                 state.putOfficer(dealt);
                 changed |= dealt != officer;
             }

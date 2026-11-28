@@ -6,8 +6,8 @@ import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.atlas.AtlasTerritoryTransfer;
 import exiledsector.charts.officer.AtlasOfficer;
-import exiledsector.charts.officer.FlagshipCatalogue;
 import exiledsector.charts.officer.OfficerRanks;
+import exiledsector.charts.officer.OfficerRolls;
 
 import java.util.List;
 import java.util.Set;
@@ -42,7 +42,7 @@ public final class ContestOutcomes {
     }
 
     private static TurnSetup setupWithoutOpenRun() {
-        return new TurnSetup(OfficerTurnTables.rules(), OfficerRanks.all(), OfficerTurns.resolvers(), null, Set.of(), FlagshipCatalogue.NONE);
+        return new TurnSetup(OfficerTurnTables.rules(), OfficerRanks.all(), OfficerTurns.resolvers(), null, Set.of(), OfficerRolls.NONE);
     }
 
     public static boolean settle(AtlasGenerator generator, AtlasState state, Intent intent, AtlasCell contestedCell, boolean attackerWins) {

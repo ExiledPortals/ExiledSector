@@ -1,7 +1,7 @@
 package exiledsector.charts.atlas;
 
 import exiledsector.charts.officer.AtlasOfficer;
-import exiledsector.charts.officer.FlagshipCatalogue;
+import exiledsector.charts.officer.OfficerRolls;
 import exiledsector.charts.officer.reward.CarriedItem;
 import exiledsector.charts.officer.reward.RewardKind;
 import exiledsector.charts.officer.turn.OfficerTurns;
@@ -24,7 +24,7 @@ class CommissionHandoverTest {
 
     private static final long SEED = 0x7e221L;
     private static final String COMMISSION = "persean";
-    private static final TerritoryContext COMMISSIONED = new TerritoryContext(COMMISSION, null, FlagshipCatalogue.NONE);
+    private static final TerritoryContext COMMISSIONED = new TerritoryContext(COMMISSION, null, Set.of(), OfficerRolls.NONE);
     private static final CarriedItem KERNELS = new CarriedItem(RewardKind.CRAFTING_ITEM, "kernel", null, 2);
     private static final CarriedItem ENGRAM = CarriedItem.of(RewardKind.ENGRAM, "engram_a");
     private static final CarriedItem UNIQUE = CarriedItem.of(RewardKind.UNIQUE, "u_x");
@@ -168,7 +168,7 @@ class CommissionHandoverTest {
         Board board = revealedBoard();
         AtlasCell centre = board.centres().get(0);
         AtlasOfficer predecessor = commissionOfficer(board, centre, "lieutenant", List.of(), false);
-        TerritoryContext duringRun = new TerritoryContext(COMMISSION, centre, FlagshipCatalogue.NONE);
+        TerritoryContext duringRun = new TerritoryContext(COMMISSION, centre, Set.of(), OfficerRolls.NONE);
 
         assertTrue(CommissionHandover.handOver(board.generator(), board.state(), board.visible(), duringRun).isEmpty());
         assertEquals(predecessor, board.state().officerAt(centre));

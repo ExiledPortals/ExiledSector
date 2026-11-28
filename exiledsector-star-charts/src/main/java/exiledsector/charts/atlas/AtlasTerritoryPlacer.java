@@ -74,8 +74,8 @@ public final class AtlasTerritoryPlacer {
         if (!state.officers().isEmpty()) {
             return;
         }
-        OfficerBoardGenerator.generate(state.seed(), OfficerRanks.all(), TerritoryFactions.boardFactions(generator.rules()), context.catalogue(),
-                        context.startingItems())
+        OfficerBoardGenerator.generate(state.seed(), OfficerRanks.all(), TerritoryFactions.boardFactions(generator.rules()),
+                        context.rolls().catalogue(), context.rolls().startingItems())
                 .forEach(state::putOfficer);
     }
 

@@ -73,7 +73,7 @@ public final class OfficerSeatRepair {
             return;
         }
         state.putOfficer(OfficerBoardGenerator.atRank(state.seed(), state.newOfficerRecordId(), factionId, rankId, seat, ranks,
-                context.catalogue(), context.startingItems()));
+                context.rolls().catalogue(), context.rolls().startingItems()));
     }
 
     private static Map<String, Float> fillFactions(AtlasGenerator generator, TerritoryContext context) {

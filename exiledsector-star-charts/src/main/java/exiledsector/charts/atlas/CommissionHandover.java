@@ -103,7 +103,7 @@ public final class CommissionHandover {
 
     private AtlasOfficer newOfficer(String factionId, AtlasOfficer predecessor) {
         return OfficerBoardGenerator.atRank(state.seed(), state.newOfficerRecordId(), factionId, predecessor.rankId(), predecessor.seat(),
-                OfficerRanks.all(), context.catalogue(), StartingItemRoll.NONE);
+                OfficerRanks.all(), context.rolls().catalogue(), StartingItemRoll.NONE);
     }
 
     private String territoryFaction(AtlasCell centre) {

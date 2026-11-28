@@ -4,6 +4,7 @@ import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.officer.FlagshipCatalogue;
 import exiledsector.charts.officer.OfficerRanks;
+import exiledsector.charts.officer.OfficerRolls;
 import exiledsector.charts.officer.ScavengeRoll;
 import exiledsector.charts.officer.StartingItemRoll;
 import exiledsector.charts.officer.TrophyRefit;
@@ -45,8 +46,8 @@ class OfficerTurnBoonsTest {
     }
 
     private static TurnSetup boosted(TurnRules rules, ScavengeRoll scavenges, OfficerBoons boons, TrophyRefit refits) {
-        return new TurnSetup(rules, OfficerRanks.all(), IntentResolvers.ABSTRACT, null, Set.of(), FlagshipCatalogue.NONE, StartingItemRoll.NONE,
-                scavenges, boons, refits);
+        return new TurnSetup(rules, OfficerRanks.all(), IntentResolvers.ABSTRACT, null, Set.of(),
+                new OfficerRolls(FlagshipCatalogue.NONE, StartingItemRoll.NONE, scavenges, boons, refits));
     }
 
     @Test
@@ -91,8 +92,8 @@ class OfficerTurnBoonsTest {
         AtlasState state = challengedBoard();
         update(state, PIRATE_OFFICER, officer -> officer.withCarried(List.of()));
         state.decideContest(Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER).encode(), true, true);
-        TurnSetup setup = new TurnSetup(ATTACKER_WINS, OfficerRanks.all(), IntentResolvers.ABSTRACT, null, Set.of(), FlagshipCatalogue.NONE,
-                (officer, random) -> REFITTED, ScavengeRoll.NONE, OfficerBoons.NONE, TrophyRefit.NONE);
+        TurnSetup setup = new TurnSetup(ATTACKER_WINS, OfficerRanks.all(), IntentResolvers.ABSTRACT, null, Set.of(),
+                new OfficerRolls(FlagshipCatalogue.NONE, (officer, random) -> REFITTED, ScavengeRoll.NONE, OfficerBoons.NONE, TrophyRefit.NONE));
 
         take(state, TurnCause.forced(), setup);
 

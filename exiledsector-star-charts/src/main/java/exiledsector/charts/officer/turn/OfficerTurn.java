@@ -146,7 +146,7 @@ public final class OfficerTurn {
         fallen.put(officer.recordId(), officer);
         state.removeOfficer(officer.recordId());
         AtlasOfficer replacement = OfficerBoardGenerator.replacement(state.seed(), state.newOfficerRecordId(), officer.factionId(), officer.seat(), setup.ranks(),
-                setup.catalogue(), setup.startingItems());
+                setup.rolls().catalogue(), setup.rolls().startingItems());
         if (officer.isActive()) {
             replacement = state.withLeftBehindItems(replacement.takingCommand(officer.commandCentre(),
                     AtlasTerritoryPlacer.history(AtlasTerritoryPlacer.ARRIVED_HISTORY, officer.commandCentre())));
@@ -278,16 +278,16 @@ public final class OfficerTurn {
         Random trophyRandom = Seeds.derived(state.seed(),
                 TROPHY_SALT + state.officerTurn() * Seeds.GOLDEN_GAMMA + ((long) winner.recordId() << 20) + loser.recordId());
         boolean loserBeatenByPlayer = state.contestLoserBeatenByPlayer(intent.encode());
-        List<CarriedItem> taken = loserBeatenByPlayer ? List.of() : setup.boons().withTrophyDuplicates(loser.carried(), trophyRandom);
+        List<CarriedItem> taken = loserBeatenByPlayer ? List.of() : setup.rolls().boons().withTrophyDuplicates(loser.carried(), trophyRandom);
         state.putOfficer(withChallengeHistory(winner.withRenown(winner.renown() + renownGained).withLastChance(false)
                 .withCarried(CarriedItem.joined(winner.carried(), taken)), CHALLENGE_WON_HISTORY, loser));
         state.putOfficer(withChallengeHistory(loserBeatenByPlayer ? loser : loser.withCarried(List.of()), CHALLENGE_LOST_HISTORY, winner));
         if (lowerRankWon && !beatenThisTurn.contains(winner.recordId()) && !beatenThisTurn.contains(loser.recordId())) {
             swapRanks(winner.recordId(), loser.recordId());
         }
-        if (setup.boons().trophyRefit()) {
+        if (setup.rolls().boons().trophyRefit()) {
             AtlasOfficer refitting = state.officer(winner.recordId());
-            state.putOfficer(refitting.withCarried(setup.refits().refitted(refitting, trophyRandom)));
+            state.putOfficer(refitting.withCarried(setup.rolls().refits().refitted(refitting, trophyRandom)));
         }
         if (!loserBeatenByPlayer || state.officer(loser.recordId()).carried().isEmpty()) {
             dealFreshReward(loser.recordId());
@@ -299,7 +299,7 @@ public final class OfficerTurn {
 
     private void dealFreshReward(int recordId) {
         Random rewardRandom = Seeds.derived(state.seed(), CHALLENGE_LOSS_SALT + state.officerTurn() * Seeds.GOLDEN_GAMMA + recordId);
-        state.putOfficer(OfficerStartingItems.dealt(state.officer(recordId), setup.startingItems(), rewardRandom));
+        state.putOfficer(OfficerStartingItems.dealt(state.officer(recordId), setup.rolls().startingItems(), rewardRandom));
     }
 
     private static AtlasOfficer withChallengeHistory(AtlasOfficer officer, String event, AtlasOfficer opponent) {
@@ -387,7 +387,7 @@ public final class OfficerTurn {
     }
 
     private float fightWeight(AtlasOfficer officer, IntentKind kind) {
-        return rules.intentWeight(officer.rankId(), officer.traitId(), kind) * setup.boons().fightWeightMult();
+        return rules.intentWeight(officer.rankId(), officer.traitId(), kind) * setup.rolls().boons().fightWeightMult();
     }
 
     private void noteDeclared(Intent intent) {
@@ -494,7 +494,7 @@ public final class OfficerTurn {
         int scavengers = Math.min(rules.scavengerCount(random), idle.size());
         for (AtlasOfficer officer : idle.subList(0, scavengers)) {
             Random lootRandom = Seeds.derived(state.seed(), SCAVENGE_SALT + state.officerTurn() * Seeds.GOLDEN_GAMMA + officer.recordId());
-            CarriedItem item = setup.boons().withScavengeDuplicates(setup.scavenges().roll(officer, lootRandom), lootRandom);
+            CarriedItem item = setup.rolls().boons().withScavengeDuplicates(setup.rolls().scavenges().roll(officer, lootRandom), lootRandom);
             if (item != null) {
                 state.putOfficer(officer.withCarried(CarriedItem.joined(officer.carried(), List.of(item))));
                 scavengerRecordIds.add(officer.recordId());

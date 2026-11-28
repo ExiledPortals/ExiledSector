@@ -7,9 +7,11 @@ import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.FlagshipCatalogue;
 import exiledsector.charts.officer.OfficerRank;
 import exiledsector.charts.officer.OfficerRanks;
+import exiledsector.charts.officer.OfficerRolls;
 import exiledsector.charts.officer.OfficerSeats;
 import exiledsector.charts.officer.ScavengeRoll;
 import exiledsector.charts.officer.StartingItemRoll;
+import exiledsector.charts.officer.TrophyRefit;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -98,16 +100,17 @@ final class TurnBoard {
     }
 
     static TurnSetup setup(TurnRules rules, IntentResolvers resolvers, AtlasCell openRunCell, Set<Integer> openRunOfficerIds) {
-        return new TurnSetup(rules, OfficerRanks.all(), resolvers, openRunCell, openRunOfficerIds, FlagshipCatalogue.NONE);
+        return new TurnSetup(rules, OfficerRanks.all(), resolvers, openRunCell, openRunOfficerIds, OfficerRolls.NONE);
     }
 
     static TurnSetup setup(TurnRules rules, StartingItemRoll startingItems) {
-        return new TurnSetup(rules, OfficerRanks.all(), IntentResolvers.ABSTRACT, null, Set.of(), FlagshipCatalogue.NONE, startingItems);
+        return new TurnSetup(rules, OfficerRanks.all(), IntentResolvers.ABSTRACT, null, Set.of(),
+                new OfficerRolls(FlagshipCatalogue.NONE, startingItems, ScavengeRoll.NONE, OfficerBoons.NONE, TrophyRefit.NONE));
     }
 
     static TurnSetup scavengingSetup(TurnRules rules, AtlasCell openRunCell, Set<Integer> openRunOfficerIds, ScavengeRoll scavenges) {
-        return new TurnSetup(rules, OfficerRanks.all(), IntentResolvers.ABSTRACT, openRunCell, openRunOfficerIds, FlagshipCatalogue.NONE,
-                StartingItemRoll.NONE, scavenges);
+        return new TurnSetup(rules, OfficerRanks.all(), IntentResolvers.ABSTRACT, openRunCell, openRunOfficerIds,
+                new OfficerRolls(FlagshipCatalogue.NONE, StartingItemRoll.NONE, scavenges, OfficerBoons.NONE, TrophyRefit.NONE));
     }
 
     static TurnResult take(AtlasState state, TurnCause cause, TurnSetup setup) {

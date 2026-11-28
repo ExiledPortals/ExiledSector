@@ -4,10 +4,12 @@ import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.FlagshipCatalogue;
 import exiledsector.charts.officer.OfficerBoardGenerator;
 import exiledsector.charts.officer.OfficerRank;
+import exiledsector.charts.officer.OfficerRolls;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -23,7 +25,7 @@ class OfficerFlagshipRepairTest {
     private static final FlagshipCatalogue NEW_CATALOGUE = (factionId, rankOrder, rankCount, random) -> rankOrder == rankCount - 1
             ? new FlagshipCatalogue.Flagship("onslaught", "onslaught_Elite")
             : new FlagshipCatalogue.Flagship("eagle", "eagle_Assault");
-    private static final TerritoryContext CONTEXT = new TerritoryContext(null, null, NEW_CATALOGUE);
+    private static final TerritoryContext CONTEXT = new TerritoryContext(null, null, Set.of(), OfficerRolls.of(NEW_CATALOGUE));
 
     private static AtlasState boardFromBeforeTheReroll() {
         AtlasState state = new AtlasState(TestBorders.SEED);
@@ -67,7 +69,7 @@ class OfficerFlagshipRepairTest {
         AtlasCell runCell = new AtlasCell(3, 2);
         AtlasOfficer fighting = state.officers().get(0);
         state.putOfficer(fighting.takingCommand(runCell, ""));
-        TerritoryContext duringRun = new TerritoryContext(null, runCell, NEW_CATALOGUE);
+        TerritoryContext duringRun = new TerritoryContext(null, runCell, Set.of(), OfficerRolls.of(NEW_CATALOGUE));
 
         assertFalse(OfficerFlagshipRepair.repair(state, RANKS, duringRun, OfficerFlagshipRepairTest::withoutShieldDMods));
         assertEquals("buffalo", state.officer(fighting.recordId()).flagshipHullId());

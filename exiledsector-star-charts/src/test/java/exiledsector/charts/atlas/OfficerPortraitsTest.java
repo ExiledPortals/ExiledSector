@@ -4,6 +4,7 @@ import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.FlagshipCatalogue;
 import exiledsector.charts.officer.OfficerBoardGenerator;
 import exiledsector.charts.officer.OfficerRank;
+import exiledsector.charts.officer.OfficerRolls;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -24,7 +25,7 @@ class OfficerPortraitsTest {
             new OfficerRank("admiral", 60, 50, 3, 1));
     private static final FlagshipCatalogue CATALOGUE = (factionId, rankOrder, rankCount, random) ->
             new FlagshipCatalogue.Flagship("eagle", "eagle_Assault");
-    private static final TerritoryContext CONTEXT = new TerritoryContext(null, null, CATALOGUE);
+    private static final TerritoryContext CONTEXT = new TerritoryContext(null, null, Set.of(), OfficerRolls.of(CATALOGUE));
     private static final String SHARED = "hegemony_0";
 
     private static List<String> portraits(String prefix, int count) {
@@ -100,7 +101,7 @@ class OfficerPortraitsTest {
         AtlasCell runCell = new AtlasCell(3, 2);
         AtlasOfficer fighting = state.officers().get(state.officers().size() - 1);
         state.putOfficer(fighting.takingCommand(runCell, ""));
-        TerritoryContext duringRun = new TerritoryContext(null, runCell, CATALOGUE);
+        TerritoryContext duringRun = new TerritoryContext(null, runCell, Set.of(), OfficerRolls.of(CATALOGUE));
 
         OfficerPortraits.assign(state, duringRun, source(20));
 

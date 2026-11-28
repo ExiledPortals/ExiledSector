@@ -1,8 +1,8 @@
 package exiledsector.charts.atlas;
 
 import exiledsector.charts.officer.AtlasOfficer;
-import exiledsector.charts.officer.FlagshipCatalogue;
 import exiledsector.charts.officer.OfficerRanks;
+import exiledsector.charts.officer.OfficerRolls;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -216,7 +216,7 @@ class AtlasTerritoryPlacerTest {
         AtlasState state = new AtlasState(SEED);
         AtlasGenerator generator = generator(state);
 
-        grow(generator, state, new TerritoryContext("pirates", null, FlagshipCatalogue.NONE), visible -> { });
+        grow(generator, state, new TerritoryContext("pirates", null, Set.of(), OfficerRolls.NONE), visible -> { });
 
         assertFalse(centres(state).isEmpty());
         assertTrue(state.officers().stream().filter(officer -> "pirates".equals(officer.factionId())).allMatch(AtlasOfficer::neverPlaced));
@@ -229,7 +229,7 @@ class AtlasTerritoryPlacerTest {
         grow(generator, state, TerritoryContext.NONE, visible -> { });
         assertTrue(state.claims().keySet().stream().anyMatch(cell -> "pirates".equals(state.claimedFaction(cell))));
 
-        grow(generator, state, new TerritoryContext("pirates", null, FlagshipCatalogue.NONE), visible -> {
+        grow(generator, state, new TerritoryContext("pirates", null, Set.of(), OfficerRolls.NONE), visible -> {
             state.claims().keySet().forEach(cell -> assertNotEquals("pirates", state.claimedFaction(cell), cell.toString()));
             assertTrue(state.officers().stream().filter(officer -> "pirates".equals(officer.factionId()))
                     .noneMatch(officer -> officer.isActive() || officer.hasFled()));

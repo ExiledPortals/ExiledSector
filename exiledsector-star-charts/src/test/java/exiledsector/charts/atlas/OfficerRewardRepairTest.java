@@ -4,9 +4,12 @@ import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.FlagshipCatalogue;
 import exiledsector.charts.officer.OfficerBoardGenerator;
 import exiledsector.charts.officer.OfficerRank;
+import exiledsector.charts.officer.OfficerRolls;
 import exiledsector.charts.officer.ScavengeRoll;
+import exiledsector.charts.officer.TrophyRefit;
 import exiledsector.charts.officer.reward.CarriedItem;
 import exiledsector.charts.officer.reward.RewardKind;
+import exiledsector.charts.officer.turn.OfficerBoons;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -24,8 +27,8 @@ class OfficerRewardRepairTest {
             new OfficerRank("admiral", 60, 50, 3, 1));
     private static final CarriedItem KERNELS = new CarriedItem(RewardKind.CRAFTING_ITEM, "kernel", null, 2);
     private static final CarriedItem WARDS = new CarriedItem(RewardKind.CRAFTING_ITEM, "ward", null, 1);
-    private static final TerritoryContext CONTEXT = new TerritoryContext(null, null, FlagshipCatalogue.NONE, (officer, random) -> WARDS,
-            ScavengeRoll.NONE, Set.of());
+    private static final TerritoryContext CONTEXT = new TerritoryContext(null, null, Set.of(),
+            new OfficerRolls(FlagshipCatalogue.NONE, (officer, random) -> WARDS, ScavengeRoll.NONE, OfficerBoons.NONE, TrophyRefit.NONE));
 
     private static List<AtlasOfficer> board(AtlasState state) {
         OfficerBoardGenerator.generate(TestBorders.SEED, RANKS, Map.of("hegemony", 1f), FlagshipCatalogue.NONE).forEach(state::putOfficer);
