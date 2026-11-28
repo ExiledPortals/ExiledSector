@@ -94,7 +94,9 @@ Done 2026-11-28: `SE/DealtDamage` (`register`, `onHullDamage`, `onEmpDamage`, `r
 
 `SE/DealtHullDamage:15`, `SE/flux/EmpDealtHardFluxVentListener:36` (DealtEmpRouter), `SE/special/SeraphHuntingListener:86` (DealtDamageRouter with drone aliasing). Same in-combat guard, `ensureEngineListener`, IdentityHashMap and forwarding; only the hull/EMP filter differs. Merge into `DealtDamage.register(dealer, receiver)` plus `alias(drone, firingShip)`. Decide whether drone damage should count for every receiver (today only Seraph's).
 
-### C3. Hit listener bases (tier 2)
+### C3. Hit listener bases (tier 2, done)
+Done 2026-11-28: the eight resolvers extend `SE/HitMixListener` (`EmpConversionListener` keeps its shield filter and calls `super.onHit`); the ten always-null modifiers extend `HitSideEffectListener`.
+
 Eight `onHit { HitMix.resolve(...) }` resolvers (`StrikecraftEmpListener:21`, `BeamEmpListener:22`, `DamageConversionListener:39`, `EmpConversionListener:33`, `HighExplosiveConversionListener:40`, `DamageTypeListener:34`, `EmpDamageListener:24`, charts `ChartEnemyDamageListener:53`) could extend a `HitMixListener`. Ten listeners implement `DamageDealtModifier` and always return null instead of extending `HitSideEffectListener` (`BallisticPierce`, `ConcussionShell`, `FlakBurst`, `Injunction`, `KillFluxVent`, `MissileSnare`, `ProjectileEcho`, `Refraction`, `Furor`, `HelplessKillFrenzy`).
 
 ### C4. Framework classes in the wrong package (tier 3)

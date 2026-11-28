@@ -4,16 +4,15 @@ import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import exiledsector.skills.HullSizeTable;
 import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.skills.skilleffect.HitSideEffectListener;
 import exiledsector.skills.skilleffect.ScaledBonus;
-import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
 
 import static exiledsector.skills.skilleffect.ScaledBonus.percent;
 
-final class FurorListener extends ShipCombatListener implements DamageDealtModifier, AdvanceableListener {
+final class FurorListener extends HitSideEffectListener implements AdvanceableListener {
 
     static final String RATE_OF_FIRE_PERCENT_KEY = "exiledSector_furorRateOfFirePercent";
     static final HullSizeTable DAMAGE_FOR_FULL_FUROR = new HullSizeTable(2000f, 2000f, 4000f, 8000f, 20000f, 20000f);
@@ -43,7 +42,7 @@ final class FurorListener extends ShipCombatListener implements DamageDealtModif
     }
 
     @Override
-    public String modifyDamageDealt(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
+    protected void onHit(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         if (target instanceof ShipAPI targetShip && !targetShip.isHulk() && !targetShip.isFighter() && CombatQueries.isHostile(ownerShip, targetShip)
                 && ownerIsAliveNotHulk()) {
             float maxPercent = magnitude(RATE_OF_FIRE_PERCENT_KEY);
@@ -51,7 +50,6 @@ final class FurorListener extends ShipCombatListener implements DamageDealtModif
             furorPercent = Math.min(maxPercent, furorPercent + gained);
             applyIfChanged();
         }
-        return null;
     }
 
     @Override

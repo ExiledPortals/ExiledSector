@@ -3,12 +3,11 @@ package exiledsector.skills.skilleffect.weapon;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
+import exiledsector.skills.skilleffect.HitSideEffectListener;
 import exiledsector.skills.skilleffect.KillWatch;
-import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
 
-final class HelplessKillFrenzyListener extends ShipCombatListener implements DamageDealtModifier, KillWatch.KillReaction {
+final class HelplessKillFrenzyListener extends HitSideEffectListener implements KillWatch.KillReaction {
 
     static final String STACKS_KEY = "exiledSector_helplessKillPirateFrenzyStacks";
 
@@ -20,11 +19,10 @@ final class HelplessKillFrenzyListener extends ShipCombatListener implements Dam
     }
 
     @Override
-    public String modifyDamageDealt(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
+    protected void onHit(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         if (target instanceof ShipAPI targetShip && HelplessShipDamageListener.isHelpless(targetShip)) {
             KillWatch.watch(ownerShip, targetShip);
         }
-        return null;
     }
 
     @Override

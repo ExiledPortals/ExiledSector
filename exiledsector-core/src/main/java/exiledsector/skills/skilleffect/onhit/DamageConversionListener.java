@@ -1,22 +1,19 @@
 package exiledsector.skills.skilleffect.onhit;
 
 import com.fs.starfarer.api.combat.BeamAPI;
-import com.fs.starfarer.api.combat.CombatEntityAPI;
-import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.skills.skilleffect.ArcWeapons;
 import exiledsector.skills.skilleffect.Chance;
 import exiledsector.skills.skilleffect.HitMix;
-import exiledsector.skills.skilleffect.HitSideEffectListener;
+import exiledsector.skills.skilleffect.HitMixListener;
 import exiledsector.skills.skilleffect.TypeShares;
-import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
 import java.util.Random;
 
-final class DamageConversionListener extends HitSideEffectListener implements HitMix.Resolver {
+final class DamageConversionListener extends HitMixListener {
 
     static final String ADAPTIVE_CHANCE_PERCENT_KEY = "exiledSector_adaptiveDamageTypeChancePercent";
 
@@ -32,11 +29,6 @@ final class DamageConversionListener extends HitSideEffectListener implements Hi
         super(ownerShip);
         this.random = random;
         this.arcWeapons = new ArcWeapons(ownerShip);
-    }
-
-    @Override
-    protected void onHit(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
-        HitMix.resolve(ownerShip, this, param, target, damage, point, shieldHit);
     }
 
     @Override
