@@ -33,8 +33,7 @@ public final class NodeGrantLinks implements NodeGrants.GrantLookup {
         if (socketedItemId == null || NpcItems.isNpcId(socketedItemId)) {
             return null;
         }
-        return ItemStore.lookup(socketedItemId) instanceof Subroutine subroutine && subroutine.subroutineKind() == SubroutineKind.MODSPEC_CACHE
-                ? subroutine : null;
+        return SubroutineKind.MODSPEC_CACHE.subroutineOf(ItemStore.lookup(socketedItemId));
     }
 
     @Override

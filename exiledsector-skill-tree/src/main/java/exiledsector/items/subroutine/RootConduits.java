@@ -70,9 +70,9 @@ public final class RootConduits {
             return null;
         }
         for (Map.Entry<String, String> socketed : new TreeMap<>(data.getSocketedItems()).entrySet()) {
-            if (data.isAllocated(socketed.getKey()) && ItemStore.lookup(socketed.getValue()) instanceof Subroutine subroutine
-                    && subroutine.subroutineKind() == SubroutineKind.ROOT_CONDUIT) {
-                return new Conduit(socketed.getKey(), subroutine.conduitAffinity(), cachedPath(data, socketed.getKey()));
+            Subroutine conduit = data.isAllocated(socketed.getKey()) ? SubroutineKind.ROOT_CONDUIT.subroutineOf(ItemStore.lookup(socketed.getValue())) : null;
+            if (conduit != null) {
+                return new Conduit(socketed.getKey(), conduit.conduitAffinity(), cachedPath(data, socketed.getKey()));
             }
         }
         return null;

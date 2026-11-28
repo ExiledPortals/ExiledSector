@@ -26,11 +26,11 @@ public final class SkillTreeIconLooks implements ItemIconLooks {
     }
 
     static CargoIconLook forDoctrine(Item item) {
-        if (!(item instanceof Subroutine subroutine) || subroutine.subroutineKind() != SubroutineKind.DOCTRINE
-                || !subroutine.iconPath().startsWith(DoctrineIconFx.STILL_PREFIX)) {
+        Subroutine doctrine = SubroutineKind.DOCTRINE.subroutineOf(item);
+        if (doctrine == null || !doctrine.iconPath().startsWith(DoctrineIconFx.STILL_PREFIX)) {
             return null;
         }
-        DoctrineArchive archive = DoctrineArchives.get(subroutine.definitionId());
+        DoctrineArchive archive = DoctrineArchives.get(doctrine.definitionId());
         if (archive == null || archive.factionId() == null) {
             return null;
         }

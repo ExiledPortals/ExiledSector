@@ -169,7 +169,7 @@ public final class SkillTreeLootSource implements LootSource, FleetDifficulty, M
         List<ItemData> shown = new ArrayList<>();
         List<ItemDefinition> doctrines = new ArrayList<>();
         for (ItemDefinition definition : ItemDefinitions.ofType(ItemType.SUBROUTINE)) {
-            if (SubroutineKind.of(definition) == SubroutineKind.DOCTRINE) {
+            if (SubroutineKind.DOCTRINE.matches(definition)) {
                 if (!DoctrineArchives.infested(definition.id())) {
                     doctrines.add(definition);
                 }

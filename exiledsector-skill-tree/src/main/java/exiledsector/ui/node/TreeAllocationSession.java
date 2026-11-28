@@ -37,7 +37,6 @@ import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.subroutine.Subroutine;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.items.subroutine.SubroutineRadius;
 import exiledsector.items.subroutine.SubroutineSocketLimits;
@@ -1032,8 +1031,7 @@ public final class TreeAllocationSession {
     }
 
     private static boolean holdsDoctrine(ShipSkillData skillData, SkillNode node) {
-        return ItemStore.lookup(skillData.getSocketedItem(node.getId())) instanceof Subroutine subroutine
-                && subroutine.subroutineKind() == SubroutineKind.DOCTRINE;
+        return SubroutineKind.DOCTRINE.matches(ItemStore.lookup(skillData.getSocketedItem(node.getId())));
     }
 
     private boolean apply(SkillNode node, BooleanSupplier change) {

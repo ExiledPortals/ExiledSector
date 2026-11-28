@@ -2,7 +2,6 @@ package exiledsector.items.subroutine.doctrine;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.items.subroutine.SubroutineKind;
@@ -136,11 +135,11 @@ public final class DoctrineOverrides {
             if (socket == null || !data.isAllocated(socket.getId())) {
                 continue;
             }
-            Item item = ItemStore.lookup(socketed.getValue());
-            if (item instanceof Subroutine subroutine && subroutine.subroutineKind() == SubroutineKind.DOCTRINE && subroutine.canSocketInto(socket)) {
-                DoctrineArchive archive = DoctrineArchives.get(subroutine.definitionId());
+            Subroutine doctrine = SubroutineKind.DOCTRINE.subroutineOf(ItemStore.lookup(socketed.getValue()));
+            if (doctrine != null && doctrine.canSocketInto(socket)) {
+                DoctrineArchive archive = DoctrineArchives.get(doctrine.definitionId());
                 if (archive != null) {
-                    return layerFor(data, socket, subroutine, archive, stamp);
+                    return layerFor(data, socket, doctrine, archive, stamp);
                 }
             }
         }
