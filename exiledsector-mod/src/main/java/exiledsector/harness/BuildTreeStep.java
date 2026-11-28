@@ -27,12 +27,13 @@ final class BuildTreeStep implements HarnessStep {
     private final String rootTypeId;
     private final List<String> goalTypeIds;
     private final int nodeLimit;
+    private final boolean fillsLeftoverPoints;
     private int goalIndex;
     private boolean allocatedThisPass;
     private boolean filling;
     private int filledNodes;
 
-    BuildTreeStep(String rootTypeId, List<String> goalTypeIds, int nodeLimit) {
+    BuildTreeStep(String rootTypeId, List<String> goalTypeIds, int nodeLimit, boolean fillsLeftoverPoints) {
         if (goalTypeIds.isEmpty()) {
             throw new IllegalArgumentException("buildTree needs at least one goal node type");
         }
@@ -42,6 +43,7 @@ final class BuildTreeStep implements HarnessStep {
         this.rootTypeId = rootTypeId;
         this.goalTypeIds = List.copyOf(goalTypeIds);
         this.nodeLimit = nodeLimit;
+        this.fillsLeftoverPoints = fillsLeftoverPoints;
     }
 
     @Override
@@ -77,7 +79,7 @@ final class BuildTreeStep implements HarnessStep {
                 return StepOutcome.running("allocating toward " + goalTypeIds.size() + " goals");
             }
         }
-        if (session.hasPointsLeft() && fillNearest(session)) {
+        if (fillsLeftoverPoints && session.hasPointsLeft() && fillNearest(session)) {
             filledNodes++;
             return StepOutcome.running("spending the points left on nearby nodes");
         }
@@ -88,8 +90,9 @@ final class BuildTreeStep implements HarnessStep {
         Map<String, Integer> allocatedByGoal = new LinkedHashMap<>();
         Set<String> goals = new LinkedHashSet<>(goalTypeIds);
         for (SkillNode node : SkillTree.topology().nodes()) {
-            if (session.isAllocated(node) && goals.contains(node.getType().getId())) {
-                allocatedByGoal.merge(node.getType().getId(), 1, Integer::sum);
+            String goal = goals.contains(node.getId()) ? node.getId() : node.getType().getId();
+            if (session.isAllocated(node) && goals.contains(goal)) {
+                allocatedByGoal.merge(goal, 1, Integer::sum);
             }
         }
         List<String> unreachedGoals = goals.stream().filter(goal -> !allocatedByGoal.containsKey(goal)).toList();
@@ -128,7 +131,8 @@ final class BuildTreeStep implements HarnessStep {
         SkillTreeTopology topology = SkillTree.topology();
         Map<String, Integer> distances = distancesFromAllocated(session, topology);
         List<SkillNode> candidates = topology.nodes().stream()
-                .filter(node -> node.getType().getId().equals(goalTypeId) && !session.isAllocated(node) && !session.isHidden(node)
+                .filter(node -> (node.getType().getId().equals(goalTypeId) || node.getId().equals(goalTypeId))
+                        && !session.isAllocated(node) && !session.isHidden(node)
                         && distances.containsKey(node.getId()))
                 .sorted(Comparator.comparingInt((SkillNode node) -> distances.get(node.getId())).thenComparing(SkillNode::getId))
                 .limit(CANDIDATES_TRIED)

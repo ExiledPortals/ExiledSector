@@ -54,15 +54,17 @@ final class ScreenTargets {
     static final String ATLAS_TERRITORY_PREFIX = "atlasTerritory:";
     static final String OFFICER_PREFIX = "officer:";
     static final String BATTLE_MARK_PREFIX = "battleMark:";
+    static final String VOLUME_PREFIX = "volume:";
     static final String DESCRIPTION = CENTRE + ", " + SKILL_TREE_BUTTON + ", " + HULL_ITEMS_BUTTON + ", " + NODE_PREFIX + "<node id or type>, "
             + ITEM_PREFIX + "<item definition id>, " + BUTTON_PREFIX + "<button text or custom data>, " + SECTION_PREFIX + "<section id>, "
-            + SCHEMATIC_PREFIX + "<refit schematic tier>, " + PANEL_PREFIX + "<plugin class>[#n], " + ATLAS_SYSTEM_PREFIX + "<n>, " + ATLAS_TERRITORY_PREFIX + "<n>, " + OFFICER_PREFIX + "<n>, " + BATTLE_MARK_PREFIX + "<n>, " + ATLAS_NODE_PREFIX + "<n>, " + CampaignTargets.DESCRIPTION + " or a screen point \"x,y\"";
+            + SCHEMATIC_PREFIX + "<refit schematic tier>, " + PANEL_PREFIX + "<plugin class>[#n], " + ATLAS_SYSTEM_PREFIX + "<n>, " + ATLAS_TERRITORY_PREFIX + "<n>, " + OFFICER_PREFIX + "<n>, " + BATTLE_MARK_PREFIX + "<n>, " + ATLAS_NODE_PREFIX + "<n>, " + VOLUME_PREFIX + "<volume on the hyperspace map>, " + CampaignTargets.DESCRIPTION + " or a screen point \"x,y\"";
     static final float HIDDEN_BEYOND = -5000f;
     static final Pattern PANEL = Pattern.compile("([A-Za-z0-9_$]+)(?:#([1-9]\\d*))?");
+    static final Pattern OPTION_NUMBER = Pattern.compile("^\\d+\\.\\s+");
     static final Pattern ORDINAL = Pattern.compile("[1-9]\\d*");
     static final Pattern POINT = Pattern.compile("(\\d+(?:\\.\\d+)?),\\s*(\\d+(?:\\.\\d+)?)");
     private static final List<String> PREFIXES = List.of(NODE_PREFIX, ITEM_PREFIX, BUTTON_PREFIX, SECTION_PREFIX, SCHEMATIC_PREFIX, PANEL_PREFIX,
-            ATLAS_SYSTEM_PREFIX, ATLAS_TERRITORY_PREFIX, OFFICER_PREFIX, BATTLE_MARK_PREFIX, ATLAS_NODE_PREFIX);
+            ATLAS_SYSTEM_PREFIX, ATLAS_TERRITORY_PREFIX, OFFICER_PREFIX, BATTLE_MARK_PREFIX, ATLAS_NODE_PREFIX, VOLUME_PREFIX);
 
     private ScreenTargets() {
     }
@@ -133,6 +135,12 @@ final class ScreenTargets {
         }
         if (target.startsWith(BATTLE_MARK_PREFIX)) {
             return nthInReadingOrder(atlasOrEmpty(AtlasScreen::battleMarkScreenCentres), Integer.parseInt(target.substring(BATTLE_MARK_PREFIX.length())));
+        }
+        if (target.startsWith(VOLUME_PREFIX)) {
+            ShownScreens.Shown shown = ShownScreens.top();
+            Vector2f centre = shown != null && shown.screen() instanceof SkillTreeCanvasPlugin canvas
+                    ? canvas.hyperspaceVolumeScreenCentre(target.substring(VOLUME_PREFIX.length())) : null;
+            return centre != null && onScreen(centre) ? centre : null;
         }
         if (target.startsWith(ATLAS_NODE_PREFIX)) {
             ShownScreens.Shown shown = ShownScreens.top();
@@ -256,9 +264,14 @@ final class ScreenTargets {
     private static Vector2f buttonCentre(String textStart) throws Throwable {
         String wanted = textStart.toLowerCase(Locale.ROOT);
         Object button = findShown(component -> component instanceof ButtonAPI candidate && candidate.getPosition().getX() > HIDDEN_BEYOND
-                && (startsWithIgnoringCase(candidate.getText(), wanted) || startsWithIgnoringCase(candidate.getCustomData(), wanted))
+                && (startsWithIgnoringCase(candidate.getText(), wanted) || startsWithIgnoringCase(unnumbered(candidate.getText()), wanted)
+                || startsWithIgnoringCase(candidate.getCustomData(), wanted))
                 && onScreen(new Vector2f(candidate.getPosition().getCenterX(), candidate.getPosition().getCenterY())));
         return button instanceof ButtonAPI found ? onScreenOrNull(found.getPosition()) : null;
+    }
+
+    static String unnumbered(String optionText) {
+        return optionText == null ? null : OPTION_NUMBER.matcher(optionText).replaceFirst("");
     }
 
     private static boolean startsWithIgnoringCase(Object labelOrData, String wanted) {

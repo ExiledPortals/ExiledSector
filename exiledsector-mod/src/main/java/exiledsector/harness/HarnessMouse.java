@@ -14,6 +14,7 @@ final class HarnessMouse {
     static final int LEFT_BUTTON_MASK = 1 << 10;
     static final int RIGHT_BUTTON_MASK = 1 << 12;
     static final int CONTROL_KEY = 17;
+    static final int SHIFT_KEY = 16;
     static final int CALIBRATION_STRIDE = 200;
     static final int SETTLE_FRAMES = 3;
     static final float[] DESKTOP_SCALES = {1f, 1.25f, 1.5f, 1.75f, 2f, 2.25f, 2.5f, 3f};

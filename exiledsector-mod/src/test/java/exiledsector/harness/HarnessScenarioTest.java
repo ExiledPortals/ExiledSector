@@ -216,6 +216,34 @@ class HarnessScenarioTest {
     }
 
     @Test
+    void ruleDialogStepsParseTheirTriggerKeyAndValue() throws JSONException {
+        HarnessScenario scenario = HarnessScenario.parse("""
+                {"steps": [
+                  {"step": "openRuleDialog", "trigger": "SierraConvOpen"},
+                  {"step": "setMemory", "key": "$global.sotf_timeWithSierra", "value": 200},
+                  {"step": "setMemory", "key": "$global.exiledSector_sierraTinkeredPledge", "value": false}
+                ]}""");
+
+        List<String> names = scenario.steps().stream().map(HarnessStep::name).toList();
+        assertEquals(List.of("openRuleDialog SierraConvOpen", "setMemory $sotf_timeWithSierra = 200.0", "setMemory $exiledSector_sierraTinkeredPledge = false"), names);
+    }
+
+    @Test
+    void ruleDialogStepsRejectMissingTriggersAndNonGlobalKeys() {
+        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"openRuleDialog\", \"trigger\": \" \"}]}"));
+        assertThrows(IllegalArgumentException.class,
+                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"setMemory\", \"key\": \"$player.flag\", \"value\": true}]}"));
+        assertThrows(IllegalArgumentException.class,
+                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"setMemory\", \"key\": \"$global.flag\", \"value\": [1]}]}"));
+    }
+
+    @Test
+    void dialogOptionNumbersAreIgnoredWhenMatchingButtonText() {
+        assertEquals("Anything on your mind?", ScreenTargets.unnumbered("2. Anything on your mind?"));
+        assertEquals("Close", ScreenTargets.unnumbered("Close"));
+    }
+
+    @Test
     void campaignMovementStepsRejectUnknownTargets() {
         assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveFleet\", \"to\": \"somewhere\"}]}"));
         assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveFleet\", \"to\": \"fleet: \"}]}"));
@@ -238,6 +266,7 @@ class HarnessScenarioTest {
                   {"step": "click"},
                   {"step": "click", "ctrl": true},
                   {"step": "click", "button": "right"},
+                  {"step": "click", "ctrl": true, "shift": true},
                   {"step": "moveMouse", "to": "item:wormhole_anchor_hegemony"},
                   {"step": "moveMouse", "to": "hullItemsButton"},
                   {"step": "moveMouse", "to": "section:armor_plating"},
@@ -249,6 +278,7 @@ class HarnessScenarioTest {
                   {"step": "moveMouse", "to": "officer:2"},
                   {"step": "moveMouse", "to": "battleMark:1"},
                   {"step": "moveMouse", "to": "atlasNode:12"},
+                  {"step": "moveMouse", "to": "volume:melodic"},
                   {"step": "drag", "to": "300,500", "seconds": 1.5},
                   {"step": "drag", "to": "centre", "button": "right"},
                   {"step": "scroll", "notches": 12, "seconds": 3},
@@ -257,10 +287,10 @@ class HarnessScenarioTest {
 
         List<String> names = scenario.steps().stream().map(HarnessStep::name).toList();
         assertEquals(List.of("openRefit ISS Tereshkova III", "moveMouse to skillTreeButton over 0.8 s", "moveMouse to node:root_high_tech over 0.0 s",
-                "moveMouse to 1250, 420.5 over 1.0 s", "click", "ctrl-click", "click right",
+                "moveMouse to 1250, 420.5 over 1.0 s", "click", "ctrl-click", "click right", "ctrl-shift-click",
                 "moveMouse to item:wormhole_anchor_hegemony over 0.0 s", "moveMouse to hullItemsButton over 0.0 s",
                 "moveMouse to section:armor_plating over 0.0 s", "moveMouse to schematic:standard over 0.0 s", "moveMouse to button:Apply over 0.0 s",
-                "moveMouse to panel:IconTileCell#2 over 0.0 s", "moveMouse to atlasSystem:1 over 0.0 s", "moveMouse to atlasTerritory:3 over 0.0 s", "moveMouse to officer:2 over 0.0 s", "moveMouse to battleMark:1 over 0.0 s", "moveMouse to atlasNode:12 over 0.0 s", "drag to 300,500 over 1.5 s", "right-drag to centre over 0.0 s","scroll out 12 notches over 3.0 s", "scroll in 1 notches over 0.0 s"), names);
+                "moveMouse to panel:IconTileCell#2 over 0.0 s", "moveMouse to atlasSystem:1 over 0.0 s", "moveMouse to atlasTerritory:3 over 0.0 s", "moveMouse to officer:2 over 0.0 s", "moveMouse to battleMark:1 over 0.0 s", "moveMouse to atlasNode:12 over 0.0 s", "moveMouse to volume:melodic over 0.0 s", "drag to 300,500 over 1.5 s", "right-drag to centre over 0.0 s","scroll out 12 notches over 3.0 s", "scroll in 1 notches over 0.0 s"), names);
     }
 
     @Test
@@ -275,6 +305,7 @@ class HarnessScenarioTest {
         assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"officer:0\"}]}"));
         assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"battleMark:\"}]}"));
         assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"atlasNode:first\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"volume:\"}]}"));
         assertThrows(IllegalArgumentException.class,
                 () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"centre\", \"seconds\": -1}]}"));
         assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"scroll\", \"direction\": \"up\"}]}"));

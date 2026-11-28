@@ -144,6 +144,10 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         return nodeDrawer.screenCentre(layers(), node);
     }
 
+    public Vector2f hyperspaceVolumeScreenCentre(String volume) {
+        return hyperspaceMode.anchorScreenCentre(volume, canvasPosition);
+    }
+
     @Override
     public CanvasCamera camera() {
         return camera;

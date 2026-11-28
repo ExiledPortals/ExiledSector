@@ -9,6 +9,7 @@ import exiledsector.ui.CanvasCamera;
 import exiledsector.ui.SkillTreeSounds;
 import exiledsector.ui.SmoothZoom;
 import exiledsector.ui.TreeViewport;
+import org.lwjgl.util.vector.Vector2f;
 
 import java.util.HashSet;
 import java.util.List;
@@ -91,6 +92,16 @@ public final class HyperspaceMode {
         if (hyperspaceTransition.isActive()) {
             ghostFlights.advance(amount);
         }
+    }
+
+    public Vector2f anchorScreenCentre(String volume, PositionAPI canvasPosition) {
+        if (!hyperspaceTransition.isOnMap() || canvasPosition == null) {
+            return null;
+        }
+        TreeViewport viewport = camera.viewport(canvasPosition);
+        return anchors.stream().filter(anchor -> anchor.volume().equals(volume)).findFirst()
+                .map(anchor -> new Vector2f(viewport.screenX(anchor.x()), viewport.screenY(anchor.y())))
+                .orElse(null);
     }
 
     static boolean isLocked(Set<String> lockedVolumes, String volume) {
