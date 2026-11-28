@@ -11,7 +11,6 @@ import com.fs.starfarer.api.ui.UIPanelAPI;
 import exiledsector.ui.SkillTreeRefitButton;
 import exiledsector.ui.util.ClickSwallow;
 import exiledsector.ui.util.Rects;
-import org.apache.log4j.Logger;
 
 import java.util.List;
 
@@ -19,9 +18,8 @@ import static exiledsector.ui.refit.UiReflection.call;
 
 final class SkillTreeChipClickTarget extends BaseCustomUIPanelPlugin {
 
-    private static final Logger LOG = Logger.getLogger(SkillTreeChipClickTarget.class);
-
-    private static boolean failed;
+    private static final InjectionGuard GUARD = new InjectionGuard(SkillTreeChipClickTarget.class,
+            "[ExiledSector] Opening the skill tree by clicking its hull mod failed, so it is off until the game restarts; use the refit button instead");
 
     private Object modList;
     private UIComponentAPI chipRow;
@@ -29,12 +27,13 @@ final class SkillTreeChipClickTarget extends BaseCustomUIPanelPlugin {
     private final ClickSwallow clickSwallow = new ClickSwallow();
 
     static void attach(Object modWidget, Object modList, Object chipRow) {
-        if (failed || !(modWidget instanceof UIPanelAPI widget)) return;
+        if (GUARD.failed() || !(modWidget instanceof UIPanelAPI widget)) return;
         try {
             UIComponentAPI chipRowComponent = chipRow instanceof UIComponentAPI component && modList instanceof UIComponentAPI ? component : null;
             ButtonAPI chipIcon = chipRowComponent == null ? null : iconOf(chipRowComponent);
             PositionAPI widgetPosition = widget.getPosition();
-            CustomPanelAPI overlay = existing(widget);
+            List<CustomPanelAPI> existing = UiReflection.childPanelsWithPlugin(widget, SkillTreeChipClickTarget.class);
+            CustomPanelAPI overlay = existing.isEmpty() ? null : existing.get(0);
             SkillTreeChipClickTarget clickTarget;
             if (overlay == null) {
                 if (chipIcon == null) return;
@@ -49,7 +48,7 @@ final class SkillTreeChipClickTarget extends BaseCustomUIPanelPlugin {
             clickTarget.chipRow = chipIcon == null ? null : chipRowComponent;
             clickTarget.chipIcon = chipIcon;
         } catch (Throwable e) {
-            disable(e);
+            GUARD.disable(e);
         }
     }
 
@@ -63,26 +62,12 @@ final class SkillTreeChipClickTarget extends BaseCustomUIPanelPlugin {
     }
 
     static void resetForTests() {
-        failed = false;
-    }
-
-    private static CustomPanelAPI existing(UIPanelAPI widget) throws Throwable {
-        for (Object child : UiReflection.children(widget)) {
-            if (child instanceof CustomPanelAPI panel && panel.getPlugin() instanceof SkillTreeChipClickTarget) {
-                return panel;
-            }
-        }
-        return null;
-    }
-
-    private static void disable(Throwable e) {
-        failed = true;
-        LOG.error("[ExiledSector] Opening the skill tree by clicking its hull mod failed, so it is off until the game restarts; use the refit button instead", e);
+        GUARD.reset();
     }
 
     @Override
     public void processInput(List<InputEventAPI> events) {
-        if (failed) return;
+        if (GUARD.failed()) return;
         for (InputEventAPI event : events) {
             if (event.isLMBUpEvent()) {
                 clickSwallow.released(event);
@@ -100,7 +85,7 @@ final class SkillTreeChipClickTarget extends BaseCustomUIPanelPlugin {
                     && contains(chipIcon.getPosition(), x, y)
                     && call(modList, "getItems") instanceof List<?> modRows && modRows.contains(chipRow);
         } catch (Throwable e) {
-            disable(e);
+            GUARD.disable(e);
             return false;
         }
     }
@@ -109,7 +94,7 @@ final class SkillTreeChipClickTarget extends BaseCustomUIPanelPlugin {
         try {
             return SkillTreeRefitButton.openPanel(event);
         } catch (RuntimeException | LinkageError e) {
-            disable(e);
+            GUARD.disable(e);
             return false;
         }
     }

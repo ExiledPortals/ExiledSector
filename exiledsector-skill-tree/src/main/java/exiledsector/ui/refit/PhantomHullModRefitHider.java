@@ -14,7 +14,6 @@ import com.fs.starfarer.api.ui.UIComponentAPI;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.skills.InstalledHullMods;
 import exiledsector.skills.PhantomHullModStatus;
-import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,10 +22,10 @@ import static exiledsector.ui.refit.UiReflection.call;
 
 public class PhantomHullModRefitHider implements CharacterStatsRefreshListener {
 
-    private static final Logger LOG = Logger.getLogger(PhantomHullModRefitHider.class);
     static final int MAX_VISIBLE_ROWS = 10;
 
-    private static boolean failed;
+    private static final InjectionGuard GUARD = new InjectionGuard(PhantomHullModRefitHider.class,
+            "[ExiledSector] Could not hide phantom hull mods in the refit screen; they stay visible until the game is restarted");
     private static HideOnce pendingHide;
 
     @Override
@@ -42,7 +41,7 @@ public class PhantomHullModRefitHider implements CharacterStatsRefreshListener {
     }
 
     public static void requestRefresh() {
-        if (failed || Global.getCurrentState() != GameState.CAMPAIGN) return;
+        if (GUARD.failed() || Global.getCurrentState() != GameState.CAMPAIGN) return;
         SectorAPI sector = Global.getSector();
         if (sector == null || pendingHide != null && !pendingHide.done && sector.hasTransientScript(HideOnce.class)) return;
         pendingHide = new HideOnce();
@@ -50,19 +49,18 @@ public class PhantomHullModRefitHider implements CharacterStatsRefreshListener {
     }
 
     static void resetForTests() {
-        failed = false;
+        GUARD.reset();
         pendingHide = null;
         SkillTreeChipClickTarget.resetForTests();
         RefitButtonColumn.resetForTests();
     }
 
     private static void hideInRefitScreen(CampaignUIAPI campaignUI) {
-        if (failed) return;
+        if (GUARD.failed()) return;
         try {
             hidePhantomRows(UiReflection.coreUI(campaignUI));
         } catch (Throwable e) {
-            failed = true;
-            LOG.error("[ExiledSector] Could not hide phantom hull mods in the refit screen; they stay visible until the game is restarted", e);
+            GUARD.disable(e);
         }
     }
 

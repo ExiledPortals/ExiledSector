@@ -2,6 +2,7 @@ package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
+import com.fs.starfarer.api.ui.CustomPanelAPI;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -133,6 +134,17 @@ public final class UiReflection {
 
     public static List<?> children(Object panel) throws Throwable {
         return call(panel, "getChildrenNonCopy") instanceof List<?> children ? children : List.of();
+    }
+
+    public static List<CustomPanelAPI> childPanelsWithPlugin(Object panel, Class<?> pluginType) throws Throwable {
+        List<CustomPanelAPI> panels = List.of();
+        for (Object child : children(panel)) {
+            if (child instanceof CustomPanelAPI childPanel && pluginType.isInstance(childPanel.getPlugin())) {
+                if (panels.isEmpty()) panels = new ArrayList<>();
+                panels.add(childPanel);
+            }
+        }
+        return panels;
     }
 
     public static Object childWithMethod(Object panel, String name, int parameterCount) throws Throwable {
