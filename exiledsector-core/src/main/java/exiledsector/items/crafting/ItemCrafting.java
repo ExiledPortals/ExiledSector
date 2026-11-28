@@ -7,7 +7,6 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
-import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.UseVerdict;
 import exiledsector.items.crafting.material.CraftingInhibitor;
@@ -362,8 +361,7 @@ public final class ItemCrafting {
     }
 
     static List<CorruptionOutcome> corruptionOutcomes(Item item) {
-        ItemTypeSupport support = ItemTypes.of(item.type());
-        return support == null ? CorruptionOutcome.NANOSWARM_OUTCOMES : support.corruptionOutcomes(item);
+        return ItemTypes.supportOf(item.type()).corruptionOutcomes(item);
     }
 
     static boolean replaceImplicit(Item item, Random random) {

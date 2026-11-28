@@ -46,9 +46,8 @@ public class ItemPlugin extends AnimatedCargoItemPlugin {
 
     @Override
     public int getPrice(MarketAPI market, SubmarketAPI submarket) {
-        ItemTypeSupport support = previewItem == null ? null : ItemTypes.of(previewItem.type());
         boolean forSale = stack != null && ItemData.isMarketListing(stack.getSpecialDataIfSpecial());
-        Integer price = support == null ? null : support.cargoPrice(previewItem, forSale);
+        Integer price = previewItem == null ? null : ItemTypes.supportOf(previewItem.type()).cargoPrice(previewItem, forSale);
         return price == null ? super.getPrice(market, submarket) : price;
     }
 

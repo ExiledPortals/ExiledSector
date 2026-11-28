@@ -74,9 +74,7 @@ public abstract class Item {
     public static Item create(String id, String definitionId, long seed, List<RolledModifier> explicitModifiers) {
         ItemDefinition definition = ItemDefinitions.get(definitionId);
         ItemType type = definition == null ? null : definition.type();
-        ItemTypeSupport support = ItemTypes.of(type);
-        return support == null ? new UnresolvedItem(id, definitionId, seed, explicitModifiers)
-                : support.create(id, definitionId, seed, explicitModifiers);
+        return ItemTypes.supportOf(type).create(id, definitionId, seed, explicitModifiers);
     }
 
     public static Item create(String id, String definitionId, long seed, List<RolledModifier> explicitModifiers, ItemTraits traits) {
@@ -128,8 +126,7 @@ public abstract class Item {
         if (definedType == type()) {
             return this;
         }
-        ItemTypeSupport support = ItemTypes.of(definedType);
-        return support == null ? new UnresolvedItem(this) : support.convert(this);
+        return ItemTypes.supportOf(definedType).convert(this);
     }
 
     public ItemKind kind() {

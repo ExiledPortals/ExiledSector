@@ -107,7 +107,9 @@ Eight `onHit { HitMix.resolve(...) }` resolvers (`StrikecraftEmpListener:21`, `B
 
 ## D. Core
 
-### D1. Null-object ItemTypeSupport (tier 2)
+### D1. Null-object ItemTypeSupport (tier 2, done)
+Done 2026-11-28: `items/UnregisteredItemType` and `ItemTypes.supportOf`, which never returns null; the `ItemTypes` helpers and the callers listed below go through it, tested by `ItemTypesTest`.
+
 `core/items/ItemTypes.java:29-117` has 12 methods of the shape `support == null ? <default> : support.x()`, restating every interface default, and callers repeat it (`Item:77,131`, `ItemData:42`, `ItemPlugin:49`, `ItemUnlock:57,92`, `AffixLayout:51,56`, `ItemCrafting:365`). An `UnregisteredItemType` that overrides only `available`, `create`/`convert` and `takesCraftingItem` lets `supportOf` never return null and says in one place what a switched-off domain means for an item type. Keep `of()` for `ItemDefinitions.support()`.
 
 ### D2. NodeRequirements tags beside their tests (tier 2, done)

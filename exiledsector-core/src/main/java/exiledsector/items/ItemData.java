@@ -39,8 +39,7 @@ public record ItemData(String definitionId, long seed, List<RolledModifier> expl
     }
 
     private static ItemTraits traitsAt(ItemDefinition definition, long seed, ItemRoll resolvedRoll) {
-        ItemTypeSupport support = ItemTypes.of(definition.type());
-        return support == null || !resolvedRoll.hasTier() ? null : support.traitsAtTier(definition, seed, resolvedRoll.tier());
+        return resolvedRoll.hasTier() ? ItemTypes.supportOf(definition.type()).traitsAtTier(definition, seed, resolvedRoll.tier()) : null;
     }
 
     public static ItemData of(Item item) {
