@@ -31,11 +31,11 @@ final class MoveMouseStep implements HarnessStep {
     public StepOutcome advance(StepContext context) throws Throwable {
         if (!HarnessMouse.isCalibrated()) {
             String failure = HarnessMouse.calibrate();
-            return failure == null ? new StepOutcome(false, false, "calibrating the cursor") : StepOutcome.failed(failure);
+            return failure == null ? StepOutcome.running("calibrating the cursor") : StepOutcome.failed(failure);
         }
         Vector2f goal = ScreenTargets.locate(target);
         if (goal == null) {
-            return new StepOutcome(false, false, target + " never appeared on screen");
+            return StepOutcome.running(target + " never appeared on screen");
         }
         if (start == null) {
             start = HarnessMouse.position();
@@ -48,7 +48,7 @@ final class MoveMouseStep implements HarnessStep {
         if (progress >= 1f && Math.abs(now.x - goal.x) <= ARRIVAL_TOLERANCE && Math.abs(now.y - goal.y) <= ARRIVAL_TOLERANCE) {
             return StepOutcome.passed("the cursor reached " + target + " at " + Math.round(goal.x) + ", " + Math.round(goal.y));
         }
-        return new StepOutcome(false, false, "the cursor never settled on " + target + "; it is at " + Math.round(now.x) + ", " + Math.round(now.y));
+        return StepOutcome.running("the cursor never settled on " + target + "; it is at " + Math.round(now.x) + ", " + Math.round(now.y));
     }
 
     @Override

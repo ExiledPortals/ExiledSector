@@ -1,9 +1,8 @@
 package exiledsector.harness;
 
-import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 
-final class SaveGameStep implements HarnessStep {
+final class SaveGameStep extends CampaignStep {
 
     @Override
     public String name() {
@@ -11,10 +10,7 @@ final class SaveGameStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        if (Global.getCurrentState() != GameState.CAMPAIGN) {
-            return StepOutcome.failed("saveGame only works in the campaign");
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         if (!Global.getSector().getCampaignUI().cmdSave()) {
             return StepOutcome.failed("the campaign refused to save; the game log has its message");
         }

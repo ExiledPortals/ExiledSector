@@ -52,7 +52,7 @@ final class PassDaysStep implements HarnessStep {
         HarnessCampaign.unpause(sector);
         timeSkip.keepRunning();
         String blocked = sector.getCampaignUI().isShowingDialog() ? ", held up by an open dialog" : "";
-        return new StepOutcome(false, false, "passed " + Math.round(passed * 10f) / 10f + " of " + days + " days" + blocked);
+        return StepOutcome.running("passed " + Math.round(passed * 10f) / 10f + " of " + days + " days" + blocked);
     }
 
     @Override

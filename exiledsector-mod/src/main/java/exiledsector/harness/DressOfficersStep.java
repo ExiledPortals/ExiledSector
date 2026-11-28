@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-final class DressOfficersStep implements HarnessStep {
+final class DressOfficersStep extends CampaignStep {
 
     static final long DRESS_SEED = 7L;
     static final int ROLLS_PER_REWARD = 8;
@@ -38,11 +38,7 @@ final class DressOfficersStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign("dressOfficers");
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         AtlasState state = AtlasState.get(Global.getSector());
         StartingItemRoll roll = OfficerStartingItems.forSector(Global.getSector());
         Random random = new Random(seed);

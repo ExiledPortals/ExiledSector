@@ -8,7 +8,7 @@ import exiledsector.ui.refit.CoreUiDismissal;
 import java.util.Arrays;
 import java.util.Locale;
 
-final class OpenCoreTabStep implements HarnessStep {
+final class OpenCoreTabStep extends CampaignStep {
 
     private final CoreUITabId tab;
     private boolean tabRequested;
@@ -32,11 +32,7 @@ final class OpenCoreTabStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign("openCoreTab");
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         CampaignUIAPI campaignUi = Global.getSector().getCampaignUI();
         if (context.firstFrame()) {
             if (campaignUi.getCurrentCoreTab() != null && campaignUi.getCurrentCoreTab() != tab && !CoreUiDismissal.dismiss(campaignUi)) {
@@ -49,7 +45,7 @@ final class OpenCoreTabStep implements HarnessStep {
                 return StepOutcome.passed("the " + tab + " tab was already open");
             }
             if (campaignUi.getCurrentCoreTab() != null) {
-                return new StepOutcome(false, false, "the open " + campaignUi.getCurrentCoreTab() + " screen never closed");
+                return StepOutcome.running("the open " + campaignUi.getCurrentCoreTab() + " screen never closed");
             }
             campaignUi.showCoreUITab(tab);
             tabRequested = true;
@@ -57,6 +53,6 @@ final class OpenCoreTabStep implements HarnessStep {
         }
         return campaignUi.getCurrentCoreTab() == tab
                 ? StepOutcome.passed("the " + tab + " tab opened")
-                : new StepOutcome(false, false, "the " + tab + " tab never opened");
+                : StepOutcome.running("the " + tab + " tab never opened");
     }
 }

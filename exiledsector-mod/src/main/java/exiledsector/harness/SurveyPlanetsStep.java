@@ -7,7 +7,7 @@ import com.fs.starfarer.api.util.Misc;
 import java.util.ArrayList;
 import java.util.List;
 
-final class SurveyPlanetsStep implements HarnessStep {
+final class SurveyPlanetsStep extends CampaignStep {
 
     @Override
     public String name() {
@@ -15,11 +15,7 @@ final class SurveyPlanetsStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign(name());
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         List<String> surveyed = new ArrayList<>();
         for (PlanetAPI planet : Global.getSector().getPlayerFleet().getContainingLocation().getPlanets()) {
             if (planet.getMarket() != null && !planet.isStar()) {

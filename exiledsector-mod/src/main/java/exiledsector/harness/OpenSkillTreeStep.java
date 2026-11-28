@@ -52,7 +52,7 @@ final class OpenSkillTreeStep implements HarnessStep {
         if (!refitRequested) {
             CampaignUIAPI campaignUi = Global.getSector().getCampaignUI();
             if (campaignUi.getCurrentCoreTab() != null) {
-                return new StepOutcome(false, false, "the open " + campaignUi.getCurrentCoreTab() + " screen never closed");
+                return StepOutcome.running("the open " + campaignUi.getCurrentCoreTab() + " screen never closed");
             }
             campaignUi.showCoreUITab(CoreUITabId.REFIT, member);
             refitRequested = true;
@@ -61,18 +61,18 @@ final class OpenSkillTreeStep implements HarnessStep {
         if (!openTree) {
             return Global.getSector().getCampaignUI().getCurrentCoreTab() == CoreUITabId.REFIT
                     ? StepOutcome.passed("the refit screen opened on " + shipName())
-                    : new StepOutcome(false, false, "the refit screen never opened on " + shipName());
+                    : StepOutcome.running("the refit screen never opened on " + shipName());
         }
         if (!panelRequested) {
             panelRequested = SkillTreeRefitButton.openPanel(null);
-            return new StepOutcome(false, false, "the refit screen never accepted the skill tree button for " + shipName());
+            return StepOutcome.running("the refit screen never accepted the skill tree button for " + shipName());
         }
         ShownScreens.Shown shown = ShownScreens.top();
         if (shown != null && shown.screen() instanceof SkillTreeCanvasPlugin) {
             String openedLine = context.log().lastLineContaining("[perf] Skill tree opened", context.firstLogLine());
             return StepOutcome.passed(shipName() + (openedLine == null ? "" : ": " + openedLine));
         }
-        return new StepOutcome(false, false, "the skill tree for " + shipName() + " never appeared");
+        return StepOutcome.running("the skill tree for " + shipName() + " never appeared");
     }
 
     private String shipName() {

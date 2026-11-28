@@ -19,7 +19,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-final class ExpectPhasedPlanetStep implements HarnessStep {
+final class ExpectPhasedPlanetStep extends CampaignStep {
 
     static final String PLANET_DATA = "phasedPlanet";
 
@@ -29,11 +29,7 @@ final class ExpectPhasedPlanetStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) throws JSONException {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign(name());
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) throws JSONException {
         SectorAPI sector = Global.getSector();
         MarketAPI market = HarnessCampaign.gateMarket(sector);
         if (market == null || market.getStarSystem() == null) {

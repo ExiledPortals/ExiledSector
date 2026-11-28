@@ -4,15 +4,13 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.econ.CommoditySpecAPI;
 
-final class AddCargoStep implements HarnessStep {
+final class AddCargoStep extends CampaignStep {
 
     private final String commodityId;
     private final int amount;
 
     AddCargoStep(String commodityId, int amount) {
-        if (amount < 1) {
-            throw new IllegalArgumentException("addCargo needs an amount of at least 1, not " + amount);
-        }
+        HarnessScenario.requirePositive("addCargo needs an amount", amount);
         this.commodityId = commodityId;
         this.amount = amount;
     }
@@ -23,11 +21,7 @@ final class AddCargoStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign("addCargo");
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         if (!commodityExists(commodityId)) {
             return StepOutcome.failed("no commodity \"" + commodityId + "\"");
         }

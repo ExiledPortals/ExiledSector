@@ -3,7 +3,7 @@ package exiledsector.harness;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 
-final class TransponderStep implements HarnessStep {
+final class TransponderStep extends CampaignStep {
 
     private final boolean on;
 
@@ -17,11 +17,7 @@ final class TransponderStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign("transponder");
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
         playerFleet.setTransponderOn(on);
         return StepOutcome.passed("turned the player fleet's transponder " + (on ? "on" : "off"));

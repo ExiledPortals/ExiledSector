@@ -121,10 +121,10 @@ final class OpenChartStep implements HarnessStep {
         CampaignFleetAPI playerFleet = sector.getPlayerFleet();
         StarSystemAPI system = sector.getStarSystem(run.systemId());
         if (playerFleet.isInHyperspaceTransition()) {
-            return new StepOutcome(false, false, "the player fleet is still jumping into run " + run.runId());
+            return StepOutcome.running("the player fleet is still jumping into run " + run.runId());
         }
         if (system == null || playerFleet.getContainingLocation() != system) {
-            return new StepOutcome(false, false, "the player fleet is in " + playerFleet.getContainingLocation().getName() + ", not run " + run.runId());
+            return StepOutcome.running("the player fleet is in " + playerFleet.getContainingLocation().getName() + ", not run " + run.runId());
         }
         context.results().addData("chartRun", runData(run, system));
         List<String> dropped = options.anomalies().stream().filter(anomalyId -> !run.anomalyIds().contains(anomalyId)).toList();

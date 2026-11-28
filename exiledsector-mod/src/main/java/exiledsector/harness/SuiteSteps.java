@@ -29,7 +29,7 @@ final class SuiteSteps {
     private SuiteSteps() {
     }
 
-    static final class CaptureBaselineStep implements HarnessStep {
+    static final class CaptureBaselineStep extends CampaignStep {
 
         private final Baseline baseline;
 
@@ -43,11 +43,7 @@ final class SuiteSteps {
         }
 
         @Override
-        public StepOutcome advance(StepContext context) throws Throwable {
-            StepOutcome notInCampaign = HarnessCampaign.notInCampaign(name());
-            if (notInCampaign != null) {
-                return notInCampaign;
-            }
+        protected StepOutcome advanceInCampaign(StepContext context) throws Throwable {
             baseline.captured = HarnessBaseline.capture(Global.getSector());
             return StepOutcome.passed("baseline " + baseline.captured.describe());
         }
@@ -101,20 +97,20 @@ final class SuiteSteps {
             }
             if (Global.getCurrentState() == GameState.COMBAT) {
                 endCombat();
-                return new StepOutcome(false, false, "ending combat");
+                return StepOutcome.running("ending combat");
             }
             SectorAPI sector = Global.getSector();
             InteractionDialogAPI dialog = sector.getCampaignUI().getCurrentInteractionDialog();
             if (dialog != null) {
                 dialog.dismiss();
-                return new StepOutcome(false, false, "closing the interaction dialog");
+                return StepOutcome.running("closing the interaction dialog");
             }
             if (restoredAtSeconds < 0f) {
                 captured.restore(sector);
                 closeRun(sector);
                 ChartAnomalies.forgetHookFailures();
                 restoredAtSeconds = context.seconds();
-                return new StepOutcome(false, false, "restored the baseline");
+                return StepOutcome.running("restored the baseline");
             }
             ChartRun stillOpen = ChartRuns.live();
             List<String> leaks = captured.leaks(sector);
@@ -122,7 +118,7 @@ final class SuiteSteps {
                 return finish(context, StepOutcome.passed("restored the baseline with nothing left behind"));
             }
             if (context.seconds() - restoredAtSeconds < LEAK_SETTLE_SECONDS) {
-                return new StepOutcome(false, false, "waiting for the run to close");
+                return StepOutcome.running("waiting for the run to close");
             }
             return finish(context, StepOutcome.failed((stillOpen == null ? "" : "run " + stillOpen.runId() + " is still open; ")
                     + (leaks.isEmpty() ? "" : "left behind " + leaks)));

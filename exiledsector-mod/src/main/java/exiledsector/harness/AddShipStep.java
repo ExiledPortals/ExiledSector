@@ -1,6 +1,5 @@
 package exiledsector.harness;
 
-import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
@@ -17,7 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-final class AddShipStep implements HarnessStep {
+final class AddShipStep extends CampaignStep {
 
     record Fitting(boolean strip, Map<String, String> weaponsBySlot, List<String> wingIds, List<String> hullModIds, Integer fluxVents,
                    Integer fluxCapacitors) {
@@ -67,9 +66,7 @@ final class AddShipStep implements HarnessStep {
     }
 
     AddShipStep(String variantId, int count, Loadout loadout) {
-        if (count < 1) {
-            throw new IllegalArgumentException("addShip needs a count of at least 1, not " + count);
-        }
+        HarnessScenario.requirePositive("addShip needs a count", count);
         if (count > 1 && (loadout.flagship() || loadout.shipName() != null)) {
             throw new IllegalArgumentException("addShip with a name or as the flagship adds one ship, not " + count);
         }
@@ -85,10 +82,7 @@ final class AddShipStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        if (Global.getCurrentState() != GameState.CAMPAIGN) {
-            return StepOutcome.failed("addShip only works in the campaign");
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         if (!Global.getSettings().doesVariantExist(variantId)) {
             return StepOutcome.failed("no ship variant \"" + variantId + "\"");
         }

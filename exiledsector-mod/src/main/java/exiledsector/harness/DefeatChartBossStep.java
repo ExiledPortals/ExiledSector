@@ -44,6 +44,6 @@ final class DefeatChartBossStep implements HarnessStep {
             defeated.add(boss.getName());
             boss.despawn(FleetDespawnReason.DESTROYED_BY_BATTLE, null);
         }
-        return new StepOutcome(false, false, "destroyed " + defeated + " and the objective is still open");
+        return StepOutcome.running("destroyed " + defeated + " and the objective is still open");
     }
 }

@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 
-final class ReadyFleetStep implements HarnessStep {
+final class ReadyFleetStep extends CampaignStep {
 
     static final float SPARE_CREW_SHARE = 0.1f;
 
@@ -26,11 +26,7 @@ final class ReadyFleetStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign(name());
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
         playerFleet.getFleetData().syncIfNeeded();
         for (FleetMemberAPI member : playerFleet.getFleetData().getMembersListCopy()) {

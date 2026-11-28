@@ -39,11 +39,11 @@ final class SimulateStep implements HarnessStep {
         }
         if (!simulationRequested) {
             simulationRequested = SimulatorAccess.pressRunSimulation();
-            return new StepOutcome(false, false, "the refit screen never showed a Run simulation button for " + member.getShipName());
+            return StepOutcome.running("the refit screen never showed a Run simulation button for " + member.getShipName());
         }
         CombatEngineAPI engine = SimulatorAccess.simulation();
         if (engine == null) {
-            return new StepOutcome(false, false, "the simulator never started for " + member.getShipName());
+            return StepOutcome.running("the simulator never started for " + member.getShipName());
         }
         simulationFrames++;
         if (!opponentPickerHandled) {
@@ -52,15 +52,15 @@ final class SimulateStep implements HarnessStep {
             return StepOutcome.RUNNING;
         }
         if (SimulatorAccess.showingDialog(engine)) {
-            return new StepOutcome(false, false, "a dialog stayed open over the simulator");
+            return StepOutcome.running("a dialog stayed open over the simulator");
         }
         ShipAPI playerShip = engine.getPlayerShip();
         if (playerShip == null) {
-            return new StepOutcome(false, false, "the simulator has no player ship");
+            return StepOutcome.running("the simulator has no player ship");
         }
         if (SimulatorAccess.showingMap(engine) || engine.isPaused()) {
             SimulatorAccess.closeMapAndUnpause(engine);
-            return new StepOutcome(false, false, "the simulator stayed paused or on the map");
+            return StepOutcome.running("the simulator stayed paused or on the map");
         }
         return StepOutcome.passed("simulating " + CombatShips.describe(playerShip)
                 + (opponentPickerClosed ? " after closing the opponent picker" : " with no opponent picker shown") + ", map closed and unpaused");

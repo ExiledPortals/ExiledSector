@@ -40,7 +40,7 @@ final class AdvancePhasePullStep implements HarnessStep {
             return StepOutcome.passed(planetName + " phased in and its gate faded out");
         }
         String state = PhaseGateState.hasJob(market) ? "phasing in" : "planet placed, gate fading";
-        return new StepOutcome(false, false, planetName + " is " + state);
+        return StepOutcome.running(planetName + " is " + state);
     }
 
     private StepOutcome start(SectorAPI sector) {
@@ -76,6 +76,6 @@ final class AdvancePhasePullStep implements HarnessStep {
         if (!arriving) {
             return StepOutcome.failed("the last " + finalDays + " days passed but " + planetName + "'s gate didn't start its phase-in");
         }
-        return new StepOutcome(false, false, planetName + " started phasing in after the last " + finalDays + " days");
+        return StepOutcome.running(planetName + " started phasing in after the last " + finalDays + " days");
     }
 }

@@ -21,7 +21,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-final class OfficerTurnsStep implements HarnessStep {
+final class OfficerTurnsStep extends CampaignStep {
 
     static final int DEFAULT_TURNS = 1;
     static final int RENOWN_LEAD = 25;
@@ -49,11 +49,7 @@ final class OfficerTurnsStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign("officerTurns");
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         AtlasGenerator generator = AtlasRuntime.generator(Global.getSector());
         AtlasState state = AtlasState.get(Global.getSector());
         for (int taken = 1; taken < turns; taken++) {

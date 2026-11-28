@@ -22,7 +22,7 @@ final class AutopilotStep implements HarnessStep {
             return StepOutcome.failed("autopilot only works in combat; run a simulate step first");
         }
         if (engine.getPlayerShip() == null) {
-            return new StepOutcome(false, false, "the combat has no player ship yet");
+            return StepOutcome.running("the combat has no player ship yet");
         }
         if (!SimulatorAccess.setAutopilot(engine, on)) {
             return StepOutcome.failed("the combat screen has no autopilot switch");

@@ -138,7 +138,7 @@ class HarnessRunTest {
 
             @Override
             public StepOutcome advance(StepContext context) {
-                return new StepOutcome(false, false, "still waiting for the panel");
+                return StepOutcome.running("still waiting for the panel");
             }
 
             @Override

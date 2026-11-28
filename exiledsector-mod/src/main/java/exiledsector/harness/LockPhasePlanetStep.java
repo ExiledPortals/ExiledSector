@@ -17,7 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
-final class LockPhasePlanetStep implements HarnessStep {
+final class LockPhasePlanetStep extends CampaignStep {
 
     static final String LOCK_DATA = "phaseLock";
     static final long TYPE_CHANGE_SEED = 1L;
@@ -34,11 +34,7 @@ final class LockPhasePlanetStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) throws JSONException {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign(name());
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) throws JSONException {
         SectorAPI sector = Global.getSector();
         ChartRun run = HarnessCampaign.runAroundPlayer(sector);
         if (run == null) {

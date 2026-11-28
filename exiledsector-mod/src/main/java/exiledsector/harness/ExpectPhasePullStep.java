@@ -11,7 +11,7 @@ import exiledsector.charts.phasing.PhasedPlanetRecord;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-final class ExpectPhasePullStep implements HarnessStep {
+final class ExpectPhasePullStep extends CampaignStep {
 
     private final String dataName;
 
@@ -25,11 +25,7 @@ final class ExpectPhasePullStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) throws JSONException {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign("expectPhasePull");
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) throws JSONException {
         SectorAPI sector = Global.getSector();
         MarketAPI market = HarnessCampaign.gateMarket(sector);
         if (market == null) {

@@ -24,9 +24,7 @@ final class SpawnStep implements HarnessStep {
     private final int count;
 
     SpawnStep(String variantId, FleetSide side, float distance, int count) {
-        if (count < 1) {
-            throw new IllegalArgumentException("spawn needs a count of at least 1, not " + count);
-        }
+        HarnessScenario.requirePositive("spawn needs a count", count);
         this.variantId = variantId;
         this.side = side;
         this.distance = distance;

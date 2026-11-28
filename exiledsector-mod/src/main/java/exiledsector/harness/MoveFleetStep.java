@@ -7,7 +7,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.util.Misc;
 import org.lwjgl.util.vector.Vector2f;
 
-final class MoveFleetStep implements HarnessStep {
+final class MoveFleetStep extends CampaignStep {
 
     static final float DEFAULT_ARRIVAL_DISTANCE = 150f;
     static final float DEFAULT_FLIGHT_SECONDS = 60f;
@@ -40,11 +40,7 @@ final class MoveFleetStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign("moveFleet");
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         SectorAPI sector = Global.getSector();
         CampaignFleetAPI playerFleet = sector.getPlayerFleet();
         Vector2f destination = CampaignTargets.worldPoint(target);
@@ -74,7 +70,7 @@ final class MoveFleetStep implements HarnessStep {
         if (slow) {
             playerFleet.goSlowOneFrame();
         }
-        return new StepOutcome(false, false, Math.round(left) + " left to " + target);
+        return StepOutcome.running(Math.round(left) + " left to " + target);
     }
 
     @Override

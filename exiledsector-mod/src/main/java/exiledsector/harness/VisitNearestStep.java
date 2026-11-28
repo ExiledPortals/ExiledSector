@@ -4,7 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 
-final class VisitNearestStep implements HarnessStep {
+final class VisitNearestStep extends CampaignStep {
 
     private final String target;
     private String visitedName;
@@ -30,11 +30,7 @@ final class VisitNearestStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign("visitNearest");
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         CampaignUIAPI campaignUI = Global.getSector().getCampaignUI();
         if (context.firstFrame()) {
             SectorEntityToken nearest = CampaignTargets.entity(target);
@@ -48,6 +44,6 @@ final class VisitNearestStep implements HarnessStep {
         if (campaignUI.getCurrentInteractionDialog() != null) {
             return StepOutcome.passed("opened the interaction dialog with " + visitedName);
         }
-        return new StepOutcome(false, false, "the interaction dialog with " + visitedName + " never opened");
+        return StepOutcome.running("the interaction dialog with " + visitedName + " never opened");
     }
 }

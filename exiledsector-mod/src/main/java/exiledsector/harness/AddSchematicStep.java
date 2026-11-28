@@ -6,7 +6,7 @@ import exiledsector.items.schematic.RefitSchematic;
 import java.util.Arrays;
 import java.util.Locale;
 
-final class AddSchematicStep implements HarnessStep {
+final class AddSchematicStep extends CampaignStep {
 
     private final RefitSchematic tier;
     private final int count;
@@ -15,9 +15,7 @@ final class AddSchematicStep implements HarnessStep {
         this.tier = Arrays.stream(RefitSchematic.values()).filter(candidate -> candidate.name().equals(tierName.toUpperCase(Locale.ROOT)))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("addSchematic needs a tier of " + Arrays.toString(RefitSchematic.values()) + ", not \"" + tierName + "\""));
-        if (count < 1) {
-            throw new IllegalArgumentException("addSchematic needs a count of at least 1, not " + count);
-        }
+        HarnessScenario.requirePositive("addSchematic needs a count", count);
         this.count = count;
     }
 
@@ -27,11 +25,7 @@ final class AddSchematicStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign("addSchematic");
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         Global.getSector().getPlayerFleet().getCargo().addSpecial(tier.toSpecialItem(), count);
         return StepOutcome.passed("added " + count + " " + tier + " refit schematic(s) to the player fleet's cargo");
     }

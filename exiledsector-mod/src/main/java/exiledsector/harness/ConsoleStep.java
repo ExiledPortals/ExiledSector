@@ -4,7 +4,7 @@ import com.fs.starfarer.api.Global;
 import org.lazywizard.console.BaseCommand;
 import org.lazywizard.console.CommandStore;
 
-final class ConsoleStep implements HarnessStep {
+final class ConsoleStep extends CampaignStep {
 
     private final String commandName;
     private final String arguments;
@@ -25,11 +25,7 @@ final class ConsoleStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign("console");
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         CommandStore.StoredCommand stored = CommandStore.retrieveCommand(commandName);
         if (stored == null) {
             return StepOutcome.failed("Console Commands has no command \"" + commandName + "\"");

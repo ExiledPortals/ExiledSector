@@ -37,11 +37,11 @@ final class DragStep implements HarnessStep {
     public StepOutcome advance(StepContext context) throws Throwable {
         if (!HarnessMouse.isCalibrated()) {
             String failure = HarnessMouse.calibrate();
-            return failure == null ? new StepOutcome(false, false, "calibrating the cursor") : StepOutcome.failed(failure);
+            return failure == null ? StepOutcome.running("calibrating the cursor") : StepOutcome.failed(failure);
         }
         Vector2f goal = ScreenTargets.locate(target);
         if (goal == null) {
-            return new StepOutcome(false, false, target + " never appeared on screen");
+            return StepOutcome.running(target + " never appeared on screen");
         }
         if (!pressed) {
             start = HarnessMouse.position();

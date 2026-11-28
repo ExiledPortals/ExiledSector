@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import org.json.JSONObject;
 
-final class VisitColonyStep implements HarnessStep {
+final class VisitColonyStep extends CampaignStep {
 
     private String colonyName;
 
@@ -15,11 +15,7 @@ final class VisitColonyStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign(name());
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         CampaignUIAPI campaignUI = Global.getSector().getCampaignUI();
         if (context.firstFrame()) {
             JSONObject colony = context.results().data(FoundColonyStep.COLONY_DATA);
@@ -35,6 +31,6 @@ final class VisitColonyStep implements HarnessStep {
         if (campaignUI.getCurrentInteractionDialog() != null) {
             return StepOutcome.passed("opened the interaction dialog with " + colonyName);
         }
-        return new StepOutcome(false, false, "the interaction dialog with " + colonyName + " never opened");
+        return StepOutcome.running("the interaction dialog with " + colonyName + " never opened");
     }
 }

@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.CampaignEventListener;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 
-final class DestroyFleetStep implements HarnessStep {
+final class DestroyFleetStep extends CampaignStep {
 
     private final String target;
 
@@ -22,11 +22,7 @@ final class DestroyFleetStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign("destroyFleet");
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         SectorEntityToken entity = CampaignTargets.entity(target);
         if (!(entity instanceof CampaignFleetAPI fleet)) {
             return StepOutcome.failed(CampaignTargets.unknownTargetMessage(target));

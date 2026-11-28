@@ -25,6 +25,6 @@ final class CloseScreenStep implements HarnessStep {
         if (shown == null || shown.screen() != closingScreen) {
             return StepOutcome.passed("closed " + Harness.describe(closingScreen) + ", now showing " + Harness.describe(shown == null ? null : shown.screen()));
         }
-        return new StepOutcome(false, false, Harness.describe(closingScreen) + " never closed");
+        return StepOutcome.running(Harness.describe(closingScreen) + " never closed");
     }
 }

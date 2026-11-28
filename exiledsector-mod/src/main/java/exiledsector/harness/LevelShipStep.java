@@ -12,15 +12,13 @@ import exiledsector.skills.progression.ShipLevelSystem;
 
 import java.util.List;
 
-final class LevelShipStep implements HarnessStep {
+final class LevelShipStep extends CampaignStep {
 
     private final String shipSelector;
     private final int level;
 
     LevelShipStep(String shipSelector, int level) {
-        if (level < 1) {
-            throw new IllegalArgumentException("levelShip needs a level of at least 1, not " + level);
-        }
+        HarnessScenario.requirePositive("levelShip needs a level", level);
         this.shipSelector = shipSelector;
         this.level = level;
     }
@@ -31,11 +29,7 @@ final class LevelShipStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign(name());
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
         FleetMemberAPI member = OpenSkillTreeStep.member(playerFleet, shipSelector);
         if (member == null) {

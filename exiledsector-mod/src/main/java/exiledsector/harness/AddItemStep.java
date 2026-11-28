@@ -6,7 +6,7 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.modifier.ItemRoll;
 
-final class AddItemStep implements HarnessStep {
+final class AddItemStep extends CampaignStep {
 
     static final long ROLL_SEED = 1L;
     static final int RANDOM_MODIFIERS = -1;
@@ -20,9 +20,7 @@ final class AddItemStep implements HarnessStep {
         if (definitionId.isBlank()) {
             throw new IllegalArgumentException("addItem needs an item definition id");
         }
-        if (count < 1) {
-            throw new IllegalArgumentException("addItem needs a count of at least 1, not " + count);
-        }
+        HarnessScenario.requirePositive("addItem needs a count", count);
         if (modifierCount < RANDOM_MODIFIERS) {
             throw new IllegalArgumentException("addItem needs a modifier count of at least 0, not " + modifierCount);
         }
@@ -38,11 +36,7 @@ final class AddItemStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign("addItem");
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         ItemDefinition definition = ItemDefinitions.get(definitionId);
         if (definition == null) {
             return StepOutcome.failed("no item definition \"" + definitionId + "\"");

@@ -133,6 +133,12 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
         return values;
     }
 
+    static void requirePositive(String requirement, int value) {
+        if (value < 1) {
+            throw new IllegalArgumentException(requirement + " of at least 1, not " + value);
+        }
+    }
+
     private static DressOfficersStep.Range range(JSONObject step, String key) throws JSONException {
         JSONArray bounds = step.optJSONArray(key);
         if (bounds == null) {

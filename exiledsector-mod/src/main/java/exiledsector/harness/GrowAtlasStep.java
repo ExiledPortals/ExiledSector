@@ -13,7 +13,7 @@ import exiledsector.charts.officer.OfficerSightings;
 import java.util.Comparator;
 import java.util.List;
 
-final class GrowAtlasStep implements HarnessStep {
+final class GrowAtlasStep extends CampaignStep {
 
     static final int DEFAULT_TIER = 1;
 
@@ -25,9 +25,7 @@ final class GrowAtlasStep implements HarnessStep {
         if (completions < 0) {
             throw new IllegalArgumentException("growAtlas needs at least 0 completions, not " + completions);
         }
-        if (tier < 1) {
-            throw new IllegalArgumentException("growAtlas needs a tier of at least 1, not " + tier);
-        }
+        HarnessScenario.requirePositive("growAtlas needs a tier", tier);
         this.completions = completions;
         this.tier = tier;
         this.identifyOfficers = identifyOfficers;
@@ -39,11 +37,7 @@ final class GrowAtlasStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign("growAtlas");
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         AtlasGenerator generator = AtlasRuntime.generator(Global.getSector());
         AtlasState state = AtlasState.get(Global.getSector());
         int completed = 0;

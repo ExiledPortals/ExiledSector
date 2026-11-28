@@ -31,6 +31,6 @@ final class EndSimulationStep implements HarnessStep {
             CoreUITabId tab = Global.getSector().getCampaignUI().getCurrentCoreTab();
             return StepOutcome.passed("back in the campaign" + (tab == null ? "" : " on the " + tab.name().toLowerCase(Locale.ROOT) + " screen"));
         }
-        return new StepOutcome(false, false, "the simulator never closed");
+        return StepOutcome.running("the simulator never closed");
     }
 }

@@ -30,10 +30,10 @@ final class LeaveChartStep implements HarnessStep {
         HarnessCampaign.unpause(sector);
         CampaignFleetAPI playerFleet = sector.getPlayerFleet();
         if (playerFleet.isInHyperspaceTransition()) {
-            return new StepOutcome(false, false, "the player fleet is still jumping out of run " + runId);
+            return StepOutcome.running("the player fleet is still jumping out of run " + runId);
         }
         if (ChartRuns.unclosed(runId) != null) {
-            return new StepOutcome(false, false, "run " + runId + " hasn't closed");
+            return StepOutcome.running("run " + runId + " hasn't closed");
         }
         return StepOutcome.passed("left run " + runId + ", which closed, and arrived in " + playerFleet.getContainingLocation().getName());
     }

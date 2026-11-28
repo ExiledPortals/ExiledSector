@@ -3,7 +3,7 @@ package exiledsector.harness;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 
-final class CloseDialogStep implements HarnessStep {
+final class CloseDialogStep extends CampaignStep {
 
     @Override
     public String name() {
@@ -11,11 +11,7 @@ final class CloseDialogStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign(name());
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         InteractionDialogAPI dialog = Global.getSector().getCampaignUI().getCurrentInteractionDialog();
         if (context.firstFrame()) {
             if (dialog == null) {
@@ -25,6 +21,6 @@ final class CloseDialogStep implements HarnessStep {
             return StepOutcome.RUNNING;
         }
         return dialog == null ? StepOutcome.passed("closed the interaction dialog")
-                : new StepOutcome(false, false, "the interaction dialog never closed");
+                : StepOutcome.running("the interaction dialog never closed");
     }
 }

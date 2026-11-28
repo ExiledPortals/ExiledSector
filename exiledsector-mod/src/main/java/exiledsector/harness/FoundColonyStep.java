@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-final class FoundColonyStep implements HarnessStep {
+final class FoundColonyStep extends CampaignStep {
 
     static final String COLONY_DATA = "colony";
     static final String MARKET_ID_KEY = "marketId";
@@ -62,11 +62,7 @@ final class FoundColonyStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) throws JSONException {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign("foundColony");
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) throws JSONException {
         for (String industryId : industryIds) {
             if (industrySpec(industryId) == null) {
                 return StepOutcome.failed("no industry \"" + industryId + "\"");

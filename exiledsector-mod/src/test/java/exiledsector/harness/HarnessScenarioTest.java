@@ -163,6 +163,17 @@ class HarnessScenarioTest {
     }
 
     @Test
+    void aCountBelowOneNamesTheStepAndTheValueItGot() {
+        IllegalArgumentException noCargo = assertThrows(IllegalArgumentException.class,
+                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addCargo\", \"commodity\": \"metals\", \"amount\": 0}]}"));
+        IllegalArgumentException noLevel = assertThrows(IllegalArgumentException.class,
+                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"levelShip\", \"level\": -2}]}"));
+
+        assertEquals("addCargo needs an amount of at least 1, not 0", noCargo.getMessage());
+        assertEquals("levelShip needs a level of at least 1, not -2", noLevel.getMessage());
+    }
+
+    @Test
     void showcaseSetupStepsRejectImpossibleSettings() {
         assertThrows(IllegalArgumentException.class,
                 () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addItem\", \"item\": \"star_chart\", \"modifiers\": -2}]}"));

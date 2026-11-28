@@ -8,7 +8,7 @@ import com.fs.starfarer.api.util.Misc;
 import java.util.ArrayList;
 import java.util.List;
 
-final class ClearFleetsStep implements HarnessStep {
+final class ClearFleetsStep extends CampaignStep {
 
     private final float radius;
 
@@ -25,11 +25,7 @@ final class ClearFleetsStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign(name());
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
         List<String> removed = new ArrayList<>();
         for (CampaignFleetAPI fleet : new ArrayList<>(playerFleet.getContainingLocation().getFleets())) {

@@ -27,7 +27,7 @@ final class RecordStatsStep implements HarnessStep {
         }
         ShipAPI ship = CombatShips.find(engine, shipSelector);
         if (ship == null) {
-            return new StepOutcome(false, false, "no ship in the combat matches \"" + shipSelector + "\"; use player, enemy, a hull id, a variant id or a ship name");
+            return StepOutcome.running("no ship in the combat matches \"" + shipSelector + "\"; use player, enemy, a hull id, a variant id or a ship name");
         }
         JSONObject stats = ShipStatsDump.of(ship);
         context.results().addData(dataName, stats);

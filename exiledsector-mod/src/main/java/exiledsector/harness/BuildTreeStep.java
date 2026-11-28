@@ -61,7 +61,7 @@ final class BuildTreeStep implements HarnessStep {
         }
         if (session.isBusy()) {
             session.hurryStartingRootFlight();
-            return new StepOutcome(false, false, "waiting for the starting root to settle");
+            return StepOutcome.running("waiting for the starting root to settle");
         }
         if (!session.getStartingRoot().getType().getId().equals(rootTypeId)) {
             return StepOutcome.failed("the ship already grows from " + session.getStartingRoot().getType().getId() + ", not " + rootTypeId);
@@ -74,12 +74,12 @@ final class BuildTreeStep implements HarnessStep {
             if (!filling) {
                 allocateGoal(session, goalTypeIds.get(goalIndex % goalTypeIds.size()));
                 goalIndex++;
-                return new StepOutcome(false, false, "allocating toward " + goalTypeIds.size() + " goals");
+                return StepOutcome.running("allocating toward " + goalTypeIds.size() + " goals");
             }
         }
         if (session.hasPointsLeft() && fillNearest(session)) {
             filledNodes++;
-            return new StepOutcome(false, false, "spending the points left on nearby nodes");
+            return StepOutcome.running("spending the points left on nearby nodes");
         }
         return StepOutcome.passed(summary(session));
     }
@@ -101,7 +101,7 @@ final class BuildTreeStep implements HarnessStep {
 
     private StepOutcome chooseRoot(TreeAllocationSession session) {
         if (!session.isChoosingStartingRoot()) {
-            return new StepOutcome(false, false, "waiting for the starting root choice");
+            return StepOutcome.running("waiting for the starting root choice");
         }
         SkillNode root = SkillTree.topology().roots().stream()
                 .filter(candidate -> candidate.getType().getId().equals(rootTypeId))
@@ -110,7 +110,7 @@ final class BuildTreeStep implements HarnessStep {
             return StepOutcome.failed("no starting root of type " + rootTypeId);
         }
         session.chooseStartingRoot(root);
-        return new StepOutcome(false, false, "chose " + root.getId());
+        return StepOutcome.running("chose " + root.getId());
     }
 
     private boolean passFinishedWithoutProgress() {

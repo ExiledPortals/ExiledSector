@@ -3,7 +3,7 @@ package exiledsector.harness;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 
-final class CampaignZoomStep implements HarnessStep {
+final class CampaignZoomStep extends CampaignStep {
 
     static final float FARTHEST = 0f;
 
@@ -22,11 +22,7 @@ final class CampaignZoomStep implements HarnessStep {
     }
 
     @Override
-    public StepOutcome advance(StepContext context) {
-        StepOutcome notInCampaign = HarnessCampaign.notInCampaign("campaignZoom");
-        if (notInCampaign != null) {
-            return notInCampaign;
-        }
+    protected StepOutcome advanceInCampaign(StepContext context) {
         CampaignUIAPI campaignUI = Global.getSector().getCampaignUI();
         float wanted = zoomFactor == FARTHEST ? campaignUI.getMaxZoomFactor()
                 : Math.max(campaignUI.getMinZoomFactor(), Math.min(campaignUI.getMaxZoomFactor(), zoomFactor));

@@ -48,7 +48,7 @@ final class FocusAtlasSystemStep implements HarnessStep {
             return notInCampaign != null ? notInCampaign : prepareAndOpen(Global.getSector());
         }
         if (!(ShownScreens.top() != null && ShownScreens.top().screen() instanceof AtlasScreen atlas)) {
-            return new StepOutcome(false, false, "waiting for the atlas to open");
+            return StepOutcome.running("waiting for the atlas to open");
         }
         if (!atlas.focusOn(cell)) {
             return StepOutcome.failed("the atlas could not focus " + cell);
