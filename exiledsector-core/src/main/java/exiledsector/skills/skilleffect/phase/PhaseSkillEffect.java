@@ -124,8 +124,22 @@ public enum PhaseSkillEffect implements BackedSkillEffect {
     GRAND_ENTRANCE_PHASED_SECONDS_FLAT(listener(GrandEntranceListener.SECONDS_KEY, GrandEntranceListener.class, GrandEntranceListener::new)) {
         @Override
         public StyledText description(float magnitude) {
-            return EffectText.msg(this).arg("value", magnitude).arg("speed", GrandEntranceListener.TOP_SPEED_FLAT)
-                    .arg("timeflow", GrandEntranceListener.TIMEFLOW_PERCENT).styled();
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            float topSpeed = context.magnitudeOf(GRAND_ENTRANCE_TOP_SPEED_FLAT);
+            if (topSpeed <= 0f) {
+                return EffectText.templated(this, magnitude);
+            }
+            return EffectText.msg(this, "topSpeed").arg("value", magnitude).arg("speed", topSpeed).styled();
+        }
+    },
+    GRAND_ENTRANCE_TOP_SPEED_FLAT(listener(GrandEntranceListener.TOP_SPEED_KEY, GrandEntranceListener.class, GrandEntranceListener::new)) {
+        @Override
+        public Set<SkillEffect> refines() {
+            return Set.of(GRAND_ENTRANCE_PHASED_SECONDS_FLAT);
         }
     },
     PHASE_ENTRY_AFTERIMAGE_SECONDS_FLAT(listener(PhantomWakeListener.SECONDS_KEY, PhantomWakeListener.class, PhantomWakeListener::new)),

@@ -9,8 +9,7 @@ import exiledsector.skills.skilleffect.ShipCombatListener;
 final class GrandEntranceListener extends ShipCombatListener implements AdvanceableListener {
 
     static final String SECONDS_KEY = "exiledSector_grandEntranceSeconds";
-    static final float TOP_SPEED_FLAT = 200f;
-    static final float TIMEFLOW_PERCENT = 100f;
+    static final String TOP_SPEED_KEY = "exiledSector_grandEntranceTopSpeed";
     private static final String MOD_ID = "exiledSector_grandEntrance";
 
     private boolean started;
@@ -38,8 +37,7 @@ final class GrandEntranceListener extends ShipCombatListener implements Advancea
                 finished = true;
                 return;
             }
-            stats.getMaxSpeed().modifyFlat(MOD_ID, TOP_SPEED_FLAT);
-            stats.getTimeMult().modifyPercent(MOD_ID, TIMEFLOW_PERCENT);
+            stats.getMaxSpeed().modifyFlat(MOD_ID, magnitude(TOP_SPEED_KEY));
         }
         realSecondsElapsed += realSeconds(amount, stats.getTimeMult().getModifiedValue());
         if (realSecondsElapsed >= seconds || !ownerIsAliveNotHulk()) {
@@ -52,7 +50,6 @@ final class GrandEntranceListener extends ShipCombatListener implements Advancea
     private void finish(MutableShipStatsAPI stats) {
         finished = true;
         stats.getMaxSpeed().unmodify(MOD_ID);
-        stats.getTimeMult().unmodify(MOD_ID);
         ForcedPhase.release(ownerShip);
     }
 }

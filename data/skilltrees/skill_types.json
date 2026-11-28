@@ -11336,6 +11336,19 @@
 				{
 					"effect": "GRAND_ENTRANCE_PHASED_SECONDS_FLAT",
 					"magnitude": 6
+				},
+				{
+					"effect": "TIMEFLOW_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"hullSizeEffects": [
+				{
+					"effect": "GRAND_ENTRANCE_TOP_SPEED_FLAT",
+					"frigate": 80,
+					"destroyer": 70,
+					"cruiser": 60,
+					"capitalShip": 50
 				}
 			],
 			"integrated": {
@@ -11343,6 +11356,19 @@
 					{
 						"effect": "GRAND_ENTRANCE_PHASED_SECONDS_FLAT",
 						"magnitude": 8
+					},
+					{
+						"effect": "TIMEFLOW_PERCENT",
+						"magnitude": 10
+					}
+				],
+				"hullSizeEffects": [
+					{
+						"effect": "GRAND_ENTRANCE_TOP_SPEED_FLAT",
+						"frigate": 80,
+						"destroyer": 70,
+						"cruiser": 60,
+						"capitalShip": 50
 					}
 				]
 			},

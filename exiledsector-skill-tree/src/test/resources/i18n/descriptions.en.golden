@@ -1798,12 +1798,18 @@ effect|GATES_RADIUS_WHILE_SYSTEM_ACTIVE|12.5	0	Allocated nodes in its radius app
 effect|GATES_RADIUS_WHILE_SYSTEM_ACTIVE|100.0	0	Allocated nodes in its radius apply only while the ship system is active, at <good>100</good> times their strength. Their effects that aren't read live in combat are ignored.
 effect|GATES_RADIUS_WHILE_SYSTEM_ACTIVE|-10.0	0	Allocated nodes in its radius apply only while the ship system is active, at <good>-10</good> times their strength. Their effects that aren't read live in combat are ignored.
 effect|GATES_RADIUS_WHILE_SYSTEM_ACTIVE|-12.5	0	Allocated nodes in its radius apply only while the ship system is active, at <good>-12.5</good> times their strength. Their effects that aren't read live in combat are ignored.
-effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|1.0	0	When this ship deploys, it stays in phase for <good>1</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|10.0	0	When this ship deploys, it stays in phase for <good>10</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|12.5	0	When this ship deploys, it stays in phase for <good>12.5</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|100.0	0	When this ship deploys, it stays in phase for <good>100</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|-10.0	0	When this ship deploys, it stays in phase for <good>-10</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|-12.5	0	When this ship deploys, it stays in phase for <good>-12.5</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|1.0	0	When this ship deploys, it stays in phase for <good>1</good> seconds.
+effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|10.0	0	When this ship deploys, it stays in phase for <good>10</good> seconds.
+effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|12.5	0	When this ship deploys, it stays in phase for <good>12.5</good> seconds.
+effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|100.0	0	When this ship deploys, it stays in phase for <good>100</good> seconds.
+effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|-10.0	0	When this ship deploys, it stays in phase for <good>-10</good> seconds.
+effect|GRAND_ENTRANCE_PHASED_SECONDS_FLAT|-12.5	0	When this ship deploys, it stays in phase for <good>-12.5</good> seconds.
+effect|GRAND_ENTRANCE_TOP_SPEED_FLAT|1.0	0	<good>+1</good> to top speed while held in phase after deploying.
+effect|GRAND_ENTRANCE_TOP_SPEED_FLAT|10.0	0	<good>+10</good> to top speed while held in phase after deploying.
+effect|GRAND_ENTRANCE_TOP_SPEED_FLAT|12.5	0	<good>+12.5</good> to top speed while held in phase after deploying.
+effect|GRAND_ENTRANCE_TOP_SPEED_FLAT|100.0	0	<good>+100</good> to top speed while held in phase after deploying.
+effect|GRAND_ENTRANCE_TOP_SPEED_FLAT|-10.0	0	<good>+-10</good> to top speed while held in phase after deploying.
+effect|GRAND_ENTRANCE_TOP_SPEED_FLAT|-12.5	0	<good>+-12.5</good> to top speed while held in phase after deploying.
 effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|1.0	0	Enemy ships within <hl>1500</hl> su have up to <good>1%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
 effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|10.0	0	Enemy ships within <hl>1500</hl> su have up to <good>10%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
 effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|12.5	0	Enemy ships within <hl>1500</hl> su have up to <good>12.5%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
@@ -10492,41 +10498,56 @@ integrated|fuel_additive|CAPITAL_SHIP|2	1	<bad>25%</bad> less fuel consumption r
 integrated|fuel_additive|CAPITAL_SHIP|3	1	<good>15%</good> more supply use for maintenance.
 flavour|grand_entrance	0	"The stage is set, and so my dance begins."
 flavourAutomated|grand_entrance	0	"The stage is set, and so my dance begins."
-type|grand_entrance|null|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-type|grand_entrance|FRIGATE|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-type|grand_entrance|DESTROYER|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-type|grand_entrance|CRUISER|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-type|grand_entrance|CAPITAL_SHIP|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-integrable|grand_entrance|null|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-integrable|grand_entrance|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|grand_entrance|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|grand_entrance|null|3	0	Instead grants: When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-integrable|grand_entrance|FRIGATE|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-integrable|grand_entrance|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|grand_entrance|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|grand_entrance|FRIGATE|3	0	Instead grants: When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-integrable|grand_entrance|DESTROYER|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-integrable|grand_entrance|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|grand_entrance|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|grand_entrance|DESTROYER|3	0	Instead grants: When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-integrable|grand_entrance|CRUISER|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-integrable|grand_entrance|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|grand_entrance|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|grand_entrance|CRUISER|3	0	Instead grants: When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-integrable|grand_entrance|CAPITAL_SHIP|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
-integrable|grand_entrance|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|grand_entrance|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|grand_entrance|CAPITAL_SHIP|3	0	Instead grants: When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+type|grand_entrance|null|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds.
+type|grand_entrance|null|1	0	<good>10%</good> increased time flow.
+type|grand_entrance|FRIGATE|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <good>+80</good> to top speed.
+type|grand_entrance|FRIGATE|1	0	<good>10%</good> increased time flow.
+type|grand_entrance|DESTROYER|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <good>+70</good> to top speed.
+type|grand_entrance|DESTROYER|1	0	<good>10%</good> increased time flow.
+type|grand_entrance|CRUISER|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <good>+60</good> to top speed.
+type|grand_entrance|CRUISER|1	0	<good>10%</good> increased time flow.
+type|grand_entrance|CAPITAL_SHIP|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <good>+50</good> to top speed.
+type|grand_entrance|CAPITAL_SHIP|1	0	<good>10%</good> increased time flow.
+integrable|grand_entrance|null|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds.
+integrable|grand_entrance|null|1	0	<good>10%</good> increased time flow.
+integrable|grand_entrance|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|grand_entrance|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|grand_entrance|null|4	0	Instead grants: When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds.
+integrable|grand_entrance|FRIGATE|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <good>+80</good> to top speed.
+integrable|grand_entrance|FRIGATE|1	0	<good>10%</good> increased time flow.
+integrable|grand_entrance|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|grand_entrance|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|grand_entrance|FRIGATE|4	0	Instead grants: When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <good>+80</good> to top speed.
+integrable|grand_entrance|DESTROYER|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <good>+70</good> to top speed.
+integrable|grand_entrance|DESTROYER|1	0	<good>10%</good> increased time flow.
+integrable|grand_entrance|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|grand_entrance|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|grand_entrance|DESTROYER|4	0	Instead grants: When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <good>+70</good> to top speed.
+integrable|grand_entrance|CRUISER|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <good>+60</good> to top speed.
+integrable|grand_entrance|CRUISER|1	0	<good>10%</good> increased time flow.
+integrable|grand_entrance|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|grand_entrance|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|grand_entrance|CRUISER|4	0	Instead grants: When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <good>+60</good> to top speed.
+integrable|grand_entrance|CAPITAL_SHIP|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds with <good>+50</good> to top speed.
+integrable|grand_entrance|CAPITAL_SHIP|1	0	<good>10%</good> increased time flow.
+integrable|grand_entrance|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|grand_entrance|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|grand_entrance|CAPITAL_SHIP|4	0	Instead grants: When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <good>+50</good> to top speed.
 integrated|grand_entrance|null|0	0	<builtIn>Integrated</builtIn>
-integrated|grand_entrance|null|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrated|grand_entrance|null|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds.
+integrated|grand_entrance|null|2	0	<good>10%</good> increased time flow.
 integrated|grand_entrance|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|grand_entrance|FRIGATE|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrated|grand_entrance|FRIGATE|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <good>+80</good> to top speed.
+integrated|grand_entrance|FRIGATE|2	0	<good>10%</good> increased time flow.
 integrated|grand_entrance|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|grand_entrance|DESTROYER|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrated|grand_entrance|DESTROYER|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <good>+70</good> to top speed.
+integrated|grand_entrance|DESTROYER|2	0	<good>10%</good> increased time flow.
 integrated|grand_entrance|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|grand_entrance|CRUISER|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrated|grand_entrance|CRUISER|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <good>+60</good> to top speed.
+integrated|grand_entrance|CRUISER|2	0	<good>10%</good> increased time flow.
 integrated|grand_entrance|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|grand_entrance|CAPITAL_SHIP|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <hl>+200</hl> to top speed and <hl>100%</hl> increased time flow.
+integrated|grand_entrance|CAPITAL_SHIP|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <good>+50</good> to top speed.
+integrated|grand_entrance|CAPITAL_SHIP|2	0	<good>10%</good> increased time flow.
 flavour|greater_high_tech_affinity	0	Flux lattices stripped from Remnant drones are a generation ahead of anything in the Tri-Tachyon catalogue. Tri-Tachyon is said to disagree.
 type|greater_high_tech_affinity|null|0	0	<good>+10</good> to High Tech Affinity.
 type|greater_high_tech_affinity|FRIGATE|0	0	<good>+10</good> to High Tech Affinity.

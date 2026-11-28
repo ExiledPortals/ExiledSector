@@ -304,6 +304,7 @@
     {"name": "GATES_RADIUS_WHILE_PHASED", "statMode": null, "lowerIsBetter": false},
     {"name": "GATES_RADIUS_WHILE_SYSTEM_ACTIVE", "statMode": null, "lowerIsBetter": false},
     {"name": "GRAND_ENTRANCE_PHASED_SECONDS_FLAT", "statMode": null, "lowerIsBetter": false},
+    {"name": "GRAND_ENTRANCE_TOP_SPEED_FLAT", "statMode": null, "lowerIsBetter": false},
     {"name": "GRAVITY_DRAG_PHASED_TIMEFLOW_MULT", "statMode": null, "lowerIsBetter": false},
     {"name": "GRAVITY_DRAG_TIMEFLOW_MULT", "statMode": null, "lowerIsBetter": false},
     {"name": "GROUND_SUPPORT_FLAT", "statMode": "FLAT", "lowerIsBetter": false},
