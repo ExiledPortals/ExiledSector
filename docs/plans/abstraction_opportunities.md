@@ -99,7 +99,9 @@ Done 2026-11-28: the eight resolvers extend `SE/HitMixListener` (`EmpConversionL
 
 Eight `onHit { HitMix.resolve(...) }` resolvers (`StrikecraftEmpListener:21`, `BeamEmpListener:22`, `DamageConversionListener:39`, `EmpConversionListener:33`, `HighExplosiveConversionListener:40`, `DamageTypeListener:34`, `EmpDamageListener:24`, charts `ChartEnemyDamageListener:53`) could extend a `HitMixListener`. Ten listeners implement `DamageDealtModifier` and always return null instead of extending `HitSideEffectListener` (`BallisticPierce`, `ConcussionShell`, `FlakBurst`, `Injunction`, `KillFluxVent`, `MissileSnare`, `ProjectileEcho`, `Refraction`, `Furor`, `HelplessKillFrenzy`).
 
-### C4. Framework classes in the wrong package (tier 3)
+### C4. Framework classes in the wrong package (tier 3, done)
+Done 2026-11-28: `SE/DamageTakenReductionListener` (now told about shield hits) is extended by the two scar listeners and `AutomatedShieldDamageListener`; `SE/FluxMoves` holds the four flux operations (`FluxMovesTest`), and `FluxShuntCouplingListener.share` stays on its one user; `SE/PerCountPercentEffect` with `perDMod` and `ShroudedCount.percentPerShrouded` replaces both records.
+
 `scar/DamageTakenReductionListener` is generic framework; move it to the root beside `DamagePercentListener` and let `shield/AutomatedShieldDamageListener:23` extend it. Shared flux operations sit as statics on unrelated listeners (`EmpHardFluxVentListener.ventHardFlux`, `FluxShuntCouplingListener.share/ventSoftFlux`, `PhaseEntryFluxShedListener.softenHardFlux`, `BeamHardFluxListener.convertToHardFlux`); a root `FluxMoves` would read better. `PerDModPercentEffect` and `special/PerShroudedPercentEffect` differ only in the count.
 
 ### C5. Small combat helpers (tier 3)

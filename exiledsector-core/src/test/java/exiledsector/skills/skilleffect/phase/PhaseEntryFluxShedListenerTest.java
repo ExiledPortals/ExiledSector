@@ -31,13 +31,4 @@ class PhaseEntryFluxShedListenerTest {
         verify(flux, times(1)).setHardFlux(400f);
         verify(flux, never()).setCurrFlux(anyFloat());
     }
-
-    @Test
-    void noHardFluxMeansNothingToConvert() {
-        FluxTrackerAPI flux = mock(FluxTrackerAPI.class);
-
-        PhaseEntryFluxShedListener.softenHardFlux(flux, 20f);
-
-        verify(flux, never()).setHardFlux(anyFloat());
-    }
 }

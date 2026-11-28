@@ -10,10 +10,10 @@ import exiledsector.skills.skilleffect.DerivedStatEffect;
 import exiledsector.skills.skilleffect.EffectBacking;
 import exiledsector.skills.skilleffect.EffectText;
 import exiledsector.skills.skilleffect.GatedStatEffect;
+import exiledsector.skills.skilleffect.PerCountPercentEffect;
 import exiledsector.skills.skilleffect.PerDModMultEffect;
-import exiledsector.skills.skilleffect.PerDModPercentEffect;
 import exiledsector.skills.skilleffect.StatMode;
-import exiledsector.skills.skilleffect.special.PerShroudedPercentEffect;
+import exiledsector.skills.skilleffect.special.ShroudedCount;
 
 import static exiledsector.skills.skilleffect.Backings.flag;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
@@ -206,7 +206,7 @@ public enum LogisticsSkillEffect implements BackedSkillEffect {
     FUEL_USE_MULT(statEffect(MULT, bonus(MutableShipStatsAPI::getFuelUseMod), "stat.fuelConsumptionRate", true)),
     FUEL_AND_SUPPLY_USE_MULT_PER_DMOD(new PerDModMultEffect(all(bonus(MutableShipStatsAPI::getFuelUseMod), stat(MutableShipStatsAPI::getSuppliesPerMonth)),
             "stat.fuelAndSupplyUsePerDMod", true)),
-    DEPLOYMENT_POINTS_PERCENT_PER_DMOD(new PerDModPercentEffect(dynamicMod(Stats.DEPLOYMENT_POINTS_MOD), "stat.deploymentPointsPerDMod", true)),
+    DEPLOYMENT_POINTS_PERCENT_PER_DMOD(PerCountPercentEffect.perDMod(dynamicMod(Stats.DEPLOYMENT_POINTS_MOD), "stat.deploymentPointsPerDMod", true)),
     REMOVE_CIVILIAN_HULL_PENALTY {
         @Override
         public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
@@ -216,7 +216,7 @@ public enum LogisticsSkillEffect implements BackedSkillEffect {
     },
     CREW_LOSS_PERCENT(statEffect(PERCENT, stat(MutableShipStatsAPI::getCrewLossMult), "stat.crewCasualties", true)),
     CREW_LOSS_MULT(statEffect(MULT, stat(MutableShipStatsAPI::getCrewLossMult), "stat.crewCasualties", true)),
-    CREW_LOSS_PERCENT_PER_SHROUDED(new PerShroudedPercentEffect(stat(MutableShipStatsAPI::getCrewLossMult), "stat.crewCasualtiesPerShrouded", true)),
+    CREW_LOSS_PERCENT_PER_SHROUDED(ShroudedCount.percentPerShrouded(stat(MutableShipStatsAPI::getCrewLossMult), "stat.crewCasualtiesPerShrouded", true)),
     PEAK_TIME_CREW_LOSS_FLAT(statEffect(FLAT, scaled(dynamicMod("so_crew_loss_mod"), 0.01f), "stat.crewCasualties", true)) {
         @Override
         public StyledText description(float magnitude) {

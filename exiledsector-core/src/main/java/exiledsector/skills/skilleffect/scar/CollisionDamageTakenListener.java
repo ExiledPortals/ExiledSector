@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.scar;
 
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.skills.skilleffect.DamageTakenReductionListener;
 import exiledsector.skills.skilleffect.defense.CollisionDamageListener;
 
 final class CollisionDamageTakenListener extends DamageTakenReductionListener {
@@ -14,7 +15,7 @@ final class CollisionDamageTakenListener extends DamageTakenReductionListener {
     }
 
     @Override
-    protected boolean isReducedHit(Object param, DamageAPI damage) {
+    protected boolean isReducedHit(Object param, DamageAPI damage, boolean shieldHit) {
         return CollisionDamageListener.isCollisionDamage(param, damage) && CollisionDamageListener.touchesAnything(ownerShip);
     }
 }

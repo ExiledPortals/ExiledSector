@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
 import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.skills.skilleffect.FluxMoves;
 import exiledsector.skills.skilleffect.HullLoss;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 
@@ -66,7 +67,7 @@ final class OverloadHullDamageListener extends ShipCombatListener implements Adv
         fluxTracker.stopOverload();
         float dissipatedPercent = Math.min(100f, magnitude(HARD_FLUX_DISSIPATION_PERCENT_KEY));
         if (dissipatedPercent > 0f) {
-            EmpHardFluxVentListener.ventHardFlux(fluxTracker, fluxTracker.getHardFlux() * dissipatedPercent / 100f);
+            FluxMoves.ventHardFlux(fluxTracker, fluxTracker.getHardFlux() * dissipatedPercent / 100f);
         }
         HullLoss.take(ownerShip, ownerShip.getMaxHitpoints() * hullDamagePercent / 100f, lastEnemyAttacker, Global.getCombatEngine());
     }

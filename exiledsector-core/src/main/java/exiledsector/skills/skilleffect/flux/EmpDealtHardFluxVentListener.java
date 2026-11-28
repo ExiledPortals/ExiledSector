@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.DealtDamage;
+import exiledsector.skills.skilleffect.FluxMoves;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 
 final class EmpDealtHardFluxVentListener extends ShipCombatListener {
@@ -21,7 +22,7 @@ final class EmpDealtHardFluxVentListener extends ShipCombatListener {
         }
         FluxTrackerAPI flux = ownerShip.getFluxTracker();
         if (flux != null) {
-            EmpHardFluxVentListener.ventHardFlux(flux, emp * magnitude(VENT_PERCENT_KEY) / 100f);
+            FluxMoves.ventHardFlux(flux, emp * magnitude(VENT_PERCENT_KEY) / 100f);
         }
     }
 }

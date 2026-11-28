@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.skills.skilleffect.FluxMoves;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -87,8 +88,8 @@ final class FluxShuntCouplingListener extends ShipCombatListener implements Adva
     private void continueVent(FluxTrackerAPI flux, float amount) {
         float step = Math.min(amount, ventRemaining);
         ventRemaining -= step;
-        EmpHardFluxVentListener.ventHardFlux(flux, hardFluxPerSecond * step);
-        ventSoftFlux(flux, softFluxPerSecond * step);
+        FluxMoves.ventHardFlux(flux, hardFluxPerSecond * step);
+        FluxMoves.ventSoftFlux(flux, softFluxPerSecond * step);
         plumeTimer -= amount;
         while (plumeTimer <= 0f) {
             plumeTimer += PLUME_INTERVAL_SECONDS;
@@ -124,14 +125,5 @@ final class FluxShuntCouplingListener extends ShipCombatListener implements Adva
             return 0f;
         }
         return flux * Math.min(percent, 100f) / 100f;
-    }
-
-    static float ventSoftFlux(FluxTrackerAPI flux, float amount) {
-        float vented = Math.min(flux.getCurrFlux() - flux.getHardFlux(), amount);
-        if (!(vented > 0f)) {
-            return 0f;
-        }
-        flux.setCurrFlux(flux.getCurrFlux() - vented);
-        return vented;
     }
 }

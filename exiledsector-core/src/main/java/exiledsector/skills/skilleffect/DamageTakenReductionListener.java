@@ -1,14 +1,12 @@
-package exiledsector.skills.skilleffect.scar;
+package exiledsector.skills.skilleffect;
 
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
-import exiledsector.skills.skilleffect.ShipCombatListener;
-import exiledsector.skills.skilleffect.SkillEffectSupport;
 import org.lwjgl.util.vector.Vector2f;
 
-abstract class DamageTakenReductionListener extends ShipCombatListener implements DamageTakenModifier {
+public abstract class DamageTakenReductionListener extends ShipCombatListener implements DamageTakenModifier {
 
     private final String reductionPercentKey;
 
@@ -17,7 +15,7 @@ abstract class DamageTakenReductionListener extends ShipCombatListener implement
         this.reductionPercentKey = reductionPercentKey;
     }
 
-    protected abstract boolean isReducedHit(Object param, DamageAPI damage);
+    protected abstract boolean isReducedHit(Object param, DamageAPI damage, boolean shieldHit);
 
     @Override
     public final String modifyDamageTaken(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
@@ -25,7 +23,7 @@ abstract class DamageTakenReductionListener extends ShipCombatListener implement
             return null;
         }
         float percent = magnitude(reductionPercentKey);
-        if (percent <= 0f || !isReducedHit(param, damage)) {
+        if (percent <= 0f || !isReducedHit(param, damage, shieldHit)) {
             return null;
         }
         damage.getModifier().modifyMult(modId, SkillEffectSupport.reductionMult(percent));
