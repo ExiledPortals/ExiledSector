@@ -152,7 +152,7 @@ Done 2026-11-28: `charts/ui/atlas/TermSearch<K>` replaces AtlasSearch; AtlasTree
 
 ### F3. Chart content and run (tier 2)
 - `ChartFleetMarks` should own every chart-fleet memory key: `ChartTiers:164` reads TIER/STRENGTH_BONUS/BOSS raw beside `ChartFleetMarks.tierOf`; raw reads in `ChartContentGenerator:276-299`, `ChartFleetLedger` (about ten sites), `SettlingDustFleets:38`, `ChartAnomalyFleets:111`, `Pickets:160`. Optional: a core null-safe `Memories.of(entity)` for about 29 `x == null ? null : x.getMemoryWithoutUpdate()` copies.
-- Seven phased-trait condition classes (`phasing/trait/AbyssalBloom` and six others) differ only in a constant effect list. One `PhasedTraitCondition` looking up effects by condition id; the seven classes stay as empty stubs for save compatibility.
+- Seven phased-trait condition classes (`phasing/trait/AbyssalBloom` and six others) differ only in a constant effect list. One `PhasedTraitCondition` looking up effects by condition id; the seven classes stay as empty stubs for save compatibility. Done 2026-11-28: `PhasedTraitCondition.EFFECTS_BY_CONDITION`; `market_conditions.csv` points the seven rows at it, and Phase-Displaced keeps its own class for the origin line.
 - `ChartRunCloser`: make the two pre-close hooks the first `CloseStep`s (behaviour change: a throw no longer aborts the close).
 
 ## G. Skill tree
