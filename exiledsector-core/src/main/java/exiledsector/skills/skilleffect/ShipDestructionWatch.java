@@ -1,11 +1,11 @@
 package exiledsector.skills.skilleffect;
 
-import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
+import exiledsector.LiveCombat;
 import exiledsector.persistence.CombatData;
 
 import java.util.ArrayList;
@@ -37,10 +37,7 @@ public final class ShipDestructionWatch extends BaseEveryFrameCombatPlugin {
     private final TickTimer checkTimer = new TickTimer(CHECK_INTERVAL_SECONDS);
 
     public static void subscribe(Subscriber subscriber) {
-        if (Global.getSettings() == null || Global.getCurrentState() != GameState.COMBAT) {
-            return;
-        }
-        CombatEngineAPI engine = Global.getCombatEngine();
+        CombatEngineAPI engine = LiveCombat.engineOrNull();
         if (engine == null) {
             return;
         }

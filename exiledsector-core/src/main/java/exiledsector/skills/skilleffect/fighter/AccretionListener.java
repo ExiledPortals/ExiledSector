@@ -1,11 +1,10 @@
 package exiledsector.skills.skilleffect.fighter;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
+import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.DamagePercentListener;
 
 final class AccretionListener extends DamagePercentListener implements DamageListener {
@@ -21,23 +20,18 @@ final class AccretionListener extends DamagePercentListener implements DamageLis
         this.stacks = AccretionStacks.of(carrier);
     }
 
-    private static float combatTime() {
-        CombatEngineAPI engine = Global.getCombatEngine();
-        return engine == null ? 0f : engine.getTotalElapsedTime(false);
-    }
-
     @Override
     public void reportDamageApplied(Object source, CombatEntityAPI target, ApplyDamageResultAPI result) {
         if (lossCounted || target != ownerShip || ownerShip.getHitpoints() > 0f) {
             return;
         }
         lossCounted = true;
-        stacks.add(combatTime());
+        stacks.add(LiveCombat.elapsedSeconds());
     }
 
     @Override
     protected float damagePercent(Object param, CombatEntityAPI target) {
         float percentPerStack = magnitude(DAMAGE_PERCENT_PER_STACK_KEY);
-        return percentPerStack <= 0f ? 0f : percentPerStack * stacks.activeAt(combatTime());
+        return percentPerStack <= 0f ? 0f : percentPerStack * stacks.activeAt(LiveCombat.elapsedSeconds());
     }
 }

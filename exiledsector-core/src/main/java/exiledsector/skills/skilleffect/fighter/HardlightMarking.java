@@ -1,11 +1,10 @@
 package exiledsector.skills.skilleffect.fighter;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
+import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
@@ -38,11 +37,11 @@ final class HardlightMarking extends ShipCombatListener {
 
     float markPercent(ShipAPI target) {
         Mark mark = marksByTarget.get(target);
-        return mark == null || nowSeconds() - mark.lastHitSeconds > RESET_AFTER_SECONDS ? 0f : mark.percent;
+        return mark == null || LiveCombat.elapsedSeconds() - mark.lastHitSeconds > RESET_AFTER_SECONDS ? 0f : mark.percent;
     }
 
     float hit(ShipAPI target, float hitsWorth) {
-        float now = nowSeconds();
+        float now = LiveCombat.elapsedSeconds();
         Mark mark = marksByTarget.computeIfAbsent(target, ignored -> new Mark());
         if (now - mark.lastHitSeconds > RESET_AFTER_SECONDS) {
             mark.percent = 0f;
@@ -54,11 +53,6 @@ final class HardlightMarking extends ShipCombatListener {
             marksByTarget.values().removeIf(other -> now - other.lastHitSeconds > RESET_AFTER_SECONDS);
         }
         return appliedPercent;
-    }
-
-    private static float nowSeconds() {
-        CombatEngineAPI engine = Global.getCombatEngine();
-        return engine == null ? 0f : engine.getTotalElapsedTime(false);
     }
 
     private static final class Mark {

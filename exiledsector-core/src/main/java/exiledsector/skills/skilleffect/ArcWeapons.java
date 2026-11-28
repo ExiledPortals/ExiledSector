@@ -1,7 +1,5 @@
 package exiledsector.skills.skilleffect;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.EmpArcEntityAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
@@ -11,6 +9,7 @@ import com.fs.starfarer.api.loading.MissileSpecAPI;
 import com.fs.starfarer.api.loading.ProjectileSpecAPI;
 import com.fs.starfarer.api.loading.ProjectileWeaponSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.LiveCombat;
 import exiledsector.compat.PrivateField;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -51,7 +50,7 @@ public final class ArcWeapons {
         }
         WeaponAPI arcWeapon = arcWeapon(arc);
         if (arcWeapon != null && target != null) {
-            lastArcHitByTarget.put(target, new ArcHit(arcWeapon, hitOffset(arc, target), now()));
+            lastArcHitByTarget.put(target, new ArcHit(arcWeapon, hitOffset(arc, target), LiveCombat.elapsedSeconds()));
         }
         return arcWeapon;
     }
@@ -82,7 +81,7 @@ public final class ArcWeapons {
 
     private WeaponAPI chainedFrom(CombatEntityAPI anchor, Vector2f startOffset) {
         ArcHit previous = lastArcHitByTarget.get(anchor);
-        if (previous == null || now() - previous.time() > CHAIN_MEMORY_SECONDS) {
+        if (previous == null || LiveCombat.elapsedSeconds() - previous.time() > CHAIN_MEMORY_SECONDS) {
             return null;
         }
         boolean startsAtCentre = startOffset.lengthSquared() <= CHAIN_START_MARGIN * CHAIN_START_MARGIN;
@@ -151,10 +150,5 @@ public final class ArcWeapons {
         float deltaX = worldPoint.x - anchor.getLocation().x;
         float deltaY = worldPoint.y - anchor.getLocation().y;
         return new Vector2f(deltaX * cos - deltaY * sin, deltaX * sin + deltaY * cos);
-    }
-
-    private static float now() {
-        CombatEngineAPI engine = Global.getCombatEngine();
-        return engine == null ? 0f : engine.getTotalElapsedTime(false);
     }
 }
