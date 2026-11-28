@@ -3,6 +3,7 @@ package exiledsector.charts.generation;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.charts.ChartIds;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.ModCsv;
 import exiledsector.items.drop.CraftingDrops;
 import exiledsector.items.ItemTraits;
@@ -28,11 +29,14 @@ public final class ChartTiers {
     static final int BOSS_EXTRA_LEVELS = 1;
     static final String TREE_SHARE_COLUMN = "tree_share";
     static final String CRAFTING_RARITY_COLUMN = "crafting_rarity";
-    private static volatile Map<Integer, ChartTier> tiers = Map.of();
-    private static volatile Map<Integer, ChartTierExtras> tierExtras = Map.of();
+    private static final CsvTable<Tiers> TIERS = new CsvTable<>(PATH, TIER_COLUMN, LOG, Tiers.EMPTY, ChartTiers::parseTable);
 
     private record ChartTierExtras(float colonyItemChance, float treeShare, float craftingRarity) {
         static final ChartTierExtras MISSING = new ChartTierExtras(0f, 1f, CraftingDrops.BASE_RARITY);
+    }
+
+    private record Tiers(Map<Integer, ChartTier> byTier, Map<Integer, ChartTierExtras> extrasByTier) {
+        static final Tiers EMPTY = new Tiers(Map.of(), Map.of());
     }
 
     private ChartTiers() {
@@ -43,64 +47,67 @@ public final class ChartTiers {
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        TIERS.register(rows);
+        warnAboutMissingTiers();
+    }
+
+    private static Tiers parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<Integer, ChartTier> loaded = new HashMap<>();
         Map<Integer, ChartTierExtras> loadedExtras = new HashMap<>();
-        CsvRows csv = new CsvRows(PATH);
-        if (rows != null) {
-            ModCsv.forEach(rows, (index, row) -> {
-                String rowLabel = "row " + (index + 1);
-                int tier = csv.integer(row, TIER_COLUMN, 0, rowLabel);
-                if (!isValid(tier)) {
-                    if (!ModCsv.text(row, TIER_COLUMN).isEmpty()) {
-                        csv.skipRow(rowLabel, "tier must be " + LOWEST_TIER + " to " + HIGHEST_TIER);
-                    }
-                    return;
+        ModCsv.forEach(rows, (index, row) -> {
+            String rowLabel = "row " + (index + 1);
+            int tier = csv.integer(row, TIER_COLUMN, 0, rowLabel);
+            if (!isValid(tier)) {
+                if (!ModCsv.text(row, TIER_COLUMN).isEmpty()) {
+                    csv.skipRow(rowLabel, "tier must be " + LOWEST_TIER + " to " + HIGHEST_TIER);
                 }
-                ChartTier fallback = ChartTier.fallback(tier);
-                String label = "tier " + tier;
-                loaded.put(tier, new ChartTier(tier,
-                        csv.number(row, "fleet_size", fallback.fleetSize(), label),
-                        csv.integer(row, "fleets_min", fallback.fleetsMin(), label),
-                        csv.integer(row, "fleets_max", fallback.fleetsMax(), label),
-                        csv.integer(row, "officer_level_bonus", fallback.officerLevelBonus(), label),
-                        csv.integer(row, "officer_count_bonus", fallback.officerCountBonus(), label),
-                        csv.number(row, "fleet_quality", fallback.fleetQuality(), label),
-                        csv.integer(row, "level_min", fallback.levelMin(), label),
-                        csv.integer(row, "level_max", fallback.levelMax(), label),
-                        csv.number(row, "cache_budget", fallback.cacheBudget(), label),
-                        csv.number(row, "domain_budget", fallback.domainBudget(), label),
-                        csv.number(row, "station_budget", fallback.stationBudget(), label),
-                        csv.number(row, "derelict_budget", fallback.derelictBudget(), label),
-                        csv.flag(row, "boss", fallback.boss(), label),
-                        csv.number(row, "boss_size", fallback.bossSize(), label)));
-                float colonyItemChance = csv.number(row, "colony_item_chance", 0f, label);
-                if (colonyItemChance < 0f || colonyItemChance > MAX_COLONY_ITEM_CHANCE) {
-                    csv.problem(label, "colony_item_chance", colonyItemChance + " is outside 0 to 1 (a fraction, so 0.04 is 4%)");
-                }
-                float treeShare = csv.number(row, TREE_SHARE_COLUMN, 1f, label);
-                if (treeShare < 0f || treeShare > 1f) {
-                    csv.problem(label, TREE_SHARE_COLUMN, treeShare + " is outside 0 to 1 (a fraction, so 0.5 is 50%)");
-                }
-                float craftingRarity = csv.number(row, CRAFTING_RARITY_COLUMN, CraftingDrops.BASE_RARITY, label);
-                if (craftingRarity < 0f) {
-                    csv.problem(label, CRAFTING_RARITY_COLUMN, craftingRarity + " is below 0");
-                }
-                loadedExtras.put(tier, new ChartTierExtras(Math.max(0f, Math.min(MAX_COLONY_ITEM_CHANCE, colonyItemChance)),
-                        Math.max(0f, Math.min(1f, treeShare)), Math.max(0f, craftingRarity)));
-            });
-        }
-        csv.report(LOG);
+                return;
+            }
+            ChartTier fallback = ChartTier.fallback(tier);
+            String label = "tier " + tier;
+            loaded.put(tier, new ChartTier(tier,
+                    csv.number(row, "fleet_size", fallback.fleetSize(), label),
+                    csv.integer(row, "fleets_min", fallback.fleetsMin(), label),
+                    csv.integer(row, "fleets_max", fallback.fleetsMax(), label),
+                    csv.integer(row, "officer_level_bonus", fallback.officerLevelBonus(), label),
+                    csv.integer(row, "officer_count_bonus", fallback.officerCountBonus(), label),
+                    csv.number(row, "fleet_quality", fallback.fleetQuality(), label),
+                    csv.integer(row, "level_min", fallback.levelMin(), label),
+                    csv.integer(row, "level_max", fallback.levelMax(), label),
+                    csv.number(row, "cache_budget", fallback.cacheBudget(), label),
+                    csv.number(row, "domain_budget", fallback.domainBudget(), label),
+                    csv.number(row, "station_budget", fallback.stationBudget(), label),
+                    csv.number(row, "derelict_budget", fallback.derelictBudget(), label),
+                    csv.flag(row, "boss", fallback.boss(), label),
+                    csv.number(row, "boss_size", fallback.bossSize(), label)));
+            float colonyItemChance = csv.number(row, "colony_item_chance", 0f, label);
+            if (colonyItemChance < 0f || colonyItemChance > MAX_COLONY_ITEM_CHANCE) {
+                csv.problem(label, "colony_item_chance", colonyItemChance + " is outside 0 to 1 (a fraction, so 0.04 is 4%)");
+            }
+            float treeShare = csv.number(row, TREE_SHARE_COLUMN, 1f, label);
+            if (treeShare < 0f || treeShare > 1f) {
+                csv.problem(label, TREE_SHARE_COLUMN, treeShare + " is outside 0 to 1 (a fraction, so 0.5 is 50%)");
+            }
+            float craftingRarity = csv.number(row, CRAFTING_RARITY_COLUMN, CraftingDrops.BASE_RARITY, label);
+            if (craftingRarity < 0f) {
+                csv.problem(label, CRAFTING_RARITY_COLUMN, craftingRarity + " is below 0");
+            }
+            loadedExtras.put(tier, new ChartTierExtras(Math.max(0f, Math.min(MAX_COLONY_ITEM_CHANCE, colonyItemChance)),
+                    Math.max(0f, Math.min(1f, treeShare)), Math.max(0f, craftingRarity)));
+        });
+        return new Tiers(Map.copyOf(loaded), Map.copyOf(loadedExtras));
+    }
+
+    private static void warnAboutMissingTiers() {
         List<Integer> missing = new ArrayList<>();
         for (int tier = LOWEST_TIER; tier <= HIGHEST_TIER; tier++) {
-            if (!loaded.containsKey(tier)) {
+            if (!TIERS.get().byTier().containsKey(tier)) {
                 missing.add(tier);
             }
         }
         if (!missing.isEmpty()) {
             LOG.warn("[ExiledSector] " + PATH + " has no row for tier(s) " + missing + "; those tiers use built-in values and have no colony item chance");
         }
-        tiers = Map.copyOf(loaded);
-        tierExtras = Map.copyOf(loadedExtras);
     }
 
     public static float treeShare(int tier) {
@@ -116,7 +123,7 @@ public final class ChartTiers {
     }
 
     private static ChartTierExtras extrasAt(int tier) {
-        return tierExtras.getOrDefault(clamp(tier), ChartTierExtras.MISSING);
+        return TIERS.get().extrasByTier().getOrDefault(clamp(tier), ChartTierExtras.MISSING);
     }
 
     public static int firstColonyItemTier() {
@@ -152,7 +159,7 @@ public final class ChartTiers {
 
     public static ChartTier forTier(int tier) {
         int clamped = clamp(tier);
-        ChartTier loaded = tiers.get(clamped);
+        ChartTier loaded = TIERS.get().byTier().get(clamped);
         return loaded != null ? loaded : ChartTier.fallback(clamped);
     }
 
@@ -177,7 +184,6 @@ public final class ChartTiers {
     }
 
     public static void resetForTests() {
-        tiers = Map.of();
-        tierExtras = Map.of();
+        TIERS.clear();
     }
 }

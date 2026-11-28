@@ -3,6 +3,7 @@ package exiledsector.charts.officer.scar;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.skills.skilleffect.SkillEffect;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -24,19 +25,26 @@ public final class ScarTable {
     private static final String ID_COLUMN = "id";
     private static final String EFFECT_SEPARATOR = ":";
     private static final Logger LOG = Logger.getLogger(ScarTable.class);
-    private static volatile Map<String, ScarRow> rowsById = Map.of();
-    private static volatile List<ScarRow> rowsInTableOrder = List.of();
+    private static final CsvTable<Scars> SCARS = new CsvTable<>(PATH, ID_COLUMN, LOG, Scars.EMPTY, ScarTable::parseTable);
+
+    private record Scars(Map<String, ScarRow> rowsById, List<ScarRow> rowsInTableOrder) {
+
+        static final Scars EMPTY = new Scars(Map.of(), List.of());
+    }
 
     private ScarTable() {
     }
 
     public static void load() {
-        ModCsv.load(ID_COLUMN, PATH, LOG, ScarTable::register);
+        SCARS.load();
     }
 
     public static List<String> register(JSONArray rows) throws JSONException {
+        return SCARS.register(rows);
+    }
+
+    private static Scars parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, ScarRow> loaded = new LinkedHashMap<>();
-        CsvRows csv = new CsvRows(PATH);
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
             ScarRow scar = parse(id, row, csv);
             if (scar != null) {
@@ -46,10 +54,7 @@ public final class ScarTable {
         if (rows != null && !loaded.containsKey(FALLBACK_SCAR_ID)) {
             csv.skipRow(FALLBACK_SCAR_ID, "missing; it is the scar taken when no other fits");
         }
-        csv.report(LOG);
-        rowsInTableOrder = List.copyOf(loaded.values());
-        rowsById = Collections.unmodifiableMap(loaded);
-        return csv.problems();
+        return new Scars(Collections.unmodifiableMap(loaded), List.copyOf(loaded.values()));
     }
 
     private static ScarRow parse(String id, JSONObject row, CsvRows csv) throws JSONException {
@@ -104,16 +109,15 @@ public final class ScarTable {
     }
 
     public static void clear() {
-        rowsInTableOrder = List.of();
-        rowsById = Map.of();
+        SCARS.clear();
     }
 
     public static List<ScarRow> rows() {
-        return rowsInTableOrder;
+        return SCARS.get().rowsInTableOrder();
     }
 
     public static ScarRow row(String scarId) {
-        return scarId == null ? null : rowsById.get(scarId);
+        return scarId == null ? null : SCARS.get().rowsById().get(scarId);
     }
 
     public static boolean exists(String scarId) {

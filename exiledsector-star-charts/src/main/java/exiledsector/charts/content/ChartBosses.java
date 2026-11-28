@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import exiledsector.charts.table.BuiltInTable;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.ModCsv;
 import exiledsector.data.WeightedPick;
 import org.apache.log4j.Logger;
@@ -28,8 +29,9 @@ public final class ChartBosses {
     static final String VARIANT_COLUMN = "variant";
     static final Definition BUILT_IN_FLEET = new Definition(ChartBossType.FLEET, 1f, ChartTiers.LOWEST_TIER, ChartTiers.HIGHEST_TIER, 1f);
     private static final Logger LOG = Logger.getLogger(ChartBosses.class);
-    private static volatile Map<ChartBossType, Definition> definitions = Map.of(ChartBossType.FLEET, BUILT_IN_FLEET);
-    private static volatile List<Station> stations = List.of();
+    private static final CsvTable<Map<ChartBossType, Definition>> DEFINITIONS = new CsvTable<>(PATH, BuiltInTable.ID_COLUMN, LOG,
+            Map.of(ChartBossType.FLEET, BUILT_IN_FLEET), ChartBosses::parseDefinitions);
+    private static final CsvTable<List<Station>> STATIONS = new CsvTable<>(STATIONS_PATH, VARIANT_COLUMN, LOG, List.of(), ChartBosses::parseStations);
 
     public record Definition(ChartBossType type, float weight, int minTier, int maxTier, float fleetShare, Set<String> excludedFactionIds) {
 
@@ -68,34 +70,35 @@ public final class ChartBosses {
     }
 
     public static void load() {
-        ModCsv.load(BuiltInTable.ID_COLUMN, PATH, LOG, ChartBosses::register);
-        ModCsv.load(VARIANT_COLUMN, STATIONS_PATH, LOG, ChartBosses::registerStations);
+        DEFINITIONS.load();
+        STATIONS.load();
         keepLoadedStations();
     }
 
     private static void keepLoadedStations() {
         List<Station> loaded = new ArrayList<>();
-        for (Station station : stations) {
+        for (Station station : STATIONS.get()) {
             if (Global.getSettings().doesVariantExist(station.variantId())) {
                 loaded.add(station);
             } else {
                 LOG.info("[ExiledSector] " + STATIONS_PATH + " skips " + station.variantId() + ", a variant the game has not loaded");
             }
         }
-        stations = List.copyOf(loaded);
+        STATIONS.set(List.copyOf(loaded));
     }
 
     static List<String> register(JSONArray rows) throws JSONException {
-        CsvRows csv = new CsvRows(PATH);
+        return DEFINITIONS.register(rows);
+    }
+
+    private static Map<ChartBossType, Definition> parseDefinitions(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, Definition> loaded = BuiltInTable.rows(rows, csv, "boss type", id -> ChartBossType.byKey(id) != null, ChartBosses::parse);
-        csv.report(LOG);
         Map<ChartBossType, Definition> byType = new EnumMap<>(ChartBossType.class);
         loaded.values().forEach(definition -> byType.put(definition.type(), definition));
         if (byType.isEmpty()) {
             byType.put(ChartBossType.FLEET, BUILT_IN_FLEET);
         }
-        definitions = Collections.unmodifiableMap(byType);
-        return csv.problems();
+        return Collections.unmodifiableMap(byType);
     }
 
     private static Definition parse(CsvRows csv, JSONObject row, String id) {
@@ -105,27 +108,28 @@ public final class ChartBosses {
     }
 
     static List<String> registerStations(JSONArray rows) throws JSONException {
-        CsvRows csv = new CsvRows(STATIONS_PATH);
+        return STATIONS.register(rows);
+    }
+
+    private static List<Station> parseStations(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, Station> loaded = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, VARIANT_COLUMN, (variantId, row) -> {
             BuiltInTable.TierRange tiers = BuiltInTable.TierRange.parse(csv, row, variantId);
             Set<String> factionIds = new LinkedHashSet<>(CsvRows.entries(ModCsv.text(row, "factions")));
             loaded.put(variantId, new Station(variantId, factionIds, tiers.minTier(), tiers.maxTier(), csv.number(row, "weight", 1f, variantId)));
         });
-        csv.report(LOG);
-        stations = List.copyOf(loaded.values());
-        return csv.problems();
+        return List.copyOf(loaded.values());
     }
 
     public static Definition definition(ChartBossType type) {
-        Definition definition = type == null ? null : definitions.get(type);
+        Definition definition = type == null ? null : DEFINITIONS.get().get(type);
         return definition != null ? definition : type == ChartBossType.FLEET ? BUILT_IN_FLEET : null;
     }
 
     static ChartBossType pickType(int tier, String factionId, Random random) {
         List<Definition> candidates = new ArrayList<>();
         for (ChartBossType type : ChartBossType.values()) {
-            Definition definition = definitions.get(type);
+            Definition definition = DEFINITIONS.get().get(type);
             if (definition != null && definition.allowedAt(tier) && !definition.excludes(factionId)
                     && (definition.type() != ChartBossType.STATION || !stationsFor(factionId, tier).isEmpty())) {
                 candidates.add(definition);
@@ -136,13 +140,13 @@ public final class ChartBosses {
     }
 
     static List<Station> stationsFor(String factionId, int tier) {
-        Definition stationBoss = definitions.get(ChartBossType.STATION);
+        Definition stationBoss = DEFINITIONS.get().get(ChartBossType.STATION);
         if (stationBoss != null && stationBoss.excludes(factionId)) {
             return List.of();
         }
         List<Station> own = new ArrayList<>();
         List<Station> shared = new ArrayList<>();
-        for (Station station : stations) {
+        for (Station station : STATIONS.get()) {
             if (!station.allowedAt(tier)) {
                 continue;
             }
@@ -163,12 +167,12 @@ public final class ChartBosses {
     public static void useForTests(List<Definition> testDefinitions, List<Station> testStations) {
         Map<ChartBossType, Definition> byType = new EnumMap<>(ChartBossType.class);
         testDefinitions.forEach(definition -> byType.put(definition.type(), definition));
-        definitions = Collections.unmodifiableMap(byType);
-        stations = List.copyOf(testStations);
+        DEFINITIONS.set(Collections.unmodifiableMap(byType));
+        STATIONS.set(List.copyOf(testStations));
     }
 
     public static void resetForTests() {
-        definitions = Map.of(ChartBossType.FLEET, BUILT_IN_FLEET);
-        stations = List.of();
+        DEFINITIONS.clear();
+        STATIONS.clear();
     }
 }

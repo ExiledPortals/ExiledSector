@@ -1,6 +1,8 @@
 package exiledsector.skills.npc;
 
 import exiledsector.ModCsv;
+import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.skills.tags.SkillTags;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -9,7 +11,6 @@ import org.json.JSONException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class NpcFactionVolumes {
 
@@ -17,23 +18,24 @@ public final class NpcFactionVolumes {
     private static final String FACTION_COLUMN = "faction";
     private static final String VOLUME_COLUMN = "volume";
     private static final Logger LOG = Logger.getLogger(NpcFactionVolumes.class);
-    private static final AtomicReference<Map<String, String>> VOLUME_BY_FACTION = new AtomicReference<>(Map.of());
+    private static final CsvTable<Map<String, String>> VOLUME_BY_FACTION = new CsvTable<>(DATA_PATH, FACTION_COLUMN, LOG, Map.of(),
+            (csv, rows) -> parseTable(rows));
 
     private NpcFactionVolumes() {
     }
 
     public static void load() {
-        ModCsv.load(FACTION_COLUMN, DATA_PATH, LOG, NpcFactionVolumes::register);
+        VOLUME_BY_FACTION.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        VOLUME_BY_FACTION.register(rows);
+    }
+
+    private static Map<String, String> parseTable(JSONArray rows) throws JSONException {
         Map<String, String> loaded = new HashMap<>();
-        ModCsv.forEach(rows, (index, row) -> {
-            String faction = ModCsv.text(row, FACTION_COLUMN);
+        CsvRows.forEachIdRow(rows, FACTION_COLUMN, (faction, row) -> {
             String volume = ModCsv.text(row, VOLUME_COLUMN);
-            if (faction.isEmpty()) {
-                return;
-            }
             if (!SkillTags.FACTION_VOLUMES.contains(volume)) {
                 LOG.warn("Ignoring faction " + faction + " in " + DATA_PATH + ": '" + volume
                         + "' is not a vanilla faction volume " + SkillTags.FACTION_VOLUMES);
@@ -41,7 +43,7 @@ public final class NpcFactionVolumes {
             }
             loaded.put(faction, volume);
         });
-        VOLUME_BY_FACTION.set(Map.copyOf(loaded));
+        return Map.copyOf(loaded);
     }
 
     public static String volumeFor(String factionId) {
@@ -54,6 +56,6 @@ public final class NpcFactionVolumes {
     }
 
     public static void clear() {
-        VOLUME_BY_FACTION.set(Map.of());
+        VOLUME_BY_FACTION.clear();
     }
 }

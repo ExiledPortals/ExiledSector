@@ -9,6 +9,7 @@ import exiledsector.charts.content.ChartPois;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.compat.CompatTarget;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.ModCsv;
 import exiledsector.loot.DropType;
 import org.apache.log4j.Logger;
@@ -35,7 +36,8 @@ public final class ChartLoot {
     static final List<String> VANILLA_TYPE_NAMES = Arrays.stream(DropType.values()).filter(DropType::isVanilla)
             .map(type -> type.name().toLowerCase(Locale.ROOT)).toList();
     private static final Logger LOG = Logger.getLogger(ChartLoot.class);
-    private static volatile Table table = Table.EMPTY;
+    private static final CsvTable<Table> TABLE = new CsvTable<>(PATH, ID_COLUMN, LOG, Table.EMPTY,
+            (csv, rows) -> parseTable(csv, rows, vanillaGroups()::contains));
 
     public enum Mode {
         RANDOM,
@@ -72,8 +74,7 @@ public final class ChartLoot {
     }
 
     public static void load() {
-        Set<String> knownGroups = vanillaGroups();
-        ModCsv.load(ID_COLUMN, PATH, LOG, rows -> register(rows, knownGroups::contains));
+        TABLE.load();
     }
 
     static Set<String> vanillaGroups() {
@@ -85,14 +86,15 @@ public final class ChartLoot {
     }
 
     public static List<String> register(JSONArray rows, Predicate<String> groupExists) throws JSONException {
+        return TABLE.register(rows, (csv, tableRows) -> parseTable(csv, tableRows, groupExists));
+    }
+
+    private static Table parseTable(CsvRows csv, JSONArray rows, Predicate<String> groupExists) throws JSONException {
         Map<String, DropType> groupTypes = new LinkedHashMap<>();
         List<Entry> entries = new ArrayList<>();
-        CsvRows csv = new CsvRows(PATH);
         List<String> scopes = scopes();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> parse(csv, row, id, groupExists, scopes, groupTypes, entries));
-        csv.report(LOG);
-        table = new Table(groupTypes, entries);
-        return csv.problems();
+        return new Table(groupTypes, entries);
     }
 
     private static void parse(CsvRows csv, JSONObject row, String id, Predicate<String> groupExists, List<String> scopes,
@@ -146,16 +148,16 @@ public final class ChartLoot {
     }
 
     public static void clear() {
-        table = Table.EMPTY;
+        TABLE.clear();
     }
 
     static DropType typeOfGroup(String group) {
-        return group == null ? null : table.groupTypes().get(group);
+        return group == null ? null : TABLE.get().groupTypes().get(group);
     }
 
     static List<Entry> entriesFor(String scope, int tier) {
         List<Entry> matching = new ArrayList<>();
-        for (Entry entry : table.entries()) {
+        for (Entry entry : TABLE.get().entries()) {
             if (entry.scope().equals(scope) && entry.minTier() <= tier) {
                 matching.add(entry);
             }
@@ -174,6 +176,6 @@ public final class ChartLoot {
     }
 
     static Map<String, DropType> groupTypes() {
-        return table.groupTypes();
+        return TABLE.get().groupTypes();
     }
 }

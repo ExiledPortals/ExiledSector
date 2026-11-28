@@ -1,18 +1,20 @@
 package exiledsector.skills.skilleffect;
 
 import exiledsector.ExiledSector;
-import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import org.apache.log4j.Logger;
+import org.json.JSONArray;
+import org.json.JSONException;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class CsvIdList {
 
+    private static final Logger LOG = Logger.getLogger(CsvIdList.class);
     private static final List<CsvIdList> ALL = new ArrayList<>();
 
     public static final CsvIdList LIONS_GAZE_EFFECT_BLOCKLIST =
@@ -26,13 +28,12 @@ public final class CsvIdList {
     public static final CsvIdList LOGISTICS_DMODS =
             register("logistics_dmods.csv", "hullmod");
 
-    private final String csvFile;
     private final String idColumn;
-    private final AtomicReference<Set<String>> ids = new AtomicReference<>(Set.of());
+    private final CsvTable<Set<String>> ids;
 
     private CsvIdList(String csvFile, String idColumn) {
-        this.csvFile = csvFile;
         this.idColumn = idColumn;
+        this.ids = new CsvTable<>(ExiledSector.configPath(csvFile), idColumn, LOG, Set.of(), (csv, rows) -> parseIds(rows));
     }
 
     private static CsvIdList register(String csvFile, String idColumn) {
@@ -43,16 +44,14 @@ public final class CsvIdList {
 
     public static void loadAll() {
         for (CsvIdList blocklist : ALL) {
-            blocklist.load();
+            blocklist.ids.load();
         }
     }
 
-    private void load() {
-        ModCsv.load(idColumn, ExiledSector.configPath(csvFile), Logger.getLogger(CsvIdList.class), rows -> {
-            Set<String> loaded = new HashSet<>();
-            CsvRows.forEachIdRow(rows, idColumn, (id, row) -> loaded.add(id));
-            ids.set(Set.copyOf(loaded));
-        });
+    private Set<String> parseIds(JSONArray rows) throws JSONException {
+        Set<String> loaded = new HashSet<>();
+        CsvRows.forEachIdRow(rows, idColumn, (id, row) -> loaded.add(id));
+        return Set.copyOf(loaded);
     }
 
     public boolean contains(String id) {

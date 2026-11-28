@@ -1,8 +1,8 @@
 package exiledsector.items.drop;
 
 import exiledsector.ExiledSector;
-import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.data.RandomRounding;
 import exiledsector.data.WeightedPick;
 import exiledsector.loot.DropType;
@@ -17,7 +17,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 
 public final class CraftingDrops {
@@ -30,7 +29,7 @@ public final class CraftingDrops {
     static final String ITEM_COLUMN = "item";
     private static final float LOWEST_RARITY = 0.01f;
     private static final Logger LOG = Logger.getLogger(CraftingDrops.class);
-    private static final AtomicReference<Table> TABLE = new AtomicReference<>(Table.EMPTY);
+    private static final CsvTable<Table> TABLE = new CsvTable<>(DATA_PATH, ITEM_COLUMN, LOG, Table.EMPTY, CraftingDrops::parseTable);
 
     public record Drop(String itemId, float weight, boolean chartOnly) {
 
@@ -73,20 +72,22 @@ public final class CraftingDrops {
     }
 
     public static void load() {
-        ModCsv.load(ITEM_COLUMN, DATA_PATH, LOG, CraftingDrops::register);
+        TABLE.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        TABLE.register(rows);
+    }
+
+    private static Table parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, Drop> loaded = new LinkedHashMap<>();
-        CsvRows csv = new CsvRows(DATA_PATH);
         CsvRows.forEachIdRow(rows, ITEM_COLUMN, (itemId, row) ->
                 loaded.put(itemId, new Drop(itemId, csv.number(row, "weight", 0f, itemId), csv.flag(row, "chart_only", false, itemId))));
-        csv.report(LOG);
-        TABLE.set(Table.of(loaded));
+        return Table.of(loaded);
     }
 
     public static void clear() {
-        TABLE.set(Table.EMPTY);
+        TABLE.clear();
     }
 
     public static List<Drop> all() {

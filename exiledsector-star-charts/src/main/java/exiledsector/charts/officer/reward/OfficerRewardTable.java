@@ -3,6 +3,7 @@ package exiledsector.charts.officer.reward;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -24,7 +25,7 @@ public final class OfficerRewardTable {
     static final String MIN_COUNT_COLUMN = "min_count";
     static final String MAX_COUNT_COLUMN = "max_count";
     private static final Logger LOG = Logger.getLogger(OfficerRewardTable.class);
-    private static volatile Table table = Table.EMPTY;
+    private static final CsvTable<Table> TABLE = new CsvTable<>(PATH, ID_COLUMN, LOG, Table.EMPTY, OfficerRewardTable::parseTable);
 
     record Entry(RewardKind kind, CraftingTier tier, float weight, int minCount, int maxCount) {
 
@@ -42,13 +43,16 @@ public final class OfficerRewardTable {
     }
 
     public static void load() {
-        ModCsv.load(ID_COLUMN, PATH, LOG, OfficerRewardTable::register);
+        TABLE.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        TABLE.register(rows);
+    }
+
+    private static Table parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<RewardKind, Float> shares = new EnumMap<>(RewardKind.class);
         Map<String, Entry> items = new LinkedHashMap<>();
-        CsvRows csv = new CsvRows(PATH);
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
             String categoryText = ModCsv.text(row, "category");
             if (categoryText.isEmpty()) {
@@ -69,8 +73,7 @@ public final class OfficerRewardTable {
                 items.put(id, entry);
             }
         });
-        csv.report(LOG);
-        table = new Table(Collections.unmodifiableMap(shares), Collections.unmodifiableMap(items));
+        return new Table(Collections.unmodifiableMap(shares), Collections.unmodifiableMap(items));
     }
 
     private static Entry entry(RewardKind category, JSONObject row, CsvRows csv, String id) {
@@ -105,36 +108,36 @@ public final class OfficerRewardTable {
     }
 
     public static void clear() {
-        table = Table.EMPTY;
+        TABLE.clear();
     }
 
     public static Map<RewardKind, Float> shares() {
-        return table.shares();
+        return TABLE.get().shares();
     }
 
     public static CraftingTier tierOf(String itemId) {
-        Entry entry = table.items().get(itemId);
+        Entry entry = TABLE.get().items().get(itemId);
         return entry == null ? null : entry.tier();
     }
 
     public static RewardKind categoryOf(String itemId) {
-        Entry entry = table.items().get(itemId);
+        Entry entry = TABLE.get().items().get(itemId);
         return entry == null ? null : entry.kind();
     }
 
     public static float weightOf(String itemId) {
-        Entry entry = table.items().get(itemId);
+        Entry entry = TABLE.get().items().get(itemId);
         return entry == null ? 0f : entry.weight();
     }
 
     public static int rollCount(String itemId, Random random) {
-        Entry entry = table.items().get(itemId);
+        Entry entry = TABLE.get().items().get(itemId);
         return entry == null ? 1 : entry.rollCount(random);
     }
 
     public static List<String> itemsIn(RewardKind category) {
         List<String> itemIds = new ArrayList<>();
-        table.items().forEach((itemId, entry) -> {
+        TABLE.get().items().forEach((itemId, entry) -> {
             if (entry.kind() == category) {
                 itemIds.add(itemId);
             }

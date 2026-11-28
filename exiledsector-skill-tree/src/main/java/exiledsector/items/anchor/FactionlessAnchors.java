@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.ModCsv;
 import exiledsector.compat.NexerelinCompat;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
@@ -21,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class FactionlessAnchors {
 
@@ -29,16 +29,21 @@ public final class FactionlessAnchors {
     static final String SITE_COLUMN = "site";
     static final String CHANCE_COLUMN = "chance";
     private static final Logger LOG = Logger.getLogger(FactionlessAnchors.class);
-    private static final AtomicReference<Map<String, Float>> CHANCES_BY_SITE = new AtomicReference<>(Map.of());
+    private static final CsvTable<Map<String, Float>> CHANCES_BY_SITE = new CsvTable<>(DATA_PATH, SITE_COLUMN, LOG, Map.of(),
+            (csv, rows) -> parseTable(rows));
 
     private FactionlessAnchors() {
     }
 
     public static void load() {
-        ModCsv.load(SITE_COLUMN, DATA_PATH, LOG, FactionlessAnchors::register);
+        CHANCES_BY_SITE.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        CHANCES_BY_SITE.register(rows);
+    }
+
+    private static Map<String, Float> parseTable(JSONArray rows) throws JSONException {
         Map<String, Float> chancesBySite = new HashMap<>();
         CsvRows.forEachRow(rows, DATA_PATH, LOG, (index, row) -> {
             String siteId = ModCsv.text(row, SITE_COLUMN);
@@ -49,11 +54,11 @@ public final class FactionlessAnchors {
             }
             chancesBySite.put(siteId, chance);
         });
-        CHANCES_BY_SITE.set(Map.copyOf(chancesBySite));
+        return Map.copyOf(chancesBySite);
     }
 
     public static void clear() {
-        CHANCES_BY_SITE.set(Map.of());
+        CHANCES_BY_SITE.clear();
     }
 
     public static float chanceAt(String siteId) {

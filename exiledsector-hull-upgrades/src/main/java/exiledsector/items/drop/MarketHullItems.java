@@ -3,6 +3,7 @@ package exiledsector.items.drop;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.modifier.ItemRoll;
@@ -17,7 +18,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class MarketHullItems {
 
@@ -27,7 +27,8 @@ public final class MarketHullItems {
     static final String MAX_COUNT_COLUMN = "max_count";
     static final int EFFECT_COUNT = 1;
     private static final Logger LOG = Logger.getLogger(MarketHullItems.class);
-    private static final AtomicReference<Map<String, CountRange>> RANGES_BY_SUBMARKET = new AtomicReference<>(Map.of());
+    private static final CsvTable<Map<String, CountRange>> RANGES_BY_SUBMARKET = new CsvTable<>(DATA_PATH, SUBMARKET_COLUMN, LOG, Map.of(),
+            (csv, rows) -> parseTable(rows));
 
     record CountRange(int min, int max) {
     }
@@ -36,10 +37,14 @@ public final class MarketHullItems {
     }
 
     public static void load() {
-        ModCsv.load(SUBMARKET_COLUMN, DATA_PATH, LOG, MarketHullItems::register);
+        RANGES_BY_SUBMARKET.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        RANGES_BY_SUBMARKET.register(rows);
+    }
+
+    private static Map<String, CountRange> parseTable(JSONArray rows) throws JSONException {
         Map<String, CountRange> ranges = new LinkedHashMap<>();
         CsvRows.forEachRow(rows, DATA_PATH, LOG, (index, row) -> {
             String submarketId = ModCsv.text(row, SUBMARKET_COLUMN);
@@ -50,7 +55,7 @@ public final class MarketHullItems {
             }
             ranges.put(submarketId, new CountRange(min, max));
         });
-        RANGES_BY_SUBMARKET.set(Collections.unmodifiableMap(ranges));
+        return Collections.unmodifiableMap(ranges);
     }
 
     private static int wholeNumber(String text) {
@@ -83,6 +88,6 @@ public final class MarketHullItems {
     }
 
     public static void clear() {
-        RANGES_BY_SUBMARKET.set(Map.of());
+        RANGES_BY_SUBMARKET.clear();
     }
 }

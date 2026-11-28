@@ -9,6 +9,8 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import exiledsector.ModCsv;
+import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.loot.FleetDifficulties;
 import exiledsector.skills.progression.ShipLevelConfig;
 import org.apache.log4j.Logger;
@@ -18,7 +20,6 @@ import org.json.JSONException;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 
 public final class NpcLevelCaps {
@@ -40,7 +41,7 @@ public final class NpcLevelCaps {
     private static final String KEEP = "keep";
     private static final String WIPE = "wipe";
     private static final Logger LOG = Logger.getLogger(NpcLevelCaps.class);
-    private static final AtomicReference<CapData> CAP_DATA = new AtomicReference<>(CapData.defaults());
+    private static final CsvTable<CapData> CAP_DATA = new CsvTable<>(DATA_PATH, ID_COLUMN, LOG, CapData.defaults(), (csv, rows) -> parseTable(rows));
 
     private record LevelRule(Integer cap, Integer min, Boolean fixed, Boolean keepTree) {
 
@@ -74,18 +75,18 @@ public final class NpcLevelCaps {
     }
 
     public static void load() {
-        ModCsv.load(ID_COLUMN, DATA_PATH, LOG, NpcLevelCaps::register);
+        CAP_DATA.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        CAP_DATA.register(rows);
+    }
+
+    private static CapData parseTable(JSONArray rows) throws JSONException {
         Map<NpcLevelCategory, LevelRule> ruleByCategory = new EnumMap<>(CapData.defaults().ruleByCategory());
         Map<String, FactionOverride> overrideByFaction = new HashMap<>();
-        ModCsv.forEach(rows, (index, row) -> {
-            String rowId = ModCsv.text(row, ID_COLUMN);
+        CsvRows.forEachIdRow(rows, ID_COLUMN, (rowId, row) -> {
             String categoryText = ModCsv.text(row, CATEGORY_COLUMN);
-            if (rowId.isEmpty()) {
-                return;
-            }
             NpcLevelCategory category = NpcLevelCategory.fromCsvId(categoryText);
             if (!categoryText.isEmpty() && category == null) {
                 LOG.warn("Ignoring " + rowId + " in " + DATA_PATH + ": '" + categoryText + "' is not pirate, faction or ai");
@@ -110,7 +111,7 @@ public final class NpcLevelCaps {
             }
             overrideByFaction.put(rowId, new FactionOverride(category, rule));
         });
-        CAP_DATA.set(new CapData(ruleByCategory, Map.copyOf(overrideByFaction)));
+        return new CapData(ruleByCategory, Map.copyOf(overrideByFaction));
     }
 
     private static Integer parseLevel(String text, String column) {
@@ -138,7 +139,7 @@ public final class NpcLevelCaps {
     }
 
     public static void clear() {
-        CAP_DATA.set(CapData.defaults());
+        CAP_DATA.clear();
     }
 
     public static NpcLevelLimit limitFor(CampaignFleetAPI fleet) {

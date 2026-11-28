@@ -3,6 +3,7 @@ package exiledsector.charts.content;
 import exiledsector.compat.ChartModGates;
 import exiledsector.charts.table.BuiltInTable;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.ModCsv;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -24,7 +25,7 @@ public final class ChartPois {
     static final Set<String> DERELICT_TYPES = Set.of("CIVILIAN", "SMALL", "MEDIUM", "LARGE");
     public static final List<String> KIND_NAMES = Arrays.stream(ChartPoi.Kind.values()).map(kind -> kind.name().toLowerCase(Locale.ROOT)).toList();
     private static final Logger LOG = Logger.getLogger(ChartPois.class);
-    private static volatile List<ChartPoi> pois = List.of();
+    private static final CsvTable<List<ChartPoi>> POIS = new CsvTable<>(PATH, ID_COLUMN, LOG, List.of(), ChartPois::parseTable);
 
     private ChartPois() {
     }
@@ -34,23 +35,19 @@ public final class ChartPois {
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        POIS.register(rows);
+        LOG.info("[ExiledSector] Star Chart systems can place " + POIS.get().size() + " kinds of point of interest");
+    }
+
+    private static List<ChartPoi> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, ChartPoi> loaded = new LinkedHashMap<>();
-        CsvRows csv = new CsvRows(PATH);
-        if (rows != null) {
-            ModCsv.forEach(rows, (index, row) -> {
-                String id = ModCsv.text(row, ID_COLUMN);
-                if (id.isEmpty()) {
-                    return;
-                }
-                ChartPoi poi = parse(csv, row, id);
-                if (poi != null) {
-                    loaded.put(id, poi);
-                }
-            });
-        }
-        csv.report(LOG);
-        pois = List.copyOf(loaded.values());
-        LOG.info("[ExiledSector] Star Chart systems can place " + pois.size() + " kinds of point of interest");
+        CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
+            ChartPoi poi = parse(csv, row, id);
+            if (poi != null) {
+                loaded.put(id, poi);
+            }
+        });
+        return List.copyOf(loaded.values());
     }
 
     private static ChartPoi parse(CsvRows csv, JSONObject row, String id) {
@@ -76,11 +73,11 @@ public final class ChartPois {
     }
 
     public static List<ChartPoi> all() {
-        return pois;
+        return POIS.get();
     }
 
     public static ChartPoi byId(String id) {
-        for (ChartPoi poi : pois) {
+        for (ChartPoi poi : POIS.get()) {
             if (poi.id().equals(id)) {
                 return poi;
             }
@@ -136,6 +133,6 @@ public final class ChartPois {
     }
 
     public static void resetForTests() {
-        pois = List.of();
+        POIS.clear();
     }
 }

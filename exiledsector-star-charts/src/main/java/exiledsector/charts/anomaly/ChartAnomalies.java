@@ -36,6 +36,7 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.table.BuiltInTable;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -65,7 +66,7 @@ public final class ChartAnomalies {
             RemnantNexusStation.INSTANCE, DomainMothership.INSTANCE, AbyssalShipyard.INSTANCE, AbyssalResearchComplex.INSTANCE, AbyssalStorm.INSTANCE);
     private static final Logger LOG = Logger.getLogger(ChartAnomalies.class);
     private static volatile List<ChartAnomaly> anomalies = BUILT_IN;
-    private static volatile Map<String, Definition> definitions = Map.of();
+    private static final CsvTable<Map<String, Definition>> DEFINITIONS = new CsvTable<>(PATH, ID_COLUMN, LOG, Map.of(), ChartAnomalies::parseTable);
     private static final Map<Class<?>, List<?>> ROLES = new ConcurrentHashMap<>();
     private static final FirstFailureLog HOOK_FAILURES = FirstFailureLog.errors(LOG);
 
@@ -125,12 +126,14 @@ public final class ChartAnomalies {
     }
 
     public static List<String> register(JSONArray rows) throws JSONException {
-        CsvRows csv = new CsvRows(PATH);
+        List<String> problems = DEFINITIONS.register(rows);
+        LOG.info("[ExiledSector] Star Charts can roll " + DEFINITIONS.get().size() + " anomaly/anomalies");
+        return problems;
+    }
+
+    private static Map<String, Definition> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, Definition> loaded = BuiltInTable.rows(rows, csv, "anomaly", id -> byId(id) != null, ChartAnomalies::parse);
-        csv.report(LOG);
-        definitions = Collections.unmodifiableMap(new LinkedHashMap<>(loaded));
-        LOG.info("[ExiledSector] Star Charts can roll " + loaded.size() + " anomaly/anomalies");
-        return csv.problems();
+        return Collections.unmodifiableMap(new LinkedHashMap<>(loaded));
     }
 
     private static Definition parse(CsvRows csv, JSONObject row, String id) {
@@ -337,11 +340,11 @@ public final class ChartAnomalies {
     }
 
     public static Collection<Definition> definitions() {
-        return definitions.values();
+        return DEFINITIONS.get().values();
     }
 
     public static Definition definition(String id) {
-        return id == null ? null : definitions.get(id);
+        return id == null ? null : DEFINITIONS.get().get(id);
     }
 
     public static boolean usable(String id) {
@@ -409,7 +412,7 @@ public final class ChartAnomalies {
         ROLES.clear();
         Map<String, Definition> byId = new LinkedHashMap<>();
         testDefinitions.forEach(definition -> byId.put(definition.id(), definition));
-        definitions = Collections.unmodifiableMap(byId);
+        DEFINITIONS.set(Collections.unmodifiableMap(byId));
     }
 
     public static void useForTests(List<Definition> testDefinitions) {
@@ -419,6 +422,6 @@ public final class ChartAnomalies {
     public static void resetForTests() {
         anomalies = BUILT_IN;
         ROLES.clear();
-        definitions = Map.of();
+        DEFINITIONS.clear();
     }
 }

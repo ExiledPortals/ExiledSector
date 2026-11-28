@@ -4,6 +4,7 @@ import exiledsector.ModCsv;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.data.WeightedPick;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -23,7 +24,7 @@ public final class AtlasCatalysts {
     public static final String PATH = "data/config/exiledSector/atlas_catalysts.csv";
     static final String ID_COLUMN = "id";
     private static final Logger LOG = Logger.getLogger(AtlasCatalysts.class);
-    private static volatile Map<String, Catalyst> catalysts = Map.of();
+    private static final CsvTable<Map<String, Catalyst>> CATALYSTS = new CsvTable<>(PATH, ID_COLUMN, LOG, Map.of(), AtlasCatalysts::parseTable);
 
     public enum Family {
         TERMINUS,
@@ -75,7 +76,12 @@ public final class AtlasCatalysts {
     }
 
     public static List<String> register(JSONArray rows) throws JSONException {
-        CsvRows csv = new CsvRows(PATH);
+        List<String> problems = CATALYSTS.register(rows);
+        LOG.info("[ExiledSector] The atlas has " + CATALYSTS.get().size() + " Atlas Catalyst(s)");
+        return problems;
+    }
+
+    private static Map<String, Catalyst> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, Catalyst> loaded = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
             String anomalyId = ModCsv.text(row, "anomaly");
@@ -102,10 +108,7 @@ public final class AtlasCatalysts {
             }
             loaded.put(id, new Catalyst(id, anomalyId, family, weight, minTier, effect, icon));
         });
-        csv.report(LOG);
-        catalysts = Collections.unmodifiableMap(loaded);
-        LOG.info("[ExiledSector] The atlas has " + loaded.size() + " Atlas Catalyst(s)");
-        return csv.problems();
+        return Collections.unmodifiableMap(loaded);
     }
 
     static boolean needsMissingMod(String anomalyId) {
@@ -128,25 +131,25 @@ public final class AtlasCatalysts {
     }
 
     public static Collection<Catalyst> all() {
-        return catalysts.values();
+        return CATALYSTS.get().values();
     }
 
     public static Catalyst byItemId(String itemId) {
-        return itemId == null ? null : catalysts.get(itemId);
+        return itemId == null ? null : CATALYSTS.get().get(itemId);
     }
 
     public static Catalyst pickDrop(int tier, Random random) {
-        List<Catalyst> droppable = catalysts.values().stream().filter(catalyst -> catalyst.weight() > 0f && catalyst.minTier() <= tier).toList();
+        List<Catalyst> droppable = CATALYSTS.get().values().stream().filter(catalyst -> catalyst.weight() > 0f && catalyst.minTier() <= tier).toList();
         return WeightedPick.pick(droppable, Catalyst::weight, random);
     }
 
     public static void useForTests(List<Catalyst> testCatalysts) {
         Map<String, Catalyst> byItemId = new LinkedHashMap<>();
         testCatalysts.forEach(catalyst -> byItemId.put(catalyst.itemId(), catalyst));
-        catalysts = Collections.unmodifiableMap(byItemId);
+        CATALYSTS.set(Collections.unmodifiableMap(byItemId));
     }
 
     public static void resetForTests() {
-        catalysts = Map.of();
+        CATALYSTS.clear();
     }
 }

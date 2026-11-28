@@ -1,7 +1,7 @@
 package exiledsector.charts.content;
 
 import exiledsector.data.CsvRows;
-import exiledsector.ModCsv;
+import exiledsector.data.CsvTable;
 import exiledsector.data.WeightedPick;
 import exiledsector.items.crafting.material.MaterialItems;
 import org.apache.log4j.Logger;
@@ -20,7 +20,8 @@ public final class ChartColonyItems {
     static final String CEILING_ID = "ceiling";
     static final float DEFAULT_CEILING = 0.25f;
     private static final Logger LOG = Logger.getLogger(ChartColonyItems.class);
-    private static volatile Table table = Table.EMPTY;
+    private static final CsvTable<Table> TABLE = new CsvTable<>(PATH, ID_COLUMN, LOG, Table.EMPTY,
+            (csv, rows) -> parseTable(csv, rows, itemId -> MaterialItems.spec(itemId) != null));
 
     record Item(String itemId, float weight) {
     }
@@ -38,50 +39,45 @@ public final class ChartColonyItems {
     }
 
     public static void load() {
-        ModCsv.load(ID_COLUMN, PATH, LOG, rows -> register(rows, itemId -> MaterialItems.spec(itemId) != null));
+        TABLE.load();
     }
 
     static List<String> register(JSONArray rows, Predicate<String> itemExists) throws JSONException {
+        return TABLE.register(rows, (csv, tableRows) -> parseTable(csv, tableRows, itemExists));
+    }
+
+    private static Table parseTable(CsvRows csv, JSONArray rows, Predicate<String> itemExists) throws JSONException {
         List<Item> items = new ArrayList<>();
         float[] ceiling = {DEFAULT_CEILING};
-        CsvRows csv = new CsvRows(PATH);
-        if (rows != null) {
-            ModCsv.forEach(rows, (index, row) -> {
-                String id = ModCsv.text(row, ID_COLUMN);
-                if (id.isEmpty()) {
-                    return;
-                }
-                float value = csv.number(row, "value", 0f, id);
-                if (CEILING_ID.equals(id)) {
-                    if (value > 0f && value < 1f) {
-                        ceiling[0] = value;
-                    } else {
-                        csv.skipRow(id, "the ceiling must be above 0 and below 1, so an item is never certain; using " + DEFAULT_CEILING);
-                    }
-                } else if (!(value > 0f)) {
-                    csv.skipRow(id, "an item needs a weight above 0");
-                } else if (!itemExists.test(id)) {
-                    csv.skipRow(id, "no special item with this id is loaded");
+        CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
+            float value = csv.number(row, "value", 0f, id);
+            if (CEILING_ID.equals(id)) {
+                if (value > 0f && value < 1f) {
+                    ceiling[0] = value;
                 } else {
-                    items.add(new Item(id, value));
+                    csv.skipRow(id, "the ceiling must be above 0 and below 1, so an item is never certain; using " + DEFAULT_CEILING);
                 }
-            });
-        }
-        csv.report(LOG);
-        table = new Table(items, ceiling[0]);
-        return csv.problems();
+            } else if (!(value > 0f)) {
+                csv.skipRow(id, "an item needs a weight above 0");
+            } else if (!itemExists.test(id)) {
+                csv.skipRow(id, "no special item with this id is loaded");
+            } else {
+                items.add(new Item(id, value));
+            }
+        });
+        return new Table(items, ceiling[0]);
     }
 
     public static void clear() {
-        table = Table.EMPTY;
+        TABLE.clear();
     }
 
     static float ceiling() {
-        return table.ceiling();
+        return TABLE.get().ceiling();
     }
 
     static List<Item> items() {
-        return table.items();
+        return TABLE.get().items();
     }
 
     static float chance(float tierChance, float bonusMult) {
@@ -89,12 +85,12 @@ public final class ChartColonyItems {
         if (!(rawChance > 0f)) {
             return 0f;
         }
-        float softCeiling = table.ceiling();
+        float softCeiling = TABLE.get().ceiling();
         return softCeiling * (1f - (float) Math.exp(-rawChance / softCeiling));
     }
 
     static String pick(Random random) {
-        Item picked = WeightedPick.pick(table.items(), Item::weight, random);
+        Item picked = WeightedPick.pick(TABLE.get().items(), Item::weight, random);
         return picked == null ? null : picked.itemId();
     }
 }

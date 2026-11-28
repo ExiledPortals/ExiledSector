@@ -18,6 +18,7 @@ import exiledsector.charts.layout.ChartShape;
 import exiledsector.charts.layout.abyss.AbyssPalette;
 import exiledsector.charts.anomaly.ChartAnomaly;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.ui.util.ColorUtil;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -51,31 +52,43 @@ public final class AtlasData {
     static final String MODDED_FACTIONS = "modded_factions";
     private static final Logger LOG = Logger.getLogger(AtlasData.class);
     private static final Pattern HEX_COLOUR = Pattern.compile("#?([0-9a-fA-F]{6}|[0-9a-fA-F]{8})");
-    private static volatile Map<String, AtlasLayout> layouts = Map.of();
-    private static volatile Map<String, Float> layoutWeights = Map.of();
-    private static volatile Map<String, ChartLook> looks = Map.of();
-    private static volatile Map<String, AtlasAmbience> ambiences = Map.of();
-    private static volatile Map<String, AtlasDecoration> decorations = Map.of();
-    private static volatile Map<String, AbyssPalette> abyssPalettes = Map.of();
-    private static volatile List<AtlasRegion> regions = List.of();
-    private static volatile Map<String, AtlasAnomalyChance> anomalyChances = Map.of();
-    private static volatile List<AtlasSpecial> specials = List.of();
-    private static volatile Map<String, List<ChartGenContext.AppliedEffect>> nodeEffects = Map.of();
+    private static final CsvTable<Layouts> LAYOUTS = new CsvTable<>(LAYOUTS_PATH, ID_COLUMN, LOG, Layouts.EMPTY, AtlasData::parseLayouts);
+    private static final CsvTable<Map<String, AtlasDecoration>> DECORATIONS = new CsvTable<>(DECORATIONS_PATH, ID_COLUMN, LOG, Map.of(),
+            AtlasData::parseDecorations);
+    private static final CsvTable<Map<String, AbyssPalette>> ABYSS_PALETTES = new CsvTable<>(ABYSS_PALETTES_PATH, ID_COLUMN, LOG, Map.of(),
+            AtlasData::parseAbyssPalettes);
+    private static final CsvTable<Regions> REGIONS = new CsvTable<>(REGIONS_PATH, ID_COLUMN, LOG, Regions.EMPTY,
+            (csv, rows) -> parseRegions(csv, rows, factionIds(), ModdedChartFactions.detect(factionIds())));
+    private static final CsvTable<Map<String, AtlasAnomalyChance>> ANOMALY_CHANCES = new CsvTable<>(ANOMALY_CHANCES_PATH, ID_COLUMN, LOG, Map.of(),
+            AtlasData::parseAnomalyChances);
+    private static final CsvTable<List<AtlasSpecial>> SPECIALS = new CsvTable<>(SPECIALS_PATH, ID_COLUMN, LOG, List.of(), AtlasData::parseSpecials);
+    private static final CsvTable<Map<String, List<ChartGenContext.AppliedEffect>>> NODE_EFFECTS = new CsvTable<>(NODE_EFFECTS_PATH, ID_COLUMN, LOG,
+            Map.of(), AtlasData::parseNodeEffects);
+
+    private record Layouts(Map<String, AtlasLayout> byId, Map<String, Float> weights) {
+
+        static final Layouts EMPTY = new Layouts(Map.of(), Map.of());
+    }
+
+    private record Regions(List<AtlasRegion> regions, Map<String, ChartLook> looks, Map<String, AtlasAmbience> ambiences) {
+
+        static final Regions EMPTY = new Regions(List.of(), Map.of(), Map.of());
+    }
 
     private AtlasData() {
     }
 
     public static void load() {
-        ModCsv.load(ID_COLUMN, LAYOUTS_PATH, LOG, AtlasData::registerLayouts);
-        ModCsv.load(ID_COLUMN, DECORATIONS_PATH, LOG, AtlasData::registerDecorations);
-        ModCsv.load(ID_COLUMN, ABYSS_PALETTES_PATH, LOG, AtlasData::registerAbyssPalettes);
-        ModCsv.load(ID_COLUMN, REGIONS_PATH, LOG, rows -> registerRegions(rows, factionIds(), ModdedChartFactions.detect(factionIds())));
-        ModCsv.load(ID_COLUMN, ANOMALY_CHANCES_PATH, LOG, AtlasData::registerAnomalyChances);
-        ModCsv.load(ID_COLUMN, SPECIALS_PATH, LOG, AtlasData::registerSpecials);
-        ModCsv.load(ID_COLUMN, NODE_EFFECTS_PATH, LOG, AtlasData::registerNodeEffects);
+        LAYOUTS.load();
+        DECORATIONS.load();
+        ABYSS_PALETTES.load();
+        REGIONS.load();
+        ANOMALY_CHANCES.load();
+        SPECIALS.load();
+        NODE_EFFECTS.load();
         AtlasRuntime.invalidate();
-        LOG.info("[ExiledSector] The atlas has " + regions.size() + " region(s), " + layoutWeights.size() + " layout(s) and "
-                + specials.size() + " special site(s)");
+        LOG.info("[ExiledSector] The atlas has " + REGIONS.get().regions().size() + " region(s), " + LAYOUTS.get().weights().size() + " layout(s) and "
+                + SPECIALS.get().size() + " special site(s)");
     }
 
     public static AtlasRules rules() {
@@ -83,7 +96,7 @@ public final class AtlasData {
         for (ChartFaction faction : ChartFactions.all()) {
             factionWeights.put(faction.factionId(), faction.weight());
         }
-        Map<String, AtlasAnomalyChance> rules = anomalyChances;
+        Map<String, AtlasAnomalyChance> rules = ANOMALY_CHANCES.get();
         AtlasAnomalyChance sharedChance = rule(rules, ANOMALY_MARKER);
         List<AtlasAnomalyCandidate> anomalies = new ArrayList<>();
         for (ChartAnomalies.Definition definition : ChartAnomalies.definitions()) {
@@ -95,45 +108,46 @@ public final class AtlasData {
                         rules.get(definition.id()), definition.biomes()));
             }
         }
-        return new AtlasRules(regions, layoutWeights, factionWeights, rule(rules, VOID_MARKER), sharedChance, specials, anomalies);
+        return new AtlasRules(REGIONS.get().regions(), LAYOUTS.get().weights(), factionWeights, rule(rules, VOID_MARKER), sharedChance, SPECIALS.get(),
+                anomalies);
     }
 
     public static Color regionTint(String regionId) {
-        ChartLook look = regionId == null ? null : looks.get(regionId);
+        ChartLook look = regionId == null ? null : REGIONS.get().looks().get(regionId);
         return look == null ? null : look.lightTint();
     }
 
     public static AtlasAmbience ambience(String regionId) {
-        AtlasAmbience ambience = regionId == null ? null : ambiences.get(regionId);
+        AtlasAmbience ambience = regionId == null ? null : REGIONS.get().ambiences().get(regionId);
         return ambience == null ? AtlasAmbience.BARE : ambience;
     }
 
     public static AtlasDecoration decoration(String decorationId) {
-        return decorations.get(decorationId);
+        return DECORATIONS.get().get(decorationId);
     }
 
     public static boolean knowsRegion(String regionId) {
-        return looks.containsKey(regionId);
+        return REGIONS.get().looks().containsKey(regionId);
     }
 
     public static boolean regionOpen(String regionId, AtlasUnlocks unlocks) {
-        return regions.stream().anyMatch(region -> region.id().equals(regionId) && region.availableWith(unlocks));
+        return REGIONS.get().regions().stream().anyMatch(region -> region.id().equals(regionId) && region.availableWith(unlocks));
     }
 
     public static boolean knowsLayout(String layoutId) {
-        return layouts.containsKey(layoutId);
+        return LAYOUTS.get().byId().containsKey(layoutId);
     }
 
     public static ChartLayoutRecipe recipeFor(String regionId, String layoutId) {
-        ChartLook look = regionId == null ? ChartLook.PLAIN : looks.getOrDefault(regionId, ChartLook.PLAIN);
-        AtlasLayout layout = layoutId == null ? null : layouts.get(layoutId);
+        ChartLook look = regionId == null ? ChartLook.PLAIN : REGIONS.get().looks().getOrDefault(regionId, ChartLook.PLAIN);
+        AtlasLayout layout = layoutId == null ? null : LAYOUTS.get().byId().get(layoutId);
         return new ChartLayoutRecipe(look, layout == null ? ChartShape.ANY : layout.shape());
     }
 
     public static AtlasUnlocks unlocksFor(SectorAPI sector) {
         Set<String> keys = new HashSet<>();
-        regions.forEach(region -> keys.add(region.unlock()));
-        specials.forEach(special -> keys.add(special.unlock()));
+        REGIONS.get().regions().forEach(region -> keys.add(region.unlock()));
+        SPECIALS.get().forEach(special -> keys.add(special.unlock()));
         keys.remove("");
         Set<String> unlocked = new HashSet<>();
         if (sector != null) {
@@ -157,8 +171,11 @@ public final class AtlasData {
     }
 
     static List<String> registerLayouts(JSONArray rows) throws JSONException {
+        return LAYOUTS.register(rows);
+    }
+
+    private static Layouts parseLayouts(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, AtlasLayout> loaded = new LinkedHashMap<>();
-        CsvRows csv = new CsvRows(LAYOUTS_PATH);
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
             int minOrbits = csv.integer(row, "min_orbits", -1, id);
             int maxOrbits = csv.integer(row, "max_orbits", minOrbits, id);
@@ -176,12 +193,9 @@ public final class AtlasData {
             loaded.put(id, new AtlasLayout(id, csv.number(row, "weight", 1f, id), new ChartShape(systemTypes(csv, row, id), minOrbits, maxOrbits,
                     csv.number(row, "max_orbit_radius", Float.NaN, id), categoryWeights(csv, row, "terrain", id), feature)));
         });
-        csv.report(LOG);
         Map<String, Float> weights = new LinkedHashMap<>();
         loaded.forEach((id, layout) -> weights.put(id, layout.weight()));
-        layouts = Map.copyOf(loaded);
-        layoutWeights = Map.copyOf(weights);
-        return csv.problems();
+        return new Layouts(Map.copyOf(loaded), Map.copyOf(weights));
     }
 
     private static Map<StarSystemType, Float> systemTypes(CsvRows csv, JSONObject row, String rowId) {
@@ -224,15 +238,18 @@ public final class AtlasData {
     }
 
     private static Map<AbyssPalette, Float> paletteWeights(CsvRows csv, JSONObject row, String rowId) {
-        Map<String, AbyssPalette> known = abyssPalettes;
+        Map<String, AbyssPalette> known = ABYSS_PALETTES.get();
         Map<AbyssPalette, Float> weights = new LinkedHashMap<>();
         csv.weights(row, "abyss_palettes", rowId, known.keySet()).forEach((id, weight) -> weights.put(known.get(id), weight));
         return weights;
     }
 
     static List<String> registerAbyssPalettes(JSONArray rows) throws JSONException {
+        return ABYSS_PALETTES.register(rows);
+    }
+
+    private static Map<String, AbyssPalette> parseAbyssPalettes(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, AbyssPalette> loaded = new LinkedHashMap<>();
-        CsvRows csv = new CsvRows(ABYSS_PALETTES_PATH);
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
             Color colour = colour(csv, row, "colour", id);
             Color darkColour = colour(csv, row, "dark_colour", id);
@@ -242,9 +259,7 @@ public final class AtlasData {
             }
             loaded.put(id, new AbyssPalette(id, colour, darkColour, csv.fraction(row, "vignette", 1f, id)));
         });
-        csv.report(LOG);
-        abyssPalettes = Map.copyOf(loaded);
-        return csv.problems();
+        return Map.copyOf(loaded);
     }
 
     private static Color colour(CsvRows csv, JSONObject row, String column, String rowId) {
@@ -261,11 +276,14 @@ public final class AtlasData {
     }
 
     static List<String> registerRegions(JSONArray rows, Set<String> knownFactions, List<String> moddedFactions) throws JSONException {
+        return REGIONS.register(rows, (csv, tableRows) -> parseRegions(csv, tableRows, knownFactions, moddedFactions));
+    }
+
+    private static Regions parseRegions(CsvRows csv, JSONArray rows, Set<String> knownFactions, List<String> moddedFactions) throws JSONException {
         Map<String, AtlasRegion> loaded = new LinkedHashMap<>();
         Map<String, ChartLook> loadedLooks = new LinkedHashMap<>();
         Map<String, AtlasAmbience> loadedAmbiences = new LinkedHashMap<>();
-        CsvRows csv = new CsvRows(REGIONS_PATH);
-        Set<String> layoutIds = layoutWeights.keySet();
+        Set<String> layoutIds = LAYOUTS.get().weights().keySet();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
             float size = csv.number(row, "size", 1f, id);
             if (size < AtlasRegion.MIN_SIZE || size > AtlasRegion.MAX_SIZE) {
@@ -297,11 +315,7 @@ public final class AtlasData {
                     normal.factionWeights(), normal.anomalyWeights(), normal.maxSteps(), normal.weightPerStep(), normal.size(), normal.density(),
                     normal.neighbourWeights(), normal.clouds(), normal.walls()));
         }
-        csv.report(LOG);
-        regions = List.copyOf(loaded.values());
-        looks = Map.copyOf(loadedLooks);
-        ambiences = Map.copyOf(loadedAmbiences);
-        return csv.problems();
+        return new Regions(List.copyOf(loaded.values()), Map.copyOf(loadedLooks), Map.copyOf(loadedAmbiences));
     }
 
     private static Map<String, Float> factionWeights(CsvRows csv, JSONObject row, String rowId, Set<String> knownFactions,
@@ -321,14 +335,17 @@ public final class AtlasData {
 
     private static AtlasAmbience ambience(CsvRows csv, JSONObject row, String rowId) {
         float storms = csv.fraction(row, "hyperspace_storms", 0f, rowId);
-        Map<String, Float> picks = csv.weights(row, "decorations", rowId, decorations.keySet());
+        Map<String, Float> picks = csv.weights(row, "decorations", rowId, DECORATIONS.get().keySet());
         return new AtlasAmbience(storms, colour(csv, row, "cloud_colour", rowId), picks,
                 csv.number(row, "decoration_density", picks.isEmpty() ? 0f : 1f, rowId), csv.flag(row, "abyss", false, rowId));
     }
 
     static List<String> registerDecorations(JSONArray rows) throws JSONException {
+        return DECORATIONS.register(rows);
+    }
+
+    private static Map<String, AtlasDecoration> parseDecorations(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, AtlasDecoration> loaded = new LinkedHashMap<>();
-        CsvRows csv = new CsvRows(DECORATIONS_PATH);
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
             List<String> sprites = CsvRows.entries(ModCsv.text(row, "sprite"));
             if (sprites.isEmpty()) {
@@ -342,9 +359,7 @@ public final class AtlasData {
                     csv.number(row, "ping", 0f, id), CsvRows.entries(ModCsv.text(row, "scatter"))));
         });
         loaded.replaceAll((id, decoration) -> knownScatter(csv, decoration, loaded.keySet()));
-        csv.report(LOG);
-        decorations = Map.copyOf(loaded);
-        return csv.problems();
+        return Map.copyOf(loaded);
     }
 
     private static AtlasDecoration knownScatter(CsvRows csv, AtlasDecoration decoration, Set<String> knownIds) {
@@ -363,8 +378,11 @@ public final class AtlasData {
     }
 
     static List<String> registerAnomalyChances(JSONArray rows) throws JSONException {
+        return ANOMALY_CHANCES.register(rows);
+    }
+
+    private static Map<String, AtlasAnomalyChance> parseAnomalyChances(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, AtlasAnomalyChance> loaded = new LinkedHashMap<>();
-        CsvRows csv = new CsvRows(ANOMALY_CHANCES_PATH);
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
             if (!List.of(VOID_MARKER, ANOMALY_MARKER).contains(id) && ChartAnomalies.byId(id) == null) {
                 csv.skipRow(id, "no atlas marker or anomaly has this id");
@@ -373,14 +391,15 @@ public final class AtlasData {
             float chance = csv.number(row, "chance", 0f, id);
             loaded.put(id, new AtlasAnomalyChance(chance, csv.number(row, "chance_per_step", 0f, id), csv.number(row, "max_chance", 1f, id)));
         });
-        csv.report(LOG);
-        anomalyChances = Map.copyOf(loaded);
-        return csv.problems();
+        return Map.copyOf(loaded);
     }
 
     static List<String> registerSpecials(JSONArray rows) throws JSONException {
+        return SPECIALS.register(rows);
+    }
+
+    private static List<AtlasSpecial> parseSpecials(CsvRows csv, JSONArray rows) throws JSONException {
         List<AtlasSpecial> loaded = new ArrayList<>();
-        CsvRows csv = new CsvRows(SPECIALS_PATH);
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
             String placementText = ModCsv.text(row, "placement");
             AtlasSpecial.Placement placement = placementText.isEmpty() ? AtlasSpecial.Placement.CHUNK
@@ -402,18 +421,19 @@ public final class AtlasData {
                     radius, csv.integer(row, "count", 1, id), csv.number(row, "steps", 1f, id), ModCsv.text(row, "requires_mod"),
                     ModCsv.text(row, "unlock"), ModCsv.text(row, "faction")));
         });
-        csv.report(LOG);
-        specials = List.copyOf(loaded);
-        return csv.problems();
+        return List.copyOf(loaded);
     }
 
     public static List<ChartGenContext.AppliedEffect> nodeEffects(String id) {
-        return nodeEffects.getOrDefault(id, List.of());
+        return NODE_EFFECTS.get().getOrDefault(id, List.of());
     }
 
     public static List<String> registerNodeEffects(JSONArray rows) throws JSONException {
+        return NODE_EFFECTS.register(rows);
+    }
+
+    private static Map<String, List<ChartGenContext.AppliedEffect>> parseNodeEffects(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, List<ChartGenContext.AppliedEffect>> loaded = new LinkedHashMap<>();
-        CsvRows csv = new CsvRows(NODE_EFFECTS_PATH);
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
             List<ChartGenContext.AppliedEffect> effects = new ArrayList<>();
             csv.weights(row, "effects", id, null, true).forEach((name, value) -> {
@@ -426,21 +446,16 @@ public final class AtlasData {
             });
             loaded.put(id, List.copyOf(effects));
         });
-        csv.report(LOG);
-        nodeEffects = Map.copyOf(loaded);
-        return csv.problems();
+        return Map.copyOf(loaded);
     }
 
     static void resetForTests() {
-        nodeEffects = Map.of();
-        layouts = Map.of();
-        layoutWeights = Map.of();
-        looks = Map.of();
-        ambiences = Map.of();
-        decorations = Map.of();
-        abyssPalettes = Map.of();
-        regions = List.of();
-        anomalyChances = Map.of();
-        specials = List.of();
+        NODE_EFFECTS.clear();
+        LAYOUTS.clear();
+        REGIONS.clear();
+        DECORATIONS.clear();
+        ABYSS_PALETTES.clear();
+        ANOMALY_CHANCES.clear();
+        SPECIALS.clear();
     }
 }

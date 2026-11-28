@@ -3,6 +3,7 @@ package exiledsector.skills.tags;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.i18n.Translation;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -19,7 +20,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class ThemeTags {
 
@@ -29,7 +29,7 @@ public final class ThemeTags {
     private static final String SCOPES_COLUMN = "scopes";
     private static final String NAME_KEY_PREFIX = "tag.";
     private static final Logger LOG = Logger.getLogger(ThemeTags.class);
-    private static final AtomicReference<Map<String, ThemeTag>> TAGS_BY_ID = new AtomicReference<>(Map.of());
+    private static final CsvTable<Map<String, ThemeTag>> TAGS_BY_ID = new CsvTable<>(PATH, TAG_COLUMN, LOG, Map.of(), (csv, rows) -> parseTable(rows));
 
     private record ThemeTag(String id, String parent, Set<ThemeTagScope> scopes) {
 
@@ -42,10 +42,14 @@ public final class ThemeTags {
     }
 
     public static void load() {
-        ModCsv.load(TAG_COLUMN, PATH, LOG, ThemeTags::register);
+        TAGS_BY_ID.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        TAGS_BY_ID.register(rows);
+    }
+
+    private static Map<String, ThemeTag> parseTable(JSONArray rows) throws JSONException {
         Map<String, ThemeTag> tagsById = new LinkedHashMap<>();
         CsvRows.forEachRow(rows, PATH, LOG, (index, row) -> {
             ThemeTag tag = parse(row);
@@ -54,11 +58,11 @@ public final class ThemeTags {
             }
         });
         dropBrokenParents(tagsById);
-        TAGS_BY_ID.set(Collections.unmodifiableMap(tagsById));
+        return Collections.unmodifiableMap(tagsById);
     }
 
     public static void clear() {
-        TAGS_BY_ID.set(Map.of());
+        TAGS_BY_ID.clear();
     }
 
     public static List<String> ids() {

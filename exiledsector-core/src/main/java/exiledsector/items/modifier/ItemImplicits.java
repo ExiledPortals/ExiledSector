@@ -3,6 +3,7 @@ package exiledsector.items.modifier;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemKind;
@@ -31,9 +32,11 @@ public final class ItemImplicits {
     private static final String ENTRY_SEPARATOR = ";";
     private static final long IMPLICIT_SEED_SALT = 0x5DEECE66DL;
     private static final Logger LOG = Logger.getLogger(ItemImplicits.class);
-    private static final AtomicReference<Map<ItemKind, List<Modifier>>> BY_TYPE = new AtomicReference<>();
+    private static final String SECTION_COLUMN = "section";
+    private static final CsvTable<Map<ItemKind, List<Modifier>>> BY_TYPE = new CsvTable<>(dataPath(), SECTION_COLUMN, LOG, null,
+            (csv, rows) -> parseTable(rows));
     private static final AtomicReference<CorruptionPool> CORRUPTION_POOL = new AtomicReference<>();
-    private static final CorruptionImplicitPool CORRUPTION_ONLY_IMPLICITS = new CorruptionImplicitPool(ItemImplicits::corruptionDataPath,
+    private static final CorruptionImplicitPool CORRUPTION_ONLY_IMPLICITS = new CorruptionImplicitPool(corruptionDataPath(),
             ItemType.HULL_ITEM, LOG);
 
     private ItemImplicits() {
@@ -48,7 +51,7 @@ public final class ItemImplicits {
     }
 
     public static void load() {
-        ModCsv.load("section", dataPath(), LOG, ItemImplicits::register);
+        BY_TYPE.load();
         CORRUPTION_ONLY_IMPLICITS.load();
         PrototypeImplicits.load();
     }
@@ -58,15 +61,19 @@ public final class ItemImplicits {
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        BY_TYPE.register(rows);
+    }
+
+    private static Map<ItemKind, List<Modifier>> parseTable(JSONArray rows) throws JSONException {
         Map<ItemKind, List<Modifier>> loaded = new EnumMap<>(ItemKind.class);
         CsvRows.forEachRow(rows, dataPath(), LOG, (index, row) -> {
-            ItemKind kind = ItemKind.byId(ModCsv.text(row, "section"));
+            ItemKind kind = ItemKind.byId(ModCsv.text(row, SECTION_COLUMN));
             List<Modifier> implicits = parseImplicits(kind, ModCsv.text(row, "implicits"));
             if (loaded.put(kind, implicits) != null) {
                 throw new IllegalArgumentException(kind.id() + " is listed more than once");
             }
         });
-        BY_TYPE.set(Collections.unmodifiableMap(loaded));
+        return Collections.unmodifiableMap(loaded);
     }
 
     public static List<Modifier> parseImplicits(ItemKind kind, String implicitsText) {
@@ -228,7 +235,7 @@ public final class ItemImplicits {
     }
 
     public static void clear() {
-        BY_TYPE.set(null);
+        BY_TYPE.clear();
         CORRUPTION_ONLY_IMPLICITS.clear();
         PrototypeImplicits.clear();
     }

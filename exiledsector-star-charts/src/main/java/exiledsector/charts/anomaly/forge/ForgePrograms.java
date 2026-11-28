@@ -3,6 +3,7 @@ package exiledsector.charts.anomaly.forge;
 import exiledsector.ModCsv;
 import exiledsector.charts.table.BuiltInTable;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.items.ItemType;
 import exiledsector.items.crafting.ForgeOperation;
 import org.apache.log4j.Logger;
@@ -22,7 +23,7 @@ public final class ForgePrograms {
     public static final String PATH = "data/config/exiledSector/chart_forge_programs.csv";
     static final String ID_COLUMN = "id";
     private static final Logger LOG = Logger.getLogger(ForgePrograms.class);
-    private static volatile Map<String, Program> programs = Map.of();
+    private static final CsvTable<Map<String, Program>> PROGRAMS = new CsvTable<>(PATH, ID_COLUMN, LOG, Map.of(), ForgePrograms::parseTable);
 
     public record Program(String id, ForgeOperation operation, Set<ItemType> itemTypes, int feedstock, int infusedFeedstockEach) {
 
@@ -43,12 +44,13 @@ public final class ForgePrograms {
     }
 
     public static List<String> register(JSONArray rows) throws JSONException {
-        CsvRows csv = new CsvRows(PATH);
-        Map<String, Program> loaded = BuiltInTable.rows(rows, csv, "forge program", id -> ForgeOperation.byIdOrNull(id) != null, ForgePrograms::parse);
-        csv.report(LOG);
-        programs = Collections.unmodifiableMap(loaded);
-        LOG.info("[ExiledSector] The Derelict Forge knows " + loaded.size() + " program(s)");
-        return csv.problems();
+        List<String> problems = PROGRAMS.register(rows);
+        LOG.info("[ExiledSector] The Derelict Forge knows " + PROGRAMS.get().size() + " program(s)");
+        return problems;
+    }
+
+    private static Map<String, Program> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
+        return Collections.unmodifiableMap(BuiltInTable.rows(rows, csv, "forge program", id -> ForgeOperation.byIdOrNull(id) != null, ForgePrograms::parse));
     }
 
     private static Program parse(CsvRows csv, JSONObject row, String id) {
@@ -70,11 +72,11 @@ public final class ForgePrograms {
     }
 
     public static Collection<Program> all() {
-        return programs.values();
+        return PROGRAMS.get().values();
     }
 
     public static Program byId(String id) {
-        return id == null ? null : programs.get(id);
+        return id == null ? null : PROGRAMS.get().get(id);
     }
 
     public static Program of(ForgeOperation operation) {
@@ -82,6 +84,6 @@ public final class ForgePrograms {
     }
 
     static void resetForTests() {
-        programs = Map.of();
+        PROGRAMS.clear();
     }
 }

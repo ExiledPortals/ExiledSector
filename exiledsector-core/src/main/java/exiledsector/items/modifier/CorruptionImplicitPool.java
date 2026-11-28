@@ -2,6 +2,7 @@ package exiledsector.items.modifier;
 
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.items.ItemType;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
@@ -12,36 +13,37 @@ import org.json.JSONException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Supplier;
 
 public final class CorruptionImplicitPool {
 
     public static final String IMPLICIT_COLUMN = "implicit";
-    private final Supplier<String> dataPath;
     private final ItemType itemType;
     private final Logger log;
-    private final AtomicReference<List<Modifier>> implicits = new AtomicReference<>(List.of());
+    private final CsvTable<List<Modifier>> implicits;
 
-    public CorruptionImplicitPool(Supplier<String> dataPath, ItemType itemType, Logger log) {
-        this.dataPath = dataPath;
+    public CorruptionImplicitPool(String dataPath, ItemType itemType, Logger log) {
         this.itemType = itemType;
         this.log = log;
+        this.implicits = new CsvTable<>(dataPath, IMPLICIT_COLUMN, log, List.of(), (csv, rows) -> parseImplicits(rows));
     }
 
     public void load() {
-        ModCsv.load(IMPLICIT_COLUMN, dataPath.get(), log, this::register);
+        implicits.load();
     }
 
     public void register(JSONArray rows) throws JSONException {
+        implicits.register(rows);
+    }
+
+    private List<Modifier> parseImplicits(JSONArray rows) throws JSONException {
         Map<String, Modifier> byId = new LinkedHashMap<>();
-        CsvRows.forEachRow(rows, dataPath.get(), log, (index, row) -> {
+        CsvRows.forEachRow(rows, implicits.path(), log, (index, row) -> {
             Modifier implicit = ItemImplicits.referencedImplicit(ModCsv.text(row, IMPLICIT_COLUMN), itemType);
             if (byId.putIfAbsent(implicit.id(), implicit) != null) {
                 throw new IllegalArgumentException(implicit.id() + " is listed more than once");
             }
         });
-        implicits.set(List.copyOf(byId.values()));
+        return List.copyOf(byId.values());
     }
 
     public List<Modifier> implicits() {
@@ -57,6 +59,6 @@ public final class CorruptionImplicitPool {
     }
 
     public void clear() {
-        implicits.set(List.of());
+        implicits.clear();
     }
 }

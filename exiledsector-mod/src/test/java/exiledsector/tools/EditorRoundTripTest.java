@@ -130,7 +130,7 @@ class EditorRoundTripTest {
                     List.of(new EditorSource(ITEM_DEFINITIONS_MODEL, "HULL_ITEM_COLUMNS")), true),
             new Pin("item_modifiers.csv columns", ITEM_MODIFIERS, List.of("load", "catalogueOf", "parse"),
                     List.of(new EditorSource(ITEM_MODIFIERS_MODEL, "MODIFIER_COLUMNS")), true),
-            new Pin("hull_item_implicits.csv columns", HULL_ITEM_IMPLICITS, List.of("load", "register"),
+            new Pin("hull_item_implicits.csv columns", HULL_ITEM_IMPLICITS, List.of("parseTable"),
                     List.of(new EditorSource(HULL_ITEM_IMPLICITS_MODEL, "serializeImplicitsCsv")), true),
             new Pin("star_charts.csv columns", STAR_CHART_DEFINITIONS, List.of("load", "register"),
                     List.of(new EditorSource(ITEM_DEFINITIONS_MODEL, "STAR_CHART_COLUMNS")), true),
@@ -143,7 +143,7 @@ class EditorRoundTripTest {
             new Pin("star_chart_implicits.csv columns", STAR_CHART_IMPLICITS, List.of("load", "register"),
                     List.of(new EditorSource(HULL_ITEM_IMPLICITS_MODEL, "serializeStarChartImplicitsCsv")), true),
             new Pin("subroutine_corruption_implicits.csv and hull_item_corruption_implicits.csv columns", CORRUPTION_IMPLICIT_POOL,
-                    List.of("load", "register"),
+                    List.of("parseImplicits"),
                     List.of(new EditorSource(HULL_ITEM_IMPLICITS_MODEL, "serializeCorruptionPoolCsv")), true),
             new Pin("wormhole_anchors.csv columns", WORMHOLE_ANCHOR_DEFINITIONS, List.of("load", "register"),
                     List.of(new EditorSource(WORMHOLE_ANCHORS_MODEL, "WORMHOLE_ANCHOR_COLUMNS")), true),
@@ -153,7 +153,7 @@ class EditorRoundTripTest {
                     List.of(new EditorSource(DOCTRINE_ARCHIVES_MODEL, "DOCTRINE_ARCHIVE_COLUMNS")), true),
             new Pin("subroutines.csv modspec cache columns", MODSPEC_CACHES, List.of("load", "register", "parse"),
                     List.of(new EditorSource(ITEM_DEFINITIONS_MODEL, "SUBROUTINE_COLUMNS")), true),
-            new Pin("subroutines.csv unique radius column", UNIQUE_SUBROUTINE_RADII, List.of("load", "register"),
+            new Pin("subroutines.csv unique radius column", UNIQUE_SUBROUTINE_RADII, List.of("parseTable"),
                     List.of(new EditorSource(ITEM_DEFINITIONS_MODEL, "SUBROUTINE_COLUMNS")), true));
 
     private static final String JAVA_KEY_READ_PREFIX = "(?:\\.\\s*(?:opt|get|has|isNull)[A-Za-z]*\\s*\\(\\s*"

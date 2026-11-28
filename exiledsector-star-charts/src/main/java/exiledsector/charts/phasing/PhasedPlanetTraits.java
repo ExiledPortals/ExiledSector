@@ -3,6 +3,7 @@ package exiledsector.charts.phasing;
 import com.fs.starfarer.api.Global;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.data.WeightedPick;
 import exiledsector.i18n.SpecLocalisation;
 import org.apache.log4j.Logger;
@@ -24,18 +25,24 @@ public final class PhasedPlanetTraits {
     static final int FIRST_MIDDLE_TIER = 6;
     static final int FIRST_HIGH_TIER = 11;
     private static final Logger LOG = Logger.getLogger(PhasedPlanetTraits.class);
-
-    private static List<PhasedPlanetTrait> traits = List.of();
+    private static final Predicate<String> GAME_CONDITION = conditionId -> Global.getSettings().getMarketConditionSpec(conditionId) != null;
+    private static final CsvTable<List<PhasedPlanetTrait>> TRAITS = new CsvTable<>(PATH, ID_COLUMN, LOG, List.of(),
+            (csv, rows) -> parseTable(csv, rows, GAME_CONDITION));
 
     private PhasedPlanetTraits() {
     }
 
     public static void load() {
-        ModCsv.load(ID_COLUMN, PATH, LOG, rows -> register(rows, conditionId -> Global.getSettings().getMarketConditionSpec(conditionId) != null));
+        ModCsv.load(ID_COLUMN, PATH, LOG, rows -> register(rows, GAME_CONDITION));
     }
 
     static List<String> register(JSONArray rows, Predicate<String> knownCondition) throws JSONException {
-        CsvRows csv = new CsvRows(PATH);
+        List<String> problems = TRAITS.register(rows, (csv, traitRows) -> parseTable(csv, traitRows, knownCondition));
+        LOG.info("[ExiledSector] Phased planets can roll " + TRAITS.get().size() + " trait(s)");
+        return problems;
+    }
+
+    private static List<PhasedPlanetTrait> parseTable(CsvRows csv, JSONArray rows, Predicate<String> knownCondition) throws JSONException {
         List<PhasedPlanetTrait> parsed = new ArrayList<>();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
             String conditionId = ModCsv.text(row, "condition");
@@ -47,25 +54,22 @@ public final class PhasedPlanetTraits {
                     csv.weights(row, "regions", id, null), csv.weights(row, "anomalies", id, null),
                     new HashSet<>(CsvRows.entries(ModCsv.text(row, "excludes")))));
         });
-        use(parsed);
-        csv.report(LOG);
-        LOG.info("[ExiledSector] Phased planets can roll " + parsed.size() + " trait(s)");
-        return csv.problems();
+        return List.copyOf(parsed);
     }
 
     public static void localise() {
         SpecLocalisation.marketCondition(PHASE_DISPLACED_CONDITION_ID);
-        for (PhasedPlanetTrait trait : traits) {
+        for (PhasedPlanetTrait trait : TRAITS.get()) {
             SpecLocalisation.marketCondition(trait.conditionId());
         }
     }
 
     public static List<PhasedPlanetTrait> all() {
-        return traits;
+        return TRAITS.get();
     }
 
     static void use(List<PhasedPlanetTrait> loaded) {
-        traits = loaded == null ? List.of() : List.copyOf(loaded);
+        TRAITS.set(loaded == null ? List.of() : List.copyOf(loaded));
     }
 
     static int fewestFor(int tier) {
@@ -83,7 +87,7 @@ public final class PhasedPlanetTraits {
         List<PhasedPlanetTrait> picked = new ArrayList<>();
         int wanted = countFor(tier, random);
         while (picked.size() < wanted) {
-            List<PhasedPlanetTrait> candidates = traits.stream()
+            List<PhasedPlanetTrait> candidates = TRAITS.get().stream()
                     .filter(trait -> !picked.contains(trait) && picked.stream().noneMatch(trait::conflictsWith))
                     .filter(trait -> trait.weightFor(regionId, anomalyIds) > 0f)
                     .toList();

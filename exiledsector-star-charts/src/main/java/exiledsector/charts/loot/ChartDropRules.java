@@ -3,6 +3,7 @@ package exiledsector.charts.loot;
 import exiledsector.ModCsv;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.data.WeightedPick;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -25,7 +26,7 @@ public final class ChartDropRules {
     static final int LOWEST_TIER_OFFSET = -2;
     static final List<Float> SAME_TIER_ONLY = List.of(0f, 0f, 1f, 0f, 0f);
     private static final Logger LOG = Logger.getLogger(ChartDropRules.class);
-    private static volatile Map<ChartDrops.Source, Rule> rules = Map.of();
+    private static final CsvTable<Map<ChartDrops.Source, Rule>> RULES = new CsvTable<>(PATH, SOURCE_COLUMN, LOG, Map.of(), ChartDropRules::parseTable);
 
     record Rule(int guaranteed, float chance, float extraChance, List<Float> tierWeights, float cipherChance, float catalystChance, float minDefeatedDp,
                 float defeatedDpPerTier, int maxTier) {
@@ -53,12 +54,15 @@ public final class ChartDropRules {
     }
 
     public static void load() {
-        ModCsv.load(SOURCE_COLUMN, PATH, LOG, ChartDropRules::register);
+        RULES.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        RULES.register(rows);
+    }
+
+    private static Map<ChartDrops.Source, Rule> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<ChartDrops.Source, Rule> loaded = new EnumMap<>(ChartDrops.Source.class);
-        CsvRows csv = new CsvRows(PATH);
         ModCsv.forEach(rows, (index, row) -> {
             String sourceText = ModCsv.text(row, SOURCE_COLUMN);
             if (sourceText.isEmpty()) {
@@ -90,16 +94,15 @@ public final class ChartDropRules {
                     csv.number(row, "min_defeated_dp", 0f, sourceText), csv.number(row, "defeated_dp_per_tier", 0f, sourceText),
                     csv.integer(row, "max_tier", ChartTiers.HIGHEST_DROP_TIER, sourceText)));
         });
-        csv.report(LOG);
-        rules = Map.copyOf(loaded);
+        return Map.copyOf(loaded);
     }
 
     public static void clear() {
-        rules = Map.of();
+        RULES.clear();
     }
 
     static Rule rule(ChartDrops.Source source) {
-        return source == null ? null : rules.get(source);
+        return source == null ? null : RULES.get().get(source);
     }
 
     public static boolean hasRule(ChartDrops.Source source) {

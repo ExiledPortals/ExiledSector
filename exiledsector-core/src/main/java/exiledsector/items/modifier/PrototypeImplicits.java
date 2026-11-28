@@ -3,6 +3,7 @@ package exiledsector.items.modifier;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
@@ -19,7 +20,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class PrototypeImplicits {
 
@@ -27,7 +27,7 @@ public final class PrototypeImplicits {
     public static final String BASE_COLUMN = "base";
     public static final String IMPLICITS_COLUMN = "implicits";
     private static final Logger LOG = Logger.getLogger(PrototypeImplicits.class);
-    private static final AtomicReference<Pools> POOLS = new AtomicReference<>(Pools.EMPTY);
+    private static final CsvTable<Pools> POOLS = new CsvTable<>(dataPath(), BASE_COLUMN, LOG, Pools.EMPTY, (csv, rows) -> parseTable(rows));
 
     private PrototypeImplicits() {
     }
@@ -37,10 +37,14 @@ public final class PrototypeImplicits {
     }
 
     public static void load() {
-        ModCsv.load(BASE_COLUMN, dataPath(), LOG, PrototypeImplicits::register);
+        POOLS.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        POOLS.register(rows);
+    }
+
+    private static Pools parseTable(JSONArray rows) throws JSONException {
         Map<String, List<Modifier>> byBase = new LinkedHashMap<>();
         Map<String, Modifier> byId = new LinkedHashMap<>();
         CsvRows.forEachRow(rows, dataPath(), LOG, (index, row) -> {
@@ -62,7 +66,7 @@ public final class PrototypeImplicits {
             implicits.forEach(implicit -> byId.put(implicit.id(), implicit));
             byBase.put(baseId, List.copyOf(implicits));
         });
-        POOLS.set(new Pools(Collections.unmodifiableMap(byBase), Collections.unmodifiableMap(byId)));
+        return new Pools(Collections.unmodifiableMap(byBase), Collections.unmodifiableMap(byId));
     }
 
     public static List<String> bases() {
@@ -115,7 +119,7 @@ public final class PrototypeImplicits {
     }
 
     public static void clear() {
-        POOLS.set(Pools.EMPTY);
+        POOLS.clear();
     }
 
     private record Pools(Map<String, List<Modifier>> byBase, Map<String, Modifier> byId) {

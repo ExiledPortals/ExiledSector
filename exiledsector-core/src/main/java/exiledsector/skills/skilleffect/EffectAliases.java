@@ -2,13 +2,13 @@ package exiledsector.skills.skilleffect;
 
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
+import exiledsector.data.CsvTable;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class EffectAliases {
 
@@ -16,7 +16,8 @@ public final class EffectAliases {
     private static final String ALIAS_COLUMN = "alias";
     private static final String EFFECT_COLUMN = "effect";
     private static final Logger LOG = Logger.getLogger(EffectAliases.class);
-    private static final AtomicReference<Map<String, String>> CURRENT_NAMES_BY_ALIAS = new AtomicReference<>(Map.of());
+    private static final CsvTable<Map<String, String>> CURRENT_NAMES_BY_ALIAS = new CsvTable<>(dataPath(), ALIAS_COLUMN, LOG, Map.of(),
+            (csv, rows) -> parseTable(rows));
 
     private EffectAliases() {
     }
@@ -26,10 +27,14 @@ public final class EffectAliases {
     }
 
     public static void load() {
-        ModCsv.load(ALIAS_COLUMN, dataPath(), LOG, EffectAliases::register);
+        CURRENT_NAMES_BY_ALIAS.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        CURRENT_NAMES_BY_ALIAS.register(rows);
+    }
+
+    private static Map<String, String> parseTable(JSONArray rows) throws JSONException {
         Map<String, String> loaded = new HashMap<>();
         ModCsv.forEach(rows, (index, row) -> {
             String alias = ModCsv.text(row, ALIAS_COLUMN);
@@ -45,11 +50,11 @@ public final class EffectAliases {
                 loaded.put(alias, currentName);
             }
         });
-        CURRENT_NAMES_BY_ALIAS.set(Map.copyOf(loaded));
+        return Map.copyOf(loaded);
     }
 
     public static void clear() {
-        CURRENT_NAMES_BY_ALIAS.set(Map.of());
+        CURRENT_NAMES_BY_ALIAS.clear();
     }
 
     static String currentName(String alias) {

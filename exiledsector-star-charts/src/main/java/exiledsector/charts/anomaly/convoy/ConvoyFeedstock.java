@@ -2,9 +2,9 @@ package exiledsector.charts.anomaly.convoy;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
 import exiledsector.ExiledSector;
-import exiledsector.ModCsv;
 import exiledsector.charts.table.TierCurve;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.data.RandomRounding;
 import exiledsector.items.crafting.material.InfusedFeedstock;
 import exiledsector.items.crafting.material.MaterialItems;
@@ -24,46 +24,41 @@ final class ConvoyFeedstock {
     static final String FEEDSTOCK_COLUMN = "feedstock";
     static final float SPREAD = 0.15f;
     private static final Logger LOG = Logger.getLogger(ConvoyFeedstock.class);
-    private static volatile Map<String, TierCurve> amounts = Map.of();
+    private static final CsvTable<Map<String, TierCurve>> AMOUNTS = new CsvTable<>(PATH, FEEDSTOCK_COLUMN, LOG, Map.of(), ConvoyFeedstock::parseTable);
 
     private ConvoyFeedstock() {
     }
 
     static void load() {
-        ModCsv.load(FEEDSTOCK_COLUMN, PATH, LOG, ConvoyFeedstock::register);
+        AMOUNTS.load();
     }
 
     static List<String> register(JSONArray rows) throws JSONException {
+        return AMOUNTS.register(rows);
+    }
+
+    private static Map<String, TierCurve> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, TierCurve> loaded = new LinkedHashMap<>();
-        CsvRows csv = new CsvRows(PATH);
-        if (rows != null) {
-            ModCsv.forEach(rows, (index, row) -> {
-                String feedstock = ModCsv.text(row, FEEDSTOCK_COLUMN);
-                if (feedstock.isEmpty()) {
-                    return;
-                }
-                if (InfusedFeedstock.byItemId(feedstock) == null) {
-                    csv.skipRow(feedstock, "not an infused feedstock");
-                    return;
-                }
-                loaded.put(feedstock, TierCurve.parse(csv, row, feedstock));
-            });
-        }
-        csv.report(LOG);
-        amounts = Map.copyOf(loaded);
-        return csv.problems();
+        CsvRows.forEachIdRow(rows, FEEDSTOCK_COLUMN, (feedstock, row) -> {
+            if (InfusedFeedstock.byItemId(feedstock) == null) {
+                csv.skipRow(feedstock, "not an infused feedstock");
+                return;
+            }
+            loaded.put(feedstock, TierCurve.parse(csv, row, feedstock));
+        });
+        return Map.copyOf(loaded);
     }
 
     static void clear() {
-        amounts = Map.of();
+        AMOUNTS.clear();
     }
 
     static boolean hasRows() {
-        return !amounts.isEmpty();
+        return !AMOUNTS.get().isEmpty();
     }
 
     static float sharedAmount(String feedstock, int tier) {
-        TierCurve amount = amounts.get(feedstock);
+        TierCurve amount = AMOUNTS.get().get(feedstock);
         return amount == null ? 0f : amount.at(tier);
     }
 

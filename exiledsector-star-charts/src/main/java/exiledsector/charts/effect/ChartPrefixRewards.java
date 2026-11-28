@@ -3,6 +3,7 @@ package exiledsector.charts.effect;
 import exiledsector.ModCsv;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ScaleContext;
 import org.apache.log4j.Logger;
@@ -21,7 +22,8 @@ public final class ChartPrefixRewards {
     private static final String ID_COLUMN = "id";
     private static final Map<String, ChartModifier> REWARD_COLUMNS = rewardColumns();
     private static final Logger LOG = Logger.getLogger(ChartPrefixRewards.class);
-    private static volatile Map<String, List<Reward>> rewardsByPrefix = Map.of();
+    private static final CsvTable<Map<String, List<Reward>>> REWARDS_BY_PREFIX = new CsvTable<>(PATH, ID_COLUMN, LOG, Map.of(),
+            ChartPrefixRewards::parseTable);
 
     private record Reward(ChartModifier effect, ModifierLine values) {
     }
@@ -30,12 +32,15 @@ public final class ChartPrefixRewards {
     }
 
     public static void load() {
-        ModCsv.load(ID_COLUMN, PATH, LOG, ChartPrefixRewards::register);
+        REWARDS_BY_PREFIX.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        REWARDS_BY_PREFIX.register(rows);
+    }
+
+    private static Map<String, List<Reward>> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, List<Reward>> loaded = new LinkedHashMap<>();
-        CsvRows csv = new CsvRows(PATH);
         CsvRows.forEachIdRow(rows, ID_COLUMN, (prefixId, row) -> {
             List<Reward> rewards = new ArrayList<>();
             REWARD_COLUMNS.forEach((column, effect) -> {
@@ -51,12 +56,11 @@ public final class ChartPrefixRewards {
             });
             loaded.put(prefixId, List.copyOf(rewards));
         });
-        csv.report(LOG);
-        rewardsByPrefix = Map.copyOf(loaded);
+        return Map.copyOf(loaded);
     }
 
     public static List<AppliedEffect> rewards(String prefixId, int tier) {
-        List<Reward> rewards = prefixId == null ? List.of() : rewardsByPrefix.getOrDefault(prefixId, List.of());
+        List<Reward> rewards = prefixId == null ? List.of() : REWARDS_BY_PREFIX.get().getOrDefault(prefixId, List.of());
         if (rewards.isEmpty()) {
             return List.of();
         }
@@ -71,7 +75,7 @@ public final class ChartPrefixRewards {
     }
 
     public static void resetForTests() {
-        rewardsByPrefix = Map.of();
+        REWARDS_BY_PREFIX.clear();
     }
 
     private static Map<String, ChartModifier> rewardColumns() {

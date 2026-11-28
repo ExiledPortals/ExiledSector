@@ -2,13 +2,13 @@ package exiledsector.skills.npc;
 
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class NpcSynergies {
 
@@ -17,16 +17,21 @@ public final class NpcSynergies {
     private static final String TO_COLUMN = "to";
     private static final String WEIGHT_COLUMN = "weight";
     private static final Logger LOG = Logger.getLogger(NpcSynergies.class);
-    private static final AtomicReference<Map<String, Map<String, Float>>> WEIGHT_BY_TARGET_BY_SOURCE = new AtomicReference<>(Map.of());
+    private static final CsvTable<Map<String, Map<String, Float>>> WEIGHT_BY_TARGET_BY_SOURCE = new CsvTable<>(DATA_PATH, FROM_COLUMN, LOG,
+            Map.of(), (csv, rows) -> parseTable(rows));
 
     private NpcSynergies() {
     }
 
     public static void load() {
-        ModCsv.load(FROM_COLUMN, DATA_PATH, LOG, NpcSynergies::register);
+        WEIGHT_BY_TARGET_BY_SOURCE.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        WEIGHT_BY_TARGET_BY_SOURCE.register(rows);
+    }
+
+    private static Map<String, Map<String, Float>> parseTable(JSONArray rows) throws JSONException {
         Map<String, Map<String, Float>> weightByTargetBySource = new HashMap<>();
         ModCsv.forEach(rows, (index, row) -> {
             String fromTypeId = ModCsv.text(row, FROM_COLUMN);
@@ -40,11 +45,11 @@ public final class NpcSynergies {
         });
         Map<String, Map<String, Float>> frozen = new HashMap<>();
         weightByTargetBySource.forEach((fromTypeId, weightByTarget) -> frozen.put(fromTypeId, Map.copyOf(weightByTarget)));
-        WEIGHT_BY_TARGET_BY_SOURCE.set(Map.copyOf(frozen));
+        return Map.copyOf(frozen);
     }
 
     public static void clear() {
-        WEIGHT_BY_TARGET_BY_SOURCE.set(Map.of());
+        WEIGHT_BY_TARGET_BY_SOURCE.clear();
     }
 
     public static Map<String, Float> fedBy(String fromTypeId) {

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import exiledsector.charts.effect.ChartFactionEffect;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.ModCsv;
 import exiledsector.data.WeightedPick;
 import exiledsector.items.starchart.StarChartImplicits;
@@ -28,7 +29,7 @@ public final class ChartFactions {
     static final String FACTION_COLUMN = "faction";
     private static final float FACTION_LINE_MAGNITUDE = 1f;
     private static final Logger LOG = Logger.getLogger(ChartFactions.class);
-    private static volatile List<ChartFaction> factions = List.of();
+    private static final CsvTable<List<ChartFaction>> FACTIONS = new CsvTable<>(PATH, FACTION_COLUMN, LOG, List.of(), ChartFactions::parseTable);
 
     private ChartFactions() {
     }
@@ -38,20 +39,15 @@ public final class ChartFactions {
     }
 
     public static void register(JSONArray rows) throws JSONException {
-        Map<String, ChartFaction> loaded = new LinkedHashMap<>();
-        CsvRows csv = new CsvRows(PATH);
-        if (rows != null) {
-            ModCsv.forEach(rows, (index, row) -> {
-                String factionId = ModCsv.text(row, FACTION_COLUMN);
-                if (factionId.isEmpty()) {
-                    return;
-                }
-                loaded.put(factionId, new ChartFaction(factionId, csv.number(row, "weight", 1f, factionId)));
-            });
-        }
-        csv.report(LOG);
-        factions = List.copyOf(loaded.values());
+        FACTIONS.register(rows);
         StarChartImplicits.registerSharedChoice(List.of());
+    }
+
+    private static List<ChartFaction> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
+        Map<String, ChartFaction> loaded = new LinkedHashMap<>();
+        CsvRows.forEachIdRow(rows, FACTION_COLUMN, (factionId, row) ->
+                loaded.put(factionId, new ChartFaction(factionId, csv.number(row, "weight", 1f, factionId))));
+        return List.copyOf(loaded.values());
     }
 
     static Modifier unlistedImplicit(String modifierId) {
@@ -75,7 +71,7 @@ public final class ChartFactions {
     }
 
     public static List<ChartFaction> all() {
-        return factions;
+        return FACTIONS.get();
     }
 
     public static String displayName(String factionId) {
@@ -94,7 +90,7 @@ public final class ChartFactions {
         if (effectName == null || !effectName.startsWith(ChartFactionEffect.NAME_PREFIX)) {
             return null;
         }
-        for (ChartFaction faction : factions) {
+        for (ChartFaction faction : FACTIONS.get()) {
             if (ChartFactionEffect.effectName(faction.factionId()).equals(effectName)) {
                 return new ChartFactionEffect(faction.factionId());
             }
@@ -132,7 +128,7 @@ public final class ChartFactions {
     }
 
     public static void resetForTests() {
-        factions = List.of();
+        FACTIONS.clear();
         StarChartImplicits.registerSharedChoice(List.of());
     }
 }

@@ -3,6 +3,7 @@ package exiledsector.loot;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -12,7 +13,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class BattleLootRates {
 
@@ -23,7 +23,7 @@ public final class BattleLootRates {
     static final String DROP_COLUMN = "drop";
     static final float DEPLOYMENT_POINTS_PER_RATE_STEP = 100f;
     private static final Logger LOG = Logger.getLogger(BattleLootRates.class);
-    private static final AtomicReference<Map<String, Rate>> RATES = new AtomicReference<>(Map.of());
+    private static final CsvTable<Map<String, Rate>> RATES = new CsvTable<>(DATA_PATH, DROP_COLUMN, LOG, Map.of(), BattleLootRates::parseTable);
 
     public record Rate(String drop, float per100DeploymentPoints, LootCurve curve, float difficultyScaling) {
 
@@ -65,12 +65,15 @@ public final class BattleLootRates {
     }
 
     public static void load() {
-        ModCsv.load(DROP_COLUMN, DATA_PATH, LOG, BattleLootRates::register);
+        RATES.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        RATES.register(rows);
+    }
+
+    private static Map<String, Rate> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, Rate> loaded = new LinkedHashMap<>();
-        CsvRows csv = new CsvRows(DATA_PATH);
         CsvRows.forEachIdRow(rows, DROP_COLUMN, (drop, row) -> {
             String curveText = ModCsv.text(row, "curve").toLowerCase(Locale.ROOT);
             LootCurve curve = curveText.isEmpty() ? LootCurve.LINEAR : LootCurve.byIdOrNull(curveText);
@@ -81,12 +84,11 @@ public final class BattleLootRates {
             loaded.put(drop, new Rate(drop, csv.number(row, "per_100_dp", 0f, drop), curve,
                     csv.number(row, "difficulty_scaling", 1f, drop)));
         });
-        csv.report(LOG);
-        RATES.set(Collections.unmodifiableMap(loaded));
+        return Collections.unmodifiableMap(loaded);
     }
 
     public static void clear() {
-        RATES.set(Map.of());
+        RATES.clear();
     }
 
     public static Rate rate(String drop) {

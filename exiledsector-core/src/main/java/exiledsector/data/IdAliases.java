@@ -7,32 +7,34 @@ import org.json.JSONException;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class IdAliases {
 
-    private final String path;
     private final String aliasColumn;
     private final String currentIdColumn;
     private final Logger log;
-    private final AtomicReference<Map<String, String>> currentIdsByAlias = new AtomicReference<>(Map.of());
+    private final CsvTable<Map<String, String>> currentIdsByAlias;
 
     public IdAliases(String path, String aliasColumn, String currentIdColumn, Logger log) {
-        this.path = path;
         this.aliasColumn = aliasColumn;
         this.currentIdColumn = currentIdColumn;
         this.log = log;
+        this.currentIdsByAlias = new CsvTable<>(path, aliasColumn, log, Map.of(), (csv, rows) -> parseTable(rows));
     }
 
     public String path() {
-        return path;
+        return currentIdsByAlias.path();
     }
 
     public void load() {
-        ModCsv.load(aliasColumn, path, log, this::register);
+        currentIdsByAlias.load();
     }
 
     public void register(JSONArray rows) throws JSONException {
+        currentIdsByAlias.register(rows);
+    }
+
+    private Map<String, String> parseTable(JSONArray rows) throws JSONException {
         Map<String, String> loaded = new HashMap<>();
         ModCsv.forEach(rows, (index, row) -> {
             String alias = ModCsv.text(row, aliasColumn);
@@ -41,14 +43,14 @@ public final class IdAliases {
                 return;
             }
             if (loaded.putIfAbsent(alias, currentId) != null) {
-                log.error("Skipping row " + (index + 1) + " of " + path + ": " + alias + " is listed more than once");
+                log.error("Skipping row " + (index + 1) + " of " + path() + ": " + alias + " is listed more than once");
             }
         });
-        currentIdsByAlias.set(Map.copyOf(loaded));
+        return Map.copyOf(loaded);
     }
 
     public void clear() {
-        currentIdsByAlias.set(Map.of());
+        currentIdsByAlias.clear();
     }
 
     public Map<String, String> currentIdsByAlias() {

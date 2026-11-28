@@ -3,6 +3,7 @@ package exiledsector.items.crafting;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.skills.tags.ThemeTags;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -14,7 +15,6 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class InfusedCraftCosts {
 
@@ -22,7 +22,8 @@ public final class InfusedCraftCosts {
     static final String TAG_COLUMN = "tag";
     static final String FEEDSTOCK_COLUMN = "feedstock";
     private static final Logger LOG = Logger.getLogger(InfusedCraftCosts.class);
-    private static final AtomicReference<Map<String, TagCosts>> COSTS_BY_TAG = new AtomicReference<>(Map.of());
+    private static final CsvTable<Map<String, TagCosts>> COSTS_BY_TAG = new CsvTable<>(dataPath(), TAG_COLUMN, LOG, Map.of(),
+            InfusedCraftCosts::parseTable);
 
     private record TagCosts(List<String> feedstockIds, Map<InfusedCraft, Integer> amounts) {
     }
@@ -35,11 +36,14 @@ public final class InfusedCraftCosts {
     }
 
     public static void load() {
-        ModCsv.load(TAG_COLUMN, dataPath(), LOG, InfusedCraftCosts::register);
+        COSTS_BY_TAG.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
-        CsvRows csv = new CsvRows(dataPath());
+        COSTS_BY_TAG.register(rows);
+    }
+
+    private static Map<String, TagCosts> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, TagCosts> loaded = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, TAG_COLUMN, (tag, row) -> {
             TagCosts costs = parse(csv, tag, row);
@@ -47,8 +51,7 @@ public final class InfusedCraftCosts {
                 loaded.put(tag, costs);
             }
         });
-        COSTS_BY_TAG.set(Collections.unmodifiableMap(loaded));
-        csv.report(LOG);
+        return Collections.unmodifiableMap(loaded);
     }
 
     private static TagCosts parse(CsvRows csv, String tag, JSONObject row) {
@@ -87,6 +90,6 @@ public final class InfusedCraftCosts {
     }
 
     public static void clear() {
-        COSTS_BY_TAG.set(Map.of());
+        COSTS_BY_TAG.clear();
     }
 }

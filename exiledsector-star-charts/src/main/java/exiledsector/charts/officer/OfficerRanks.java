@@ -1,9 +1,9 @@
 package exiledsector.charts.officer;
 
 import exiledsector.ExiledSector;
-import exiledsector.ModCsv;
 import exiledsector.charts.officer.reward.StartingItemOdds;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -31,20 +31,26 @@ public final class OfficerRanks {
             "commodore", new StartingItemOdds(11.75f, 25f, 40f, 35f),
             "admiral", new StartingItemOdds(15f, 10f, 45f, 45f));
     private static final Logger LOG = Logger.getLogger(OfficerRanks.class);
-    private static volatile List<OfficerRank> ranks = DEFAULTS;
-    private static volatile Map<String, StartingItemOdds> startingOdds = DEFAULT_STARTING_ODDS;
+    private static final Ranks DEFAULT_RANKS = new Ranks(DEFAULTS, DEFAULT_STARTING_ODDS);
+    private static final CsvTable<Ranks> RANKS = new CsvTable<>(PATH, ID_COLUMN, LOG, DEFAULT_RANKS, OfficerRanks::parseTable);
+
+    private record Ranks(List<OfficerRank> ranks, Map<String, StartingItemOdds> startingOdds) {
+    }
 
     private OfficerRanks() {
     }
 
     public static void load() {
-        ModCsv.load(ID_COLUMN, PATH, LOG, OfficerRanks::register);
+        RANKS.load();
     }
 
     static List<String> register(JSONArray rows) throws JSONException {
+        return RANKS.register(rows);
+    }
+
+    private static Ranks parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         List<OfficerRank> loaded = new ArrayList<>();
         Map<String, StartingItemOdds> loadedOdds = new LinkedHashMap<>();
-        CsvRows csv = new CsvRows(PATH);
         CsvRows.forEachIdRow(rows, ID_COLUMN, (rankId, row) -> {
             if (loaded.stream().anyMatch(rank -> rank.id().equals(rankId))) {
                 csv.skipRow(rankId, "a rank with this id is already listed");
@@ -54,32 +60,30 @@ public final class OfficerRanks {
                     Math.max(1, csv.integer(row, "actions", 1, rankId)), Math.max(0, csv.integer(row, "places", 0, rankId))));
             loadedOdds.put(rankId, StartingItemOdds.fromRow(row, csv, rankId));
         });
-        csv.report(LOG);
-        ranks = loaded.isEmpty() ? DEFAULTS : List.copyOf(loaded);
-        startingOdds = loaded.isEmpty() ? DEFAULT_STARTING_ODDS : Map.copyOf(loadedOdds);
-        return csv.problems();
+        return loaded.isEmpty() ? DEFAULT_RANKS : new Ranks(List.copyOf(loaded), Map.copyOf(loadedOdds));
     }
 
     public static List<OfficerRank> all() {
-        return ranks;
+        return RANKS.get().ranks();
     }
 
     public static OfficerRank lowest() {
-        return ranks.get(0);
+        return all().get(0);
     }
 
     public static OfficerRank rank(String rankId) {
-        List<OfficerRank> loadedRanks = ranks;
+        List<OfficerRank> loadedRanks = all();
         return loadedRanks.get(order(loadedRanks, rankId));
     }
 
     public static StartingItemOdds startingOdds(String rankId) {
-        StartingItemOdds odds = startingOdds.get(rankId);
-        return odds != null ? odds : startingOdds.getOrDefault(lowest().id(), LIEUTENANT_STARTING_ODDS);
+        Map<String, StartingItemOdds> loadedOdds = RANKS.get().startingOdds();
+        StartingItemOdds odds = loadedOdds.get(rankId);
+        return odds != null ? odds : loadedOdds.getOrDefault(lowest().id(), LIEUTENANT_STARTING_ODDS);
     }
 
     public static int order(String rankId) {
-        return order(ranks, rankId);
+        return order(all(), rankId);
     }
 
     public static int order(List<OfficerRank> rankList, String rankId) {
@@ -92,7 +96,6 @@ public final class OfficerRanks {
     }
 
     public static void useForTests(List<OfficerRank> testRanks) {
-        ranks = testRanks.isEmpty() ? DEFAULTS : List.copyOf(testRanks);
-        startingOdds = DEFAULT_STARTING_ODDS;
+        RANKS.set(testRanks.isEmpty() ? DEFAULT_RANKS : new Ranks(List.copyOf(testRanks), DEFAULT_STARTING_ODDS));
     }
 }

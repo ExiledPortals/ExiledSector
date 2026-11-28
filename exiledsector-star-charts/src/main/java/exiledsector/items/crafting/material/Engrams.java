@@ -6,6 +6,7 @@ import exiledsector.data.WeightedPick;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.items.ItemDataIntegrity;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemType;
@@ -39,7 +40,7 @@ public final class Engrams {
     static final Set<ModifierScope> TAKEN_SCOPES = Set.of(ModifierScope.HULL_ITEM);
     private static final Logger LOG = Logger.getLogger(Engrams.class);
     public static final CodexModifierTable CODEX_TABLE = new CodexModifierTable("chart.codex.engramModifiers", Engrams::codexRows);
-    private static volatile List<Engram> loaded = List.of();
+    private static final CsvTable<List<Engram>> ENGRAMS = new CsvTable<>(PATH, ID_COLUMN, LOG, List.of(), Engrams::parseTable);
 
     private Engrams() {
     }
@@ -50,7 +51,12 @@ public final class Engrams {
 
     public static List<String> register(JSONArray rows) throws JSONException {
         unregisterAll();
-        CsvRows csv = new CsvRows(PATH);
+        List<String> problems = ENGRAMS.register(rows);
+        LOG.info("[ExiledSector] Corrupted dormant fleets can drop " + ENGRAMS.get().size() + " crafting item(s)");
+        return problems;
+    }
+
+    private static List<Engram> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         List<Engram> registered = new ArrayList<>();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
             Engram craftingItem = parse(csv, row, id);
@@ -66,10 +72,7 @@ public final class Engrams {
                 csv.skipRow(id, e.getMessage());
             }
         });
-        loaded = List.copyOf(registered);
-        csv.report(LOG);
-        LOG.info("[ExiledSector] Corrupted dormant fleets can drop " + registered.size() + " crafting item(s)");
-        return csv.problems();
+        return List.copyOf(registered);
     }
 
     static Engram parse(CsvRows csv, JSONObject row, String id) {
@@ -101,30 +104,30 @@ public final class Engrams {
     }
 
     public static void unregisterAll() {
-        for (Engram craftingItem : loaded) {
+        for (Engram craftingItem : ENGRAMS.get()) {
             CraftingMaterialFamilies.unregister(craftingItem);
             ModifierSources.release(craftingItem.itemId());
         }
-        loaded = List.of();
+        ENGRAMS.clear();
     }
 
     public static List<Engram> all() {
-        return loaded;
+        return ENGRAMS.get();
     }
 
     static List<CodexModifierTable.Row> codexRows(ItemKind kind) {
-        return loaded.stream().filter(craftingItem -> craftingItem.appliesTo(kind.type()))
+        return ENGRAMS.get().stream().filter(craftingItem -> craftingItem.appliesTo(kind.type()))
                 .map(craftingItem -> new CodexModifierTable.Row(craftingItem.modifierId(), StyledText.of(MaterialItems.displayName(craftingItem.itemId()))))
                 .toList();
     }
 
     public static Engram pick(int tier, Random random) {
-        List<Engram> dropping = loaded.stream().filter(craftingItem -> craftingItem.dropsAt(tier)).toList();
+        List<Engram> dropping = ENGRAMS.get().stream().filter(craftingItem -> craftingItem.dropsAt(tier)).toList();
         return dropping.isEmpty() ? null : WeightedPick.pick(dropping, Engram::weight, random);
     }
 
     public static void localise() {
-        for (Engram craftingItem : loaded) {
+        for (Engram craftingItem : ENGRAMS.get()) {
             SpecialItemSpecAPI spec = MaterialItems.spec(craftingItem.itemId());
             if (spec != null) {
                 String englishName = craftingItem.englishName().isEmpty() ? spec.getName() : craftingItem.englishName();

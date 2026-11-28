@@ -3,6 +3,7 @@ package exiledsector.charts.run;
 import com.fs.starfarer.api.impl.campaign.ids.Abilities;
 import exiledsector.ModCsv;
 import exiledsector.compat.FirstFailureLog;
+import exiledsector.data.CsvRows;
 import org.apache.log4j.Logger;
 
 import java.util.LinkedHashSet;
@@ -24,14 +25,7 @@ public final class ChartBlockedAbilities {
     public static void load() {
         ModCsv.load(ID_COLUMN, PATH, LOG, rows -> {
             Set<String> loaded = new LinkedHashSet<>(ALWAYS_BLOCKED);
-            if (rows != null) {
-                ModCsv.forEach(rows, (index, row) -> {
-                    String abilityId = ModCsv.text(row, ID_COLUMN);
-                    if (!abilityId.isEmpty()) {
-                        loaded.add(abilityId);
-                    }
-                });
-            }
+            CsvRows.forEachIdRow(rows, ID_COLUMN, (abilityId, row) -> loaded.add(abilityId));
             abilityIds = List.copyOf(loaded);
             LOG.info("[ExiledSector] Star Chart systems block " + abilityIds.size() + " escape abilities: " + abilityIds);
         });

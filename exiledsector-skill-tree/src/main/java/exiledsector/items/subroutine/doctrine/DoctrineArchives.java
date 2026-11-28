@@ -2,6 +2,7 @@ package exiledsector.items.subroutine.doctrine;
 
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
@@ -34,7 +35,6 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
@@ -62,7 +62,8 @@ public final class DoctrineArchives {
     private static final String ENTRY_SEPARATOR = ";";
     private static final Pattern WHOLE_NUMBER = Pattern.compile("\\d{1,4}");
     private static final Logger LOG = Logger.getLogger(DoctrineArchives.class);
-    private static final AtomicReference<Map<String, DoctrineArchive>> BY_ID = new AtomicReference<>(Map.of());
+    private static final CsvTable<Map<String, DoctrineArchive>> BY_ID = new CsvTable<>(DATA_PATH, ID_COLUMN, LOG, Map.of(),
+            (csv, rows) -> parseTable(rows));
     private static final AtomicInteger GENERATION = new AtomicInteger();
 
     private DoctrineArchives() {
@@ -73,26 +74,36 @@ public final class DoctrineArchives {
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        BY_ID.register(rows);
+        FactionFleetDrops.register(DROP_SOURCE_GROUP, fleetDrops(BY_ID.get().values()));
+        GENERATION.incrementAndGet();
+    }
+
+    private static Map<String, DoctrineArchive> parseTable(JSONArray rows) throws JSONException {
         Map<String, DoctrineArchive> loaded = new LinkedHashMap<>();
-        Map<String, FactionFleetDrops.Source> fleetDrops = new LinkedHashMap<>();
         CsvRows.forEachRow(rows, DATA_PATH, LOG, (index, row) -> {
             DoctrineArchive archive = parse(row);
             if (loaded.putIfAbsent(archive.definitionId(), archive) != null) {
                 throw new IllegalArgumentException(archive.definitionId() + " is listed more than once");
             }
-            if (archive.fleetDrop() != null) {
-                fleetDrops.put(archive.definitionId(), archive.fleetDrop());
-            }
         });
-        FactionFleetDrops.register(DROP_SOURCE_GROUP, fleetDrops);
         for (ItemDefinition definition : SubroutineKind.DOCTRINE.definitions()) {
             if (!loaded.containsKey(definition.id())) {
                 LOG.error(definition.id() + " is a " + SubroutineKind.DOCTRINE.id() + " subroutine with no row in " + DATA_PATH
                         + ", so it rewrites nothing");
             }
         }
-        BY_ID.set(Collections.unmodifiableMap(loaded));
-        GENERATION.incrementAndGet();
+        return Collections.unmodifiableMap(loaded);
+    }
+
+    private static Map<String, FactionFleetDrops.Source> fleetDrops(Collection<DoctrineArchive> archives) {
+        Map<String, FactionFleetDrops.Source> fleetDrops = new LinkedHashMap<>();
+        for (DoctrineArchive archive : archives) {
+            if (archive.fleetDrop() != null) {
+                fleetDrops.put(archive.definitionId(), archive.fleetDrop());
+            }
+        }
+        return fleetDrops;
     }
 
     static DoctrineArchive parse(JSONObject row) {
@@ -307,7 +318,7 @@ public final class DoctrineArchives {
 
     public static void clear() {
         FactionFleetDrops.clear(DROP_SOURCE_GROUP);
-        BY_ID.set(Map.of());
+        BY_ID.clear();
         GENERATION.incrementAndGet();
     }
 }

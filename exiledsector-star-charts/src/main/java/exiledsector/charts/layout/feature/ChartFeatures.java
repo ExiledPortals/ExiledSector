@@ -1,8 +1,8 @@
 package exiledsector.charts.layout.feature;
 
-import exiledsector.ModCsv;
 import exiledsector.charts.table.BuiltInTable;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -16,25 +16,25 @@ public final class ChartFeatures {
     static final String ID_COLUMN = "id";
     static final List<ChartFeature> BUILT_IN = List.of(RingedGiant.INSTANCE, DebrisRing.INSTANCE, TwinWorlds.INSTANCE, RoguePlanet.INSTANCE);
     private static final Logger LOG = Logger.getLogger(ChartFeatures.class);
-    private static volatile Set<String> listed = Set.of();
+    private static final CsvTable<Set<String>> LISTED = new CsvTable<>(PATH, ID_COLUMN, LOG, Set.of(), ChartFeatures::parseTable);
 
     private ChartFeatures() {
     }
 
     public static void load() {
-        ModCsv.load(ID_COLUMN, PATH, LOG, ChartFeatures::register);
+        LISTED.load();
     }
 
     public static List<String> register(JSONArray rows) throws JSONException {
-        CsvRows csv = new CsvRows(PATH);
-        Set<String> loaded = BuiltInTable.rows(rows, csv, "feature", ChartFeatures::isKnown, (rowCsv, row, id) -> id).keySet();
-        csv.report(LOG);
-        listed = Set.copyOf(loaded);
-        return csv.problems();
+        return LISTED.register(rows);
+    }
+
+    private static Set<String> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
+        return Set.copyOf(BuiltInTable.rows(rows, csv, "feature", ChartFeatures::isKnown, (rowCsv, row, id) -> id).keySet());
     }
 
     public static ChartFeature byId(String id) {
-        return id != null && listed.contains(id) ? built(id) : null;
+        return id != null && LISTED.get().contains(id) ? built(id) : null;
     }
 
     public static boolean isKnown(String id) {
@@ -46,10 +46,10 @@ public final class ChartFeatures {
     }
 
     static void useForTests(Set<String> ids) {
-        listed = Set.copyOf(ids);
+        LISTED.set(Set.copyOf(ids));
     }
 
     static void resetForTests() {
-        listed = Set.of();
+        LISTED.clear();
     }
 }

@@ -1,6 +1,7 @@
 package exiledsector.items.subroutine;
 
 import exiledsector.ModCsv;
+import exiledsector.data.CsvTable;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemIdAliases;
@@ -12,23 +13,27 @@ import org.json.JSONException;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class UniqueSubroutineRadii {
 
     static final String ID_COLUMN = "id";
     public static final String RADIUS_COLUMN = "radius";
     private static final Logger LOG = Logger.getLogger(UniqueSubroutineRadii.class);
-    private static final AtomicReference<Map<String, RadiusSize>> SIZES_BY_ID = new AtomicReference<>(Map.of());
+    private static final CsvTable<Map<String, RadiusSize>> SIZES_BY_ID = new CsvTable<>(SubroutineDefinitions.dataPath(), ID_COLUMN, LOG,
+            Map.of(), (csv, rows) -> parseTable(rows));
 
     private UniqueSubroutineRadii() {
     }
 
     public static void load() {
-        ModCsv.load(ID_COLUMN, SubroutineDefinitions.dataPath(), LOG, UniqueSubroutineRadii::register);
+        SIZES_BY_ID.load();
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        SIZES_BY_ID.register(rows);
+    }
+
+    private static Map<String, RadiusSize> parseTable(JSONArray rows) throws JSONException {
         Map<String, RadiusSize> sizes = new LinkedHashMap<>();
         ModCsv.forEach(rows, (index, row) -> {
             ItemDefinition definition = ItemDefinitions.get(ModCsv.text(row, ID_COLUMN));
@@ -43,7 +48,7 @@ public final class UniqueSubroutineRadii {
             }
             sizes.put(definition.id(), size);
         });
-        SIZES_BY_ID.set(Collections.unmodifiableMap(sizes));
+        return Collections.unmodifiableMap(sizes);
     }
 
     static String radiusProblem(String definitionId, String radiusText) {
@@ -55,6 +60,6 @@ public final class UniqueSubroutineRadii {
     }
 
     public static void clear() {
-        SIZES_BY_ID.set(Map.of());
+        SIZES_BY_ID.clear();
     }
 }

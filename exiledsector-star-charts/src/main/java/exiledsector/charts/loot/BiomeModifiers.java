@@ -8,6 +8,7 @@ import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
@@ -49,11 +50,14 @@ public final class BiomeModifiers {
     private static final Logger LOG = Logger.getLogger(BiomeModifiers.class);
     public static final CodexModifierTable CODEX_TABLE = new CodexModifierTable("chart.codex.biomeModifiers", BiomeModifiers::codexRows);
 
+    private static final CsvTable<Biomes> BIOMES = new CsvTable<>(PATH, ID_COLUMN, LOG, Biomes.EMPTY, BiomeModifiers::parseTable);
+
     private record Key(String biomeId, ItemKind kind) {
     }
 
-    private static volatile Map<Key, String> modifiersByKey = Map.of();
-    private static volatile Set<String> biomeIds = Set.of();
+    private record Biomes(Map<Key, String> modifiersByKey, Set<String> biomeIds) {
+        static final Biomes EMPTY = new Biomes(Map.of(), Set.of());
+    }
 
     private BiomeModifiers() {
     }
@@ -64,7 +68,11 @@ public final class BiomeModifiers {
 
     public static void register(JSONArray rows) throws JSONException {
         unregisterAll();
-        CsvRows csv = new CsvRows(PATH);
+        BIOMES.register(rows);
+        LOG.info("[ExiledSector] " + BIOMES.get().modifiersByKey().size() + " biome modifier(s) loaded for " + BIOMES.get().biomeIds().size() + " biome(s)");
+    }
+
+    private static Biomes parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<Key, String> registered = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (modifierId, row) -> {
             Key key = parse(csv, row, modifierId);
@@ -82,12 +90,9 @@ public final class BiomeModifiers {
                 csv.skipRow(modifierId, e.getMessage());
             }
         });
-        modifiersByKey = Map.copyOf(registered);
         Set<String> registeredBiomes = new LinkedHashSet<>();
         registered.keySet().forEach(key -> registeredBiomes.add(key.biomeId()));
-        biomeIds = Set.copyOf(registeredBiomes);
-        csv.report(LOG);
-        LOG.info("[ExiledSector] " + registered.size() + " biome modifier(s) loaded for " + registeredBiomes.size() + " biome(s)");
+        return new Biomes(Map.copyOf(registered), Set.copyOf(registeredBiomes));
     }
 
     private static Key parse(CsvRows csv, JSONObject row, String modifierId) {
@@ -114,22 +119,21 @@ public final class BiomeModifiers {
     }
 
     public static void unregisterAll() {
-        biomeIds.forEach(biomeId -> ModifierSources.release(OWNER_PREFIX + biomeId));
-        modifiersByKey = Map.of();
-        biomeIds = Set.of();
+        BIOMES.get().biomeIds().forEach(biomeId -> ModifierSources.release(OWNER_PREFIX + biomeId));
+        BIOMES.clear();
     }
 
     public static String modifierFor(String biomeId, ItemKind kind) {
-        return biomeId == null || kind == null ? null : modifiersByKey.get(new Key(biomeId, kind));
+        return biomeId == null || kind == null ? null : BIOMES.get().modifiersByKey().get(new Key(biomeId, kind));
     }
 
     public static boolean hasModifiers(String biomeId) {
-        return biomeId != null && biomeIds.contains(biomeId);
+        return biomeId != null && BIOMES.get().biomeIds().contains(biomeId);
     }
 
     public static List<String> modifiersFor(ItemKind kind) {
         List<String> modifiers = new ArrayList<>();
-        modifiersByKey.forEach((key, modifierId) -> {
+        BIOMES.get().modifiersByKey().forEach((key, modifierId) -> {
             if (key.kind() == kind) {
                 modifiers.add(modifierId);
             }
@@ -139,7 +143,7 @@ public final class BiomeModifiers {
     }
 
     static List<CodexModifierTable.Row> codexRows(ItemKind kind) {
-        return modifiersByKey.entrySet().stream().filter(entry -> entry.getKey().kind() == kind)
+        return BIOMES.get().modifiersByKey().entrySet().stream().filter(entry -> entry.getKey().kind() == kind)
                 .sorted(Comparator.comparing(entry -> entry.getKey().biomeId()))
                 .map(entry -> new CodexModifierTable.Row(entry.getValue(), Translation.styled(headerKey(entry.getKey().biomeId()))))
                 .toList();
@@ -190,7 +194,7 @@ public final class BiomeModifiers {
     }
 
     public static ItemData onDrop(SectorAPI sector, ItemData item, LocationAPI location) {
-        if (modifiersByKey.isEmpty()) {
+        if (BIOMES.get().modifiersByKey().isEmpty()) {
             return item;
         }
         ChartRun run = ChartRuns.liveIn(location);
