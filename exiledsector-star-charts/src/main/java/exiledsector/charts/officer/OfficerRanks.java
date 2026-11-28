@@ -1,6 +1,7 @@
 package exiledsector.charts.officer;
 
 import exiledsector.ExiledSector;
+import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.officer.reward.StartingItemOdds;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -80,6 +81,15 @@ public final class OfficerRanks {
         Map<String, StartingItemOdds> loadedOdds = RANKS.get().startingOdds();
         StartingItemOdds odds = loadedOdds.get(rankId);
         return odds != null ? odds : loadedOdds.getOrDefault(lowest().id(), LIEUTENANT_STARTING_ODDS);
+    }
+
+    public static int rewardTier(String rankId) {
+        int rankCount = all().size();
+        if (rankCount <= 1) {
+            return ChartTiers.LOWEST_TIER;
+        }
+        float rankShare = order(rankId) / (float) (rankCount - 1);
+        return ChartTiers.LOWEST_TIER + Math.round(rankShare * (ChartTiers.HIGHEST_DROP_TIER - ChartTiers.LOWEST_TIER));
     }
 
     public static int order(String rankId) {

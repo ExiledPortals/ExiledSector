@@ -148,7 +148,7 @@ Done 2026-11-28: `charts/ui/atlas/TermSearch<K>` replaces AtlasSearch; AtlasTree
 
 ### F2. Officers (tier 1-2)
 - `atlas/TerritoryContext` and `officer/turn/TurnSetup` carry the same five reward-roll fields with telescoping constructors and the same null-defaulting, copied field by field in `OfficerTurns:111`. One `OfficerRolls` record. A sixth roll kind becomes one edit instead of about ten. Not persisted. Tier 1. Done 2026-11-28: `charts/officer/OfficerRolls`.
-- `OfficerScavenging:30`, `OfficerStartingItems:39`, `OfficerTrophyRefits:34` build the same `RewardContext` and the same guard; `RewardContext.forOfficer(sector, officer, adjust)`, and move `tierFor` off OfficerStartingItems. Tier 2.
+- `OfficerScavenging:30`, `OfficerStartingItems:39`, `OfficerTrophyRefits:34` build the same `RewardContext` and the same guard; `RewardContext.forOfficer(sector, officer, adjust)`, and move `tierFor` off OfficerStartingItems. Tier 2. Done 2026-11-28: `charts/officer/reward/RewardContext.forOfficer` and `OfficerRanks.rewardTier`; the three try/catch guards stay, since their log lines and fallbacks differ and `Guarded` belongs to the anomaly work.
 
 ### F3. Chart content and run (tier 2)
 - `ChartFleetMarks` should own every chart-fleet memory key: `ChartTiers:164` reads TIER/STRENGTH_BONUS/BOSS raw beside `ChartFleetMarks.tierOf`; raw reads in `ChartContentGenerator:276-299`, `ChartFleetLedger` (about ten sites), `SettlingDustFleets:38`, `ChartAnomalyFleets:111`, `Pickets:160`. Optional: a core null-safe `Memories.of(entity)` for about 29 `x == null ? null : x.getMemoryWithoutUpdate()` copies.

@@ -1,14 +1,12 @@
 package exiledsector.charts.officer;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
-import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.officer.reward.CarriedItem;
 import exiledsector.charts.officer.reward.OfficerRewardPool;
 import exiledsector.charts.officer.reward.RewardContext;
 import exiledsector.charts.officer.reward.TrophyRefitRolls;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.loot.DropType;
-import exiledsector.loot.LootMultipliers;
 import org.apache.log4j.Logger;
 
 import java.util.List;
@@ -33,11 +31,9 @@ public final class OfficerTrophyRefits {
 
     private static List<CarriedItem> refitted(SectorAPI sector, AtlasOfficer officer, Random random) {
         try {
-            int tier = OfficerStartingItems.tierFor(officer.rankId());
             float rarityPercent = rarityPercent(officer.rankId());
-            LootMultipliers multipliers = LootMultipliers.atTierCraftingRarity(ChartTiers.craftingRarity(tier))
-                    .withChances(ItemChances.BASE.plusRarityPercent(DropType.ITEM, rarityPercent));
-            RewardContext context = RewardContext.forSector(sector, tier, officer.factionId(), null, multipliers);
+            RewardContext context = RewardContext.forOfficer(sector, officer, null,
+                    multipliers -> multipliers.withChances(ItemChances.BASE.plusRarityPercent(DropType.ITEM, rarityPercent)));
             return TrophyRefitRolls.refitted(officer.carried(), OfficerRewardPool.candidates(context, random), rarityPercent, random);
         } catch (RuntimeException | LinkageError e) {
             LOG.error("[ExiledSector] Refitting the trophies of Atlas officer " + officer.recordId() + " failed", e);
