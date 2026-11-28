@@ -11,7 +11,6 @@ import exiledsector.ui.util.UnitCircle;
 final class ShroudInfestation implements InfestationPainter {
 
     private static final UnitCircle CORE_CIRCLE = UnitCircle.of(96);
-    private static final float SCENE_REACH_SHARE = 1.08f;
     private static final float CORE_DARKNESS_SHARE = 0.7f;
     private static final float CORE_DARKNESS_ALPHA = 0.35f;
     private static final float RIM_GLOW_INNER_SHARE = 0.96f;
@@ -41,12 +40,12 @@ final class ShroudInfestation implements InfestationPainter {
     public void renderUnderNodes(TreeLayers layers, float elapsedSeconds) {
         TreeViewport viewport = layers.viewportFor(geometry.socket());
         float sceneAlpha = layers.alphaFor(geometry.socket());
-        if (!isShown(viewport, sceneAlpha)) {
+        if (!geometry.isShown(viewport, sceneAlpha)) {
             return;
         }
-        float centreX = viewport.screenX(geometry.socketX());
-        float centreY = viewport.screenY(geometry.socketY());
-        float screenRadius = geometry.worldRadius() * viewport.zoom();
+        float centreX = geometry.screenCentreX(viewport);
+        float centreY = geometry.screenCentreY(viewport);
+        float screenRadius = geometry.screenRadius(viewport);
         try (GlScope scope = GlScope.flat()) {
             HoloShapes.centreGlow(centreX, centreY, screenRadius * CORE_DARKNESS_SHARE, CORE_CIRCLE, ShroudPuffs.DARKNESS,
                     CORE_DARKNESS_ALPHA * sceneAlpha);
@@ -78,7 +77,7 @@ final class ShroudInfestation implements InfestationPainter {
     public void renderOverNodes(TreeLayers layers, float elapsedSeconds) {
         TreeViewport viewport = layers.viewportFor(geometry.socket());
         float sceneAlpha = layers.alphaFor(geometry.socket());
-        if (!isShown(viewport, sceneAlpha)) {
+        if (!geometry.isShown(viewport, sceneAlpha)) {
             return;
         }
         SpriteAPI sheetTexture = sprites.shroudSheet();
@@ -101,14 +100,6 @@ final class ShroudInfestation implements InfestationPainter {
             sink.draw(viewport, flashes, sceneAlpha);
             shells.emitFlashes(sink, elapsedSeconds, true);
         }
-    }
-
-    private boolean isShown(TreeViewport viewport, float sceneAlpha) {
-        if (sceneAlpha <= 0f || geometry.worldRadius() <= 0f) {
-            return false;
-        }
-        return viewport.isVisible(viewport.screenX(geometry.socketX()), viewport.screenY(geometry.socketY()),
-                geometry.worldRadius() * SCENE_REACH_SHARE * viewport.zoom());
     }
 
     private static final class ScreenEyeSink implements ShroudEyes.EyeSink {

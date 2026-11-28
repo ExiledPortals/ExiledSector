@@ -2,6 +2,7 @@ package exiledsector.ui.infestation;
 
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
+import exiledsector.ui.TreeViewport;
 import exiledsector.ui.node.NodeMetrics;
 
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ record InfestedGeometry(SkillNode socket, float socketX, float socketY, float wo
 
     static final float SMALL_VISUAL_RADIUS_SHARE = 0.5f;
     static final float LARGE_VISUAL_RADIUS_SHARE = 1f;
+    private static final float SCENE_REACH_SHARE = 1.08f;
 
     record InfestedNode(float worldX, float worldY, float visualRadius, boolean large, int nodeSeed) {
     }
@@ -54,6 +56,25 @@ record InfestedGeometry(SkillNode socket, float socketX, float socketY, float wo
             links.add(new InfestedLink(from, to, length, from.nodeSeed() * 31 + to.nodeSeed()));
         }
         return new InfestedGeometry(socket, socketX, socketY, scene.worldRadius(), socket.getId().hashCode(), nodes, links);
+    }
+
+    boolean isShown(TreeViewport viewport, float sceneAlpha) {
+        if (sceneAlpha <= 0f || worldRadius <= 0f) {
+            return false;
+        }
+        return viewport.isVisible(screenCentreX(viewport), screenCentreY(viewport), worldRadius * SCENE_REACH_SHARE * viewport.zoom());
+    }
+
+    float screenCentreX(TreeViewport viewport) {
+        return viewport.screenX(socketX);
+    }
+
+    float screenCentreY(TreeViewport viewport) {
+        return viewport.screenY(socketY);
+    }
+
+    float screenRadius(TreeViewport viewport) {
+        return worldRadius * viewport.zoom();
     }
 
     static float visualRadius(SkillTier tier) {
