@@ -84,8 +84,33 @@ function checkStringCatalogue(text: string): string | null {
   return values.every((value) => typeof value === 'string') ? null : 'some of its values are not text';
 }
 
-function checkCsvHeader(text: string, prefix: string, columns: string): string | null {
-  return text.startsWith(prefix) ? null : `it must start with ${columns}`;
+interface CsvResource {
+  fileName: string;
+  leadingColumn: string;
+  headerStart: string;
+}
+
+function csvResource(fileName: string, leadingColumn: string, headerStart = `${leadingColumn},`): CsvResource {
+  return { fileName, leadingColumn, headerStart };
+}
+
+const CSV_RESOURCES: ReadonlyMap<string, CsvResource> = new Map([
+  ['subroutines', csvResource('subroutines.csv', 'id')],
+  ['hull-items', csvResource('hull_items.csv', 'id')],
+  ['item-modifiers', csvResource('item_modifiers.csv', 'id')],
+  ['hull-item-implicits', csvResource('hull_item_implicits.csv', 'section')],
+  ['subroutine-corruption-implicits', csvResource('subroutine_corruption_implicits.csv', 'implicit', 'implicit')],
+  ['hull-item-corruption-implicits', csvResource('hull_item_corruption_implicits.csv', 'implicit', 'implicit')],
+  ['star-charts', csvResource('star_charts.csv', 'id')],
+  ['wormhole-anchors', csvResource('wormhole_anchors.csv', 'id')],
+  ['doctrine-archives', csvResource('doctrine_archives.csv', 'id')],
+  ['phased-planet-traits', csvResource('phased_planet_traits.csv', 'id')],
+  ['star-chart-modifiers', csvResource('star_chart_modifiers.csv', 'id')],
+  ['star-chart-implicits', csvResource('star_chart_implicits.csv', 'system_type')],
+]);
+
+function checkCsvHeader(text: string, resource: CsvResource): string | null {
+  return text.startsWith(resource.headerStart) ? null : `it must start with the ${resource.leadingColumn} column`;
 }
 
 export function resolveDataResource(paths: ProjectPaths, name: string): DataResource | null {
@@ -102,41 +127,12 @@ export function resolveDataResource(paths: ProjectPaths, name: string): DataReso
       return { filePath: path.join(skillTreeDir, 'atlas_tree.json'), check: (text) => checkJsonArrayField(text, 'nodes') };
     case 'node-radii':
       return { filePath: path.join(configDir, 'node_radii.json'), check: checkJsonObject };
-    case 'subroutines':
-      return { filePath: path.join(configDir, 'subroutines.csv'), check: (text) => checkCsvHeader(text, 'id,', 'the id column') };
-    case 'hull-items':
-      return { filePath: path.join(configDir, 'hull_items.csv'), check: (text) => checkCsvHeader(text, 'id,', 'the id column') };
-    case 'item-modifiers':
-      return { filePath: path.join(configDir, 'item_modifiers.csv'), check: (text) => checkCsvHeader(text, 'id,', 'the id column') };
-    case 'hull-item-implicits':
-      return { filePath: path.join(configDir, 'hull_item_implicits.csv'), check: (text) => checkCsvHeader(text, 'section,', 'the section column') };
-    case 'subroutine-corruption-implicits':
-      return {
-        filePath: path.join(configDir, 'subroutine_corruption_implicits.csv'),
-        check: (text) => checkCsvHeader(text, 'implicit', 'the implicit column'),
-      };
-    case 'hull-item-corruption-implicits':
-      return {
-        filePath: path.join(configDir, 'hull_item_corruption_implicits.csv'),
-        check: (text) => checkCsvHeader(text, 'implicit', 'the implicit column'),
-      };
-    case 'star-charts':
-      return { filePath: path.join(configDir, 'star_charts.csv'), check: (text) => checkCsvHeader(text, 'id,', 'the id column') };
-    case 'wormhole-anchors':
-      return { filePath: path.join(configDir, 'wormhole_anchors.csv'), check: (text) => checkCsvHeader(text, 'id,', 'the id column') };
-    case 'doctrine-archives':
-      return { filePath: path.join(configDir, 'doctrine_archives.csv'), check: (text) => checkCsvHeader(text, 'id,', 'the id column') };
-    case 'phased-planet-traits':
-      return { filePath: path.join(configDir, 'phased_planet_traits.csv'), check: (text) => checkCsvHeader(text, 'id,', 'the id column') };
-    case 'star-chart-modifiers':
-      return { filePath: path.join(configDir, 'star_chart_modifiers.csv'), check: (text) => checkCsvHeader(text, 'id,', 'the id column') };
-    case 'star-chart-implicits':
-      return {
-        filePath: path.join(configDir, 'star_chart_implicits.csv'),
-        check: (text) => checkCsvHeader(text, 'system_type,', 'the system_type column'),
-      };
     default:
       break;
+  }
+  const csv = CSV_RESOURCES.get(name);
+  if (csv) {
+    return { filePath: path.join(configDir, csv.fileName), check: (text) => checkCsvHeader(text, csv) };
   }
   const stringCatalogue = stringCatalogueFile(name);
   if (stringCatalogue) {

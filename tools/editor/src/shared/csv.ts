@@ -196,6 +196,30 @@ export function csvTableFromColumns<Row extends { cells: string[] }>(table: CsvT
   return csvTableFromRows(table, rows, (row) => csvColumnValues(row, written));
 }
 
+export interface CsvRecord {
+  cells: string[];
+  id: string;
+  loadedId?: string;
+}
+
+export interface CsvRecords<Row extends CsvRecord> {
+  table: CsvTable;
+  records: Row[];
+}
+
+export function parseCsvRecords<Row extends CsvRecord>(text: string, columns: readonly CsvColumn<Row>[]): CsvRecords<Row> {
+  const table = parseCsvTable(text);
+  const records = table.rows.map((cells): Row => {
+    const record = { cells, ...readCsvRow(table, cells, columns) } as Row;
+    return { ...record, loadedId: record.id };
+  });
+  return { table, records };
+}
+
+export function serializeCsvRecords<Row extends CsvRecord>(table: CsvTable, records: readonly Row[], columns: readonly CsvColumn<Row>[]): string {
+  return serializeCsvTable(csvTableFromColumns(table, records, columns));
+}
+
 export const LIST_SEPARATOR = ';';
 
 export function splitList(text: string | undefined): string[] {

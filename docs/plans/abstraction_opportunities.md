@@ -32,7 +32,9 @@ Done 2026-11-28: `JsonField.nested` (`listOf`/`recordOf`) in `fieldSchema.ts` wi
 
 `fieldSchema.ts` `serializeEffects`:72, `serializeHullSizeEffects`:76, the `itemCost` write :101, `serializeUnlockConditions`:52. Add `EFFECT_ENTRY_FIELDS`, `HULL_SIZE_EFFECT_FIELDS`, `ITEM_COST_FIELDS` and an `each`/`nested` option on `JsonField` so `writeFields` and `refuseUnknownFields` recurse. Unlock conditions are polymorphic; keep them hand-written if a table reads worse. Also `serialization.ts` lists tree-file top-level keys twice (`TREE_FILE_FIELDS`:33 and `treeFileObject`:154).
 
-### A3. Items CSV record helpers (tier 3)
+### A3. Items CSV record helpers (tier 3, done)
+Done 2026-11-28: `parseCsvRecords`/`serializeCsvRecords` and `CsvRecord` in `shared/csv.ts`, used by anchors, doctrines, modifiers and phased traits (now a `CsvColumn` list on `splitList`); `server/dataFiles.ts` resolves its CSV files through `CSV_RESOURCES`. Saved output is unchanged.
+
 `editor/pages/items/model/anchors.ts:69`, `doctrines.ts:65`, `modifiers.ts:154` are identical apart from the column list; `phasedTraits.ts` names each field three times and re-implements `splitList`. Add `parseCsvRecords`/`serializeCsvRecords` to `shared/csv.ts`. Server-side, `server/dataFiles.ts:92-145` could become a `CSV_RESOURCES` table.
 
 ## B. Cross-module helpers (found by several agents)

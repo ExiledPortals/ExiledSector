@@ -1,5 +1,5 @@
 import type { Vocabulary } from '../../../api/vocabulary.ts';
-import { csvTableFromColumns, parseCsvTable, readCsvRow, serializeCsvTable, splitList, type CsvColumn, type CsvTable } from '../../../shared/csv.ts';
+import { parseCsvRecords, serializeCsvRecords, splitList, type CsvColumn, type CsvTable } from '../../../shared/csv.ts';
 import type { ItemModifier } from './modifiers.ts';
 
 export const DOCTRINE_TYPE = 'doctrine';
@@ -63,16 +63,12 @@ export interface DoctrineTypeFacts {
 }
 
 export function parseDoctrineArchivesCsv(text: string): DoctrineArchivesModel {
-  const table = parseCsvTable(text);
-  const archives = table.rows.map((cells): DoctrineArchive => {
-    const archive = { cells, ...readCsvRow(table, cells, DOCTRINE_ARCHIVE_COLUMNS) } as DoctrineArchive;
-    return { ...archive, loadedId: archive.id };
-  });
-  return { table, archives };
+  const { table, records } = parseCsvRecords(text, DOCTRINE_ARCHIVE_COLUMNS);
+  return { table, archives: records };
 }
 
 export function serializeDoctrineArchivesCsv(model: DoctrineArchivesModel): string {
-  return serializeCsvTable(csvTableFromColumns(model.table, model.archives, DOCTRINE_ARCHIVE_COLUMNS));
+  return serializeCsvRecords(model.table, model.archives, DOCTRINE_ARCHIVE_COLUMNS);
 }
 
 export function joinEntries(entries: readonly string[]): string {

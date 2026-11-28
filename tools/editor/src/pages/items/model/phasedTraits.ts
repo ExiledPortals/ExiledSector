@@ -1,9 +1,7 @@
-import { csvTableFromRows, parseCsvTable, serializeCsvTable, trimmedCsvCells, type CsvTable } from '../../../shared/csv.ts';
+import { parseCsvRecords, parseCsvTable, serializeCsvRecords, splitList, trimmedCsvCells, type CsvColumn, type CsvTable } from '../../../shared/csv.ts';
 
 export const PHASED_TRAITS_RESOURCE = 'phased-planet-traits';
 export const PHASED_TRAITS_FILE_NAME = 'phased_planet_traits.csv';
-export const PHASED_TRAIT_COLUMNS = ['id', 'condition', 'weight', 'regions', 'anomalies', 'excludes', 'notes'] as const;
-const ENTRY_SEPARATOR = ';';
 const WEIGHT_SEPARATOR = ':';
 
 export interface PhasedTrait {
@@ -23,41 +21,28 @@ export interface PhasedTraitsModel {
   traits: PhasedTrait[];
 }
 
-export function parsePhasedTraitsCsv(text: string): PhasedTraitsModel {
-  const table = parseCsvTable(text);
-  const traits = table.rows.map((cells): PhasedTrait => {
-    const columns = trimmedCsvCells(table, cells, PHASED_TRAIT_COLUMNS);
-    return { cells, ...columns, loadedId: columns.id };
-  });
-  return { table, traits };
-}
+const PHASED_TRAIT_COLUMNS: readonly CsvColumn<PhasedTrait>[] = [
+  { column: 'id', field: 'id' },
+  { column: 'condition', field: 'condition' },
+  { column: 'weight', field: 'weight' },
+  { column: 'regions', field: 'regions' },
+  { column: 'anomalies', field: 'anomalies' },
+  { column: 'excludes', field: 'excludes' },
+  { column: 'notes', field: 'notes' },
+];
 
-function traitColumnValues(trait: PhasedTrait): Record<(typeof PHASED_TRAIT_COLUMNS)[number], string> {
-  return {
-    id: trait.id,
-    condition: trait.condition,
-    weight: trait.weight,
-    regions: trait.regions,
-    anomalies: trait.anomalies,
-    excludes: trait.excludes,
-    notes: trait.notes,
-  };
+export function parsePhasedTraitsCsv(text: string): PhasedTraitsModel {
+  const { table, records } = parseCsvRecords(text, PHASED_TRAIT_COLUMNS);
+  return { table, traits: records };
 }
 
 export function serializePhasedTraitsCsv(model: PhasedTraitsModel): string {
-  return serializeCsvTable(csvTableFromRows(model.table, model.traits, traitColumnValues));
-}
-
-function entries(text: string): string[] {
-  return text
-    .split(ENTRY_SEPARATOR)
-    .map((entry) => entry.trim())
-    .filter((entry) => entry !== '');
+  return serializeCsvRecords(model.table, model.traits, PHASED_TRAIT_COLUMNS);
 }
 
 function weightIssues(trait: PhasedTrait, column: 'regions' | 'anomalies', text: string): string[] {
   const issues: string[] = [];
-  for (const entry of entries(text)) {
+  for (const entry of splitList(text)) {
     const separator = entry.indexOf(WEIGHT_SEPARATOR);
     const id = separator < 0 ? entry : entry.slice(0, separator).trim();
     const multiplier = separator < 0 ? 1 : Number(entry.slice(separator + 1).trim());
@@ -89,7 +74,7 @@ export function validatePhasedTraits(traits: readonly PhasedTrait[], conditionId
       issues.push(`${trait.id}: weight "${trait.weight}" should be a number of 0 or more`);
     }
     issues.push(...weightIssues(trait, 'regions', trait.regions), ...weightIssues(trait, 'anomalies', trait.anomalies));
-    for (const excluded of entries(trait.excludes)) {
+    for (const excluded of splitList(trait.excludes)) {
       if (!ids.has(excluded)) {
         issues.push(`${trait.id}: excludes "${excluded}", which is not a trait`);
       }

@@ -1,5 +1,5 @@
 import type { Vocabulary } from '../../../api/vocabulary.ts';
-import { csvTableFromColumns, LIST_SEPARATOR, parseCsvTable, readCsvRow, serializeCsvTable, splitList, type CsvColumn, type CsvTable } from '../../../shared/csv.ts';
+import { LIST_SEPARATOR, parseCsvRecords, serializeCsvRecords, splitList, type CsvColumn, type CsvTable } from '../../../shared/csv.ts';
 import { isNumberText } from '../../../shared/decimalText.ts';
 import { uniqueSuffixedId } from '../../../shared/rowIds.ts';
 import { themeTagIssues } from '../../../shared/themeTags.ts';
@@ -151,16 +151,12 @@ const MODIFIER_COLUMNS: readonly CsvColumn<ItemModifier>[] = [
 ];
 
 export function parseModifiersCsv(text: string): ModifiersModel {
-  const table = parseCsvTable(text);
-  const modifiers = table.rows.map((cells): ItemModifier => {
-    const modifier = { cells, ...readCsvRow(table, cells, MODIFIER_COLUMNS) } as ItemModifier;
-    return { ...modifier, loadedId: modifier.id };
-  });
-  return { table, modifiers };
+  const { table, records } = parseCsvRecords(text, MODIFIER_COLUMNS);
+  return { table, modifiers: records };
 }
 
 export function serializeModifiersCsv(model: ModifiersModel): string {
-  return serializeCsvTable(csvTableFromColumns(model.table, model.modifiers, MODIFIER_COLUMNS));
+  return serializeCsvRecords(model.table, model.modifiers, MODIFIER_COLUMNS);
 }
 
 export function modifierById(modifiers: ItemModifier[]): Map<string, ItemModifier> {

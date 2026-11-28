@@ -1,5 +1,5 @@
 import type { Vocabulary } from '../../../api/vocabulary.ts';
-import { csvTableFromColumns, LIST_SEPARATOR, parseCsvTable, readCsvRow, serializeCsvTable, splitList, type CsvColumn, type CsvTable } from '../../../shared/csv.ts';
+import { LIST_SEPARATOR, parseCsvRecords, serializeCsvRecords, splitList, type CsvColumn, type CsvTable } from '../../../shared/csv.ts';
 import { isUnshippedImagePath } from '../../../shared/imagePaths.ts';
 import { uniqueSuffixedId } from '../../../shared/rowIds.ts';
 
@@ -67,16 +67,12 @@ const WORMHOLE_ANCHOR_COLUMNS: readonly CsvColumn<WormholeAnchor>[] = [
 ];
 
 export function parseWormholeAnchorsCsv(text: string): WormholeAnchorsModel {
-  const table = parseCsvTable(text);
-  const anchors = table.rows.map((cells): WormholeAnchor => {
-    const anchor = { cells, ...readCsvRow(table, cells, WORMHOLE_ANCHOR_COLUMNS) } as WormholeAnchor;
-    return { ...anchor, loadedId: anchor.id };
-  });
-  return { table, anchors };
+  const { table, records } = parseCsvRecords(text, WORMHOLE_ANCHOR_COLUMNS);
+  return { table, anchors: records };
 }
 
 export function serializeWormholeAnchorsCsv(model: WormholeAnchorsModel): string {
-  return serializeCsvTable(csvTableFromColumns(model.table, model.anchors, WORMHOLE_ANCHOR_COLUMNS));
+  return serializeCsvRecords(model.table, model.anchors, WORMHOLE_ANCHOR_COLUMNS);
 }
 
 export function anchorVolumes(vocabulary: Vocabulary): string[] {
