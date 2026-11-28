@@ -3,6 +3,7 @@ package exiledsector.items.subroutine;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemStore;
+import exiledsector.items.custody.SocketedItems;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.modifiers.ModifierLine;
@@ -14,7 +15,6 @@ import exiledsector.skills.SkillTree;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -58,10 +58,8 @@ public final class EmptyShells {
 
     public static Set<String> emptyShellNodeIds(ShipSkillData data) {
         Set<String> emptyShell = new HashSet<>();
-        for (Map.Entry<String, String> socketed : data.getSocketedItems().entrySet()) {
-            if (data.isAllocated(socketed.getKey())) {
-                radiusNodeIds(ItemStore.lookup(socketed.getValue()), socketed.getKey()).stream().filter(data::isAllocated).forEach(emptyShell::add);
-            }
+        for (SocketedItems.Socketed socketed : SocketedItems.inAllocatedSockets(data)) {
+            radiusNodeIds(socketed.item(), socketed.socketNodeId()).stream().filter(data::isAllocated).forEach(emptyShell::add);
         }
         return emptyShell;
     }

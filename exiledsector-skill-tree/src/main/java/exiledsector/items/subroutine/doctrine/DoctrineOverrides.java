@@ -2,7 +2,7 @@ package exiledsector.items.subroutine.doctrine;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.items.ItemStore;
+import exiledsector.items.custody.SocketedItems;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.skills.ShipFacts;
@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.WeakHashMap;
 import java.util.function.Supplier;
@@ -126,16 +125,12 @@ public final class DoctrineOverrides {
 
     private static DoctrineLayer buildLayer(ShipSkillData data) {
         DoctrineLayer.Stamp stamp = DoctrineLayer.Stamp.of(data);
-        Map<String, String> socketedItems = data.getSocketedItems();
-        if (socketedItems.isEmpty() || DoctrineArchives.all().isEmpty()) {
+        if (data.getSocketedItems().isEmpty() || DoctrineArchives.all().isEmpty()) {
             return DoctrineLayer.empty(data);
         }
-        for (Map.Entry<String, String> socketed : new TreeMap<>(socketedItems).entrySet()) {
-            SkillNode socket = SkillTree.get(socketed.getKey());
-            if (socket == null || !data.isAllocated(socket.getId())) {
-                continue;
-            }
-            Subroutine doctrine = SubroutineKind.DOCTRINE.subroutineOf(ItemStore.lookup(socketed.getValue()));
+        for (SocketedItems.Socketed socketed : SocketedItems.inAllocatedSockets(data)) {
+            SkillNode socket = SkillTree.get(socketed.socketNodeId());
+            Subroutine doctrine = socket == null ? null : SubroutineKind.DOCTRINE.subroutineOf(socketed.item());
             if (doctrine != null && doctrine.canSocketInto(socket)) {
                 DoctrineArchive archive = DoctrineArchives.get(doctrine.definitionId());
                 if (archive != null) {

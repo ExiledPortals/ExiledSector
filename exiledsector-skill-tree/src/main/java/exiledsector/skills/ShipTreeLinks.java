@@ -1,5 +1,6 @@
 package exiledsector.skills;
 
+import exiledsector.items.custody.SocketedItems;
 import exiledsector.skills.layout.TreeTopology;
 
 import java.util.ArrayList;
@@ -9,7 +10,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 
 public final class ShipTreeLinks {
 
@@ -68,12 +68,8 @@ public final class ShipTreeLinks {
         }
         Map<String, String> exitBySocketId = new LinkedHashMap<>();
         Map<String, String> socketByExitId = new LinkedHashMap<>();
-        if (data.socketedItems != null) {
-            new TreeMap<>(data.socketedItems).forEach((socketId, itemId) -> {
-                if (data.isAllocated(socketId)) {
-                    link(data, socketId, lookup.exitNodeId(itemId), exitBySocketId, socketByExitId);
-                }
-            });
+        for (SocketedItems.Socketed socketed : SocketedItems.inAllocatedSockets(data)) {
+            link(data, socketed.socketNodeId(), lookup.exitNodeId(socketed.itemId()), exitBySocketId, socketByExitId);
         }
         return cache.store(new ShipSkillData.AnchorLinkMaps(exitBySocketId.isEmpty() ? Map.of() : exitBySocketId,
                 socketByExitId.isEmpty() ? Map.of() : socketByExitId), data.revision, lookup, lookupRevision);
@@ -119,15 +115,14 @@ public final class ShipTreeLinks {
             return cache.links();
         }
         Map<String, List<String>> nodesBySocketId = new LinkedHashMap<>();
-        if (data.socketedItems != null) {
-            new TreeMap<>(data.socketedItems).forEach((socketId, itemId) -> {
-                List<String> grantedNodeIds = data.isAllocated(socketId) ? lookup.grantedNodeIds(itemId) : List.of();
-                List<String> linkedNodeIds = grantedNodeIds == null ? List.of()
-                        : grantedNodeIds.stream().filter(nodeId -> nodeId != null && !nodeId.equals(socketId)).distinct().toList();
-                if (!linkedNodeIds.isEmpty()) {
-                    nodesBySocketId.put(socketId, linkedNodeIds);
-                }
-            });
+        for (SocketedItems.Socketed socketed : SocketedItems.inAllocatedSockets(data)) {
+            String socketId = socketed.socketNodeId();
+            List<String> grantedNodeIds = lookup.grantedNodeIds(socketed.itemId());
+            List<String> linkedNodeIds = grantedNodeIds == null ? List.of()
+                    : grantedNodeIds.stream().filter(nodeId -> nodeId != null && !nodeId.equals(socketId)).distinct().toList();
+            if (!linkedNodeIds.isEmpty()) {
+                nodesBySocketId.put(socketId, linkedNodeIds);
+            }
         }
         return cache.store(nodesBySocketId.isEmpty() ? Map.of() : nodesBySocketId, data.revision, lookup, lookupRevision);
     }

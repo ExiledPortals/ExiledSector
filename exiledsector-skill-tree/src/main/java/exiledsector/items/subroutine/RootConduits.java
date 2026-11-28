@@ -1,7 +1,7 @@
 package exiledsector.items.subroutine;
 
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemStore;
+import exiledsector.items.custody.SocketedItems;
 import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.WeakHashMap;
 
 public final class RootConduits {
@@ -69,10 +68,10 @@ public final class RootConduits {
         if (data == null || data.isNpcBuild()) {
             return null;
         }
-        for (Map.Entry<String, String> socketed : new TreeMap<>(data.getSocketedItems()).entrySet()) {
-            Subroutine conduit = data.isAllocated(socketed.getKey()) ? SubroutineKind.ROOT_CONDUIT.subroutineOf(ItemStore.lookup(socketed.getValue())) : null;
+        for (SocketedItems.Socketed socketed : SocketedItems.inAllocatedSockets(data)) {
+            Subroutine conduit = SubroutineKind.ROOT_CONDUIT.subroutineOf(socketed.item());
             if (conduit != null) {
-                return new Conduit(socketed.getKey(), conduit.conduitAffinity(), cachedPath(data, socketed.getKey()));
+                return new Conduit(socketed.socketNodeId(), conduit.conduitAffinity(), cachedPath(data, socketed.socketNodeId()));
             }
         }
         return null;
