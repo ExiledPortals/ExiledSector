@@ -5,6 +5,7 @@ import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
 
 import java.lang.invoke.MethodHandle;
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +18,9 @@ public final class OptionalApi {
 
     public interface Call<T> {
         T invoke(OptionalApi api) throws Throwable;
+    }
+
+    public record Feature(OptionalApi api, String description) {
     }
 
     private final List<ApiMember> members;
@@ -67,6 +71,16 @@ public final class OptionalApi {
 
     public List<ApiMember> missingMembers() {
         return ApiMember.missingFrom(members, Global.getSettings().getScriptClassLoader());
+    }
+
+    public static List<String> missingFeatures(Feature... features) {
+        List<String> missing = new ArrayList<>();
+        for (Feature feature : features) {
+            if (!feature.api().missingMembers().isEmpty()) {
+                missing.add(feature.description());
+            }
+        }
+        return missing;
     }
 
     public void reset() {
