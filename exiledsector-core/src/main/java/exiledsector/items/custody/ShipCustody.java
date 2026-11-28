@@ -26,6 +26,10 @@ public interface ShipCustody {
     default void forgetShip(String shipId) {
     }
 
+    default void moveShip(String fromShipId, String toShipId) {
+        forgetShip(fromShipId);
+    }
+
     default List<Item> returnMisfits(ShipSkillData shipData, ItemStore store) {
         return List.of();
     }

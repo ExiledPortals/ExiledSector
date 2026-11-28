@@ -11,6 +11,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import exiledsector.PlayerFleet;
 import exiledsector.SectorMarkets;
+import exiledsector.compat.IndustrialEvolutionHeldShips;
 import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.items.Item;
@@ -19,6 +20,7 @@ import exiledsector.persistence.SaveData;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
+import org.apache.log4j.Logger;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -32,6 +34,7 @@ import java.util.function.Function;
 
 public final class SocketCustody {
 
+    private static final Logger LOG = Logger.getLogger(SocketCustody.class);
     static final String LOST_KEY = "exiledSector_socketShipsLostInCombat";
     private static final DomainContributions<ShipCustody> CUSTODIES = DomainContributions.fromEveryDomain(ExiledSectorDomain::shipCustodies);
 
@@ -110,7 +113,7 @@ public final class SocketCustody {
     private static void forget(Set<String> lostShipIds) {
         lostShipIds.forEach(ShipSkillDataManager::remove);
         lostShipIds.forEach(shipId -> custodies().forEach(custody -> custody.forgetShip(shipId)));
-        Global.getLogger(SocketCustody.class).info("[ExiledSector] Forgot the skill trees of ships lost in combat: " + lostShipIds);
+        LOG.info("[ExiledSector] Forgot the skill trees of ships lost in combat: " + lostShipIds);
     }
 
     public static Set<String> ownedShipIds() {
@@ -166,6 +169,35 @@ public final class SocketCustody {
     public static void recordRecovered(Collection<FleetMemberAPI> members) {
         Set<String> lostShipIds = lostInCombat();
         members.forEach(member -> lostShipIds.remove(member.getId()));
+        Set<String> ownedShipIds = null;
+        for (FleetMemberAPI member : members) {
+            String formerShipId = formerShipId(member);
+            if (formerShipId == null) {
+                continue;
+            }
+            if (ownedShipIds == null) {
+                ownedShipIds = ownedShipIds();
+            }
+            if (!ownedShipIds.contains(formerShipId)) {
+                moveRecord(formerShipId, member.getId(), lostShipIds);
+            }
+        }
+    }
+
+    static String formerShipId(FleetMemberAPI member) {
+        String taggedShipId = ShipRecords.taggedShipId(member.getVariant());
+        boolean wreckOfAnotherShip = taggedShipId != null && !taggedShipId.equals(member.getId());
+        return wreckOfAnotherShip && ShipSkillDataManager.find(taggedShipId) != null && ShipSkillDataManager.find(member.getId()) == null
+                ? taggedShipId : null;
+    }
+
+    static void moveRecord(String formerShipId, String recoveredShipId, Set<String> lostShipIds) {
+        ShipSkillData shipData = ShipSkillDataManager.find(formerShipId);
+        ShipSkillDataManager.remove(formerShipId);
+        ShipSkillDataManager.put(recoveredShipId, shipData);
+        custodies().forEach(custody -> custody.moveShip(formerShipId, recoveredShipId));
+        lostShipIds.remove(formerShipId);
+        LOG.info("[ExiledSector] Moved the skill tree of " + formerShipId + " onto its recovered wreck " + recoveredShipId);
     }
 
     public static Function<Item, String> shipNames(Map<String, FleetMemberAPI> ownedShipsById) {
@@ -198,6 +230,7 @@ public final class SocketCustody {
             }
         }
         SectorMarkets.forEach(Global.getSector(), market -> addStoredShips(market, ownedShipsById));
+        IndustrialEvolutionHeldShips.heldShips().forEach(member -> ownedShipsById.putIfAbsent(member.getId(), member));
         addDockedShips(ownedShipsById);
         return ownedShipsById;
     }

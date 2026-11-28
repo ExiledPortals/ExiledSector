@@ -13,6 +13,7 @@ import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillTree;
+import exiledsector.skills.template.SkillTreeTemplate;
 
 import java.util.List;
 import java.util.Map;
@@ -83,5 +84,14 @@ public final class TreeSocketCustody extends SlottedItemCustody {
     @Override
     public void forgetShip(String shipId) {
         SkillTreeTemplateStore.clearAssignment(shipId);
+    }
+
+    @Override
+    public void moveShip(String fromShipId, String toShipId) {
+        SkillTreeTemplate assignedTemplate = SkillTreeTemplateStore.assignedTo(fromShipId);
+        SkillTreeTemplateStore.clearAssignment(fromShipId);
+        if (assignedTemplate != null) {
+            SkillTreeTemplateStore.assign(toShipId, assignedTemplate.id());
+        }
     }
 }
