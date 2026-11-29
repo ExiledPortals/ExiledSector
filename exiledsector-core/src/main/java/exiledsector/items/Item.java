@@ -328,6 +328,14 @@ public abstract class Item {
         return lines;
     }
 
+    public List<StyledText> searchLines() {
+        DescribeContext describeContext = describeContext().withoutReservations();
+        List<StyledText> lines = new ArrayList<>(headerLines());
+        lines.addAll(texts(implicitSlottedLines(false, describeContext), false));
+        lines.addAll(texts(slottedEffectLines(false, null, describeContext), false));
+        return lines;
+    }
+
     public StyledText limitLine() {
         return null;
     }
@@ -482,10 +490,13 @@ public abstract class Item {
     }
 
     public List<SlottedLine> implicitSlottedLines(boolean withRollRanges) {
+        return implicitSlottedLines(withRollRanges, describeContext());
+    }
+
+    protected List<SlottedLine> implicitSlottedLines(boolean withRollRanges, DescribeContext describeContext) {
         List<SlottedLine> lines = new ArrayList<>();
         ModifierEffects effects = modifierEffects();
         ScaleContext context = scaleContext(null);
-        DescribeContext describeContext = describeContext();
         for (RolledModifier implicit : implicits()) {
             addModifierLines(lines, implicit, implicitModifier(implicit.modifierId()), effects, withRollRanges, context, describeContext);
         }
@@ -515,10 +526,13 @@ public abstract class Item {
     }
 
     public List<SlottedLine> slottedEffectLines(boolean withRollRanges, HullSize hullSize) {
+        return slottedEffectLines(withRollRanges, hullSize, describeContext());
+    }
+
+    private List<SlottedLine> slottedEffectLines(boolean withRollRanges, HullSize hullSize, DescribeContext describeContext) {
         List<SlottedLine> lines = new ArrayList<>();
         ModifierEffects effects = modifierEffects();
         ScaleContext context = scaleContext(hullSize);
-        DescribeContext describeContext = describeContext();
         for (RolledModifier explicitModifier : explicits()) {
             addModifierLines(lines, explicitModifier, explicitModifier(explicitModifier.modifierId()), effects, withRollRanges, context, describeContext);
         }

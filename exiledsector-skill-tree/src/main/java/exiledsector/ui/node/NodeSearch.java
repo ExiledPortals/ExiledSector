@@ -11,6 +11,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.ui.SearchQuery;
 
 import java.util.Collection;
@@ -153,7 +154,7 @@ public final class NodeSearch implements SearchQuery {
 
     private boolean doctrineEffectsMatch(SkillNode node, ShipSkillData skillData) {
         for (SkillTypeEffect effect : DoctrineOverrides.addedEffects(skillData, node, hullSize)) {
-            StyledText line = effect.effect().description(effect.magnitude(), hullSize);
+            StyledText line = effect.effect().description(effect.magnitude(), DescribeContext.withoutReservationsFor(hullSize));
             if (line != null && containsIgnoringCase(line.plain(), needle)) {
                 return true;
             }
@@ -164,7 +165,7 @@ public final class NodeSearch implements SearchQuery {
     private String effectText(SkillType type) {
         return effectTextByTypeId.computeIfAbsent(type.getId(), id -> {
             StringJoiner lines = new StringJoiner("\n");
-            for (DescriptionLine line : SkillNode.describeEffects(type, hullSize)) {
+            for (DescriptionLine line : SkillNode.searchableEffects(type, hullSize)) {
                 lines.add(line.plain());
             }
             return lines.toString().toLowerCase(Locale.ROOT);

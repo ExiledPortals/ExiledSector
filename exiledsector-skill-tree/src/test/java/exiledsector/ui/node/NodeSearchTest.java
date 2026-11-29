@@ -4,6 +4,8 @@ import exiledsector.i18n.Catalogue;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.RealCatalogue;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.skilleffect.aura.AuraReservations;
+import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 import exiledsector.skills.LogisticsNodes;
@@ -12,6 +14,8 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -160,6 +164,36 @@ class NodeSearchTest {
         assertTrue(search.matches(node, tree));
         search.setQuery("welded");
         assertFalse(search.matches(node, tree));
+    }
+
+    @Test
+    void anAurasFluxReservationIsLeftOutOfTheSearchedText() throws Exception {
+        I18n.install(RealCatalogue.english());
+        AuraReservations.register(new JSONArray().put(new JSONObject().put("aura", "rate_of_fire").put("percent", "15")));
+        try {
+            SkillType type = new SkillType.Builder("lions_roar", "Lion's Roar", "", SkillTier.NOTABLE)
+                    .effects(List.of(new SkillTypeEffect(AuraSkillEffect.RATE_OF_FIRE_AURA_MULT, 10f)))
+                    .build();
+            SkillNode aura = new SkillNode("lions_roar_1", type, List.of(), 0f, 0f);
+            SkillNode armor = node("armor", "Heavy Armor");
+            NodeSearch search = new NodeSearch();
+
+            search.setQuery("rate of fire");
+            assertTrue(search.matches(aura, tree));
+            search.setQuery("flux capacity");
+            assertFalse(search.matches(aura, tree));
+
+            try (MockedStatic<DoctrineOverrides> doctrines = Mockito.mockStatic(DoctrineOverrides.class)) {
+                doctrines.when(() -> DoctrineOverrides.addedEffects(tree.skillData(), armor, null))
+                        .thenReturn(List.of(new SkillTypeEffect(AuraSkillEffect.RATE_OF_FIRE_AURA_MULT, 10f)));
+
+                assertFalse(search.matches(armor, tree));
+                search.setQuery("rate of fire");
+                assertTrue(search.matches(armor, tree));
+            }
+        } finally {
+            AuraReservations.clear();
+        }
     }
 
     @Test

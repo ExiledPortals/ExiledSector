@@ -70,6 +70,15 @@ class ItemAuraReservationTest {
     }
 
     @Test
+    void storageSearchLinesLeaveTheReservationOut() {
+        Item item = Item.create("coil_4", "coil", 1L, List.of(gravityDrag(), phasedGravityDrag()));
+
+        assertEquals(1, reservationLines(item.tooltipLines()));
+        assertEquals(0, reservationLines(item.searchLines()));
+        assertEquals(item.tooltipLines().size(), item.searchLines().size());
+    }
+
+    @Test
     void eachModifiersOwnLinesFollowTheWholeItem() {
         Item item = Item.create("coil_3", "coil", 1L, List.of(gravityDrag(), phasedGravityDrag()));
 

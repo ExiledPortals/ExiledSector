@@ -71,6 +71,9 @@ public enum Aura {
     }
 
     boolean reservationShownOn(SkillEffect effect, DescribeContext context) {
+        if (!context.showsReservations()) {
+            return false;
+        }
         for (SkillEffect mainEffect : mainEffects) {
             if (mainEffect == effect) {
                 return true;
