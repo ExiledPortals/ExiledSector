@@ -149,12 +149,12 @@ class AnomalousDebrisSectorFieldsTest {
         StarSystemAPI sitesOnly = SectorHostSystems.hosting("sites", ExcavationSites.ANOMALY_ID);
         when(mockSector.sector.getStarSystems()).thenReturn(List.of(sitesOnly));
 
-        SectorAnomalies.onGameLoad(mockSector.sector);
+        SectorAnomalies.onGameLoad(mockSector.sector, false);
         verify(dormant, never()).setRelationship(anyString(), any(RepLevel.class));
 
         StarSystemAPI debris = SectorHostSystems.hosting("debris", AnomalousDebris.ANOMALY_ID);
         when(mockSector.sector.getStarSystems()).thenReturn(List.of(sitesOnly, debris));
-        SectorAnomalies.onGameLoad(mockSector.sector);
+        SectorAnomalies.onGameLoad(mockSector.sector, false);
 
         verify(dormant).setRelationship("pirates", RepLevel.NEUTRAL);
         verify(dormant).setRelationship("player", RepLevel.NEUTRAL);

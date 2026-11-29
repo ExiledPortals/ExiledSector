@@ -48,7 +48,7 @@ public final class StarCharts {
     private StarCharts() {
     }
 
-    public static void onGameLoad(SectorAPI sector) {
+    public static void onGameLoad(SectorAPI sector, boolean newGame) {
         ChartLoadSweep.sweep(sector);
         ChartDefenderTallies.register(sector);
         sector.unregisterPlugin(ChartCampaignPlugin.ID);
@@ -63,7 +63,7 @@ public final class StarCharts {
             sector.getListenerManager().addListener(new ChartInfoTab(), true);
         }
         SkirmishRecords.dropPlayerInserted(sector);
-        Guarded.run(StarCharts::sectorStepFailed, "remove switched-off sector anomalies", () -> SectorAnomalies.onGameLoad(sector));
+        Guarded.run(StarCharts::sectorStepFailed, "load the sector anomalies", () -> SectorAnomalies.onGameLoad(sector, newGame));
         absorbCharts(sector);
     }
 

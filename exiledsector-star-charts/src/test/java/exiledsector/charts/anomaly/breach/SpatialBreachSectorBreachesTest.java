@@ -63,6 +63,14 @@ class SpatialBreachSectorBreachesTest {
         mockSector.close();
     }
 
+    @Test
+    void hullItemsFoundOrWonInsideASectorBreachWarpAtTheBaseChance() {
+        StarSystemAPI system = SectorSystems.eligible("host");
+
+        assertEquals(BreachRules.WARPED_CHANCE, SpatialBreach.warpedChanceIn(system), 1e-6f);
+        assertEquals(BreachRules.WARPED_CHANCE, SpatialBreach.battleWarpedChanceIn(system), 1e-6f);
+    }
+
     private static StarSystemAPI systemAt(String systemId, float distanceFromCore, boolean entered) {
         StarSystemAPI system = SectorSystems.eligible(systemId);
         when(system.getLocation()).thenReturn(new Vector2f(distanceFromCore, 0f));

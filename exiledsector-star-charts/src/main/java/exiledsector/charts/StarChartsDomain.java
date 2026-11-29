@@ -1,12 +1,12 @@
 package exiledsector.charts;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.CargoAPI;
 import com.thoughtworks.xstream.XStream;
 import exiledsector.compat.CompatTarget;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.ChartAnomaly;
 import exiledsector.charts.anomaly.sector.SectorAnomalies;
-import exiledsector.charts.anomaly.sector.SectorAnomalyGenerator;
 import exiledsector.charts.layout.abyss.AbyssArt;
 import exiledsector.charts.effect.ChartEnemyInflationListener;
 import exiledsector.charts.effect.ChartEnemyShipEffects;
@@ -78,6 +78,8 @@ import static exiledsector.ExiledSector.MOD_ID;
 
 public final class StarChartsDomain implements ExiledSectorDomain {
 
+    private boolean loadingNewGame;
+
     @Override
     public boolean enabled() {
         return StarChartSettings.enabled() || Global.getSector() != null && ChartRuns.hasRun();
@@ -119,7 +121,6 @@ public final class StarChartsDomain implements ExiledSectorDomain {
         ChartAnomalies.all().forEach(ChartAnomaly::preloadTextures);
         AbyssArt.preload();
         CatalystIconFx.preload();
-        SectorAnomalyGenerator.register();
         I18n.forGameText(() -> {
             for (StarChartCipher craftingItem : StarChartCipher.values()) {
                 MaterialItems.localise(craftingItem.itemId());
@@ -190,9 +191,15 @@ public final class StarChartsDomain implements ExiledSectorDomain {
     }
 
     @Override
+    public void onGameLoad(boolean newGame, List<CargoAPI> savedCargoes) {
+        loadingNewGame = newGame;
+    }
+
+    @Override
     public void afterSocketCustody() {
         ScarBattleResults.clear();
-        StarCharts.onGameLoad(Global.getSector());
+        StarCharts.onGameLoad(Global.getSector(), loadingNewGame);
+        loadingNewGame = false;
         if (enabled()) {
             LimboBlueprintCache.onGameLoad(Global.getSector());
             GatewayUpgradeRewards.onGameLoad(Global.getSector());

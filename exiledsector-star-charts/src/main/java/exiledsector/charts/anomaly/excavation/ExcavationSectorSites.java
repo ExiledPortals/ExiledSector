@@ -7,6 +7,7 @@ import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.SectorAnomalyHost;
 import exiledsector.charts.anomaly.StateFields;
 import exiledsector.charts.anomaly.sector.SectorAnomaly;
+import exiledsector.charts.anomaly.sector.SectorEligibility;
 import exiledsector.charts.anomaly.sector.SectorFeatures;
 import exiledsector.charts.anomaly.sector.SectorSites;
 
@@ -70,7 +71,8 @@ public final class ExcavationSectorSites implements SectorAnomaly {
 
     static List<PlanetAPI> candidates(StarSystemAPI system) {
         List<PlanetAPI> worlds = system.getPlanets().stream()
-                .filter(planet -> !planet.isStar() && planet.getMarket() != null && StateFields.fits(planet.getId())).toList();
+                .filter(planet -> !planet.isStar() && planet.getMarket() != null && !SectorEligibility.isOffLimits(planet) && StateFields.fits(planet.getId()))
+                .toList();
         List<PlanetAPI> solid = worlds.stream().filter(planet -> !planet.isGasGiant()).toList();
         return solid.isEmpty() ? worlds : solid;
     }

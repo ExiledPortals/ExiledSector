@@ -23,6 +23,7 @@ public final class ChartIds {
     public static final String SYSTEM_BASE_NAME = "Charted Space";
     public static final String TIER_MEMORY_KEY = "$exiledSector_chartTier";
     public static final String SEED_MEMORY_KEY = "$exiledSector_chartSeed";
+    public static final String SECTOR_FLEET_MEMORY_KEY = "$exiledSector_sectorAnomalyFleet";
     public static final String STRENGTH_BONUS_MEMORY_KEY = "$exiledSector_chartStrengthBonus";
     public static final String BOSS_MEMORY_KEY = "$exiledSector_chartBoss";
     public static final String TWIN_BOSS_FLAGSHIP_MEMORY_KEY = "$exiledSector_chartTwinBossFlagship";

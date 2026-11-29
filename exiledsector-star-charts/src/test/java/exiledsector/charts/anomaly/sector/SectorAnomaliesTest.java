@@ -1,5 +1,7 @@
 package exiledsector.charts.anomaly.sector;
 
+import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
@@ -8,12 +10,12 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Conditions;
 import com.fs.starfarer.api.impl.campaign.ids.Entities;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
-import com.fs.starfarer.api.impl.campaign.procgen.themes.ThemeGenerator;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.anomaly.SectorAnomalyHost;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -172,15 +174,69 @@ class SectorAnomaliesTest {
     }
 
     @Test
-    void theGeneratorIsAddedOnceAndRunsAfterEveryVanillaTheme() {
-        List<ThemeGenerator> generators = new ArrayList<>();
+    void anomaliesArePlacedOnlyOnTheFirstLoadOfANewGame() {
+        StarSystemAPI open = SectorSystems.eligible("open");
+        PlacesNothing anomaly = new PlacesNothing("placed", systems -> 1);
+        SectorAnomalies.useForTests(List.of(anomaly));
+        SectorAPI sector = mock(SectorAPI.class);
+        when(sector.getStarSystems()).thenReturn(List.of(open));
+        when(sector.getSeedString()).thenReturn("seed");
 
-        assertTrue(SectorAnomalyGenerator.addTo(generators));
-        assertFalse(SectorAnomalyGenerator.addTo(generators));
+        SectorAnomalies.onGameLoad(sector, false);
 
-        assertEquals(1, generators.size());
-        assertEquals(0f, generators.get(0).getWeight());
-        assertTrue(generators.get(0).getOrder() > 1_000_000);
+        assertEquals(-1, anomaly.requested);
+
+        SectorAnomalies.onGameLoad(sector, true);
+
+        assertEquals(1, anomaly.requested);
+        assertEquals(List.of(open), anomaly.offered);
+    }
+
+    @Test
+    void systemsAnotherModThemedStayOutWhileVanillaThemesQualify() {
+        for (String vanillaTheme : SectorEligibility.VANILLA_THEME_TAGS) {
+            StarSystemAPI themed = SectorSystems.eligible(vanillaTheme);
+            themed.addTag(vanillaTheme);
+            assertTrue(SectorEligibility.isEligible(themed), vanillaTheme);
+        }
+
+        StarSystemAPI otherMod = SectorSystems.eligible("nightcross");
+        otherMod.addTag(Tags.THEME_MISC);
+        otherMod.addTag("theme_na_nightcross");
+
+        assertFalse(SectorEligibility.isEligible(otherMod));
+
+        StarSystemAPI story = SectorSystems.eligible("story");
+        story.addTag(Tags.SYSTEM_ALREADY_USED_FOR_STORY);
+
+        assertFalse(SectorEligibility.isEligible(story));
+    }
+
+    @Test
+    void spotsKeepClearOfEntitiesStationsAndStoryMarkedPois() {
+        CustomCampaignEntityAPI gate = SectorSystems.customEntity(Entities.INACTIVE_GATE);
+        when(gate.getLocation()).thenReturn(new Vector2f(5000f, 0f));
+        when(gate.getRadius()).thenReturn(100f);
+        CampaignFleetAPI station = mock(CampaignFleetAPI.class);
+        when(station.isStationMode()).thenReturn(true);
+        when(station.getLocation()).thenReturn(new Vector2f(-5000f, 0f));
+        when(station.getRadius()).thenReturn(200f);
+        CampaignFleetAPI patrol = mock(CampaignFleetAPI.class);
+        when(patrol.getLocation()).thenReturn(new Vector2f(0f, 5000f));
+        PlanetAPI storyPlanet = SectorSystems.planet();
+        when(storyPlanet.hasTag(Tags.NOT_RANDOM_MISSION_TARGET)).thenReturn(true);
+        when(storyPlanet.getLocation()).thenReturn(new Vector2f(0f, -9000f));
+        PlanetAPI plainPlanet = SectorSystems.planet();
+        when(plainPlanet.getLocation()).thenReturn(new Vector2f(0f, 9000f));
+        StarSystemAPI system = SectorSystems.eligible("crowded", List.of(storyPlanet, plainPlanet), List.of(gate));
+        when(system.getFleets()).thenReturn(List.of(station, patrol));
+        List<SectorSites.Obstacle> obstacles = SectorSites.obstaclesIn(system);
+
+        assertFalse(SectorSites.isClear(obstacles, new Vector2f(5000f + 100f + SectorSites.ENTITY_CLEARANCE - 1f, 0f)));
+        assertTrue(SectorSites.isClear(obstacles, new Vector2f(5000f + 100f + SectorSites.ENTITY_CLEARANCE + 1f, 0f)));
+        assertFalse(SectorSites.isClear(obstacles, new Vector2f(-5000f - 200f - SectorSites.STATION_CLEARANCE + 1f, 0f)));
+        assertTrue(SectorSites.isClear(obstacles, new Vector2f(0f, 5000f)));
+        assertEquals(List.of(plainPlanet), SectorSites.poisOf(system));
     }
 
     @Test
@@ -205,7 +261,7 @@ class SectorAnomaliesTest {
         SectorAPI sector = mock(SectorAPI.class);
         when(sector.getStarSystems()).thenReturn(List.of(system));
 
-        SectorAnomalies.onGameLoad(sector);
+        SectorAnomalies.onGameLoad(sector, false);
 
         assertEquals(List.of(kept, vanilla), system.getAllEntities());
         assertEquals(List.of("kept"), SectorAnomalyHost.anomalyIds(system));
@@ -216,7 +272,7 @@ class SectorAnomaliesTest {
         assertTrue(SectorAnomalyHost.isHost(system));
 
         StarChartSettings.setEnabledForTests(false);
-        SectorAnomalies.onGameLoad(sector);
+        SectorAnomalies.onGameLoad(sector, false);
 
         assertEquals(List.of(vanilla), system.getAllEntities());
         assertFalse(SectorAnomalyHost.isHost(system));
@@ -233,7 +289,7 @@ class SectorAnomaliesTest {
         SectorAPI sector = mock(SectorAPI.class);
         when(sector.getStarSystems()).thenReturn(List.of(system));
 
-        SectorAnomalies.onGameLoad(sector);
+        SectorAnomalies.onGameLoad(sector, false);
 
         assertTrue(system.getAllEntities().isEmpty());
         assertFalse(SectorAnomalyHost.isHost(system));

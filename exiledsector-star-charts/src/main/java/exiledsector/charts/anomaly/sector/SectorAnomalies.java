@@ -26,6 +26,7 @@ public final class SectorAnomalies {
     static final String HEADER_KEY = "settings.starCharts.sectorAnomaly.header";
     static final List<SectorAnomaly> BUILT_IN = List.of(ExcavationSectorSites.INSTANCE, AnomalousDebrisSectorFields.INSTANCE,
             SpatialBreachSectorBreaches.INSTANCE);
+    static final long SEED_SALT = 0x534543414e4f4dL;
     private static final Logger LOG = Logger.getLogger(SectorAnomalies.class);
     private static final Map<String, Boolean> TOGGLES = new ConcurrentHashMap<>();
     private static volatile List<SectorAnomaly> anomalies = BUILT_IN;
@@ -84,7 +85,19 @@ public final class SectorAnomalies {
         return hosts;
     }
 
-    public static void onGameLoad(SectorAPI sector) {
+    static long seedOf(SectorAPI sector) {
+        String seedText = sector == null ? null : sector.getSeedString();
+        return (seedText == null ? 0L : seedText.hashCode()) ^ SEED_SALT;
+    }
+
+    public static void onGameLoad(SectorAPI sector, boolean newGame) {
+        if (newGame) {
+            try {
+                generate(sector.getStarSystems(), seedOf(sector));
+            } catch (RuntimeException | LinkageError e) {
+                LOG.error("[ExiledSector] Placing the sector anomalies failed; this game starts without some of them", e);
+            }
+        }
         boolean domainOn = StarChartSettings.enabled();
         Map<SectorAnomaly, List<StarSystemAPI>> kept = new LinkedHashMap<>();
         for (StarSystemAPI system : sector.getStarSystems()) {

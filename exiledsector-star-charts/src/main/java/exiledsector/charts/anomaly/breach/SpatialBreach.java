@@ -106,7 +106,7 @@ public final class SpatialBreach implements ContentPlacer, RunParticipant, LootS
         if (!holdsPlayer(sector, location)) {
             return item;
         }
-        return BreachLoot.warped(item, BreachRules.warpedChance(BreachLines.contextIn(location).anomalyPercent(BreachLines.WARPED_KEY)));
+        return BreachLoot.warped(item, warpedChanceIn(location));
     }
 
     @Override
@@ -121,10 +121,18 @@ public final class SpatialBreach implements ContentPlacer, RunParticipant, LootS
         if (!holdsPlayer(sector, location)) {
             return item;
         }
+        return BreachLoot.warped(item, battleWarpedChanceIn(location));
+    }
+
+    static float warpedChanceIn(LocationAPI location) {
+        return BreachRules.warpedChance(BreachLines.contextIn(location).anomalyPercent(BreachLines.WARPED_KEY));
+    }
+
+    static float battleWarpedChanceIn(LocationAPI location) {
         ChartGenContext context = BreachLines.contextIn(location);
         float increasedPercent = context.anomalyPercent(BreachLines.WARPED_KEY) + context.anomalyPercent(BreachLines.FLEET_WARPED_KEY);
-        float anomalousShare = context.anomalyOn(BreachLines.ANOMALOUS_WARPED_KEY) ?BreachBattles.anomalousShare() : 0f;
-        return BreachLoot.warped(item, BreachRules.battleWarpedChance(increasedPercent, anomalousShare));
+        float anomalousShare = context.anomalyOn(BreachLines.ANOMALOUS_WARPED_KEY) ? BreachBattles.anomalousShare() : 0f;
+        return BreachRules.battleWarpedChance(increasedPercent, anomalousShare);
     }
 
     @Override

@@ -93,6 +93,16 @@ class ExcavationSectorSitesTest {
     }
 
     @Test
+    void planetsMarkedForStoriesNeverHoldASite() {
+        PlanetAPI story = world("story", null, false);
+        when(story.hasTag(Tags.NOT_RANDOM_MISSION_TARGET)).thenReturn(true);
+        PlanetAPI plain = world("plain", null, false);
+        StarSystemAPI system = SectorSystems.eligible("host", List.of(story, plain), List.of());
+
+        assertEquals(List.of("plain"), ids(ExcavationSectorSites.candidates(system)));
+    }
+
+    @Test
     void halfTheSitesGoOnRuinsWithTheExtraOffThemAndAShortGroupIsFilledByTheOther() {
         assertEquals(List.of("ruin1", "ruin2", "bare1", "bare2", "bare3"),
                 ids(ExcavationSectorSites.choose(planets("ruin1", "ruin2", "ruin3"), planets("bare1", "bare2", "bare3", "bare4"), 5)));

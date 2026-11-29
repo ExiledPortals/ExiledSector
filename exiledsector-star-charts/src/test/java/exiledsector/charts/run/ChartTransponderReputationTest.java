@@ -5,7 +5,9 @@ import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.MapMemory;
 import exiledsector.charts.anomaly.RunFactionDress;
+import exiledsector.charts.content.ChartFleetMarks;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,6 +15,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -77,5 +80,29 @@ class ChartTransponderReputationTest {
 
         assertTrue(ChartTransponderReputation.factionsToPenalise(enemies, true, NOBODY_HOSTILE).isEmpty());
         assertTrue(ChartTransponderReputation.factionsToPenalise(null, true, NOBODY_HOSTILE).isEmpty());
+    }
+
+    @Test
+    void sectorAnomalyFleetsKeepTheirTierButAreNoChartFleets() {
+        CampaignFleetAPI dormant = mock(CampaignFleetAPI.class);
+        MemoryAPI memory = MapMemory.create();
+        ChartFleetMarks.markRunFleet(memory, ChartIds.SECTOR_HOST_PREFIX + "system", 1, 7L);
+        FactionAPI faction = mock(FactionAPI.class);
+        when(faction.getId()).thenReturn("exiledSector_dormant");
+        when(dormant.getMemoryWithoutUpdate()).thenReturn(memory);
+        when(dormant.getFaction()).thenReturn(faction);
+
+        assertFalse(ChartFleetMarks.isRunFleet(dormant));
+        assertTrue(ChartFleetMarks.isSectorAnomalyFleet(dormant));
+        assertEquals(1, ChartFleetMarks.tierOrNull(memory));
+        assertTrue(ChartTransponderReputation.factionsToPenalise(List.of(dormant), true, NOBODY_HOSTILE).isEmpty());
+
+        MemoryAPI chartMemory = MapMemory.create();
+        ChartFleetMarks.markRunFleet(chartMemory, "run_1", 1, 7L);
+        CampaignFleetAPI chartFleet = mock(CampaignFleetAPI.class);
+        when(chartFleet.getMemoryWithoutUpdate()).thenReturn(chartMemory);
+
+        assertTrue(ChartFleetMarks.isRunFleet(chartFleet));
+        assertFalse(ChartFleetMarks.isSectorAnomalyFleet(chartFleet));
     }
 }

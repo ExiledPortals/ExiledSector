@@ -11,12 +11,20 @@ public final class ChartFleetMarks {
 
     public static boolean isRunFleet(CampaignFleetAPI fleet) {
         MemoryAPI memory = fleet == null ? null : fleet.getMemoryWithoutUpdate();
-        return memory != null && memory.contains(ChartIds.TIER_MEMORY_KEY);
+        return memory != null && memory.contains(ChartIds.TIER_MEMORY_KEY) && !memory.getBoolean(ChartIds.SECTOR_FLEET_MEMORY_KEY);
+    }
+
+    public static boolean isSectorAnomalyFleet(CampaignFleetAPI fleet) {
+        MemoryAPI memory = fleet == null ? null : fleet.getMemoryWithoutUpdate();
+        return memory != null && memory.getBoolean(ChartIds.SECTOR_FLEET_MEMORY_KEY);
     }
 
     public static void markRunFleet(MemoryAPI memory, String runId, int tier, long fleetSeed) {
         memory.set(ChartIds.TIER_MEMORY_KEY, tier);
         memory.set(ChartIds.SEED_MEMORY_KEY, Long.toString(fleetSeed, Character.MAX_RADIX));
+        if (ChartIds.isSectorHostId(runId)) {
+            memory.set(ChartIds.SECTOR_FLEET_MEMORY_KEY, true);
+        }
         markInRun(memory, runId);
     }
 
