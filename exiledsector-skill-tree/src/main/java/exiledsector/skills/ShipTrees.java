@@ -1,5 +1,6 @@
 package exiledsector.skills;
 
+import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 
 import java.util.ArrayList;
@@ -748,6 +749,27 @@ public final class ShipTrees {
                 seeds.add(allocatedId);
             }
         }
+        Set<String> reached = allocatedReach(data, topology, seeds, excludedNodeIds);
+        Map<String, Set<String>> freeEntryBySocket = RadiusUniques.of(data).freeEntryNodeIdsBySocketId();
+        Set<String> openedSocketIds = new HashSet<>();
+        boolean opened = true;
+        while (opened) {
+            opened = false;
+            for (Map.Entry<String, Set<String>> freeEntry : freeEntryBySocket.entrySet()) {
+                if (reached.contains(freeEntry.getKey()) && openedSocketIds.add(freeEntry.getKey())) {
+                    freeEntry.getValue().stream().filter(nodeId -> data.isAllocated(nodeId) && !excludedNodeIds.contains(nodeId)
+                            && topology.node(nodeId) != null).forEach(seeds::add);
+                    opened = true;
+                }
+            }
+            if (opened) {
+                reached = allocatedReach(data, topology, seeds, excludedNodeIds);
+            }
+        }
+        return reached;
+    }
+
+    private static Set<String> allocatedReach(ShipSkillData data, SkillTreeTopology topology, List<String> seeds, Set<String> excludedNodeIds) {
         return new HashSet<>(TreeSearch.from(topology, seeds,
                 child -> !excludedNodeIds.contains(child.getId()) && data.isAllocated(child.getId())
                         && child.getType().getTier() != SkillTier.WORMHOLE_EXIT,

@@ -657,9 +657,6 @@ function subroutineIssues(label: string, definition: ItemDefinition, vocabulary:
   if ((definition.lines ?? []).length === 0) {
     issues.push(`${label}: a ${UNIQUE_SUBROUTINE_KIND} subroutine needs at least one line`);
   }
-  if (!(definition.source ?? '').trim()) {
-    issues.push(`${label}: a ${UNIQUE_SUBROUTINE_KIND} subroutine needs a source, such as faction:pirates or site:station_research`);
-  }
   issues.push(...uniqueLineIssues(label, definition, catalogue, vocabulary));
   return issues;
 }

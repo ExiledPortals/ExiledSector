@@ -25,7 +25,7 @@ class RetiredItemsTest {
     private static final String RETIRED_COMMODITY = "exiledSector_old_commodity";
     private static final String RETIRED_WEAPON = "exiledSector_old_weapon";
     private static final RetiredItems.RetiredIds RETIRED = new RetiredItems.RetiredIds(Set.of(RETIRED_SPECIAL),
-            Set.of(RETIRED_COMMODITY), Set.of(RETIRED_WEAPON));
+            Set.of(RETIRED_COMMODITY), Set.of(RETIRED_WEAPON), Set.of());
 
     private static CargoStackAPI specialStack(String id, float size) {
         CargoStackAPI stack = mock(CargoStackAPI.class);

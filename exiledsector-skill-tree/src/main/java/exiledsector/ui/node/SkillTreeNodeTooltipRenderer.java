@@ -35,6 +35,7 @@ import exiledsector.skills.TypeAffinity;
 import exiledsector.skills.tags.ModCredit;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ThemeTagLine;
+import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 import exiledsector.items.subroutine.doctrine.DoctrineRewrite;
 import exiledsector.items.subroutine.doctrine.DoctrineText;
@@ -142,6 +143,7 @@ final class SkillTreeNodeTooltipRenderer {
         int shipStateRevision = shipStateTooltip ? skillData.revision() : 0;
         Item grantingItem = hidden ? null : grantingItem(node, allocation);
         DoctrineRewrite rewrite = hidden ? null : DoctrineOverrides.rewrite(skillData, node.getId());
+        StyledText radiusLine = hidden || socketed != null ? null : RadiusUniques.nodeLine(skillData, node.getId());
         LogisticsStatus logistics = hidden || socketed != null ? null : LogisticsStatus.of(effectiveType, skillData.isAllocated(node.getId()),
                 allocation.gate());
         IntegrationLines.State integration = integrationState(skillData, node);
@@ -149,7 +151,7 @@ final class SkillTreeNodeTooltipRenderer {
         boolean previewsIntegration = !hidden && !showChoiceHint && socketed == null;
         List<Object> signature = List.of(effectiveType.getId(), hidden, showChoiceHint, expanded, allocatedSocket,
                 socketed == null ? "" : socketed.id(), refusalReason == null ? "" : refusalReason, shipState, shipStateRevision,
-                rewrite == null ? "" : rewrite, tooltipWarning == null ? "" : tooltipWarning,
+                rewrite == null ? "" : rewrite, radiusLine == null ? "" : radiusLine, tooltipWarning == null ? "" : tooltipWarning,
                 socketGrantStatuses, grantingItem == null ? "" : grantingItem.id(), costLine == null ? "" : costLine, logistics == null ? "" : logistics,
                 integration, station);
 
@@ -161,8 +163,8 @@ final class SkillTreeNodeTooltipRenderer {
             }
         });
         TextLabel body = body(tooltipBodies, node.getId(), signature,
-                () -> withTrailingLines(withLeadingLines(withLeadingLines(withCostLine(withGrantLine(withDoctrineLines(describe(node, skillData,
-                        effectiveType, hidden, showChoiceHint, socketed, socketGrantStatuses, expanded), rewrite), grantingItem), costLine),
+                () -> withTrailingLines(withLeadingLines(withLeadingLines(withCostLine(withGrantLine(withRadiusLine(withDoctrineLines(describe(node, skillData,
+                        effectiveType, hidden, showChoiceHint, socketed, socketGrantStatuses, expanded), rewrite), radiusLine), grantingItem), costLine),
                         logistics == null ? List.of() : logistics.lines()), station.leadingLines()), station.trailingLines()),
                 () -> previewsIntegration ? IntegrationLines.preview(effectiveType, fleetMember.getHullSpec().getHullSize(), integration) : List.of(),
                 expanded, tooltipWarning != null ? tooltipWarning : refusalReason);
@@ -517,6 +519,15 @@ final class SkillTreeNodeTooltipRenderer {
                     .styled(), false));
         }
         effects.add(new DescriptionLine(DoctrineText.rewrittenBy(rewrite), false));
+        return new NodeDescription(effects, description.details());
+    }
+
+    private static NodeDescription withRadiusLine(NodeDescription description, StyledText radiusLine) {
+        if (radiusLine == null) {
+            return description;
+        }
+        List<DescriptionLine> effects = new ArrayList<>(description.effects());
+        effects.add(new DescriptionLine(radiusLine, false));
         return new NodeDescription(effects, description.details());
     }
 

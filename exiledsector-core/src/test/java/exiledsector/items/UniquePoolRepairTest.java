@@ -56,6 +56,16 @@ class UniquePoolRepairTest {
     }
 
     @Test
+    void aFixedLineFollowsItsCurrentValueWhileVaryingRollsStay() {
+        register(true, null);
+        RolledModifier oldVow = new RolledModifier("vow", ModifierSlot.SUFFIX, List.of(new RolledLine("HULL_PERCENT", 3f)));
+        Item owned = Item.create("cell_1", "cell", 7L, List.of(OWNED_PENANCE, oldVow));
+
+        assertEquals(OWNED_PENANCE, owned.explicits().get(0));
+        assertEquals(5f, owned.explicits().get(1).lines().get(0).magnitude(), 0.001f);
+    }
+
+    @Test
     void aModifierWhoseEffectNoLongerLoadsIsKept() {
         register(true, null);
         Item owned = Item.create("cell_1", "cell", 7L, List.of(UNLOADED, OWNED_PENANCE));

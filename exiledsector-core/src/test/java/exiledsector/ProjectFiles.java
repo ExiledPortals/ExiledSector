@@ -25,6 +25,7 @@ public final class ProjectFiles {
     private static final Path ROOT_MARKER = Path.of("data/skilltrees/skill_types.json");
     private static final Path MAIN_SOURCES = Path.of("src/main/java");
     private static final Pattern MODULE = Pattern.compile("<module>([^<]+)</module>");
+    private static final char ESCAPED_QUOTE = '\u001f';
 
     private ProjectFiles() {
     }
@@ -105,7 +106,43 @@ public final class ProjectFiles {
     }
 
     public static JSONArray csvRows(Path path) throws IOException, JSONException {
-        String csv = Files.readString(path, StandardCharsets.UTF_8);
-        return CDL.toJSONArray(csv.replace("\r\n", "\n"));
+        return csvRowsOf(Files.readString(path, StandardCharsets.UTF_8));
+    }
+
+    public static JSONArray csvRowsOf(String csv) throws JSONException {
+        JSONArray rows = CDL.toJSONArray(withEscapedQuotesMarked(csv.replace("\r\n", "\n")));
+        if (rows != null) {
+            for (int index = 0; index < rows.length(); index++) {
+                restoreEscapedQuotes(rows.getJSONObject(index));
+            }
+        }
+        return rows;
+    }
+
+    private static String withEscapedQuotesMarked(String csv) {
+        StringBuilder marked = new StringBuilder(csv.length());
+        boolean inQuotes = false;
+        for (int index = 0; index < csv.length(); index++) {
+            char character = csv.charAt(index);
+            if (inQuotes && character == '"' && index + 1 < csv.length() && csv.charAt(index + 1) == '"') {
+                marked.append(ESCAPED_QUOTE);
+                index++;
+            } else {
+                if (character == '"') {
+                    inQuotes = !inQuotes;
+                }
+                marked.append(character);
+            }
+        }
+        return marked.toString();
+    }
+
+    private static void restoreEscapedQuotes(JSONObject row) throws JSONException {
+        String[] keys = JSONObject.getNames(row);
+        for (String key : keys == null ? new String[0] : keys) {
+            if (row.get(key) instanceof String value && value.indexOf(ESCAPED_QUOTE) >= 0) {
+                row.put(key, value.replace(ESCAPED_QUOTE, '"'));
+            }
+        }
     }
 }

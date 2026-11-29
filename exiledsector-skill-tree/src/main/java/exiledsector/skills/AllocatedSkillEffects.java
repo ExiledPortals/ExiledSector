@@ -9,6 +9,7 @@ import exiledsector.items.subroutine.EmptyShells;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.NodeSocketable;
+import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.subroutine.RootConduits;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.persistence.ShipSkillDataManager;
@@ -16,7 +17,6 @@ import exiledsector.persistence.ShipSkillDataManager;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 
 public final class AllocatedSkillEffects {
 
@@ -58,22 +58,28 @@ public final class AllocatedSkillEffects {
 
     public static List<SkillTypeEffect> treeEffects(ShipSkillData data, List<AllocatedNode> allocatedNodes, HullSize hullSize) {
         List<SkillTypeEffect> effects = new ArrayList<>();
-        Set<String> emptyShellNodeIds = EmptyShells.emptyShellNodeIds(data);
+        RadiusUniques.Shaping shaping = RadiusUniques.of(data);
         for (AllocatedNode allocated : allocatedNodes) {
-            if (!emptyShellNodeIds.contains(allocated.node().getId())) {
-                effects.addAll(nodeParts(data, allocated, hullSize).all());
+            if (!shaping.silences(allocated.node().getId())) {
+                effects.addAll(nodeParts(data, allocated, hullSize, shaping).all());
             }
         }
         return effects;
     }
 
     public static List<SkillTypeEffect> treeEffects(ShipSkillData data, AllocatedNode allocated, HullSize hullSize) {
-        return EmptyShells.emptyShellNodeIds(data).contains(allocated.node().getId()) ? List.of() : nodeParts(data, allocated, hullSize).all();
+        RadiusUniques.Shaping shaping = RadiusUniques.of(data);
+        return shaping.silences(allocated.node().getId()) ? List.of() : nodeParts(data, allocated, hullSize, shaping).all();
     }
 
     public static NodeParts nodeParts(ShipSkillData data, AllocatedNode allocated, HullSize hullSize) {
-        List<SkillTypeEffect> doctrine = doctrineEffects(data, allocated, hullSize);
-        List<SkillTypeEffect> own = ownEffects(data, allocated, hullSize);
+        return nodeParts(data, allocated, hullSize, RadiusUniques.of(data));
+    }
+
+    public static NodeParts nodeParts(ShipSkillData data, AllocatedNode allocated, HullSize hullSize, RadiusUniques.Shaping shaping) {
+        float factor = shaping.effectFactor(allocated.node().getId());
+        List<SkillTypeEffect> doctrine = RadiusUniques.boosted(doctrineEffects(data, allocated, hullSize), factor);
+        List<SkillTypeEffect> own = RadiusUniques.boosted(ownEffects(data, allocated, hullSize), factor);
         if (isVanillaPassthrough(allocated)) {
             return new NodeParts(own, List.of(), doctrine);
         }

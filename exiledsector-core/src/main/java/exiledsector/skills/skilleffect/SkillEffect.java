@@ -6,7 +6,6 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.i18n.StyledText;
 import exiledsector.modifiers.ModifierEffect;
 import exiledsector.skills.AffinityScaling;
-import exiledsector.skills.CombatGate;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.SocketedItemScaling;
 import exiledsector.skills.skilleffect.stationmodule.ModuleShare;
@@ -80,10 +79,6 @@ public interface SkillEffect extends ModifierEffect {
     }
 
     default AffinityScaling affinityScaling() {
-        return null;
-    }
-
-    default CombatGate radiusGate() {
         return null;
     }
 

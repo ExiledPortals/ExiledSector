@@ -417,8 +417,8 @@ public final class TreeAllocationSession {
     private void removeOrSwitchOption(SkillNode node, NodeAllocator.Snapshot allocation) {
         boolean anchorLinked = ShipTreeLinks.anchorPartner(allocation.skillData(), node.getId()) != null;
         boolean holdsGrant = ShipTreeLinks.grantedNodesBySocket(allocation.skillData()).containsKey(node.getId());
-        boolean holdsDoctrine = holdsDoctrine(allocation.skillData(), node);
-        if ((anchorLinked || holdsGrant || holdsDoctrine) && allocation.gate().deallocation(node).allowed()
+        boolean holdsRadiusSubroutine = holdsRadiusSubroutine(allocation.skillData(), node);
+        if ((anchorLinked || holdsGrant || holdsRadiusSubroutine) && allocation.gate().deallocation(node).allowed()
                 && !confirmRelease(DEALLOCATE_ACTION, node, planned -> ShipTrees.deallocate(planned, node))) {
             return;
         }
@@ -1016,7 +1016,7 @@ public final class TreeAllocationSession {
         int returnedOpNodes = ShipTrees.opNodesReturnedBy(skillData, releasedWithNode) - ShipTrees.opNodesReturnedBy(skillData, releasedOnRequest);
         int returnedOp = returnedOpNodes * snapshot().opCostPerNode();
         String warningKey;
-        if (holdsDoctrine(skillData, node)) {
+        if (holdsRadiusSubroutine(skillData, node)) {
             warningKey = "socketable.doctrine.releaseConfirm";
         } else {
             warningKey = partnerId == null && !grantedNodeIds.isEmpty() ? "subroutine.grant.releaseConfirm" : "socketable.anchor.closeConfirm";
@@ -1030,8 +1030,9 @@ public final class TreeAllocationSession {
         return false;
     }
 
-    private static boolean holdsDoctrine(ShipSkillData skillData, SkillNode node) {
-        return SubroutineKind.DOCTRINE.matches(ItemStore.lookup(skillData.getSocketedItem(node.getId())));
+    private static boolean holdsRadiusSubroutine(ShipSkillData skillData, SkillNode node) {
+        Item socketed = ItemStore.lookup(skillData.getSocketedItem(node.getId()));
+        return SubroutineKind.DOCTRINE.matches(socketed) || SubroutineRadius.hasRadius(socketed);
     }
 
     private boolean apply(SkillNode node, BooleanSupplier change) {

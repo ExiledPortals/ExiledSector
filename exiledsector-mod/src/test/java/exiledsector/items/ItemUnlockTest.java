@@ -12,15 +12,12 @@ import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.items.subroutine.UniqueSubroutinesSetting;
-import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -216,8 +213,7 @@ class ItemUnlockTest {
     void everyShippedConditionIsKnown() throws Exception {
         JSONArray rows = new JSONArray();
         for (String dataPath : List.of(SubroutineDefinitions.dataPath(), HullItem.definitionsPath())) {
-            String csv = Files.readString(ProjectFiles.projectRoot().resolve(dataPath), StandardCharsets.UTF_8);
-            JSONArray fileRows = CDL.toJSONArray(csv.replace("\r\n", "\n"));
+            JSONArray fileRows = ProjectFiles.csvRows(ProjectFiles.projectRoot().resolve(dataPath));
             for (int i = 0; fileRows != null && i < fileRows.length(); i++) {
                 rows.put(fileRows.getJSONObject(i));
             }

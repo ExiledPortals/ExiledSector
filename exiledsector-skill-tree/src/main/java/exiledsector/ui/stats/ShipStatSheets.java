@@ -370,7 +370,7 @@ public final class ShipStatSheets {
         amountsBySourceByEffect.put(line.effect(), new LinkedHashMap<>());
         Set<String> nodeIds = new LinkedHashSet<>();
         for (EffectContribution contribution : totals.contributions()) {
-            if (!Objects.equals(contribution.gate(), line.gate()) || !Objects.equals(contribution.temporarySeconds(), line.temporarySeconds())) {
+            if (!Objects.equals(contribution.temporarySeconds(), line.temporarySeconds())) {
                 continue;
             }
             Map<SkillEffect, Float> amountsByEffect = new LinkedHashMap<>();
@@ -391,7 +391,7 @@ public final class ShipStatSheets {
         amountsBySourceByEffect.forEach((effect, amountsBySource) ->
                 sourceLines.addAll(effectLines(effect, line.temporarySeconds(), amountsBySource)));
         List<String> notes = new ArrayList<>();
-        boolean permanent = line.gate() == null && line.temporarySeconds() == null;
+        boolean permanent = line.temporarySeconds() == null;
         if (permanent && diminished(line.effect())) {
             notes.add(Translation.text("ui.stats.note.diminished"));
         }

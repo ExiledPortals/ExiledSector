@@ -28,6 +28,7 @@ public class SocketTreeFixture implements BeforeEachCallback, AfterEachCallback 
     public void afterEach(ExtensionContext context) {
         NodeGrants.install(null);
         DoctrineOverrides.clearCache();
+        RadiusUniques.clearCache();
         DoctrineArchives.clear();
         UniqueSubroutineRadii.clear();
         ItemDefinitions.clear();

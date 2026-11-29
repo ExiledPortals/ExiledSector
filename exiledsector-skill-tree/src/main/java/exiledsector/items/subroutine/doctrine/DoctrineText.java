@@ -4,6 +4,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.subroutine.SubroutineKind;
 
 public final class DoctrineText {
@@ -26,7 +27,12 @@ public final class DoctrineText {
         if (rewrite.rewritten() && infestationOf(rewrite.doctrineDefinitionId()) != null) {
             return Translation.msg("socketable.doctrine.convertedBy").arg("doctrine", doctrineName).styled();
         }
-        String key = rewrite.rewritten() ? "socketable.doctrine.rewrittenBy" : "socketable.doctrine.augmentedBy";
+        String key;
+        if (RadiusUniques.copiesNotables(definition)) {
+            key = "socketable.chaotic.copiedBy";
+        } else {
+            key = rewrite.rewritten() ? "socketable.doctrine.rewrittenBy" : "socketable.doctrine.augmentedBy";
+        }
         return Translation.msg(key).arg("doctrine", doctrineName).arg("revision", String.valueOf(rewrite.revision())).styled();
     }
 

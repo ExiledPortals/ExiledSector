@@ -17,7 +17,7 @@ public final class SkillTreeBonusSummary {
                           Set<DiminishedStat> diminishedStats) {
     }
 
-    public record EffectLine(SkillEffect effect, float magnitude, Float temporarySeconds, CombatGate gate, DescriptionLine line) {
+    public record EffectLine(SkillEffect effect, float magnitude, Float temporarySeconds, DescriptionLine line) {
     }
 
     private SkillTreeBonusSummary() {
@@ -66,7 +66,7 @@ public final class SkillTreeBonusSummary {
     public static List<EffectLine> lines(List<EffectTotals.Group> groups, Predicate<SkillEffect> permanentShown) {
         List<EffectLine> lines = new ArrayList<>();
         for (EffectTotals.Group group : groups) {
-            boolean permanent = group.temporarySeconds() == null && group.gate() == null;
+            boolean permanent = group.temporarySeconds() == null;
             List<SkillTypeEffect> effects = new ArrayList<>();
             group.totals().forEach((effect, total) -> {
                 float shownTotal = rounded(total);
@@ -76,8 +76,8 @@ public final class SkillTreeBonusSummary {
             });
             for (DescribedEffects.Line described : DescribedEffects.of(effects, null)) {
                 SkillTypeEffect effect = described.effect();
-                lines.add(new EffectLine(effect.effect(), effect.magnitude(), group.temporarySeconds(), group.gate(),
-                        new DescriptionLine(withGate(withDuration(described.text(), group.temporarySeconds()), group.gate()),
+                lines.add(new EffectLine(effect.effect(), effect.magnitude(), group.temporarySeconds(),
+                        new DescriptionLine(withDuration(described.text(), group.temporarySeconds()),
                                 effect.effect().invertsDescriptionColours())));
             }
         }
@@ -86,10 +86,6 @@ public final class SkillTreeBonusSummary {
 
     static float rounded(float total) {
         return Math.round(total * 100f) / 100f;
-    }
-
-    private static StyledText withGate(StyledText text, CombatGate gate) {
-        return gate == null ? text : Translation.msg("summary.gated." + gate.name()).arg("text", text).styled();
     }
 
     private static StyledText withDuration(StyledText text, Float seconds) {

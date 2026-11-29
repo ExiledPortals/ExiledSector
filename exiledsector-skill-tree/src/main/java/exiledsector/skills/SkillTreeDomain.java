@@ -60,6 +60,7 @@ import exiledsector.items.anchor.FactionlessAnchors;
 import exiledsector.items.ItemDataRules;
 import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.subroutine.ModspecCaches;
+import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.subroutine.RootConduits;
 import exiledsector.items.subroutine.NodeGrantLinks;
 import exiledsector.items.subroutine.NodeGrantStatus;
@@ -223,6 +224,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         SkillTree.applyDisabledVolumes(VolumeToggles.disabledVolumes());
         SkillDataResolver.clearCache();
         DoctrineOverrides.clearCache();
+        RadiusUniques.clearCache();
         NodeGrantLinks.refresh();
         NodeGrantStatus.forgetAll();
         PhantomConflictWatch.clearPendingReverts();

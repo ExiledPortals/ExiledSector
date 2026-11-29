@@ -127,10 +127,6 @@ public final class SubroutineDataRules implements ItemDataRules {
         if (checkUniqueLines(integrity, file, line, definitionId, linesText) == 0) {
             integrity.error(file, line, definitionId + " is a " + SubroutineKind.UNIQUE.id() + " subroutine but lists no lines");
         }
-        if (sourcesText.isEmpty()) {
-            integrity.error(file, line, definitionId + " is a " + SubroutineKind.UNIQUE.id() + " subroutine but names no source; add faction:FACTION_ID or "
-                    + "site:SALVAGE_SITE_ID");
-        }
     }
 
     private static int checkUniqueLines(ItemDataIntegrity integrity, String file, int line, String definitionId, String linesText) {

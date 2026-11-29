@@ -6,6 +6,7 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.PoolEntry;
+import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.ModifierEffects;
 import exiledsector.modifiers.ModifierLine;
@@ -232,7 +233,12 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
         List<RolledModifier> repaired = new ArrayList<>(modifiers.size());
         boolean changed = false;
         for (RolledModifier modifier : modifiers) {
-            if (poolEntryFor(modifier.modifierId()) != null || hasUnknownEffect(modifier)) {
+            PoolEntry entry = poolEntryFor(modifier.modifierId());
+            if (entry != null) {
+                RolledModifier current = withCurrentFixedRolls(modifier, entry);
+                repaired.add(current);
+                changed |= current != modifier;
+            } else if (hasUnknownEffect(modifier)) {
                 repaired.add(modifier);
             } else {
                 changed = true;
@@ -250,6 +256,14 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
 
     private static boolean isFixed(PoolEntry entry) {
         return entry.modifier().lines().stream().noneMatch(ModifierLine::canVary);
+    }
+
+    private static RolledModifier withCurrentFixedRolls(RolledModifier modifier, PoolEntry entry) {
+        if (!isFixed(entry)) {
+            return modifier;
+        }
+        List<RolledLine> fixedLines = RolledModifier.roll(entry.modifier(), new Random(0L)).lines();
+        return fixedLines.equals(modifier.lines()) ? modifier : modifier.withLines(fixedLines);
     }
 
     private static RolledModifier rollMissing(PoolEntry entry, long seed) {

@@ -1,6 +1,5 @@
 package exiledsector.effects;
 
-import exiledsector.skills.CombatGate;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
@@ -23,23 +22,20 @@ class SkillTreeEffectSourceTest {
         return new AllocatedNode(new SkillNode(id, type, List.of(), 0f, 0f), type);
     }
 
-    private static EffectContribution contribution(Object origin, float hullPercent, CombatGate gate) {
-        return new EffectContribution(origin, "prefix_", List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, hullPercent)), null, null, true, true,
-                gate);
+    private static EffectContribution contribution(Object origin, float hullPercent) {
+        return new EffectContribution(origin, "prefix_", List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, hullPercent)), null, null, true, true);
     }
 
     @Test
-    void subroutineAndRadiusLinesFoldBackIntoTheirNodeAndGatedOnesStayOut() {
+    void subroutineAndRadiusLinesFoldBackIntoTheirNode() {
         AllocatedNode socket = allocated("socket");
         AllocatedNode covered = allocated("covered");
-        AllocatedNode gated = allocated("gated");
 
         List<SkillTreeEffectSource.NodeEffects> nodeEffects = SkillTreeEffectSource.nodeEffectsOf(List.of(
-                contribution(socket, 1f, null),
-                contribution(covered, 2f, null),
-                contribution(new SubroutineOrigin(socket), 10f, null),
-                contribution(new RadiusLineOrigin(covered, "socket"), 20f, null),
-                contribution(new RadiusLineOrigin(gated, "socket"), 30f, CombatGate.LOW_HULL)));
+                contribution(socket, 1f),
+                contribution(covered, 2f),
+                contribution(new SubroutineOrigin(socket), 10f),
+                contribution(new RadiusLineOrigin(covered, "socket"), 20f)));
 
         assertEquals(List.of(socket, covered), nodeEffects.stream().map(SkillTreeEffectSource.NodeEffects::node).toList());
         assertEquals(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 1f), new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)),

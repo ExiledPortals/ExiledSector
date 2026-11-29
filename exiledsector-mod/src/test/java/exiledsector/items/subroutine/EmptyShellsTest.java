@@ -26,7 +26,6 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static exiledsector.skills.TestTrees.placed;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -91,7 +90,8 @@ class EmptyShellsTest {
 
         List<SkillTypeEffect> effects = AllocatedSkillEffects.treeEffects(data, AllocatedNode.of(data), HullSize.CRUISER);
 
-        assertEquals(Set.of(nearSmall.getId()), EmptyShells.emptyShellNodeIds(data));
+        assertTrue(RadiusUniques.of(data).silences(nearSmall.getId()));
+        assertFalse(RadiusUniques.of(data).silences(nearNotable.getId()));
         assertEquals(5f, effects.stream().filter(effect -> effect.effect() == SkillEffect.byName("HULL_MULT"))
                 .map(SkillTypeEffect::magnitude).reduce(0f, Float::sum), 1e-4f);
         for (SkillEffect affinity : List.of(SpecialSkillEffect.LOW_TECH_AFFINITY_FLAT, SpecialSkillEffect.HIGH_TECH_AFFINITY_FLAT,
@@ -107,6 +107,6 @@ class EmptyShellsTest {
         ShipTrees.allocate(data, nearSmall, 0);
         data.socketItem(socket.getId(), axion.id());
 
-        assertEquals(Set.of(), EmptyShells.emptyShellNodeIds(data));
+        assertFalse(RadiusUniques.of(data).silences(nearSmall.getId()));
     }
 }

@@ -4,7 +4,6 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.HullModEffect;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
-import exiledsector.skills.CombatGate;
 import exiledsector.skills.DamageTakenCaps;
 import exiledsector.skills.DiminishingReturns;
 import exiledsector.skills.EffectContribution;
@@ -45,12 +44,8 @@ public final class ResolvedTree {
     }
 
     private static final Object APPLIED_MODIFIERS_KEY = new Object();
-    private static final int CAP_SCALE_STEPS = 24;
 
     record TemporaryNode(float durationSeconds, List<EffectEntry> effects) {
-    }
-
-    record GatedNode(CombatGate gate, List<EffectEntry> effects) {
     }
 
     private final List<ShipEffectSource> sources;
@@ -63,7 +58,6 @@ public final class ResolvedTree {
     private final EffectTotals totals;
     private final List<Entry> entries;
     private final List<TemporaryNode> temporaryNodes;
-    private final List<GatedNode> gatedNodes;
     private final Map<Object, Object> derived = new HashMap<>();
 
     private ResolvedTree(ShipEffectContext context, List<ShipEffectSource> sources, float bonusScale, List<Object> sourceCacheKeys,
@@ -80,11 +74,8 @@ public final class ResolvedTree {
         this.totals = EffectTotals.of(contributions, bonusScale, statBaseline, diminishing);
         List<Entry> resolvedEntries = new ArrayList<>();
         List<TemporaryNode> resolvedTemporaryNodes = new ArrayList<>();
-        List<GatedNode> resolvedGatedNodes = new ArrayList<>();
         for (EffectContribution contribution : totals.contributions()) {
-            if (contribution.gate() != null) {
-                addGatedNode(contribution, resolvedGatedNodes);
-            } else if (contribution.vanillaHullModId() != null) {
+            if (contribution.vanillaHullModId() != null) {
                 addVanillaEntry(contribution.vanillaHullModId(), resolvedEntries);
                 addEffects(contribution, resolvedEntries);
             } else if (!contribution.permanent()) {
@@ -100,7 +91,6 @@ public final class ResolvedTree {
         totals.reachedCaps().forEach(reductionCap -> replaceWithCap(reductionCap, resolvedEntries, temporaryEntries));
         this.entries = List.copyOf(resolvedEntries);
         this.temporaryNodes = List.copyOf(resolvedTemporaryNodes);
-        this.gatedNodes = List.copyOf(withinDamageTakenCaps(resolvedGatedNodes, permanentTotals(totals)));
     }
 
     private static void replaceWithCap(DamageTakenCaps.Cap reductionCap, List<Entry> resolvedEntries, Set<EffectEntry> temporaryEntries) {
@@ -143,90 +133,11 @@ public final class ResolvedTree {
 
     private static Map<SkillEffect, Float> permanentTotals(EffectTotals totals) {
         for (EffectTotals.Group group : totals.groups()) {
-            if (group.temporarySeconds() == null && group.gate() == null) {
+            if (group.temporarySeconds() == null) {
                 return group.totals();
             }
         }
         return Map.of();
-    }
-
-    static List<GatedNode> withinDamageTakenCaps(List<GatedNode> gatedNodes, Map<SkillEffect, Float> permanentTotals) {
-        List<GatedNode> limited = new ArrayList<>(gatedNodes);
-        for (CombatGate gate : CombatGate.values()) {
-            for (DamageTakenCaps.Cap cap : DamageTakenCaps.CAPS) {
-                float scale = capScale(gatedNodes, gate, cap, permanentTotals);
-                if (scale < 1f) {
-                    limited.replaceAll(node -> node.gate() == gate ? scaled(node, cap, scale) : node);
-                }
-            }
-        }
-        return limited;
-    }
-
-    private static float capScale(List<GatedNode> gatedNodes, CombatGate gate, DamageTakenCaps.Cap cap, Map<SkillEffect, Float> permanentTotals) {
-        if (!exceedsWith(gatedNodes, gate, cap, permanentTotals, 1f)) {
-            return 1f;
-        }
-        float low = 0f;
-        float high = 1f;
-        for (int step = 0; step < CAP_SCALE_STEPS; step++) {
-            float middle = (low + high) / 2f;
-            if (exceedsWith(gatedNodes, gate, cap, permanentTotals, middle)) {
-                high = middle;
-            } else {
-                low = middle;
-            }
-        }
-        return low;
-    }
-
-    private static boolean exceedsWith(List<GatedNode> gatedNodes, CombatGate gate, DamageTakenCaps.Cap cap, Map<SkillEffect, Float> permanentTotals,
-                                       float scale) {
-        float percentTotal = 0f;
-        float multiplierProduct = 1f;
-        for (SkillEffect effect : cap.contributingEffects()) {
-            float permanent = permanentTotals.getOrDefault(effect, 0f);
-            if (effect.isMultiplicative()) {
-                multiplierProduct *= 1f + permanent / 100f;
-            } else {
-                percentTotal += permanent;
-            }
-        }
-        for (GatedNode node : gatedNodes) {
-            if (node.gate() != gate) {
-                continue;
-            }
-            for (EffectEntry entry : node.effects()) {
-                if (cap.contributingEffects().contains(entry.effect()) && entry.magnitude() < 0f) {
-                    if (entry.effect().isMultiplicative()) {
-                        multiplierProduct *= 1f + entry.magnitude() * scale / 100f;
-                    } else {
-                        percentTotal += entry.magnitude() * scale;
-                    }
-                }
-            }
-        }
-        return DamageTakenCaps.exceedsCap(percentTotal, multiplierProduct);
-    }
-
-    private static GatedNode scaled(GatedNode node, DamageTakenCaps.Cap cap, float scale) {
-        List<EffectEntry> effects = new ArrayList<>(node.effects().size());
-        for (EffectEntry entry : node.effects()) {
-            boolean limited = cap.contributingEffects().contains(entry.effect()) && entry.magnitude() < 0f;
-            effects.add(limited ? new EffectEntry(entry.effect(), entry.modId(), entry.magnitude() * scale) : entry);
-        }
-        return new GatedNode(node.gate(), List.copyOf(effects));
-    }
-
-    private static void addGatedNode(EffectContribution contribution, List<GatedNode> resolvedGatedNodes) {
-        EffectModIds modIds = new EffectModIds(contribution.modIdPrefix());
-        List<EffectEntry> gatedEffects = new ArrayList<>();
-        for (SkillTypeEffect effect : contribution.effects()) {
-            gatedEffects.add(new EffectEntry(effect.effect(), modIds.next(effect.effect()), effect.magnitude()));
-        }
-        if (!gatedEffects.isEmpty()) {
-            resolvedGatedNodes.add(new GatedNode(contribution.gate(), List.copyOf(gatedEffects)));
-        }
     }
 
     private static void addEffects(EffectContribution contribution, List<Entry> resolvedEntries) {
@@ -328,9 +239,6 @@ public final class ResolvedTree {
         Map<String, AppliedModifier> modifiers = new LinkedHashMap<>();
         Map<SkillEffect, List<EffectContribution>> pooledSources = new LinkedHashMap<>();
         for (EffectContribution contribution : totals.contributions()) {
-            if (contribution.gate() != null) {
-                continue;
-            }
             if (contribution.vanillaHullModId() != null) {
                 modifiers.putIfAbsent(contribution.vanillaHullModId(), new AppliedModifier(contribution.vanillaHullModId(), null, List.of(contribution), false));
             }
@@ -364,9 +272,5 @@ public final class ResolvedTree {
 
     List<TemporaryNode> temporaryNodes() {
         return temporaryNodes;
-    }
-
-    List<GatedNode> gatedNodes() {
-        return gatedNodes;
     }
 }

@@ -378,7 +378,7 @@ describe('unique subroutines', () => {
     expect(validateItemDefinitions([relic({})], vocabulary, uniqueCatalogue)).toEqual([]);
   });
 
-  it('checks the flag, lines and source of a unique subroutine and keeps lines off other kinds', () => {
+  it('checks the flag, lines and sources of a unique subroutine and keeps lines off other kinds', () => {
     const issues = validateItemDefinitions(
       [
         relic({ id: 'flagless', unique: '' }),
@@ -395,7 +395,6 @@ describe('unique subroutines', () => {
     expect(issues).toEqual([
       'flagless: a UNIQUE subroutine must be marked unique',
       'empty: a UNIQUE subroutine needs at least one line',
-      'empty: a UNIQUE subroutine needs a source, such as faction:pirates or site:station_research',
       'misplaced: source "colony:jangala" is not faction:ID or site:ID',
       'misplaced: source "faction:pirates" is listed more than once',
       'weighted: line HULL_MULT_RELIC has a weight or tier range, but every unique subroutine line always rolls',

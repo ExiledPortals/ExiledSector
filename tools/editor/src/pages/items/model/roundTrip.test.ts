@@ -41,7 +41,6 @@ describe('saving unchanged item data reproduces the files byte for byte', () => 
     for (const unique of uniques) {
       const saved = resaved.find((definition) => definition.id === unique.id);
       expect(unique.lines?.length, unique.id).toBeGreaterThan(0);
-      expect(unique.source, unique.id).not.toBe('');
       expect(saved?.lines, unique.id).toEqual(unique.lines);
       expect(saved?.source, unique.id).toBe(unique.source);
       expect(unique.socketLimit, unique.id).toBe('1');

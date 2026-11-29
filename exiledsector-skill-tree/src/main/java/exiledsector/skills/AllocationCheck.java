@@ -1,5 +1,6 @@
 package exiledsector.skills;
 
+import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 
 import java.util.ArrayList;
@@ -252,7 +253,7 @@ public final class AllocationCheck {
         if (node.getType().getTier() == SkillTier.WORMHOLE_EXIT) {
             return false;
         }
-        if (node.getConnectedNodeIds().isEmpty()) {
+        if (node.getConnectedNodeIds().isEmpty() || RadiusUniques.of(data).entersFreely(node.getId())) {
             return true;
         }
         for (String connectedId : node.getConnectedNodeIds()) {

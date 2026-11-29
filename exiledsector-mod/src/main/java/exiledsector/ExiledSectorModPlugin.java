@@ -47,6 +47,7 @@ import exiledsector.items.ItemIdAliases;
 import exiledsector.items.ItemSaveAliases;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.material.MaterialItems;
+import exiledsector.items.RetiredItemDefinitions;
 import exiledsector.items.RetiredItems;
 import exiledsector.items.custody.SavedCargo;
 import exiledsector.items.custody.SocketCustody;
@@ -95,6 +96,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         ThemeTags.load();
         DOMAINS.forEach(ExiledSectorDomain::loadData);
         ItemIdAliases.load();
+        RetiredItemDefinitions.load();
         ModifierIdAliases.load();
         ItemModifiers.load();
         ItemDefinitions.load();

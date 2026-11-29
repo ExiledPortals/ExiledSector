@@ -317,7 +317,7 @@ class UniqueSubroutinesTest {
     }
 
     @Test
-    void theShippedUniqueSubroutinesLoadWithLinesAndASource() throws Exception {
+    void theShippedUniqueSubroutinesLoadWithLines() throws Exception {
         ItemModifiers.register(HullItemRows.shippedRows(ItemModifiers.dataPath()));
         ItemDefinitions.register(HullItemRows.shippedRows(SubroutineDefinitions.dataPath()), HullItemRows.shippedRows(HullItem.definitionsPath()));
         JSONArray shippedRows = HullItemRows.shippedRows(SubroutineDefinitions.dataPath());
@@ -331,11 +331,11 @@ class UniqueSubroutinesTest {
             }
         }
         assertEquals(uniqueRows, uniques.size());
-        assertTrue(uniques.size() >= 3 && uniques.size() <= 8, String.valueOf(uniques.size()));
+        assertTrue(uniques.size() >= 1 && uniques.size() <= 8, String.valueOf(uniques.size()));
         for (ItemDefinition unique : uniques) {
             assertTrue(unique.unique(), unique.id());
-            assertTrue(unique.pool().size() >= 2 || EmptyShells.emptyShells(unique) || GatedSubroutines.gates(unique), unique.id());
-            assertFalse(unique.uniqueSources().isEmpty(), unique.id());
+            assertTrue(unique.pool().size() >= 2 || EmptyShells.emptyShells(unique) || RadiusUniques.shapesSmallNodes(unique)
+                    || RadiusUniques.allowsUnconnected(unique) || RadiusUniques.copiesNotables(unique), unique.id());
             assertEquals(1, unique.socketLimit(), unique.id() + " is limited to one per ship");
             assertFalse(unique.description().isEmpty(), unique.id());
             assertFalse(unique.description().chars().anyMatch(Character::isDigit), unique.id() + " has a number in its description");

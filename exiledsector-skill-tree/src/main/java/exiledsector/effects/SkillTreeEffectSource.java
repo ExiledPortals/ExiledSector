@@ -6,10 +6,9 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.items.subroutine.doctrine.DoctrineLayer;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
-import exiledsector.items.subroutine.EmptyShells;
-import exiledsector.items.subroutine.GatedSubroutines;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.items.subroutine.RadiusLineOrigin;
+import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.subroutine.SubroutineOrigin;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.AllocatedSkillEffects;
@@ -72,26 +71,17 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
 
     public static List<EffectContribution> contributions(ShipSkillData shipData, HullSize hullSize) {
         List<EffectContribution> contributions = new ArrayList<>();
-        Map<String, GatedSubroutines.Gating> gatedNodeIds = GatedSubroutines.gatedNodeIds(shipData);
-        Set<String> emptyShellNodeIds = EmptyShells.emptyShellNodeIds(shipData);
+        RadiusUniques.Shaping shaping = RadiusUniques.of(shipData);
         String doctrineSocketId = DoctrineOverrides.layer(shipData).socketNodeId();
         for (AllocatedNode node : AllocatedNode.of(shipData)) {
-            if (emptyShellNodeIds.contains(node.node().getId())) {
+            if (shaping.silences(node.node().getId())) {
                 continue;
             }
             SkillType type = node.effectiveType();
             boolean vanillaPassthrough = AllocatedSkillEffects.isVanillaPassthrough(node);
             boolean scaled = scalesNode(node);
             String modIdPrefix = MOD_ID_PREFIX + node.node().getId() + "_";
-            AllocatedSkillEffects.NodeParts parts = AllocatedSkillEffects.nodeParts(shipData, node, hullSize);
-            GatedSubroutines.Gating gating = gating(node, gatedNodeIds);
-            if (gating != null) {
-                if (!vanillaPassthrough) {
-                    contributions.add(new EffectContribution(new RadiusLineOrigin(node, gating.socketNodeId()), modIdPrefix,
-                            gatedEffects(parts.all(), gating.strength()), null, null, scaled, scaled, gating.gate()));
-                }
-                continue;
-            }
+            AllocatedSkillEffects.NodeParts parts = AllocatedSkillEffects.nodeParts(shipData, node, hullSize, shaping);
             Float temporarySeconds = type.getTemporaryAfterDeploymentSeconds();
             boolean bonusScaled = scaled && !vanillaPassthrough;
             contributions.add(new EffectContribution(node, modIdPrefix, parts.own(), temporarySeconds,
@@ -109,24 +99,8 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
     }
 
     static List<AllocatedNode> placingNodes(ShipSkillData shipData) {
-        Map<String, GatedSubroutines.Gating> gatedNodeIds = GatedSubroutines.gatedNodeIds(shipData);
-        Set<String> emptyShellNodeIds = EmptyShells.emptyShellNodeIds(shipData);
-        return AllocatedNode.of(shipData).stream()
-                .filter(node -> !emptyShellNodeIds.contains(node.node().getId()) && gating(node, gatedNodeIds) == null).toList();
-    }
-
-    private static GatedSubroutines.Gating gating(AllocatedNode node, Map<String, GatedSubroutines.Gating> gatedNodeIds) {
-        return node.effectiveType().getTemporaryAfterDeploymentSeconds() == null ? gatedNodeIds.get(node.node().getId()) : null;
-    }
-
-    static List<SkillTypeEffect> gatedEffects(List<SkillTypeEffect> effects, float strength) {
-        List<SkillTypeEffect> gated = new ArrayList<>();
-        for (SkillTypeEffect effect : effects) {
-            if (effect.effect().supportsTemporaryGating()) {
-                gated.add(new SkillTypeEffect(effect.effect(), effect.magnitude() * strength));
-            }
-        }
-        return Collections.unmodifiableList(gated);
+        RadiusUniques.Shaping shaping = RadiusUniques.of(shipData);
+        return AllocatedNode.of(shipData).stream().filter(node -> !shaping.silences(node.node().getId())).toList();
     }
 
     static boolean scalesNode(AllocatedNode node) {
@@ -170,7 +144,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
         Map<String, AllocatedNode> nodesById = new LinkedHashMap<>();
         Map<String, List<SkillTypeEffect>> effectsById = new HashMap<>();
         for (EffectContribution contribution : contributions) {
-            AllocatedNode node = contribution.gate() == null ? nodeOf(contribution.origin()) : null;
+            AllocatedNode node = nodeOf(contribution.origin());
             if (node != null) {
                 String nodeId = node.node().getId();
                 if (contribution.origin() instanceof AllocatedNode) {

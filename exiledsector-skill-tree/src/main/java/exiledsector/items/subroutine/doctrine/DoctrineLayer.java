@@ -8,7 +8,7 @@ import java.util.Map;
 
 public final class DoctrineLayer {
 
-    static final DoctrineLayer NONE = new DoctrineLayer(null, null, Map.of(), Stamp.NEVER, null);
+    static final DoctrineLayer NONE = new DoctrineLayer(null, null, Map.of(), Map.of(), Stamp.NEVER, null);
 
     record Stamp(int dataRevision, int archiveGeneration, NodeRadiusCache radii) {
 
@@ -26,20 +26,22 @@ public final class DoctrineLayer {
     private final String socketNodeId;
     private final DoctrineArchive archive;
     private final Map<String, DoctrineRewrite> rewritesByNodeId;
+    private final Map<String, String> copyPartnerIds;
     private final Stamp stamp;
     private final Object factsFingerprint;
 
-    DoctrineLayer(String socketNodeId, DoctrineArchive archive, Map<String, DoctrineRewrite> rewritesByNodeId, Stamp stamp,
-                  Object factsFingerprint) {
+    DoctrineLayer(String socketNodeId, DoctrineArchive archive, Map<String, DoctrineRewrite> rewritesByNodeId, Map<String, String> copyPartnerIds,
+                  Stamp stamp, Object factsFingerprint) {
         this.socketNodeId = socketNodeId;
         this.archive = archive;
         this.rewritesByNodeId = Map.copyOf(rewritesByNodeId);
+        this.copyPartnerIds = Map.copyOf(copyPartnerIds);
         this.stamp = stamp;
         this.factsFingerprint = factsFingerprint;
     }
 
     static DoctrineLayer empty(ShipSkillData data) {
-        return new DoctrineLayer(null, null, Map.of(), Stamp.of(data), null);
+        return new DoctrineLayer(null, null, Map.of(), Map.of(), Stamp.of(data), null);
     }
 
     boolean isCurrentFor(ShipSkillData data) {
@@ -51,7 +53,7 @@ public final class DoctrineLayer {
     }
 
     public boolean isEmpty() {
-        return archive == null;
+        return socketNodeId == null;
     }
 
     public String socketNodeId() {
@@ -68,5 +70,9 @@ public final class DoctrineLayer {
 
     public Map<String, DoctrineRewrite> rewrites() {
         return rewritesByNodeId;
+    }
+
+    public String copyPartner(String nodeId) {
+        return nodeId == null ? null : copyPartnerIds.get(nodeId);
     }
 }

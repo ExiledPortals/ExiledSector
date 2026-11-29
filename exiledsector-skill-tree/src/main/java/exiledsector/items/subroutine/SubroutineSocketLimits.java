@@ -55,7 +55,8 @@ public final class SubroutineSocketLimits {
     }
 
     private static List<SocketPeers.Limit> limitsOf(ItemDefinition definition) {
-        SubroutineKind kind = kindOf(definition);
+        SubroutineKind ownKind = kindOf(definition);
+        SubroutineKind kind = ownKind == SubroutineKind.UNIQUE && RadiusUniques.copiesNotables(definition) ? SubroutineKind.DOCTRINE : ownKind;
         List<SocketPeers.Limit> limits = new ArrayList<>(2);
         if (kind != null && kind.limitsSocketsPerShip()) {
             limits.add(new SocketPeers.Limit(kind, kind.socketLimitPerShip(),

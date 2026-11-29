@@ -22,19 +22,19 @@ describe('skill tree socketables', () => {
     const before = readProjectFiles(SUBROUTINES_FILE, HULL_ITEMS_FILE);
     const subroutines = await openItems('Skill Tree Socketables', 'Subroutines');
 
-    fireEvent.click(await within(subroutines).findByText('P-Space Lattice', undefined, LOAD_TIMEOUT));
+    fireEvent.click(await within(subroutines).findByText('Leap of Logic', undefined, LOAD_TIMEOUT));
     expect(within(subroutines).queryByText('Hegemony Doctrine Archive')).toBeNull();
     fireEvent.change(await findLabelled('Drop source', subroutines), { target: { value: 'faction:omega; site:station_research' } });
     await save('Saved subroutines.csv');
 
-    const lattice = readProjectFile(SUBROUTINES_FILE).split(/\r?\n/).find((line) => line.startsWith('unique_p_space_lattice,'));
-    expect(lattice).toContain(',GATES_RADIUS_WHILE_PHASED:3:3,faction:omega; site:station_research,');
+    const leap = readProjectFile(SUBROUTINES_FILE).split(/\r?\n/).find((line) => line.startsWith('unique_leap_of_logic,'));
+    expect(leap).toContain(',RADIUS_NODES_ALLOCATE_UNCONNECTED:1:1,faction:omega; site:station_research,');
     expect(readProjectFile(HULL_ITEMS_FILE)).toBe(before[HULL_ITEMS_FILE]);
   }, 90000);
 
   it('gives a unique subroutine a radius and saves it to subroutines.csv', async () => {
     const subroutines = await openItems('Skill Tree Socketables', 'Subroutines');
-    fireEvent.click(await within(subroutines).findByText('P-Space Lattice', undefined, LOAD_TIMEOUT));
+    fireEvent.click(await within(subroutines).findByText('Leap of Logic', undefined, LOAD_TIMEOUT));
 
     fireEvent.click(await findLabelled('Radius', subroutines));
     fireEvent.click(await screen.findByRole('option', { name: 'large' }, LOAD_TIMEOUT));
@@ -42,7 +42,7 @@ describe('skill tree socketables', () => {
 
     const lines = readProjectFile(SUBROUTINES_FILE).split(/\r?\n/);
     expect(lines[0]).toMatch(/,radius,volume$/);
-    expect(lines.find((line) => line.startsWith('unique_p_space_lattice,'))).toMatch(/,large,$/);
+    expect(lines.find((line) => line.startsWith('unique_leap_of_logic,'))).toMatch(/,large,$/);
   }, 90000);
 
   it('edits a doctrine archive row and its subroutine together and refuses line counts out of order', async () => {

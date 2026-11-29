@@ -46,15 +46,21 @@ public final class NodeEligibility {
     }
 
     public record Context(List<AllocatedNode> allocated, ShieldType shieldType, ShipFacts shipFacts, Predicate<SkillType> locked,
-                          ShipProfile profile, ToDoubleFunction<String> heldItems, Predicate<SkillNode> gated, LogisticsRule logistics) {
+                          ShipProfile profile, ToDoubleFunction<String> heldItems, Predicate<SkillNode> gated, LogisticsRule logistics,
+                          UnaryOperator<String> copyPartner) {
 
         public Context(List<AllocatedNode> allocated, ShieldType shieldType, ShipFacts shipFacts, Predicate<SkillType> locked,
                        ShipProfile profile) {
             this(allocated, shieldType, shipFacts, locked, profile, null, null, null);
         }
 
+        public Context(List<AllocatedNode> allocated, ShieldType shieldType, ShipFacts shipFacts, Predicate<SkillType> locked,
+                       ShipProfile profile, ToDoubleFunction<String> heldItems, Predicate<SkillNode> gated, LogisticsRule logistics) {
+            this(allocated, shieldType, shipFacts, locked, profile, heldItems, gated, logistics, null);
+        }
+
         public Context withLogistics(LogisticsRule rule) {
-            return new Context(allocated, shieldType, shipFacts, locked, profile, heldItems, gated, rule);
+            return new Context(allocated, shieldType, shipFacts, locked, profile, heldItems, gated, rule, copyPartner);
         }
 
         public Context withLogisticsChangesAllowed(boolean allowed) {
@@ -76,7 +82,8 @@ public final class NodeEligibility {
 
         public static Context of(ShipSkillData data, ShipFacts shipFacts, Predicate<SkillType> locked, ToDoubleFunction<String> heldItems) {
             return new Context(AllocatedNode.of(data), currentShieldType(data, shipFacts.hullSize(), shipFacts.hullShieldType()), shipFacts, locked,
-                    null, heldItems, node -> NodeGates.isLocked(node, data), LogisticsRule.forShip(data));
+                    null, heldItems, node -> NodeGates.isLocked(node, data), LogisticsRule.forShip(data),
+                    nodeId -> DoctrineOverrides.layer(data).copyPartner(nodeId));
         }
 
         public Context excluding(String nodeId, ShipSkillData data) {
@@ -86,7 +93,7 @@ public final class NodeEligibility {
             SkillItemCost refund = ItemCostLedger.paidItemCost(data, nodeId);
             ToDoubleFunction<String> heldAfterRefund = refund == null || heldItems == null ? heldItems
                     : itemId -> heldItems.applyAsDouble(itemId) + (itemId.equals(refund.itemId()) ? refund.quantity() : 0f);
-            return new Context(remaining, remainingShieldType, shipFacts, locked, profile, heldAfterRefund, gated, logistics);
+            return new Context(remaining, remainingShieldType, shipFacts, locked, profile, heldAfterRefund, gated, logistics, copyPartner);
         }
     }
 
@@ -148,6 +155,9 @@ public final class NodeEligibility {
             }
         }
         AllocatedNode conflicting = conflictFor.apply(candidate);
+        if (conflicting == null) {
+            conflicting = allocatedCopyPartner(node, context);
+        }
         if (conflicting != null) {
             return new Block(Kind.TYPE_CONFLICT, conflicting.effectiveType().getId(), conflicting.effectiveType());
         }
@@ -159,6 +169,19 @@ public final class NodeEligibility {
         }
         Block logisticsBlock = logisticsBlock(candidate.effectiveType(), context);
         return logisticsBlock != null ? logisticsBlock : itemCostBlock(itemCost(node, option), context.heldItems());
+    }
+
+    private static AllocatedNode allocatedCopyPartner(SkillNode node, Context context) {
+        String partnerId = context.copyPartner() == null ? null : context.copyPartner().apply(node.getId());
+        if (partnerId == null) {
+            return null;
+        }
+        for (AllocatedNode existing : context.allocated()) {
+            if (existing.node().getId().equals(partnerId)) {
+                return existing;
+            }
+        }
+        return null;
     }
 
     private static Block logisticsBlock(SkillType effectiveType, Context context) {

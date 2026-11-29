@@ -125,11 +125,14 @@ public final class DoctrineOverrides {
 
     private static DoctrineLayer buildLayer(ShipSkillData data) {
         DoctrineLayer.Stamp stamp = DoctrineLayer.Stamp.of(data);
-        if (data.getSocketedItems().isEmpty() || DoctrineArchives.all().isEmpty()) {
+        if (data.getSocketedItems().isEmpty()) {
             return DoctrineLayer.empty(data);
         }
         for (SocketedItems.Socketed socketed : SocketedItems.inAllocatedSockets(data)) {
             SkillNode socket = SkillTree.get(socketed.socketNodeId());
+            if (socket != null && ChaoticCopies.copiesNotables(socketed.item())) {
+                return ChaoticCopies.layerFor(data, socket, socketed.item(), stamp);
+            }
             Subroutine doctrine = socket == null ? null : SubroutineKind.DOCTRINE.subroutineOf(socketed.item());
             if (doctrine != null && doctrine.canSocketInto(socket)) {
                 DoctrineArchive archive = DoctrineArchives.get(doctrine.definitionId());
@@ -156,7 +159,7 @@ public final class DoctrineOverrides {
         Map<String, DoctrineRewrite> rewrites = archive.rewritesNodes()
                 ? rewritten(data, rangeNodes, doctrine, archive, revision, facts)
                 : augmented(data, rangeNodes, doctrine, archive, revision);
-        return new DoctrineLayer(socket.getId(), archive, rewrites, stamp, fingerprint(archive, facts));
+        return new DoctrineLayer(socket.getId(), archive, rewrites, Map.of(), stamp, fingerprint(archive, facts));
     }
 
     private static Map<String, DoctrineRewrite> augmented(ShipSkillData data, List<SkillNode> rangeNodes, Subroutine doctrine,

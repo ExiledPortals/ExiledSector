@@ -4,20 +4,13 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.AffinityScaling;
-import exiledsector.skills.CombatGate;
 import exiledsector.skills.SocketedItemScaling;
-import exiledsector.skills.skilleffect.special.RadiusGate;
 
 public interface BackedSkillEffect extends SkillEffect {
 
     @Override
     default AffinityScaling affinityScaling() {
         return backing() instanceof AffinityScaling scaling ? scaling : null;
-    }
-
-    @Override
-    default CombatGate radiusGate() {
-        return backing() instanceof RadiusGate radiusGate ? radiusGate.gate() : null;
     }
 
     @Override

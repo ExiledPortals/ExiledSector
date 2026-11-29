@@ -251,8 +251,7 @@ class ItemDataIntegrityTest {
 
         assertTrue(errors.contains("flagless is a UNIQUE subroutine, so unique must be true"), errors.toString());
         assertTrue(errors.contains("empty is a UNIQUE subroutine but lists no lines"), errors.toString());
-        assertTrue(errors.contains("sourceless is a UNIQUE subroutine but names no source; add faction:FACTION_ID or site:SALVAGE_SITE_ID"),
-                errors.toString());
+        assertTrue(errors.stream().noneMatch(error -> error.startsWith("sourceless")), errors.toString());
         assertTrue(errors.contains("misplaced: source \"colony:jangala\" is not faction:FACTION_ID or site:SALVAGE_SITE_ID"), errors.toString());
         assertTrue(errors.contains("weighted line \"@TOP_SPEED_PERCENT_RELIC:5\" has a weight or tier range, but every unique subroutine line always rolls"),
                 errors.toString());

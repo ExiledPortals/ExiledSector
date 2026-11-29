@@ -9,7 +9,6 @@ import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.subroutine.doctrine.DoctrineArchives;
-import exiledsector.skills.CombatGate;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.SocketedItemScaling;
@@ -40,7 +39,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SubroutineScalingTest {
 
     private static final String RELIC = "relic";
-    private static final String PHOENIX = "phoenix";
     private static final String AXION = "axion";
     private static final String AUGMENT = "doctrine_augment";
     private static final Predicate<EffectContribution> PERMANENT = EffectContribution::permanent;
@@ -66,11 +64,9 @@ class SubroutineScalingTest {
         ItemModifiers.register(new JSONArray().put(HullItemRows.modifierRow("HULL_PERCENT_TEST_DOCTRINE", "prefix", "doctrine", "HULL_PERCENT:2:2", "")));
         ItemDefinitions.register(new JSONArray()
                 .put(unique(RELIC, "HULL_PERCENT:10:10"))
-                .put(unique(PHOENIX, "GATES_RADIUS_BELOW_HALF_HULL:3:3"))
                 .put(unique(AXION, "EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE:1:1"))
                 .put(ItemFixtures.subroutineRow(AUGMENT, SubroutineKind.DOCTRINE)));
         UniqueSubroutineRadii.register(new JSONArray()
-                .put(new JSONObject().put("id", PHOENIX).put(UniqueSubroutineRadii.RADIUS_COLUMN, "medium"))
                 .put(new JSONObject().put("id", AXION).put(UniqueSubroutineRadii.RADIUS_COLUMN, "medium")));
         DoctrineArchives.register(new JSONArray().put(new JSONObject().put("id", AUGMENT).put("behaviour", "AUGMENT").put("radius", "medium")
                 .put("modifiers", "@HULL_PERCENT_TEST_DOCTRINE").put("min_lines", "1").put("max_lines", "1")));
@@ -125,14 +121,6 @@ class SubroutineScalingTest {
         ShipTrees.allocateGranted(data, plating);
 
         assertEquals(27f, total(data, DefenseSkillEffect.HULL_PERCENT, PERMANENT), 1e-4f);
-    }
-
-    @Test
-    void theGatingStrengthScalesWithTheSubroutine() {
-        Predicate<EffectContribution> lowHull = contribution -> contribution.gate() == CombatGate.LOW_HULL;
-
-        assertEquals(-30f, total(shipWith(PHOENIX, false, near), ShieldSkillEffect.SHIELD_ABSORPTION_PERCENT, lowHull), 1e-4f);
-        assertEquals(-60f, total(shipWith(PHOENIX, true, near), ShieldSkillEffect.SHIELD_ABSORPTION_PERCENT, lowHull), 1e-4f);
     }
 
     @Test

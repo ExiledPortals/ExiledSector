@@ -2,7 +2,6 @@ package exiledsector.skills.skilleffect.special;
 
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.AffinityScaling;
-import exiledsector.skills.CombatGate;
 import exiledsector.skills.SocketedItem;
 import exiledsector.skills.SocketedItemScaling;
 import exiledsector.skills.skilleffect.BackedSkillEffect;
@@ -183,6 +182,9 @@ public enum SpecialSkillEffect implements BackedSkillEffect {
         }
     },
     EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE(new AffinityTally()),
+    RADIUS_SMALL_NODE_EFFECT_PERCENT(new RadiusRule()),
+    RADIUS_NODES_ALLOCATE_UNCONNECTED(new RadiusRule()),
+    RADIUS_NOTABLES_COPY_OUTSIDE_NOTABLES(new RadiusRule()),
     AFFINITY_EXCHANGE_TO_LOW_TECH_PERCENT(new AffinityTally()) {
         @Override
         public StyledText description(float magnitude) {
@@ -201,9 +203,6 @@ public enum SpecialSkillEffect implements BackedSkillEffect {
             return EffectText.templated(this, magnitude);
         }
     },
-    GATES_RADIUS_BELOW_HALF_HULL(new RadiusGate(CombatGate.LOW_HULL)),
-    GATES_RADIUS_WHILE_SYSTEM_ACTIVE(new RadiusGate(CombatGate.SYSTEM_ACTIVE)),
-    GATES_RADIUS_WHILE_PHASED(new RadiusGate(CombatGate.PHASED)),
     SOCKETED_HULL_ITEM_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.ALL, SocketedItem.HULL_ITEM)),
     TARGETED_HULL_ITEM_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.TARGETED, SocketedItem.HULL_ITEM)),
     SOCKETED_HULL_ITEM_DRAWBACK_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.DRAWBACKS, SocketedItem.HULL_ITEM)),

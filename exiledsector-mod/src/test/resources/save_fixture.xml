@@ -84,7 +84,7 @@
         </exiledSector.HullItem>
         <exiledSector.Subroutine>
           <id>socketable_2</id>
-          <definitionId>unique_p_space_lattice</definitionId>
+          <definitionId>unique_empty_shell_axion</definitionId>
           <seed>12</seed>
           <explicitModifiers/>
           <frozenName reference="../../exiledSector.HullItem/frozenName"/>

@@ -302,7 +302,7 @@ public final class Subroutine extends Item implements NodeSocketable {
 
     @Override
     public boolean hasTunableTrait() {
-        return subroutineKind() == SubroutineKind.DOCTRINE;
+        return subroutineKind() == SubroutineKind.DOCTRINE || RadiusUniques.copiesNotables(definition());
     }
 
     @Override
@@ -330,7 +330,14 @@ public final class Subroutine extends Item implements NodeSocketable {
         }
         if (subroutineKind() == SubroutineKind.UNIQUE) {
             RadiusSize radiusSize = UniqueSubroutineRadii.sizeOf(definitionId());
-            return radiusSize == null ? List.of() : List.of(SubroutineRadius.radiusLine(radiusSize));
+            List<StyledText> lines = new ArrayList<>();
+            if (RadiusUniques.copiesNotables(definition())) {
+                lines.add(DoctrineText.revisionLine(definitionId(), firmwareRevision()));
+            }
+            if (radiusSize != null) {
+                lines.add(SubroutineRadius.radiusLine(radiusSize));
+            }
+            return lines;
         }
         if (subroutineKind() != SubroutineKind.DOCTRINE) {
             return List.of();
@@ -348,6 +355,6 @@ public final class Subroutine extends Item implements NodeSocketable {
 
     @Override
     public StyledText limitLine() {
-        return subroutineKind() == SubroutineKind.DOCTRINE ? DoctrineText.limitLine() : null;
+        return subroutineKind() == SubroutineKind.DOCTRINE || RadiusUniques.copiesNotables(definition()) ? DoctrineText.limitLine() : null;
     }
 }
