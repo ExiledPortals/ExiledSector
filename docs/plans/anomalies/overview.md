@@ -50,6 +50,8 @@ A run's anomalies are its atlas system's (rolled by the cell or inserted) plus t
 
 Players can insert anomalies into atlas systems (`../completed/atlas.md`, Anomalies) with Atlas Catalysts (`../completed/anomalies/atlas_catalysts.md`).
 
+Excavation Sites, Anomalous Debris and the Spatial Breach also generate in the normal sector on a new game, always at tier 1, as a taste of Star Charts (`sector_anomalies.md`).
+
 ## Build order
 
 The atlas comes first. These steps sit inside `../completed/atlas.md`'s build order (its steps 2, 3c, 12 and 16).

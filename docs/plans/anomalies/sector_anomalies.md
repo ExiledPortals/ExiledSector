@@ -1,0 +1,102 @@
+# Anomalies in the sector
+
+Three anomalies also generate in the normal sector when a new game starts: Excavation Sites (the AI War bolt-holes), Anomalous Debris and the Spatial Breach. They're a taste of what the player meets once they reach Star Charts, so they always play at tier 1, carry no atlas tuning, and each drops its own signature reward and nothing else from Star Charts. The Supply Convoy and the Depot (Listening Post) come later in their own plan, since both need a reputation design and convoys that move between real markets.
+
+Status: planned 2026-11-29.
+
+## Decisions
+
+- Tier 1 everywhere in the sector. Sector anomalies are never scaled by distance, player level or game time.
+- Each drops its signature reward: Excavation Sites tag inhibitors, Anomalous Debris engrams from corrupted fleets, the Spatial Breach warped hull items. None drops Star Charts, catalysts or ciphers. Guardian and dormant fleets drop the loot an ordinary sector fleet would.
+- New games only. Existing saves never get them, and nothing is seeded on load.
+- Not save compatible. Sector anomalies live in the save, so a change to how one is saved or placed is a "Not save compatible." changelog line. There is no migration, no version stamp and no regeneration. This is an exception to the general save compatibility rule, like the one for Star Chart run state.
+- Each anomaly has its own LunaLib toggle. Off, that anomaly never generates in a new game, and the next load of an existing game removes everything it placed.
+- Counts follow the size of the sector, each matched to a vanilla feature of similar rarity (see Generation).
+- The breach count is set at generation. A breach that collapses is replaced only in a system the player has never entered, so the player isn't sent back over systems they've already searched. Once no such system is left, no replacement forms.
+
+## Hosting an anomaly outside a run
+
+Every anomaly hook assumes a live chart run today. `ChartAnomalies.dialogAfter` asks `AnomalyRun.in(location)` and gives up without one, so the dormant fleet screen and the excavation site screen never open outside a chart. State is stored in the run record (`AnomalyState.of(run)`). Tier, faction and tuning are read from the run (`run.tier()`, `run.contentFaction()`, `ChartRunEffects.contextOf(run)`). Loot goes through `ChartLootContext`, `ChartFleetLoot` and `ChartVanillaLoot`, and `ChartRunCloser` cleans up. Cavern battle selection (`battleFor`) is the one hook that already works anywhere.
+
+An anomaly host replaces `ChartRun` wherever an anomaly reads it:
+
+- The host gives the tier, the content faction (none in the sector), the tuning context (`ChartGenContext.none()` in the sector), the anomaly state, a loot context and `holds(entity)`.
+- A chart run is one host, behaving exactly as today. A sector host is a star system tagged as holding sector anomalies, with its anomaly ids and `AnomalyState` fields kept in the system's memory.
+- `ChartAnomalies.dialogAfter`, `checkRun`, `intelText` and the loot hooks ask for the host of a location instead of a live run, so the same anomaly code runs in both.
+- The sector loot context rolls at tier 1 with no chart drops. It hands each anomaly its signature reward through the anomaly's own roll, so the reward counts as Exiled Sector loot and item quantity and rarity apply to it.
+
+Anything gated on atlas tuning stays off in the sector, because the sector host carries no tuning. That covers the breach incursion, drift, lightning and its other tuning lines; corruptible excavation guardians; and the extra-sites, extra-fields and quantity lines.
+
+## Generation
+
+The pass is a vanilla theme generator added once at application load to `SectorThemeGenerator.generators`, guarded against a second copy. It has weight 0, so it takes no systems from the major themes. Its order comes after vanilla's last theme (Miscellaneous, 1000000), so every theme tag, ruin and inactive gate is already in place when it counts and places. It does nothing when the Star Charts domain is off or every sector anomaly toggle is off.
+
+A system is eligible when it is proc-gen, isn't tagged as core, special or hidden, isn't cut off from hyperspace, has no inhabited market, and isn't a chart system. Each anomaly takes distinct systems from the eligible ones, preferring the themes below, and places itself through a sector `AnomalyContentSite` built on the system's existing planets, POIs and jump points. If too few systems qualify, it places fewer and logs how many.
+
+Every entity placed carries a sector anomaly tag beside the anomaly's own tag, so the domain switch-off cleanup can find it.
+
+Counts scale with the sector. Each anomaly counts one vanilla feature across the whole sector once the themes have run, so a larger sector (Nexerelin's random sector, or mods adding systems) gets more:
+
+- Excavation Sites: one per planet with widespread ruins (`Conditions.RUINS_WIDESPREAD`).
+- Anomalous Debris: one field per Remnant-themed system (`Tags.THEME_REMNANT`, main and secondary).
+- Spatial Breach: one per inactive gate (`Entities.INACTIVE_GATE`).
+
+These features only set how many there are, never where they go. A debris field doesn't have to be in a Remnant system, and a breach doesn't have to be in a system with a gate. Placement follows each anomaly's own rules below. The count is capped by the eligible systems (distinct planets, for the sites), and the pass logs both numbers.
+
+## Settings
+
+- One LunaLib toggle per anomaly, default on, on the Star Charts settings tab through `SettingsPage`, under a "Sector anomalies" header.
+- Turning a toggle off stops that anomaly generating in new games. In an existing game, the next time the save is loaded, everything it placed is removed: fields, cores, caches, dormant fleets and site records. Turning it back on brings nothing back, since sector anomalies only generate in new games.
+- Each toggle's tooltip says all of this: off removes that anomaly from the current game only after the save is reloaded, and on only affects new games.
+- Switching the whole Star Charts domain off removes every sector anomaly on load the same way. This follows the rule that state hooks clean up after a switch-off.
+
+## Excavation Sites
+
+- Placement: uninhabited solid planets, gas giants only when a system has nothing else, with no theme preference. Half the sites go on planets with ruins of any size (scattered, widespread, extensive or vast) and half on planets without ruins, so the rest of the sector gets some too. With an odd count the extra site goes on a planet without ruins. If one group runs out of planets, the other takes the rest.
+- How it plays: as in charts. A site stays hidden until its planet has a full survey, then shows as an option in the planet's dialog. The way in is rolled 50/50: an open shaft with a frigate-and-destroyer fight on the cavern map, or a collapsed shaft that only a marine raid can enter. Site state lives on the sector host, and a cleared site stays cleared for good.
+- Guardians: derelicts, or Remnants in Remnant-themed systems (placeholder), at tier 1. There's no chart faction to draw from, and neither choice has reputation stakes.
+- Reward: tag inhibitors, the first source of them outside charts. Their `chart_only` flag in `crafting_drops.csv` stays, so ordinary sector drops still never roll them.
+- Dropped in the sector: convoy deliveries (`ExcavationDeliveries`), which need a Supply Convoy.
+
+## Anomalous Debris
+
+- Placement: any eligible system, picked at random with no theme preference. Fields sit beside POIs or in open space, clear of jump points and each other.
+- Dormant fleets: as in charts, built on vanilla's dormant fleet setup, hidden until the player is close. They stay in the save until beaten. Hulls come from `chart_factions.csv` and AI cores from the tier 1 band.
+- Reputation: none. The fleets belong to `exiledSector_dormant`, which is neutral to every faction, so patrols ignore them even after one wakes. `DormantFleets.dressFaction` resets those relations only when a chart is generated today; it also runs on every game load that has sector debris, in case another mod changed them.
+- Waking: a woken fleet stays hostile for good and holds its field.
+- Reward: engrams. "Corrupt and engage" works as in charts, and Corrupted Nanoswarm already drops in the sector. The first won engagement against a corrupted fleet drops one engram picked at tier 1.
+- The field stays as harmless debris once its fleet is beaten.
+
+## Spatial Breach
+
+- Placement: any eligible system, as far from the core as the eligible set allows. Its lifecycle is unchanged: it opens when the player flies over its core, grows and collapses over its timer, then removes its field, core and remaining caches.
+- Replacement: when a breach finishes collapsing, the collapse itself places a new breach in an eligible system the player has never entered (`StarSystemAPI.isEnteredByPlayer`, present in 0.98a-RC8 and 0.98.5a-RC9) that holds no other breach. It's event-driven, with no daily script, so the count stays at the generated number. When no unentered eligible system remains, no new breach forms. A breach nobody has opened stays where it is forever.
+- Charging: in the sector only fleets hostile to the player charge an opened breach (`BreachCharge.canCharge`). Otherwise traders, scavengers and pilgrims would dive in after it. Chart systems are unchanged.
+- Caches: they roll from the sector loot context at tier 1, with no Star Charts or catalysts. Every hull item found inside the open breach is warped at the base chance (`BreachRules.warpedChance`).
+- `BreachLines.contextIn(location)` assumes a chart, so it falls back to the no-tuning context outside one.
+
+## Cost per frame
+
+Breach fields and debris fields advance in every system each frame. Before shipping, check that an unopened breach and an already-revealed or distant debris field do only a counter check when the player isn't in their system, and move work behind `PlayerFleet.isIn` where they don't.
+
+## Compatibility
+
+- Nexerelin random sector: confirm that vanilla's theme generators still run for its proc-gen systems, and that its random core systems are excluded. The inhabited-market rule catches them even untagged.
+- Foiler mods: no new terrain, so the existing breach and debris fields already follow the rules in `../completed/atlas.md`.
+- Other mods' special systems: the special and hidden tag checks keep them out. Add any that turn up in the 79-mod list to the exclusions.
+
+## Text
+
+- New strings in en and zh_CN: the LunaLib header, and the three toggle names and tooltips.
+- Check every string the three anomalies show for wording that only makes sense inside a chart ("chart", "run", "the system's boss"), and give the sector its own key where one does.
+- No new flavour text is expected. Any that turns up goes to the user for approval.
+- `docs/docs.md`: update the three anomalies' sections to say they can also be found in the sector at tier 1. Add no new section unless something surprises players.
+
+## Build order
+
+1. [ ] The anomaly host: a host interface with a chart run host and a sector host (system tag and memory), with every anomaly read of `ChartRun` going through it. Charts behave exactly as before. Tests: existing anomaly tests pass unchanged; a sector host stores and reads anomaly state in system memory; dialogs route through a sector host.
+2. [ ] The generation pass and settings: the theme generator, eligibility, the counts from widespread ruins, Remnant systems and inactive gates, the sector anomaly tag, the LunaLib toggles, and the on-load cleanup for a toggle or the domain switched off, proved with the test anomaly that places nothing. Tests: eligibility rules; counts follow the sector's features and are capped by eligible systems; toggles gate generation; the generator is added once; cleanup removes every entity of a switched-off anomaly and leaves the others.
+3. [ ] Excavation Sites in the sector: placement, derelict or Remnant guardians, tag inhibitor rewards from the sector loot context, no deliveries. Tests: placement splits the sites half on planets with ruins and half on planets without, with the extra one off ruins and a short group filled by the other; a site's dialog, shaft fight and raid work in a sector system; cleared sites stay cleared.
+4. [ ] Anomalous Debris in the sector: placement, tier 1 dormant fleets, `dressFaction` on load, engram drops. Tests: fleets stay neutral after load, waking turns one hostile, corrupting drops one engram.
+5. [ ] Spatial Breach in the sector: placement, replacement into unentered systems, hostile-only charging, sector cache loot. Tests: a collapse places one breach in an unentered system and none when every eligible system was entered; neutral fleets don't charge; caches hold no chart drops.
+6. [ ] The per-frame check, the chart-only wording review, en and zh_CN strings, `docs/docs.md`, `tools/editor_vocabulary.json` if new effects appear.
