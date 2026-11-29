@@ -1,4 +1,4 @@
-import { createTheme } from '@mantine/core';
+import { Combobox, createTheme } from '@mantine/core';
 
 export const editorTheme = createTheme({
   primaryColor: 'cyan',
@@ -6,4 +6,7 @@ export const editorTheme = createTheme({
   fontFamily: "'Space Grotesk', system-ui, sans-serif",
   fontFamilyMonospace: "'JetBrains Mono', ui-monospace, 'Courier New', monospace",
   headings: { fontFamily: "'Space Grotesk', system-ui, sans-serif" },
+  components: {
+    Combobox: Combobox.extend({ defaultProps: { keepMounted: false } }),
+  },
 });

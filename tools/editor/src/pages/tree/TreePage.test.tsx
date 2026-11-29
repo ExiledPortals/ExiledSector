@@ -107,6 +107,7 @@ describe('tree page', () => {
     window.dispatchEvent(new MouseEvent('pointerup'));
     expect(shipTreeStore.getState().selection.nodes).toEqual([nodeId]);
     expect(await screen.findByText('Connected to')).toBeTruthy();
+    expect(window.document.querySelectorAll('[role="option"]').length).toBe(0);
 
     commitField('X', '1234');
     expect(nodeById(shipTreeStore.getState().document, nodeId)?.x).toBe(1234);
