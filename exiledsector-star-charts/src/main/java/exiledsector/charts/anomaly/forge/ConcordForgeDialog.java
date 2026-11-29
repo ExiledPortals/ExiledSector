@@ -68,6 +68,7 @@ public class ConcordForgeDialog extends AnomalyDialog {
             dialog().dismiss();
             return;
         }
+        dialog().addOptionSelectedText(step);
         switch (step) {
             case OPEN_CHANNEL -> showSierra();
             case DOCK -> showEntityVisual(forge);
@@ -91,7 +92,7 @@ public class ConcordForgeDialog extends AnomalyDialog {
 
     private void takeEmitter() {
         options().clearOptions();
-        if (!ConcordForge.grant(text(), forge == null ? null : forge.getContainingLocation())) {
+        if (!ConcordForge.grant(text(), forge)) {
             narrate("silent");
             addLeaveOption();
             return;

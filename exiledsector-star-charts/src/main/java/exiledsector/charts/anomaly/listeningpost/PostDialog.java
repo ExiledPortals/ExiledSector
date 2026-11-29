@@ -120,6 +120,7 @@ public class PostDialog extends AnomalyDialog {
 
     @Override
     public void optionSelected(String optionText, Object optionData) {
+        dialog().addOptionSelectedText(optionData);
         if (raid.handles(optionData)) {
             raid.optionSelected(optionData);
             return;

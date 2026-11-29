@@ -134,6 +134,7 @@ public class RelayDialog extends AnomalyDialog {
 
     @Override
     public void optionSelected(String optionText, Object optionData) {
+        dialog().addOptionSelectedText(optionData);
         ChartRun run = ChartRuns.liveOwning(relay);
         if (RESTORE.equals(optionData) && run != null) {
             CargoAPI cargo = PlayerFleet.cargoOrNull();

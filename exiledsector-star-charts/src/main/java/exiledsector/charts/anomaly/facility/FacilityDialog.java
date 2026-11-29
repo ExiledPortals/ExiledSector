@@ -58,6 +58,7 @@ public class FacilityDialog extends PlanetSiteDialog {
 
     @Override
     public void optionSelected(String optionText, Object optionData) {
+        dialog().addOptionSelectedText(optionData);
         ChartRun run = run();
         FacilityStates.Stage stage = FacilityStates.stage(run);
         if (ENGAGE.equals(optionData) && stage == FacilityStates.Stage.GUARDED) {

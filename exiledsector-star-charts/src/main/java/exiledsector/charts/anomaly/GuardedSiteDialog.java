@@ -50,6 +50,7 @@ public abstract class GuardedSiteDialog extends AnomalyDialog {
 
     @Override
     public void optionSelected(String optionText, Object optionData) {
+        dialog().addOptionSelectedText(optionData);
         if (BEAT_DEFENDERS_CONTINUE.equals(optionData)) {
             showEntityVisual(site);
             showSite();

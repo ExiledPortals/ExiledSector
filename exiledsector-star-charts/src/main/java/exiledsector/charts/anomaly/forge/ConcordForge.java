@@ -35,11 +35,13 @@ public final class ConcordForge {
 
     public static final String EMITTER_ITEM_ID = "unique_concord_shift_emitter";
     public static final String FOUND_FLAG = "$exiledSector_concordEmitterFound";
+    static final String ENTITY_TYPE = ChartIds.PREFIX + "concord_forge_station";
     static final String FORGE_TAG = ChartIds.PREFIX + "concord_forge";
     static final String GHOST_TAG = ChartIds.PREFIX + "concord_forge_ghost";
     static final String ID_PREFIX = ChartIds.PREFIX + "concord_forge_";
     static final String NAME_KEY = DerelictForge.STATION.nameKey();
     static final float CHANCE = 0.05f;
+    static final String FORCED_DATA = "concord";
     static final long ROLL_SALT = 0x434f4e434f5244L;
     static final int GHOST_COUNT = 12;
     static final float GHOST_DANCE_SECONDS = 1_000_000f;
@@ -55,11 +57,12 @@ public final class ConcordForge {
     }
 
     static boolean replaces(AnomalyContentSite site) {
-        return replaces(site.random(ROLL_SALT), ConcordForge::available);
+        boolean forced = site.context() != null && FORCED_DATA.equals(site.context().anomalyData(DerelictForge.ANOMALY_ID));
+        return replaces(site.random(ROLL_SALT), forced, ConcordForge::available);
     }
 
-    static boolean replaces(Random roll, BooleanSupplier available) {
-        return roll.nextFloat() < CHANCE && available.getAsBoolean();
+    static boolean replaces(Random roll, boolean forced, BooleanSupplier available) {
+        return (forced || roll.nextFloat() < CHANCE) && available.getAsBoolean();
     }
 
     static boolean available() {
@@ -77,7 +80,7 @@ public final class ConcordForge {
     }
 
     static SectorEntityToken place(AnomalyContentSite site, ChartSites.Orbit orbit) {
-        SectorEntityToken forge = site.addEntity(ID_PREFIX + site.runId(), Translation.gameText(NAME_KEY), DerelictForge.ENTITY_TYPE, Factions.NEUTRAL,
+        SectorEntityToken forge = site.addEntity(ID_PREFIX + site.runId(), Translation.gameText(NAME_KEY), ENTITY_TYPE, Factions.NEUTRAL,
                 orbit);
         forge.addTag(FORGE_TAG);
         for (int i = 0; i < GHOST_COUNT; i++) {
@@ -107,7 +110,7 @@ public final class ConcordForge {
         return entity != null && entity.hasTag(FORGE_TAG);
     }
 
-    static boolean grant(TextPanelAPI text, LocationAPI location) {
+    static boolean grant(TextPanelAPI text, SectorEntityToken forge) {
         ItemDefinition emitter = emitter();
         CampaignFleetAPI playerFleet = PlayerFleet.orNull();
         MemoryAPI memory = sectorMemory();
@@ -119,8 +122,18 @@ public final class ConcordForge {
         AddRemoveCommodity.addItemGainText(given, 1, text);
         memory.set(FOUND_FLAG, true);
         LootTaken.report();
-        dismissGhosts(location);
+        silence(forge);
         return true;
+    }
+
+    static void silence(SectorEntityToken forge) {
+        if (forge == null) {
+            return;
+        }
+        if (forge.getCustomPlugin() instanceof ConcordForgePlugin glow) {
+            glow.silence();
+        }
+        dismissGhosts(forge.getContainingLocation());
     }
 
     static void dismissGhosts(LocationAPI location) {

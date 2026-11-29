@@ -44,6 +44,7 @@ public class PhaseGateDialog extends BaseDialogPlugin {
 
     @Override
     public void optionSelected(String optionText, Object optionData) {
+        dialog().addOptionSelectedText(optionData);
         if (!CANCEL.equals(optionData)) {
             dialog().dismiss();
             return;

@@ -118,6 +118,7 @@ public class DormantFleetDialog extends AnomalyDialog {
 
     @Override
     public void optionSelected(String optionText, Object optionData) {
+        dialog().addOptionSelectedText(optionData);
         CampaignFleetAPI playerFleet = PlayerFleet.orNull();
         if (playerFleet == null) {
             dialog().dismiss();

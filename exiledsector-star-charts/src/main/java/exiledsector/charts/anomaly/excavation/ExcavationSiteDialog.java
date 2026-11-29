@@ -218,6 +218,7 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
 
     @Override
     public void optionSelected(String optionText, Object optionData) {
+        dialog().addOptionSelectedText(optionData);
         ExcavationSite site = site();
         boolean openShaft = site != null && site.hasOpenShaft();
         boolean canGoDown = openShaft && hasExcavationShips(PlayerFleet.orNull(), ExcavationRules.maxShipSize(tuning()));

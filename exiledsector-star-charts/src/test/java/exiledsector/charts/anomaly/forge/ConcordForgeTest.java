@@ -8,6 +8,7 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ghosts.BaseSensorGhost;
 import exiledsector.MockSector;
+import exiledsector.ProjectFiles;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
@@ -20,6 +21,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -35,7 +38,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ConcordForgeTest {
@@ -107,9 +112,11 @@ class ConcordForgeTest {
             }
         };
 
-        assertTrue(ConcordForge.replaces(hit, () -> true));
-        assertFalse(ConcordForge.replaces(hit, () -> false));
-        assertFalse(ConcordForge.replaces(miss, () -> true));
+        assertTrue(ConcordForge.replaces(hit, false, () -> true));
+        assertFalse(ConcordForge.replaces(hit, false, () -> false));
+        assertFalse(ConcordForge.replaces(miss, false, () -> true));
+        assertTrue(ConcordForge.replaces(miss, true, () -> true));
+        assertFalse(ConcordForge.replaces(miss, true, () -> false));
     }
 
     @Test
@@ -146,6 +153,31 @@ class ConcordForgeTest {
 
         assertTrue(ghosts().isEmpty());
         assertEquals(List.of(other), scripts);
+    }
+
+    @Test
+    void theForgeIsAStationTypeOfItsOwnThatGlowsBelowItsSprite() throws Exception {
+        place();
+
+        verify(system).addCustomEntity(any(), any(), eq(ConcordForge.ENTITY_TYPE), any());
+        String entities = Files.readString(ProjectFiles.projectRoot().resolve("data/config/custom_entities.json"), StandardCharsets.UTF_8);
+        int spec = entities.indexOf("\"" + ConcordForge.ENTITY_TYPE + "\":{");
+        assertTrue(spec >= 0);
+        String body = entities.substring(spec, entities.indexOf('}', spec));
+        assertTrue(body.contains("\"pluginClass\":\"" + ConcordForgePlugin.class.getName() + "\""), body);
+        assertTrue(body.contains("BELOW_STATIONS"), body);
+    }
+
+    @Test
+    void takingTheEmitterSilencesTheGlowAndSendsTheGhostsAway() {
+        SectorEntityToken forge = place();
+        ConcordForgePlugin glow = new ConcordForgePlugin();
+        when(forge.getCustomPlugin()).thenReturn(glow);
+
+        ConcordForge.silence(forge);
+
+        assertTrue(glow.silenced());
+        assertTrue(ghosts().isEmpty());
     }
 
     @Test
