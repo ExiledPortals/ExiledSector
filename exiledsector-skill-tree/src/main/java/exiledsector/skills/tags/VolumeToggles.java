@@ -5,7 +5,7 @@ import exiledsector.compat.IxBattlegroupCompat;
 import exiledsector.compat.LostSectorCompat;
 import exiledsector.compat.NightcrossCompat;
 import exiledsector.compat.RandomAssortmentCompat;
-import exiledsector.compat.SecretsOfTheFrontierVolumes;
+import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.compat.TaniaCompat;
 import exiledsector.items.ItemVolumes;
 
@@ -66,7 +66,7 @@ public final class VolumeToggles {
         disabled.addAll(disabledRequiredModVolumes(IX_BATTLEGROUP_VOLUMES, ModSettings.stringOr(IX_BATTLEGROUP_FIELD_ID, AUTO),
                 IxBattlegroupCompat.isModEnabled()));
         disabled.addAll(disabledRequiredModVolumes(SECRETS_OF_THE_FRONTIER_VOLUMES, ModSettings.stringOr(SECRETS_OF_THE_FRONTIER_FIELD_ID, AUTO),
-                SecretsOfTheFrontierVolumes.isModEnabled()));
+                SecretsOfTheFrontierCompat.TARGET.isEnabled()));
         return Set.copyOf(disabled);
     }
 
@@ -84,7 +84,7 @@ public final class VolumeToggles {
             return IxBattlegroupCompat.isModEnabled();
         }
         if (SECRETS_OF_THE_FRONTIER_VOLUMES.contains(volume)) {
-            return SecretsOfTheFrontierVolumes.isModEnabled();
+            return SecretsOfTheFrontierCompat.TARGET.isEnabled();
         }
         return !TANIA_VOLUMES.contains(volume) || TaniaCompat.isModEnabled();
     }

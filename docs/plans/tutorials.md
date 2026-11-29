@@ -75,8 +75,7 @@ Each step lists its title, what it highlights, then the box text. Values in brac
    Template Mode: toggle this on to plan out a set of nodes for this ship. Saving after you've planned keeps all your planned nodes in the template.
    Auto-Allocate: Toggling this on immediately allocates as many nodes as it can. While toggled on, it will also automatically allocate the next node in the template when the ship levels up.
 9. Switching Ships. Highlights the ship card.
-   Click the ship card to switch to another ship's tree.
-   The hotkey sentence (jumping to the next ship with free allocations) is left out until those hotkeys exist.
+   Click the ship card to switch to another ship's tree. There are configurable hotkeys which let you jump to the next ship with free allocations.
 
 Integration (click and hold an allocated node to spend story points) is left out: nothing is allocated yet, and its tooltip hint already explains it.
 

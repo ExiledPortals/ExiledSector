@@ -12,7 +12,7 @@ import com.fs.starfarer.api.impl.campaign.rulecmd.BaseCommandPlugin;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
-import exiledsector.compat.SecretsOfTheFrontierVolumes;
+import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.i18n.Translation;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
@@ -57,7 +57,7 @@ public final class ExiledSectorSierraTinker extends BaseCommandPlugin {
     private final BooleanSupplier melodicEnabled;
 
     public ExiledSectorSierraTinker() {
-        this(new Random(), SecretsOfTheFrontierVolumes::isModEnabled);
+        this(new Random(), SecretsOfTheFrontierCompat.TARGET::isEnabled);
     }
 
     ExiledSectorSierraTinker(Random random, BooleanSupplier melodicEnabled) {

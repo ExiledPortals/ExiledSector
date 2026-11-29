@@ -21,6 +21,7 @@ public final class SecretsOfTheFrontierCompat {
     static final String CONCORD_SHIFT_SYSTEM_ID = "sotf_concordshift";
     public static final String SIERRA_PERSON_ID = "sotf_sierra";
     public static final String FORGESHIP_SUBMARKET = "sotf_forgeshipmarket";
+    static final String WAYWARD_STAR_WON_FLAG = "$sotf_WSCombatWon";
     static final List<String> PHASE_CONCORD_HULL_MOD_IDS = List.of("sotf_sierrasconcord", "sotf_eidolonsconcord", "sotf_sirensconcord");
     static final List<String> CONCORD_AUGMENT_HULL_MOD_IDS = List.of("sotf_serenity", "sotf_fervor", "sotf_wispersong", "sotf_soulbond");
 
@@ -53,6 +54,11 @@ public final class SecretsOfTheFrontierCompat {
         CampaignUIAPI campaignUI = sector == null ? null : sector.getCampaignUI();
         InteractionDialogAPI dialog = campaignUI == null ? null : campaignUI.getCurrentInteractionDialog();
         return dialog != null && dialog.getPlugin() != null && isFlashbackEncounter(dialog.getPlugin().getContext());
+    }
+
+    public static boolean wonWaywardStar() {
+        SectorAPI sector = Global.getSector();
+        return sector != null && sector.getMemoryWithoutUpdate().contains(WAYWARD_STAR_WON_FLAG);
     }
 
     static List<String> missingFeatures() {

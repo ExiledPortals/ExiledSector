@@ -21,6 +21,7 @@ public final class ShipTreeDecorations {
         SlipstreamShade abyssShade = AbyssalDepth.shadeOf(SkillTree.getAllNodes().values());
         Set<String> concealedVolumes = HyperspaceAnchor.lockedVolumes(SkillTree.getAllNodes().values(), SkillNode::getVolume, nodeConcealed);
         return TreeDecorations.of(SkillTree.getDecorations().outsideVolumes(concealedVolumes), List.of(FactionFleetRenderer.forActiveTree(nodeHidden, stationOrbit),
+                MelodicGhostDance.forActiveTree(nodeHidden),
                 new SlipstreamDecoration(new SlipstreamSky(TreeSlipstreamRoutes.forActiveTree(abyssShade), abyssShade, SlipstreamSky.Pace.RARE, new Random()))));
     }
 }

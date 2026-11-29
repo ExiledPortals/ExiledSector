@@ -289,7 +289,7 @@
     "ui.tutorial.skillTree.templates.title": "模板",
     "ui.tutorial.skillTree.templates.body": "为每艘舰船配置技能树可能工作量很大。模板可以让这件事更轻松。\n\n保存：将当前布局保存为模板。\n载入：将已保存的模板载入到这艘舰船。每艘舰船只能应用一个模板。\n模板模式：开启后可为这艘舰船规划一组节点。规划完成后保存，模板中会保留你规划的所有节点。\n自动分配：开启后会立即分配尽可能多的节点。保持开启时，舰船升级时还会自动分配模板中的下一个节点。",
     "ui.tutorial.skillTree.ships.title": "切换舰船",
-    "ui.tutorial.skillTree.ships.body": "点击舰船卡片可切换到另一艘舰船的技能树。",
+    "ui.tutorial.skillTree.ships.body": "点击舰船卡片可切换到另一艘舰船的技能树。可配置的快捷键可让你跳转到下一艘有空余分配的舰船。",
     "ui.template.button.save": "保存",
     "ui.template.button.load": "加载",
     "ui.template.button.mode": "模板模式",
