@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetAssignment;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
+import exiledsector.PlayerFleet;
 import exiledsector.charts.anomaly.debris.DormantFleets;
 import exiledsector.charts.content.ChartFleetMarks;
 import exiledsector.charts.content.ChartFleetOrders;
@@ -21,12 +22,17 @@ final class BreachCharge {
     }
 
     static void rally(LocationAPI location, SectorEntityToken breach, boolean wakesAnomalousFleets) {
+        rally(location, breach, wakesAnomalousFleets, false);
+    }
+
+    static void rally(LocationAPI location, SectorEntityToken breach, boolean wakesAnomalousFleets, boolean onlyHostileFleets) {
         String chargingText = null;
+        CampaignFleetAPI player = onlyHostileFleets ? PlayerFleet.orNull() : null;
         for (CampaignFleetAPI fleet : location.getFleets()) {
             if (wakesAnomalousFleets && DormantFleets.isDormant(fleet)) {
                 DormantFleets.wake(fleet);
             }
-            if (canCharge(fleet)) {
+            if (canCharge(fleet) && (!onlyHostileFleets || player != null && fleet.isHostileTo(player))) {
                 if (chargingText == null) {
                     chargingText = Translation.gameText("chart.anomaly.spatial_breach.fleet.charging");
                 }

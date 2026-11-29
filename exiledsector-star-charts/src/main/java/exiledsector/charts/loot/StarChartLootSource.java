@@ -12,6 +12,7 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
 import exiledsector.Seeds;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.LootShaper;
 import exiledsector.charts.anomaly.breach.EventHorizon;
@@ -22,7 +23,6 @@ import exiledsector.items.ItemData;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.charts.run.ChartRun;
-import exiledsector.charts.run.ChartRuns;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.BattleLootRates;
 import exiledsector.loot.DropOrigin;
@@ -261,7 +261,7 @@ public final class StarChartLootSource implements LootSource {
     }
 
     public static ChartDrops.Rolled salvageLoot(SectorAPI sector, SectorEntityToken salvageEntity) {
-        if (sector == null) {
+        if (sector == null || salvageEntity == null || salvageEntity.hasTag(ChartIds.SECTOR_ANOMALY_TAG)) {
             return ChartDrops.Rolled.NONE;
         }
         try {
@@ -329,7 +329,8 @@ public final class StarChartLootSource implements LootSource {
     private static ItemData shapedByRunAnomalies(SectorAPI sector, ItemData item, LocationAPI location, Predicate<RolledModifier> alreadyLucky) {
         List<LootShaper> anomalies;
         try {
-            anomalies = ChartAnomalies.inRun(ChartRuns.liveIn(location), LootShaper.class);
+            AnomalyRun host = AnomalyRun.in(location);
+            anomalies = host == null ? List.of() : ChartAnomalies.among(host.anomalyIds(), LootShaper.class);
         } catch (RuntimeException e) {
             LOG.error("[ExiledSector] Checking which anomalies shape a drop failed", e);
             return item;

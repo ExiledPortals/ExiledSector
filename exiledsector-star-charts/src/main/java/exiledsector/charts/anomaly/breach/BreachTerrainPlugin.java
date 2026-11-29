@@ -17,7 +17,9 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.generation.ChartGenContext;
+import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.CircularAnomalyTerrain;
+import exiledsector.charts.anomaly.SectorAnomalyHost;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunEffects;
 import exiledsector.charts.run.ChartRuns;
@@ -296,7 +298,7 @@ public class BreachTerrainPlugin extends CircularAnomalyTerrain {
         if (growth().isCollapsing(secondsOpen)) {
             dissolveCaches(location);
         }
-        BreachCharge.rally(location, entity, wakesAnomalousFleets);
+        BreachCharge.rally(location, entity, wakesAnomalousFleets, inSector());
         if (incursionStage != BreachIncursion.NONE && location instanceof StarSystemAPI system) {
             BreachIncursion.Spawn spawn = new BreachIncursion.Spawn(runId, tier, runContext(), seed, new Vector2f(incursionX, incursionY));
             incursionStage = BreachIncursion.update(incursionStage, system, spawn, entity.getLocation(), radius, growth().isCollapsing(secondsOpen));
@@ -337,8 +339,15 @@ public class BreachTerrainPlugin extends CircularAnomalyTerrain {
         }
     }
 
+    boolean inSector() {
+        return ChartIds.isSectorHostId(runId);
+    }
+
     void markCache(SectorEntityToken cache) {
         cache.addTag(SpatialBreach.CACHE_TAG);
+        if (inSector()) {
+            SectorAnomalyHost.tagEntity(cache, SpatialBreach.ANOMALY_ID);
+        }
         MemoryAPI memory = cache.getMemoryWithoutUpdate();
         if (cacheItemBonus != 0f) {
             memory.set(SpatialBreach.ITEM_MULT_KEY, cacheItemMult());
@@ -414,6 +423,9 @@ public class BreachTerrainPlugin extends CircularAnomalyTerrain {
             location.removeEntity(core);
         }
         location.removeEntity(entity);
+        if (inSector() && location instanceof StarSystemAPI system) {
+            SpatialBreachSectorBreaches.INSTANCE.collapsed(Global.getSector(), system);
+        }
     }
 
     public static void liftFrom(CampaignFleetAPI fleet) {
