@@ -4,10 +4,10 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.SettlingDust;
 import exiledsector.charts.loot.ChartCraftingPools;
 import exiledsector.charts.loot.ChartLootContext;
-import exiledsector.charts.run.ChartRun;
 import exiledsector.items.crafting.material.Engram;
 import exiledsector.items.crafting.material.Engrams;
 import exiledsector.items.crafting.material.MaterialItems;
@@ -24,15 +24,16 @@ public final class ExcavationLoot {
     private ExcavationLoot() {
     }
 
-    public static CargoAPI raidCargo(ChartRun run, float share, Random random) {
-        return raidCargo(run, share, 0f, random);
+    public static CargoAPI raidCargo(AnomalyRun host, float share, Random random) {
+        return raidCargo(host, share, 0f, random);
     }
 
-    static CargoAPI raidCargo(ChartRun run, float share, float deliveryPercent, Random random) {
+    static CargoAPI raidCargo(AnomalyRun host, float share, float deliveryPercent, Random random) {
         CargoAPI cargo = Global.getFactory().createCargo(true);
-        ChartLootContext loot = ChartLootContext.of(run);
+        ChartLootContext loot = host == null ? ChartLootContext.of(null) : host.loot();
         ExcavationTuning tuning = ExcavationTuning.of(loot.effects());
-        float quantityPercent = ExcavationRules.inhibitorQuantityPercent(tuning, false, SettlingDust.stacks(run)) + deliveryPercent;
+        float quantityPercent = ExcavationRules.inhibitorQuantityPercent(tuning, false, SettlingDust.stacks(host == null ? null : host.run()))
+                + deliveryPercent;
         float expectedInhibitors = expectedInhibitors(ExcavationRules.raidInhibitors(tuning), loot, quantityPercent, share);
         tagInhibitors(expectedInhibitors, loot, random).forEach((itemId, quantity) -> MaterialItems.add(cargo, itemId, quantity));
         return cargo;

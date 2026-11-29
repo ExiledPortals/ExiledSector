@@ -17,6 +17,8 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import exiledsector.charts.anomaly.AnomalyRun;
+import exiledsector.charts.anomaly.AnomalyState;
 import exiledsector.charts.anomaly.ChartRaid;
 import exiledsector.charts.anomaly.PlanetSiteDialog;
 import exiledsector.charts.run.ChartRun;
@@ -51,16 +53,25 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
         this.planetMenu = planetMenu;
     }
 
-    static ExcavationSite surveyedSiteAt(ChartRun run, SectorEntityToken target) {
-        if (run == null || !(target instanceof PlanetAPI planet) || planet.isStar() || !ExcavationSites.fullySurveyed(planet)) {
+    static ExcavationSite surveyedSiteAt(AnomalyRun host, SectorEntityToken target) {
+        if (host == null || !(target instanceof PlanetAPI planet) || planet.isStar() || !ExcavationSites.fullySurveyed(planet)) {
             return null;
         }
-        return ExcavationStates.at(run, planet.getId());
+        return ExcavationStates.at(ExcavationStates.of(host), planet.getId());
+    }
+
+    private static AnomalyRun hostOf(ChartRun run, InteractionDialogAPI dialog) {
+        SectorEntityToken target = dialog.getInteractionTarget();
+        return AnomalyRun.of(run, target == null ? null : target.getContainingLocation());
     }
 
     public static boolean addPlanetOption(ChartRun run, InteractionDialogAPI dialog) {
+        return addPlanetOptionIn(hostOf(run, dialog), dialog);
+    }
+
+    public static boolean addPlanetOptionIn(AnomalyRun host, InteractionDialogAPI dialog) {
         SectorEntityToken planet = dialog.getInteractionTarget();
-        ExcavationSite site = surveyedSiteAt(run, planet);
+        ExcavationSite site = surveyedSiteAt(host, planet);
         if (site == null) {
             return false;
         }
@@ -69,7 +80,7 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
             VanillaText.plainPara(dialog.getTextPanel(), clearedText(planetName));
             return true;
         }
-        boolean scouted = ExcavationStates.scouted(run, site);
+        boolean scouted = ExcavationStates.scouted(ExcavationStates.of(host), site);
         String descriptionKey = scouted ? descriptionKey(site.access()) : "chart.anomaly.excavation_sites.dialog.found";
         VanillaText.plainPara(dialog.getTextPanel(), I18n.forGameText(() -> Translation.msg(descriptionKey).arg("planet", planetName).text()));
         OptionPanelAPI options = dialog.getOptionPanel();
@@ -81,7 +92,11 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
     }
 
     public static boolean openFromPlanet(ChartRun run, InteractionDialogAPI dialog) {
-        ExcavationSite site = surveyedSiteAt(run, dialog.getInteractionTarget());
+        return openFromPlanetIn(hostOf(run, dialog), dialog);
+    }
+
+    public static boolean openFromPlanetIn(AnomalyRun host, InteractionDialogAPI dialog) {
+        ExcavationSite site = surveyedSiteAt(host, dialog.getInteractionTarget());
         if (site == null || site.cleared()) {
             return false;
         }
@@ -130,12 +145,16 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
         return SCOUTED_KEY_PREFIX + access.name().toLowerCase(Locale.ROOT);
     }
 
+    private AnomalyState state() {
+        return ExcavationStates.of(host());
+    }
+
     private ExcavationSite site() {
-        return ExcavationStates.at(run(), planet().getId());
+        return ExcavationStates.at(state(), planet().getId());
     }
 
     private ExcavationTuning tuning() {
-        return ExcavationTuning.ofRun(run());
+        return ExcavationTuning.ofHost(host());
     }
 
     @Override
@@ -153,7 +172,7 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
             return;
         } else {
             secondCavernOffered = false;
-            if (ExcavationStates.scout(run(), site)) {
+            if (ExcavationStates.scout(state(), site)) {
                 describeFirstSighting(text, site);
             }
             VanillaText.addPara(text, findsLine(), Misc.getTextColor());
@@ -186,7 +205,7 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
             options.setEnabled(goOption, false);
             options.setTooltip(goOption, Translation.gameText(noShipsKey));
         }
-        if (ExcavationCorruption.offered(run(), tuning(), planet())) {
+        if (ExcavationCorruption.offeredBy(host(), tuning(), planet())) {
             ExcavationCorruption.addOption(options, corruptOption, hasShips, noShipsKey, PlayerFleet.orNull());
         }
     }
@@ -216,7 +235,7 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
             closeOpenShaft();
             showMain();
         } else if (RAID_OPTION.equals(optionData) && site != null && site.hasCollapsedShaft() && !secondCavernOffered) {
-            raid.launch(dialog(), run().tier(), ExcavationDeliveries.raidDifficultyMult(planet()), site.seed() * 31L, this::objectives);
+            raid.launch(dialog(), host().tier(), ExcavationDeliveries.raidDifficultyMult(planet()), site.seed() * 31L, this::objectives);
         } else if (BACK.equals(optionData)) {
             backToPlanet();
         } else {
@@ -240,16 +259,16 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
     }
 
     private void descend(ExcavationSite site, ExcavationGuardians guardians, boolean corrupt) {
-        ChartRun run = run();
+        AnomalyRun host = host();
         ExcavationGuardians going = guardians;
         if (corrupt) {
-            if (!ExcavationCorruption.offered(run, tuning(), planet()) || !ExcavationCorruption.pay(PlayerFleet.orNull())) {
+            if (!ExcavationCorruption.offeredBy(host, tuning(), planet()) || !ExcavationCorruption.pay(PlayerFleet.orNull())) {
                 showMain();
                 return;
             }
             going = guardians.asCorrupted();
         }
-        CampaignFleetAPI fleet = ExcavationFleets.fleetFor(planet(), run, site, going);
+        CampaignFleetAPI fleet = ExcavationFleets.fleetFor(planet(), host, site, going);
         if (fleet == null) {
             VanillaText.plainPara(text(), Translation.gameText("chart.anomaly.excavation_sites.dialog.silent"));
             closeOpenShaft();
@@ -283,15 +302,15 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
     private void closeOpenShaft() {
         secondCavernOffered = false;
         ExcavationFleets.forget(planet());
-        ExcavationStates.clearShaft(run(), site(), ExcavationSite.Access.OPEN);
+        ExcavationStates.clearShaft(state(), site(), ExcavationSite.Access.OPEN);
     }
 
     List<GroundRaidObjectivePlugin> objectives() {
         List<GroundRaidObjectivePlugin> objectives = new ArrayList<>();
-        ChartRun run = run();
-        ExcavationSite site = ExcavationStates.standingAt(run, planet().getId());
+        AnomalyRun host = host();
+        ExcavationSite site = ExcavationStates.standingAt(ExcavationStates.of(host), planet().getId());
         if (site != null && site.hasCollapsedShaft()) {
-            objectives.add(new ExcavationSiteObjective(planet().getMarket(), site, ChartRaid.danger(run.tier()), raid::effectiveness));
+            objectives.add(new ExcavationSiteObjective(planet().getMarket(), site, ChartRaid.danger(host.tier()), raid::effectiveness));
         }
         return objectives;
     }

@@ -1,5 +1,6 @@
 package exiledsector.charts.anomaly.excavation;
 
+import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartRun;
@@ -28,5 +29,9 @@ public record ExcavationTuning(boolean openShafts, boolean collapsedShafts, bool
 
     public static ExcavationTuning ofRun(ChartRun run) {
         return run == null ? NONE : of(ChartRunEffects.contextOf(run));
+    }
+
+    public static ExcavationTuning ofHost(AnomalyRun host) {
+        return host == null ? NONE : of(host.context());
     }
 }

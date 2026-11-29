@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.OptionPanelAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import exiledsector.charts.anomaly.debris.AnomalousDebris;
 import exiledsector.charts.anomaly.debris.DormantFleetDialog;
+import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
@@ -20,7 +21,11 @@ final class ExcavationCorruption {
     }
 
     static boolean offered(ChartRun run, ExcavationTuning tuning, SectorEntityToken planet) {
-        return run != null && tuning.corruptibleGuardians() && run.anomalyIds().contains(AnomalousDebris.ANOMALY_ID)
+        return offeredBy(AnomalyRun.of(run, planet == null ? null : planet.getContainingLocation()), tuning, planet);
+    }
+
+    static boolean offeredBy(AnomalyRun host, ExcavationTuning tuning, SectorEntityToken planet) {
+        return host != null && tuning.corruptibleGuardians() && host.anomalyIds().contains(AnomalousDebris.ANOMALY_ID)
                 && !ExcavationFleets.isHeld(planet);
     }
 

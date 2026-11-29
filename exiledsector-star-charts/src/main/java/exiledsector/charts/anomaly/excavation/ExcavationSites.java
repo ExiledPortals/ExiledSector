@@ -96,7 +96,7 @@ public final class ExcavationSites implements LayoutShaper, ContentPlacer, RunPa
     @Override
     public String intelText(AnomalyRun run) {
         List<StyledText> planets = new ArrayList<>();
-        for (ExcavationSite site : ExcavationStates.standing(run.run())) {
+        for (ExcavationSite site : ExcavationStates.standing(ExcavationStates.of(run))) {
             SectorEntityToken planet = run.system().getEntityById(site.planetId());
             if (fullySurveyed(planet)) {
                 planets.add(StyledText.styled(planet.getName(), Style.HIGHLIGHT));

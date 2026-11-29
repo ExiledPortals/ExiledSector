@@ -1,5 +1,6 @@
 package exiledsector.charts.anomaly.excavation;
 
+import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.BattleCreationContext;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
@@ -8,6 +9,8 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.mission.FleetSide;
+import exiledsector.PlayerFleet;
+import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.run.ChartRuns;
 import org.apache.log4j.Logger;
 
@@ -42,7 +45,9 @@ public class ExcavationBattlePlugin extends BaseEveryFrameCombatPlugin {
     }
 
     static ExcavationTuning liveTuning() {
-        return ExcavationTuning.ofRun(ChartRuns.live());
+        CampaignFleetAPI playerFleet = PlayerFleet.orNull();
+        AnomalyRun sectorHost = playerFleet == null ? null : AnomalyRun.inSector(playerFleet.getContainingLocation());
+        return sectorHost != null ? ExcavationTuning.ofHost(sectorHost) : ExcavationTuning.ofRun(ChartRuns.live());
     }
 
     private void checkField(CombatEngineAPI engine) {

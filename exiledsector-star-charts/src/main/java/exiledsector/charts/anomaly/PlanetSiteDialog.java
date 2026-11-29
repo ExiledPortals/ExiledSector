@@ -35,6 +35,10 @@ public abstract class PlanetSiteDialog extends AnomalyDialog {
         return ChartRuns.liveIn(planet.getContainingLocation());
     }
 
+    protected final AnomalyRun host() {
+        return AnomalyRun.in(planet.getContainingLocation());
+    }
+
     protected final void fightHeldGuards(CampaignFleetAPI guards, EncounterFactory encounterFactory, Runnable onCleared) {
         encounter = encounterFactory.create(leaving -> returnFromFight(leaving, guards, onCleared));
         AnomalyEncounters.engage(dialog(), guards, encounter);

@@ -7,8 +7,9 @@ import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.MarketCMD.RaidDangerLe
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.i18n.Translation;
+import exiledsector.charts.anomaly.AnomalyRun;
+import exiledsector.charts.anomaly.AnomalyState;
 import exiledsector.charts.anomaly.ChartRaidObjective;
-import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.ui.VanillaText;
 
@@ -42,19 +43,25 @@ public class ExcavationSiteObjective extends ChartRaidObjective {
 
     @Override
     protected CargoAPI take(Random random) {
-        ChartRun run = ChartRuns.live();
-        ExcavationSite current = run == null ? null : ExcavationStates.standingAt(run, site.planetId());
+        SectorEntityToken planet = getMarket() == null ? null : getMarket().getPrimaryEntity();
+        AnomalyRun host = hostOf(planet);
+        AnomalyState state = ExcavationStates.of(host);
+        ExcavationSite current = host == null ? null : ExcavationStates.standingAt(state, site.planetId());
         if (current == null || !current.hasCollapsedShaft()) {
             return null;
         }
         float share = ExcavationRules.raidShare((float) raidEffectiveness.getAsDouble());
-        SectorEntityToken planet = getMarket() == null ? null : getMarket().getPrimaryEntity();
-        CargoAPI cargo = ExcavationLoot.raidCargo(run, share, ExcavationDeliveries.lootPercent(planet), random);
+        CargoAPI cargo = ExcavationLoot.raidCargo(host, share, ExcavationDeliveries.lootPercent(planet), random);
         CargoAPI delivered = ExcavationDeliveries.takeCache(planet);
         if (delivered != null) {
             cargo.addAll(delivered);
         }
-        ExcavationStates.clearShaft(run, current, ExcavationSite.Access.COLLAPSED);
+        ExcavationStates.clearShaft(state, current, ExcavationSite.Access.COLLAPSED);
         return cargo;
+    }
+
+    static AnomalyRun hostOf(SectorEntityToken planet) {
+        AnomalyRun host = planet == null ? null : AnomalyRun.in(planet.getContainingLocation());
+        return host != null ? host : AnomalyRun.of(ChartRuns.live(), null);
     }
 }

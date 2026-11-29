@@ -7,9 +7,8 @@ import com.fs.starfarer.api.impl.campaign.rulecmd.BaseCommandPlugin;
 import com.fs.starfarer.api.impl.campaign.rulecmd.FireAll;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.charts.StarChartSettings;
+import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.excavation.ExcavationSiteDialog;
-import exiledsector.charts.run.ChartRun;
-import exiledsector.charts.run.ChartRuns;
 
 import java.util.List;
 import java.util.Map;
@@ -35,17 +34,17 @@ public final class ExiledSectorExcavationOption extends BaseCommandPlugin {
             return false;
         }
         SectorEntityToken target = dialog.getInteractionTarget();
-        ChartRun run = target == null ? null : ChartRuns.liveIn(target.getContainingLocation());
+        AnomalyRun run = target == null ? null : AnomalyRun.in(target.getContainingLocation());
         if (run == null) {
             return false;
         }
         if (params != null && !params.isEmpty() && OPEN.equals(params.get(0).getString(memoryMap))) {
-            if (!ExcavationSiteDialog.openFromPlanet(run, dialog)) {
+            if (!ExcavationSiteDialog.openFromPlanetIn(run, dialog)) {
                 dialog.getOptionPanel().clearOptions();
                 FireAll.fire(null, dialog, memoryMap, ExiledSectorAtlasOption.POPULATE_OPTIONS);
             }
             return true;
         }
-        return ExcavationSiteDialog.addPlanetOption(run, dialog);
+        return ExcavationSiteDialog.addPlanetOptionIn(run, dialog);
     }
 }

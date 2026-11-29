@@ -9,6 +9,7 @@ import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.HeldGuards;
 import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.content.ChartContentPlanner;
@@ -16,8 +17,6 @@ import exiledsector.charts.content.ChartFleetMarks;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.loot.ChartFleetLedger;
-import exiledsector.charts.run.ChartRun;
-import exiledsector.charts.run.ChartRunEffects;
 
 import java.util.Random;
 
@@ -34,8 +33,8 @@ public final class ExcavationFleets {
     private ExcavationFleets() {
     }
 
-    public static CampaignFleetAPI fleetFor(SectorEntityToken planet, ChartRun run, ExcavationSite site, ExcavationGuardians guardians) {
-        return HeldGuards.held(planet, SITE_FLEET_KEY, () -> ExcavationDeliveries.withDeliveries(planet, create(run, site, guardians), guardians));
+    public static CampaignFleetAPI fleetFor(SectorEntityToken planet, AnomalyRun host, ExcavationSite site, ExcavationGuardians guardians) {
+        return HeldGuards.held(planet, SITE_FLEET_KEY, () -> ExcavationDeliveries.withDeliveries(planet, create(host, site, guardians), guardians));
     }
 
     public static boolean isHeld(SectorEntityToken planet) {
@@ -47,15 +46,15 @@ public final class ExcavationFleets {
         ExcavationDeliveries.dropWaiting(planet);
     }
 
-    static CampaignFleetAPI create(ChartRun run, ExcavationSite site, ExcavationGuardians guardians) {
+    static CampaignFleetAPI create(AnomalyRun host, ExcavationSite site, ExcavationGuardians guardians) {
         Random random = new Random(site.seed() ^ (guardians.secondCavern() ? SECOND_CAVERN_SALT : FLEET_SALT));
-        ChartGenContext context = ChartRunEffects.contextOf(run);
+        ChartGenContext context = host.context();
         ExcavationTuning tuning = ExcavationTuning.of(context);
-        ChartTier tier = ChartAnomalyFleets.tier(run.tier(), context);
+        ChartTier tier = ChartAnomalyFleets.tier(host.tier(), context);
         float fleetSize = ExcavationRules.guardianFleetSize(tier, guardians, tuning);
         int maxShipSize = ExcavationRules.maxShipSize(tuning);
-        boolean derelict = random.nextFloat() < ExcavationRules.DERELICT_CHANCE || run.contentFaction() == null;
-        CampaignFleetAPI fleet = derelict ? null : build(run.contentFaction(), tier, fleetSize, maxShipSize, random, true);
+        boolean derelict = random.nextFloat() < ExcavationRules.DERELICT_CHANCE || host.contentFaction() == null;
+        CampaignFleetAPI fleet = derelict ? null : build(host.contentFaction(), tier, fleetSize, maxShipSize, random, true);
         if (fleet == null) {
             derelict = true;
             fleet = build(Factions.DERELICT, tier, fleetSize, maxShipSize, random, false);
@@ -64,7 +63,7 @@ public final class ExcavationFleets {
             return null;
         }
         fleet.setName(Translation.gameText(fleetNameKey(derelict, guardians)));
-        ChartAnomalyFleets.prepare(fleet, run.runId(), run.tier(), random.nextLong(), false, context);
+        ChartAnomalyFleets.prepare(fleet, host.runId(), host.tier(), random.nextLong(), false, context);
         ChartFleetLedger.recordStart(fleet);
         MemoryAPI memory = fleet.getMemoryWithoutUpdate();
         ChartFleetMarks.setStrengthBonus(memory, ExcavationRules.strengthBonus(fleetSize, guardians.corrupted()));

@@ -210,7 +210,7 @@ public final class ChartAnomalies {
         if (run == null) {
             return null;
         }
-        List<RunParticipant> participants = inRun(run.run(), RunParticipant.class);
+        List<RunParticipant> participants = among(run.anomalyIds(), RunParticipant.class);
         int previousIndex = participants.indexOf(previous);
         if (previous != null && previousIndex < 0) {
             return null;
@@ -235,26 +235,26 @@ public final class ChartAnomalies {
     }
 
     public static void checkRun(SectorAPI sector, AnomalyRun run) {
-        for (RunParticipant anomaly : inRun(run.run(), RunParticipant.class)) {
+        for (RunParticipant anomaly : among(run.anomalyIds(), RunParticipant.class)) {
             runSafely(anomaly, "run check", () -> anomaly.checkRun(sector, run));
         }
     }
 
     public static void fleetGone(AnomalyRun run, CampaignFleetAPI fleet) {
-        for (RunParticipant anomaly : inRun(run.run(), RunParticipant.class)) {
+        for (RunParticipant anomaly : among(run.anomalyIds(), RunParticipant.class)) {
             runSafely(anomaly, "fleet check", () -> anomaly.fleetGone(run, fleet));
         }
     }
 
     public static List<String> intelLines(AnomalyRun run) {
         List<String> lines = new ArrayList<>();
-        for (RunParticipant anomaly : inRun(run.run(), RunParticipant.class)) {
+        for (RunParticipant anomaly : among(run.anomalyIds(), RunParticipant.class)) {
             String line = askSafely(anomaly, "intel", () -> anomaly.intelText(run));
             if (line != null) {
                 lines.add(line);
             }
         }
-        for (RunWideRule rule : RUN_WIDE_RULES) {
+        for (RunWideRule rule : runWideRules(run)) {
             String line = askSafely(rule.owner(), rule.hookName() + " intel", () -> rule.intelText(run.run()));
             if (line != null) {
                 lines.add(line);
@@ -301,12 +301,16 @@ public final class ChartAnomalies {
         if (run == null) {
             return;
         }
-        for (LootShaper anomaly : inRun(run.run(), LootShaper.class)) {
+        for (LootShaper anomaly : among(run.anomalyIds(), LootShaper.class)) {
             runSafely(anomaly, "battle won", () -> anomaly.battleWon(run));
         }
-        for (RunWideRule rule : RUN_WIDE_RULES) {
+        for (RunWideRule rule : runWideRules(run)) {
             runSafely(rule.owner(), rule.hookName(), () -> rule.battleWon(run));
         }
+    }
+
+    private static List<RunWideRule> runWideRules(AnomalyRun run) {
+        return run.inChart() ? RUN_WIDE_RULES : List.of();
     }
 
     public static float bossStarChartPercent(ChartRun run) {

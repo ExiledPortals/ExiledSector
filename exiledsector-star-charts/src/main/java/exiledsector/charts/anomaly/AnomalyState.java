@@ -27,6 +27,10 @@ public final class AnomalyState {
         return run == null ? NONE : new AnomalyState(anomalyId, run::anomalyState, run::recordAnomalyState);
     }
 
+    static AnomalyState backedBy(String anomalyId, Function<String, String> reader, BiConsumer<String, String> writer) {
+        return new AnomalyState(anomalyId, reader, writer);
+    }
+
     static AnomalyState staged(String anomalyId, Map<String, String> staged) {
         return new AnomalyState(anomalyId, staged::get, (key, value) -> {
             if (value == null || value.isEmpty()) {

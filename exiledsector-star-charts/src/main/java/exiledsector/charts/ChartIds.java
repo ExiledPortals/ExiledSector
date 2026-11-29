@@ -14,6 +14,8 @@ public final class ChartIds {
     public static final String OUTER_WORMHOLE_TAG = PREFIX + "outer";
     public static final String INNER_WORMHOLE_TAG = PREFIX + "inner";
     public static final String RUN_TAG_PREFIX = PREFIX + "run_";
+    public static final String SECTOR_HOST_PREFIX = "sector_";
+    public static final String SECTOR_ANOMALY_TAG = PREFIX + "sector_anomaly";
     public static final String WORMHOLE_TYPE = PREFIX + "wormhole";
     public static final String MEMORY_PREFIX = "$" + PREFIX;
     public static final String NEX_DO_NOT_COLONIZE = "$nex_do_not_colonize";
@@ -85,8 +87,16 @@ public final class ChartIds {
     }
 
     public static void tagForRun(SectorEntityToken entity, String runId) {
-        entity.addTag(ENTITY_TAG);
+        entity.addTag(isSectorHostId(runId) ? SECTOR_ANOMALY_TAG : ENTITY_TAG);
         entity.addTag(runTag(runId));
+    }
+
+    public static String sectorHostId(StarSystemAPI system) {
+        return SECTOR_HOST_PREFIX + system.getId();
+    }
+
+    public static boolean isSectorHostId(String runId) {
+        return runId != null && runId.startsWith(SECTOR_HOST_PREFIX);
     }
 
     public static boolean isChartSystem(LocationAPI location) {
