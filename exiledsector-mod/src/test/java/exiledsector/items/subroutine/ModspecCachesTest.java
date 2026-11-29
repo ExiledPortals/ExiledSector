@@ -14,11 +14,13 @@ import exiledsector.items.drop.ItemChances;
 import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.loot.DropType;
 import exiledsector.skills.ClearedSkillTreeExtension;
+import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.layout.SkillNodeDecoration;
+import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.npc.RealSkillData;
 import exiledsector.skills.unlock.NodeGates;
 import lunalib.lunaSettings.LunaSettings;
@@ -104,6 +106,18 @@ class ModspecCachesTest {
         Subroutine rolled = assertInstanceOf(Subroutine.class, new ItemStore().add(ItemDefinitions.get(CACHE), 42L));
         assertFalse(rolled.rolledNodeIds().isEmpty());
         assertEquals(CorruptionOutcome.INNATE, rolled.corruption());
+    }
+
+    @Test
+    void stationSubsystemsAndTheirStationNeverRoll() {
+        SkillType station = new SkillType.Builder(ResearchStationNodes.STATION_TYPE_ID, "station", "a.png", SkillTier.NOTABLE).effects(List.of())
+                .build();
+        SkillType subsystem = new SkillType.Builder("subsystem_type", "subsystem", "a.png", SkillTier.NOTABLE).effects(List.of())
+                .tags(List.of(SkillTags.STATION_SUBSYSTEM)).build();
+        SkillTree.register(new SkillNode("station_notable", station, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("core")));
+        SkillTree.register(new SkillNode("subsystem_notable", subsystem, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("core")));
+
+        assertEquals(List.of("abyss_notable", "core_notable_a", "hegemony_notable"), SubroutineNodePools.candidates(ItemDefinitions.get(CACHE)));
     }
 
     @Test

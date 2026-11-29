@@ -8,6 +8,7 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemIdAliases;
 import exiledsector.items.drop.FactionFleetDrops;
+import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -191,7 +192,7 @@ public final class ModspecCaches {
     }
 
     static boolean isGrantable(SkillNode node) {
-        return node.getType().getTier() == SkillTier.NOTABLE && !node.getType().isChoice();
+        return node.getType().getTier() == SkillTier.NOTABLE && !node.getType().isChoice() && !ResearchStationNodes.isStationNode(node);
     }
 
     static boolean isIdentified(SkillNode node) {
