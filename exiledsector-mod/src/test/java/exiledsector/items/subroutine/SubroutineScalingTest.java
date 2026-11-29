@@ -67,8 +67,8 @@ class SubroutineScalingTest {
                 .put(unique(AXION, "EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE:1:1"))
                 .put(ItemFixtures.subroutineRow(AUGMENT, SubroutineKind.DOCTRINE)));
         UniqueSubroutineRadii.register(new JSONArray()
-                .put(new JSONObject().put("id", AXION).put(UniqueSubroutineRadii.RADIUS_COLUMN, "medium")));
-        DoctrineArchives.register(new JSONArray().put(new JSONObject().put("id", AUGMENT).put("behaviour", "AUGMENT").put("radius", "medium")
+                .put(new JSONObject().put("id", AXION).put(UniqueSubroutineRadii.RADIUS_COLUMN, "large")));
+        DoctrineArchives.register(new JSONArray().put(new JSONObject().put("id", AUGMENT).put("behaviour", "AUGMENT").put("radius", "large")
                 .put("modifiers", "@HULL_PERCENT_TEST_DOCTRINE").put("min_lines", "1").put("max_lines", "1")));
         NodeGrantLinks.install();
     }

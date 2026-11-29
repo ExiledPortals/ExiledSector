@@ -339,12 +339,12 @@ describe('unique subroutines', () => {
   });
 
   it('reads and writes the radius, adding its column to an older file only once it is set', () => {
-    const withRadius = 'id,name,icon,rarity,unique,kind,description,lines,source,radius,unlock\nrelic,Relic,,10,true,UNIQUE,,@HULL_MULT_RELIC,site:wreck,small,\n';
+    const withRadius = 'id,name,icon,rarity,unique,kind,description,lines,source,radius,unlock\nrelic,Relic,,10,true,UNIQUE,,@HULL_MULT_RELIC,site:wreck,extra_large,\n';
     const ringed = parseItemDefinitions(withRadius, 'id,section,name,icon,rarity,unique,description,prefixes,suffixes,unlock\n');
     const olderText = 'id,name,icon,rarity,unique,kind,description,lines,source,unlock\nrelic,Relic,,10,true,UNIQUE,,@HULL_MULT_RELIC,site:wreck,\n';
     const older = parseItemDefinitions(olderText, 'id,section,name,icon,rarity,unique,description,prefixes,suffixes,unlock\n');
 
-    expect(ringed.definitions[0].radius).toBe('small');
+    expect(ringed.definitions[0].radius).toBe('extra_large');
     expect(serializeSubroutinesCsv(ringed)).toBe(withRadius);
     expect(serializeSubroutinesCsv(older)).toBe(olderText);
     older.definitions[0].radius = 'large';
@@ -352,14 +352,14 @@ describe('unique subroutines', () => {
   });
 
   it('accepts a blank or known radius on a unique subroutine and keeps it off other kinds', () => {
-    expect(validateItemDefinitions([relic({ radius: '' }), relic({ id: 'ringed', radius: 'medium' })], vocabulary, uniqueCatalogue)).toEqual([]);
+    expect(validateItemDefinitions([relic({ radius: '' }), relic({ id: 'ringed', radius: 'large' })], vocabulary, uniqueCatalogue)).toEqual([]);
     expect(
       validateItemDefinitions(
-        [relic({ id: 'huge', radius: 'huge' }), relic({ id: 'bypass', subroutineKind: 'BYPASS', lines: [], source: '', radius: 'small' })],
+        [relic({ id: 'huge', radius: 'huge' }), relic({ id: 'bypass', subroutineKind: 'BYPASS', lines: [], source: '', radius: 'large' })],
         vocabulary,
         uniqueCatalogue,
       ),
-    ).toEqual(['huge: radius must be blank or one of small, medium, large', 'bypass: only UNIQUE subroutines read a radius from subroutines.csv; remove it']);
+    ).toEqual(['huge: radius must be blank or one of large, extra_large', 'bypass: only UNIQUE subroutines read a radius from subroutines.csv; remove it']);
   });
 
   it('starts a new subroutine with no radius', () => {

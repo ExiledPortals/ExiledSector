@@ -291,13 +291,13 @@ class ItemDataIntegrityTest {
     @Test
     void onlyUniqueSubroutinesTakeARadiusAndItMustBeAKnownSize() throws Exception {
         JSONArray subroutines = validSubroutines()
-                .put(uniqueSubroutine("ringed", "@TOP_SPEED_PERCENT_RELIC", "site:wreck").put(UniqueSubroutineRadii.RADIUS_COLUMN, "medium"))
+                .put(uniqueSubroutine("ringed", "@TOP_SPEED_PERCENT_RELIC", "site:wreck").put(UniqueSubroutineRadii.RADIUS_COLUMN, "large"))
                 .put(uniqueSubroutine("huge", "@TOP_SPEED_PERCENT_RELIC", "site:wreck").put(UniqueSubroutineRadii.RADIUS_COLUMN, "huge"))
-                .put(subroutine("cache_ring", "MODSPEC_CACHE").put(UniqueSubroutineRadii.RADIUS_COLUMN, "small"));
+                .put(subroutine("cache_ring", "MODSPEC_CACHE").put(UniqueSubroutineRadii.RADIUS_COLUMN, "extra_large"));
 
         List<String> errors = errors(modifiersWithUniqueLines(), subroutines, validImplicits());
 
-        assertTrue(errors.contains("huge has radius \"huge\"; expected one of small, medium, large, extra_large, or blank for none"), errors.toString());
+        assertTrue(errors.contains("huge has radius \"huge\"; expected one of large, extra_large, or blank for none"), errors.toString());
         assertTrue(errors.contains("cache_ring has a radius, but only UNIQUE subroutines read it"), errors.toString());
         assertTrue(errors.stream().noneMatch(error -> error.startsWith("ringed")), errors.toString());
     }

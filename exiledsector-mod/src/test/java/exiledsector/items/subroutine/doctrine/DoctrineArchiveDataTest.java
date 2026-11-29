@@ -199,19 +199,19 @@ class DoctrineArchiveDataTest {
     void validDoctrineRowsPass() throws Exception {
         assertEquals(List.of(), errors(new JSONArray()
                 .put(row("doc_a", "REWRITE", "large").put("notables", "notable_a").put("keystones", "keystone_a").put("small_nodes", "small_a"))
-                .put(row("doc_b", "AUGMENT", "medium").put("modifiers", "@ARMOR_PERCENT_TEST_DOCTRINE:2").put("min_lines", "1").put("max_lines", "2"))));
+                .put(row("doc_b", "AUGMENT", "large").put("modifiers", "@ARMOR_PERCENT_TEST_DOCTRINE:2").put("min_lines", "1").put("max_lines", "2"))));
     }
 
     @Test
     void badDoctrineRowsAreReported() throws Exception {
         List<String> errors = errors(new JSONArray()
                 .put(row("doc_a", "REWRITE", "huge").put("notables", "keystone_a; missing_type").put("modifiers", "@ARMOR_PERCENT_TEST_DOCTRINE"))
-                .put(row("doc_b", "AUGMENT", "medium").put("notables", "notable_a")
+                .put(row("doc_b", "AUGMENT", "large").put("notables", "notable_a")
                         .put("modifiers", "@HULL_PERCENT_PLATE; @FLUX_CAPACITY_PERCENT_TEST_DOCTRINE; ARMOR_PERCENT:1:2").put("min_lines", "3")
                         .put("max_lines", "2"))
-                .put(row("volume_chip", "SHUFFLE", "small")));
+                .put(row("volume_chip", "SHUFFLE", "extra_large")));
 
-        assertTrue(errors.contains("doc_a has radius \"huge\"; expected one of small, medium, large, extra_large"), errors.toString());
+        assertTrue(errors.contains("doc_a has radius \"huge\"; expected one of large, extra_large"), errors.toString());
         assertTrue(errors.contains("doc_a lists keystone_a as a NOTABLE replacement, but it is a KEYSTONE node"), errors.toString());
         assertTrue(errors.contains("doc_a lists missing_type, which is not a skill type"), errors.toString());
         assertTrue(errors.contains("doc_a rewrites nodes, so it lists no modifiers"), errors.toString());
@@ -240,7 +240,7 @@ class DoctrineArchiveDataTest {
         ItemDefinitions.register(subroutines());
         DoctrineArchives.register(new JSONArray()
                 .put(row("doc_a", "REWRITE", "large").put("notables", "notable_a"))
-                .put(row("doc_b", "AUGMENT", "small").put("modifiers", "@ARMOR_PERCENT_TEST_DOCTRINE"))
+                .put(row("doc_b", "AUGMENT", "extra_large").put("modifiers", "@ARMOR_PERCENT_TEST_DOCTRINE"))
                 .put(row("volume_chip", "REWRITE", "large").put("notables", "notable_a"))
                 .put(row("unknown", "REWRITE", "large").put("notables", "notable_a")));
 

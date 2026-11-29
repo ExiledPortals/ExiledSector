@@ -52,13 +52,13 @@ class SkillTreeRadiiTest {
     void registeringAndUnregisteringNodesRebuildsTheRadii() {
         SkillTree.register(node("a", 0f, 0f));
         SkillTree.register(node("b", 100f, 0f));
-        assertEquals(Set.of("b"), SkillTree.radii().nodeIdsWithin("a", RadiusSize.SMALL));
+        assertEquals(Set.of("b"), SkillTree.radii().nodeIdsWithin("a", RadiusSize.LARGE));
 
         SkillTree.unregister("b");
-        assertEquals(Set.of(), SkillTree.radii().nodeIdsWithin("a", RadiusSize.SMALL));
+        assertEquals(Set.of(), SkillTree.radii().nodeIdsWithin("a", RadiusSize.LARGE));
 
         SkillTree.register(node("c", 0f, -120f));
-        assertEquals(Set.of("c"), SkillTree.radii().nodeIdsWithin("a", RadiusSize.SMALL));
+        assertEquals(Set.of("c"), SkillTree.radii().nodeIdsWithin("a", RadiusSize.LARGE));
     }
 
     @Test
@@ -71,12 +71,12 @@ class SkillTreeRadiiTest {
     @Test
     void newDistancesFromDataRebuildTheRadii() throws Exception {
         SkillTree.register(node("a", 0f, 0f));
-        SkillTree.register(node("b", 200f, 0f));
-        assertEquals(Set.of(), SkillTree.radii().nodeIdsWithin("a", RadiusSize.SMALL));
+        SkillTree.register(node("b", 400f, 0f));
+        assertEquals(Set.of(), SkillTree.radii().nodeIdsWithin("a", RadiusSize.LARGE));
 
-        NodeRadii.register(new JSONObject("{ \"small\": 200, \"medium\": 250, \"large\": 350, \"extra_large\": 450 }"));
+        NodeRadii.register(new JSONObject("{ \"large\": 400, \"extra_large\": 450 }"));
 
-        assertEquals(Set.of("b"), SkillTree.radii().nodeIdsWithin("a", RadiusSize.SMALL));
+        assertEquals(Set.of("b"), SkillTree.radii().nodeIdsWithin("a", RadiusSize.LARGE));
     }
 
     @Test
@@ -89,17 +89,17 @@ class SkillTreeRadiiTest {
             SkillTree.load();
             SkillTree.applyDisabledVolumes(Set.of());
             NodeRadiusCache loaded = SkillTree.radii();
-            assertEquals(Set.of("core_hull", "abyss_hull"), loaded.nodeIdsWithin("root", RadiusSize.SMALL));
+            assertEquals(Set.of("core_hull", "abyss_hull"), loaded.nodeIdsWithin("root", RadiusSize.LARGE));
 
             SkillTree.applyDisabledVolumes(Set.of(SkillTags.ABYSS_VOLUME));
-            assertEquals(Set.of("core_hull"), SkillTree.radii().nodeIdsWithin("root", RadiusSize.SMALL));
+            assertEquals(Set.of("core_hull"), SkillTree.radii().nodeIdsWithin("root", RadiusSize.LARGE));
             assertEquals(Set.of(), SkillTree.radii().nodeIdsWithin("abyss_hull", RadiusSize.LARGE));
 
             SkillTree.applyDisabledVolumes(Set.of());
-            assertEquals(Set.of("core_hull", "abyss_hull"), SkillTree.radii().nodeIdsWithin("root", RadiusSize.SMALL));
+            assertEquals(Set.of("core_hull", "abyss_hull"), SkillTree.radii().nodeIdsWithin("root", RadiusSize.LARGE));
 
             SkillTree.load();
-            assertEquals(Set.of("core_hull", "abyss_hull"), SkillTree.radii().nodeIdsWithin("root", RadiusSize.SMALL));
+            assertEquals(Set.of("core_hull", "abyss_hull"), SkillTree.radii().nodeIdsWithin("root", RadiusSize.LARGE));
         }
     }
 

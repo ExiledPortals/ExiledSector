@@ -122,7 +122,7 @@ export function buildVocabulary(file: VocabularyFile): Vocabulary {
     subroutineKinds: (file.subroutineKinds ?? []).slice(),
     modifierScopes: (file.modifierScopes ?? file.itemTypes).slice(),
     doctrineBehaviours: (file.doctrineBehaviours ?? ['REWRITE', 'AUGMENT']).slice(),
-    radiusSizes: (file.radiusSizes ?? ['small', 'medium', 'large']).slice(),
+    radiusSizes: (file.radiusSizes ?? ['large', 'extra_large']).slice(),
     doctrineInfestations: (file.doctrineInfestations ?? ['threat', 'shroud']).slice(),
     uniqueSourceKinds: (file.uniqueSourceKinds ?? ['faction', 'site']).slice(),
     hullItemMechanics: (file.hullItemMechanics ?? ['one_of']).slice(),

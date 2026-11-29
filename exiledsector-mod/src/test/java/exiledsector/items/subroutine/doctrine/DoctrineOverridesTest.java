@@ -99,11 +99,11 @@ class DoctrineOverridesTest {
                 .put(ItemFixtures.subroutineRow(UNIQUE_RELIC, SubroutineKind.UNIQUE).put("unique", "true").put("lines", "HULL_MULT:1:1")
                         .put("source", "faction:pirates")));
         DoctrineArchives.register(new JSONArray()
-                .put(archiveRow(REWRITE, "REWRITE", "medium").put("notables", String.join("; ", NOTABLE_POOL))
+                .put(archiveRow(REWRITE, "REWRITE", "large").put("notables", String.join("; ", NOTABLE_POOL))
                         .put("keystones", "faction_keystone").put("small_nodes", "plain"))
-                .put(archiveRow(AUGMENT, "AUGMENT", "medium").put("modifiers", "@ARMOR_PERCENT_TEST_DOCTRINE; @HULL_PERCENT_TEST_DOCTRINE")
+                .put(archiveRow(AUGMENT, "AUGMENT", "large").put("modifiers", "@ARMOR_PERCENT_TEST_DOCTRINE; @HULL_PERCENT_TEST_DOCTRINE")
                         .put("min_lines", "1").put("max_lines", "2"))
-                .put(archiveRow(NARROW, "REWRITE", "medium").put("notables", "original_two")));
+                .put(archiveRow(NARROW, "REWRITE", "large").put("notables", "original_two")));
     }
 
     private static SkillType.Builder type(String id, SkillTier tier, String effectName, float magnitude) {
@@ -473,9 +473,9 @@ class DoctrineOverridesTest {
                 .put(ItemFixtures.subroutineRow("seed", SubroutineKind.DOCTRINE).put("name", "Seed"))
                 .put(ItemFixtures.subroutineRow("graft", SubroutineKind.DOCTRINE).put("name", "Graft")));
         DoctrineArchives.register(new JSONArray()
-                .put(archiveRow(REWRITE, "REWRITE", "medium").put("notables", String.join("; ", NOTABLE_POOL)))
-                .put(archiveRow("seed", "REWRITE", "medium").put("notables", String.join("; ", NOTABLE_POOL)).put("infestation", "threat"))
-                .put(archiveRow("graft", "REWRITE", "medium").put("notables", String.join("; ", NOTABLE_POOL)).put("infestation", "shroud")));
+                .put(archiveRow(REWRITE, "REWRITE", "large").put("notables", String.join("; ", NOTABLE_POOL)))
+                .put(archiveRow("seed", "REWRITE", "large").put("notables", String.join("; ", NOTABLE_POOL)).put("infestation", "threat"))
+                .put(archiveRow("graft", "REWRITE", "large").put("notables", String.join("; ", NOTABLE_POOL)).put("infestation", "shroud")));
 
         assertEquals("Firmware revision: Rev. 7", DoctrineText.revisionLine(REWRITE, 7).plain());
         assertEquals("Fragment pattern: 7", DoctrineText.revisionLine("seed", 7).plain());
@@ -510,7 +510,7 @@ class DoctrineOverridesTest {
 
         SubroutineRadius.Footprint footprint = SubroutineRadius.footprint(doctrine, socket.getId());
         assertEquals(socket.getId(), footprint.centreNodeId());
-        assertEquals(exiledsector.skills.radius.RadiusSize.MEDIUM, footprint.size());
+        assertEquals(exiledsector.skills.radius.RadiusSize.LARGE, footprint.size());
         assertNull(SubroutineRadius.footprint(relic, socket.getId()));
     }
 
@@ -519,18 +519,18 @@ class DoctrineOverridesTest {
         Item relic = ItemStore.get().add(ItemData.rolled(ItemDefinitions.get(UNIQUE_RELIC), 1L));
         Item doctrine = ItemStore.get().add(ItemData.rolled(ItemDefinitions.get(REWRITE), 1L));
         UniqueSubroutineRadii.register(new JSONArray()
-                .put(new JSONObject().put("id", UNIQUE_RELIC).put(UniqueSubroutineRadii.RADIUS_COLUMN, "small"))
-                .put(new JSONObject().put("id", REWRITE).put(UniqueSubroutineRadii.RADIUS_COLUMN, "large")));
+                .put(new JSONObject().put("id", UNIQUE_RELIC).put(UniqueSubroutineRadii.RADIUS_COLUMN, "extra_large"))
+                .put(new JSONObject().put("id", REWRITE).put(UniqueSubroutineRadii.RADIUS_COLUMN, "extra_large")));
 
         SubroutineRadius.Footprint footprint = SubroutineRadius.footprint(relic, socket.getId());
         List<String> lines = new ArrayList<>();
         relic.headerLines().forEach(line -> lines.add(line.toMarkup()));
 
         assertEquals(socket.getId(), footprint.centreNodeId());
-        assertEquals(exiledsector.skills.radius.RadiusSize.SMALL, footprint.size());
+        assertEquals(exiledsector.skills.radius.RadiusSize.EXTRA_LARGE, footprint.size());
         assertNull(footprint.factionId());
-        assertTrue(lines.contains(SubroutineRadius.radiusLine(exiledsector.skills.radius.RadiusSize.SMALL).toMarkup()), lines.toString());
-        assertEquals(exiledsector.skills.radius.RadiusSize.MEDIUM, SubroutineRadius.sizeOf(doctrine));
+        assertTrue(lines.contains(SubroutineRadius.radiusLine(exiledsector.skills.radius.RadiusSize.EXTRA_LARGE).toMarkup()), lines.toString());
+        assertEquals(exiledsector.skills.radius.RadiusSize.LARGE, SubroutineRadius.sizeOf(doctrine));
     }
 
     @Test

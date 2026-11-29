@@ -93,7 +93,7 @@ describe('tree page', () => {
     await waitFor(() => expect(radiusLayer()).toBeTruthy());
     const rings = [...(radiusLayer() as Element).querySelectorAll('circle')].map((ring) => Number(ring.getAttribute('r')));
     expect(rings).toEqual(Object.values(radii));
-    expect(radiusLayer()?.textContent).toContain(`small ${radii.small}:`);
+    expect(radiusLayer()?.textContent).toContain(`large ${radii.large}:`);
 
     fireEvent.pointerOver(smallElement);
     expect(radiusLayer()).toBeNull();

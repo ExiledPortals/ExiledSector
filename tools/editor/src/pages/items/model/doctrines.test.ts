@@ -23,7 +23,7 @@ const vocabulary = testVocabulary({
   itemKinds: [{ id: 'bridge', type: 'hull_item' }],
   modifierScopes: ['subroutine', 'unique_subroutine', 'doctrine', 'hull_item', 'star_chart', 'wormhole_anchor'],
   doctrineBehaviours: ['REWRITE', 'AUGMENT'],
-  radiusSizes: ['small', 'medium', 'large'],
+  radiusSizes: ['large', 'extra_large'],
 });
 
 const TYPES = JSON.stringify({
@@ -45,7 +45,7 @@ const DOCTRINES = ['doc_transform', 'doc_augment', 'doc_missing'];
 const CSV = [
   'id,behaviour,radius,faction,notables,keystones,small_nodes,modifiers,min_lines,max_lines,infestation,drop_factions,drop_chance,guaranteed_drop',
   'doc_transform,REWRITE,large,tritachyon,notable_a; notable_b,keystone_a,small_a,,1,1,shroud,dweller,0.15,true',
-  'doc_augment,AUGMENT,medium,,,,,@ARMOR_PERCENT_DOCTRINE:2,1,2,,,,',
+  'doc_augment,AUGMENT,extra_large,,,,,@ARMOR_PERCENT_DOCTRINE:2,1,2,,,,',
   '',
 ].join('\r\n');
 
@@ -90,7 +90,7 @@ describe('doctrine archives', () => {
 
     const issues = validateDoctrineArchives(broken, vocabulary, DOCTRINES, facts, MODIFIERS);
 
-    expect(issues).toContain('doc_transform: radius must be one of small, medium, large');
+    expect(issues).toContain('doc_transform: radius must be one of large, extra_large');
     expect(issues).toContain('doc_transform: keystone_a is listed as a NOTABLE replacement, but it is a KEYSTONE node');
     expect(issues).toContain('doc_transform: missing is not a skill type');
     expect(issues).toContain("doc_transform: optional_notable is optional, so it can't be a replacement");
@@ -133,7 +133,7 @@ describe('doctrine archives', () => {
 
     expect(added.id).toBe('doc_missing');
     expect(added.behaviour).toBe('REWRITE');
-    expect(added.radius).toBe('medium');
+    expect(added.radius).toBe('large');
     current.push(added);
     markRowsSaved(current, current.map((archive) => ({ ...archive })));
     expect(current[2].loadedId).toBe('doc_missing');

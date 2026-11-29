@@ -36,28 +36,27 @@ class NodeRadiiTest {
 
     @Test
     void registerReadsEverySizeFromData() throws Exception {
-        NodeRadii.register(new JSONObject("{ \"small\": 1, \"medium\": 2.5, \"large\": 4, \"extra_large\": 5.5 }"));
+        NodeRadii.register(new JSONObject("{ \"large\": 4, \"extra_large\": 5.5 }"));
 
-        assertEquals(1f, NodeRadii.distance(RadiusSize.SMALL));
-        assertEquals(2.5f, NodeRadii.distance(RadiusSize.MEDIUM));
         assertEquals(4f, NodeRadii.distance(RadiusSize.LARGE));
+        assertEquals(5.5f, NodeRadii.distance(RadiusSize.EXTRA_LARGE));
     }
 
     @Test
-    void sizesThatShrinkFromSmallToLargeAreRejected() throws Exception {
-        JSONObject shrinkingSizes = new JSONObject("{ \"small\": 3, \"medium\": 2, \"large\": 4 }");
+    void sizesThatShrinkFromLargeToExtraLargeAreRejected() throws Exception {
+        JSONObject shrinkingSizes = new JSONObject("{ \"large\": 4, \"extra_large\": 3 }");
         assertThrows(JSONException.class, () -> NodeRadii.register(shrinkingSizes));
     }
 
     @Test
     void aMissingSizeIsRejected() throws Exception {
-        JSONObject missingMedium = new JSONObject("{ \"small\": 1, \"large\": 4 }");
-        assertThrows(JSONException.class, () -> NodeRadii.register(missingMedium));
+        JSONObject missingExtraLarge = new JSONObject("{ \"large\": 4 }");
+        assertThrows(JSONException.class, () -> NodeRadii.register(missingExtraLarge));
     }
 
     @Test
     void aFileThatFailsToLoadLeavesEveryRadiusEmpty() throws Exception {
-        NodeRadii.register(new JSONObject("{ \"small\": 1, \"medium\": 2, \"large\": 3, \"extra_large\": 4 }"));
+        NodeRadii.register(new JSONObject("{ \"large\": 3, \"extra_large\": 4 }"));
         SettingsAPI settings = mock(SettingsAPI.class);
         when(settings.loadJSON(NodeRadii.DATA_PATH)).thenThrow(new JSONException("broken"));
         try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
@@ -76,23 +75,22 @@ class NodeRadiiTest {
         RealSkillData.load();
         NodeRadiusCache cache = SkillTree.radii();
 
-        int smallTotal = 0;
         int largeTotal = 0;
+        int extraLargeTotal = 0;
         List<String> notNested = new ArrayList<>();
         for (SkillNode node : SkillTree.getAllNodes().values()) {
-            Set<String> small = cache.nodeIdsWithin(node.getId(), RadiusSize.SMALL);
-            Set<String> medium = cache.nodeIdsWithin(node.getId(), RadiusSize.MEDIUM);
             Set<String> large = cache.nodeIdsWithin(node.getId(), RadiusSize.LARGE);
-            if (!medium.containsAll(small) || !large.containsAll(medium)) {
+            Set<String> extraLarge = cache.nodeIdsWithin(node.getId(), RadiusSize.EXTRA_LARGE);
+            if (!extraLarge.containsAll(large)) {
                 notNested.add(node.getId());
             }
-            smallTotal += small.size();
             largeTotal += large.size();
+            extraLargeTotal += extraLarge.size();
         }
 
         assertTrue(notNested.isEmpty(), "Radii not nested around: " + notNested);
-        assertTrue(smallTotal > 0);
-        assertTrue(largeTotal > smallTotal);
+        assertTrue(largeTotal > 0);
+        assertTrue(extraLargeTotal > largeTotal);
     }
 
     @Test

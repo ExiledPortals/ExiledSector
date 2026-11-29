@@ -101,7 +101,7 @@ export function newDoctrineArchive(archives: DoctrineArchive[], doctrineSubrouti
     cells: [],
     id,
     behaviour: vocabulary.doctrineBehaviours[0] ?? REWRITE_BEHAVIOUR,
-    radius: vocabulary.radiusSizes[1] ?? vocabulary.radiusSizes[0] ?? 'medium',
+    radius: vocabulary.radiusSizes[0] ?? 'large',
     faction: '',
     notables: '',
     keystones: '',

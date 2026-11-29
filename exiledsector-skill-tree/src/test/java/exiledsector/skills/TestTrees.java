@@ -43,7 +43,7 @@ public final class TestTrees {
     }
 
     public static void standardRadii() throws JSONException {
-        NodeRadii.register(new JSONObject("{ \"small\": 150, \"medium\": 250, \"large\": 350, \"extra_large\": 450 }"));
+        NodeRadii.register(new JSONObject("{ \"large\": 350, \"extra_large\": 450 }"));
     }
 
     public static SkillNode small(String id, String... connectedTo) {

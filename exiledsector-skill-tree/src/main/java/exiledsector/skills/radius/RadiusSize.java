@@ -3,8 +3,6 @@ package exiledsector.skills.radius;
 import exiledsector.data.EnumKeys;
 
 public enum RadiusSize {
-    SMALL,
-    MEDIUM,
     LARGE,
     EXTRA_LARGE;
 

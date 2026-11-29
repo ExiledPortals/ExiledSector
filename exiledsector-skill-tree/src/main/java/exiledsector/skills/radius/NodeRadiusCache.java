@@ -78,7 +78,7 @@ public final class NodeRadiusCache {
     }
 
     public boolean isCentre(String nodeId) {
-        return nodeIdsWithinBySize.get(RadiusSize.SMALL).containsKey(nodeId);
+        return nodeIdsWithinBySize.get(SIZES[0]).containsKey(nodeId);
     }
 
     public Set<String> nodeIdsWithin(String centreId, RadiusSize size) {

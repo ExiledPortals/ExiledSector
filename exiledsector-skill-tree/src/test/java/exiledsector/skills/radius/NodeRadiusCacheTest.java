@@ -22,15 +22,15 @@ class NodeRadiusCacheTest {
 
     private static final SkillType HULL = new SkillType.Builder("hull", "Hull", "a.png", SkillTier.SMALL).build();
     private static final SkillType EXOSHIP = new SkillType.Builder(ExoshipNodes.EXOSHIP_TYPE_ID, "Exoship", "a.png", SkillTier.SMALL).build();
-    private static final Map<RadiusSize, Float> DISTANCES = Map.of(RadiusSize.SMALL, 100f, RadiusSize.MEDIUM, 200f, RadiusSize.LARGE, 300f);
+    private static final Map<RadiusSize, Float> DISTANCES = Map.of(RadiusSize.LARGE, 100f, RadiusSize.EXTRA_LARGE, 200f);
 
     @Test
     void aNodeExactlyOnTheBoundaryIsInsideAndOneJustPastItIsNot() {
         NodeRadiusCache cache = NodeRadiusCache.of(List.of(node("centre", 0f, 0f), node("edge", 60f, 80f), node("past", 0f, -100.01f)),
                 DISTANCES);
 
-        assertEquals(Set.of("edge"), cache.nodeIdsWithin("centre", RadiusSize.SMALL));
-        assertEquals(Set.of("edge", "past"), cache.nodeIdsWithin("centre", RadiusSize.MEDIUM));
+        assertEquals(Set.of("edge"), cache.nodeIdsWithin("centre", RadiusSize.LARGE));
+        assertEquals(Set.of("edge", "past"), cache.nodeIdsWithin("centre", RadiusSize.EXTRA_LARGE));
     }
 
     @Test
@@ -46,10 +46,10 @@ class NodeRadiusCacheTest {
     void membershipIsSymmetric() {
         NodeRadiusCache cache = NodeRadiusCache.of(List.of(node("a", 0f, 0f), node("b", 150f, 0f)), DISTANCES);
 
-        assertTrue(cache.nodeIdsWithin("a", RadiusSize.MEDIUM).contains("b"));
-        assertTrue(cache.nodeIdsWithin("b", RadiusSize.MEDIUM).contains("a"));
-        assertFalse(cache.nodeIdsWithin("a", RadiusSize.SMALL).contains("b"));
-        assertFalse(cache.nodeIdsWithin("b", RadiusSize.SMALL).contains("a"));
+        assertTrue(cache.nodeIdsWithin("a", RadiusSize.EXTRA_LARGE).contains("b"));
+        assertTrue(cache.nodeIdsWithin("b", RadiusSize.EXTRA_LARGE).contains("a"));
+        assertFalse(cache.nodeIdsWithin("a", RadiusSize.LARGE).contains("b"));
+        assertFalse(cache.nodeIdsWithin("b", RadiusSize.LARGE).contains("a"));
     }
 
     @Test
@@ -69,13 +69,12 @@ class NodeRadiusCacheTest {
     }
 
     @Test
-    void theThreeSizesAreNested() {
-        NodeRadiusCache cache = NodeRadiusCache.of(List.of(node("centre", 0f, 0f), node("small", 90f, 0f), node("medium", 0f, 190f),
-                node("large", -290f, 0f), node("outside", 0f, -310f)), DISTANCES);
+    void theSizesAreNested() {
+        NodeRadiusCache cache = NodeRadiusCache.of(List.of(node("centre", 0f, 0f), node("large", 90f, 0f), node("extra_large", 0f, 190f),
+                node("outside", 0f, -210f)), DISTANCES);
 
-        assertEquals(Set.of("small"), cache.nodeIdsWithin("centre", RadiusSize.SMALL));
-        assertEquals(Set.of("small", "medium"), cache.nodeIdsWithin("centre", RadiusSize.MEDIUM));
-        assertEquals(Set.of("small", "medium", "large"), cache.nodeIdsWithin("centre", RadiusSize.LARGE));
+        assertEquals(Set.of("large"), cache.nodeIdsWithin("centre", RadiusSize.LARGE));
+        assertEquals(Set.of("large", "extra_large"), cache.nodeIdsWithin("centre", RadiusSize.EXTRA_LARGE));
     }
 
     @Test
@@ -88,7 +87,7 @@ class NodeRadiusCacheTest {
 
     @Test
     void aZeroDistanceCoversNothingEvenForNodesOnTheSameSpot() {
-        Map<RadiusSize, Float> unconfigured = Map.of(RadiusSize.SMALL, 0f, RadiusSize.MEDIUM, 0f, RadiusSize.LARGE, 0f);
+        Map<RadiusSize, Float> unconfigured = Map.of(RadiusSize.LARGE, 0f, RadiusSize.EXTRA_LARGE, 0f);
         NodeRadiusCache cache = NodeRadiusCache.of(List.of(node("a", 0f, 0f), node("b", 0f, 0f)), unconfigured);
 
         assertEquals(Set.of(), cache.nodeIdsWithin("a", RadiusSize.LARGE));
@@ -97,7 +96,7 @@ class NodeRadiusCacheTest {
     @Test
     void theCachedSetsCannotBeChanged() {
         NodeRadiusCache cache = NodeRadiusCache.of(List.of(node("a", 0f, 0f), node("b", 10f, 0f)), DISTANCES);
-        Set<String> nodeIdsWithin = cache.nodeIdsWithin("a", RadiusSize.SMALL);
+        Set<String> nodeIdsWithin = cache.nodeIdsWithin("a", RadiusSize.LARGE);
 
         assertThrows(UnsupportedOperationException.class, () -> nodeIdsWithin.add("c"));
     }
