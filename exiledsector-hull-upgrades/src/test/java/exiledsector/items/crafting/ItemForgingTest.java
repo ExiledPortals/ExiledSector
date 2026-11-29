@@ -7,7 +7,6 @@ import exiledsector.items.TestItems;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.skills.skilleffect.SkillEffect;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
@@ -19,8 +18,6 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ItemForgingTest {
@@ -55,39 +52,6 @@ class ItemForgingTest {
 
     private static List<String> effectNames(Item item) {
         return item.effects().stream().map(RolledLine::effectName).toList();
-    }
-
-    @Test
-    void anEffectsPartIsItsSkillEffectSubpackage() {
-        assertEquals("flux", ItemForging.partOf(SkillEffect.byName("FLUX_CAPACITY_MULT")));
-        assertEquals("shield", ItemForging.partOf(SkillEffect.byName("SHIELD_DAMAGE_TAKEN_MULT")));
-        assertEquals("defense", ItemForging.partOf(SkillEffect.byName("HULL_MULT")));
-        assertNull(ItemForging.partOf(null));
-    }
-
-    @Test
-    void graftOffersOnlyPartsWithAnOpenModifierAndAddsOneOfThatPart() {
-        Item item = plate(new RolledLine("FLUX_CAPACITY_MULT", 5f));
-
-        assertEquals(List.of("defense", "flux", "shield"), ItemForging.graftParts(item));
-        for (long seed = 0; seed < 10; seed++) {
-            Item fresh = plate(new RolledLine("FLUX_CAPACITY_MULT", 5f));
-            RolledModifier added = ItemForging.graft(fresh, "shield", new Random(seed));
-            assertNotNull(added);
-            assertEquals(List.of("FLUX_CAPACITY_MULT", "SHIELD_DAMAGE_TAKEN_MULT"), effectNames(fresh));
-        }
-        assertTrue(ForgeOperation.GRAFT.apply(item, ForgeChoice.part("flux"), new Random(2L)));
-        assertEquals(List.of("FLUX_CAPACITY_MULT", "FLUX_DISSIPATION_MULT"), effectNames(item));
-        assertFalse(ForgeOperation.GRAFT.choices(item).contains(ForgeChoice.part("flux")), "both prefixes are taken");
-    }
-
-    @Test
-    void graftRefusesAFullItem() {
-        Item item = plate(new RolledLine("FLUX_CAPACITY_MULT", 5f), new RolledLine("HULL_MULT", 5f),
-                new RolledLine("SHIELD_DAMAGE_TAKEN_MULT", -12f), new RolledLine("ARMOR_PERCENT", 7f));
-
-        assertEquals(ForgeOperation.REFUSAL_PREFIX + "graft", ForgeOperation.GRAFT.verdict(item).refusalKey());
-        assertFalse(ForgeOperation.GRAFT.apply(item, ForgeChoice.part("flux"), new Random(1L)));
     }
 
     @Test

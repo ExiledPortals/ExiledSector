@@ -39,18 +39,19 @@ class RolledModifierFlagsTest {
         assertEquals(new ModifierFlags(true, false, false), plain.asImmutable().flags());
         assertEquals(new ModifierFlags(false, true, false), plain.overchargedWith(List.of(LINE)).flags());
         assertEquals(new ModifierFlags(false, false, true), plain.asWarped().flags());
-        assertEquals(new ModifierFlags(true, true, true), plain.asImmutable().asWarped().overchargedWith(List.of(LINE)).flags());
+        assertEquals(new ModifierFlags(false, false, false, true), plain.asGrafted().flags());
+        assertEquals(new ModifierFlags(true, true, true, true), plain.asImmutable().asWarped().asGrafted().overchargedWith(List.of(LINE)).flags());
     }
 
     @Test
     void copiesKeepEveryFlagAndRerollingDropsOnlyTheOvercharge() {
-        ModifierFlags allFlags = new ModifierFlags(true, true, true);
+        ModifierFlags allFlags = new ModifierFlags(true, true, true, true);
         RolledModifier modifier = flagged(allFlags);
 
         assertEquals(allFlags, modifier.withModifierId("RENAMED").flags());
         assertEquals(allFlags, modifier.withLines(List.of(new RolledLine("HULL_MULT", 6f))).flags());
         assertEquals(allFlags, modifier.mapLines(line -> line).flags());
-        assertEquals(new ModifierFlags(true, false, true), modifier.rerolled(effectName -> (ModifierLine) null, new Random(1L)).flags());
+        assertEquals(new ModifierFlags(true, false, true, true), modifier.rerolled(effectName -> (ModifierLine) null, new Random(1L)).flags());
     }
 
     @Test
@@ -58,5 +59,6 @@ class RolledModifierFlagsTest {
         assertEquals(flagged(ModifierFlags.NONE.asWarped()), flagged(new ModifierFlags(false, false, true)));
         assertNotEquals(flagged(ModifierFlags.NONE), flagged(ModifierFlags.NONE.asImmutable()));
         assertNotEquals(flagged(ModifierFlags.NONE.asImmutable()), flagged(ModifierFlags.NONE.asOvercharged()));
+        assertNotEquals(flagged(ModifierFlags.NONE), flagged(ModifierFlags.NONE.asGrafted()));
     }
 }

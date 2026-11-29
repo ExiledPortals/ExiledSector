@@ -2,55 +2,27 @@ package exiledsector.items.crafting;
 
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
+import exiledsector.items.ItemKind;
 import exiledsector.items.modifier.AffixLayout;
+import exiledsector.items.modifier.CrossTypeModifiers;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.modifiers.ModifierEffect;
-import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierEffects;
+import exiledsector.modifiers.ModifierEffect;
 import exiledsector.modifiers.ModifierLine;
+import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.ScaleContext;
 import exiledsector.skills.tags.TagWeights;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import java.util.TreeSet;
 
 public final class ItemForging {
 
-    static final String PART_ROOT = SkillEffect.class.getPackageName() + ".";
-
     private ItemForging() {
-    }
-
-    public static String partOf(ModifierEffect effect) {
-        if (!(effect instanceof SkillEffect)) {
-            return null;
-        }
-        Class<?> effectClass = effect instanceof Enum<?> constant ? constant.getDeclaringClass() : effect.getClass();
-        String packageName = effectClass.getPackageName();
-        if (!packageName.startsWith(PART_ROOT)) {
-            return null;
-        }
-        String part = packageName.substring(PART_ROOT.length());
-        int nested = part.indexOf('.');
-        return nested < 0 ? part : part.substring(0, nested);
-    }
-
-    static Set<String> partsOf(Modifier modifier, ModifierEffects effects) {
-        Set<String> parts = new LinkedHashSet<>();
-        for (ModifierLine line : modifier.lines()) {
-            String part = partOf(effects.byName(line.effectName()));
-            if (part != null) {
-                parts.add(part);
-            }
-        }
-        return parts;
     }
 
     public static boolean lowerIsBetter(Item item, String effectName) {
@@ -68,36 +40,33 @@ public final class ItemForging {
                         lowerIsBetter(item, line.effectName()));
     }
 
-    public static List<String> graftParts(Item item) {
+    public static List<ItemKind> graftTypes(Item item) {
+        return ItemKind.sectionItemTypes().stream().filter(sourceType -> !graftSides(item, sourceType).isEmpty()).toList();
+    }
+
+    public static RolledModifier graft(Item item, ItemKind sourceType, Random random) {
+        List<List<PoolEntry>> sides = graftSides(item, sourceType);
+        if (sides.isEmpty()) {
+            return null;
+        }
+        RolledModifier added = AffixLayout.rollFrom(sides, random, TagWeights.NONE).asGrafted();
+        item.addExplicit(added);
+        return added;
+    }
+
+    private static List<List<PoolEntry>> graftSides(Item item, ItemKind sourceType) {
         ItemDefinition definition = item.definition();
         if (definition == null) {
             return List.of();
         }
-        Set<String> parts = new TreeSet<>();
-        for (List<PoolEntry> side : AffixLayout.openSides(definition, item.explicits(), item.tier())) {
-            side.forEach(entry -> parts.addAll(partsOf(entry.modifier(), item.modifierEffects())));
-        }
-        return List.copyOf(parts);
+        Set<String> presentEffects = RolledModifier.effectNames(item.explicits());
+        List<PoolEntry> foreign = CrossTypeModifiers.foreignPool(sourceType, definition).stream()
+                .filter(entry -> !entry.modifier().sharesEffectWith(presentEffects)).toList();
+        return AffixLayout.openSides(definition, item.explicits(), item.tier(), sideOf(foreign, ModifierSlot.PREFIX), sideOf(foreign, ModifierSlot.SUFFIX));
     }
 
-    public static RolledModifier graft(Item item, String part, Random random) {
-        ItemDefinition definition = item.definition();
-        if (definition == null || part == null) {
-            return null;
-        }
-        List<List<PoolEntry>> sides = new ArrayList<>();
-        for (List<PoolEntry> side : AffixLayout.openSides(definition, item.explicits(), item.tier())) {
-            List<PoolEntry> partEntries = side.stream().filter(entry -> partsOf(entry.modifier(), item.modifierEffects()).contains(part)).toList();
-            if (!partEntries.isEmpty()) {
-                sides.add(partEntries);
-            }
-        }
-        if (sides.isEmpty()) {
-            return null;
-        }
-        RolledModifier added = AffixLayout.rollFrom(sides, random, TagWeights.NONE);
-        item.addExplicit(added);
-        return added;
+    private static List<PoolEntry> sideOf(List<PoolEntry> pool, ModifierSlot slot) {
+        return pool.stream().filter(entry -> entry.slot() == slot).toList();
     }
 
     public static List<RolledModifier> excisable(Item item) {

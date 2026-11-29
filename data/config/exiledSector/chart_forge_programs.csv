@@ -1,5 +1,5 @@
 id,item_types,feedstock,infused_feedstock_each,note
-graft,hull_item,300,0,"Adds a modifier of a chosen ship part; a Derelict Forge in a system without biome modifiers runs it"
+graft,hull_item,300,0,"Adds a modifier from a chosen other hull item type; a Derelict Forge in a system without biome modifiers runs it"
 excise,hull_item,500,0,"Removes a chosen modifier"
 perfect,hull_item,1000,0,"Sets a chosen modifier to the top of its range"
 biome_infuse,hull_item,0,500,"Adds the system's biome modifier for the item's part; a Derelict Forge in a system with biome modifiers runs it instead of Graft"
