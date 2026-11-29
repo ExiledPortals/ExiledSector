@@ -8,6 +8,8 @@ import exiledsector.modifiers.ValueScaling;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.DescriptionLine;
+import exiledsector.skills.skilleffect.DescribeContext;
+import exiledsector.skills.skilleffect.SkillEffect;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,11 +62,15 @@ public final class RolledLine {
     }
 
     public StyledText description(ModifierEffects effects, ModifierLine rollRange) {
+        return description(effects, rollRange, DescribeContext.NONE);
+    }
+
+    public StyledText description(ModifierEffects effects, ModifierLine rollRange, DescribeContext describeContext) {
         ModifierEffect effect = effect(effects);
         if (effect == null) {
             return null;
         }
-        StyledText effectText = display(effect, magnitude);
+        StyledText effectText = display(effect, magnitude, describeContext);
         if (rollRange == null || !rollRange.canVary() || effectText.spans().isEmpty()) {
             return effectText;
         }
@@ -81,11 +87,15 @@ public final class RolledLine {
     }
 
     public StyledText scaledValuesDescription(ModifierEffects effects, List<Float> scaledValues) {
+        return scaledValuesDescription(effects, scaledValues, DescribeContext.NONE);
+    }
+
+    private StyledText scaledValuesDescription(ModifierEffects effects, List<Float> scaledValues, DescribeContext describeContext) {
         ModifierEffect effect = effect(effects);
         if (effect == null || scaledValues.isEmpty()) {
-            return effect == null ? null : display(effect, magnitude);
+            return effect == null ? null : display(effect, magnitude, describeContext);
         }
-        StyledText firstValueText = display(effect, scaledValues.get(0));
+        StyledText firstValueText = display(effect, scaledValues.get(0), describeContext);
         List<String> valueTexts = new ArrayList<>(scaledValues.size());
         for (float scaledValue : scaledValues) {
             String valueText = valueText(effect, scaledValue);
@@ -98,18 +108,22 @@ public final class RolledLine {
     }
 
     public StyledText scaledValuesDescription(ModifierEffects effects, ModifierLine scaledLine) {
-        if (scaledLine.scaling() instanceof ValueScaling.PerTierGroup tierGroups && tierGroups.variesWithinAPoint()) {
-            return tierGroupRangesDescription(effects, tierGroups);
-        }
-        return scaledValuesDescription(effects, scaledLine.scaledValues());
+        return scaledValuesDescription(effects, scaledLine, DescribeContext.NONE);
     }
 
-    private StyledText tierGroupRangesDescription(ModifierEffects effects, ValueScaling.PerTierGroup tierGroups) {
+    public StyledText scaledValuesDescription(ModifierEffects effects, ModifierLine scaledLine, DescribeContext describeContext) {
+        if (scaledLine.scaling() instanceof ValueScaling.PerTierGroup tierGroups && tierGroups.variesWithinAPoint()) {
+            return tierGroupRangesDescription(effects, tierGroups, describeContext);
+        }
+        return scaledValuesDescription(effects, scaledLine.scaledValues(), describeContext);
+    }
+
+    private StyledText tierGroupRangesDescription(ModifierEffects effects, ValueScaling.PerTierGroup tierGroups, DescribeContext describeContext) {
         ModifierEffect effect = effect(effects);
         if (effect == null) {
             return null;
         }
-        StyledText firstGroupText = display(effect, tierGroups.lowAt(0));
+        StyledText firstGroupText = display(effect, tierGroups.lowAt(0), describeContext);
         List<String> groupTexts = new ArrayList<>(tierGroups.values().size());
         for (int group = 0; group < tierGroups.values().size(); group++) {
             String groupText = groupRangeText(effect, tierGroups.lowAt(group), tierGroups.highAt(group));
@@ -262,7 +276,13 @@ public final class RolledLine {
     }
 
     private static StyledText display(ModifierEffect effect, float magnitude) {
-        return new DescriptionLine(effect.description(magnitude), effect.invertsDescriptionColours()).display();
+        return display(effect, magnitude, DescribeContext.NONE);
+    }
+
+    private static StyledText display(ModifierEffect effect, float magnitude, DescribeContext describeContext) {
+        StyledText description = describeContext != DescribeContext.NONE && effect instanceof SkillEffect skillEffect
+                ? skillEffect.description(magnitude, describeContext) : effect.description(magnitude);
+        return new DescriptionLine(description, effect.invertsDescriptionColours()).display();
     }
 
     private static String valueText(ModifierEffect effect, float magnitude) {

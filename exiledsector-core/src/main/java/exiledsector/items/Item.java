@@ -23,7 +23,9 @@ import exiledsector.items.name.ItemName;
 import exiledsector.items.name.ItemNames;
 import exiledsector.modifiers.ModifierEffect;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.aura.Aura;
 import exiledsector.skills.tags.ThemeTagLine;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierCategory;
@@ -483,15 +485,16 @@ public abstract class Item {
         List<SlottedLine> lines = new ArrayList<>();
         ModifierEffects effects = modifierEffects();
         ScaleContext context = scaleContext(null);
+        DescribeContext describeContext = describeContext();
         for (RolledModifier implicit : implicits()) {
-            addModifierLines(lines, implicit, implicitModifier(implicit.modifierId()), effects, withRollRanges, context);
+            addModifierLines(lines, implicit, implicitModifier(implicit.modifierId()), effects, withRollRanges, context, describeContext);
         }
         return lines;
     }
 
     public List<StyledText> implicitLines(RolledModifier implicit) {
         List<SlottedLine> lines = new ArrayList<>();
-        addModifierLines(lines, implicit, implicitModifier(implicit.modifierId()), modifierEffects(), false, scaleContext(null));
+        addModifierLines(lines, implicit, implicitModifier(implicit.modifierId()), modifierEffects(), false, scaleContext(null), describeContext());
         return texts(lines, false);
     }
 
@@ -515,24 +518,30 @@ public abstract class Item {
         List<SlottedLine> lines = new ArrayList<>();
         ModifierEffects effects = modifierEffects();
         ScaleContext context = scaleContext(hullSize);
+        DescribeContext describeContext = describeContext();
         for (RolledModifier explicitModifier : explicits()) {
-            addModifierLines(lines, explicitModifier, explicitModifier(explicitModifier.modifierId()), effects, withRollRanges, context);
+            addModifierLines(lines, explicitModifier, explicitModifier(explicitModifier.modifierId()), effects, withRollRanges, context, describeContext);
         }
         return lines;
     }
 
     public List<StyledText> explicitLines(RolledModifier explicitModifier) {
         List<SlottedLine> lines = new ArrayList<>();
-        addModifierLines(lines, explicitModifier, explicitModifier(explicitModifier.modifierId()), modifierEffects(), false, scaleContext(null));
+        addModifierLines(lines, explicitModifier, explicitModifier(explicitModifier.modifierId()), modifierEffects(), false, scaleContext(null),
+                describeContext());
         return texts(lines, false);
     }
 
+    private DescribeContext describeContext() {
+        return Aura.presenceContext(skillEffects(null));
+    }
+
     private void addModifierLines(List<SlottedLine> lines, RolledModifier rolledModifier, Modifier modifier, ModifierEffects effects,
-                                  boolean withRollRanges, ScaleContext context) {
+                                  boolean withRollRanges, ScaleContext context, DescribeContext describeContext) {
         List<SlottedLine> described = new ArrayList<>();
         for (RolledLine effect : rolledModifier.lines()) {
             StyledText description = explicitLine(effects, effect, modifier == null ? null : modifier.line(effect.effectName()),
-                    withRollRanges, context);
+                    withRollRanges, context, describeContext);
             if (description != null) {
                 StyledText shown = shownAs(rolledModifier, description);
                 ModifierEffect resolvedEffect = effect.effect(effects);
@@ -610,14 +619,14 @@ public abstract class Item {
     }
 
     private StyledText explicitLine(ModifierEffects effects, RolledLine effect, ModifierLine line, boolean withRollRanges,
-                                    ScaleContext context) {
+                                    ScaleContext context, DescribeContext describeContext) {
         if (line == null) {
             return unresolvedLine(effects, effect);
         }
         if (line.listsEveryValueFor(context)) {
-            return effect.scaledValuesDescription(effects, line);
+            return effect.scaledValuesDescription(effects, line, describeContext);
         }
         RolledLine shownEffect = new RolledLine(effect.effectName(), line.valueFor(effect.magnitude(), context));
-        return shownEffect.description(effects, withRollRanges ? line.rangeFor(context) : null);
+        return shownEffect.description(effects, withRollRanges ? line.rangeFor(context) : null, describeContext);
     }
 }

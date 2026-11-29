@@ -31,7 +31,7 @@ public final class AuraReservations {
         PERCENTS.load();
     }
 
-    static List<String> register(JSONArray rows) throws JSONException {
+    public static List<String> register(JSONArray rows) throws JSONException {
         return PERCENTS.register(rows);
     }
 

@@ -16,6 +16,7 @@ import exiledsector.items.subroutine.SubroutineOrigin;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.HullModNames;
 import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.skilleffect.aura.FluxReservation;
 
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -26,6 +27,7 @@ import java.util.Set;
 final class StatSources {
 
     private static final List<String> OWN_MOD_ID_PREFIXES = List.of("exiledSector_");
+    private static final Map<String, String> OWN_SOURCE_KEYS = Map.of(FluxReservation.MOD_ID, "ui.stats.source.auraReservation");
     private static final Map<String, String> VANILLA_SOURCE_KEYS = Map.of(
             "flux_capacitors", "ui.stats.source.fluxCapacitors",
             "flux_vents", "ui.stats.source.fluxVents",
@@ -117,6 +119,10 @@ final class StatSources {
     static String outsideSourceName(String modId, String desc) {
         if (desc != null && !desc.isBlank()) {
             return desc;
+        }
+        String ownKey = OWN_SOURCE_KEYS.get(modId);
+        if (ownKey != null) {
+            return Translation.text(ownKey);
         }
         for (String ownPrefix : OWN_MOD_ID_PREFIXES) {
             if (modId.startsWith(ownPrefix)) {

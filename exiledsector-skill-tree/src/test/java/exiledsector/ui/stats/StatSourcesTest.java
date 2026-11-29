@@ -39,6 +39,11 @@ class StatSourcesTest {
     }
 
     @Test
+    void theAuraReservationIsNamedAsItsOwnSource() {
+        assertEquals("Aura reservation", StatSources.outsideSourceName("exiledSector_fluxReservation", null));
+    }
+
+    @Test
     void vanillaRefitModifiersAreNamedInPlainWords() {
         assertEquals("Flux capacitors", StatSources.outsideSourceName("flux_capacitors", null));
         assertEquals("Flux vents", StatSources.outsideSourceName("flux_vents", ""));

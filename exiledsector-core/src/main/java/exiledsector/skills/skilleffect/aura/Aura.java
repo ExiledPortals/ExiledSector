@@ -1,5 +1,6 @@
 package exiledsector.skills.skilleffect.aura;
 
+import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.skills.skilleffect.SkillEffect;
 
@@ -53,6 +54,10 @@ public enum Aura {
 
     public static Aura withMainEffect(SkillEffect effect) {
         return BY_MAIN_EFFECT.get(effect);
+    }
+
+    public static DescribeContext presenceContext(List<SkillTypeEffect> effects) {
+        return DescribeContext.of(effects.stream().filter(effect -> withMainEffect(effect.effect()) != null).toList(), null);
     }
 
     boolean isPresentIn(Map<SkillEffect, Float> magnitudes) {
