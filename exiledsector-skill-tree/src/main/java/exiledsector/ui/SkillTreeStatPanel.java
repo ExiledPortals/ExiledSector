@@ -85,8 +85,8 @@ final class SkillTreeStatPanel {
     private final FleetMemberAPI member;
     private final ShipVariantAPI variant;
     private final StatBreakdownTooltip breakdownTooltip;
-    private final SkillTreeUiButton toggleButton = new SkillTreeUiButton("");
-    private final SkillTreeUiButton expandButton = new SkillTreeUiButton("");
+    private final CanvasButton toggleButton = new CanvasButton("");
+    private final CanvasButton expandButton = new CanvasButton("");
     private final String showLabel = Translation.text("ui.stats.show");
     private final String hideLabel = Translation.text("ui.stats.hide");
     private final String expandLabel = Translation.text("ui.stats.expand");
@@ -116,7 +116,7 @@ final class SkillTreeStatPanel {
         expandButton.setLabel(expandLabel);
     }
 
-    private static float buttonWidth(SkillTreeUiButton button, String firstLabel, String secondLabel) {
+    private static float buttonWidth(CanvasButton button, String firstLabel, String secondLabel) {
         button.setLabel(firstLabel);
         float firstWidth = button.preferredWidth();
         button.setLabel(secondLabel);
@@ -203,6 +203,23 @@ final class SkillTreeStatPanel {
         if (toggleButton.contains(x, y) || (panelOpen && expandButton.contains(x, y))) return true;
         Viewport viewport = activeView().drawnViewport;
         return panelOpen && viewport != null && viewport.contains(x, y);
+    }
+
+    boolean openCompact() {
+        if (panelOpen) {
+            return false;
+        }
+        open();
+        return true;
+    }
+
+    ScreenRect focusBounds() {
+        ScreenRect bounds = toggleButton.bounds().union(panelOpen ? expandButton.bounds() : ScreenRect.NONE);
+        Viewport viewport = activeView().drawnViewport;
+        if (panelOpen && viewport != null) {
+            bounds = bounds.union(new ScreenRect(viewport.left(), viewport.bottom(), viewport.width(), viewport.height()));
+        }
+        return bounds.isEmpty() ? null : bounds;
     }
 
     boolean sheetContains(float x, float y) {

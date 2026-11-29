@@ -28,7 +28,7 @@ final class SocketPlacement {
     private final TreeAllocationSession treeSession;
     private final NodeSearch nodeSearch;
     private final CanvasSearchBar searchBar;
-    private final SkillTreeUiButton storageButton = new SkillTreeUiButton("");
+    private final CanvasButton storageButton = new CanvasButton("");
     private final StoragePlacement<SkillNode> storage = new StoragePlacement<>(SocketPlacement::placingHint);
     private Item hoveredStorageItem;
 

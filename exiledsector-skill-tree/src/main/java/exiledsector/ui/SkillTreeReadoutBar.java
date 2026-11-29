@@ -32,6 +32,12 @@ final class SkillTreeReadoutBar {
         return ChromeMetrics.EDGE_MARGIN + rowCount * BAR_HEIGHT + Math.max(0, rowCount - 1) * ROW_GAP;
     }
 
+    static ScreenRect stackBounds(PositionAPI canvasPosition, int rowCount) {
+        float barsHeight = stackHeight(rowCount) - ChromeMetrics.EDGE_MARGIN;
+        float stackTop = canvasPosition.getY() + canvasPosition.getHeight() - ChromeMetrics.EDGE_MARGIN;
+        return new ScreenRect(left(canvasPosition), stackTop - barsHeight, BAR_WIDTH, barsHeight);
+    }
+
     void advance(float amount, PositionAPI canvasPosition, int targetSpent, int targetTotal, float mouseX, float mouseY, boolean mouseKnown) {
         readoutBar.advance(amount, targetSpent, targetTotal, mouseKnown && isHovered(canvasPosition, mouseX, mouseY));
     }

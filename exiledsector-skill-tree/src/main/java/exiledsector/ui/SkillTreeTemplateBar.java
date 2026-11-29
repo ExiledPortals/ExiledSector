@@ -20,10 +20,10 @@ final class SkillTreeTemplateBar {
     private static final float RESULT_SECONDS = 4f;
     private static final Color RESULT_COLOR = SkillTreePanelStyle.TOOLTIP_BODY_COLOR;
 
-    private final SkillTreeUiButton templateModeButton = new SkillTreeUiButton(Translation.text("ui.template.button.mode"));
-    private final SkillTreeUiButton saveButton = new SkillTreeUiButton(Translation.text("ui.template.button.save"));
-    private final SkillTreeUiButton loadButton = new SkillTreeUiButton(Translation.text("ui.template.button.load"));
-    private final SkillTreeUiButton autoAllocateButton = new SkillTreeUiButton(Translation.text("ui.template.button.autoOff"));
+    private final CanvasButton templateModeButton = new CanvasButton(Translation.text("ui.template.button.mode"));
+    private final CanvasButton saveButton = new CanvasButton(Translation.text("ui.template.button.save"));
+    private final CanvasButton loadButton = new CanvasButton(Translation.text("ui.template.button.load"));
+    private final CanvasButton autoAllocateButton = new CanvasButton(Translation.text("ui.template.button.autoOff"));
     private final SkillTreeInfoTooltipRenderer tooltipRenderer;
     private final Map<String, String> translatedTexts = new HashMap<>();
     private final TextLabel templateLine = new TextLabel(FONT, SkillTreePanelStyle.POSITIVE_STAT_COLOR);
@@ -70,6 +70,14 @@ final class SkillTreeTemplateBar {
                 resultText = null;
             }
         }
+    }
+
+    ScreenRect bounds() {
+        if (!barState.visible()) {
+            return null;
+        }
+        ScreenRect buttons = templateModeButton.bounds().union(saveButton.bounds()).union(loadButton.bounds()).union(autoAllocateButton.bounds());
+        return buttons.isEmpty() ? null : buttons;
     }
 
     boolean contains(float x, float y) {
@@ -131,7 +139,7 @@ final class SkillTreeTemplateBar {
         placeLeftOf(templateModeButton, rowRight, rowBottom);
     }
 
-    private static float placeLeftOf(SkillTreeUiButton button, float right, float bottom) {
+    private static float placeLeftOf(CanvasButton button, float right, float bottom) {
         float width = Math.max(MIN_BUTTON_WIDTH, button.preferredWidth());
         button.place(right - width, bottom, width, ChromeMetrics.CONTROL_HEIGHT);
         return right - width - GAP;

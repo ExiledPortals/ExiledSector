@@ -55,6 +55,10 @@ final class SkillTreeTemplateController {
         return templateBar.contains(x, y);
     }
 
+    ScreenRect barBounds() {
+        return templateBar.bounds();
+    }
+
     float barStatusHeight() {
         return templateBar.statusHeight();
     }

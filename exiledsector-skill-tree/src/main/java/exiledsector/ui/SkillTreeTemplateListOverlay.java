@@ -49,9 +49,9 @@ final class SkillTreeTemplateListOverlay {
 
     private final ModalDialogFrame dialogFrame = new ModalDialogFrame();
     private final SkillTreePanelStyle panelStyle;
-    private final Map<HullSize, SkillTreeUiButton> hullSizeChips = new EnumMap<>(HullSize.class);
-    private final SkillTreeUiButton clearButton = new SkillTreeUiButton(Translation.text("ui.template.list.clear"));
-    private final SkillTreeUiButton closeButton = new SkillTreeUiButton(Translation.text("ui.template.list.close"));
+    private final Map<HullSize, CanvasButton> hullSizeChips = new EnumMap<>(HullSize.class);
+    private final CanvasButton clearButton = new CanvasButton(Translation.text("ui.template.list.clear"));
+    private final CanvasButton closeButton = new CanvasButton(Translation.text("ui.template.list.close"));
     private final List<RowSlot> rowSlots = new ArrayList<>();
     private final DeleteConfirmation deleteConfirmation = new DeleteConfirmation();
     private final String deleteText = Translation.text("ui.template.list.delete");
@@ -72,7 +72,7 @@ final class SkillTreeTemplateListOverlay {
     SkillTreeTemplateListOverlay(SkillTreePanelStyle panelStyle) {
         this.panelStyle = panelStyle;
         for (HullSize hullSize : ShipHullSizes.ORDER) {
-            hullSizeChips.put(hullSize, new SkillTreeUiButton(ShipHullSizes.displayName(hullSize)));
+            hullSizeChips.put(hullSize, new CanvasButton(ShipHullSizes.displayName(hullSize)));
         }
     }
 
@@ -109,7 +109,7 @@ final class SkillTreeTemplateListOverlay {
     }
 
     private void hideButtons() {
-        for (SkillTreeUiButton chip : hullSizeChips.values()) {
+        for (CanvasButton chip : hullSizeChips.values()) {
             chip.hide();
         }
         clearButton.hide();
@@ -143,7 +143,7 @@ final class SkillTreeTemplateListOverlay {
         if (!overlayBox.contains(x, y)) {
             return TemplateAction.of(TemplateAction.Kind.CLOSE);
         }
-        for (Map.Entry<HullSize, SkillTreeUiButton> chip : hullSizeChips.entrySet()) {
+        for (Map.Entry<HullSize, CanvasButton> chip : hullSizeChips.entrySet()) {
             if (chip.getValue().isClickable(x, y)) {
                 return TemplateAction.forHullSize(chip.getKey());
             }
@@ -187,8 +187,8 @@ final class SkillTreeTemplateListOverlay {
         cursorTop -= TITLE_FONT.size() + 12f;
         float chipBottom = cursorTop - CHIP_HEIGHT;
         float chipLeft = overlayLeft + PADDING;
-        for (Map.Entry<HullSize, SkillTreeUiButton> chip : hullSizeChips.entrySet()) {
-            SkillTreeUiButton button = chip.getValue();
+        for (Map.Entry<HullSize, CanvasButton> chip : hullSizeChips.entrySet()) {
+            CanvasButton button = chip.getValue();
             float chipWidth = button.preferredWidth();
             button.place(chipLeft, chipBottom, chipWidth, CHIP_HEIGHT);
             button.setSelected(templateListState.isSelected(chip.getKey()));
@@ -233,7 +233,7 @@ final class SkillTreeTemplateListOverlay {
 
     private final class RowSlot {
 
-        private final SkillTreeUiButton deleteButton = new SkillTreeUiButton(deleteText);
+        private final CanvasButton deleteButton = new CanvasButton(deleteText);
         private SkillTreeTemplate template;
         private String rootIconPath;
         private boolean boundArmed;

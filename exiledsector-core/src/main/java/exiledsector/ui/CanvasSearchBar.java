@@ -105,6 +105,10 @@ public final class CanvasSearchBar {
         return contains(centredLeft(canvasPosition), topBottom(canvasPosition), x, y);
     }
 
+    public ScreenRect bounds(PositionAPI canvasPosition) {
+        return new ScreenRect(centredLeft(canvasPosition), topBottom(canvasPosition), barWidth, ChromeMetrics.CONTROL_HEIGHT);
+    }
+
     public boolean contains(float barLeft, float barBottom, float x, float y) {
         return Rects.contains(barLeft, barBottom, barWidth, ChromeMetrics.CONTROL_HEIGHT, x, y);
     }

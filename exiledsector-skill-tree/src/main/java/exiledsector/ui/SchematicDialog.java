@@ -16,8 +16,8 @@ final class SchematicDialog {
     private static final float BODY_MAX_HEIGHT = 300f;
 
     private final ModalDialogFrame dialogFrame = new ModalDialogFrame();
-    private final SkillTreeUiButton confirmButton = new SkillTreeUiButton(Translation.text("ui.schematicDialog.confirm"));
-    private final SkillTreeUiButton cancelButton = new SkillTreeUiButton(Translation.text("ui.schematicDialog.cancel"));
+    private final CanvasButton confirmButton = new CanvasButton(Translation.text("ui.schematicDialog.confirm"));
+    private final CanvasButton cancelButton = new CanvasButton(Translation.text("ui.schematicDialog.cancel"));
     private final TextLabel titleLine = new TextLabel(UiFonts.TITLE, SkillTreePanelStyle.TOOLTIP_TITLE_COLOR);
     private final TextLabel bodyText = new TextLabel(UiFonts.DIALOG_TEXT, SkillTreePanelStyle.TOOLTIP_BODY_COLOR);
     private float dialogHeight = MIN_HEIGHT;

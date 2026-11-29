@@ -47,7 +47,7 @@ final class ModalDialogFrame {
         return dialogBox;
     }
 
-    static void placeButtonPair(SkillTreeUiButton primaryButton, SkillTreeUiButton cancelButton, float dialogLeft, float dialogBottom,
+    static void placeButtonPair(CanvasButton primaryButton, CanvasButton cancelButton, float dialogLeft, float dialogBottom,
                                 float dialogWidth) {
         float buttonBottom = dialogBottom + PADDING;
         cancelButton.place(dialogLeft + dialogWidth - PADDING - BUTTON_WIDTH, buttonBottom, BUTTON_WIDTH, BUTTON_HEIGHT);

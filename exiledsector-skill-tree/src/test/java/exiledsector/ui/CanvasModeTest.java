@@ -125,6 +125,16 @@ class CanvasModeTest {
         assertFalse(CanvasMode.TREE.followsAView());
     }
 
+    @Test
+    void theTutorialButtonWorksOnlyOnTheIdleTree() {
+        Set<CanvasMode> enabling = matching(mode -> mode.enables(CanvasMode.Chrome.TUTORIAL_BUTTON));
+
+        assertEquals(EnumSet.of(CanvasMode.TREE), enabling);
+        assertFalse(CanvasMode.ROOT_CHOICE.shows(CanvasMode.Chrome.TUTORIAL_BUTTON));
+        assertFalse(CanvasMode.HYPERSPACE.shows(CanvasMode.Chrome.TUTORIAL_BUTTON));
+        assertFalse(CanvasMode.EXOSHIP_VIEW.shows(CanvasMode.Chrome.TUTORIAL_BUTTON));
+    }
+
     private static Set<CanvasMode.Chrome> enabledIn(CanvasMode mode) {
         Set<CanvasMode.Chrome> enabled = EnumSet.noneOf(CanvasMode.Chrome.class);
         for (CanvasMode.Chrome chrome : CanvasMode.Chrome.values()) {

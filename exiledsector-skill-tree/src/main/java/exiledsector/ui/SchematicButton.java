@@ -20,7 +20,7 @@ abstract class SchematicButton {
 
     private final String memberId;
     private final ShipSchematic schematic;
-    private final SkillTreeUiButton button = new SkillTreeUiButton("");
+    private final CanvasButton button = new CanvasButton("");
     private final SchematicDialog dialog = new SchematicDialog();
     private final String tooltipTitle;
     private ShipSkillData shownData;

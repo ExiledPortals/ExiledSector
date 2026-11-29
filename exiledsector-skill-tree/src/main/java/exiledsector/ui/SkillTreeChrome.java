@@ -16,6 +16,8 @@ final class SkillTreeChrome {
 
     static final float SHIP_CARD_FRAME_OUTSET = 8f;
     private static final int READOUT_ROWS = 3;
+    private static final float TUTORIAL_BUTTON_GAP = 8f;
+    private static final float DIMMED_SHIP_CARD_OPACITY = 0.3f;
 
     private final SkillTreeStatPanel statPanel;
     private final CanvasSearchBar searchBar;
@@ -33,17 +35,23 @@ final class SkillTreeChrome {
     private final String readoutTooltipBody;
     private final String storageTooltipTitle = Translation.text("ui.socketItems.title");
     private final String storageTooltipHint = Translation.text("ui.socketItems.hint");
+    private final CanvasButton tutorialButton = new CanvasButton(Translation.text("ui.tutorial.replayButton"));
+    private final String tutorialTooltipTitle = Translation.text("ui.tutorial.replayTitle");
+    private final String tutorialTooltipBody = Translation.text("ui.tutorial.replayBody");
+    private final Runnable tutorialReplay;
     private final ChromeVisibility visibility = new ChromeVisibility();
     private final float shipCardHeight;
     private ScreenRect shipCardFrame = ScreenRect.NONE;
     private float shipCardFrameCanvasX = Float.NaN;
     private float shipCardFrameCanvasY = Float.NaN;
     private UIComponentAPI shipCard;
-    private boolean shipCardHidden;
+    private float shipCardOpacity = 1f;
 
     SkillTreeChrome(FleetMemberAPI member, SkillTreePanelStyle panelStyle, SkillTreeStatPanel statPanel, CanvasSearchBar searchBar,
-                    SkillTreeTemplateController templateUi, SocketPlacement socketPlacement, SchematicButtons schematicButtons, float shipCardHeight) {
+                    SkillTreeTemplateController templateUi, SocketPlacement socketPlacement, SchematicButtons schematicButtons, float shipCardHeight,
+                    Runnable tutorialReplay) {
         this.member = member;
+        this.tutorialReplay = tutorialReplay;
         this.statPanel = statPanel;
         this.searchBar = searchBar;
         this.templateUi = templateUi;
@@ -57,7 +65,7 @@ final class SkillTreeChrome {
 
     void setShipCard(UIComponentAPI component) {
         shipCard = component;
-        shipCardHidden = false;
+        shipCardOpacity = 1f;
     }
 
     void advanceVisibility(float amount, CanvasMode mode, float chromeAlpha, float treeAlpha) {
@@ -65,14 +73,15 @@ final class SkillTreeChrome {
     }
 
     void advance(float amount, PositionAPI canvasPosition, CanvasMode mode, ShipOpBudget budget, float mouseX, float mouseY,
-                 boolean mouseKnown) {
+                 boolean mouseKnown, boolean shipCardDimmed) {
+        layoutTutorialButton(canvasPosition, visibility.alpha(CanvasMode.Chrome.TUTORIAL_BUTTON) > 0f);
         boolean storageButtonShown = visibility.alpha(CanvasMode.Chrome.STORAGE_BUTTON) > 0f;
         socketPlacement.layoutButton(canvasPosition, shipCardFrame(canvasPosition), storageButtonShown);
         schematicButtons.layout(socketPlacement.buttonBounds(), visibility.alpha(CanvasMode.Chrome.SCHEMATIC_BUTTONS) > 0f, mouseX, mouseY);
         if (!mode.enables(CanvasMode.Chrome.SEARCH)) {
             searchBar.unfocus();
         }
-        hideShipCard(mode == CanvasMode.MODAL);
+        setShipCardOpacity(mode == CanvasMode.MODAL ? 0f : shipCardDimmed ? DIMMED_SHIP_CARD_OPACITY : 1f);
         statPanel.setBottomClearance(mode.shows(CanvasMode.Chrome.TEMPLATE_BAR) ? templateUi.barStatusHeight() : 0f);
         boolean readoutsLive = mouseKnown && mode.enables(CanvasMode.Chrome.READOUTS);
         ordnancePointsBar.advance(amount, canvasPosition, budget.usedOp, budget.totalOp, mouseX, mouseY, readoutsLive);
@@ -82,10 +91,20 @@ final class SkillTreeChrome {
                 mouseY, readoutsLive);
     }
 
-    private void hideShipCard(boolean hide) {
-        if (shipCard != null && hide != shipCardHidden) {
-            shipCardHidden = hide;
-            shipCard.setOpacity(hide ? 0f : 1f);
+    private void layoutTutorialButton(PositionAPI canvasPosition, boolean shown) {
+        if (!shown) {
+            tutorialButton.hide();
+            return;
+        }
+        ScreenRect readouts = SkillTreeReadoutBar.stackBounds(canvasPosition, READOUT_ROWS);
+        float buttonSize = ChromeMetrics.CONTROL_HEIGHT;
+        tutorialButton.place(readouts.right() + TUTORIAL_BUTTON_GAP, readouts.top() - buttonSize, buttonSize, buttonSize);
+    }
+
+    private void setShipCardOpacity(float opacity) {
+        if (shipCard != null && opacity != shipCardOpacity) {
+            shipCardOpacity = opacity;
+            shipCard.setOpacity(opacity);
         }
     }
 
@@ -95,6 +114,7 @@ final class SkillTreeChrome {
                 || levelBar.isHovered(canvasPosition, x, y)
                 || nodesBar.isHovered(canvasPosition, x, y)
                 || (mode.shows(CanvasMode.Chrome.SEARCH) && searchBar.contains(canvasPosition, x, y))
+                || (mode.shows(CanvasMode.Chrome.TUTORIAL_BUTTON) && tutorialButton.contains(x, y))
                 || (mode.shows(CanvasMode.Chrome.TEMPLATE_BAR) && templateUi.barContains(x, y))
                 || (mode.shows(CanvasMode.Chrome.STORAGE_BUTTON) && socketPlacement.buttonContains(x, y))
                 || (mode.shows(CanvasMode.Chrome.SCHEMATIC_BUTTONS) && schematicButtons.contains(x, y))
@@ -112,6 +132,10 @@ final class SkillTreeChrome {
             return true;
         }
         if (mode.enables(CanvasMode.Chrome.SEARCH) && searchBar.handleClick(canvasPosition, x, y)) {
+            return true;
+        }
+        if (mode.enables(CanvasMode.Chrome.TUTORIAL_BUTTON) && tutorialButton.isClickable(x, y)) {
+            tutorialReplay.run();
             return true;
         }
         if (mode.enables(CanvasMode.Chrome.STORAGE_BUTTON) && socketPlacement.isButtonClickable(x, y)) {
@@ -150,6 +174,8 @@ final class SkillTreeChrome {
         if (searchAlpha > 0f) {
             searchBar.render(canvasPosition, alphaMult * searchAlpha);
         }
+        tutorialButton.setEnabled(mode.enables(CanvasMode.Chrome.TUTORIAL_BUTTON));
+        tutorialButton.render(mouseX, mouseY, alphaMult * visibility.alpha(CanvasMode.Chrome.TUTORIAL_BUTTON));
         float templateBarAlpha = visibility.alpha(CanvasMode.Chrome.TEMPLATE_BAR);
         if (templateBarAlpha > 0f) {
             templateUi.renderBar(canvasPosition, mouseX, mouseY, alphaMult * templateBarAlpha);
@@ -176,6 +202,9 @@ final class SkillTreeChrome {
                 && readoutHovered(canvasPosition, mouseX, mouseY)) {
             infoTooltipRenderer.render(readoutTooltipTitle, readoutTooltipBody, mouseX, mouseY, alphaMult);
         }
+        if (mode.enables(CanvasMode.Chrome.TUTORIAL_BUTTON) && tutorialButton.contains(mouseX, mouseY)) {
+            infoTooltipRenderer.render(tutorialTooltipTitle, tutorialTooltipBody, mouseX, mouseY, alphaMult);
+        }
         if (mode.enables(CanvasMode.Chrome.STORAGE_BUTTON) && socketPlacement.buttonContains(mouseX, mouseY)) {
             infoTooltipRenderer.render(storageTooltipTitle, storageTooltipHint, mouseX, mouseY, alphaMult);
         }
@@ -200,6 +229,22 @@ final class SkillTreeChrome {
                     SkillTreeRefitButton.SHIP_CARD_ICON_SIZE + SHIP_CARD_FRAME_OUTSET * 2f, shipCardHeight + SHIP_CARD_FRAME_OUTSET * 2f);
         }
         return shipCardFrame;
+    }
+
+    ScreenRect readoutBounds(PositionAPI canvasPosition) {
+        return SkillTreeReadoutBar.stackBounds(canvasPosition, READOUT_ROWS);
+    }
+
+    ScreenRect statPanelBounds() {
+        return statPanel.focusBounds();
+    }
+
+    ScreenRect searchBarBounds(PositionAPI canvasPosition, CanvasMode mode) {
+        return mode.shows(CanvasMode.Chrome.SEARCH) ? searchBar.bounds(canvasPosition) : null;
+    }
+
+    ScreenRect templateBarBounds(CanvasMode mode) {
+        return mode.shows(CanvasMode.Chrome.TEMPLATE_BAR) ? templateUi.barBounds() : null;
     }
 
     private boolean readoutHovered(PositionAPI canvasPosition, float x, float y) {

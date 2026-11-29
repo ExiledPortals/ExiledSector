@@ -10,7 +10,7 @@ import exiledsector.ui.util.TextLabel;
 
 import java.awt.Color;
 
-final class SkillTreeUiButton {
+public final class CanvasButton {
 
     private static final float PADDING_X = 16f;
     private static final TextFont FONT = UiFonts.BUTTON;
@@ -37,32 +37,32 @@ final class SkillTreeUiButton {
     private float fadeAlpha;
     private long lastFadeNanos;
 
-    SkillTreeUiButton(String label) {
+    public CanvasButton(String label) {
         labelText.set(label);
     }
 
-    void setLabel(String value) {
+    public void setLabel(String value) {
         labelText.set(value);
     }
 
-    void setIcon(SpriteCache sprites, String path) {
+    public void setIcon(SpriteCache sprites, String path) {
         iconSprites = sprites;
         iconPath = path;
     }
 
-    void setEnabled(boolean value) {
+    public void setEnabled(boolean value) {
         buttonEnabled = value;
     }
 
-    void setSelected(boolean value) {
+    public void setSelected(boolean value) {
         buttonSelected = value;
     }
 
-    void setTextColor(Color value) {
+    public void setTextColor(Color value) {
         textColor = value == null ? TEXT_COLOR : value;
     }
 
-    float preferredWidth() {
+    public float preferredWidth() {
         return iconWidth() + labelText.width() + PADDING_X * 2f;
     }
 
@@ -70,7 +70,7 @@ final class SkillTreeUiButton {
         return iconPath == null ? 0f : ICON_SIZE + ICON_GAP;
     }
 
-    void place(float left, float bottom, float width, float height) {
+    public void place(float left, float bottom, float width, float height) {
         boolean moved = buttonBounds == ScreenRect.NONE || buttonBounds.left() != left || buttonBounds.bottom() != bottom
                 || buttonBounds.width() != width || buttonBounds.height() != height;
         if (moved) {
@@ -79,26 +79,26 @@ final class SkillTreeUiButton {
         buttonShown = true;
     }
 
-    void hide() {
+    public void hide() {
         buttonShown = false;
         if (fadeAlpha <= 0f) {
             buttonBounds = ScreenRect.NONE;
         }
     }
 
-    ScreenRect bounds() {
+    public ScreenRect bounds() {
         return buttonShown ? buttonBounds : ScreenRect.NONE;
     }
 
-    boolean contains(float x, float y) {
+    public boolean contains(float x, float y) {
         return buttonShown && buttonBounds.contains(x, y);
     }
 
-    boolean isClickable(float x, float y) {
+    public boolean isClickable(float x, float y) {
         return buttonEnabled && buttonShown && buttonBounds.contains(x, y);
     }
 
-    void render(float mouseX, float mouseY, float alphaMult) {
+    public void render(float mouseX, float mouseY, float alphaMult) {
         if (buttonBounds == ScreenRect.NONE) {
             lastFadeNanos = 0L;
             return;

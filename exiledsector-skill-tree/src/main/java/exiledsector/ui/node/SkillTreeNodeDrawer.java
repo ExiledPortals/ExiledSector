@@ -15,6 +15,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
 import exiledsector.skills.SkillType;
+import exiledsector.ui.ScreenRect;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.SkillTreeSounds;
 import exiledsector.ui.TreeLayers;
@@ -333,6 +334,20 @@ public final class SkillTreeNodeDrawer {
         } else {
             tooltipRenderer.endHover();
         }
+    }
+
+    public boolean isRootSettled() {
+        SkillNode root = session.getStartingRoot();
+        return root != null && rootCircuitGrowth.grownRadii(root, session.rootChoice()) == RootCircuitGrowth.FULLY_GROWN;
+    }
+
+    public ScreenRect screenBounds(TreeLayers layers, SkillNode node) {
+        Vector2f centre = screenCentre(layers, node);
+        if (centre == null) {
+            return null;
+        }
+        float footprintSize = NODE_SIZE * layers.viewportFor(node).zoom() * node.getType().getTier().getSizeMultiplier();
+        return new ScreenRect(centre.x - footprintSize / 2f, centre.y - footprintSize / 2f, footprintSize, footprintSize);
     }
 
     public Vector2f screenCentre(TreeLayers layers, SkillNode node) {

@@ -24,8 +24,8 @@ final class SkillTreeTemplateNameDialog {
     private final ModalDialogFrame dialogFrame = new ModalDialogFrame();
     private final SkillTreeTextField nameField = new SkillTreeTextField(TemplateNames.MAX_LENGTH,
             UiFonts.DIALOG_TEXT, SkillTreePanelStyle.TOOLTIP_BODY_COLOR);
-    private final SkillTreeUiButton saveButton = new SkillTreeUiButton(Translation.text("ui.template.dialog.save"));
-    private final SkillTreeUiButton cancelButton = new SkillTreeUiButton(Translation.text("ui.template.dialog.cancel"));
+    private final CanvasButton saveButton = new CanvasButton(Translation.text("ui.template.dialog.save"));
+    private final CanvasButton cancelButton = new CanvasButton(Translation.text("ui.template.dialog.cancel"));
     private final TextLabel titleLine = new TextLabel(UiFonts.TITLE, SkillTreePanelStyle.TOOLTIP_TITLE_COLOR);
     private final TextLabel summaryLine = new TextLabel(UiFonts.DIALOG_TEXT, SkillTreePanelStyle.TOOLTIP_BODY_COLOR);
     private final TextLabel problemLine = new TextLabel(UiFonts.DIALOG_TEXT, PROBLEM_COLOR)

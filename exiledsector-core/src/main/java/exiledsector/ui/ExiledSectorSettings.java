@@ -16,6 +16,7 @@ import exiledsector.items.crafting.material.ArachnophobiaMode;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.ui.cargo.ItemAnimationSetting;
 import exiledsector.ui.refit.RefitButtonConfig;
+import exiledsector.ui.tutorial.TutorialsSeen;
 import lunalib.lunaSettings.LunaSettings.SettingsCreator;
 
 import java.util.List;
@@ -80,6 +81,7 @@ public final class ExiledSectorSettings {
         mainPage.radioSetting(ItemAnimationSetting.FIELD_ID, "settings.hullItems.itemAnimations", ItemAnimationSetting.FULL,
                 ItemAnimationSetting.OPTIONS);
         mainPage.booleanSetting(ArachnophobiaMode.FIELD_ID, "settings.arachnophobiaMode", ArachnophobiaMode.DEFAULT_ENABLED);
+        mainPage.booleanSetting(TutorialsSeen.SHOW_FIELD_ID, "settings.showTutorials", TutorialsSeen.DEFAULT_SHOW);
     }
 
     private static void registerItems() {

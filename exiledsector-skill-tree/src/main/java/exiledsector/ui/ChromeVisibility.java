@@ -28,7 +28,7 @@ final class ChromeVisibility {
     float alpha(CanvasMode.Chrome chrome) {
         float transitionAlpha = switch (chrome) {
             case READOUTS -> 1f;
-            case SEARCH -> transitionTreeAlpha;
+            case SEARCH, TUTORIAL_BUTTON -> transitionTreeAlpha;
             case STATS_TOGGLE, TEMPLATE_BAR, STORAGE_BUTTON, SCHEMATIC_BUTTONS -> transitionChromeAlpha;
         };
         return modeFadeByChrome[chrome.ordinal()] * transitionAlpha;

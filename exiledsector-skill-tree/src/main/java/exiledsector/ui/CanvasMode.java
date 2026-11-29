@@ -3,7 +3,7 @@ package exiledsector.ui;
 enum CanvasMode {
     ROOT_CHOICE, MODAL, CRAFTING_BENCH, HYPERSPACE, EXOSHIP_VIEW, RESEARCH_STATION_VIEW, TREE;
 
-    enum Chrome { STATS_TOGGLE, READOUTS, SEARCH, TEMPLATE_BAR, STORAGE_BUTTON, SCHEMATIC_BUTTONS }
+    enum Chrome { STATS_TOGGLE, READOUTS, SEARCH, TEMPLATE_BAR, STORAGE_BUTTON, SCHEMATIC_BUTTONS, TUTORIAL_BUTTON }
 
     static CanvasMode resolve(boolean rootChoiceLocked, boolean modalBlocking, boolean craftingBenchOpen, boolean hyperspaceActive,
                               boolean viewingExoship, boolean viewingResearchStation) {
@@ -31,7 +31,7 @@ enum CanvasMode {
     boolean shows(Chrome chrome) {
         return switch (chrome) {
             case READOUTS -> true;
-            case SEARCH -> this != HYPERSPACE && this != ROOT_CHOICE && !followsAView();
+            case SEARCH, TUTORIAL_BUTTON -> this != HYPERSPACE && this != ROOT_CHOICE && !followsAView();
             case STATS_TOGGLE -> this != HYPERSPACE;
             case TEMPLATE_BAR -> this != HYPERSPACE && !followsAView();
             case STORAGE_BUTTON, SCHEMATIC_BUTTONS -> this != HYPERSPACE && this != ROOT_CHOICE;
@@ -47,7 +47,7 @@ enum CanvasMode {
             case TREE -> true;
             case ROOT_CHOICE -> chrome == Chrome.STATS_TOGGLE || chrome == Chrome.READOUTS;
             case HYPERSPACE -> chrome == Chrome.READOUTS;
-            case EXOSHIP_VIEW, RESEARCH_STATION_VIEW -> chrome != Chrome.TEMPLATE_BAR && chrome != Chrome.SEARCH;
+            case EXOSHIP_VIEW, RESEARCH_STATION_VIEW -> chrome != Chrome.TEMPLATE_BAR && chrome != Chrome.SEARCH && chrome != Chrome.TUTORIAL_BUTTON;
             case CRAFTING_BENCH -> chrome == Chrome.STORAGE_BUTTON;
             case MODAL -> false;
         };
