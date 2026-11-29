@@ -18,6 +18,10 @@ final class DModAuraListener extends AuraSourceListener {
         }
     }
 
+    float range() {
+        return auraRange(DModAuraField.RANGE);
+    }
+
     float armorDamageTakenReductionPercent() {
         return percentForEachDMod(ARMOR_PERCENT_PER_DMOD_KEY);
     }
@@ -27,6 +31,6 @@ final class DModAuraListener extends AuraSourceListener {
     }
 
     private float percentForEachDMod(String percentPerDModKey) {
-        return unlessRetreating(magnitude(percentPerDModKey) * countedDMods);
+        return unlessRetreating(strength(percentPerDModKey) * countedDMods);
     }
 }

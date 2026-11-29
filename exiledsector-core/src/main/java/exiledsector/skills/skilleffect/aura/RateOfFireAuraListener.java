@@ -11,7 +11,11 @@ final class RateOfFireAuraListener extends AuraSourceListener {
         RateOfFireAuraField.register(this);
     }
 
+    float range() {
+        return auraRange(RateOfFireAuraField.RANGE);
+    }
+
     float rateOfFirePenaltyPercent() {
-        return unlessRetreating(magnitude(RATE_OF_FIRE_PERCENT_KEY));
+        return unlessRetreating(strength(RATE_OF_FIRE_PERCENT_KEY));
     }
 }

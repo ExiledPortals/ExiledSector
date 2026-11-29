@@ -19,6 +19,7 @@ import exiledsector.skills.DiminishingReturns;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.StatBaseline;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.aura.FluxReservation;
 import exiledsector.skills.skilleffect.fighter.AffinityStrikecraft;
 import exiledsector.skills.skilleffect.logistics.FleetWideEffects;
 import exiledsector.skills.skilleffect.logistics.PlayerFleetConditionScript;
@@ -85,6 +86,7 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
                 effectEntry.effect().apply(stats, effectEntry.modId(), effectEntry.magnitude());
             }
         }
+        FluxReservation.apply(stats, resolvedTree.permanentTotals());
         if (isOpCostPass(stats)) return;
         ModuleLinks.sync(member, variant);
         ModuleParents.register(context, resolvedTree);

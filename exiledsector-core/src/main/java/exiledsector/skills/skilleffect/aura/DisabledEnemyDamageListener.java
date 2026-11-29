@@ -11,7 +11,11 @@ final class DisabledEnemyDamageListener extends AuraSourceListener {
         DisabledEnemyDamageField.register(this);
     }
 
+    float range() {
+        return auraRange(DisabledEnemyDamageField.RANGE);
+    }
+
     float damageTakenPercent() {
-        return unlessRetreating(magnitude(DAMAGE_TAKEN_PERCENT_KEY));
+        return unlessRetreating(strength(DAMAGE_TAKEN_PERCENT_KEY));
     }
 }

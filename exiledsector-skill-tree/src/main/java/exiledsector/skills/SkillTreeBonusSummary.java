@@ -4,17 +4,19 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.aura.FluxReservation;
 import exiledsector.effects.SkillTreeEffectSource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
 public final class SkillTreeBonusSummary {
 
     public record Summary(SkillType root, int level, int nodeCount, List<SkillType> notables, List<DescriptionLine> bonuses,
-                          Set<DiminishedStat> diminishedStats) {
+                          Set<DiminishedStat> diminishedStats, float fluxReservedPercent) {
     }
 
     public record EffectLine(SkillEffect effect, float magnitude, Float temporarySeconds, DescriptionLine line) {
@@ -56,7 +58,17 @@ public final class SkillTreeBonusSummary {
         List<EffectContribution> contributions = new ArrayList<>(SkillTreeEffectSource.contributions(data, hullSize));
         contributions.addAll(otherContributions);
         EffectTotals effectTotals = EffectTotals.of(contributions, bonusScale, statBaseline, diminishing);
-        return new Summary(root, data.getLevel(), nodeCount, notables, describe(effectTotals.groups()), effectTotals.diminishedStats());
+        return new Summary(root, data.getLevel(), nodeCount, notables, describe(effectTotals.groups()), effectTotals.diminishedStats(),
+                FluxReservation.reservedPercent(permanentTotals(effectTotals.groups())));
+    }
+
+    private static Map<SkillEffect, Float> permanentTotals(List<EffectTotals.Group> groups) {
+        for (EffectTotals.Group group : groups) {
+            if (group.temporarySeconds() == null) {
+                return group.totals();
+            }
+        }
+        return Map.of();
     }
 
     private static List<DescriptionLine> describe(List<EffectTotals.Group> groups) {

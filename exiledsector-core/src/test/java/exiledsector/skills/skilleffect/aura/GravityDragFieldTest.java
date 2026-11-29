@@ -59,6 +59,20 @@ class GravityDragFieldTest {
     }
 
     @Test
+    void auraEffectScalesTheDragAndAuraRangeStretchesItsFalloff() {
+        ShipAPI source = ship("scaled", 0, Map.of(GravityDragListener.TIMEFLOW_PERCENT_KEY, 4f, AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 50f,
+                AuraSourceListener.AURA_RANGE_PERCENT_KEY, 50f));
+        ShipAPI halfway = enemyAt(GravityDragField.RANGE * 0.75f);
+        ShipAPI atBaseRange = enemyAt(GravityDragField.RANGE);
+        GravityDragField.ShipsNear everyone = (field, radius, filter) -> List.of(halfway, atBaseRange).stream().filter(filter).toList();
+
+        Map<ShipAPI, Float> reductions = GravityDragField.reductionsFrom(List.of(new GravityDragListener(source)), everyone);
+
+        assertEquals(3f, reductions.get(halfway), 0.001f);
+        assertEquals(2f, reductions.get(atBaseRange), 0.001f);
+    }
+
+    @Test
     void thePhasedOnlyDragAddsOnTopOfTheNodeOnlyWhilePhased() {
         ShipAPI calm = ship("calm", 0, Map.of(GravityDragListener.PHASED_TIMEFLOW_PERCENT_KEY, 12f));
         ShipAPI phased = ship("phased", 0, Map.of(GravityDragListener.PHASED_TIMEFLOW_PERCENT_KEY, 12f));

@@ -43,6 +43,20 @@ class RateOfFireAuraFieldTest {
     }
 
     @Test
+    void auraEffectAndAuraRangeScaleThePenaltyAndItsReach() {
+        ShipAPI scaledSource = ship(0, new Vector2f(), Map.of(RateOfFireAuraListener.RATE_OF_FIRE_PERCENT_KEY, 10f,
+                AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 50f, AuraSourceListener.AURA_RANGE_PERCENT_KEY, 20f));
+        ShipAPI enemyBeyondBaseRange = ship(1, new Vector2f(RateOfFireAuraField.RANGE * 1.15f, 0f), Map.of());
+        ShipAPI enemyBeyondScaledRange = ship(1, new Vector2f(RateOfFireAuraField.RANGE * 1.25f, 0f), Map.of());
+        AuraField.ShipsNear everyone = (source, radius, filter) -> List.of(enemyBeyondBaseRange, enemyBeyondScaledRange).stream().filter(filter).toList();
+
+        Map<ShipAPI, Float> penalties = RateOfFireAuraField.strongestPerTarget(List.of(new RateOfFireAuraListener(scaledSource)), everyone);
+
+        assertEquals(15f, penalties.get(enemyBeyondBaseRange), EPSILON);
+        assertFalse(penalties.containsKey(enemyBeyondScaledRange));
+    }
+
+    @Test
     void thePenaltyMultipliesEveryWeaponRateOfFireAndClearsAgain() {
         ShipAPI enemy = mock(ShipAPI.class);
         MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);

@@ -13,11 +13,15 @@ final class GravityDragListener extends AuraSourceListener {
         GravityDragField.register(this);
     }
 
+    float range() {
+        return auraRange(GravityDragField.RANGE);
+    }
+
     float reductionPercentAtPointBlank() {
         if (ownerShip.isRetreating()) {
             return 0f;
         }
-        float percent = magnitude(TIMEFLOW_PERCENT_KEY);
-        return ownerShip.isPhased() ? percent * PHASED_MULT + magnitude(PHASED_TIMEFLOW_PERCENT_KEY) : percent;
+        float percent = strength(TIMEFLOW_PERCENT_KEY);
+        return ownerShip.isPhased() ? percent * PHASED_MULT + strength(PHASED_TIMEFLOW_PERCENT_KEY) : percent;
     }
 }

@@ -1,6 +1,7 @@
 package exiledsector.skills.skilleffect.aura;
 
 import exiledsector.i18n.StyledText;
+import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.BackedSkillEffect;
 import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.skills.skilleffect.EffectBacking;
@@ -12,15 +13,21 @@ import exiledsector.skills.skilleffect.weapon.PirateFrenzy;
 import java.util.Set;
 
 import static exiledsector.skills.skilleffect.Backings.listener;
+import static exiledsector.skills.skilleffect.Backings.magnitudeOnly;
 
 public enum AuraSkillEffect implements BackedSkillEffect {
 
     ENTROPY_PROJECTOR_ARCS_FLAT(listener(EntropyProjectorListener.ARC_COUNT_KEY, EntropyProjectorListener.class, EntropyProjectorListener::new)) {
         @Override
         public StyledText description(float magnitude) {
-            return EffectText.msg(this).count(Math.round(magnitude)).arg("value", magnitude)
-                    .arg("seconds", EntropyProjectorListener.CHARGE_SECONDS).arg("range", EntropyProjectorListener.RANGE)
-                    .arg("energy", EntropyProjectorListener.ENERGY_DAMAGE).arg("emp", EntropyProjectorListener.EMP_DAMAGE).styled();
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return withReservation(this, EffectText.msg(this).count(Math.round(magnitude)).arg("value", magnitude)
+                    .arg("seconds", EntropyProjectorListener.CHARGE_SECONDS).arg("range", auraRange(EntropyProjectorListener.RANGE, context))
+                    .arg("energy", EntropyProjectorListener.ENERGY_DAMAGE).arg("emp", EntropyProjectorListener.EMP_DAMAGE).styled(), context);
         }
     },
     ENTROPY_PROJECTOR_CHAIN_CHANCE_PERCENT(listener(EntropyProjectorListener.CHAIN_CHANCE_KEY, EntropyProjectorListener.class,
@@ -76,8 +83,9 @@ public enum AuraSkillEffect implements BackedSkillEffect {
 
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
-            return EffectText.msg(this).arg("range", TerrifyingPresenceListener.range(context.magnitudeOf(TERRIFYING_PRESENCE_RANGE_PERCENT)))
-                    .arg("value", magnitude).styled();
+            float rangeIncreasePercent = context.magnitudeOf(TERRIFYING_PRESENCE_RANGE_PERCENT) + context.magnitudeOf(AURA_RANGE_PERCENT);
+            return withReservation(this, EffectText.msg(this).arg("range", Math.round(TerrifyingPresenceListener.range(rangeIncreasePercent)))
+                    .arg("value", magnitude).styled(), context);
         }
     },
     TERRIFYING_PRESENCE_RANGE_PERCENT(listener(TerrifyingPresenceListener.RANGE_PERCENT_KEY,
@@ -95,16 +103,27 @@ public enum AuraSkillEffect implements BackedSkillEffect {
     GRAVITY_DRAG_TIMEFLOW_MULT(listener(GravityDragListener.TIMEFLOW_PERCENT_KEY, GravityDragListener.class, GravityDragListener::new)) {
         @Override
         public StyledText description(float magnitude) {
-            return EffectText.msg(this).arg("value", magnitude).arg("range", GravityDragField.RANGE)
-                    .arg("phased", magnitude * GravityDragListener.PHASED_MULT).arg("cap", GravityDragField.MAX_TOTAL_REDUCTION_PERCENT).styled();
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return withReservation(this, EffectText.msg(this).arg("value", magnitude).arg("range", auraRange(GravityDragField.RANGE, context))
+                    .arg("phased", magnitude * GravityDragListener.PHASED_MULT).arg("cap", GravityDragField.MAX_TOTAL_REDUCTION_PERCENT).styled(),
+                    context);
         }
     },
     GRAVITY_DRAG_PHASED_TIMEFLOW_MULT(listener(GravityDragListener.PHASED_TIMEFLOW_PERCENT_KEY, GravityDragListener.class,
             GravityDragListener::new)) {
         @Override
         public StyledText description(float magnitude) {
-            return EffectText.msg(this).arg("value", magnitude).arg("range", GravityDragField.RANGE)
-                    .arg("cap", GravityDragField.MAX_TOTAL_REDUCTION_PERCENT).styled();
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return withReservation(this, EffectText.msg(this).arg("value", magnitude).arg("range", auraRange(GravityDragField.RANGE, context))
+                    .arg("cap", GravityDragField.MAX_TOTAL_REDUCTION_PERCENT).styled(), context);
         }
     },
     SMALLER_ALLY_DAMAGE_TAKEN_MULT(listener(AuxiliaryScreenListener.DAMAGE_TAKEN_PERCENT_KEY, AuxiliaryScreenListener.class,
@@ -116,8 +135,8 @@ public enum AuraSkillEffect implements BackedSkillEffect {
 
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
-            return EffectText.msg(this).arg("value", magnitude)
-                    .arg("range", AuxiliaryScreenListener.range(context.magnitudeOf(SMALLER_ALLY_DAMAGE_TAKEN_RANGE_FLAT))).styled();
+            float range = AuxiliaryScreenListener.range(context.magnitudeOf(SMALLER_ALLY_DAMAGE_TAKEN_RANGE_FLAT), context.magnitudeOf(AURA_RANGE_PERCENT));
+            return withReservation(this, EffectText.msg(this).arg("value", magnitude).arg("range", Math.round(range)).styled(), context);
         }
     },
     SMALLER_ALLY_DAMAGE_TAKEN_RANGE_FLAT(listener(AuxiliaryScreenListener.RANGE_FLAT_KEY, AuxiliaryScreenListener.class,
@@ -130,48 +149,89 @@ public enum AuraSkillEffect implements BackedSkillEffect {
     MALFUNCTION_AURA_PERCENT(listener(MalfunctionAuraListener.MALFUNCTION_PERCENT_KEY, MalfunctionAuraListener.class, MalfunctionAuraListener::new)) {
         @Override
         public StyledText description(float magnitude) {
-            return EffectText.msg(this).arg("value", magnitude).arg("range", MalfunctionAuraField.RANGE).styled();
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return withReservation(this, EffectText.msg(this).arg("value", magnitude).arg("range", auraRange(MalfunctionAuraField.RANGE, context)).styled(),
+                    context);
         }
     },
     DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT(listener(DisabledEnemyDamageListener.DAMAGE_TAKEN_PERCENT_KEY, DisabledEnemyDamageListener.class,
             DisabledEnemyDamageListener::new)) {
         @Override
         public StyledText description(float magnitude) {
-            return EffectText.msg(this).arg("value", magnitude).arg("range", DisabledEnemyDamageField.RANGE).styled();
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return withReservation(this, EffectText.msg(this).arg("value", magnitude)
+                    .arg("range", auraRange(DisabledEnemyDamageField.RANGE, context)).styled(), context);
         }
     },
     RATE_OF_FIRE_AURA_MULT(listener(RateOfFireAuraListener.RATE_OF_FIRE_PERCENT_KEY, RateOfFireAuraListener.class,
             RateOfFireAuraListener::new)) {
         @Override
         public StyledText description(float magnitude) {
-            return EffectText.msg(this).arg("value", magnitude).arg("range", RateOfFireAuraField.RANGE).styled();
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return withReservation(this, EffectText.msg(this).arg("value", magnitude).arg("range", auraRange(RateOfFireAuraField.RANGE, context)).styled(),
+                    context);
         }
     },
     ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT(listener(HarmonicTuningListener.UPKEEP_PERCENT_KEY, HarmonicTuningListener.class,
-            HarmonicTuningListener::new)),
+            HarmonicTuningListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return withReservation(this, EffectText.templated(this, magnitude), context);
+        }
+    },
     ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD(listener(DModAuraListener.ARMOR_PERCENT_PER_DMOD_KEY, DModAuraListener.class,
             DModAuraListener::new)) {
         @Override
         public StyledText description(float magnitude) {
-            return EffectText.msg(this).arg("value", magnitude).arg("range", DModAuraField.RANGE)
-                    .arg("max", SkillEffectSupport.MAX_COUNTED_DMODS).styled();
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return dModAuraDescription(this, magnitude, context);
         }
     },
     ALLY_TOP_SPEED_PERCENT_PER_DMOD(listener(DModAuraListener.TOP_SPEED_PERCENT_PER_DMOD_KEY, DModAuraListener.class,
             DModAuraListener::new)) {
         @Override
         public StyledText description(float magnitude) {
-            return EffectText.msg(this).arg("value", magnitude).arg("range", DModAuraField.RANGE)
-                    .arg("max", SkillEffectSupport.MAX_COUNTED_DMODS).styled();
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return dModAuraDescription(this, magnitude, context);
         }
     },
     REPAIR_COORDINATOR_ARMOR_PERCENT(listener(RepairCoordinatorListener.ARMOR_REPAIR_PERCENT_KEY, RepairCoordinatorListener.class,
             RepairCoordinatorListener::new)) {
         @Override
         public StyledText description(float magnitude) {
-            return EffectText.msg(this).arg("value", magnitude).arg("range", RepairCoordinatorField.RANGE)
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return withReservation(this, EffectText.msg(this).arg("value", magnitude).arg("range", auraRange(RepairCoordinatorField.RANGE, context))
                     .arg("perShip", RepairCoordinatorField.MAX_REPAIR_PERCENT_PER_COORDINATOR)
-                    .arg("limit", RepairCoordinatorField.MAX_REPAIR_PERCENT_OF_ARMOR).styled();
+                    .arg("limit", RepairCoordinatorField.MAX_REPAIR_PERCENT_OF_ARMOR).styled(), context);
         }
     },
     NEARBY_DESTRUCTION_REPLACEMENT_RATE_PERCENT(listener(WreckReclaimListener.RESTORE_PERCENT_KEY, WreckReclaimListener.class,
@@ -234,7 +294,47 @@ public enum AuraSkillEffect implements BackedSkillEffect {
         public boolean invertsDescriptionColours() {
             return false;
         }
+    },
+    AURA_EFFECT_PERCENT(magnitudeOnly(AuraSourceListener.AURA_EFFECT_PERCENT_KEY)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.signed(this, magnitude).styled();
+        }
+    },
+    AURA_RANGE_PERCENT(magnitudeOnly(AuraSourceListener.AURA_RANGE_PERCENT_KEY)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.signed(this, magnitude).styled();
+        }
+    },
+    FLUX_RESERVATION_EFFICIENCY_PERCENT(magnitudeOnly(FluxReservation.EFFICIENCY_PERCENT_KEY)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.signed(this, magnitude).styled();
+        }
     };
+
+    static final String FLUX_RESERVED_KEY = "aura.fluxReserved";
+
+    private static float auraRange(float baseRange, DescribeContext context) {
+        return Math.round(AuraSourceListener.scaledAuraRange(baseRange, 0f, context.magnitudeOf(AURA_RANGE_PERCENT)));
+    }
+
+    private static StyledText dModAuraDescription(AuraSkillEffect effect, float magnitude, DescribeContext context) {
+        return withReservation(effect, EffectText.msg(effect).arg("value", magnitude).arg("range", auraRange(DModAuraField.RANGE, context))
+                .arg("max", SkillEffectSupport.MAX_COUNTED_DMODS).styled(), context);
+    }
+
+    private static StyledText withReservation(AuraSkillEffect effect, StyledText description, DescribeContext context) {
+        Aura aura = Aura.withMainEffect(effect);
+        if (aura == null || !aura.reservationShownOn(effect, context)) {
+            return description;
+        }
+        float reservedPercent = FluxReservation.share(AuraReservations.percentOf(aura), context.magnitudeOf(FLUX_RESERVATION_EFFICIENCY_PERCENT));
+        float shownPercent = Math.round(reservedPercent * 10f) / 10f;
+        return shownPercent <= 0f ? description
+                : description.append("\n").append(Translation.msg(FLUX_RESERVED_KEY).arg("value", shownPercent).styled());
+    }
 
     private static StyledText escortDescription(AuraSkillEffect effect, float magnitude) {
         return EffectText.msg(effect).arg("range", EscortListener.ESCORT_RANGE).arg("fade", EscortListener.PROXIMITY_FADE_DISTANCE)

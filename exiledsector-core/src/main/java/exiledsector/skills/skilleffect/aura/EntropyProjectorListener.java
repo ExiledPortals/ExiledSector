@@ -5,13 +5,12 @@ import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.skills.skilleffect.ArcDischarge;
 import exiledsector.skills.skilleffect.Chance;
 import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.TickTimer;
 
 import java.util.List;
 import java.util.Random;
 
-final class EntropyProjectorListener extends ShipCombatListener implements AdvanceableListener {
+final class EntropyProjectorListener extends AuraSourceListener implements AdvanceableListener {
 
     static final String ARC_COUNT_KEY = "exiledSector_entropyProjectorArcs";
     static final String CHAIN_CHANCE_KEY = "exiledSector_entropyProjectorChainChance";
@@ -38,6 +37,10 @@ final class EntropyProjectorListener extends ShipCombatListener implements Advan
         return chargedSeconds;
     }
 
+    float range() {
+        return auraRange(RANGE);
+    }
+
     @Override
     public void advance(float amount) {
         if (amount <= 0f || !ownerIsAliveNotHulk()) {
@@ -48,31 +51,32 @@ final class EntropyProjectorListener extends ShipCombatListener implements Advan
         if (chargedSeconds < CHARGE_SECONDS || arcCount <= 0 || ownerShip.isPhased() || !targetSearch.advance(amount)) {
             return;
         }
-        ShipAPI target = nearestEnemyTo(ownerShip, null);
+        ShipAPI target = nearestEnemyTo(ownerShip, null, range());
         if (target == null) {
             return;
         }
         float chainChance = magnitude(CHAIN_CHANCE_KEY);
+        float damageMult = auraEffectMult();
         for (int arc = 0; arc < arcCount; arc++) {
-            ArcDischarge.dischargeAt(ownerShip, target, 1, ENERGY_DAMAGE, EMP_DAMAGE);
+            ArcDischarge.dischargeAt(ownerShip, target, 1, ENERGY_DAMAGE * damageMult, EMP_DAMAGE * damageMult);
             if (Chance.roll(random, chainChance)) {
-                chain(target);
+                chain(target, damageMult);
             }
         }
         chargedSeconds = 0f;
         targetSearch = TickTimer.dueOnFirstAdvance(TARGET_SEARCH_SECONDS);
     }
 
-    private void chain(ShipAPI struckShip) {
-        ShipAPI nextTarget = nearestEnemyTo(struckShip, struckShip);
+    private void chain(ShipAPI struckShip, float damageMult) {
+        ShipAPI nextTarget = nearestEnemyTo(struckShip, struckShip, RANGE);
         if (nextTarget != null) {
-            ArcDischarge.chainFrom(ownerShip, struckShip, nextTarget, ENERGY_DAMAGE, EMP_DAMAGE);
+            ArcDischarge.chainFrom(ownerShip, struckShip, nextTarget, ENERGY_DAMAGE * damageMult, EMP_DAMAGE * damageMult);
         }
     }
 
-    private ShipAPI nearestEnemyTo(ShipAPI centre, ShipAPI excluded) {
+    private ShipAPI nearestEnemyTo(ShipAPI centre, ShipAPI excluded, float radius) {
         List<ShipAPI> nearest = CombatQueries.nearestFirst(
-                CombatQueries.hostilesNear(ownerShip, centre.getLocation(), RANGE, candidate -> !candidate.isFighter() && candidate != excluded),
+                CombatQueries.hostilesNear(ownerShip, centre.getLocation(), radius, candidate -> !candidate.isFighter() && candidate != excluded),
                 centre.getLocation(), 1);
         return nearest.isEmpty() ? null : nearest.get(0);
     }
