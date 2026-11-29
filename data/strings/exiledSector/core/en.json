@@ -917,6 +917,7 @@
     "effect.AUGMENTED_FLUX_SCALED_PENALTY_REDUCTION_PERCENT": "On hulls with Augmented Systems, <good>{value}%</good> reduced effect of the high-flux top speed and rate of fire penalties.",
     "effect.AUGMENTED_INERTIAL_PROJECTILE_SPEED_PERCENT": "On hulls with Augmented Systems, also grants increased projectile speed equal to <good>{value}%</good> of the speed-based damage bonus.",
     "effect.AUGMENTED_SYSTEM_REGEN_PERCENT": "On hulls with Augmented Systems, <good>{value}%</good> increased ship system charge regeneration.",
+    "effect.REPLACE_SYSTEM_WITH_CONCORD_SHIFT": "Replaces the ship system with <hl>Concord Shift</hl>.",
 
     "effect.FIGHTER_BAYS_FLAT.warning": "Unallocating it returns any strikecraft wing in the bay it adds to your cargo.",
     "effect.CONVERTED_HANGAR_FIGHTER_BAYS_FLAT": "<good>+{value}</good> to number of strikecraft bays, plus any extra bays from Vast Hangar.",

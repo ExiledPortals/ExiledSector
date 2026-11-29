@@ -22,6 +22,8 @@ import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.fighter.AffinityStrikecraft;
 import exiledsector.skills.skilleffect.logistics.FleetWideEffects;
 import exiledsector.skills.skilleffect.logistics.PlayerFleetConditionScript;
+import exiledsector.skills.skilleffect.shipsystem.ShipSystemSwap;
+import exiledsector.skills.skilleffect.shipsystem.SystemSwapBacking;
 import exiledsector.skills.skilleffect.weapon.SlotConversionBacking;
 import exiledsector.skills.skilleffect.weapon.WeaponSlotConversion;
 import exiledsector.ExiledSector;
@@ -56,6 +58,7 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
         if (shipData == null) {
             if (!isOpCostPass(stats)) {
                 WeaponSlotConversion.restore(variant);
+                ShipSystemSwap.restore(variant);
             }
             return;
         }
@@ -68,6 +71,7 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
         ResolvedTree resolvedTree = ResolvedTree.of(context, StatBaseline.of(variant), DiminishingReturns.current(), sources);
         if (!isOpCostPass(stats)) {
             WeaponSlotConversion.sync(variant, slotRules(resolvedTree));
+            ShipSystemSwap.sync(variant, swappedSystem(resolvedTree));
         }
         for (ResolvedTree.Entry entry : resolvedTree.entries()) {
             if (entry instanceof ResolvedTree.VanillaEntry vanillaEntry) {
@@ -87,12 +91,13 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
         sources.forEach(source -> source.afterStatsApplied(context, resolvedTree));
     }
 
-    public static void syncSlotConversions(FleetMemberAPI member, ShipVariantAPI variant) {
+    public static void syncHullSpecChanges(FleetMemberAPI member, ShipVariantAPI variant) {
         if (variant == null) {
             return;
         }
         ResolvedTree resolvedTree = resolve(ShipRecords.resolve(member, variant), member, variant);
         WeaponSlotConversion.sync(variant, resolvedTree == null ? List.of() : slotRules(resolvedTree));
+        ShipSystemSwap.sync(variant, resolvedTree == null ? null : swappedSystem(resolvedTree));
     }
 
     public static Set<WeaponType> slotConversionConflicts(ShipSkillData shipData, ShipVariantAPI variant) {
@@ -130,6 +135,16 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
             }
         }
         return rules;
+    }
+
+    static String swappedSystem(ResolvedTree resolvedTree) {
+        for (ResolvedTree.Entry entry : resolvedTree.entries()) {
+            String systemId = entry instanceof ResolvedTree.EffectEntry effectEntry ? SystemSwapBacking.systemOf(effectEntry.effect()) : null;
+            if (systemId != null) {
+                return systemId;
+            }
+        }
+        return null;
     }
 
     @Override

@@ -1,16 +1,21 @@
 package exiledsector.effects;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShipSystemSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
+import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.MockShips;
 import exiledsector.skills.SkillTypeEffect;
-import exiledsector.skills.skilleffect.weapon.CloneableTestHullSpec;
+import exiledsector.skills.skilleffect.CloneableTestHullSpec;
+import exiledsector.skills.skilleffect.shipsystem.ShipSystemSkillEffect;
+import exiledsector.skills.skilleffect.shipsystem.ShipSystemSwap;
 import exiledsector.skills.skilleffect.weapon.WeaponSlotConversion;
 import exiledsector.skills.skilleffect.weapon.RetypableTestSlot;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
@@ -45,10 +50,11 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-class SkillTreeHullModSlotConversionTest {
+class SkillTreeHullModHullSpecChangesTest {
 
     private static final String SHIP_ID = "ship-a";
     private static final String SLOT_ID = "WS0001";
+    private static final String BURN_DRIVE = "burndrive";
 
     private MockedStatic<Global> globalMock;
     private MockedStatic<LunaSettings> lunaSettingsMock;
@@ -77,10 +83,17 @@ class SkillTreeHullModSlotConversionTest {
         CloneableTestHullSpec spec = mock(CloneableTestHullSpec.class);
         when(spec.getAllWeaponSlotsCopy()).thenAnswer(call -> new ArrayList<>(List.of(slot)));
         when(spec.getWeaponSlotAPI(slot.getId())).thenReturn(slot);
+        String[] currentSystem = {BURN_DRIVE};
         when(spec.getTags()).thenReturn(tags);
         when(spec.hasTag(anyString())).thenAnswer(call -> tags.contains(call.<String>getArgument(0)));
         doAnswer(call -> tags.add(call.getArgument(0))).when(spec).addTag(anyString());
-        when(spec.clone()).thenAnswer(call -> hullSpec(new LinkedHashSet<>(tags), slot.copy()));
+        when(spec.getShipSystemId()).thenAnswer(call -> currentSystem[0]);
+        doAnswer(call -> currentSystem[0] = call.getArgument(0)).when(spec).setShipSystemId(any());
+        when(spec.clone()).thenAnswer(call -> {
+            CloneableTestHullSpec copy = hullSpec(new LinkedHashSet<>(tags), slot.copy());
+            copy.setShipSystemId(currentSystem[0]);
+            return copy;
+        });
         return spec;
     }
 
@@ -116,7 +129,7 @@ class SkillTreeHullModSlotConversionTest {
         ShipVariantAPI variant = refitVariant(stockHull);
         ShipTrees.allocate(ShipSkillDataManager.get(SHIP_ID), fafnirNode(), 1);
 
-        SkillTreeHullMod.syncSlotConversions(member(), variant);
+        SkillTreeHullMod.syncHullSpecChanges(member(), variant);
 
         assertNotSame(stockHull, variant.getHullSpec());
         assertTrue(WeaponSlotConversion.converted(variant.getHullSpec()));
@@ -130,11 +143,11 @@ class SkillTreeHullModSlotConversionTest {
         FleetMemberAPI member = member();
         SkillNode fafnir = fafnirNode();
         ShipTrees.allocate(ShipSkillDataManager.get(SHIP_ID), fafnir, 1);
-        SkillTreeHullMod.syncSlotConversions(member, variant);
+        SkillTreeHullMod.syncHullSpecChanges(member, variant);
         ShipHullSpecAPI hybridHull = variant.getHullSpec();
 
         ShipTrees.deallocate(ShipSkillDataManager.get(SHIP_ID), fafnir);
-        SkillTreeHullMod.syncSlotConversions(member, variant);
+        SkillTreeHullMod.syncHullSpecChanges(member, variant);
 
         assertNotSame(hybridHull, variant.getHullSpec());
         assertFalse(WeaponSlotConversion.converted(variant.getHullSpec()));
@@ -152,7 +165,7 @@ class SkillTreeHullModSlotConversionTest {
         SkillTree.register(retrofitNode);
         ShipTrees.allocate(ShipSkillDataManager.get(SHIP_ID), retrofitNode, 1);
 
-        SkillTreeHullMod.syncSlotConversions(member(), variant);
+        SkillTreeHullMod.syncHullSpecChanges(member(), variant);
 
         assertEquals(WeaponType.HYBRID, slotType(variant));
         assertEquals(Set.of(), SkillTreeHullMod.slotConversionConflicts(ShipSkillDataManager.get(SHIP_ID), variant));
@@ -160,12 +173,34 @@ class SkillTreeHullModSlotConversionTest {
     }
 
     @Test
+    void allocatingAConcordShiftNodeSwapsTheSystemAndUnallocatingItPutsTheOriginalBack() {
+        SettingsAPI settings = mock(SettingsAPI.class);
+        when(settings.getShipSystemSpec(SecretsOfTheFrontierCompat.CONCORD_SHIFT_SYSTEM_ID)).thenReturn(mock(ShipSystemSpecAPI.class));
+        globalMock.when(Global::getSettings).thenReturn(settings);
+        ShipVariantAPI variant = refitVariant(hullSpec(new LinkedHashSet<>(), new RetypableTestSlot(SLOT_ID, WeaponType.BALLISTIC, false)));
+        FleetMemberAPI member = member();
+        SkillType concordType = new SkillType.Builder("concord", "Concord", "c.png", SkillTier.NOTABLE)
+                .effects(List.of(new SkillTypeEffect(ShipSystemSkillEffect.REPLACE_SYSTEM_WITH_CONCORD_SHIFT, 1f))).build();
+        SkillNode concordNode = new SkillNode("concord_1", concordType, List.of(), 0f, 0f);
+        SkillTree.register(concordNode);
+        ShipTrees.allocate(ShipSkillDataManager.get(SHIP_ID), concordNode, 1);
+
+        SkillTreeHullMod.syncHullSpecChanges(member, variant);
+        assertEquals(SecretsOfTheFrontierCompat.CONCORD_SHIFT_SYSTEM_ID, variant.getHullSpec().getShipSystemId());
+
+        ShipTrees.deallocate(ShipSkillDataManager.get(SHIP_ID), concordNode);
+        SkillTreeHullMod.syncHullSpecChanges(member, variant);
+        assertEquals(BURN_DRIVE, variant.getHullSpec().getShipSystemId());
+        assertFalse(ShipSystemSwap.swapped(variant.getHullSpec()));
+    }
+
+    @Test
     void aShipWithoutTheNodeKeepsItsHullSpec() {
         ShipHullSpecAPI stockHull = hullSpec(new LinkedHashSet<>(), new RetypableTestSlot(SLOT_ID, WeaponType.BALLISTIC, false));
         ShipVariantAPI variant = refitVariant(stockHull);
 
-        SkillTreeHullMod.syncSlotConversions(member(), variant);
-        SkillTreeHullMod.syncSlotConversions(member(), null);
+        SkillTreeHullMod.syncHullSpecChanges(member(), variant);
+        SkillTreeHullMod.syncHullSpecChanges(member(), null);
 
         assertSame(stockHull, variant.getHullSpec());
     }

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.compat.LostSectorCompat;
 import exiledsector.compat.NightcrossStardust;
+import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.skilleffect.BackedSkillEffect;
 import exiledsector.skills.skilleffect.DescribeContext;
@@ -11,6 +12,7 @@ import exiledsector.skills.skilleffect.EffectBacking;
 import exiledsector.skills.skilleffect.EffectText;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.StatMods;
+import exiledsector.skills.tags.NodeRequirements;
 
 import java.util.Set;
 
@@ -27,6 +29,12 @@ public enum ShipSystemSkillEffect implements BackedSkillEffect {
     SYSTEM_CHARGES_FLAT(statEffect(FLAT, bonus(MutableShipStatsAPI::getSystemUsesBonus), "stat.systemCharges", false)),
     SYSTEM_COOLDOWN_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getSystemCooldownBonus), "stat.shipSystemCooldown", true)),
     SYSTEM_CHARGE_REGEN_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getSystemRegenBonus), "stat.shipSystemChargeRegeneration", false)),
+    REPLACE_SYSTEM_WITH_CONCORD_SHIFT(new SystemSwapBacking(SecretsOfTheFrontierCompat.CONCORD_SHIFT_SYSTEM_ID)) {
+        @Override
+        public String requirementTag() {
+            return NodeRequirements.NO_PHASE;
+        }
+    },
     SYSTEM_ACTIVATION_TIMEFLOW_PERCENT(listener(TemporalExhaustListener.TIMEFLOW_PERCENT_KEY, TemporalExhaustListener.class,
             TemporalExhaustListener::new)) {
         @Override

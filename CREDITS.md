@@ -56,7 +56,7 @@ Files: everything prefixed `ix_` under `graphics/exiledSector`, which covers the
 
 ## Secrets of the Frontier
 
-By Inventor Raccoon. Its art and text are used with permission from Inventor Raccoon (granted 2026-11-28) for the Melodic and Dustkeeper volumes, which carry a note on each node that it comes from Secrets of the Frontier. Every Melodic node's flavour text is a line of Sierra's from it, and every Dustkeeper node's a line of the Dustkeepers'.
+By Inventor Raccoon. Its art and text are used with permission from Inventor Raccoon (granted 2026-11-28) for the Melodic and Dustkeeper volumes, which carry a note on each node that it comes from Secrets of the Frontier. Every Melodic node's flavour text is a line of Sierra's from it, and every Dustkeeper node's a line of the Dustkeepers'. The Concord Shift Emitter hull item's description is a line of Sierra's too, and the item gives a ship its Concord Shift system.
 
 Files: everything prefixed `sotf_` under `graphics/exiledSector`, which covers the circular copies of its Concord augment hull mod icons in `graphics/exiledSector/tree/melodic`, and the circular copies of its icons in `graphics/exiledSector/tree/dustkeeper`. The Melodic nodes are a homage to Sierra and her Concord, and the Dustkeeper nodes to the Dustkeepers' warminds and their cyberwarfare, but their code is Exiled Sector's own and is covered by the GPL.
 

@@ -14,6 +14,7 @@ public enum ShipRequirement {
     FRONT_SHIELD("req_front_shield", profile -> profile.shieldType() == ShieldType.FRONT),
     OMNI_SHIELD("req_omni_shield", profile -> profile.shieldType() == ShieldType.OMNI),
     PHASE("req_phase", ShipProfile::allowsPhaseNodes),
+    NO_PHASE(NodeRequirements.NO_PHASE, profile -> !profile.allowsPhaseNodes()),
     STRIKECRAFT_BAYS("req_strikecraft_bays", profile -> profile.fighterBays() > 0),
     NO_STRIKECRAFT_BAYS("req_no_strikecraft_bays", profile -> profile.fighterBays() <= 0),
     BALLISTIC("req_ballistic", carries(WeaponKind.BALLISTIC)),

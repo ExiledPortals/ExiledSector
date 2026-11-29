@@ -1389,6 +1389,7 @@
     "effect.AUGMENTED_FLUX_SCALED_PENALTY_REDUCTION_PERCENT": "装有增强系统的舰体，高幅能时最大航速和射速惩罚的效果降低<good>{value}%</good>。",
     "effect.AUGMENTED_INERTIAL_PROJECTILE_SPEED_PERCENT": "装有增强系统的舰体，射弹速度还会提高，幅度为基于航速的伤害加成的<good>{value}%</good>。",
     "effect.AUGMENTED_SYSTEM_REGEN_PERCENT": "装有增强系统的舰体，舰船系统充能恢复速度提高<good>{value}%</good>。",
+    "effect.REPLACE_SYSTEM_WITH_CONCORD_SHIFT": "舰船系统替换为<hl>协和相移</hl>。",
 
     "effect.FIGHTER_BAYS_FLAT.warning": "取消分配后，其提供的机库中的战机联队将退回你的货舱。",
     "effect.CONVERTED_HANGAR_FIGHTER_BAYS_FLAT": "机库数量<good>+{value}</good>，另加巨型机库提供的额外机库。",

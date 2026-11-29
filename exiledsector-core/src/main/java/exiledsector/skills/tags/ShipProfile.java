@@ -17,6 +17,7 @@ import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.skills.FittedShipProfile;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.ShipSystemCharges;
+import exiledsector.skills.skilleffect.shipsystem.ShipSystemSwap;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -95,7 +96,7 @@ public record ShipProfile(HullSize hullSize, ShieldAPI.ShieldType shieldType, in
             if (builtInMods != null && builtInMods.stream().map(settings::getHullModSpec).anyMatch(ShipProfile::fromMod)) {
                 return true;
             }
-            String systemId = hullSpec.getShipSystemId();
+            String systemId = ShipSystemSwap.originalSystemId(hullSpec);
             return systemId != null && !systemId.isEmpty() && fromMod(settings.getShipSystemSpec(systemId));
         } catch (RuntimeException e) {
             return false;

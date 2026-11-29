@@ -1,4 +1,4 @@
-package exiledsector.skills.skilleffect.weapon;
+package exiledsector.skills.skilleffect;
 
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 

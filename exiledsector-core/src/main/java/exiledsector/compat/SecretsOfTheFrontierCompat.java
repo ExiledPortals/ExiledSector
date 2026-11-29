@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import exiledsector.skills.skilleffect.shipsystem.ShipSystemSwap;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +19,7 @@ public final class SecretsOfTheFrontierCompat {
     public static final CompatTarget TARGET = new CompatTarget("Secrets of the Frontier", List.of(MOD_ID), TESTED_VERSIONS,
             SecretsOfTheFrontierCompat::missingFeatures);
     static final String FLASHBACK_ENCOUNTER_CLASS = "data.scripts.campaign.plugins.amemory.SotfAMemoryFEContext";
-    static final String CONCORD_SHIFT_SYSTEM_ID = "sotf_concordshift";
+    public static final String CONCORD_SHIFT_SYSTEM_ID = "sotf_concordshift";
     public static final String SIERRA_PERSON_ID = "sotf_sierra";
     public static final String FORGESHIP_SUBMARKET = "sotf_forgeshipmarket";
     static final String WAYWARD_STAR_WON_FLAG = "$sotf_WSCombatWon";
@@ -29,7 +30,7 @@ public final class SecretsOfTheFrontierCompat {
     }
 
     public static boolean hasConcordShift(ShipHullSpecAPI hullSpec) {
-        return hullSpec != null && CONCORD_SHIFT_SYSTEM_ID.equals(hullSpec.getShipSystemId());
+        return CONCORD_SHIFT_SYSTEM_ID.equals(ShipSystemSwap.originalSystemId(hullSpec));
     }
 
     public static boolean isSierra(PersonAPI person) {

@@ -78,6 +78,10 @@ public interface SkillEffect extends ModifierEffect {
         return null;
     }
 
+    default String requirementTag() {
+        return null;
+    }
+
     default AffinityScaling affinityScaling() {
         return null;
     }

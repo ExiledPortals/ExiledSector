@@ -18,12 +18,14 @@ import exiledsector.items.drop.HullItemDrops;
 import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.RolledModifier;
+import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.tags.NodeRequirements;
 import exiledsector.skills.tags.ShipProfile;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.SplittableRandom;
 import java.util.function.Predicate;
@@ -80,8 +82,9 @@ public final class HullItem extends Item {
     public static final List<String> CREW_VALUES = List.of(CREWED, AUTOMATED);
 
     private String targetSectionId;
-    private transient List<List<RolledModifier>> targetCheckedModifiers;
+    private transient List<List<RolledModifier>> effectCheckedModifiers;
     private transient boolean cachedTargetsAnotherItem;
+    private transient String cachedEffectRequirementTag;
 
     HullItem(String id, String definitionId, long seed, List<RolledModifier> explicitModifiers) {
         super(id, definitionId, seed, explicitModifiers);
@@ -133,7 +136,11 @@ public final class HullItem extends Item {
         if (CREWED.equals(crew)) {
             return NodeRequirements.CREWED;
         }
-        return AUTOMATED.equals(crew) ? NodeRequirements.AUTOMATED : null;
+        if (AUTOMATED.equals(crew)) {
+            return NodeRequirements.AUTOMATED;
+        }
+        refreshEffectFacts();
+        return cachedEffectRequirementTag;
     }
 
     public String unmetRequirement(ShipProfile fit) {
@@ -147,16 +154,23 @@ public final class HullItem extends Item {
     @Override
     public StyledText limitLine() {
         String requirementTag = requirementTag();
-        return requirementTag == null ? null : Translation.styled("hullItem.crew." + requirementTag);
+        return requirementTag == null ? null : Translation.styled("hullItem.requirement." + requirementTag);
     }
 
     public boolean targetsAnotherItem() {
-        List<List<RolledModifier>> modifiers = List.of(explicits(), implicits());
-        if (!modifiers.equals(targetCheckedModifiers)) {
-            targetCheckedModifiers = List.of(List.copyOf(modifiers.get(0)), List.copyOf(modifiers.get(1)));
-            cachedTargetsAnotherItem = skillEffects().stream().anyMatch(effect -> effect.effect().targetsSocketedItem());
-        }
+        refreshEffectFacts();
         return cachedTargetsAnotherItem;
+    }
+
+    private void refreshEffectFacts() {
+        List<List<RolledModifier>> modifiers = List.of(explicits(), implicits());
+        if (modifiers.equals(effectCheckedModifiers)) {
+            return;
+        }
+        effectCheckedModifiers = List.of(List.copyOf(modifiers.get(0)), List.copyOf(modifiers.get(1)));
+        List<SkillTypeEffect> effects = skillEffects();
+        cachedTargetsAnotherItem = effects.stream().anyMatch(effect -> effect.effect().targetsSocketedItem());
+        cachedEffectRequirementTag = effects.stream().map(effect -> effect.effect().requirementTag()).filter(Objects::nonNull).findFirst().orElse(null);
     }
 
     public List<ShipSection> targetChoices() {

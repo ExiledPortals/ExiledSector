@@ -11,13 +11,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShipRequirementTest {
 
     @Test
     void theRequirementVocabularyListsShipTagsBeforeHullTags() {
-        assertEquals(List.of("req_shields", "req_no_shields", "req_front_shield", "req_omni_shield", "req_phase", "req_strikecraft_bays",
-                "req_no_strikecraft_bays", "req_ballistic", "req_missile", "req_energy", "req_beam", "req_offensive_beam", "req_non_beam_energy",
+        assertEquals(List.of("req_shields", "req_no_shields", "req_front_shield", "req_omni_shield", "req_phase", "req_no_phase",
+                "req_strikecraft_bays", "req_no_strikecraft_bays", "req_ballistic", "req_missile", "req_energy", "req_beam", "req_offensive_beam", "req_non_beam_energy",
                 "req_flagship", "req_crewed", "req_automated", "req_unscripted_hull", "campaign_only", "player_only",
                 "req_civilian_hull", "req_non_phase_hull", "req_system_charges", "req_modules", "req_phase_concord"), NodeRequirements.TAGS);
         assertEquals(HullRequirement.tags(), NodeRequirements.HULL_TAGS);
@@ -38,5 +39,21 @@ class ShipRequirementTest {
 
         assertFalse(ShipRequirement.CAMPAIGN_ONLY.isMetBy(everything));
         assertFalse(ShipRequirement.PLAYER_ONLY.isMetBy(everything));
+    }
+
+    @Test
+    void noPhaseIsMetOnlyByShipsThatCanTakeNoPhaseNodes() {
+        ShipProfile shielded = profile(false, false);
+        ShipProfile phaseHull = profile(true, false);
+        ShipProfile concordShift = profile(false, true);
+
+        assertTrue(ShipRequirement.NO_PHASE.isMetBy(shielded));
+        assertFalse(ShipRequirement.NO_PHASE.isMetBy(phaseHull));
+        assertFalse(ShipRequirement.NO_PHASE.isMetBy(concordShift));
+    }
+
+    private static ShipProfile profile(boolean phaseHull, boolean concordShift) {
+        return new ShipProfile(HullSize.CRUISER, ShieldType.OMNI, 0, EnumSet.noneOf(WeaponKind.class), false, 0f, phaseHull, false, false, false,
+                false, false, concordShift);
     }
 }

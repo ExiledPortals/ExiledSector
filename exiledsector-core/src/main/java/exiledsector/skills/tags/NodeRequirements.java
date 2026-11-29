@@ -11,6 +11,7 @@ public final class NodeRequirements {
     public static final String CREWED = "req_crewed";
     public static final String AUTOMATED = "req_automated";
     public static final String UNSCRIPTED_HULL = "req_unscripted_hull";
+    public static final String NO_PHASE = "req_no_phase";
 
     public static final List<String> HULL_TAGS = HullRequirement.tags();
 

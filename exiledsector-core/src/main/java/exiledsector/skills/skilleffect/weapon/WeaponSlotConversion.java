@@ -6,13 +6,13 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.VariantSource;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
+import exiledsector.skills.skilleffect.HullSpecCopies;
+import exiledsector.skills.skilleffect.PublicMethodHandles;
 import org.apache.log4j.Logger;
 
 import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,13 +23,10 @@ public final class WeaponSlotConversion {
     static final String HULL_TAG = "exiledSector_slotConversion";
     static final String SLOT_TAG_PREFIX = HULL_TAG + ":";
     static final char ORIGINAL_TYPE_SEPARATOR = ':';
-    static final String CLONE = "clone";
     static final String SET_WEAPON_TYPE = "setWeaponType";
-    private static final MethodType CLONE_TYPE = MethodType.methodType(Object.class);
-    private static final MethodType SET_WEAPON_TYPE_TYPE = MethodType.methodType(void.class, WeaponType.class);
     private static final Logger LOG = Logger.getLogger(WeaponSlotConversion.class);
-    private static final Map<Class<?>, MethodHandle> CLONERS = new HashMap<>();
-    private static final Map<Class<?>, MethodHandle> TYPE_SETTERS = new HashMap<>();
+    private static final PublicMethodHandles TYPE_SETTERS = new PublicMethodHandles(SET_WEAPON_TYPE,
+            MethodType.methodType(void.class, WeaponType.class));
     private static boolean failureReported;
 
     public record Rule(WeaponType fromType, WeaponSize slotSize, WeaponType toType) {
@@ -180,7 +177,7 @@ public final class WeaponSlotConversion {
         if (targetTypes.equals(currentTypes(hullSpec, originalTypes))) {
             return;
         }
-        ShipHullSpecAPI copy = copyOf(hullSpec);
+        ShipHullSpecAPI copy = HullSpecCopies.copyOf(hullSpec);
         if (copy == null) {
             return;
         }
@@ -207,27 +204,12 @@ public final class WeaponSlotConversion {
 
     // java:S1181: MethodHandle.invoke declares Throwable, and a changed engine may only cost the slot change, never the ship
     @SuppressWarnings("java:S1181")
-    private static ShipHullSpecAPI copyOf(ShipHullSpecAPI hullSpec) {
-        MethodHandle cloner = handle(CLONERS, hullSpec.getClass(), CLONE, CLONE_TYPE);
-        if (cloner == null) {
-            return null;
-        }
-        try {
-            if (cloner.invoke(hullSpec) instanceof ShipHullSpecAPI copy && copy != hullSpec) {
-                return copy;
-            }
-            reportFailure(hullSpec.getClass().getName() + "." + CLONE + "() no longer returns a separate hull spec", null);
-        } catch (Throwable e) {
-            reportFailure("copying " + hullSpec.getHullId() + " failed", e);
-        }
-        return null;
-    }
-
-    // java:S1181: MethodHandle.invoke declares Throwable, and a changed engine may only cost the slot change, never the ship
-    @SuppressWarnings("java:S1181")
     private static boolean retype(WeaponSlotAPI slot, WeaponType weaponType) {
-        MethodHandle setter = slot == null ? null : handle(TYPE_SETTERS, slot.getClass(), SET_WEAPON_TYPE, SET_WEAPON_TYPE_TYPE);
+        MethodHandle setter = slot == null ? null : TYPE_SETTERS.find(slot.getClass());
         if (setter == null) {
+            if (slot != null) {
+                reportFailure(slot.getClass().getName() + " has no public " + SET_WEAPON_TYPE + "()", null);
+            }
             return false;
         }
         try {
@@ -237,30 +219,6 @@ public final class WeaponSlotConversion {
             reportFailure("retyping slot " + slot.getId() + " failed", e);
             return false;
         }
-    }
-
-    private static MethodHandle handle(Map<Class<?>, MethodHandle> cache, Class<?> owner, String methodName, MethodType methodType) {
-        if (cache.containsKey(owner)) {
-            return cache.get(owner);
-        }
-        MethodHandle found = resolve(owner, methodName, methodType);
-        if (found == null) {
-            reportFailure(owner.getName() + " has no public " + methodName + "()", null);
-        }
-        cache.put(owner, found);
-        return found;
-    }
-
-    private static MethodHandle resolve(Class<?> owner, String methodName, MethodType methodType) {
-        MethodHandles.Lookup lookup = MethodHandles.publicLookup();
-        for (Class<?> candidate = owner; candidate != null; candidate = candidate.getSuperclass()) {
-            try {
-                return lookup.findVirtual(candidate, methodName, methodType);
-            } catch (ReflectiveOperationException | LinkageError | SecurityException e) {
-                LOG.debug("No reachable " + methodName + "() on " + candidate.getName(), e);
-            }
-        }
-        return null;
     }
 
     private static void reportFailure(String reason, Throwable cause) {

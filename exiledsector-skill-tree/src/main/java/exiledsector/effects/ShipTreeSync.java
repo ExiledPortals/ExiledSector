@@ -7,6 +7,7 @@ import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
+import exiledsector.skills.skilleffect.shipsystem.ShipSystemSwap;
 import exiledsector.skills.skilleffect.weapon.WeaponSlotConversion;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
@@ -282,6 +283,7 @@ public final class ShipTreeSync {
             variant.removeMod(SkillTreeHullMod.ID);
         }
         WeaponSlotConversion.restore(variant);
+        ShipSystemSwap.restore(variant);
     }
 
     static ShipVariantAPI ownedVariant(FleetMemberAPI member) {
