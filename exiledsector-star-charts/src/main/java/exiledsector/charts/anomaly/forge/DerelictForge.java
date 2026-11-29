@@ -55,6 +55,9 @@ public final class DerelictForge implements ContentPlacer, RunParticipant {
         if (orbit == null) {
             throw new IllegalStateException("no clear orbit for the derelict forge");
         }
+        if (ConcordForge.replaces(site)) {
+            return ConcordForge.place(site, orbit);
+        }
         String biomeId = site.context().biomeId();
         String infusionBiome = BiomeModifiers.hasModifiers(biomeId) ? biomeId : null;
         SectorEntityToken forge = STATION.place(site, orbit);
@@ -75,6 +78,9 @@ public final class DerelictForge implements ContentPlacer, RunParticipant {
 
     @Override
     public InteractionDialogPlugin dialogFor(AnomalyRun run, SectorEntityToken target) {
+        if (ConcordForge.holds(target)) {
+            return new ConcordForgeDialog();
+        }
         return STATION.holds(target) ? new ForgeDialog(ForgeSite.DERELICT_FORGE) : null;
     }
 

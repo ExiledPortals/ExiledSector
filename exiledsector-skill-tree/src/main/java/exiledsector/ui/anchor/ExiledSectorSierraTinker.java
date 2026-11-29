@@ -9,7 +9,6 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.rulecmd.AddRemoveCommodity;
 import com.fs.starfarer.api.impl.campaign.rulecmd.BaseCommandPlugin;
-import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
@@ -20,19 +19,12 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.loot.LootTaken;
 import exiledsector.skills.SkillTreeSetting;
-import exiledsector.skills.skilleffect.render.FallbackSupport;
-import exiledsector.ui.VanillaText;
-import org.apache.log4j.Logger;
+import exiledsector.ui.SierraLines;
 
-import java.awt.Color;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.function.BooleanSupplier;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public final class ExiledSectorSierraTinker extends BaseCommandPlugin {
 
@@ -49,10 +41,6 @@ public final class ExiledSectorSierraTinker extends BaseCommandPlugin {
     static final String RAPHAEL_HULL_ID = "rat_raphael";
     static final String DAYS_WITH_SIERRA_KEY = "$sotf_timeWithSierra";
     static final float MUSING_DAYS_WITH_SIERRA = 120f;
-    static final String SIERRA_TEXT_COLOR_KEY = "sierraTextColor";
-    static final Color FALLBACK_SIERRA_TEXT_COLOR = new Color(205, 155, 255);
-    private static final Pattern QUOTE = Pattern.compile("[\"“][^\"”]*[\"”]");
-    private static final Logger LOG = Logger.getLogger(ExiledSectorSierraTinker.class);
     private final Random random;
     private final BooleanSupplier melodicEnabled;
 
@@ -87,7 +75,7 @@ public final class ExiledSectorSierraTinker extends BaseCommandPlugin {
             return false;
         }
         sectorMemory.set(givenFlag(topic), true);
-        addSierraLine(dialog.getTextPanel(), Translation.gameText("socketable.anchor.sierra." + topic));
+        SierraLines.add(dialog.getTextPanel(),Translation.gameText("socketable.anchor.sierra." + topic));
         give(dialog.getTextPanel(), playerFleet);
         return true;
     }
@@ -138,31 +126,5 @@ public final class ExiledSectorSierraTinker extends BaseCommandPlugin {
         AddRemoveCommodity.addItemGainText(special, 1, text);
         WormholeAnchorDefinitions.recordFound(List.of(given), Global.getSector(), "given by Sierra");
         LootTaken.report();
-    }
-
-    static void addSierraLine(TextPanelAPI text, String line) {
-        LabelAPI label = VanillaText.plainPara(text, line);
-        String[] quotes = quotes(line);
-        if (label == null || quotes.length == 0) {
-            return;
-        }
-        Color[] colors = new Color[quotes.length];
-        Arrays.fill(colors, sierraTextColor());
-        label.setHighlight(quotes);
-        label.setHighlightColors(colors);
-    }
-
-    static String[] quotes(String line) {
-        List<String> quotes = new ArrayList<>();
-        Matcher matcher = QUOTE.matcher(line);
-        while (matcher.find()) {
-            quotes.add(matcher.group());
-        }
-        return quotes.toArray(new String[0]);
-    }
-
-    private static Color sierraTextColor() {
-        return FallbackSupport.getOrFallback(() -> Global.getSettings().getColor(SIERRA_TEXT_COLOR_KEY), FALLBACK_SIERRA_TEXT_COLOR, LOG,
-                "Failed to read settings colour " + SIERRA_TEXT_COLOR_KEY);
     }
 }

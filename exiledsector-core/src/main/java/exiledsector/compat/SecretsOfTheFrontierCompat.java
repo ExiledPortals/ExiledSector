@@ -1,11 +1,16 @@
 package exiledsector.compat;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.PlayerFleet;
 import exiledsector.skills.skilleffect.shipsystem.ShipSystemSwap;
 
 import java.util.ArrayList;
@@ -23,7 +28,11 @@ public final class SecretsOfTheFrontierCompat {
     public static final String SIERRA_PERSON_ID = "sotf_sierra";
     public static final String FORGESHIP_SUBMARKET = "sotf_forgeshipmarket";
     static final String WAYWARD_STAR_WON_FLAG = "$sotf_WSCombatWon";
-    static final List<String> PHASE_CONCORD_HULL_MOD_IDS = List.of("sotf_sierrasconcord", "sotf_eidolonsconcord", "sotf_sirensconcord");
+    static final String SIERRAS_CONCORD_HULL_MOD_ID = "sotf_sierrasconcord";
+    static final String INERT_TAG = "sotf_inert";
+    static final String KINDRED_KEY = "$sotf_kindred";
+    static final String CAPITALISED_KINDRED_KEY = "$sotf_Kindred";
+    static final List<String> PHASE_CONCORD_HULL_MOD_IDS = List.of(SIERRAS_CONCORD_HULL_MOD_ID, "sotf_eidolonsconcord", "sotf_sirensconcord");
     static final List<String> CONCORD_AUGMENT_HULL_MOD_IDS = List.of("sotf_serenity", "sotf_fervor", "sotf_wispersong", "sotf_soulbond");
 
     private SecretsOfTheFrontierCompat() {
@@ -55,6 +64,32 @@ public final class SecretsOfTheFrontierCompat {
         CampaignUIAPI campaignUI = sector == null ? null : sector.getCampaignUI();
         InteractionDialogAPI dialog = campaignUI == null ? null : campaignUI.getCurrentInteractionDialog();
         return dialog != null && dialog.getPlugin() != null && isFlashbackEncounter(dialog.getPlugin().getContext());
+    }
+
+    public static boolean playerHasSierra() {
+        CampaignFleetAPI playerFleet = PlayerFleet.orNull();
+        if (playerFleet == null || playerFleet.getFleetData() == null) {
+            return false;
+        }
+        for (FleetMemberAPI member : playerFleet.getFleetData().getMembersListCopy()) {
+            ShipVariantAPI variant = member.getVariant();
+            if (variant != null && variant.hasHullMod(SIERRAS_CONCORD_HULL_MOD_ID) && !variant.hasTag(INERT_TAG)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static PersonAPI sierra() {
+        SectorAPI sector = Global.getSector();
+        return sector == null || sector.getImportantPeople() == null ? null : sector.getImportantPeople().getPerson(SIERRA_PERSON_ID);
+    }
+
+    public static String kindred(boolean capitalised, String fallback) {
+        SectorAPI sector = Global.getSector();
+        MemoryAPI memory = sector == null ? null : sector.getMemoryWithoutUpdate();
+        Object kindred = memory == null ? null : memory.get(capitalised ? CAPITALISED_KINDRED_KEY : KINDRED_KEY);
+        return kindred instanceof String name && !name.isBlank() ? name : fallback;
     }
 
     public static boolean wonWaywardStar() {

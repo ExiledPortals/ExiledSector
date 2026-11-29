@@ -44,7 +44,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -203,11 +202,5 @@ class ExiledSectorSierraTinkerTest {
         assertFalse(run(ExiledSectorSierraTinker.GIVE, "pledge"));
 
         verify(cargo, never()).addSpecial(any(), anyFloat());
-    }
-
-    @Test
-    void quotesAreFoundInEnglishAndChineseLines() {
-        assertArrayEquals(new String[]{"\"Hi,\"", "\"there.\""}, ExiledSectorSierraTinker.quotes("\"Hi,\" she says. \"there.\""));
-        assertArrayEquals(new String[]{"“你好”"}, ExiledSectorSierraTinker.quotes("塔拉说：“你好”"));
     }
 }
