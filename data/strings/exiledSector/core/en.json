@@ -1237,6 +1237,7 @@
     "tag.on_hit": "On Hit",
     "tag.on_kill": "On Kill",
     "tag.nearby_ships": "Nearby Ships",
+    "tag.aura": "Aura",
     "tag.enemy": "Enemy",
     "tag.encounter": "Encounter",
     "tag.fleet_size": "Fleet Size",

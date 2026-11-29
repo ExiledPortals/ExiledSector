@@ -570,7 +570,7 @@
 			"flavour": "Sensor logs from fights with Remnant fleets show how the drones flood the spectrum with false returns, and rebuilding the ship's ECM suite around those recordings feeds enemy fire control a target that is never quite where it seems.",
 			"tags": [
 				"fleet_support",
-				"nearby_ships"
+				"aura"
 			]
 		},
 		{
@@ -1341,7 +1341,7 @@
 			"tags": [
 				"fleet_support",
 				"damage_taken",
-				"nearby_ships"
+				"aura"
 			]
 		},
 		{
@@ -5160,7 +5160,8 @@
 			"todo": "Needs an icon.",
 			"tags": [
 				"fleet_support",
-				"d_mods"
+				"d_mods",
+				"aura"
 			]
 		},
 		{
@@ -5978,7 +5979,7 @@
 			"flavour": "Diktat warships broadcast the Supreme Executor's addresses on open channels as they close, at a volume the comm filter can't fully block. Sindrian citizens are required to listen to the end.",
 			"tags": [
 				"fleet_support",
-				"nearby_ships"
+				"aura"
 			]
 		},
 		{
@@ -6370,7 +6371,8 @@
 			"tags": [
 				"armour",
 				"repair",
-				"fleet_support"
+				"fleet_support",
+				"aura"
 			]
 		},
 		{
@@ -11624,7 +11626,8 @@
 			"tags": [
 				"shield",
 				"phase",
-				"fleet_support"
+				"fleet_support",
+				"aura"
 			]
 		},
 		{
@@ -11840,7 +11843,7 @@
 			"tags": [
 				"electronic_warfare",
 				"damage",
-				"nearby_ships"
+				"aura"
 			]
 		},
 		{
@@ -12111,7 +12114,7 @@
 			],
 			"tags": [
 				"fleet_support",
-				"nearby_ships"
+				"aura"
 			]
 		},
 		{
@@ -12126,7 +12129,7 @@
 			],
 			"tags": [
 				"fleet_support",
-				"nearby_ships"
+				"aura"
 			]
 		},
 		{
@@ -12141,7 +12144,8 @@
 			],
 			"tags": [
 				"fleet_support",
-				"flux"
+				"flux",
+				"aura"
 			]
 		},
 		{
@@ -12174,7 +12178,7 @@
 			"flavour": "Hegemony flagships carry broadcast arrays built to reach an entire battle line. One pulled from a scrapped Onslaught fits along the ship's spine after a long argument with the bulkheads. Its maintenance manual runs to four volumes, three of them requisition forms.",
 			"tags": [
 				"fleet_support",
-				"nearby_ships"
+				"aura"
 			]
 		},
 		{
@@ -12207,7 +12211,8 @@
 			"flavour": "Tri-Tachyon schematics wall off a slice of the flux banks for each projector, so no emitter draws more than its share. The partitions cost the projectors some of their reach. Tri-Tachyon licenses the schematics by the cycle.",
 			"tags": [
 				"fleet_support",
-				"flux"
+				"flux",
+				"aura"
 			]
 		}
 	]

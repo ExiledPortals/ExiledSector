@@ -1709,6 +1709,7 @@
     "tag.on_hit": "命中时",
     "tag.on_kill": "击毁时",
     "tag.nearby_ships": "附近舰船",
+    "tag.aura": "光环",
     "tag.enemy": "敌方",
     "tag.encounter": "遭遇",
     "tag.fleet_size": "舰队规模",

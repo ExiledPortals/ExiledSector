@@ -53,6 +53,7 @@ low_hull,conditional,ship;star_chart
 on_hit,conditional,ship;star_chart
 on_kill,conditional,ship;star_chart
 nearby_ships,conditional,ship;star_chart
+aura,nearby_ships,ship;star_chart
 enemy,,star_chart
 encounter,,star_chart
 fleet_size,encounter,star_chart
