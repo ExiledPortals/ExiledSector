@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import exiledsector.ModSettings;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.anomaly.SectorAnomalyHost;
+import exiledsector.charts.anomaly.debris.AnomalousDebrisSectorFields;
 import exiledsector.charts.anomaly.excavation.ExcavationSectorSites;
 import exiledsector.ui.SettingsPage;
 import org.apache.log4j.Logger;
@@ -22,7 +23,7 @@ public final class SectorAnomalies {
     public static final boolean DEFAULT_ON = true;
     static final String HEADER_ID = "exiledSector_sectorAnomaliesHeader";
     static final String HEADER_KEY = "settings.starCharts.sectorAnomaly.header";
-    static final List<SectorAnomaly> BUILT_IN = List.of(ExcavationSectorSites.INSTANCE);
+    static final List<SectorAnomaly> BUILT_IN = List.of(ExcavationSectorSites.INSTANCE, AnomalousDebrisSectorFields.INSTANCE);
     private static final Logger LOG = Logger.getLogger(SectorAnomalies.class);
     private static final Map<String, Boolean> TOGGLES = new ConcurrentHashMap<>();
     private static volatile List<SectorAnomaly> anomalies = BUILT_IN;
@@ -83,6 +84,7 @@ public final class SectorAnomalies {
 
     public static void onGameLoad(SectorAPI sector) {
         boolean domainOn = StarChartSettings.enabled();
+        Map<SectorAnomaly, List<StarSystemAPI>> kept = new LinkedHashMap<>();
         for (StarSystemAPI system : sector.getStarSystems()) {
             if (!SectorAnomalyHost.isHost(system)) {
                 continue;
@@ -91,9 +93,18 @@ public final class SectorAnomalies {
                 SectorAnomaly anomaly = byId(anomalyId);
                 if (!domainOn || anomaly == null || !enabled(anomaly)) {
                     remove(system, anomalyId, anomaly);
+                } else {
+                    kept.computeIfAbsent(anomaly, keptAnomaly -> new ArrayList<>()).add(system);
                 }
             }
         }
+        kept.forEach((anomaly, hosts) -> {
+            try {
+                anomaly.onGameLoad(sector, List.copyOf(hosts));
+            } catch (RuntimeException | LinkageError e) {
+                LOG.error("[ExiledSector] Sector anomaly " + anomaly.anomalyId() + " could not prepare its loaded content", e);
+            }
+        });
     }
 
     static void remove(StarSystemAPI system, String anomalyId, SectorAnomaly anomaly) {

@@ -1,5 +1,6 @@
 package exiledsector.charts.anomaly.sector;
 
+import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 
 import java.util.List;
@@ -21,6 +22,9 @@ public interface SectorAnomaly {
     List<StarSystemAPI> place(List<StarSystemAPI> available, int count, Random random);
 
     default void clearFrom(StarSystemAPI system) {
+    }
+
+    default void onGameLoad(SectorAPI sector, List<StarSystemAPI> hosts) {
     }
 
     default String settingFieldId() {

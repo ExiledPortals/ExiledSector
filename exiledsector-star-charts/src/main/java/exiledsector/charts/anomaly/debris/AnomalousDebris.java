@@ -69,7 +69,10 @@ public final class AnomalousDebris implements ContentPlacer, RunParticipant, Loo
     }
 
     private static void placeField(AnomalyContentSite site, DebrisTuning tuning, Field field, long seed) {
-        CampaignFleetAPI fleet = DormantFleets.create(site.runId(), site.tier(), site.context(), seed);
+        placeField(site, tuning, field, DormantFleets.create(site.runId(), site.tier(), site.context(), seed), seed);
+    }
+
+    static void placeField(AnomalyContentSite site, DebrisTuning tuning, Field field, CampaignFleetAPI fleet, long seed) {
         if (fleet == null) {
             return;
         }
