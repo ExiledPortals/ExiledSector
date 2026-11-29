@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.impl.campaign.intel.misc.GateHaulerIntel;
+import exiledsector.ModSettings;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.items.crafting.material.CraftingMaterialFamilies;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
@@ -21,6 +22,7 @@ public enum ItemUnlock {
     DEFEATED_ZIGGURAT("defeated_ziggurat", sector -> sector.getMemoryWithoutUpdate().getBoolean("$defeatedZiggurat")),
     RAT_PLAYER_EXOSHIP("rat_player_exoship", sector -> RandomAssortmentCompat.isModEnabled() && RandomAssortmentCompat.exoshipConfirmedRecovered());
 
+    public static final String GAME_STATE_OVERRIDE_FIELD_ID = "exiledSector_disableMemoryFlagUnlock";
     private static final String LATCH_PREFIX = "$exiledSector_socketUnlock_";
     public static final String CLEARED_CHART_TIER_PREFIX = "cleared_chart_tier_";
     static final String CLEARED_CHART_TIER_KEY = "$exiledSector_chartsClearedTier";
@@ -92,6 +94,10 @@ public enum ItemUnlock {
     }
 
     public static boolean unlockConditionMet(ItemDefinition definition, SectorAPI sector) {
+        return gameStateOverrideLifts(definition) || unlockConditionReached(definition, sector);
+    }
+
+    public static boolean unlockConditionReached(ItemDefinition definition, SectorAPI sector) {
         if (definition.unlock().isEmpty()) {
             return true;
         }
@@ -101,6 +107,10 @@ public enum ItemUnlock {
         }
         ItemUnlock unlock = sector == null ? null : byId(definition.unlock());
         return unlock != null && unlock.isMet(sector);
+    }
+
+    private static boolean gameStateOverrideLifts(ItemDefinition definition) {
+        return byId(definition.unlock()) != null && ModSettings.booleanOr(GAME_STATE_OVERRIDE_FIELD_ID, false);
     }
 
     public static boolean isKnownUnlock(String unlockId) {

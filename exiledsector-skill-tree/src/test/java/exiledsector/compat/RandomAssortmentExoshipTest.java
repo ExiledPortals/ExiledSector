@@ -151,6 +151,15 @@ class RandomAssortmentExoshipTest {
     }
 
     @Test
+    void theGameStateOverrideWakesTheBeaconAnchorWithoutLatchingOrCountingAsRecovery() {
+        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", "exiledSector_disableMemoryFlagUnlock")).thenReturn(true);
+
+        assertTrue(ItemUnlock.unlockConditionMet(BEACON_ANCHOR, Global.getSector()));
+        assertFalse(ItemUnlock.unlockConditionReached(BEACON_ANCHOR, Global.getSector()));
+        verify(sectorMemory, never()).set(anyString(), any());
+    }
+
+    @Test
     void aOneOffFailureInsideRatKeepsTheExoshipLockedForThatCheckOnlyAndTheNextCheckReadsRatAgain() {
         when(sectorMemory.get(RAT_EXO_DATA_MEMORY_KEY)).thenThrow(new IllegalStateException("save still loading")).thenReturn(exoData);
         exoData.setRecoveredExoship(true);
