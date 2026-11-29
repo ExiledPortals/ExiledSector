@@ -104,7 +104,8 @@ describe('tree page', () => {
     const target = nodeElements(container)[0];
     const nodeId = target.dataset.nodeId ?? '';
     fireEvent.pointerDown(target, { button: 0, clientX: 0, clientY: 0 });
-    window.dispatchEvent(new MouseEvent('pointerup'));
+    expect(shipTreeStore.getState().selection.nodes).toEqual([]);
+    act(() => window.dispatchEvent(new MouseEvent('pointerup')));
     expect(shipTreeStore.getState().selection.nodes).toEqual([nodeId]);
     expect(await screen.findByText('Connected to')).toBeTruthy();
     expect(window.document.querySelectorAll('[role="option"]').length).toBe(0);
@@ -140,6 +141,15 @@ describe('tree page', () => {
     });
     const after = nodeById(shipTreeStore.getState().document, nodeId);
     expect(after?.x === before?.x && after?.y === before?.y).toBe(false);
+    expect(shipTreeStore.getState().selection.nodes).toEqual([]);
+
+    act(() => selectOnly('nodes', nodeId));
+    const other = [...nodeElements(container)].find((element) => element.dataset.nodeId !== nodeId) as Element;
+    fireEvent.pointerDown(other, { button: 0, shiftKey: true, clientX: 0, clientY: 0 });
+    expect(shipTreeStore.getState().selection.nodes).toEqual([nodeId]);
+    act(() => window.dispatchEvent(new MouseEvent('pointerup')));
+    expect(shipTreeStore.getState().selection.nodes).toEqual([nodeId, other.getAttribute('data-node-id')]);
+    act(() => selectOnly('nodes', nodeId));
 
     const svg = nodeElements(container)[0].closest('svg') as SVGSVGElement;
     const panBefore = shipTreeStore.getState().view.panX;

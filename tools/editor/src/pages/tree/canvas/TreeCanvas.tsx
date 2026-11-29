@@ -30,7 +30,7 @@ import { decorationById, dragDecorationHandle } from '../model/decorations.ts';
 import { brokenNodeIds } from '../model/validation.ts';
 import type { DocumentRecipe } from '../state/treeActions.ts';
 import { useTreeEditor, useTreeState, useTreeVocabulary } from '../state/treeEditorContext.ts';
-import type { HandleKind, SelectionKind } from '../state/treeStore.ts';
+import { EMPTY_SELECTION, type HandleKind, type Selection, type SelectionKind } from '../state/treeStore.ts';
 import { useSceneryLoop } from '../scenery/useSceneryLoop.ts';
 import { CanvasOverlays } from './CanvasOverlays.tsx';
 import { DecorationHandleLayer, DecorationLayer } from './DecorationLayers.tsx';
@@ -51,14 +51,22 @@ interface StartPosition {
   y: number;
 }
 
+interface PressedObject {
+  kind: SelectionKind;
+  id: string;
+}
+
 interface MoveDrag {
   kind: 'move';
   startWorld: Point;
+  startClientX: number;
+  startClientY: number;
   nodes: StartPosition[];
   anchors: StartPosition[];
   decorations: StartPosition[];
   curves: ConnectorCurve[];
   moved: boolean;
+  selectOnRelease: PressedObject | null;
 }
 
 type DocumentEditor = (recipe: DocumentRecipe) => void;
@@ -69,7 +77,10 @@ type DragState =
   | { kind: 'curve'; a: string; b: string }
   | { kind: HandleKind; id: string }
   | { kind: 'decorationHandle'; id: string; handle: string }
+  | { kind: 'toggleSelected'; pressed: PressedObject }
   | MoveDrag;
+
+const MOVE_THRESHOLD_PIXELS = 3;
 
 const MODE_CLASSES: Record<string, string | undefined> = {
   add: classes.modeAdd,
@@ -101,10 +112,10 @@ function matchingNodeIds(document: TreeDocument, search: string): Set<string> | 
   return matches;
 }
 
-function applyMove(editDocument: DocumentEditor, drag: MoveDrag, world: Point): void {
+function applyMove(editDocument: DocumentEditor, drag: MoveDrag, world: Point, event: PointerEvent): void {
   const deltaX = world.x - drag.startWorld.x;
   const deltaY = world.y - drag.startWorld.y;
-  if (Math.abs(deltaX) > 0.5 || Math.abs(deltaY) > 0.5) {
+  if (Math.hypot(event.clientX - drag.startClientX, event.clientY - drag.startClientY) >= MOVE_THRESHOLD_PIXELS) {
     drag.moved = true;
   }
   if (!drag.moved) {
@@ -210,7 +221,7 @@ export function TreeCanvas({ onRequestAddNode }: TreeCanvasProps) {
   const dragRef = useRef<DragState | null>(null);
   const measuredRef = useRef(false);
   const { store, actions } = useTreeEditor();
-  const { editDocument, setSelection } = actions;
+  const { editDocument, setSelection, selectOnly, toggleSelected } = actions;
   const staticImages = useStaticImages();
   const vocabulary = useTreeVocabulary();
   const nodeRadii = useNodeRadii(vocabulary.data?.radiusSizes);
@@ -283,7 +294,7 @@ export function TreeCanvas({ onRequestAddNode }: TreeCanvasProps) {
 
     const onPointerMove = (event: PointerEvent) => {
       const drag = dragRef.current;
-      if (!drag) {
+      if (!drag || drag.kind === 'toggleSelected') {
         return;
       }
       if (drag.kind === 'marquee') {
@@ -309,7 +320,7 @@ export function TreeCanvas({ onRequestAddNode }: TreeCanvasProps) {
       if (drag.kind === 'curve') {
         editDocument((draft) => setCurveControl(draft, drag.a, drag.b, Math.round(world.x), Math.round(world.y)));
       } else if (drag.kind === 'move') {
-        applyMove(editDocument, drag, world);
+        applyMove(editDocument, drag, world, event);
       } else if (drag.kind === 'decorationHandle') {
         applyDecorationHandleDrag(editDocument, drag.id, drag.handle, world);
       } else {
@@ -336,10 +347,15 @@ export function TreeCanvas({ onRequestAddNode }: TreeCanvasProps) {
       if (!drag) {
         return;
       }
+      const released = event.type === 'pointerup';
       if (drag.kind === 'marquee') {
         finishMarquee(drag, event);
       } else if (drag.kind === 'curve') {
         editDocument((draft) => snapCurveToStraightIfClose(draft, drag.a, drag.b));
+      } else if (drag.kind === 'toggleSelected' && released) {
+        toggleSelected(drag.pressed.kind, drag.pressed.id);
+      } else if (drag.kind === 'move' && drag.selectOnRelease && !drag.moved && released) {
+        selectOnly(drag.selectOnRelease.kind, drag.selectOnRelease.id);
       }
       store.setState({ activeDrag: null });
     };
@@ -352,7 +368,7 @@ export function TreeCanvas({ onRequestAddNode }: TreeCanvasProps) {
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
     };
-  }, [store, editDocument, setSelection]);
+  }, [store, editDocument, setSelection, selectOnly, toggleSelected]);
 
   const worldPoint = (clientX: number, clientY: number): Point => {
     const rect = frameRef.current?.getBoundingClientRect();
@@ -366,33 +382,39 @@ export function TreeCanvas({ onRequestAddNode }: TreeCanvasProps) {
     svgRef.current?.setPointerCapture(event.pointerId);
   };
 
-  const beginMove = (event: ReactPointerEvent) => {
-    const { selection: current, document: currentDocument } = store.getState();
-    const nodeIds = new Set(current.nodes);
+  const beginMove = (event: ReactPointerEvent, moving: Selection, selectOnRelease: PressedObject | null) => {
+    const currentDocument = store.getState().document;
+    const nodeIds = new Set(moving.nodes);
     beginDrag(
       {
         kind: 'move',
         startWorld: worldPoint(event.clientX, event.clientY),
-        nodes: positionsOf(currentDocument.nodes, current.nodes),
-        anchors: positionsOf(currentDocument.anchors, current.anchors),
-        decorations: positionsOf(currentDocument.decorations, current.decorations),
+        startClientX: event.clientX,
+        startClientY: event.clientY,
+        nodes: positionsOf(currentDocument.nodes, moving.nodes),
+        anchors: positionsOf(currentDocument.anchors, moving.anchors),
+        decorations: positionsOf(currentDocument.decorations, moving.decorations),
         curves: currentDocument.curves.filter((curve) => nodeIds.has(curve.a) || nodeIds.has(curve.b)).map((curve) => ({ ...curve })),
         moved: false,
+        selectOnRelease,
       },
       event,
     );
-    store.setState({ activeDrag: { kind: 'move', anchorIds: current.anchors, decorationIds: current.decorations } });
+    store.setState({ activeDrag: { kind: 'move', anchorIds: moving.anchors, decorationIds: moving.decorations } });
   };
 
   const pressSelectable = (kind: SelectionKind, id: string, event: ReactPointerEvent) => {
+    const pressed = { kind, id };
     if (event.shiftKey) {
-      actions.toggleSelected(kind, id);
+      beginDrag({ kind: 'toggleSelected', pressed }, event);
       return;
     }
-    if (!store.getState().selection[kind].includes(id)) {
-      actions.selectOnly(kind, id);
+    const selection = store.getState().selection;
+    if (selection[kind].includes(id)) {
+      beginMove(event, selection, null);
+    } else {
+      beginMove(event, { ...EMPTY_SELECTION, [kind]: [id] }, pressed);
     }
-    beginMove(event);
   };
 
   const pressHandle = (kind: HandleKind, id: string, event: ReactPointerEvent) => {
