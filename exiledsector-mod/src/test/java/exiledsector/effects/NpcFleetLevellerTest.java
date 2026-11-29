@@ -66,10 +66,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -428,6 +430,65 @@ class NpcFleetLevellerTest {
         assertNotNull(NpcTreeTag.find(near.getVariant()));
         assertFalse(script.isDone());
         assertFalse(script.runWhilePaused());
+    }
+
+    @Test
+    void theSweepSpreadsNewTreesOverFramesOnceAFramesTimeBudgetIsSpent() {
+        FleetMemberAPI first = member("first", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        FleetMemberAPI second = member("second", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(first, second), location, new Vector2f(100f, 0f));
+        when(location.getFleets()).thenReturn(List.of(nearFleet));
+        AtomicLong clockNanos = new AtomicLong();
+        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> clockNanos.addAndGet(NpcFleetSweepScript.GENERATION_BUDGET_NANOS));
+
+        script.advance(0f);
+        assertNotNull(NpcTreeTag.find(first.getVariant()));
+        assertNull(NpcTreeTag.find(second.getVariant()));
+
+        script.advance(0.01f);
+        assertNotNull(NpcTreeTag.find(second.getVariant()));
+    }
+
+    @Test
+    void aFleetLevelledOverSeveralFramesKeepsTheFleetContextItStartedWith() {
+        String levelFifteenTag = secondMemberTagOfAFreshlyLevelledFleet();
+        FleetMemberAPI first = member("first", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        FleetMemberAPI second = member("second", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(first, second), location, new Vector2f(100f, 0f));
+        when(location.getFleets()).thenReturn(List.of(nearFleet));
+        AtomicLong clockNanos = new AtomicLong();
+        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> clockNanos.addAndGet(NpcFleetSweepScript.GENERATION_BUDGET_NANOS));
+        script.advance(0f);
+        when(playerStats.getLevel()).thenReturn(1);
+        PlayerTreePower.invalidate();
+
+        script.advance(0.01f);
+
+        assertEquals(levelFifteenTag, NpcTreeTag.find(second.getVariant()));
+        assertNotEquals(levelFifteenTag, secondMemberTagOfAFreshlyLevelledFleet());
+    }
+
+    private String secondMemberTagOfAFreshlyLevelledFleet() {
+        FleetMemberAPI second = member("second", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        NpcFleetLeveller.ensure(fleet("near-fleet", List.of(member("first", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true), second),
+                location, new Vector2f(100f, 0f)));
+        return NpcTreeTag.find(second.getVariant());
+    }
+
+    @Test
+    void aFleetThatLeavesBeforeItsQueuedTreesAreBuiltIsDropped() {
+        FleetMemberAPI first = member("first", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        FleetMemberAPI second = member("second", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(first, second), location, new Vector2f(100f, 0f));
+        when(location.getFleets()).thenReturn(List.of(nearFleet));
+        AtomicLong clockNanos = new AtomicLong();
+        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> clockNanos.addAndGet(NpcFleetSweepScript.GENERATION_BUDGET_NANOS));
+        script.advance(0f);
+        when(nearFleet.getContainingLocation()).thenReturn(null);
+
+        script.advance(0.01f);
+
+        assertNull(NpcTreeTag.find(second.getVariant()));
     }
 
     @Test

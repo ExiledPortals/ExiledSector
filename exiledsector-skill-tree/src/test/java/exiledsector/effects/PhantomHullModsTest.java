@@ -191,6 +191,35 @@ class PhantomHullModsTest {
     }
 
     @Test
+    void campaignAdvanceSkipsTheVariantCheckWhenTheVanillaEffectHasNoCampaignAdvance() {
+        engineCreatesEffectsLazily();
+        PhantomHullMods.install(List.of(HULL_MOD));
+        FleetMemberAPI member = mock(FleetMemberAPI.class);
+
+        createdEffect.advanceInCampaign(member, 0.1f);
+
+        verify(member, never()).getVariant();
+    }
+
+    @Test
+    void campaignAdvanceReachesAVanillaEffectThatHasOneOnlyOnRealCopies() {
+        effectClass = CampaignAdvancingHullModEffect.class.getName();
+        engineCreatesEffectsLazily();
+        PhantomHullMods.install(List.of(HULL_MOD));
+        ShipVariantAPI realVariant = shipWith(false).getVariant();
+        ShipVariantAPI phantomVariant = shipWith(true).getVariant();
+        FleetMemberAPI realCopy = mock(FleetMemberAPI.class);
+        when(realCopy.getVariant()).thenReturn(realVariant);
+        FleetMemberAPI phantomCopy = mock(FleetMemberAPI.class);
+        when(phantomCopy.getVariant()).thenReturn(phantomVariant);
+
+        createdEffect.advanceInCampaign(realCopy, 0.1f);
+        createdEffect.advanceInCampaign(phantomCopy, 0.1f);
+
+        assertEquals(List.of("campaignAdvance"), RecordingHullModEffect.CALLS);
+    }
+
+    @Test
     void phantomCopiesPlacedByTheSkillTreeDoNothingAndCannotBeRemoved() {
         engineCreatesEffectsLazily();
         PhantomHullMods.install(List.of(HULL_MOD));

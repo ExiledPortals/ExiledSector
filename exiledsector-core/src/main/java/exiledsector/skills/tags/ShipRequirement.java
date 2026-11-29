@@ -5,6 +5,7 @@ import exiledsector.data.EnumKeys;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 public enum ShipRequirement {
@@ -28,6 +29,8 @@ public enum ShipRequirement {
     CAMPAIGN_ONLY("campaign_only", profile -> false),
     PLAYER_ONLY("player_only", profile -> false);
 
+    private static final Map<String, ShipRequirement> BY_TAG = EnumKeys.index(values(), ShipRequirement::tag);
+
     private final String tag;
     private final Predicate<ShipProfile> metBy;
 
@@ -49,7 +52,7 @@ public enum ShipRequirement {
     }
 
     public static ShipRequirement byTag(String tag) {
-        return EnumKeys.byId(values(), ShipRequirement::tag, tag);
+        return BY_TAG.get(tag);
     }
 
     public static List<String> tags() {

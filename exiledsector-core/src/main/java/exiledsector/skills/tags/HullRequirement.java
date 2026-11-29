@@ -7,6 +7,7 @@ import exiledsector.skills.ShipFacts;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 public enum HullRequirement {
@@ -15,6 +16,8 @@ public enum HullRequirement {
     SYSTEM_CHARGES("req_system_charges", ShipFacts::limitedSystemCharges),
     MODULES("req_modules", ShipFacts::hasModules),
     PHASE_CONCORD("req_phase_concord", shipFacts -> SecretsOfTheFrontierCompat.hasPhaseConcord(shipFacts.hasFixedHullMod()));
+
+    private static final Map<String, HullRequirement> BY_TAG = EnumKeys.index(values(), HullRequirement::tag);
 
     private final String tag;
     private final Predicate<ShipFacts> metBy;
@@ -33,7 +36,7 @@ public enum HullRequirement {
     }
 
     public static HullRequirement byTag(String tag) {
-        return EnumKeys.byId(values(), HullRequirement::tag, tag);
+        return BY_TAG.get(tag);
     }
 
     public static List<String> tags() {

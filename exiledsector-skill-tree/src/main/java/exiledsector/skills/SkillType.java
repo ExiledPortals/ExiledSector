@@ -39,8 +39,10 @@ public class SkillType {
     private final List<String> phantomHullModIds;
     private final List<String> ownHullModIds;
     private final List<String> excludedHullModIds;
+    private final Set<String> excludedHullModIdSet;
     private final List<String> exclusiveAndOwnHullModIds;
     private final List<String> exclusiveSkillTypeIds;
+    private final Set<String> exclusiveSkillTypeIdSet;
     private final List<UnlockCondition> unlockConditions;
     private final List<String> tags;
     private final ModuleShareOverride moduleShareOverride;
@@ -69,8 +71,10 @@ public class SkillType {
         this.ownHullModIds = ownHullModIds(vanillaHullModId, phantomHullModIds);
         this.excludedHullModIds = combined(exclusiveHullModIds,
                 builder.hullModConflicts.conflictsOfAny(ownHullModIds.isEmpty() ? exclusiveHullModIds : ownHullModIds));
+        this.excludedHullModIdSet = Collections.unmodifiableSet(new HashSet<>(excludedHullModIds));
         this.exclusiveAndOwnHullModIds = combined(excludedHullModIds, ownHullModIds);
         this.exclusiveSkillTypeIds = builder.exclusiveSkillTypeIds == null ? Collections.emptyList() : builder.exclusiveSkillTypeIds;
+        this.exclusiveSkillTypeIdSet = Collections.unmodifiableSet(new HashSet<>(exclusiveSkillTypeIds));
         this.unlockConditions = builder.unlockConditions == null ? Collections.emptyList() : builder.unlockConditions;
         this.tags = builder.tags == null ? Collections.emptyList() : builder.tags;
         this.moduleShareOverride = builder.moduleShareOverride == null ? ModuleShareOverride.AUTO : builder.moduleShareOverride;
@@ -98,8 +102,10 @@ public class SkillType {
         this.phantomHullModIds = source.phantomHullModIds;
         this.ownHullModIds = source.ownHullModIds;
         this.excludedHullModIds = source.excludedHullModIds;
+        this.excludedHullModIdSet = source.excludedHullModIdSet;
         this.exclusiveAndOwnHullModIds = source.exclusiveAndOwnHullModIds;
         this.exclusiveSkillTypeIds = source.exclusiveSkillTypeIds;
+        this.exclusiveSkillTypeIdSet = source.exclusiveSkillTypeIdSet;
         this.unlockConditions = unlockConditions;
         this.tags = source.tags;
         this.moduleShareOverride = source.moduleShareOverride;
@@ -387,19 +393,15 @@ public class SkillType {
     }
 
     public boolean isExclusiveWith(SkillType other) {
-        if (exclusiveSkillTypeIds.contains(other.getId()) || other.getExclusiveSkillTypeIds().contains(id)) {
+        if (exclusiveSkillTypeIdSet.contains(other.getId()) || other.exclusiveSkillTypeIdSet.contains(id)) {
             return true;
         }
         return !id.equals(other.getId()) && (excludesOwnHullModOf(other) || other.excludesOwnHullModOf(this));
     }
 
     private boolean excludesOwnHullModOf(SkillType other) {
-        List<String> otherOwn = other.getOwnHullModIds();
-        if (otherOwn.isEmpty()) {
-            return false;
-        }
-        for (String hullModId : excludedHullModIds) {
-            if (otherOwn.contains(hullModId)) {
+        for (String hullModId : other.getOwnHullModIds()) {
+            if (excludedHullModIdSet.contains(hullModId)) {
                 return true;
             }
         }
