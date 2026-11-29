@@ -22,6 +22,8 @@ import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.fighter.AffinityStrikecraft;
 import exiledsector.skills.skilleffect.logistics.FleetWideEffects;
 import exiledsector.skills.skilleffect.logistics.PlayerFleetConditionScript;
+import exiledsector.skills.skilleffect.shield.ConcordShieldBacking;
+import exiledsector.skills.skilleffect.shield.ConcordShieldSwap;
 import exiledsector.skills.skilleffect.shipsystem.ShipSystemSwap;
 import exiledsector.skills.skilleffect.shipsystem.SystemSwapBacking;
 import exiledsector.skills.skilleffect.weapon.SlotConversionBacking;
@@ -59,6 +61,7 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
             if (!isOpCostPass(stats)) {
                 WeaponSlotConversion.restore(variant);
                 ShipSystemSwap.restore(variant);
+                ConcordShieldSwap.restore(variant);
             }
             return;
         }
@@ -72,6 +75,7 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
         if (!isOpCostPass(stats)) {
             WeaponSlotConversion.sync(variant, slotRules(resolvedTree));
             ShipSystemSwap.sync(variant, swappedSystem(resolvedTree));
+            ConcordShieldSwap.sync(variant, grantsConcordShield(resolvedTree));
         }
         for (ResolvedTree.Entry entry : resolvedTree.entries()) {
             if (entry instanceof ResolvedTree.VanillaEntry vanillaEntry) {
@@ -98,6 +102,7 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
         ResolvedTree resolvedTree = resolve(ShipRecords.resolve(member, variant), member, variant);
         WeaponSlotConversion.sync(variant, resolvedTree == null ? List.of() : slotRules(resolvedTree));
         ShipSystemSwap.sync(variant, resolvedTree == null ? null : swappedSystem(resolvedTree));
+        ConcordShieldSwap.sync(variant, resolvedTree != null && grantsConcordShield(resolvedTree));
     }
 
     public static Set<WeaponType> slotConversionConflicts(ShipSkillData shipData, ShipVariantAPI variant) {
@@ -145,6 +150,11 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
             }
         }
         return null;
+    }
+
+    static boolean grantsConcordShield(ResolvedTree resolvedTree) {
+        return resolvedTree.entries().stream()
+                .anyMatch(entry -> entry instanceof ResolvedTree.EffectEntry effectEntry && ConcordShieldBacking.grants(effectEntry.effect()));
     }
 
     @Override

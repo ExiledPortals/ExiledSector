@@ -917,7 +917,7 @@
     "effect.AUGMENTED_FLUX_SCALED_PENALTY_REDUCTION_PERCENT": "On hulls with Augmented Systems, <good>{value}%</good> reduced effect of the high-flux top speed and rate of fire penalties.",
     "effect.AUGMENTED_INERTIAL_PROJECTILE_SPEED_PERCENT": "On hulls with Augmented Systems, also grants increased projectile speed equal to <good>{value}%</good> of the speed-based damage bonus.",
     "effect.AUGMENTED_SYSTEM_REGEN_PERCENT": "On hulls with Augmented Systems, <good>{value}%</good> increased ship system charge regeneration.",
-    "effect.REPLACE_SYSTEM_WITH_CONCORD_SHIFT": "Replaces the ship system with <hl>Concord Shift</hl>.",
+    "effect.REPLACE_SYSTEM_WITH_CONCORD_SHIFT": "Replaces the ship's system with <hl>Concord Shift</hl>.",
 
     "effect.FIGHTER_BAYS_FLAT.warning": "Unallocating it returns any strikecraft wing in the bay it adds to your cargo.",
     "effect.CONVERTED_HANGAR_FIGHTER_BAYS_FLAT": "<good>+{value}</good> to number of strikecraft bays, plus any extra bays from Vast Hangar.",
@@ -1061,6 +1061,7 @@
     "effect.CREATE_FRONT_SHIELD_IF_NONE": "Installs a makeshift, front-facing shield if this ship has none.",
     "effect.CONVERT_SHIELD_TO_FRONT": "Converts this ship's shield to front-facing.",
     "effect.CONVERT_SHIELD_TO_OMNI": "Converts this ship's shield to omni-directional.",
+    "effect.REPLACE_PHASE_CLOAK_WITH_CONCORD_SHIELD": "If installed on a phase ship, also grants an omni-shield.",
     "effect.SHIELD_ARC_FIXED": "Shield arc is fixed at <hl>{value}</hl> degrees and can't be modified.",
     "effect.DEATH_ON_COLLISION": "Touching another ship's hull, however slightly, is instantly fatal to this ship. Strikecraft, wrecks and asteroids don't count.",
     "effect.DEATH_ON_COLLISION_WITH_LARGE_ENEMY": "Touching the hull of <hl>an enemy cruiser or capital ship</hl>, however slightly, is instantly fatal to this ship.",

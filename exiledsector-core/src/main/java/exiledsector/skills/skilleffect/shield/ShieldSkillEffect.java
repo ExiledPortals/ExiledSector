@@ -95,6 +95,7 @@ public enum ShieldSkillEffect implements BackedSkillEffect {
             return shieldConversionBlockReason(currentShieldType, ShieldAPI.ShieldType.OMNI, "node.block.hasOmniShield");
         }
     },
+    REPLACE_PHASE_CLOAK_WITH_CONCORD_SHIELD(new ConcordShieldBacking()),
     SHIELD_ARC_FIXED {
         @Override
         public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {

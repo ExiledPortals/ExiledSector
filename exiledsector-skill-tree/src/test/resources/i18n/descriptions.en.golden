@@ -3202,12 +3202,18 @@ effect|REPAIR_TIME_PERCENT|12.5	1	<good>12.5%</good> increased weapon and engine
 effect|REPAIR_TIME_PERCENT|100.0	1	<good>100%</good> increased weapon and engine repair time.
 effect|REPAIR_TIME_PERCENT|-10.0	1	<bad>10%</bad> reduced weapon and engine repair time.
 effect|REPAIR_TIME_PERCENT|-12.5	1	<bad>12.5%</bad> reduced weapon and engine repair time.
-effect|REPLACE_SYSTEM_WITH_CONCORD_SHIFT|1.0	0	Replaces the ship system with <hl>Concord Shift</hl>.
-effect|REPLACE_SYSTEM_WITH_CONCORD_SHIFT|10.0	0	Replaces the ship system with <hl>Concord Shift</hl>.
-effect|REPLACE_SYSTEM_WITH_CONCORD_SHIFT|12.5	0	Replaces the ship system with <hl>Concord Shift</hl>.
-effect|REPLACE_SYSTEM_WITH_CONCORD_SHIFT|100.0	0	Replaces the ship system with <hl>Concord Shift</hl>.
-effect|REPLACE_SYSTEM_WITH_CONCORD_SHIFT|-10.0	0	Replaces the ship system with <hl>Concord Shift</hl>.
-effect|REPLACE_SYSTEM_WITH_CONCORD_SHIFT|-12.5	0	Replaces the ship system with <hl>Concord Shift</hl>.
+effect|REPLACE_PHASE_CLOAK_WITH_CONCORD_SHIELD|1.0	0	If installed on a phase ship, also grants an omni-shield.
+effect|REPLACE_PHASE_CLOAK_WITH_CONCORD_SHIELD|10.0	0	If installed on a phase ship, also grants an omni-shield.
+effect|REPLACE_PHASE_CLOAK_WITH_CONCORD_SHIELD|12.5	0	If installed on a phase ship, also grants an omni-shield.
+effect|REPLACE_PHASE_CLOAK_WITH_CONCORD_SHIELD|100.0	0	If installed on a phase ship, also grants an omni-shield.
+effect|REPLACE_PHASE_CLOAK_WITH_CONCORD_SHIELD|-10.0	0	If installed on a phase ship, also grants an omni-shield.
+effect|REPLACE_PHASE_CLOAK_WITH_CONCORD_SHIELD|-12.5	0	If installed on a phase ship, also grants an omni-shield.
+effect|REPLACE_SYSTEM_WITH_CONCORD_SHIFT|1.0	0	Replaces the ship's system with <hl>Concord Shift</hl>.
+effect|REPLACE_SYSTEM_WITH_CONCORD_SHIFT|10.0	0	Replaces the ship's system with <hl>Concord Shift</hl>.
+effect|REPLACE_SYSTEM_WITH_CONCORD_SHIFT|12.5	0	Replaces the ship's system with <hl>Concord Shift</hl>.
+effect|REPLACE_SYSTEM_WITH_CONCORD_SHIFT|100.0	0	Replaces the ship's system with <hl>Concord Shift</hl>.
+effect|REPLACE_SYSTEM_WITH_CONCORD_SHIFT|-10.0	0	Replaces the ship's system with <hl>Concord Shift</hl>.
+effect|REPLACE_SYSTEM_WITH_CONCORD_SHIFT|-12.5	0	Replaces the ship's system with <hl>Concord Shift</hl>.
 effect|RIFT_EXPLOSION_DAMAGE_PERCENT|1.0	0	<good>1%</good> increased rift explosion damage.
 effect|RIFT_EXPLOSION_DAMAGE_PERCENT|10.0	0	<good>10%</good> increased rift explosion damage.
 effect|RIFT_EXPLOSION_DAMAGE_PERCENT|12.5	0	<good>12.5%</good> increased rift explosion damage.

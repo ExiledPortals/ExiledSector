@@ -539,6 +539,7 @@
     {"name": "REPAIR_RATE_PER_DAY_PERCENT", "statMode": "PERCENT", "lowerIsBetter": false},
     {"name": "REPAIR_TIME_MULT", "statMode": "MULT", "lowerIsBetter": true},
     {"name": "REPAIR_TIME_PERCENT", "statMode": "PERCENT", "lowerIsBetter": true},
+    {"name": "REPLACE_PHASE_CLOAK_WITH_CONCORD_SHIELD", "statMode": null, "lowerIsBetter": false},
     {"name": "REPLACE_SYSTEM_WITH_CONCORD_SHIFT", "statMode": null, "lowerIsBetter": false},
     {"name": "RIFT_EXPLOSION_DAMAGE_PERCENT", "statMode": null, "lowerIsBetter": false},
     {"name": "RIFT_LIGHTNING_DAMAGE_PERCENT", "statMode": null, "lowerIsBetter": false},

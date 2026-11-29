@@ -8,6 +8,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShieldSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.PlayerFleet;
@@ -28,6 +29,7 @@ public final class SecretsOfTheFrontierCompat {
     public static final String SIERRA_PERSON_ID = "sotf_sierra";
     public static final String FORGESHIP_SUBMARKET = "sotf_forgeshipmarket";
     static final String WAYWARD_STAR_WON_FLAG = "$sotf_WSCombatWon";
+    static final String CONCORD_SHIELD_HULL_ID = "sotf_pledge";
     static final String SIERRAS_CONCORD_HULL_MOD_ID = "sotf_sierrasconcord";
     static final String INERT_TAG = "sotf_inert";
     static final String KINDRED_KEY = "$sotf_kindred";
@@ -40,6 +42,13 @@ public final class SecretsOfTheFrontierCompat {
 
     public static boolean hasConcordShift(ShipHullSpecAPI hullSpec) {
         return CONCORD_SHIFT_SYSTEM_ID.equals(ShipSystemSwap.originalSystemId(hullSpec));
+    }
+
+    public static ShieldSpecAPI concordShield() {
+        if (Global.getSettings() == null || !CompatTarget.specExists(() -> Global.getSettings().getHullSpec(CONCORD_SHIELD_HULL_ID))) {
+            return null;
+        }
+        return Global.getSettings().getHullSpec(CONCORD_SHIELD_HULL_ID).getShieldSpec();
     }
 
     public static boolean isSierra(PersonAPI person) {
@@ -104,6 +113,9 @@ public final class SecretsOfTheFrontierCompat {
         }
         if (!CompatTarget.specExists(() -> Global.getSettings().getShipSystemSpec(CONCORD_SHIFT_SYSTEM_ID))) {
             missing.add("the ship system " + CONCORD_SHIFT_SYSTEM_ID + ", whose ships can take phase nodes");
+        }
+        if (!CompatTarget.specExists(() -> Global.getSettings().getHullSpec(CONCORD_SHIELD_HULL_ID))) {
+            missing.add("the hull " + CONCORD_SHIELD_HULL_ID + ", whose shield colours the Half-Remembered Song gives phase ships");
         }
         missing.addAll(CompatTarget.missingHullMods(PHASE_CONCORD_HULL_MOD_IDS));
         missing.addAll(CompatTarget.missingHullMods(CONCORD_AUGMENT_HULL_MOD_IDS));

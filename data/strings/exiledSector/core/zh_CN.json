@@ -1389,7 +1389,7 @@
     "effect.AUGMENTED_FLUX_SCALED_PENALTY_REDUCTION_PERCENT": "装有增强系统的舰体，高幅能时最大航速和射速惩罚的效果降低<good>{value}%</good>。",
     "effect.AUGMENTED_INERTIAL_PROJECTILE_SPEED_PERCENT": "装有增强系统的舰体，射弹速度还会提高，幅度为基于航速的伤害加成的<good>{value}%</good>。",
     "effect.AUGMENTED_SYSTEM_REGEN_PERCENT": "装有增强系统的舰体，舰船系统充能恢复速度提高<good>{value}%</good>。",
-    "effect.REPLACE_SYSTEM_WITH_CONCORD_SHIFT": "舰船系统替换为<hl>协和相移</hl>。",
+    "effect.REPLACE_SYSTEM_WITH_CONCORD_SHIFT": "将本舰的舰船系统替换为<hl>协和相移</hl>。",
 
     "effect.FIGHTER_BAYS_FLAT.warning": "取消分配后，其提供的机库中的战机联队将退回你的货舱。",
     "effect.CONVERTED_HANGAR_FIGHTER_BAYS_FLAT": "机库数量<good>+{value}</good>，另加巨型机库提供的额外机库。",
@@ -1535,6 +1535,7 @@
     "effect.CREATE_FRONT_SHIELD_IF_NONE": "若本舰没有护盾，则加装一个临时的前向护盾。",
     "effect.CONVERT_SHIELD_TO_FRONT": "将本舰的护盾转换为前向护盾。",
     "effect.CONVERT_SHIELD_TO_OMNI": "将本舰的护盾转换为全向护盾。",
+    "effect.REPLACE_PHASE_CLOAK_WITH_CONCORD_SHIELD": "若安装在相位舰船上，还会获得全向护盾。",
     "effect.SHIELD_ARC_FIXED": "护盾角度固定为<hl>{value}</hl>度，无法被修改。",
     "effect.DEATH_ON_COLLISION": "与其他舰船的船体发生任何接触，无论多么轻微，都会立即摧毁本舰。战机、残骸和小行星不计入。",
     "effect.DEATH_ON_COLLISION_WITH_LARGE_ENEMY": "与<hl>敌方巡洋舰或主力舰</hl>的船体发生任何接触，无论多么轻微，都会立即摧毁本舰。",
