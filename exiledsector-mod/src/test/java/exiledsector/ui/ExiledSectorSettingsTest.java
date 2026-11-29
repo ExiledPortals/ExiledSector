@@ -292,7 +292,7 @@ class ExiledSectorSettingsTest {
                 headersByTab.get(SkillTreeSettings.npcTab()));
         assertEquals(List.of("exiledSector_hullUpgradesHeader", "exiledSector_socketStorageHeader", "exiledSector_craftingHeader"),
                 headersByTab.get(ExiledSectorSettings.itemsTab()));
-        assertEquals(List.of("exiledSector_starChartsHeader"), headersByTab.get(StarChartSettings.settingsTab()));
+        assertEquals(List.of("exiledSector_starChartsHeader", "exiledSector_sectorAnomaliesHeader"), headersByTab.get(StarChartSettings.settingsTab()));
         assertEquals(List.of("exiledSector_combatEffectsHeader", "exiledSector_diminishingHeader"),
                 headersByTab.get(ExiledSectorSettings.combatTab()));
     }

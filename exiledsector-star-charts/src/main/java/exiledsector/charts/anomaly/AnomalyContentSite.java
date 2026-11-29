@@ -176,6 +176,13 @@ public final class AnomalyContentSite {
         stagedStates.clear();
     }
 
+    public void commitToSector(String anomalyId) {
+        SectorAnomalyHost.addAnomaly(system, anomalyId);
+        SectorAnomalyHost.recordAll(system, stagedStates);
+        stagedStates.clear();
+        placed.forEach(entity -> SectorAnomalyHost.tagEntity(entity, anomalyId));
+    }
+
     public void rollBack() {
         placed.forEach(system::removeEntity);
         placed.clear();

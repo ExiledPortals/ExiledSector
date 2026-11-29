@@ -5,6 +5,8 @@ import com.thoughtworks.xstream.XStream;
 import exiledsector.compat.CompatTarget;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.ChartAnomaly;
+import exiledsector.charts.anomaly.sector.SectorAnomalies;
+import exiledsector.charts.anomaly.sector.SectorAnomalyGenerator;
 import exiledsector.charts.layout.abyss.AbyssArt;
 import exiledsector.charts.effect.ChartEnemyInflationListener;
 import exiledsector.charts.effect.ChartEnemyShipEffects;
@@ -117,6 +119,7 @@ public final class StarChartsDomain implements ExiledSectorDomain {
         ChartAnomalies.all().forEach(ChartAnomaly::preloadTextures);
         AbyssArt.preload();
         CatalystIconFx.preload();
+        SectorAnomalyGenerator.register();
         I18n.forGameText(() -> {
             for (StarChartCipher craftingItem : StarChartCipher.values()) {
                 MaterialItems.localise(craftingItem.itemId());
@@ -147,11 +150,13 @@ public final class StarChartsDomain implements ExiledSectorDomain {
         SettingsCreator.addBoolean(MOD_ID, StarChartSettings.DEBUG_TOOLS_FIELD_ID,
                 Translation.text("settings.starCharts.debugTools.name"), Translation.text("settings.starCharts.debugTools.tooltip"),
                 StarChartSettings.DEFAULT_DEBUG_TOOLS, chartsTab);
+        SectorAnomalies.registerSettings(chartsTab);
     }
 
     @Override
     public void reloadSettings() {
         StarChartSettings.reloadSettings();
+        SectorAnomalies.reloadSettings();
         ColonyFreeAtlas.onSettingsChanged();
     }
 

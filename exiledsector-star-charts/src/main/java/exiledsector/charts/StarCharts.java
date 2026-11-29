@@ -6,6 +6,8 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.DockedStorage;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.ChartAnomaly;
+import exiledsector.charts.anomaly.sector.SectorAnomalies;
+import exiledsector.compat.Guarded;
 import exiledsector.charts.atlas.AtlasCatalysts;
 import exiledsector.charts.atlas.AtlasData;
 import exiledsector.charts.atlas.TerritoryExclusions;
@@ -61,7 +63,12 @@ public final class StarCharts {
             sector.getListenerManager().addListener(new ChartInfoTab(), true);
         }
         SkirmishRecords.dropPlayerInserted(sector);
+        Guarded.run(StarCharts::sectorStepFailed, "remove switched-off sector anomalies", () -> SectorAnomalies.onGameLoad(sector));
         absorbCharts(sector);
+    }
+
+    private static void sectorStepFailed(String stepName, Throwable cause) {
+        LOG.warn("[ExiledSector] Loading the sector anomalies could not " + stepName, cause);
     }
 
     public static int absorbCharts(SectorAPI sector) {

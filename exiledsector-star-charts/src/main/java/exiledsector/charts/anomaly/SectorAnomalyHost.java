@@ -1,6 +1,7 @@
 package exiledsector.charts.anomaly;
 
 import com.fs.starfarer.api.campaign.LocationAPI;
+import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.charts.ChartIds;
@@ -18,6 +19,15 @@ public final class SectorAnomalyHost {
     static final String STATE_KEY = "$exiledSector_sectorAnomalyState";
 
     private SectorAnomalyHost() {
+    }
+
+    public static String anomalyTag(String anomalyId) {
+        return ChartIds.SECTOR_ANOMALY_TAG + "_" + anomalyId;
+    }
+
+    public static void tagEntity(SectorEntityToken entity, String anomalyId) {
+        entity.addTag(ChartIds.SECTOR_ANOMALY_TAG);
+        entity.addTag(anomalyTag(anomalyId));
     }
 
     public static boolean isHost(LocationAPI location) {
