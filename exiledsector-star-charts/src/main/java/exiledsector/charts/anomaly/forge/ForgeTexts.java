@@ -68,10 +68,6 @@ public final class ForgeTexts {
         return materials == null ? 0 : materials.count(itemId);
     }
 
-    public static String partName(String part) {
-        return Translation.text(KEY_PREFIX + "part." + part);
-    }
-
     public static String costLine(ForgeRules.Cost cost) {
         return Translation.msg(KEY_PREFIX + "costLine").arg("cost", costText(cost)).text();
     }
@@ -81,8 +77,8 @@ public final class ForgeTexts {
     }
 
     public static String choiceLabel(Item item, ForgeChoice choice) {
-        if (choice.part() != null) {
-            return partName(choice.part());
+        if (choice.itemType() != null) {
+            return choice.itemType().displayName();
         }
         if (choice.modifier() == null || item == null) {
             return "";

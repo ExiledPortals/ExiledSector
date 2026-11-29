@@ -11,12 +11,12 @@ public enum ForgeOperation {
     GRAFT {
         @Override
         public List<ForgeChoice> choices(Item item, ForgeInfusions.Source infusion) {
-            return ItemForging.graftParts(item).stream().map(ForgeChoice::part).toList();
+            return ItemForging.graftTypes(item).stream().map(ForgeChoice::itemType).toList();
         }
 
         @Override
         boolean run(Item item, ForgeChoice choice, ForgeInfusions.Source infusion, Random random) {
-            return ItemForging.graft(item, choice.part(), random) != null;
+            return ItemForging.graft(item, choice.itemType(), random) != null;
         }
     },
     EXCISE {

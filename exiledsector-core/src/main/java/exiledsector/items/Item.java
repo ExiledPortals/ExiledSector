@@ -7,6 +7,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.modifier.AffixLayout;
+import exiledsector.items.modifier.CrossTypeModifiers;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRarity;
@@ -292,6 +293,10 @@ public abstract class Item {
         return explicits().stream().anyMatch(rolled -> rolled.warped() && rolled.modifierId().equals(modifierId));
     }
 
+    private boolean carriesGrafted(String modifierId) {
+        return explicits().stream().anyMatch(rolled -> rolled.grafted() && rolled.modifierId().equals(modifierId));
+    }
+
     public void refreezeName() {
         ItemDefinition definition = definition();
         frozenName = definition == null ? null : ItemNames.freeze(definition, seed, explicits());
@@ -438,6 +443,9 @@ public abstract class Item {
         PoolEntry entry = definition == null ? null : definition.poolEntryFor(modifierId);
         if (entry != null) {
             return entry.modifier();
+        }
+        if (definition != null && carriesGrafted(modifierId)) {
+            return CrossTypeModifiers.resolve(modifierId, definition.type());
         }
         boolean resolvableForType = definition != null && (ModifierSources.isReserved(modifierId) || carriesWarped(modifierId))
                 && ItemModifiers.itemTypes(modifierId).contains(definition.type());

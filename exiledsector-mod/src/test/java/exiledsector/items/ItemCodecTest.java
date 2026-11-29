@@ -116,7 +116,9 @@ class ItemCodecTest {
                 "io", new ModifierFlags(true, true, false),
                 "iw", new ModifierFlags(true, false, true),
                 "ow", new ModifierFlags(false, true, true),
-                "iow", new ModifierFlags(true, true, true));
+                "iow", new ModifierFlags(true, true, true),
+                "g", new ModifierFlags(false, false, false, true),
+                "iowg", new ModifierFlags(true, true, true, true));
 
         flagsBySavedCode.forEach((savedCode, expectedFlags) -> {
             String saved = "P" + savedCode + "=plated_frame=ARMOR_PERCENT:5+HULL_MULT:3;S" + savedCode + "=HULL_MULT:5";

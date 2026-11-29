@@ -45,6 +45,7 @@ public final class ItemCodec {
     private static final String IMMUTABLE_FLAG = "i";
     private static final String OVERCHARGED_FLAG = "o";
     private static final String WARPED_FLAG = "w";
+    private static final String GRAFTED_FLAG = "g";
 
     private ItemCodec() {
     }
@@ -126,11 +127,13 @@ public final class ItemCodec {
     }
 
     private static String flagsCode(ModifierFlags flags) {
-        return (flags.immutable() ? IMMUTABLE_FLAG : "") + (flags.overcharged() ? OVERCHARGED_FLAG : "") + (flags.warped() ? WARPED_FLAG : "");
+        return (flags.immutable() ? IMMUTABLE_FLAG : "") + (flags.overcharged() ? OVERCHARGED_FLAG : "") + (flags.warped() ? WARPED_FLAG : "")
+                + (flags.grafted() ? GRAFTED_FLAG : "");
     }
 
     private static ModifierFlags flagsOf(String code) {
-        return new ModifierFlags(code.contains(IMMUTABLE_FLAG), code.contains(OVERCHARGED_FLAG), code.contains(WARPED_FLAG));
+        return new ModifierFlags(code.contains(IMMUTABLE_FLAG), code.contains(OVERCHARGED_FLAG), code.contains(WARPED_FLAG),
+                code.contains(GRAFTED_FLAG));
     }
 
     private static boolean isCompact(RolledModifier modifier) {

@@ -23,6 +23,7 @@ public final class RolledModifier {
     private final boolean immutable;
     private final boolean overcharged;
     private final boolean warped;
+    private final boolean grafted;
 
     public RolledModifier(String modifierId, ModifierSlot slot, List<RolledLine> lines) {
         this(modifierId, slot, lines, ModifierFlags.NONE);
@@ -35,6 +36,7 @@ public final class RolledModifier {
         this.immutable = flags.immutable();
         this.overcharged = flags.overcharged();
         this.warped = flags.warped();
+        this.grafted = flags.grafted();
     }
 
     public static RolledModifier single(ModifierSlot slot, RolledLine line) {
@@ -83,7 +85,7 @@ public final class RolledModifier {
     }
 
     public ModifierFlags flags() {
-        return new ModifierFlags(immutable, overcharged, warped);
+        return new ModifierFlags(immutable, overcharged, warped, grafted);
     }
 
     public boolean immutable() {
@@ -108,6 +110,14 @@ public final class RolledModifier {
 
     public RolledModifier asWarped() {
         return withFlags(flags().asWarped());
+    }
+
+    public boolean grafted() {
+        return grafted;
+    }
+
+    public RolledModifier asGrafted() {
+        return withFlags(flags().asGrafted());
     }
 
     public RolledModifier withModifierId(String currentId) {

@@ -71,8 +71,8 @@ class WarpedModifiersTest {
     void theWarpPoolLeavesOutOwnSectionEffectsReservedUniqueAndPartBoundModifiers() {
         assertEquals(List.of(VENTS), poolIds(BRIDGE));
         assertEquals(List.of(BRIDGE_HULL), poolIds(REACTOR));
-        assertTrue(WarpedModifiers.partBound(ItemModifiers.get(SCALING)));
-        assertFalse(WarpedModifiers.partBound(ItemModifiers.get(VENTS)));
+        assertTrue(CrossTypeModifiers.partBound(ItemModifiers.get(SCALING)));
+        assertFalse(CrossTypeModifiers.partBound(ItemModifiers.get(VENTS)));
     }
 
     @Test

@@ -109,6 +109,11 @@ public final class AffixLayout {
     }
 
     public static List<List<PoolEntry>> openSides(ItemDefinition definition, List<RolledModifier> modifiers, int tier) {
+        return openSides(definition, modifiers, tier, definition.prefixes(), definition.suffixes());
+    }
+
+    public static List<List<PoolEntry>> openSides(ItemDefinition definition, List<RolledModifier> modifiers, int tier, List<PoolEntry> prefixPool,
+                                                  List<PoolEntry> suffixPool) {
         Limits limits = limits(definition.type());
         if (definition.unique() || modifiers.size() >= limits.maxModifiers()) {
             return List.of();
@@ -129,9 +134,9 @@ public final class AffixLayout {
             }
         }
         List<List<PoolEntry>> sides = new ArrayList<>();
-        addOpenSide(sides, rollableAt(definition.type(), definition.prefixes(), tier), takenPrefixes < limits.maxPerSide(), presentModifiers,
+        addOpenSide(sides, rollableAt(definition.type(), prefixPool, tier), takenPrefixes < limits.maxPerSide(), presentModifiers,
                 reservedEffects);
-        addOpenSide(sides, rollableAt(definition.type(), definition.suffixes(), tier), takenSuffixes < limits.maxPerSide(), presentModifiers,
+        addOpenSide(sides, rollableAt(definition.type(), suffixPool, tier), takenSuffixes < limits.maxPerSide(), presentModifiers,
                 reservedEffects);
         return sides;
     }
