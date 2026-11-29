@@ -138,5 +138,18 @@
     "pattern.ship.hintLink": "Click to link this ship.",
     "pattern.ship.hintUnlink": "Click to unlink this ship.",
     "pattern.section.hintSelect": "Click to clone this socket into linked ships.",
-    "pattern.section.hintDeselect": "Click to stop cloning this socket."
+    "pattern.section.hintDeselect": "Click to stop cloning this socket.",
+    "ui.tutorial.hullItems.upgrades.title": "Hull Upgrades",
+    "ui.tutorial.hullItems.upgrades.body": "Every ship has sections that each hold one hull item of their type. Sections start locked: spend this ship's Hull Upgrade points here to unlock them. Locking a section again returns its point.",
+    "ui.tutorial.hullItems.upgrades.points.schematics": "Refit Schematics raise a ship's points. Apply one here.",
+    "ui.tutorial.hullItems.upgrades.points.charts": "Clearing Star Charts raises every ship's points.",
+    "ui.tutorial.hullItems.sections.title": "Sections",
+    "ui.tutorial.hullItems.sections.body": "Unlocked sections appear around the ship. Click one to see the hull items that fit it, then click an item to install it. Right-click a section to return its item to storage.",
+    "ui.tutorial.hullItems.storage.title": "Hull Items",
+    "ui.tutorial.hullItems.storage.body": "Every hull item you own is kept here, including those installed in other ships. Filter and search to find one, then click it and click a section on the ship to install it.\n\nRight-click an item you don't need to disassemble it into Nanite Feedstock.",
+    "ui.tutorial.hullItems.craftingBench.title": "Crafting Bench",
+    "ui.tutorial.hullItems.craftingBench.body": "The Crafting Bench uses crafting items on a hull item to change its modifiers. You can find crafting items, and grow some of them from Nanite Feedstock.",
+    "ui.tutorial.hullItems.patterns.title": "Hull Patterns",
+    "ui.tutorial.hullItems.patterns.body": "A pattern lets other ships of the same hull use this ship's normal hull items. Choosing which sections to clone and linking ships costs Nanite Feedstock.",
+    "ui.tutorial.hullItems.replayBody": "Replays the hull items tutorial."
 }

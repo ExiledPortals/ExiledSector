@@ -23,6 +23,7 @@ import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.modifier.ItemRarity;
+import exiledsector.ui.ScreenRect;
 import exiledsector.ui.SkillTreeSounds;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.cargo.CargoIconLooks;
@@ -117,6 +118,7 @@ public final class ItemStoragePanel extends HoloPanel {
     private boolean keepGridScroll;
     private UIComponentAPI noticeElement;
     private UIComponentAPI footerElement;
+    private ButtonAPI craftingBenchButton;
     private TextFieldAPI searchField;
     private String typedQuery;
     private float searchDelay;
@@ -681,6 +683,14 @@ public final class ItemStoragePanel extends HoloPanel {
         return !installed || (loadsIntoBench && !disassembling);
     }
 
+    public ScreenRect craftingBenchButtonBounds() {
+        if (craftingBenchButton == null || !isVisible()) {
+            return null;
+        }
+        PositionAPI buttonPosition = craftingBenchButton.getPosition();
+        return new ScreenRect(buttonPosition.getX(), buttonPosition.getY(), buttonPosition.getWidth(), buttonPosition.getHeight());
+    }
+
     public boolean craftingBenchContains(float x, float y) {
         return craftingBenchPanel != null && craftingBenchPanel.contains(x, y);
     }
@@ -705,6 +715,8 @@ public final class ItemStoragePanel extends HoloPanel {
         SkillTreeSounds.panelOpened();
         float benchLeft = panelLeft + panelWidth + CRAFTING_BENCH_GAP;
         float benchWidth = hostPanel.getPosition().getWidth() - benchLeft - CRAFTING_BENCH_EDGE_MARGIN;
+        CraftingBenchTutorial benchTutorial = new CraftingBenchTutorial(hostPanel, () -> isClosing() || craftingBenchPanel == null,
+                new InlineBenchTutorialScreen());
         craftingBenchPanel = CraftingBenchPanel.open(hostPanel, new SocketPanelPlacement(benchLeft, panelTop, benchWidth, panelHeight, false), false,
                 new CraftingBenchPanel.Listener() {
                     @Override
@@ -728,6 +740,7 @@ public final class ItemStoragePanel extends HoloPanel {
 
                     @Override
                     public void closed() {
+                        benchTutorial.stop();
                         fadingCraftingBenchPanel = craftingBenchPanel;
                         craftingBenchPanel = null;
                         Item benchItem = craftedItem;
@@ -741,7 +754,44 @@ public final class ItemStoragePanel extends HoloPanel {
                     public void pressedInside() {
                         storageListener.pressedInside();
                     }
+
+                    @Override
+                    public void opened() {
+                        if (!isClosing()) {
+                            benchTutorial.benchOpened(BenchMode.HULL_ITEMS);
+                        }
+                    }
+
+                    @Override
+                    public boolean offersTutorial() {
+                        return true;
+                    }
+
+                    @Override
+                    public void replayTutorial() {
+                        if (!isClosing()) {
+                            benchTutorial.replay();
+                        }
+                    }
                 });
+    }
+
+    private final class InlineBenchTutorialScreen implements CraftingBenchTutorial.Screen {
+
+        @Override
+        public boolean storageBeside() {
+            return true;
+        }
+
+        @Override
+        public ScreenRect loadingBounds() {
+            return screenBounds();
+        }
+
+        @Override
+        public CraftingBenchPanel bench() {
+            return craftingBenchPanel;
+        }
     }
 
     private void cellRightClicked(ItemStorageRow row) {
@@ -1000,9 +1050,11 @@ public final class ItemStoragePanel extends HoloPanel {
         noticeElement = replaceElement(noticeElement, newNotice, PAD, gridTop - NOTICE_HEIGHT);
 
         TooltipMakerAPI newFooter = panelRoot.createUIElement(innerWidth(), FOOTER_HEIGHT, false);
+        craftingBenchButton = null;
         if (!pickerMode && !disassembly.active()) {
-            newFooter.addButton(Translation.text("ui.socketStorage.craftingBench"), Control.CRAFTING_BENCH, craftingBenchButtonWidth(), FOOTER_HEIGHT, 0f)
-                    .getPosition().inTL(0f, 0f);
+            craftingBenchButton = newFooter.addButton(Translation.text("ui.socketStorage.craftingBench"), Control.CRAFTING_BENCH,
+                    craftingBenchButtonWidth(), FOOTER_HEIGHT, 0f);
+            craftingBenchButton.getPosition().inTL(0f, 0f);
         }
         disassembly.addModeButton(newFooter, Control.DISASSEMBLY_MODE, FOOTER_HEIGHT, storageRows.stream().anyMatch(row -> !row.installed()));
         footerElement = replaceElement(footerElement, newFooter, PAD, panelHeight - PAD - FOOTER_HEIGHT);

@@ -57,6 +57,13 @@ public final class ItemTypes {
         return supportOf(item.type()).listedKind(item);
     }
 
+    public static boolean anyHullItem(List<Item> items) {
+        return items.stream().anyMatch(item -> {
+            ItemKind kind = listedKind(item);
+            return kind != null && kind.fitsSection();
+        });
+    }
+
     public static boolean stacksInStorage(Item item) {
         return supportOf(item.type()).stacksInStorage();
     }

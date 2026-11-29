@@ -55,9 +55,11 @@ final class ScreenTargets {
     static final String OFFICER_PREFIX = "officer:";
     static final String BATTLE_MARK_PREFIX = "battleMark:";
     static final String VOLUME_PREFIX = "volume:";
+    static final String TUTORIAL_PREFIX = "tutorial:";
+    static final Pattern TUTORIAL_CONTROL = Pattern.compile("next|skip|replay");
     static final String DESCRIPTION = CENTRE + ", " + SKILL_TREE_BUTTON + ", " + HULL_ITEMS_BUTTON + ", " + NODE_PREFIX + "<node id or type>, "
             + ITEM_PREFIX + "<item definition id>, " + BUTTON_PREFIX + "<button text or custom data>, " + SECTION_PREFIX + "<section id>, "
-            + SCHEMATIC_PREFIX + "<refit schematic tier>, " + PANEL_PREFIX + "<plugin class>[#n], " + ATLAS_SYSTEM_PREFIX + "<n>, " + ATLAS_TERRITORY_PREFIX + "<n>, " + OFFICER_PREFIX + "<n>, " + BATTLE_MARK_PREFIX + "<n>, " + ATLAS_NODE_PREFIX + "<n>, " + VOLUME_PREFIX + "<volume on the hyperspace map>, " + CampaignTargets.DESCRIPTION + " or a screen point \"x,y\"";
+            + SCHEMATIC_PREFIX + "<refit schematic tier>, " + PANEL_PREFIX + "<plugin class>[#n], " + ATLAS_SYSTEM_PREFIX + "<n>, " + ATLAS_TERRITORY_PREFIX + "<n>, " + OFFICER_PREFIX + "<n>, " + BATTLE_MARK_PREFIX + "<n>, " + ATLAS_NODE_PREFIX + "<n>, " + VOLUME_PREFIX + "<volume on the hyperspace map>, " + TUTORIAL_PREFIX + "next|skip|replay, " + CampaignTargets.DESCRIPTION + " or a screen point \"x,y\"";
     static final float HIDDEN_BEYOND = -5000f;
     static final Pattern PANEL = Pattern.compile("([A-Za-z0-9_$]+)(?:#([1-9]\\d*))?");
     static final Pattern OPTION_NUMBER = Pattern.compile("^\\d+\\.\\s+");
@@ -80,6 +82,9 @@ final class ScreenTargets {
             if (target.startsWith(ordinalPrefix)) {
                 return ORDINAL.matcher(target.substring(ordinalPrefix.length())).matches();
             }
+        }
+        if (target.startsWith(TUTORIAL_PREFIX)) {
+            return TUTORIAL_CONTROL.matcher(target.substring(TUTORIAL_PREFIX.length())).matches();
         }
         if (target.startsWith(PANEL_PREFIX)) {
             return PANEL.matcher(target.substring(PANEL_PREFIX.length())).matches();
@@ -140,6 +145,12 @@ final class ScreenTargets {
             ShownScreens.Shown shown = ShownScreens.top();
             Vector2f centre = shown != null && shown.screen() instanceof SkillTreeCanvasPlugin canvas
                     ? canvas.hyperspaceVolumeScreenCentre(target.substring(VOLUME_PREFIX.length())) : null;
+            return centre != null && onScreen(centre) ? centre : null;
+        }
+        if (target.startsWith(TUTORIAL_PREFIX)) {
+            ShownScreens.Shown shown = ShownScreens.top();
+            Vector2f centre = shown != null && shown.screen() instanceof SkillTreeCanvasPlugin canvas
+                    ? canvas.tutorialControlScreenCentre(target.substring(TUTORIAL_PREFIX.length())) : null;
             return centre != null && onScreen(centre) ? centre : null;
         }
         if (target.startsWith(ATLAS_NODE_PREFIX)) {

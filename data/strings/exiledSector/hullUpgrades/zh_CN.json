@@ -268,5 +268,18 @@
     "pattern.ship.hintLink": "点击以链接这艘舰船。",
     "pattern.ship.hintUnlink": "点击以取消链接这艘舰船。",
     "pattern.section.hintSelect": "点击以将此插槽复制到链接的舰船。",
-    "pattern.section.hintDeselect": "点击以停止复制此插槽。"
+    "pattern.section.hintDeselect": "点击以停止复制此插槽。",
+    "ui.tutorial.hullItems.upgrades.title": "船体升级",
+    "ui.tutorial.hullItems.upgrades.body": "每艘舰船都有若干舱段，每个舱段可容纳一件对应类型的船体物品。舱段初始为锁定状态：在此花费这艘舰船的船体升级点数即可解锁。重新锁定舱段会返还其点数。",
+    "ui.tutorial.hullItems.upgrades.points.schematics": "改装图纸可以提升舰船的点数，在此使用即可。",
+    "ui.tutorial.hullItems.upgrades.points.charts": "通关星图会提升所有舰船的点数。",
+    "ui.tutorial.hullItems.sections.title": "舱段",
+    "ui.tutorial.hullItems.sections.body": "已解锁的舱段会显示在舰船周围。点击一个舱段可查看适合它的船体物品，再点击一件物品即可安装。右键点击舱段可将其中的物品移回仓库。",
+    "ui.tutorial.hullItems.storage.title": "船体物品",
+    "ui.tutorial.hullItems.storage.body": "你拥有的所有船体物品都存放在这里，包括已安装在其他舰船上的物品。通过筛选和搜索找到物品，点击它，再点击舰船上的舱段即可安装。\n\n右键点击不需要的物品，可将其拆解为纳米原料。",
+    "ui.tutorial.hullItems.craftingBench.title": "制作台",
+    "ui.tutorial.hullItems.craftingBench.body": "制作台可以对船体物品使用制作物品来改变其词缀。制作物品可以通过探索获得，其中一些也能用纳米原料培育。",
+    "ui.tutorial.hullItems.patterns.title": "船体模板",
+    "ui.tutorial.hullItems.patterns.body": "模板让同型号的其他舰船也能使用这艘舰船的普通船体物品。选择要复制的舱段和链接舰船都需要消耗纳米原料。",
+    "ui.tutorial.hullItems.replayBody": "重新播放船体物品教程。"
 }

@@ -63,6 +63,14 @@ public final class HyperspaceLabels {
         return null;
     }
 
+    public ScreenRect anchorBounds(TreeViewport viewport, HyperspaceAnchor anchor, float mapStarRadius, float mapAmount) {
+        float centreX = viewport.screenX(anchor.x());
+        float centreY = viewport.screenY(anchor.y());
+        float starRadius = Math.max(MIN_ANCHOR_HIT_RADIUS, anchor.displayRadius(mapStarRadius, mapAmount) * viewport.zoom());
+        ScreenRect star = new ScreenRect(centreX - starRadius, centreY - starRadius, starRadius * 2f, starRadius * 2f);
+        return star.union(box(viewport, anchor, mapStarRadius, mapAmount, text(anchor).width()));
+    }
+
     private TextLabel text(HyperspaceAnchor anchor) {
         return volumeTexts.computeIfAbsent(anchor.volume(),
                 volume -> new TextLabel(FONT, TEXT_COLOR).set(volumeLabel.apply(volume)));

@@ -11,6 +11,7 @@ public final class HyperspaceTransition {
     static final float CHROME_FADE_END = 0.6f;
 
     private HyperspaceCamera treeCamera;
+    private HyperspaceCamera enteredFromCamera;
     private HyperspaceCamera mapCamera;
     private boolean pivoted;
     private float pivotX;
@@ -28,6 +29,7 @@ public final class HyperspaceTransition {
 
     public void enter(HyperspaceCamera fromTreeCamera, HyperspaceCamera targetMapCamera) {
         treeCamera = fromTreeCamera;
+        enteredFromCamera = fromTreeCamera;
         mapCamera = targetMapCamera;
         pivoted = false;
         travelDirection = 1;
@@ -38,6 +40,14 @@ public final class HyperspaceTransition {
         treeCamera = destinationTreeCamera;
         pivoted = false;
         travelDirection = -1;
+    }
+
+    public boolean isMoving() {
+        return travelDirection != 0;
+    }
+
+    public void returnFrom(HyperspaceCamera currentMapCamera) {
+        leaveTo(currentMapCamera, enteredFromCamera);
     }
 
     public void zoomInAbout(HyperspaceCamera currentMapCamera, float worldX, float worldY, float treeZoom) {

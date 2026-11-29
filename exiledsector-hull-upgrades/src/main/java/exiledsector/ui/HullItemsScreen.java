@@ -29,6 +29,10 @@ import exiledsector.ui.socket.CraftingBench;
 import exiledsector.ui.socket.SocketPanelPlacement;
 import exiledsector.ui.socket.SocketPanelTab;
 import exiledsector.ui.socket.StoragePlacement;
+import exiledsector.ui.tutorial.Tutorial;
+import exiledsector.ui.tutorial.TutorialOverlay;
+import exiledsector.ui.tutorial.TutorialPanel;
+import exiledsector.ui.tutorial.TutorialsSeen;
 import exiledsector.ui.util.ClickSwallow;
 import exiledsector.ui.util.GLDraw;
 import lunalib.backend.ui.refit.RefitButtonAdder;
@@ -49,6 +53,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
     static final Set<SocketPanelTab> SHOWN_TABS = EnumSet.of(SocketPanelTab.HULL_ITEMS, SocketPanelTab.HULL_UPGRADES,
             SocketPanelTab.HULL_PATTERNS);
     private static final float BAY_BACKDROP_ALPHA = 0.8f;
+    private static final int TUTORIAL_SETTLE_FRAMES = 2;
 
     private final BaseRefitButton refitButton;
     private RefitScreenLayout layout;
@@ -83,6 +88,11 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
     private float mouseX;
     private float mouseY;
     private HullItemsLevelNotice levelNotice;
+    private final TutorialOverlay tutorial = new TutorialOverlay(TutorialsSeen.standard(), this::tutorialFocusHeld);
+    private TutorialPanel tutorialPanel;
+    private HullItemsTutorialButton tutorialButton;
+    private boolean tutorialTriggerChecked;
+    private int tutorialSettleFrames;
 
     HullItemsScreen(FleetMemberAPI member, ShipVariantAPI variant, BaseRefitButton refitButton, RefitScreenLayout layout) {
         this.refitButton = refitButton;
@@ -108,6 +118,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
         lastRefitMember = refitAdder == null ? null : refitAdder.getMember();
         storage.reconcileOwnedShips();
         levelNotice = HullItemsLevelNotice.forSector(Global.getSector());
+        tutorialButton = new HullItemsTutorialButton(panel);
         startEditing();
     }
 
@@ -149,6 +160,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
     }
 
     private void showShip(FleetMemberAPI shownMember, ShipVariantAPI shownVariant) {
+        tutorial.stop();
         sectionsDisplay.hideTooltip();
         storage.stopPlacing();
         clearTarget();
@@ -195,8 +207,13 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             storage.refresh(sectionEditor.revision());
         }
         bayDim = Fade.step(bayDim, bay != null, amount / OPEN_SECONDS);
-        sectionsDisplay.advance(amount, mouseX, mouseY, contentLevel >= 0.5f && !pointerOverPanel && bay == null);
+        sectionsDisplay.advance(amount, mouseX, mouseY, contentLevel >= 0.5f && !pointerOverPanel && bay == null && tutorial.pointerReaches(mouseX, mouseY));
+        advanceTutorial();
+        tutorialButton.advance(layout, contentLevel > 0f && bay == null && levelNotice == null && !fade.closing(), fade.fullyOpen() && !tutorial.isRunning(),
+                mouseX, mouseY);
         if (finishedClosing) {
+            tutorial.stop();
+            tutorialButton.dispose();
             sectionsDisplay.hideTooltip();
             if (portrait != null) {
                 portrait.cleanup();
@@ -207,6 +224,57 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             }
             refitButton.closePanel();
         }
+    }
+
+    private void advanceTutorial() {
+        if (tutorialSettleFrames > 0) {
+            tutorialSettleFrames--;
+        }
+        if (tutorialTriggerChecked || contentLevel < 1f || upgradesPanel == null || bay != null || switchingShip || fade.closing()) {
+            return;
+        }
+        tutorialTriggerChecked = true;
+        Tutorial shown = new HullItemsTutorial(new TutorialScreen()).build();
+        if (HullItemsTutorial.due() && tutorial.shouldShow(shown)) {
+            startTutorial(shown);
+        }
+    }
+
+    private void replayTutorial() {
+        if (tutorial.isRunning() || switchingShip || fade.closing()) {
+            return;
+        }
+        tutorialTriggerChecked = true;
+        SkillTreeSounds.play("ui_button_pressed");
+        startTutorial(new HullItemsTutorial(new TutorialScreen()).build());
+    }
+
+    private void startTutorial(Tutorial shown) {
+        storage.stopPlacing();
+        clearTarget();
+        sectionsDisplay.hideTooltip();
+        tutorialPanel = TutorialPanel.cover(hostPanel, tutorial);
+        if (!tutorial.start(shown, this::tutorialEnded)) {
+            removeTutorialPanel();
+        }
+    }
+
+    private void tutorialEnded() {
+        removeTutorialPanel();
+        if (!fade.closing()) {
+            switchTab(SocketPanelTab.HULL_UPGRADES);
+        }
+    }
+
+    private void removeTutorialPanel() {
+        if (tutorialPanel != null) {
+            tutorialPanel.remove();
+            tutorialPanel = null;
+        }
+    }
+
+    private boolean tutorialFocusHeld() {
+        return tutorialSettleFrames > 0 || !fade.fullyOpen() || bay != null;
     }
 
     private float frameRight() {
@@ -401,6 +469,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             return;
         }
         fade.close();
+        tutorial.stop();
         sectionsDisplay.hideTooltip();
         if (bay != null) {
             bay.close();
@@ -421,6 +490,10 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             if (!bay.contains(x, y)) {
                 bay.close();
             }
+            return;
+        }
+        if (tutorialButton.isClickable(x, y)) {
+            replayTutorial();
             return;
         }
         if (!insideFrame(x, y)) {
@@ -570,14 +643,14 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
         float frameAlpha = alphaMult * fade.smoothLevel();
         backdrop.drawFrame(layout, frameAlpha);
         backdrop.drawShipArea(layout, frameAlpha);
-        if (portrait == null) {
-            return;
+        if (portrait != null) {
+            float shipX = shipCentreX();
+            float shipZoom = shipZoom();
+            portrait.draw(shipX, layout.shipCentreY(), shipZoom, frameAlpha);
+            InspectedShip ship = portrait.at(shipX, layout.shipCentreY(), shipZoom);
+            sectionsDisplay.render(ship, sectionAnchors, shipExtent, alphaMult * Fade.smooth(contentLevel), screenLayout.sectionBounds(), storage.placingItem(), storage.target());
         }
-        float shipX = shipCentreX();
-        float shipZoom = shipZoom();
-        portrait.draw(shipX, layout.shipCentreY(), shipZoom, frameAlpha);
-        InspectedShip ship = portrait.at(shipX, layout.shipCentreY(), shipZoom);
-        sectionsDisplay.render(ship, sectionAnchors, shipExtent, alphaMult * Fade.smooth(contentLevel), screenLayout.sectionBounds(), storage.placingItem(), storage.target());
+        tutorialButton.render(mouseX, mouseY, alphaMult * Fade.smooth(contentLevel));
         if (bayDim > 0f) {
             GLDraw.fillQuad(0f, 0f, Global.getSettings().getScreenWidth(), Global.getSettings().getScreenHeight(), Color.BLACK,
                     BAY_BACKDROP_ALPHA * Fade.smooth(bayDim) * alphaMult);
@@ -588,6 +661,48 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
     public void render(float alphaMult) {
         if (hostPanel != null && levelNotice != null && bay == null) {
             levelNotice.draw(layout, alphaMult * Fade.smooth(contentLevel));
+        }
+    }
+
+    private final class TutorialScreen implements HullItemsTutorialScreen {
+
+        @Override
+        public ScreenRect upgradesBounds() {
+            return orNone(upgradesPanel == null ? null : upgradesPanel.screenBounds());
+        }
+
+        @Override
+        public ScreenRect shipBounds() {
+            float shipAreaLeft = screenLayout.panelLeft() + screenLayout.panelWidth() + HullItemsLayout.SECTION_BAND_MARGIN;
+            return new ScreenRect(shipAreaLeft, layout.frameY(), frameRight() - shipAreaLeft, layout.frameHeight());
+        }
+
+        @Override
+        public ScreenRect storageBounds() {
+            return orNone(storage.isOpen() ? storage.panel().screenBounds() : null);
+        }
+
+        @Override
+        public ScreenRect craftingBenchButtonBounds() {
+            return orNone(storage.isOpen() ? storage.panel().craftingBenchButtonBounds() : null);
+        }
+
+        @Override
+        public ScreenRect patternsBounds() {
+            return orNone(patternsPanel == null ? null : patternsPanel.screenBounds());
+        }
+
+        private static ScreenRect orNone(ScreenRect bounds) {
+            return bounds == null ? ScreenRect.NONE : bounds;
+        }
+
+        @Override
+        public void showTab(SocketPanelTab tab) {
+            switchTab(tab);
+            tutorialSettleFrames = TUTORIAL_SETTLE_FRAMES;
+            if (tutorialPanel != null) {
+                tutorialPanel.raise();
+            }
         }
     }
 }

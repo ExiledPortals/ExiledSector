@@ -212,9 +212,16 @@ final class SocketPlacement {
     }
 
     private void refreshButtonLabel() {
+        storageButton.setLabel(Translation.msg("ui.socketItems.button").arg("count", socketItemCount()).text());
+    }
+
+    boolean hasSocketItems() {
+        return socketItemCount() > 0;
+    }
+
+    private static int socketItemCount() {
         List<Item> owned = Global.getSector() == null ? List.of() : ItemStore.get().owned();
-        int subroutineCount = (int) owned.stream().filter(item -> ItemTypes.listedKind(item) == ItemKind.SUBROUTINE).count();
-        storageButton.setLabel(Translation.msg("ui.socketItems.button").arg("count", subroutineCount).text());
+        return (int) owned.stream().filter(item -> ItemTypes.listedKind(item) == ItemKind.SUBROUTINE).count();
     }
 
     private void open(PositionAPI canvasPosition, ScreenRect shipCard) {

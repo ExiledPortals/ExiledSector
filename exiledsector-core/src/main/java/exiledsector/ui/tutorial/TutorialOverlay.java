@@ -123,6 +123,9 @@ public final class TutorialOverlay {
             return true;
         }
         event.consume();
+        if (focusHeld.getAsBoolean()) {
+            return false;
+        }
         switch (box.pressAt(x, y)) {
             case NEXT -> next();
             case SKIP -> skip();
@@ -140,6 +143,14 @@ public final class TutorialOverlay {
             return false;
         }
         return window.contains(x, y) || currentStep().action() != null && currentStep().action().passesClickAt(x, y);
+    }
+
+    public ScreenRect nextButtonBounds() {
+        return isRunning() ? box.nextBounds() : ScreenRect.NONE;
+    }
+
+    public ScreenRect skipButtonBounds() {
+        return isRunning() ? box.skipBounds() : ScreenRect.NONE;
     }
 
     public boolean highlights(ScreenRect area) {

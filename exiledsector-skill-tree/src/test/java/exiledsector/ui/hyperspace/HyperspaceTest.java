@@ -175,6 +175,24 @@ class HyperspaceTest {
     }
 
     @Test
+    void returningFliesBackToWhereTheTreeWasWhenTheMapOpened() {
+        HyperspaceTransition transition = new HyperspaceTransition();
+        HyperspaceCamera treeCamera = new HyperspaceCamera(1500f, -800f, 0.3f);
+        transition.enter(treeCamera, new HyperspaceCamera(0f, 0f, 0.05f));
+        assertTrue(transition.isMoving());
+        transition.advance(HyperspaceTransition.DURATION_SECONDS);
+        assertFalse(transition.isMoving());
+
+        transition.returnFrom(new HyperspaceCamera(3000f, -2000f, 0.05f));
+        assertTrue(transition.isMoving());
+        transition.advance(HyperspaceTransition.DURATION_SECONDS);
+
+        assertFalse(transition.isActive());
+        assertFalse(transition.isMoving());
+        assertEquals(treeCamera, transition.camera());
+    }
+
+    @Test
     void leavingTowardAnAnchorEndsCentredOnIt() {
         HyperspaceTransition transition = new HyperspaceTransition();
         transition.enter(new HyperspaceCamera(0f, 0f, 0.2f), new HyperspaceCamera(0f, 0f, 0.05f));

@@ -14,6 +14,7 @@ public final class FramedPanelPlugin extends BaseCustomUIPanelPlugin {
     private PositionAPI panelPosition;
     private int hotkeyCode = -1;
     private BooleanSupplier hotkeyAction;
+    private boolean hoverTooltip;
 
     public FramedPanelPlugin() {
         this(id -> { });
@@ -33,6 +34,16 @@ public final class FramedPanelPlugin extends BaseCustomUIPanelPlugin {
         if (panelPosition != null) {
             BorderedPanel.draw(panelPosition, alphaMult);
         }
+    }
+
+    public static FramedPanelPlugin forHoverTooltip() {
+        FramedPanelPlugin plugin = new FramedPanelPlugin();
+        plugin.hoverTooltip = true;
+        return plugin;
+    }
+
+    public boolean isHoverTooltip() {
+        return hoverTooltip;
     }
 
     public FramedPanelPlugin onKeyDown(int keyCode, BooleanSupplier action) {

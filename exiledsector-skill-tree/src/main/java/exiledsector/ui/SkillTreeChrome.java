@@ -190,6 +190,10 @@ final class SkillTreeChrome {
                 statsToggleLive(mode));
     }
 
+    ScreenRect tutorialButtonBounds() {
+        return tutorialButton.bounds();
+    }
+
     void renderTooltips(PositionAPI canvasPosition, CanvasMode mode, float mouseX, float mouseY, float alphaMult) {
         if (!mode.showsChromeTooltips()) {
             return;
@@ -241,6 +245,11 @@ final class SkillTreeChrome {
 
     ScreenRect searchBarBounds(PositionAPI canvasPosition, CanvasMode mode) {
         return mode.shows(CanvasMode.Chrome.SEARCH) ? searchBar.bounds(canvasPosition) : null;
+    }
+
+    ScreenRect socketItemsBounds(CanvasMode mode) {
+        ScreenRect bounds = mode.shows(CanvasMode.Chrome.STORAGE_BUTTON) ? socketPlacement.buttonBounds() : ScreenRect.NONE;
+        return bounds.isEmpty() ? null : bounds;
     }
 
     ScreenRect templateBarBounds(CanvasMode mode) {

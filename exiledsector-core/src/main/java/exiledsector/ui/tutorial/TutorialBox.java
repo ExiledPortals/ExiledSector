@@ -125,6 +125,14 @@ final class TutorialBox {
         return frame.isVisible() && boxBounds.contains(x, y);
     }
 
+    ScreenRect nextBounds() {
+        return frame.isVisible() ? nextButton.bounds() : ScreenRect.NONE;
+    }
+
+    ScreenRect skipBounds() {
+        return frame.isVisible() ? skipButton.bounds() : ScreenRect.NONE;
+    }
+
     Press pressAt(float x, float y) {
         if (nextButton.isClickable(x, y)) {
             return Press.NEXT;

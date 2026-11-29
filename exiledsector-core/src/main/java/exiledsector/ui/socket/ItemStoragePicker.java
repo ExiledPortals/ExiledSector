@@ -2,6 +2,7 @@ package exiledsector.ui.socket;
 
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import exiledsector.items.Item;
+import exiledsector.ui.ScreenRect;
 
 import java.util.function.Function;
 
@@ -84,6 +85,11 @@ final class ItemStoragePicker implements BenchModeSupport.PickerSession {
         if (storagePanel != null) {
             storagePanel.moveTo(left, top);
         }
+    }
+
+    @Override
+    public ScreenRect bounds() {
+        return storagePanel == null ? null : storagePanel.screenBounds();
     }
 
     @Override

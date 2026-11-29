@@ -33,7 +33,7 @@ public final class ForgeCraftingBench implements BenchModeSupport {
     public static final ForgeCraftingBench ABYSSAL_RESEARCH_COMPLEX = new ForgeCraftingBench(ForgeSite.ABYSSAL_RESEARCH_COMPLEX);
     static final String RAN_PREFIX = "chart.anomaly.derelict_forge.ran.";
     private static final OpenTexts OPEN_TEXTS = new OpenTexts("chart.anomaly.derelict_forge.bench.run", "chart.anomaly.derelict_forge.bench.run.tooltip", "chart.anomaly.derelict_forge.bench.confirm.title",
-            "chart.anomaly.derelict_forge.bench.confirm.body", null, "chart.anomaly.derelict_forge.bench.confirm.yes", "chart.anomaly.derelict_forge.bench.confirm.no");
+            null, null, "chart.anomaly.derelict_forge.bench.confirm.yes", "chart.anomaly.derelict_forge.bench.confirm.no");
 
     private final ForgeSite forgeSite;
 

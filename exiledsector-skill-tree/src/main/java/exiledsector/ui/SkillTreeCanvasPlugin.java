@@ -42,6 +42,7 @@ import exiledsector.ui.node.TreeAllocationSession;
 import exiledsector.ui.perf.ScreenPerformance;
 import exiledsector.ui.refit.RefitButtonColumn;
 import exiledsector.ui.refit.RefitFleetList;
+import exiledsector.ui.tutorial.Tutorial;
 import exiledsector.ui.tutorial.TutorialOverlay;
 import exiledsector.ui.tutorial.TutorialsSeen;
 import exiledsector.ui.util.GLDraw;
@@ -88,8 +89,9 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     private final FleetShipList shipList;
     private final Consumer<FleetMemberAPI> shipSwitcher;
     private final BaseRefitButton refitButton;
-    private final TutorialOverlay tutorial = new TutorialOverlay(TutorialsSeen.standard(), () -> camera.isPanning() || camera.isDragging());
+    private final TutorialOverlay tutorial = new TutorialOverlay(TutorialsSeen.standard(), this::tutorialFocusHeld);
     private final SkillTreeTutorial skillTreeTutorial;
+    private final SocketTutorial socketTutorial;
     private boolean tutorialTriggerChecked;
     private boolean renderedOnce;
 
@@ -135,7 +137,9 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         this.shipList = new FleetShipList(hostPanel, shipCardHeight, shipSwitcher);
         this.shipSwitcher = shipSwitcher;
         this.refitButton = refitButton;
-        this.skillTreeTutorial = new SkillTreeTutorial(member.getId(), new TutorialScreen(), treeSession, chrome, statPanel);
+        TutorialScreen tutorialScreen = new TutorialScreen();
+        this.skillTreeTutorial = new SkillTreeTutorial(member.getId(), tutorialScreen, treeSession, chrome, statPanel);
+        this.socketTutorial = new SocketTutorial(member.getId(), tutorialScreen, treeSession, chrome);
 
         this.cameraMemory = TreeCameraMemory.forShip(member.getId());
         SkillNode startingRoot = treeSession.getStartingRoot();
@@ -153,6 +157,16 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
 
     public Vector2f nodeScreenCentre(SkillNode node) {
         return nodeDrawer.screenCentre(layers(), node);
+    }
+
+    public Vector2f tutorialControlScreenCentre(String control) {
+        ScreenRect bounds = switch (control) {
+            case "next" -> tutorial.nextButtonBounds();
+            case "skip" -> tutorial.skipButtonBounds();
+            case "replay" -> chrome.tutorialButtonBounds();
+            default -> ScreenRect.NONE;
+        };
+        return bounds.isEmpty() ? null : new Vector2f(bounds.centreX(), bounds.centreY());
     }
 
     public Vector2f hyperspaceVolumeScreenCentre(String volume) {
@@ -281,25 +295,35 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
 
     private void advanceTutorial(float amount, CanvasMode mode) {
         tutorial.advance(amount);
-        if (tutorial.isRunning() && mode != CanvasMode.TREE) {
+        if (tutorial.isRunning() && mode != CanvasMode.TREE && mode != CanvasMode.HYPERSPACE) {
             tutorial.stop();
         }
         if (!tutorialTriggerChecked && renderedOnce && mode == CanvasMode.TREE && nodeDrawer.isRootSettled()) {
             tutorialTriggerChecked = true;
-            if (tutorial.shouldShow(skillTreeTutorial.build())) {
-                startTutorial();
+            Tutorial firstTutorial = skillTreeTutorial.build();
+            if (tutorial.shouldShow(firstTutorial)) {
+                startTutorial(firstTutorial, null);
+            } else if (socketPlacement.hasSocketItems()) {
+                Tutorial socketsTutorial = socketTutorial.build();
+                if (tutorial.shouldShow(socketsTutorial)) {
+                    startTutorial(socketsTutorial, socketTutorial::ended);
+                }
             }
         }
+    }
+
+    private boolean tutorialFocusHeld() {
+        return camera.isPanning() || camera.isDragging() || hyperspaceMode.isMoving();
     }
 
     private void replayTutorial() {
         if (treeSession.getStartingRoot() != null && !tutorial.isRunning()) {
             tutorialTriggerChecked = true;
-            startTutorial();
+            startTutorial(skillTreeTutorial.build(), null);
         }
     }
 
-    private void startTutorial() {
+    private void startTutorial(Tutorial shown, Runnable ended) {
         drag.release();
         gesture.clear();
         treeSession.cancelIntegrationHold();
@@ -307,7 +331,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         socketPlacement.dismiss();
         searchBar.unfocus();
         shipList.close();
-        tutorial.start(skillTreeTutorial.build(), null);
+        tutorial.start(shown, ended);
     }
 
     private boolean pointerLive() {
@@ -845,7 +869,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         return exoshipView.layers(viewport(), 1f).withStation(stationView.layer());
     }
 
-    private final class TutorialScreen implements SkillTreeTutorial.Screen {
+    private final class TutorialScreen implements SkillTreeTutorialScreen {
 
         @Override
         public PositionAPI canvasPosition() {
@@ -873,6 +897,38 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
                 stopFollowing();
                 camera.panTo(node.getOffsetX(), node.getOffsetY());
             }
+        }
+
+        @Override
+        public boolean hasHyperspaceMap() {
+            return hyperspaceMode.hasMap();
+        }
+
+        @Override
+        public boolean showsVolume(String volume) {
+            return hyperspaceMode.showsVolume(volume);
+        }
+
+        @Override
+        public void enterHyperspace() {
+            if (!hyperspaceMode.isActive()) {
+                SkillTreeCanvasPlugin.this.enterHyperspace();
+            }
+        }
+
+        @Override
+        public void returnFromHyperspace() {
+            hyperspaceMode.returnToTree();
+        }
+
+        @Override
+        public boolean isOnHyperspaceMap() {
+            return hyperspaceMode.isOnMap();
+        }
+
+        @Override
+        public ScreenRect volumeBounds(String volume) {
+            return hyperspaceMode.volumeScreenBounds(volume, canvasPosition);
         }
     }
 }

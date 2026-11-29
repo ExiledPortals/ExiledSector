@@ -80,7 +80,7 @@ public final class ItemHoverTooltip {
                       float innerPad, String codexDefinitionId) {
         hide();
         boolean expanded = TooltipExpansion.isExpandedOrHeld();
-        FramedPanelPlugin panelPlugin = new FramedPanelPlugin();
+        FramedPanelPlugin panelPlugin = FramedPanelPlugin.forHoverTooltip();
         if (codexDefinitionId != null) {
             panelPlugin.onKeyDown(Keyboard.KEY_F2, () -> ItemCodexLink.open(codexDefinitionId));
         }

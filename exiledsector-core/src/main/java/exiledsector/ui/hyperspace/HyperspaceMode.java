@@ -6,6 +6,7 @@ import exiledsector.skills.decoration.Decorations;
 import exiledsector.skills.decoration.Star;
 import exiledsector.skills.layout.TreeTopology;
 import exiledsector.ui.CanvasCamera;
+import exiledsector.ui.ScreenRect;
 import exiledsector.ui.SkillTreeSounds;
 import exiledsector.ui.SmoothZoom;
 import exiledsector.ui.TreeViewport;
@@ -104,6 +105,39 @@ public final class HyperspaceMode {
                 .orElse(null);
     }
 
+    public boolean isMoving() {
+        return hyperspaceTransition.isMoving();
+    }
+
+    public boolean hasMap() {
+        return !unlockedAnchors(mapContent.get()).isEmpty();
+    }
+
+    public boolean showsVolume(String volume) {
+        return unlockedAnchors(mapContent.get()).stream().anyMatch(anchor -> volume.equals(anchor.volume()));
+    }
+
+    private static List<HyperspaceAnchor> unlockedAnchors(MapContent content) {
+        return HyperspaceAnchor.collect(content.decorations()).stream().filter(anchor -> !isLocked(content.lockedVolumes(), anchor.volume())).toList();
+    }
+
+    public ScreenRect volumeScreenBounds(String volume, PositionAPI canvasPosition) {
+        if (!hyperspaceTransition.isOnMap() || canvasPosition == null) {
+            return null;
+        }
+        TreeViewport viewport = camera.viewport(canvasPosition);
+        return anchors.stream().filter(anchor -> anchor.volume().equals(volume)).findFirst()
+                .map(anchor -> anchorLabels.anchorBounds(viewport, anchor, mapStarRadius, hyperspaceTransition.mapAmount()))
+                .orElse(null);
+    }
+
+    public void returnToTree() {
+        if (hyperspaceTransition.isOnMap()) {
+            hyperspaceTransition.returnFrom(camera.current());
+            SkillTreeSounds.hyperspaceIn();
+        }
+    }
+
     static boolean isLocked(Set<String> lockedVolumes, String volume) {
         return volume != null && lockedVolumes.contains(volume);
     }
@@ -114,7 +148,7 @@ public final class HyperspaceMode {
         Decorations decorations = content.decorations();
         hiddenStarIds = decorations.stars().stream().filter(star -> isLocked(lockedVolumes, star.getVolume())).map(Star::getId)
                 .collect(Collectors.toUnmodifiableSet());
-        anchors = HyperspaceAnchor.collect(decorations).stream().filter(anchor -> !isLocked(lockedVolumes, anchor.volume())).toList();
+        anchors = unlockedAnchors(content);
         if (anchors.isEmpty()) {
             return false;
         }

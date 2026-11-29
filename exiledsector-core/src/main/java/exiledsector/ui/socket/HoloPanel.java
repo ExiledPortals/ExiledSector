@@ -21,6 +21,7 @@ import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.crafting.material.MaterialItems;
+import exiledsector.ui.ScreenRect;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.util.FramedPanelPlugin;
@@ -220,6 +221,13 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
 
     public boolean contains(float x, float y) {
         return panelRoot != null && !closing && Rects.contains(panelPosition, x, y);
+    }
+
+    public ScreenRect screenBounds() {
+        if (panelRoot == null || closing || panelPosition == null) {
+            return null;
+        }
+        return new ScreenRect(panelPosition.getX(), panelPosition.getY(), panelPosition.getWidth(), panelPosition.getHeight());
     }
 
     final void queue(Runnable action) {

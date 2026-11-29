@@ -2,6 +2,7 @@ package exiledsector.ui.socket;
 
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import exiledsector.items.Item;
+import exiledsector.ui.ScreenRect;
 import exiledsector.ui.SkillTreeSounds;
 
 import java.util.function.Consumer;
@@ -38,11 +39,13 @@ public final class CraftingBench {
     private boolean drawer;
     private boolean closing;
     private Item craftedItem;
+    private final CraftingBenchTutorial tutorial;
 
     private CraftingBench(CustomPanelAPI hostPanel, Function<Item, String> installedShipLookup, Listener bayListener) {
         this.hostPanel = hostPanel;
         this.installedShipLookup = installedShipLookup;
         this.bayListener = bayListener;
+        this.tutorial = new CraftingBenchTutorial(hostPanel, () -> closing, new TutorialScreen());
     }
 
     public static CraftingBench open(CustomPanelAPI hostPanel, SocketPanelPlacement area, Function<Item, String> installedShipLookup,
@@ -180,7 +183,47 @@ public final class CraftingBench {
             public void reshaped(float panelLeft) {
                 benchReshaped(panelLeft);
             }
+
+            @Override
+            public void opened() {
+                if (!closing) {
+                    tutorial.benchOpened(benchMode);
+                }
+            }
+
+            @Override
+            public boolean offersTutorial() {
+                return CraftingBenchTutorial.offeredIn(benchMode);
+            }
+
+            @Override
+            public void replayTutorial() {
+                if (!closing) {
+                    tutorial.replay();
+                }
+            }
         };
+    }
+
+    private final class TutorialScreen implements CraftingBenchTutorial.Screen {
+
+        @Override
+        public boolean storageBeside() {
+            return !drawer;
+        }
+
+        @Override
+        public ScreenRect loadingBounds() {
+            if (drawer) {
+                return benchPanel == null ? null : benchPanel.socketBounds();
+            }
+            return picker == null ? null : picker.bounds();
+        }
+
+        @Override
+        public CraftingBenchPanel bench() {
+            return benchPanel;
+        }
     }
 
     private boolean pickerOpen() {
@@ -297,6 +340,7 @@ public final class CraftingBench {
         if (closing) {
             return;
         }
+        tutorial.stop();
         closing = true;
         closePicker();
         if (benchPanel != null) {

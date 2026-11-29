@@ -79,17 +79,56 @@ Each step lists its title, what it highlights, then the box text. Values in brac
 
 Integration (click and hold an allocated node to spend story points) is left out: nothing is allocated yet, and its tooltip hint already explains it.
 
-## Socket items tutorial (skill tree)
+## Sockets and volumes tutorial (skill tree)
 
-Its own tutorial, not part of the first one. Trigger: the first time the player opens a skill tree after acquiring their first socket item (a subroutine or a wormhole anchor). Covers the Subroutine Sockets on the tree, Socket Items and installing an item. Steps to design with the user.
+One tutorial covers sockets, hyperspace and the faction volumes (`SocketTutorial`, id `sockets`). Trigger: the first time a skill tree opens, with its root chosen and settled, while the player owns at least one socket item (a subroutine or a wormhole anchor, the items the Socket Items button counts). It never shows on the same open as the first tutorial: when both are due, the first one shows and this one waits for the next open. The ? button replays only the first tutorial.
 
-## Volumes tutorial (skill tree)
+The Hegemony volume is the example. The map only shows volumes the player has discovered, so the tutorial spoils nothing; the hyperspace step tells the player to explore for hidden volumes.
 
-Trigger: the first time the player opens a skill tree after finding their first wormhole anchor. Covers the tree's other volumes, opening one with an anchor, and scrolling out past the tree to see them. When one anchor meets both triggers, the socket items tutorial shows first and this one the next time a tree opens. Steps to design with the user.
+1. Socket Items. Highlights the Socket Items button.
+   You have found your first socket item. Subroutines and wormhole anchors you carry are kept in Socket Items, and only work once installed in a Subroutine Socket.
+2. Subroutine Sockets. Highlights the Subroutine Socket nearest the allocated nodes, panning to it when it's off screen.
+   This is the nearest Subroutine Socket. Ctrl-click a socket to allocate it and open Socket Items, then pick an item to install it there.
+   An installed item stays with its ship. If that ship is destroyed and you don't recover it, the item drops as salvage.
+3. Hyperspace. Enters the hyperspace map and highlights the Core volume once the flight out ends.
+   Zoom out to enter Hyperspace view. Click a volume to zoom in and view it.
+   Explore the sector to discover hidden volumes.
+4. Faction Volumes. Highlights the Hegemony volume's star and label.
+   Volumes outside the core can only be reached via a wormhole anchor. Socket a wormhole anchor into your tree in the core volume, then right click the wormhole to pan to its connected volume.
+   Many wormhole anchors can be found in faction markets or by battling those fleets. Some more rare anchors can only be obtained in special events.
+
+Finishing or skipping flies back from hyperspace to where the tree was. Steps 3 and 4 drop out when there is no hyperspace map, and step 4 when the map doesn't show the Hegemony volume. The overlay holds its focus while the map flies in or out, like a camera pan, and ignores Next until it settles.
 
 ## Hull items screen tutorial
 
-Trigger: first open of the refit Hull Items screen (`HullItemsScreen`, hull-upgrades). Steps to design with the user: the ship's sockets and what locks them, the item storage and its filters, socketing and swapping, the crafting bench, Hull Patterns.
+`HullItemsTutorial` (hull-upgrades, id `hullItems`). Trigger: the Hull Items screen has opened and its Hull Upgrades panel has faded in, hull item drops are open (the player has reached the unlock level) and the player owns at least one hull item. Checked once per open.
+
+The screen's panels are vanilla components drawn over it, which take input before the screen and draw between its two render passes, so the overlay lives in core's `TutorialPanel`: a panel covering the screen, added on top of the others, that runs input through the overlay and draws it. A step that switches tabs raises it above the newly opened panel and holds the focus for two frames while the panel lays out, and each frame it goes back on top if a hover tooltip was added above it. Finishing or skipping returns to the Hull Upgrades tab, and switching ships ends the tutorial. A ? button at the top right of the frame replays it; its tooltip says so. The button is hidden while hull item drops are still locked. The ? label and the tooltip title moved to the core catalogue, shared by both screens.
+
+1. Hull Upgrades. Highlights the Hull Upgrades panel. The second paragraph depends on the Hull Upgrade points setting.
+   Every ship has sections that each hold one hull item of their type. Sections start locked: spend this ship's Hull Upgrade points here to unlock them. Locking a section again returns its point.
+   Refit Schematics raise a ship's points. Apply one here. (Star Chart Progress: Clearing Star Charts raises every ship's points.)
+2. Sections. Highlights the ship and the sections around it.
+   Unlocked sections appear around the ship. Click one to see the hull items that fit it, then click an item to install it. Right-click a section to return its item to storage.
+3. Hull Items. Opens the Hull Items tab and highlights it.
+   Every hull item you own is kept here, including those installed in other ships. Filter and search to find one, then click it and click a section on the ship to install it.
+   Right-click an item you don't need to disassemble it into Nanite Feedstock.
+4. Crafting Bench. Highlights the Crafting Bench button.
+   The Crafting Bench uses crafting items on a hull item to change its modifiers. You can find crafting items, and grow some of them from Nanite Feedstock.
+5. Hull Patterns. Opens the Hull Patterns tab and highlights it.
+   A pattern lets other ships of the same hull use this ship's normal hull items. Choosing which sections to clone and linking ships costs Nanite Feedstock.
+
+## Crafting bench tutorial
+
+`CraftingBenchTutorial` (core, id `craftingBench`), run by `CraftingBench` (the Hull Items screen, the refit and cargo Crafting Bench buttons) and by the bench that opens beside storage on the skill tree (`ItemStoragePanel`), so it plays wherever the hull item bench opens. Trigger: the first time a bench in its hull items mode has faded in while the player owns at least one hull item. The Star Chart and forge benches don't show it. It uses the same `TutorialPanel` cover as the Hull Items screen, which now advances the overlay and keeps itself on top on its own. Closing the bench ends it. A ? button in the bench header, left of Close, replays it.
+
+1. Placing Items. Highlights the storage beside the bench, or the socket when storage opens as a drawer; the text follows.
+   Click an item in storage to place it on the bench. (Drawer: Click the socket to open storage, then click an item to place it on the bench.)
+2. Item Details. Highlights the details plate under the socket.
+   The modifiers of the item on the bench are listed here. Press F1 to show the range each value rolls within.
+3. Nanoswarms. Highlights the nanoswarms around the socket.
+   Each nanoswarm modifies the item on the bench in its own way: hover one to see how, then click it to use one.
+   Right-click a nanoswarm to grow one from the Nanite Feedstock shown at the top of the bench. The rarest can only be found.
 
 ## Atlas tutorial
 
@@ -101,6 +140,7 @@ Trigger: first open of the atlas (`AtlasScreen`, star-charts), once it's release
 2. Skill tree wiring: input filtering, `isRootSettled()`, overlay draw order and tooltip pass-through, node focuses through the viewport, camera pan on entry, ship card fading, the ? button. Built (`SkillTreeCanvasPlugin`, `SkillTreeChrome`, `SkillTreeTutorial`).
 3. Skill tree steps and their strings (en and zh_CN). Built with the drafted text; the English awaits approval.
 4. Tests: step order, leaving out steps without a focus and the counter total matching, action steps ending on their condition, Skip Tutorial and screen close marking seen, ESC changing nothing, version bumps re-showing, the Show Tutorials switch (core); the trigger firing only once the root circuit has grown and never during root choice, flight or a modal (skill tree).
-5. Socket items and volumes tutorials, with their acquisition triggers.
-6. Hull items tutorial.
-7. Atlas tutorial.
+5. Sockets and volumes tutorial with its socket item trigger, and its strings (en and zh_CN). Built (`SocketTutorial`, `TutorialTreeNodes`, `SkillTreeTutorialScreen`, `HyperspaceMode`) with the drafted text; the English awaits approval.
+6. Hull items tutorial with its trigger, and its strings (en and zh_CN). Built (`HullItemsTutorial`, `HullItemsScreen`, core `TutorialPanel`) with the drafted text; the English awaits approval.
+7. Crafting bench tutorial with its trigger and ? button, and its strings (en and zh_CN). Built (`CraftingBenchTutorial`, `CraftingBench`, `ItemStoragePanel`, `CraftingBenchPanel`) with the drafted text; the English awaits approval.
+8. Atlas tutorial.

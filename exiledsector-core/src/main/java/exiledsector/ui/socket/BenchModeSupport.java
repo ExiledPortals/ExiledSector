@@ -12,6 +12,7 @@ import exiledsector.items.UseVerdict;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.ui.ScreenRect;
 import exiledsector.ui.SkillTreeSounds;
 
 import java.util.List;
@@ -86,6 +87,10 @@ public interface BenchModeSupport {
         void close();
 
         boolean contains(float x, float y);
+
+        default ScreenRect bounds() {
+            return null;
+        }
 
         default void moveTo(float left, float top) {
         }
