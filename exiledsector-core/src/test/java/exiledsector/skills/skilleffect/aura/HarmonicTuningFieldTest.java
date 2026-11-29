@@ -58,7 +58,7 @@ class HarmonicTuningFieldTest {
     @Test
     void auraEffectScalesTheTuningWhileAuraRangeChangesNothing() {
         ShipAPI tunedShip = ship(0, Map.of(HarmonicTuningListener.UPKEEP_PERCENT_KEY, 10f, AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 50f,
-                AuraSourceListener.AURA_RANGE_PERCENT_KEY, -100f));
+                AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY, -100f));
         HarmonicTuningListener tuned = new HarmonicTuningListener(tunedShip);
         ShipAPI distantAlly = CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).owner(0).alive().at(new Vector2f(50000f, 0f)).build();
 

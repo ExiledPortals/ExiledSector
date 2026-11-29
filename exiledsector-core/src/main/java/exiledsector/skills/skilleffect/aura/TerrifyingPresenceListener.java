@@ -20,7 +20,7 @@ final class TerrifyingPresenceListener extends AuraSourceListener {
         return auraRange(TerrifyingPresenceField.RANGE, 0f, magnitude(RANGE_PERCENT_KEY));
     }
 
-    static float range(float increasePercent) {
-        return scaledAuraRange(TerrifyingPresenceField.RANGE, 0f, increasePercent);
+    static float range(float flatBonus, float increasePercent) {
+        return scaledAuraRange(TerrifyingPresenceField.RANGE, flatBonus, increasePercent);
     }
 }

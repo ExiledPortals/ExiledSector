@@ -6,6 +6,7 @@ import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -22,7 +23,7 @@ class AuraReservationsTest {
     }
 
     @Test
-    void everyAuraHasARowAndEveryRowNamesAnAura() throws Exception {
+    void everyReservingAuraHasARowAndEveryRowNamesOne() throws Exception {
         JSONArray rows = ProjectFiles.csvRows(AuraReservations.dataPath());
         Set<Aura> listed = EnumSet.noneOf(Aura.class);
         for (int index = 0; index < rows.length(); index++) {
@@ -32,17 +33,26 @@ class AuraReservationsTest {
             listed.add(aura);
         }
 
-        assertEquals(EnumSet.allOf(Aura.class), listed);
+        assertEquals(EnumSet.copyOf(Arrays.stream(Aura.values()).filter(Aura::reserves).toList()), listed);
         assertEquals(List.of(), AuraReservations.register(rows));
     }
 
     @Test
-    void theShippedPercentsLoadForEveryAura() throws Exception {
+    void theShippedPercentsLoadForEveryReservingAura() throws Exception {
         AuraReservations.register(ProjectFiles.csvRows(AuraReservations.dataPath()));
 
         for (Aura aura : Aura.values()) {
-            assertTrue(AuraReservations.percentOf(aura) > 0f, aura::id);
+            assertEquals(aura.reserves(), AuraReservations.percentOf(aura) > 0f, aura::id);
         }
+    }
+
+    @Test
+    void aRowForAnAuraMatchingAHullModIsReportedAndSkipped() throws Exception {
+        List<String> problems = AuraReservations.register(new JSONArray()
+                .put(new JSONObject().put("aura", "entropy_projector").put("percent", "10")));
+
+        assertEquals(1, problems.size());
+        assertEquals(0f, AuraReservations.percentOf(Aura.ENTROPY_PROJECTOR));
     }
 
     @Test

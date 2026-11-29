@@ -71,7 +71,7 @@ class TerrifyingPresenceFieldTest {
     void auraRangePoolsWithItsOwnRangeBonusAndAuraEffectScalesThePenalty() {
         TerrifyingPresenceListener scaled = source(20f);
         when(scaled.source().getMutableStats().getDynamic().getValue(TerrifyingPresenceListener.RANGE_PERCENT_KEY, 0f)).thenReturn(30f);
-        when(scaled.source().getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_RANGE_PERCENT_KEY, 0f)).thenReturn(20f);
+        when(scaled.source().getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY, 0f)).thenReturn(20f);
         when(scaled.source().getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 0f)).thenReturn(50f);
         ShipAPI enemy = shipAt(new Vector2f(TerrifyingPresenceField.RANGE * 1.45f, 0f), 1, mock(MutableStat.class));
         ShipAPI farEnemy = shipAt(new Vector2f(TerrifyingPresenceField.RANGE * 1.55f, 0f), 1, mock(MutableStat.class));

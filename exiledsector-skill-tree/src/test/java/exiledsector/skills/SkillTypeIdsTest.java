@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class SkillTypeIdsTest {
 
     private static final List<String> KEPT_ID_PREFIXES = List.of("nskr_", "rat_", "tania_");
-    private static final String DOCTRINE_PREFIX = "doctrine_";
+    private static final List<String> NAMELESS_ID_PREFIXES = List.of("doctrine_", "greater_", "lesser_");
 
     @BeforeEach
     void setUp() throws Exception {
@@ -42,7 +42,7 @@ class SkillTypeIdsTest {
                 .filter(type -> !keepsItsId(type))
                 .filter(type -> {
                     String expected = slug(type.getSourceName());
-                    return !type.getId().equals(expected) && !type.getId().equals(DOCTRINE_PREFIX + expected);
+                    return !type.getId().equals(expected) && NAMELESS_ID_PREFIXES.stream().noneMatch(prefix -> type.getId().equals(prefix + expected));
                 })
                 .map(type -> type.getId() + " (" + type.getSourceName() + ")")
                 .sorted()

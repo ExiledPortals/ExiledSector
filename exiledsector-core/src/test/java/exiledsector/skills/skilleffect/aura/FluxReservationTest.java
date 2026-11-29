@@ -29,7 +29,7 @@ class FluxReservationTest {
                 .put(row("gravity_drag", 30f))
                 .put(row("terrifying_presence", 10f))
                 .put(row("auxiliary_screen", 40f))
-                .put(row("entropy_projector", 50f)));
+                .put(row("dmod", 50f)));
     }
 
     @AfterEach
@@ -79,9 +79,23 @@ class FluxReservationTest {
 
     @Test
     void theTotalIsClampedToTheMaximum() {
-        Map<SkillEffect, Float> totals = Map.of(AuraSkillEffect.SMALLER_ALLY_DAMAGE_TAKEN_MULT, 10f, AuraSkillEffect.ENTROPY_PROJECTOR_ARCS_FLAT, 2f);
+        Map<SkillEffect, Float> totals = Map.of(AuraSkillEffect.SMALLER_ALLY_DAMAGE_TAKEN_MULT, 10f,
+                AuraSkillEffect.ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD, 2f);
 
         assertEquals(FluxReservation.MAX_RESERVED_PERCENT, FluxReservation.reservedPercent(totals), EPSILON);
+    }
+
+    @Test
+    void bothDModAuraEffectsReserveOnce() {
+        Map<SkillEffect, Float> totals = Map.of(AuraSkillEffect.ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD, 1.5f,
+                AuraSkillEffect.ALLY_TOP_SPEED_PERCENT_PER_DMOD, 2.5f);
+
+        assertEquals(50f, FluxReservation.reservedPercent(totals), EPSILON);
+    }
+
+    @Test
+    void anAuraMatchingAHullModReservesNothing() {
+        assertEquals(0f, FluxReservation.reservedPercent(Map.of(AuraSkillEffect.ENTROPY_PROJECTOR_ARCS_FLAT, 2f)), EPSILON);
     }
 
     @Test
@@ -94,7 +108,7 @@ class FluxReservationTest {
     void refiningEffectsAloneReserveNothing() {
         Map<SkillEffect, Float> totals = Map.of(AuraSkillEffect.TERRIFYING_PRESENCE_RANGE_PERCENT, 50f,
                 AuraSkillEffect.SMALLER_ALLY_DAMAGE_TAKEN_RANGE_FLAT, 400f, AuraSkillEffect.ENTROPY_PROJECTOR_CHAIN_CHANCE_PERCENT, 20f,
-                AuraSkillEffect.AURA_EFFECT_PERCENT, 20f, AuraSkillEffect.AURA_RANGE_PERCENT, 20f,
+                AuraSkillEffect.AURA_EFFECT_PERCENT, 20f, AuraSkillEffect.AURA_AREA_OF_EFFECT_PERCENT, 20f,
                 AuraSkillEffect.FLUX_RESERVATION_EFFICIENCY_PERCENT, 20f);
 
         assertEquals(0f, FluxReservation.reservedPercent(totals), EPSILON);
@@ -116,7 +130,7 @@ class FluxReservationTest {
     void aShipWithoutAurasLeavesFluxCapacityUntouched() {
         MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
 
-        FluxReservation.apply(stats, Map.of(AuraSkillEffect.AURA_RANGE_PERCENT, 20f));
+        FluxReservation.apply(stats, Map.of(AuraSkillEffect.AURA_AREA_OF_EFFECT_PERCENT, 20f));
 
         verify(stats, never()).getFluxCapacity();
     }

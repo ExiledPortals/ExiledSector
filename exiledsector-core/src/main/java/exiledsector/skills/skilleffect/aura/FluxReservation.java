@@ -27,7 +27,7 @@ public final class FluxReservation {
         float efficiencyPercent = totals.getOrDefault(AuraSkillEffect.FLUX_RESERVATION_EFFICIENCY_PERCENT, 0f);
         float reservedPercent = 0f;
         for (Aura aura : Aura.values()) {
-            if (aura.isPresentIn(totals)) {
+            if (aura.reserves() && aura.isPresentIn(totals)) {
                 reservedPercent += share(AuraReservations.percentOf(aura), efficiencyPercent);
             }
         }

@@ -1,0 +1,61 @@
+package exiledsector.skills.skilleffect.aura;
+
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.skills.skilleffect.StatMode;
+import exiledsector.skills.skilleffect.StatTarget;
+import exiledsector.skills.skilleffect.onhit.BeamHardFluxListener;
+import exiledsector.skills.skilleffect.weapon.WeaponScope;
+import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
+
+import static exiledsector.skills.skilleffect.StatTarget.all;
+import static exiledsector.skills.skilleffect.StatTarget.liveStat;
+import static exiledsector.skills.skilleffect.StatTarget.scaled;
+
+enum SharedStat {
+
+    BALLISTIC_WEAPON_DAMAGE(WeaponStatFamily.DAMAGE.target(WeaponScope.BALLISTIC)),
+    BALLISTIC_WEAPON_PROJECTILE_SPEED(WeaponStatFamily.PROJECTILE_SPEED.target(WeaponScope.BALLISTIC)),
+    BEAM_WEAPON_DAMAGE(WeaponStatFamily.DAMAGE.target(WeaponScope.BEAM)),
+    BEAM_WEAPON_HARD_FLUX(null) {
+        @Override
+        void apply(ShipAPI target, float percent) {
+            BeamHardFluxListener.grant(target, modId(), percent);
+        }
+
+        @Override
+        void remove(ShipAPI target) {
+            BeamHardFluxListener.revoke(target, modId());
+        }
+    },
+    NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED(WeaponStatFamily.PROJECTILE_SPEED.target(WeaponScope.NON_BEAM_ENERGY)),
+    NON_BEAM_ENERGY_WEAPON_RANGE(WeaponStatFamily.RANGE.target(WeaponScope.NON_BEAM_ENERGY)),
+    ENERGY_DAMAGE_TAKEN(scaled(all(liveStat(MutableShipStatsAPI::getEnergyDamageTakenMult),
+            liveStat(MutableShipStatsAPI::getEnergyShieldDamageTakenMult)), -1f)),
+    MISSILE_MANEUVERABILITY(WeaponStatFamily.FLIGHT_MANEUVERABILITY.target(WeaponScope.MISSILE)),
+    MISSILE_HITPOINTS(WeaponStatFamily.HEALTH.target(WeaponScope.MISSILE));
+
+    private static final String ID_PREFIX = "exiledSector_sharedStatAura_";
+
+    private final StatTarget percentTarget;
+
+    SharedStat(StatTarget percentTarget) {
+        this.percentTarget = percentTarget;
+    }
+
+    String magnitudeKey() {
+        return ID_PREFIX + name();
+    }
+
+    final String modId() {
+        return ID_PREFIX + name();
+    }
+
+    void apply(ShipAPI target, float percent) {
+        percentTarget.apply(target.getMutableStats(), modId(), StatMode.PERCENT, percent);
+    }
+
+    void remove(ShipAPI target) {
+        percentTarget.remove(target.getMutableStats(), modId());
+    }
+}

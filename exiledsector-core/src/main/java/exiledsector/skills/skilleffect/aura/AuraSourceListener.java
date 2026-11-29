@@ -8,7 +8,8 @@ import exiledsector.skills.skilleffect.SkillEffectSupport;
 abstract class AuraSourceListener extends ShipCombatListener implements AuraField.Source {
 
     static final String AURA_EFFECT_PERCENT_KEY = "exiledSector_auraEffectPercent";
-    static final String AURA_RANGE_PERCENT_KEY = "exiledSector_auraRangePercent";
+    static final String AURA_AREA_OF_EFFECT_PERCENT_KEY = "exiledSector_auraAreaOfEffectPercent";
+    static final String AURA_AREA_OF_EFFECT_FLAT_KEY = "exiledSector_auraAreaOfEffectFlat";
 
     AuraSourceListener(ShipAPI ownerShip) {
         super(ownerShip);
@@ -40,7 +41,7 @@ abstract class AuraSourceListener extends ShipCombatListener implements AuraFiel
     }
 
     final float auraRange(float baseRange, float flatBonus, float increasePercent) {
-        return scaledAuraRange(baseRange, flatBonus, increasePercent + magnitude(AURA_RANGE_PERCENT_KEY));
+        return scaledAuraRange(baseRange, flatBonus + magnitude(AURA_AREA_OF_EFFECT_FLAT_KEY), increasePercent + magnitude(AURA_AREA_OF_EFFECT_PERCENT_KEY));
     }
 
     static float scaledAuraRange(float baseRange, float flatBonus, float increasePercent) {

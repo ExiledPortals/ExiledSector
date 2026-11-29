@@ -144,7 +144,7 @@ class EntropyProjectorListenerTest {
     void auraRangeWidensTheSearchAndAuraEffectScalesEachArcsDamage() {
         ShipAPI ship = projector(1f);
         when(ship.getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 0f)).thenReturn(50f);
-        when(ship.getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_RANGE_PERCENT_KEY, 0f)).thenReturn(50f);
+        when(ship.getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY, 0f)).thenReturn(50f);
         ShipAPI beyondBaseRange = enemyAt(EntropyProjectorListener.RANGE * 1.4f);
         EntropyProjectorListener listener = new EntropyProjectorListener(ship);
 

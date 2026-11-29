@@ -1,0 +1,157 @@
+package exiledsector.skills.skilleffect.aura;
+
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.MutableStat;
+import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.StatBonus;
+import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
+import com.fs.starfarer.api.util.DynamicStatsAPI;
+import exiledsector.skills.skilleffect.CombatTestShips;
+import org.junit.jupiter.api.Test;
+import org.lwjgl.util.vector.Vector2f;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class SharedStatAuraFieldTest {
+
+    private static final float EPSILON = 1e-4f;
+    private static final SharedStat DAMAGE = SharedStat.BALLISTIC_WEAPON_DAMAGE;
+
+    private static ShipAPI ship(int owner, Vector2f location, Map<String, Float> magnitudes) {
+        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).owner(owner).dynamic(magnitudes).alive().at(location).build();
+    }
+
+    private static SharedStatAuraListener auraSource(ShipAPI sourceShip) {
+        return new SharedStatAuraListener(sourceShip);
+    }
+
+    private static AuraField.ShipsNear among(ShipAPI... ships) {
+        return (source, radius, filter) -> List.of(ships).stream().filter(filter).toList();
+    }
+
+    @Test
+    void theStrongestSourceAppliesToItselfAndAlliesInRangeOnly() {
+        ShipAPI strongShip = ship(0, new Vector2f(), Map.of(DAMAGE.magnitudeKey(), 10f));
+        ShipAPI weakShip = ship(0, new Vector2f(), Map.of(DAMAGE.magnitudeKey(), 6f));
+        ShipAPI ally = ship(0, new Vector2f(SharedStatAuraListener.RANGE, 0f), Map.of());
+        ShipAPI distantAlly = ship(0, new Vector2f(SharedStatAuraListener.RANGE + 1f, 0f), Map.of());
+        ShipAPI enemy = ship(1, new Vector2f(), Map.of());
+        ShipAPI stationModule = ship(0, new Vector2f(), Map.of());
+        when(stationModule.isStationModule()).thenReturn(true);
+
+        Map<ShipAPI, Float> bonuses = SharedStatAuraField.strongestPerCoveredShip(List.of(auraSource(strongShip), auraSource(weakShip)),
+                among(strongShip, weakShip, ally, distantAlly, enemy, stationModule), DAMAGE);
+
+        assertEquals(10f, bonuses.get(strongShip), EPSILON);
+        assertEquals(10f, bonuses.get(weakShip), EPSILON);
+        assertEquals(10f, bonuses.get(ally), EPSILON);
+        assertFalse(bonuses.containsKey(distantAlly));
+        assertFalse(bonuses.containsKey(enemy));
+        assertFalse(bonuses.containsKey(stationModule));
+    }
+
+    @Test
+    void eachStatOfAnAuraOnlyCountsSourcesThatCarryIt() {
+        ShipAPI sourceShip = ship(0, new Vector2f(), Map.of(DAMAGE.magnitudeKey(), 10f));
+
+        Map<ShipAPI, Float> speedBonuses = SharedStatAuraField.strongestPerCoveredShip(List.of(auraSource(sourceShip)), among(sourceShip),
+                SharedStat.BALLISTIC_WEAPON_PROJECTILE_SPEED);
+
+        assertTrue(speedBonuses.isEmpty());
+    }
+
+    @Test
+    void aRetreatingSourceGrantsNothing() {
+        ShipAPI sourceShip = ship(0, new Vector2f(), Map.of(DAMAGE.magnitudeKey(), 10f));
+        when(sourceShip.isRetreating()).thenReturn(true);
+
+        assertTrue(SharedStatAuraField.strongestPerCoveredShip(List.of(auraSource(sourceShip)), among(sourceShip), DAMAGE).isEmpty());
+    }
+
+    @Test
+    void auraEffectAndFlatAndIncreasedAreaOfEffectScaleStrengthAndReach() {
+        ShipAPI sourceShip = ship(0, new Vector2f(), Map.of(DAMAGE.magnitudeKey(), 10f, AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 50f,
+                AuraSourceListener.AURA_AREA_OF_EFFECT_FLAT_KEY, 200f, AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY, 50f));
+        float scaledRange = (SharedStatAuraListener.RANGE + 200f) * 1.5f;
+        ShipAPI reachedAlly = ship(0, new Vector2f(scaledRange, 0f), Map.of());
+        ShipAPI unreachedAlly = ship(0, new Vector2f(scaledRange + 1f, 0f), Map.of());
+
+        Map<ShipAPI, Float> bonuses = SharedStatAuraField.strongestPerCoveredShip(List.of(auraSource(sourceShip)), among(reachedAlly, unreachedAlly), DAMAGE);
+
+        assertEquals(15f, bonuses.get(reachedAlly), EPSILON);
+        assertFalse(bonuses.containsKey(unreachedAlly));
+    }
+
+    @Test
+    void nonBeamEnergyRangeIsOffsetOnBeamsSoTheirPooledPercentStaysUnchanged() {
+        ShipAPI target = mock(ShipAPI.class);
+        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
+        StatBonus energyRange = new StatBonus();
+        StatBonus beamRange = new StatBonus();
+        when(target.getMutableStats()).thenReturn(stats);
+        when(stats.getEnergyWeaponRangeBonus()).thenReturn(energyRange);
+        when(stats.getBeamWeaponRangeBonus()).thenReturn(beamRange);
+
+        SharedStat.NON_BEAM_ENERGY_WEAPON_RANGE.apply(target, 10f);
+
+        assertEquals(10f, energyRange.getPercentMod(), EPSILON);
+        assertEquals(0f, energyRange.getPercentMod() + beamRange.getPercentMod(), EPSILON);
+
+        SharedStat.NON_BEAM_ENERGY_WEAPON_RANGE.remove(target);
+
+        assertEquals(0f, energyRange.getPercentMod(), EPSILON);
+        assertEquals(0f, beamRange.getPercentMod(), EPSILON);
+    }
+
+    @Test
+    void energyDamageTakenIsReducedAndRestored() {
+        ShipAPI target = mock(ShipAPI.class);
+        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
+        MutableStat hullAndArmor = new MutableStat(1f);
+        MutableStat shields = new MutableStat(1f);
+        when(target.getMutableStats()).thenReturn(stats);
+        when(stats.getEnergyDamageTakenMult()).thenReturn(hullAndArmor);
+        when(stats.getEnergyShieldDamageTakenMult()).thenReturn(shields);
+
+        SharedStat.ENERGY_DAMAGE_TAKEN.apply(target, 5f);
+
+        assertEquals(0.95f, hullAndArmor.getModifiedValue(), EPSILON);
+        assertEquals(0.95f, shields.getModifiedValue(), EPSILON);
+
+        SharedStat.ENERGY_DAMAGE_TAKEN.remove(target);
+
+        assertEquals(1f, hullAndArmor.getModifiedValue(), EPSILON);
+        assertEquals(1f, shields.getModifiedValue(), EPSILON);
+    }
+
+    @Test
+    void beamHardFluxGrantsTheShareAndTheBeamListener() {
+        ShipAPI target = mock(ShipAPI.class);
+        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
+        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
+        StatBonus hardFluxPercent = new StatBonus();
+        when(target.getMutableStats()).thenReturn(stats);
+        when(stats.getDynamic()).thenReturn(dynamic);
+        when(dynamic.getMod(anyString())).thenReturn(hardFluxPercent);
+
+        SharedStat.BEAM_WEAPON_HARD_FLUX.apply(target, 5f);
+
+        assertEquals(5f, hardFluxPercent.computeEffective(0f), EPSILON);
+        verify(target).addListener(any(DamageDealtModifier.class));
+
+        SharedStat.BEAM_WEAPON_HARD_FLUX.remove(target);
+
+        assertEquals(0f, hardFluxPercent.computeEffective(0f), EPSILON);
+    }
+}

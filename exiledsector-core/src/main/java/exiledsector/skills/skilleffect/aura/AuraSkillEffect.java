@@ -83,8 +83,9 @@ public enum AuraSkillEffect implements BackedSkillEffect {
 
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
-            float rangeIncreasePercent = context.magnitudeOf(TERRIFYING_PRESENCE_RANGE_PERCENT) + context.magnitudeOf(AURA_RANGE_PERCENT);
-            return withReservation(this, EffectText.msg(this).arg("range", Math.round(TerrifyingPresenceListener.range(rangeIncreasePercent)))
+            float rangeIncreasePercent = context.magnitudeOf(TERRIFYING_PRESENCE_RANGE_PERCENT) + context.magnitudeOf(AURA_AREA_OF_EFFECT_PERCENT);
+            float range = TerrifyingPresenceListener.range(context.magnitudeOf(AURA_AREA_OF_EFFECT_FLAT), rangeIncreasePercent);
+            return withReservation(this, EffectText.msg(this).arg("range", Math.round(range))
                     .arg("value", magnitude).styled(), context);
         }
     },
@@ -135,7 +136,8 @@ public enum AuraSkillEffect implements BackedSkillEffect {
 
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
-            float range = AuxiliaryScreenListener.range(context.magnitudeOf(SMALLER_ALLY_DAMAGE_TAKEN_RANGE_FLAT), context.magnitudeOf(AURA_RANGE_PERCENT));
+            float range = AuxiliaryScreenListener.range(context.magnitudeOf(SMALLER_ALLY_DAMAGE_TAKEN_RANGE_FLAT) + context.magnitudeOf(AURA_AREA_OF_EFFECT_FLAT),
+                    context.magnitudeOf(AURA_AREA_OF_EFFECT_PERCENT));
             return withReservation(this, EffectText.msg(this).arg("value", magnitude).arg("range", Math.round(range)).styled(), context);
         }
     },
@@ -295,18 +297,118 @@ public enum AuraSkillEffect implements BackedSkillEffect {
             return false;
         }
     },
+    AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT(sharedStat(SharedStat.BALLISTIC_WEAPON_DAMAGE)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
+    AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT(sharedStat(SharedStat.BALLISTIC_WEAPON_PROJECTILE_SPEED)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
+    AURA_BEAM_WEAPON_DAMAGE_PERCENT(sharedStat(SharedStat.BEAM_WEAPON_DAMAGE)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
+    AURA_BEAM_WEAPON_HARD_FLUX_PERCENT(sharedStat(SharedStat.BEAM_WEAPON_HARD_FLUX)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
+    AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT(sharedStat(SharedStat.NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
+    AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT(sharedStat(SharedStat.NON_BEAM_ENERGY_WEAPON_RANGE)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
+    AURA_ENERGY_DAMAGE_TAKEN_PERCENT(sharedStat(SharedStat.ENERGY_DAMAGE_TAKEN)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
+    AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT(sharedStat(SharedStat.MISSILE_MANEUVERABILITY)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
+    AURA_MISSILE_WEAPON_HEALTH_PERCENT(sharedStat(SharedStat.MISSILE_HITPOINTS)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
     AURA_EFFECT_PERCENT(magnitudeOnly(AuraSourceListener.AURA_EFFECT_PERCENT_KEY)) {
         @Override
         public StyledText description(float magnitude) {
             return EffectText.signed(this, magnitude).styled();
         }
     },
-    AURA_RANGE_PERCENT(magnitudeOnly(AuraSourceListener.AURA_RANGE_PERCENT_KEY)) {
+    AURA_AREA_OF_EFFECT_PERCENT(magnitudeOnly(AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY)) {
         @Override
         public StyledText description(float magnitude) {
             return EffectText.signed(this, magnitude).styled();
         }
     },
+    AURA_AREA_OF_EFFECT_FLAT(magnitudeOnly(AuraSourceListener.AURA_AREA_OF_EFFECT_FLAT_KEY)),
     FLUX_RESERVATION_EFFICIENCY_PERCENT(magnitudeOnly(FluxReservation.EFFICIENCY_PERCENT_KEY)) {
         @Override
         public StyledText description(float magnitude) {
@@ -317,7 +419,16 @@ public enum AuraSkillEffect implements BackedSkillEffect {
     static final String FLUX_RESERVED_KEY = "aura.fluxReserved";
 
     private static float auraRange(float baseRange, DescribeContext context) {
-        return Math.round(AuraSourceListener.scaledAuraRange(baseRange, 0f, context.magnitudeOf(AURA_RANGE_PERCENT)));
+        return Math.round(AuraSourceListener.scaledAuraRange(baseRange, context.magnitudeOf(AURA_AREA_OF_EFFECT_FLAT),
+                context.magnitudeOf(AURA_AREA_OF_EFFECT_PERCENT)));
+    }
+
+    private static EffectBacking sharedStat(SharedStat stat) {
+        return listener(stat.magnitudeKey(), SharedStatAuraListener.class, SharedStatAuraListener::new);
+    }
+
+    private static StyledText sharedStatDescription(AuraSkillEffect effect, float magnitude, DescribeContext context) {
+        return withReservation(effect, EffectText.msg(effect).arg("value", magnitude).styled(), context);
     }
 
     private static StyledText dModAuraDescription(AuraSkillEffect effect, float magnitude, DescribeContext context) {

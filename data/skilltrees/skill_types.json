@@ -11136,7 +11136,7 @@
 			"flavour": "This unusual adaptive subsystem appears to directly harness the destructive power of transdimensional storms. Its late Expansion Epoch system architecture is compatible with modern Tri-Tachyon automation protocols, although the more exotic effects of the subsystem do not appear to be operational.",
 			"tags": [
 				"emp",
-				"nearby_ships",
+				"aura",
 				"station_subsystem"
 			]
 		},
@@ -11174,7 +11174,7 @@
 			"flavour": "This unusual adaptive subsystem appears to directly harness the destructive power of transdimensional storms.",
 			"tags": [
 				"emp",
-				"nearby_ships",
+				"aura",
 				"station_subsystem"
 			]
 		},
@@ -12105,11 +12105,11 @@
 		{
 			"id": "aura_effect",
 			"name": "Aura Effect",
-			"icon": "graphics/exiledSector/tree/base/nav_relay.png",
+			"icon": "graphics/exiledSector/tree/base/aura_effect.png",
 			"effects": [
 				{
 					"effect": "AURA_EFFECT_PERCENT",
-					"magnitude": 10
+					"magnitude": 5
 				}
 			],
 			"tags": [
@@ -12118,13 +12118,13 @@
 			]
 		},
 		{
-			"id": "aura_range",
-			"name": "Aura Range",
-			"icon": "graphics/exiledSector/tree/base/high_resolution_sensors.png",
+			"id": "aura_area_of_effect",
+			"name": "Aura Area of Effect",
+			"icon": "graphics/exiledSector/tree/base/aura_area_of_effect.png",
 			"effects": [
 				{
-					"effect": "AURA_RANGE_PERCENT",
-					"magnitude": 15
+					"effect": "AURA_AREA_OF_EFFECT_PERCENT",
+					"magnitude": 8
 				}
 			],
 			"tags": [
@@ -12135,11 +12135,11 @@
 		{
 			"id": "flux_reservation_efficiency",
 			"name": "Flux Reservation Efficiency",
-			"icon": "graphics/exiledSector/tree/base/flux_distributor.png",
+			"icon": "graphics/exiledSector/tree/base/flux_reservation_efficiency.png",
 			"effects": [
 				{
 					"effect": "FLUX_RESERVATION_EFFICIENCY_PERCENT",
-					"magnitude": 15
+					"magnitude": 5
 				}
 			],
 			"tags": [
@@ -12151,7 +12151,7 @@
 		{
 			"id": "broadcast_amplifiers",
 			"name": "Broadcast Amplifiers",
-			"icon": "graphics/exiledSector/tree/base/operations_center.png",
+			"icon": "graphics/exiledSector/tree/base/broadcast_amplifiers.png",
 			"tier": "NOTABLE",
 			"effects": [
 				{
@@ -12159,7 +12159,7 @@
 					"magnitude": 20
 				},
 				{
-					"effect": "AURA_RANGE_PERCENT",
+					"effect": "AURA_AREA_OF_EFFECT_PERCENT",
 					"magnitude": 15
 				}
 			],
@@ -12170,7 +12170,7 @@
 						"magnitude": 25
 					},
 					{
-						"effect": "AURA_RANGE_PERCENT",
+						"effect": "AURA_AREA_OF_EFFECT_PERCENT",
 						"magnitude": 20
 					}
 				]
@@ -12184,7 +12184,7 @@
 		{
 			"id": "partitioned_flux_banks",
 			"name": "Partitioned Flux Banks",
-			"icon": "graphics/exiledSector/tree/base/efficiency_overhaul.png",
+			"icon": "graphics/exiledSector/tree/base/partitioned_flux_banks.png",
 			"tier": "NOTABLE",
 			"effects": [
 				{
@@ -12192,7 +12192,7 @@
 					"magnitude": 40
 				},
 				{
-					"effect": "AURA_RANGE_PERCENT",
+					"effect": "AURA_AREA_OF_EFFECT_PERCENT",
 					"magnitude": -10
 				}
 			],
@@ -12203,12 +12203,444 @@
 						"magnitude": 50
 					},
 					{
-						"effect": "AURA_RANGE_PERCENT",
+						"effect": "AURA_AREA_OF_EFFECT_PERCENT",
 						"magnitude": -10
 					}
 				]
 			},
 			"flavour": "Tri-Tachyon schematics wall off a slice of the flux banks for each projector, so no emitter draws more than its share. The partitions cost the projectors some of their reach. Tri-Tachyon licenses the schematics by the cycle.",
+			"tags": [
+				"fleet_support",
+				"flux",
+				"aura"
+			]
+		},
+		{
+			"id": "greater_ballistic_weapon_damage",
+			"name": "Ballistic Weapon Damage",
+			"icon": "graphics/exiledSector/tree/base/ballistic_weapon_damage.png",
+			"effects": [
+				{
+					"effect": "BALLISTIC_WEAPON_DAMAGE_PERCENT",
+					"magnitude": 5
+				}
+			],
+			"tags": [
+				"ballistic",
+				"damage",
+				"req_ballistic"
+			]
+		},
+		{
+			"id": "lesser_ballistic_projectile_speed",
+			"name": "Ballistic Projectile Speed",
+			"icon": "graphics/exiledSector/tree/base/ballistic_projectile_speed.png",
+			"effects": [
+				{
+					"effect": "BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT",
+					"magnitude": 5
+				}
+			],
+			"tags": [
+				"ballistic",
+				"req_ballistic"
+			]
+		},
+		{
+			"id": "greater_beam_weapon_damage",
+			"name": "Beam Weapon Damage",
+			"icon": "graphics/exiledSector/tree/base/beam_weapon_damage.png",
+			"effects": [
+				{
+					"effect": "BEAM_WEAPON_DAMAGE_PERCENT",
+					"magnitude": 5
+				}
+			],
+			"tags": [
+				"beam",
+				"damage",
+				"req_beam"
+			]
+		},
+		{
+			"id": "beam_hard_flux",
+			"name": "Beam Hard Flux",
+			"icon": "graphics/exiledSector/tree/base/high_scatter_amplifier.png",
+			"effects": [
+				{
+					"effect": "BEAM_WEAPON_HARD_FLUX_PERCENT",
+					"magnitude": 3
+				}
+			],
+			"tags": [
+				"beam",
+				"req_beam"
+			]
+		},
+		{
+			"id": "non_beam_energy_range",
+			"name": "Non-Beam Energy Range",
+			"icon": "graphics/exiledSector/tree/base/ballistic_and_energy_weapon_range.png",
+			"effects": [
+				{
+					"effect": "NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT",
+					"magnitude": 5
+				}
+			],
+			"tags": [
+				"non_beam_energy",
+				"range",
+				"req_non_beam_energy"
+			]
+		},
+		{
+			"id": "lesser_energy_damage_resistance",
+			"name": "Energy Damage Resistance",
+			"icon": "graphics/exiledSector/tree/sindrian_dictat/energy_damage_resistance.png",
+			"effects": [
+				{
+					"effect": "ENERGY_DAMAGE_TAKEN_PERCENT",
+					"magnitude": -3
+				}
+			],
+			"tags": [
+				"energy_damage",
+				"damage_taken"
+			]
+		},
+		{
+			"id": "missile_maneuverability",
+			"name": "Missile Maneuverability",
+			"icon": "graphics/exiledSector/tree/base/eccm_package.png",
+			"effects": [
+				{
+					"effect": "MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT",
+					"magnitude": 5
+				}
+			],
+			"tags": [
+				"missile",
+				"req_missile"
+			]
+		},
+		{
+			"id": "missile_hitpoints",
+			"name": "Missile Hitpoints",
+			"icon": "graphics/exiledSector/tree/base/expanded_missile_racks.png",
+			"effects": [
+				{
+					"effect": "MISSILE_WEAPON_HEALTH_PERCENT",
+					"magnitude": 5
+				}
+			],
+			"tags": [
+				"missile",
+				"req_missile"
+			]
+		},
+		{
+			"id": "greater_flux_reservation_efficiency",
+			"name": "Flux Reservation Efficiency",
+			"icon": "graphics/exiledSector/tree/base/flux_reservation_efficiency.png",
+			"effects": [
+				{
+					"effect": "FLUX_RESERVATION_EFFICIENCY_PERCENT",
+					"magnitude": 8
+				}
+			],
+			"tags": [
+				"fleet_support",
+				"flux",
+				"aura"
+			]
+		},
+		{
+			"id": "networked_fire_control",
+			"name": "Networked Fire Control",
+			"icon": "graphics/exiledSector/tree/base/networked_fire_control.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT",
+					"magnitude": 10
+				},
+				{
+					"effect": "AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT",
+						"magnitude": 15
+					},
+					{
+						"effect": "AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT",
+						"magnitude": 15
+					}
+				]
+			},
+			"tags": [
+				"fleet_support",
+				"ballistic",
+				"damage",
+				"aura"
+			]
+		},
+		{
+			"id": "prismatic_cascade_emitter",
+			"name": "Prismatic Cascade Emitter",
+			"icon": "graphics/exiledSector/tree/base/prismatic_cascade_emitter.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "AURA_BEAM_WEAPON_DAMAGE_PERCENT",
+					"magnitude": 10
+				},
+				{
+					"effect": "AURA_BEAM_WEAPON_HARD_FLUX_PERCENT",
+					"magnitude": 5
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "AURA_BEAM_WEAPON_DAMAGE_PERCENT",
+						"magnitude": 15
+					},
+					{
+						"effect": "AURA_BEAM_WEAPON_HARD_FLUX_PERCENT",
+						"magnitude": 8
+					}
+				]
+			},
+			"tags": [
+				"fleet_support",
+				"beam",
+				"damage",
+				"aura"
+			]
+		},
+		{
+			"id": "cohesion_field_emitter",
+			"name": "Cohesion Field Emitter",
+			"icon": "graphics/exiledSector/tree/base/cohesion_field_emitter.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT",
+					"magnitude": 25
+				},
+				{
+					"effect": "AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT",
+						"magnitude": 35
+					},
+					{
+						"effect": "AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT",
+						"magnitude": 15
+					}
+				]
+			},
+			"tags": [
+				"fleet_support",
+				"non_beam_energy",
+				"range",
+				"aura"
+			]
+		},
+		{
+			"id": "thermal_dispersal_field",
+			"name": "Thermal Dispersal Field",
+			"icon": "graphics/exiledSector/tree/base/thermal_dispersal_field.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "AURA_ENERGY_DAMAGE_TAKEN_PERCENT",
+					"magnitude": 5
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "AURA_ENERGY_DAMAGE_TAKEN_PERCENT",
+						"magnitude": 8
+					}
+				]
+			},
+			"tags": [
+				"fleet_support",
+				"energy_damage",
+				"damage_taken",
+				"aura"
+			]
+		},
+		{
+			"id": "telemetry_uplink",
+			"name": "Telemetry Uplink",
+			"icon": "graphics/exiledSector/tree/base/telemetry_uplink.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT",
+					"magnitude": 10
+				},
+				{
+					"effect": "AURA_MISSILE_WEAPON_HEALTH_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT",
+						"magnitude": 15
+					},
+					{
+						"effect": "AURA_MISSILE_WEAPON_HEALTH_PERCENT",
+						"magnitude": 15
+					}
+				]
+			},
+			"tags": [
+				"fleet_support",
+				"missile",
+				"aura"
+			]
+		},
+		{
+			"id": "field_coil_array",
+			"name": "Field Coil Array",
+			"icon": "graphics/exiledSector/tree/base/field_coil_array.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "FLUX_RESERVATION_EFFICIENCY_PERCENT",
+					"magnitude": 12
+				},
+				{
+					"effect": "AURA_AREA_OF_EFFECT_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "FLUX_RESERVATION_EFFICIENCY_PERCENT",
+						"magnitude": 18
+					},
+					{
+						"effect": "AURA_AREA_OF_EFFECT_PERCENT",
+						"magnitude": 15
+					}
+				]
+			},
+			"tags": [
+				"fleet_support",
+				"flux",
+				"aura"
+			]
+		},
+		{
+			"id": "cold_reserve_banks",
+			"name": "Cold Reserve Banks",
+			"icon": "graphics/exiledSector/tree/base/cold_reserve_banks.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "FLUX_RESERVATION_EFFICIENCY_PERCENT",
+					"magnitude": 10
+				},
+				{
+					"effect": "FLUX_DISSIPATION_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "FLUX_RESERVATION_EFFICIENCY_PERCENT",
+						"magnitude": 15
+					},
+					{
+						"effect": "FLUX_DISSIPATION_PERCENT",
+						"magnitude": 15
+					}
+				]
+			},
+			"tags": [
+				"fleet_support",
+				"flux",
+				"aura"
+			]
+		},
+		{
+			"id": "reactor_signal_tuning",
+			"name": "Reactor Signal Tuning",
+			"icon": "graphics/exiledSector/tree/base/reactor_signal_tuning.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "FLUX_RESERVATION_EFFICIENCY_PERCENT",
+					"magnitude": 12
+				},
+				{
+					"effect": "AURA_AREA_OF_EFFECT_FLAT",
+					"magnitude": 200
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "FLUX_RESERVATION_EFFICIENCY_PERCENT",
+						"magnitude": 18
+					},
+					{
+						"effect": "AURA_AREA_OF_EFFECT_FLAT",
+						"magnitude": 300
+					}
+				]
+			},
+			"tags": [
+				"fleet_support",
+				"flux",
+				"aura"
+			]
+		},
+		{
+			"id": "tuned_projector_housings",
+			"name": "Tuned Projector Housings",
+			"icon": "graphics/exiledSector/tree/base/tuned_projector_housings.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "FLUX_RESERVATION_EFFICIENCY_PERCENT",
+					"magnitude": 10
+				},
+				{
+					"effect": "AURA_EFFECT_PERCENT",
+					"magnitude": 15
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "FLUX_RESERVATION_EFFICIENCY_PERCENT",
+						"magnitude": 15
+					},
+					{
+						"effect": "AURA_EFFECT_PERCENT",
+						"magnitude": 22
+					}
+				]
+			},
 			"tags": [
 				"fleet_support",
 				"flux",

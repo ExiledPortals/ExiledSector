@@ -40,7 +40,7 @@ class MalfunctionAuraFieldTest {
     @Test
     void auraEffectAndAuraRangeScaleTheChanceAndItsReach() {
         MalfunctionAuraListener scaledSource = auraSource(Map.of(MalfunctionAuraListener.MALFUNCTION_PERCENT_KEY, 4f,
-                AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 25f, AuraSourceListener.AURA_RANGE_PERCENT_KEY, 20f));
+                AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 25f, AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY, 20f));
         ShipAPI enemyBeyondBaseRange = enemyAt(MalfunctionAuraField.RANGE * 1.15f);
         ShipAPI enemyBeyondScaledRange = enemyAt(MalfunctionAuraField.RANGE * 1.25f);
         AuraField.ShipsNear everyone = (source, radius, filter) -> List.of(enemyBeyondBaseRange, enemyBeyondScaledRange).stream().filter(filter).toList();

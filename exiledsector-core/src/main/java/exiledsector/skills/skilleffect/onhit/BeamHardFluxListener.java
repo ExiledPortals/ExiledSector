@@ -11,9 +11,18 @@ import exiledsector.skills.skilleffect.FluxMoves;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 import org.lwjgl.util.vector.Vector2f;
 
-final class BeamHardFluxListener implements DamageDealtModifier {
+public final class BeamHardFluxListener implements DamageDealtModifier {
 
     static final String HARD_FLUX_PERCENT_KEY = "exiledSector_beamDamageHardFluxPercent";
+
+    public static void grant(ShipAPI ship, String modId, float hardFluxPercent) {
+        ship.getMutableStats().getDynamic().getMod(HARD_FLUX_PERCENT_KEY).modifyFlat(modId, hardFluxPercent);
+        SkillEffectSupport.ensureListener(ship, BeamHardFluxListener.class, listenerShip -> new BeamHardFluxListener());
+    }
+
+    public static void revoke(ShipAPI ship, String modId) {
+        ship.getMutableStats().getDynamic().getMod(HARD_FLUX_PERCENT_KEY).unmodifyFlat(modId);
+    }
 
     @Override
     public String modifyDamageDealt(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {

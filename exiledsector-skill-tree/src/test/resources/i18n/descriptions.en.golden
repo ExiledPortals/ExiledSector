@@ -172,18 +172,78 @@ effect|AUGMENTED_SYSTEM_REGEN_PERCENT|12.5	0	On hulls with Augmented Systems, <g
 effect|AUGMENTED_SYSTEM_REGEN_PERCENT|100.0	0	On hulls with Augmented Systems, <good>100%</good> increased ship system charge regeneration.
 effect|AUGMENTED_SYSTEM_REGEN_PERCENT|-10.0	0	On hulls with Augmented Systems, <good>-10%</good> increased ship system charge regeneration.
 effect|AUGMENTED_SYSTEM_REGEN_PERCENT|-12.5	0	On hulls with Augmented Systems, <good>-12.5%</good> increased ship system charge regeneration.
+effect|AURA_AREA_OF_EFFECT_FLAT|1.0	0	<good>+1</good> to area of effect of auras from this ship.
+effect|AURA_AREA_OF_EFFECT_FLAT|10.0	0	<good>+10</good> to area of effect of auras from this ship.
+effect|AURA_AREA_OF_EFFECT_FLAT|12.5	0	<good>+12.5</good> to area of effect of auras from this ship.
+effect|AURA_AREA_OF_EFFECT_FLAT|100.0	0	<good>+100</good> to area of effect of auras from this ship.
+effect|AURA_AREA_OF_EFFECT_FLAT|-10.0	0	<good>+-10</good> to area of effect of auras from this ship.
+effect|AURA_AREA_OF_EFFECT_FLAT|-12.5	0	<good>+-12.5</good> to area of effect of auras from this ship.
+effect|AURA_AREA_OF_EFFECT_PERCENT|1.0	0	<good>1%</good> increased area of effect of auras from this ship.
+effect|AURA_AREA_OF_EFFECT_PERCENT|10.0	0	<good>10%</good> increased area of effect of auras from this ship.
+effect|AURA_AREA_OF_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased area of effect of auras from this ship.
+effect|AURA_AREA_OF_EFFECT_PERCENT|100.0	0	<good>100%</good> increased area of effect of auras from this ship.
+effect|AURA_AREA_OF_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced area of effect of auras from this ship.
+effect|AURA_AREA_OF_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced area of effect of auras from this ship.
+effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|1.0	0	Nearby allies gain <good>1%</good> increased ballistic weapon damage.
+effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|10.0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
+effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> increased ballistic weapon damage.
+effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|100.0	0	Nearby allies gain <good>100%</good> increased ballistic weapon damage.
+effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> increased ballistic weapon damage.
+effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> increased ballistic weapon damage.
+effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|1.0	0	Nearby allies gain <good>1%</good> increased ballistic weapon projectile speed.
+effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|10.0	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
+effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> increased ballistic weapon projectile speed.
+effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|100.0	0	Nearby allies gain <good>100%</good> increased ballistic weapon projectile speed.
+effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> increased ballistic weapon projectile speed.
+effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> increased ballistic weapon projectile speed.
+effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|1.0	0	Nearby allies gain <good>1%</good> increased beam weapon damage.
+effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|10.0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
+effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> increased beam weapon damage.
+effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|100.0	0	Nearby allies gain <good>100%</good> increased beam weapon damage.
+effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> increased beam weapon damage.
+effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> increased beam weapon damage.
+effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|1.0	0	Nearby allies deal <good>1%</good> of their beam weapon damage to shields as hard flux.
+effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|10.0	0	Nearby allies deal <good>10%</good> of their beam weapon damage to shields as hard flux.
+effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|12.5	0	Nearby allies deal <good>12.5%</good> of their beam weapon damage to shields as hard flux.
+effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|100.0	0	Nearby allies deal <good>100%</good> of their beam weapon damage to shields as hard flux.
+effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|-10.0	0	Nearby allies deal <good>-10%</good> of their beam weapon damage to shields as hard flux.
+effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|-12.5	0	Nearby allies deal <good>-12.5%</good> of their beam weapon damage to shields as hard flux.
 effect|AURA_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of auras from this ship.
 effect|AURA_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of auras from this ship.
 effect|AURA_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of auras from this ship.
 effect|AURA_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of auras from this ship.
 effect|AURA_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of auras from this ship.
 effect|AURA_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of auras from this ship.
-effect|AURA_RANGE_PERCENT|1.0	0	<good>1%</good> increased range of auras from this ship.
-effect|AURA_RANGE_PERCENT|10.0	0	<good>10%</good> increased range of auras from this ship.
-effect|AURA_RANGE_PERCENT|12.5	0	<good>12.5%</good> increased range of auras from this ship.
-effect|AURA_RANGE_PERCENT|100.0	0	<good>100%</good> increased range of auras from this ship.
-effect|AURA_RANGE_PERCENT|-10.0	0	<bad>10%</bad> reduced range of auras from this ship.
-effect|AURA_RANGE_PERCENT|-12.5	0	<bad>12.5%</bad> reduced range of auras from this ship.
+effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|1.0	0	Nearby allies gain <good>1%</good> reduced energy damage taken.
+effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|10.0	0	Nearby allies gain <good>10%</good> reduced energy damage taken.
+effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> reduced energy damage taken.
+effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|100.0	0	Nearby allies gain <good>100%</good> reduced energy damage taken.
+effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> reduced energy damage taken.
+effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> reduced energy damage taken.
+effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|1.0	0	Nearby allies gain <good>1%</good> increased missile maneuverability.
+effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|10.0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
+effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> increased missile maneuverability.
+effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|100.0	0	Nearby allies gain <good>100%</good> increased missile maneuverability.
+effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> increased missile maneuverability.
+effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> increased missile maneuverability.
+effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|1.0	0	Nearby allies gain <good>1%</good> increased missile hitpoints.
+effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|10.0	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> increased missile hitpoints.
+effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|100.0	0	Nearby allies gain <good>100%</good> increased missile hitpoints.
+effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> increased missile hitpoints.
+effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> increased missile hitpoints.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|1.0	0	Nearby allies gain <good>1%</good> increased non-beam energy weapon projectile speed.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|10.0	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon projectile speed.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> increased non-beam energy weapon projectile speed.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|100.0	0	Nearby allies gain <good>100%</good> increased non-beam energy weapon projectile speed.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> increased non-beam energy weapon projectile speed.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> increased non-beam energy weapon projectile speed.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|1.0	0	Nearby allies gain <good>1%</good> increased non-beam energy weapon range.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|10.0	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> increased non-beam energy weapon range.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|100.0	0	Nearby allies gain <good>100%</good> increased non-beam energy weapon range.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> increased non-beam energy weapon range.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> increased non-beam energy weapon range.
 effect|AUTOFORGE_ESCORT_DRONES_FLAT|1.0	0	This ship launches <good>1</good> escort drones that stay close to it when it deploys. A destroyed drone is rebuilt after <hl>60</hl> seconds.
 effect|AUTOFORGE_ESCORT_DRONES_FLAT|10.0	0	This ship launches <good>8</good> escort drones that stay close to it when it deploys. A destroyed drone is rebuilt after <hl>60</hl> seconds.
 effect|AUTOFORGE_ESCORT_DRONES_FLAT|12.5	0	This ship launches <good>8</good> escort drones that stay close to it when it deploys. A destroyed drone is rebuilt after <hl>60</hl> seconds.
@@ -5745,16 +5805,16 @@ integrated|augmented_drive_field|CRUISER|2	0	<builtIn>15%</builtIn> less fuel co
 integrated|augmented_drive_field|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|augmented_drive_field|CAPITAL_SHIP|1	0	<good>+1</good> to max burn level.
 integrated|augmented_drive_field|CAPITAL_SHIP|2	0	<builtIn>15%</builtIn> less fuel consumption rate.
-type|aura_effect|null|0	0	<good>10%</good> increased effect of auras from this ship.
-type|aura_effect|FRIGATE|0	0	<good>10%</good> increased effect of auras from this ship.
-type|aura_effect|DESTROYER|0	0	<good>10%</good> increased effect of auras from this ship.
-type|aura_effect|CRUISER|0	0	<good>10%</good> increased effect of auras from this ship.
-type|aura_effect|CAPITAL_SHIP|0	0	<good>10%</good> increased effect of auras from this ship.
-type|aura_range|null|0	0	<good>15%</good> increased range of auras from this ship.
-type|aura_range|FRIGATE|0	0	<good>15%</good> increased range of auras from this ship.
-type|aura_range|DESTROYER|0	0	<good>15%</good> increased range of auras from this ship.
-type|aura_range|CRUISER|0	0	<good>15%</good> increased range of auras from this ship.
-type|aura_range|CAPITAL_SHIP|0	0	<good>15%</good> increased range of auras from this ship.
+type|aura_area_of_effect|null|0	0	<good>8%</good> increased area of effect of auras from this ship.
+type|aura_area_of_effect|FRIGATE|0	0	<good>8%</good> increased area of effect of auras from this ship.
+type|aura_area_of_effect|DESTROYER|0	0	<good>8%</good> increased area of effect of auras from this ship.
+type|aura_area_of_effect|CRUISER|0	0	<good>8%</good> increased area of effect of auras from this ship.
+type|aura_area_of_effect|CAPITAL_SHIP|0	0	<good>8%</good> increased area of effect of auras from this ship.
+type|aura_effect|null|0	0	<good>5%</good> increased effect of auras from this ship.
+type|aura_effect|FRIGATE|0	0	<good>5%</good> increased effect of auras from this ship.
+type|aura_effect|DESTROYER|0	0	<good>5%</good> increased effect of auras from this ship.
+type|aura_effect|CRUISER|0	0	<good>5%</good> increased effect of auras from this ship.
+type|aura_effect|CAPITAL_SHIP|0	0	<good>5%</good> increased effect of auras from this ship.
 flavour|autoforge_escorts	0	Stripping the autoforge of a drifting survey mothership teaches the crew how it builds the small drones that once guarded it, and how to keep a smaller forge running aboard a warship.
 flavourAutomated|autoforge_escorts	0	The ship's core indexes the build queue of an autoforge salvaged from a survey mothership and finds the escort drones still listed first. It leaves the order unchanged.
 type|autoforge_escorts|FRIGATE|0	0	This ship launches <good>1</good> escort drones that stay close to it when it deploys. A destroyed drone is rebuilt after <hl>60</hl> seconds.
@@ -6060,6 +6120,11 @@ type|ballistic_weapon_damage|FRIGATE|0	0	<good>3%</good> increased ballistic wea
 type|ballistic_weapon_damage|DESTROYER|0	0	<good>3%</good> increased ballistic weapon damage.
 type|ballistic_weapon_damage|CRUISER|0	0	<good>3%</good> increased ballistic weapon damage.
 type|ballistic_weapon_damage|CAPITAL_SHIP|0	0	<good>3%</good> increased ballistic weapon damage.
+type|beam_hard_flux|null|0	0	<good>3%</good> of beam weapon damage to shields is dealt as hard flux.
+type|beam_hard_flux|FRIGATE|0	0	<good>3%</good> of beam weapon damage to shields is dealt as hard flux.
+type|beam_hard_flux|DESTROYER|0	0	<good>3%</good> of beam weapon damage to shields is dealt as hard flux.
+type|beam_hard_flux|CRUISER|0	0	<good>3%</good> of beam weapon damage to shields is dealt as hard flux.
+type|beam_hard_flux|CAPITAL_SHIP|0	0	<good>3%</good> of beam weapon damage to shields is dealt as hard flux.
 flavour|beam_or_non_beam_energy_weapon_damage	0	Emitter coils salvaged from Remnant wrecks can be wound for a steady beam or a hard pulse, but not both. Remnant drones never seem to need the choice.
 type|beam_weapon_damage|null|0	0	<good>3%</good> increased beam weapon damage.
 type|beam_weapon_damage|FRIGATE|0	0	<good>3%</good> increased beam weapon damage.
@@ -6342,60 +6407,60 @@ integrated|borrowed_grace|CAPITAL_SHIP|3	1	<bad>20%</bad> reduced weapon and eng
 integrated|borrowed_grace|CAPITAL_SHIP|4	1	No longer grants <good>20%</good> more damage taken by shields.
 flavour|broadcast_amplifiers	0	Hegemony flagships carry broadcast arrays built to reach an entire battle line. One pulled from a scrapped Onslaught fits along the ship's spine after a long argument with the bulkheads. Its maintenance manual runs to four volumes, three of them requisition forms.
 type|broadcast_amplifiers|null|0	0	<good>20%</good> increased effect of auras from this ship.
-type|broadcast_amplifiers|null|1	0	<good>15%</good> increased range of auras from this ship.
+type|broadcast_amplifiers|null|1	0	<good>15%</good> increased area of effect of auras from this ship.
 type|broadcast_amplifiers|FRIGATE|0	0	<good>20%</good> increased effect of auras from this ship.
-type|broadcast_amplifiers|FRIGATE|1	0	<good>15%</good> increased range of auras from this ship.
+type|broadcast_amplifiers|FRIGATE|1	0	<good>15%</good> increased area of effect of auras from this ship.
 type|broadcast_amplifiers|DESTROYER|0	0	<good>20%</good> increased effect of auras from this ship.
-type|broadcast_amplifiers|DESTROYER|1	0	<good>15%</good> increased range of auras from this ship.
+type|broadcast_amplifiers|DESTROYER|1	0	<good>15%</good> increased area of effect of auras from this ship.
 type|broadcast_amplifiers|CRUISER|0	0	<good>20%</good> increased effect of auras from this ship.
-type|broadcast_amplifiers|CRUISER|1	0	<good>15%</good> increased range of auras from this ship.
+type|broadcast_amplifiers|CRUISER|1	0	<good>15%</good> increased area of effect of auras from this ship.
 type|broadcast_amplifiers|CAPITAL_SHIP|0	0	<good>20%</good> increased effect of auras from this ship.
-type|broadcast_amplifiers|CAPITAL_SHIP|1	0	<good>15%</good> increased range of auras from this ship.
+type|broadcast_amplifiers|CAPITAL_SHIP|1	0	<good>15%</good> increased area of effect of auras from this ship.
 integrable|broadcast_amplifiers|null|0	0	<good>20%</good> increased effect of auras from this ship.
-integrable|broadcast_amplifiers|null|1	0	<good>15%</good> increased range of auras from this ship.
+integrable|broadcast_amplifiers|null|1	0	<good>15%</good> increased area of effect of auras from this ship.
 integrable|broadcast_amplifiers|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|broadcast_amplifiers|null|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|broadcast_amplifiers|null|4	0	Instead grants <builtIn>25%</builtIn> increased effect of auras from this ship.
-integrable|broadcast_amplifiers|null|5	0	Instead grants <builtIn>20%</builtIn> increased range of auras from this ship.
+integrable|broadcast_amplifiers|null|5	0	Instead grants <builtIn>20%</builtIn> increased area of effect of auras from this ship.
 integrable|broadcast_amplifiers|FRIGATE|0	0	<good>20%</good> increased effect of auras from this ship.
-integrable|broadcast_amplifiers|FRIGATE|1	0	<good>15%</good> increased range of auras from this ship.
+integrable|broadcast_amplifiers|FRIGATE|1	0	<good>15%</good> increased area of effect of auras from this ship.
 integrable|broadcast_amplifiers|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|broadcast_amplifiers|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|broadcast_amplifiers|FRIGATE|4	0	Instead grants <builtIn>25%</builtIn> increased effect of auras from this ship.
-integrable|broadcast_amplifiers|FRIGATE|5	0	Instead grants <builtIn>20%</builtIn> increased range of auras from this ship.
+integrable|broadcast_amplifiers|FRIGATE|5	0	Instead grants <builtIn>20%</builtIn> increased area of effect of auras from this ship.
 integrable|broadcast_amplifiers|DESTROYER|0	0	<good>20%</good> increased effect of auras from this ship.
-integrable|broadcast_amplifiers|DESTROYER|1	0	<good>15%</good> increased range of auras from this ship.
+integrable|broadcast_amplifiers|DESTROYER|1	0	<good>15%</good> increased area of effect of auras from this ship.
 integrable|broadcast_amplifiers|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|broadcast_amplifiers|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|broadcast_amplifiers|DESTROYER|4	0	Instead grants <builtIn>25%</builtIn> increased effect of auras from this ship.
-integrable|broadcast_amplifiers|DESTROYER|5	0	Instead grants <builtIn>20%</builtIn> increased range of auras from this ship.
+integrable|broadcast_amplifiers|DESTROYER|5	0	Instead grants <builtIn>20%</builtIn> increased area of effect of auras from this ship.
 integrable|broadcast_amplifiers|CRUISER|0	0	<good>20%</good> increased effect of auras from this ship.
-integrable|broadcast_amplifiers|CRUISER|1	0	<good>15%</good> increased range of auras from this ship.
+integrable|broadcast_amplifiers|CRUISER|1	0	<good>15%</good> increased area of effect of auras from this ship.
 integrable|broadcast_amplifiers|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|broadcast_amplifiers|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|broadcast_amplifiers|CRUISER|4	0	Instead grants <builtIn>25%</builtIn> increased effect of auras from this ship.
-integrable|broadcast_amplifiers|CRUISER|5	0	Instead grants <builtIn>20%</builtIn> increased range of auras from this ship.
+integrable|broadcast_amplifiers|CRUISER|5	0	Instead grants <builtIn>20%</builtIn> increased area of effect of auras from this ship.
 integrable|broadcast_amplifiers|CAPITAL_SHIP|0	0	<good>20%</good> increased effect of auras from this ship.
-integrable|broadcast_amplifiers|CAPITAL_SHIP|1	0	<good>15%</good> increased range of auras from this ship.
+integrable|broadcast_amplifiers|CAPITAL_SHIP|1	0	<good>15%</good> increased area of effect of auras from this ship.
 integrable|broadcast_amplifiers|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|broadcast_amplifiers|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|broadcast_amplifiers|CAPITAL_SHIP|4	0	Instead grants <builtIn>25%</builtIn> increased effect of auras from this ship.
-integrable|broadcast_amplifiers|CAPITAL_SHIP|5	0	Instead grants <builtIn>20%</builtIn> increased range of auras from this ship.
+integrable|broadcast_amplifiers|CAPITAL_SHIP|5	0	Instead grants <builtIn>20%</builtIn> increased area of effect of auras from this ship.
 integrated|broadcast_amplifiers|null|0	0	<builtIn>Integrated</builtIn>
 integrated|broadcast_amplifiers|null|1	0	<builtIn>25%</builtIn> increased effect of auras from this ship.
-integrated|broadcast_amplifiers|null|2	0	<builtIn>20%</builtIn> increased range of auras from this ship.
+integrated|broadcast_amplifiers|null|2	0	<builtIn>20%</builtIn> increased area of effect of auras from this ship.
 integrated|broadcast_amplifiers|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|broadcast_amplifiers|FRIGATE|1	0	<builtIn>25%</builtIn> increased effect of auras from this ship.
-integrated|broadcast_amplifiers|FRIGATE|2	0	<builtIn>20%</builtIn> increased range of auras from this ship.
+integrated|broadcast_amplifiers|FRIGATE|2	0	<builtIn>20%</builtIn> increased area of effect of auras from this ship.
 integrated|broadcast_amplifiers|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|broadcast_amplifiers|DESTROYER|1	0	<builtIn>25%</builtIn> increased effect of auras from this ship.
-integrated|broadcast_amplifiers|DESTROYER|2	0	<builtIn>20%</builtIn> increased range of auras from this ship.
+integrated|broadcast_amplifiers|DESTROYER|2	0	<builtIn>20%</builtIn> increased area of effect of auras from this ship.
 integrated|broadcast_amplifiers|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|broadcast_amplifiers|CRUISER|1	0	<builtIn>25%</builtIn> increased effect of auras from this ship.
-integrated|broadcast_amplifiers|CRUISER|2	0	<builtIn>20%</builtIn> increased range of auras from this ship.
+integrated|broadcast_amplifiers|CRUISER|2	0	<builtIn>20%</builtIn> increased area of effect of auras from this ship.
 integrated|broadcast_amplifiers|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|broadcast_amplifiers|CAPITAL_SHIP|1	0	<builtIn>25%</builtIn> increased effect of auras from this ship.
-integrated|broadcast_amplifiers|CAPITAL_SHIP|2	0	<builtIn>20%</builtIn> increased range of auras from this ship.
+integrated|broadcast_amplifiers|CAPITAL_SHIP|2	0	<builtIn>20%</builtIn> increased area of effect of auras from this ship.
 type|cargo_capacity|FRIGATE|0	0	<good>+5</good> to cargo capacity.
 type|cargo_capacity|DESTROYER|0	0	<good>+15</good> to cargo capacity.
 type|cargo_capacity|CRUISER|0	0	<good>+25</good> to cargo capacity.
@@ -6624,6 +6689,116 @@ integrated|coalition_flight_doctrine|CRUISER|2	0	Strikecraft launched from this 
 integrated|coalition_flight_doctrine|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|coalition_flight_doctrine|CAPITAL_SHIP|1	0	When this ship deploys, its wings that share a role lend each other strikecraft. Each wing keeps at least <hl>1</hl> of its own strikecraft and fills the rest of its normal wing size with up to <good>1</good> of every other strikecraft type in its group. All its wings use the engagement range of its longest-ranged wing. Strikecraft in each group fly at the group's average top speed.
 integrated|coalition_flight_doctrine|CAPITAL_SHIP|2	0	Strikecraft launched from this ship have <builtIn>15%</builtIn> less damage taken.
+type|cohesion_field_emitter|null|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
+type|cohesion_field_emitter|null|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
+type|cohesion_field_emitter|FRIGATE|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
+type|cohesion_field_emitter|FRIGATE|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
+type|cohesion_field_emitter|DESTROYER|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
+type|cohesion_field_emitter|DESTROYER|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
+type|cohesion_field_emitter|CRUISER|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
+type|cohesion_field_emitter|CRUISER|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
+type|cohesion_field_emitter|CAPITAL_SHIP|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
+type|cohesion_field_emitter|CAPITAL_SHIP|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
+integrable|cohesion_field_emitter|null|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
+integrable|cohesion_field_emitter|null|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
+integrable|cohesion_field_emitter|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cohesion_field_emitter|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cohesion_field_emitter|null|4	0	Instead grants: Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
+integrable|cohesion_field_emitter|null|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
+integrable|cohesion_field_emitter|FRIGATE|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
+integrable|cohesion_field_emitter|FRIGATE|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
+integrable|cohesion_field_emitter|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cohesion_field_emitter|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cohesion_field_emitter|FRIGATE|4	0	Instead grants: Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
+integrable|cohesion_field_emitter|FRIGATE|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
+integrable|cohesion_field_emitter|DESTROYER|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
+integrable|cohesion_field_emitter|DESTROYER|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
+integrable|cohesion_field_emitter|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cohesion_field_emitter|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cohesion_field_emitter|DESTROYER|4	0	Instead grants: Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
+integrable|cohesion_field_emitter|DESTROYER|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
+integrable|cohesion_field_emitter|CRUISER|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
+integrable|cohesion_field_emitter|CRUISER|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
+integrable|cohesion_field_emitter|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cohesion_field_emitter|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cohesion_field_emitter|CRUISER|4	0	Instead grants: Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
+integrable|cohesion_field_emitter|CRUISER|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
+integrable|cohesion_field_emitter|CAPITAL_SHIP|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
+integrable|cohesion_field_emitter|CAPITAL_SHIP|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
+integrable|cohesion_field_emitter|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cohesion_field_emitter|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cohesion_field_emitter|CAPITAL_SHIP|4	0	Instead grants: Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
+integrable|cohesion_field_emitter|CAPITAL_SHIP|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
+integrated|cohesion_field_emitter|null|0	0	<builtIn>Integrated</builtIn>
+integrated|cohesion_field_emitter|null|1	0	Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
+integrated|cohesion_field_emitter|null|2	0	Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
+integrated|cohesion_field_emitter|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|cohesion_field_emitter|FRIGATE|1	0	Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
+integrated|cohesion_field_emitter|FRIGATE|2	0	Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
+integrated|cohesion_field_emitter|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|cohesion_field_emitter|DESTROYER|1	0	Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
+integrated|cohesion_field_emitter|DESTROYER|2	0	Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
+integrated|cohesion_field_emitter|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|cohesion_field_emitter|CRUISER|1	0	Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
+integrated|cohesion_field_emitter|CRUISER|2	0	Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
+integrated|cohesion_field_emitter|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|cohesion_field_emitter|CAPITAL_SHIP|1	0	Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
+integrated|cohesion_field_emitter|CAPITAL_SHIP|2	0	Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
+type|cold_reserve_banks|null|0	0	<good>10%</good> increased flux reservation efficiency.
+type|cold_reserve_banks|null|1	0	<good>10%</good> increased flux dissipation.
+type|cold_reserve_banks|FRIGATE|0	0	<good>10%</good> increased flux reservation efficiency.
+type|cold_reserve_banks|FRIGATE|1	0	<good>10%</good> increased flux dissipation.
+type|cold_reserve_banks|DESTROYER|0	0	<good>10%</good> increased flux reservation efficiency.
+type|cold_reserve_banks|DESTROYER|1	0	<good>10%</good> increased flux dissipation.
+type|cold_reserve_banks|CRUISER|0	0	<good>10%</good> increased flux reservation efficiency.
+type|cold_reserve_banks|CRUISER|1	0	<good>10%</good> increased flux dissipation.
+type|cold_reserve_banks|CAPITAL_SHIP|0	0	<good>10%</good> increased flux reservation efficiency.
+type|cold_reserve_banks|CAPITAL_SHIP|1	0	<good>10%</good> increased flux dissipation.
+integrable|cold_reserve_banks|null|0	0	<good>10%</good> increased flux reservation efficiency.
+integrable|cold_reserve_banks|null|1	0	<good>10%</good> increased flux dissipation.
+integrable|cold_reserve_banks|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cold_reserve_banks|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cold_reserve_banks|null|4	0	Instead grants <builtIn>15%</builtIn> increased flux reservation efficiency.
+integrable|cold_reserve_banks|null|5	0	Instead grants <builtIn>15%</builtIn> increased flux dissipation.
+integrable|cold_reserve_banks|FRIGATE|0	0	<good>10%</good> increased flux reservation efficiency.
+integrable|cold_reserve_banks|FRIGATE|1	0	<good>10%</good> increased flux dissipation.
+integrable|cold_reserve_banks|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cold_reserve_banks|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cold_reserve_banks|FRIGATE|4	0	Instead grants <builtIn>15%</builtIn> increased flux reservation efficiency.
+integrable|cold_reserve_banks|FRIGATE|5	0	Instead grants <builtIn>15%</builtIn> increased flux dissipation.
+integrable|cold_reserve_banks|DESTROYER|0	0	<good>10%</good> increased flux reservation efficiency.
+integrable|cold_reserve_banks|DESTROYER|1	0	<good>10%</good> increased flux dissipation.
+integrable|cold_reserve_banks|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cold_reserve_banks|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cold_reserve_banks|DESTROYER|4	0	Instead grants <builtIn>15%</builtIn> increased flux reservation efficiency.
+integrable|cold_reserve_banks|DESTROYER|5	0	Instead grants <builtIn>15%</builtIn> increased flux dissipation.
+integrable|cold_reserve_banks|CRUISER|0	0	<good>10%</good> increased flux reservation efficiency.
+integrable|cold_reserve_banks|CRUISER|1	0	<good>10%</good> increased flux dissipation.
+integrable|cold_reserve_banks|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cold_reserve_banks|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cold_reserve_banks|CRUISER|4	0	Instead grants <builtIn>15%</builtIn> increased flux reservation efficiency.
+integrable|cold_reserve_banks|CRUISER|5	0	Instead grants <builtIn>15%</builtIn> increased flux dissipation.
+integrable|cold_reserve_banks|CAPITAL_SHIP|0	0	<good>10%</good> increased flux reservation efficiency.
+integrable|cold_reserve_banks|CAPITAL_SHIP|1	0	<good>10%</good> increased flux dissipation.
+integrable|cold_reserve_banks|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|cold_reserve_banks|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|cold_reserve_banks|CAPITAL_SHIP|4	0	Instead grants <builtIn>15%</builtIn> increased flux reservation efficiency.
+integrable|cold_reserve_banks|CAPITAL_SHIP|5	0	Instead grants <builtIn>15%</builtIn> increased flux dissipation.
+integrated|cold_reserve_banks|null|0	0	<builtIn>Integrated</builtIn>
+integrated|cold_reserve_banks|null|1	0	<builtIn>15%</builtIn> increased flux reservation efficiency.
+integrated|cold_reserve_banks|null|2	0	<builtIn>15%</builtIn> increased flux dissipation.
+integrated|cold_reserve_banks|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|cold_reserve_banks|FRIGATE|1	0	<builtIn>15%</builtIn> increased flux reservation efficiency.
+integrated|cold_reserve_banks|FRIGATE|2	0	<builtIn>15%</builtIn> increased flux dissipation.
+integrated|cold_reserve_banks|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|cold_reserve_banks|DESTROYER|1	0	<builtIn>15%</builtIn> increased flux reservation efficiency.
+integrated|cold_reserve_banks|DESTROYER|2	0	<builtIn>15%</builtIn> increased flux dissipation.
+integrated|cold_reserve_banks|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|cold_reserve_banks|CRUISER|1	0	<builtIn>15%</builtIn> increased flux reservation efficiency.
+integrated|cold_reserve_banks|CRUISER|2	0	<builtIn>15%</builtIn> increased flux dissipation.
+integrated|cold_reserve_banks|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|cold_reserve_banks|CAPITAL_SHIP|1	0	<builtIn>15%</builtIn> increased flux reservation efficiency.
+integrated|cold_reserve_banks|CAPITAL_SHIP|2	0	<builtIn>15%</builtIn> increased flux dissipation.
 type|combat_readiness|null|0	0	<good>2%</good> increased maximum combat readiness.
 type|combat_readiness|FRIGATE|0	0	<good>2%</good> increased maximum combat readiness.
 type|combat_readiness|DESTROYER|0	0	<good>2%</good> increased maximum combat readiness.
@@ -10176,6 +10351,61 @@ integrated|feed_the_forges|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|feed_the_forges|CRUISER|1	0	After each battle your fleet wins, it salvages supplies equal to <builtIn>15%</builtIn> of the deployment points of the enemy ships it defeated.
 integrated|feed_the_forges|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|feed_the_forges|CAPITAL_SHIP|1	0	After each battle your fleet wins, it salvages supplies equal to <builtIn>15%</builtIn> of the deployment points of the enemy ships it defeated.
+type|field_coil_array|null|0	0	<good>12%</good> increased flux reservation efficiency.
+type|field_coil_array|null|1	0	<good>10%</good> increased area of effect of auras from this ship.
+type|field_coil_array|FRIGATE|0	0	<good>12%</good> increased flux reservation efficiency.
+type|field_coil_array|FRIGATE|1	0	<good>10%</good> increased area of effect of auras from this ship.
+type|field_coil_array|DESTROYER|0	0	<good>12%</good> increased flux reservation efficiency.
+type|field_coil_array|DESTROYER|1	0	<good>10%</good> increased area of effect of auras from this ship.
+type|field_coil_array|CRUISER|0	0	<good>12%</good> increased flux reservation efficiency.
+type|field_coil_array|CRUISER|1	0	<good>10%</good> increased area of effect of auras from this ship.
+type|field_coil_array|CAPITAL_SHIP|0	0	<good>12%</good> increased flux reservation efficiency.
+type|field_coil_array|CAPITAL_SHIP|1	0	<good>10%</good> increased area of effect of auras from this ship.
+integrable|field_coil_array|null|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|field_coil_array|null|1	0	<good>10%</good> increased area of effect of auras from this ship.
+integrable|field_coil_array|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|field_coil_array|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|field_coil_array|null|4	0	Instead grants <builtIn>18%</builtIn> increased flux reservation efficiency.
+integrable|field_coil_array|null|5	0	Instead grants <builtIn>15%</builtIn> increased area of effect of auras from this ship.
+integrable|field_coil_array|FRIGATE|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|field_coil_array|FRIGATE|1	0	<good>10%</good> increased area of effect of auras from this ship.
+integrable|field_coil_array|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|field_coil_array|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|field_coil_array|FRIGATE|4	0	Instead grants <builtIn>18%</builtIn> increased flux reservation efficiency.
+integrable|field_coil_array|FRIGATE|5	0	Instead grants <builtIn>15%</builtIn> increased area of effect of auras from this ship.
+integrable|field_coil_array|DESTROYER|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|field_coil_array|DESTROYER|1	0	<good>10%</good> increased area of effect of auras from this ship.
+integrable|field_coil_array|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|field_coil_array|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|field_coil_array|DESTROYER|4	0	Instead grants <builtIn>18%</builtIn> increased flux reservation efficiency.
+integrable|field_coil_array|DESTROYER|5	0	Instead grants <builtIn>15%</builtIn> increased area of effect of auras from this ship.
+integrable|field_coil_array|CRUISER|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|field_coil_array|CRUISER|1	0	<good>10%</good> increased area of effect of auras from this ship.
+integrable|field_coil_array|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|field_coil_array|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|field_coil_array|CRUISER|4	0	Instead grants <builtIn>18%</builtIn> increased flux reservation efficiency.
+integrable|field_coil_array|CRUISER|5	0	Instead grants <builtIn>15%</builtIn> increased area of effect of auras from this ship.
+integrable|field_coil_array|CAPITAL_SHIP|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|field_coil_array|CAPITAL_SHIP|1	0	<good>10%</good> increased area of effect of auras from this ship.
+integrable|field_coil_array|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|field_coil_array|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|field_coil_array|CAPITAL_SHIP|4	0	Instead grants <builtIn>18%</builtIn> increased flux reservation efficiency.
+integrable|field_coil_array|CAPITAL_SHIP|5	0	Instead grants <builtIn>15%</builtIn> increased area of effect of auras from this ship.
+integrated|field_coil_array|null|0	0	<builtIn>Integrated</builtIn>
+integrated|field_coil_array|null|1	0	<builtIn>18%</builtIn> increased flux reservation efficiency.
+integrated|field_coil_array|null|2	0	<builtIn>15%</builtIn> increased area of effect of auras from this ship.
+integrated|field_coil_array|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|field_coil_array|FRIGATE|1	0	<builtIn>18%</builtIn> increased flux reservation efficiency.
+integrated|field_coil_array|FRIGATE|2	0	<builtIn>15%</builtIn> increased area of effect of auras from this ship.
+integrated|field_coil_array|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|field_coil_array|DESTROYER|1	0	<builtIn>18%</builtIn> increased flux reservation efficiency.
+integrated|field_coil_array|DESTROYER|2	0	<builtIn>15%</builtIn> increased area of effect of auras from this ship.
+integrated|field_coil_array|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|field_coil_array|CRUISER|1	0	<builtIn>18%</builtIn> increased flux reservation efficiency.
+integrated|field_coil_array|CRUISER|2	0	<builtIn>15%</builtIn> increased area of effect of auras from this ship.
+integrated|field_coil_array|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|field_coil_array|CAPITAL_SHIP|1	0	<builtIn>18%</builtIn> increased flux reservation efficiency.
+integrated|field_coil_array|CAPITAL_SHIP|2	0	<builtIn>15%</builtIn> increased area of effect of auras from this ship.
 flavour|field_repair_nanites	0	Embeds pre-programmed nanite clusters throughout the ship that activate in response to hull damage. Despite its obvious utility, this technology is rarely used by anyone aside from the most desperate pirate or freebooter captains. The damaged areas of the ship are rebuilt haphazardly, creating growing incompatibilities with surviving systems.
 type|field_repair_nanites|null|0	0	Repairs <good>1%</good> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 type-detail|field_repair_nanites|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Adaptive Entropy Arrester</hullmod>\n• <hullmod>Immanence Engine</hullmod>\n• <hullmod>Field Repair Nanites</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Adaptive Entropy Arrester</node>
@@ -10549,11 +10779,11 @@ integrated|flux_overdrive|CRUISER|2	0	Up to <bad>30%</bad> more ballistic and en
 integrated|flux_overdrive|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|flux_overdrive|CAPITAL_SHIP|1	0	Up to <builtIn>45%</builtIn> more ballistic and energy weapon damage, scaling with flux level.
 integrated|flux_overdrive|CAPITAL_SHIP|2	0	Up to <bad>30%</bad> more ballistic and energy weapon flux cost, scaling with flux level.
-type|flux_reservation_efficiency|null|0	0	<good>15%</good> increased flux reservation efficiency.
-type|flux_reservation_efficiency|FRIGATE|0	0	<good>15%</good> increased flux reservation efficiency.
-type|flux_reservation_efficiency|DESTROYER|0	0	<good>15%</good> increased flux reservation efficiency.
-type|flux_reservation_efficiency|CRUISER|0	0	<good>15%</good> increased flux reservation efficiency.
-type|flux_reservation_efficiency|CAPITAL_SHIP|0	0	<good>15%</good> increased flux reservation efficiency.
+type|flux_reservation_efficiency|null|0	0	<good>5%</good> increased flux reservation efficiency.
+type|flux_reservation_efficiency|FRIGATE|0	0	<good>5%</good> increased flux reservation efficiency.
+type|flux_reservation_efficiency|DESTROYER|0	0	<good>5%</good> increased flux reservation efficiency.
+type|flux_reservation_efficiency|CRUISER|0	0	<good>5%</good> increased flux reservation efficiency.
+type|flux_reservation_efficiency|CAPITAL_SHIP|0	0	<good>5%</good> increased flux reservation efficiency.
 flavour|flux_shunt_coupling	0	Fleet warships vent excess flux through a dedicated shunt that locks out every weapon while it runs. Your engineers piece together a smaller shunt from a captured IX hull and couple it to this ship's system trigger. It vents far less than the original, but the guns stay online.
 flavourAutomated|flux_shunt_coupling	0	Fleet warships vent excess flux through a dedicated shunt that locks out every weapon while it runs. The ship's core measures one on a captured IX hull and has the refit crew couple a smaller copy to its own system trigger. The core sees no reason for its guns to fall silent.
 type|flux_shunt_coupling|null|0	0	When this ship's system activates:\n• Vents <good>25%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
@@ -11001,6 +11231,21 @@ integrated|grand_entrance|CRUISER|2	0	<good>10%</good> increased time flow.
 integrated|grand_entrance|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|grand_entrance|CAPITAL_SHIP|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <good>+50</good> to top speed.
 integrated|grand_entrance|CAPITAL_SHIP|2	0	<good>10%</good> increased time flow.
+type|greater_ballistic_weapon_damage|null|0	0	<good>5%</good> increased ballistic weapon damage.
+type|greater_ballistic_weapon_damage|FRIGATE|0	0	<good>5%</good> increased ballistic weapon damage.
+type|greater_ballistic_weapon_damage|DESTROYER|0	0	<good>5%</good> increased ballistic weapon damage.
+type|greater_ballistic_weapon_damage|CRUISER|0	0	<good>5%</good> increased ballistic weapon damage.
+type|greater_ballistic_weapon_damage|CAPITAL_SHIP|0	0	<good>5%</good> increased ballistic weapon damage.
+type|greater_beam_weapon_damage|null|0	0	<good>5%</good> increased beam weapon damage.
+type|greater_beam_weapon_damage|FRIGATE|0	0	<good>5%</good> increased beam weapon damage.
+type|greater_beam_weapon_damage|DESTROYER|0	0	<good>5%</good> increased beam weapon damage.
+type|greater_beam_weapon_damage|CRUISER|0	0	<good>5%</good> increased beam weapon damage.
+type|greater_beam_weapon_damage|CAPITAL_SHIP|0	0	<good>5%</good> increased beam weapon damage.
+type|greater_flux_reservation_efficiency|null|0	0	<good>8%</good> increased flux reservation efficiency.
+type|greater_flux_reservation_efficiency|FRIGATE|0	0	<good>8%</good> increased flux reservation efficiency.
+type|greater_flux_reservation_efficiency|DESTROYER|0	0	<good>8%</good> increased flux reservation efficiency.
+type|greater_flux_reservation_efficiency|CRUISER|0	0	<good>8%</good> increased flux reservation efficiency.
+type|greater_flux_reservation_efficiency|CAPITAL_SHIP|0	0	<good>8%</good> increased flux reservation efficiency.
 flavour|greater_high_tech_affinity	0	Flux lattices stripped from Remnant drones are a generation ahead of anything in the Tri-Tachyon catalogue. Tri-Tachyon is said to disagree.
 type|greater_high_tech_affinity|null|0	0	<good>+10</good> to High Tech Affinity.
 type|greater_high_tech_affinity|FRIGATE|0	0	<good>+10</good> to High Tech Affinity.
@@ -12940,6 +13185,16 @@ type|less_emp_damage_taken|FRIGATE|0	1	<bad>20%</bad> less EMP damage taken.
 type|less_emp_damage_taken|DESTROYER|0	1	<bad>20%</bad> less EMP damage taken.
 type|less_emp_damage_taken|CRUISER|0	1	<bad>20%</bad> less EMP damage taken.
 type|less_emp_damage_taken|CAPITAL_SHIP|0	1	<bad>20%</bad> less EMP damage taken.
+type|lesser_ballistic_projectile_speed|null|0	0	<good>5%</good> increased ballistic weapon projectile speed.
+type|lesser_ballistic_projectile_speed|FRIGATE|0	0	<good>5%</good> increased ballistic weapon projectile speed.
+type|lesser_ballistic_projectile_speed|DESTROYER|0	0	<good>5%</good> increased ballistic weapon projectile speed.
+type|lesser_ballistic_projectile_speed|CRUISER|0	0	<good>5%</good> increased ballistic weapon projectile speed.
+type|lesser_ballistic_projectile_speed|CAPITAL_SHIP|0	0	<good>5%</good> increased ballistic weapon projectile speed.
+type|lesser_energy_damage_resistance|null|0	1	<bad>3%</bad> reduced energy damage taken.
+type|lesser_energy_damage_resistance|FRIGATE|0	1	<bad>3%</bad> reduced energy damage taken.
+type|lesser_energy_damage_resistance|DESTROYER|0	1	<bad>3%</bad> reduced energy damage taken.
+type|lesser_energy_damage_resistance|CRUISER|0	1	<bad>3%</bad> reduced energy damage taken.
+type|lesser_energy_damage_resistance|CAPITAL_SHIP|0	1	<bad>3%</bad> reduced energy damage taken.
 flavour|lions_gaze	0	Diktat propaganda insists that the Lion's gaze falls on every citizen at once, and the engineer-technicians of the Lion's Guard took the slogan literally. Studying the Executors they refit teaches the crew to split this ship's beams across the target and the enemy ships around it.
 flavourAutomated|lions_gaze	0	Diktat propaganda insists that the Lion's gaze falls on every citizen at once, and the engineer-technicians of the Lion's Guard took the slogan literally. The ship's core records how a Lion's Guard Executor divides its beams across a target and the ships around it, and splits its own the same way. It does not record the slogan.
 type|lions_gaze|null|0	0	Beam weapon hits split their damage evenly across the target and up to <good>1</good> additional nearby enemy ship. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
@@ -13748,6 +14003,16 @@ integrated|missile_autoloader|CRUISER|2	1	Reloaded weapons can't fire for <built
 integrated|missile_autoloader|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|missile_autoloader|CAPITAL_SHIP|1	0	Small missile weapons in small missile mounts reload when they run out of ammo, drawing on <good>100%</good> of Missile Autoloader's shared reload capacity.
 integrated|missile_autoloader|CAPITAL_SHIP|2	1	Reloaded weapons can't fire for <builtIn>5</builtIn> seconds.
+type|missile_hitpoints|null|0	0	<good>5%</good> increased missile hitpoints.
+type|missile_hitpoints|FRIGATE|0	0	<good>5%</good> increased missile hitpoints.
+type|missile_hitpoints|DESTROYER|0	0	<good>5%</good> increased missile hitpoints.
+type|missile_hitpoints|CRUISER|0	0	<good>5%</good> increased missile hitpoints.
+type|missile_hitpoints|CAPITAL_SHIP|0	0	<good>5%</good> increased missile hitpoints.
+type|missile_maneuverability|null|0	0	<good>5%</good> increased missile maneuverability.
+type|missile_maneuverability|FRIGATE|0	0	<good>5%</good> increased missile maneuverability.
+type|missile_maneuverability|DESTROYER|0	0	<good>5%</good> increased missile maneuverability.
+type|missile_maneuverability|CRUISER|0	0	<good>5%</good> increased missile maneuverability.
+type|missile_maneuverability|CAPITAL_SHIP|0	0	<good>5%</good> increased missile maneuverability.
 flavour|missile_prefabricator	0	The crew fills every spare corridor with prefabricated missiles before deployment and tears out the reload machinery to make room for more.
 flavourAutomated|missile_prefabricator	0	The ship's core prefabricates missiles before each battle and stacks them wherever its hull has space. It records no plan to reload.
 type-detail|missile_prefabricator|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Missile Prefabricator</hullmod>
@@ -14073,6 +14338,61 @@ integrated|navy_heartbeat|CRUISER|2	0	<builtIn>+1</builtIn> to max burn level.
 integrated|navy_heartbeat|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|navy_heartbeat|CAPITAL_SHIP|1	0	<good>3%</good> more ballistic weapon damage for every burn level this ship has above its hull's default.
 integrated|navy_heartbeat|CAPITAL_SHIP|2	0	<builtIn>+1</builtIn> to max burn level.
+type|networked_fire_control|null|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
+type|networked_fire_control|null|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
+type|networked_fire_control|FRIGATE|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
+type|networked_fire_control|FRIGATE|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
+type|networked_fire_control|DESTROYER|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
+type|networked_fire_control|DESTROYER|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
+type|networked_fire_control|CRUISER|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
+type|networked_fire_control|CRUISER|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
+type|networked_fire_control|CAPITAL_SHIP|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
+type|networked_fire_control|CAPITAL_SHIP|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
+integrable|networked_fire_control|null|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
+integrable|networked_fire_control|null|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
+integrable|networked_fire_control|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|networked_fire_control|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|networked_fire_control|null|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
+integrable|networked_fire_control|null|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
+integrable|networked_fire_control|FRIGATE|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
+integrable|networked_fire_control|FRIGATE|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
+integrable|networked_fire_control|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|networked_fire_control|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|networked_fire_control|FRIGATE|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
+integrable|networked_fire_control|FRIGATE|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
+integrable|networked_fire_control|DESTROYER|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
+integrable|networked_fire_control|DESTROYER|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
+integrable|networked_fire_control|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|networked_fire_control|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|networked_fire_control|DESTROYER|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
+integrable|networked_fire_control|DESTROYER|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
+integrable|networked_fire_control|CRUISER|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
+integrable|networked_fire_control|CRUISER|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
+integrable|networked_fire_control|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|networked_fire_control|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|networked_fire_control|CRUISER|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
+integrable|networked_fire_control|CRUISER|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
+integrable|networked_fire_control|CAPITAL_SHIP|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
+integrable|networked_fire_control|CAPITAL_SHIP|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
+integrable|networked_fire_control|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|networked_fire_control|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|networked_fire_control|CAPITAL_SHIP|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
+integrable|networked_fire_control|CAPITAL_SHIP|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
+integrated|networked_fire_control|null|0	0	<builtIn>Integrated</builtIn>
+integrated|networked_fire_control|null|1	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
+integrated|networked_fire_control|null|2	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
+integrated|networked_fire_control|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|networked_fire_control|FRIGATE|1	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
+integrated|networked_fire_control|FRIGATE|2	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
+integrated|networked_fire_control|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|networked_fire_control|DESTROYER|1	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
+integrated|networked_fire_control|DESTROYER|2	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
+integrated|networked_fire_control|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|networked_fire_control|CRUISER|1	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
+integrated|networked_fire_control|CRUISER|2	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
+integrated|networked_fire_control|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|networked_fire_control|CAPITAL_SHIP|1	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
+integrated|networked_fire_control|CAPITAL_SHIP|2	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
 flavour|neural_interface	0	A direct neural link between this ship and the flagship. Captains who use one describe it as standing on two bridges at once, and are sometimes vague afterwards about which one they were on.
 flavourAutomated|neural_interface	0	A direct neural link between this ship and the flagship. Captains who link to an automated hull describe a second bridge with nobody else on it, and are not always certain of that afterwards.
 type|neural_interface|null|0	0	Transferring to either linked ship resets its ship system cooldown and adds a charge.
@@ -14125,6 +14445,11 @@ type|non_beam_energy_projectile_speed|FRIGATE|0	0	<good>10%</good> increased non
 type|non_beam_energy_projectile_speed|DESTROYER|0	0	<good>10%</good> increased non-beam energy weapon projectile speed.
 type|non_beam_energy_projectile_speed|CRUISER|0	0	<good>10%</good> increased non-beam energy weapon projectile speed.
 type|non_beam_energy_projectile_speed|CAPITAL_SHIP|0	0	<good>10%</good> increased non-beam energy weapon projectile speed.
+type|non_beam_energy_range|null|0	0	<good>5%</good> increased non-beam energy weapon range.
+type|non_beam_energy_range|FRIGATE|0	0	<good>5%</good> increased non-beam energy weapon range.
+type|non_beam_energy_range|DESTROYER|0	0	<good>5%</good> increased non-beam energy weapon range.
+type|non_beam_energy_range|CRUISER|0	0	<good>5%</good> increased non-beam energy weapon range.
+type|non_beam_energy_range|CAPITAL_SHIP|0	0	<good>5%</good> increased non-beam energy weapon range.
 type|non_beam_energy_weapon_damage|null|0	0	<good>3%</good> increased non-beam energy weapon damage.
 type|non_beam_energy_weapon_damage|FRIGATE|0	0	<good>3%</good> increased non-beam energy weapon damage.
 type|non_beam_energy_weapon_damage|DESTROYER|0	0	<good>3%</good> increased non-beam energy weapon damage.
@@ -14739,55 +15064,55 @@ integrated|particle_accelerator|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|particle_accelerator|CAPITAL_SHIP|1	0	<builtIn>50%</builtIn> increased projectile speed.
 flavour|partitioned_flux_banks	0	Tri-Tachyon schematics wall off a slice of the flux banks for each projector, so no emitter draws more than its share. The partitions cost the projectors some of their reach. Tri-Tachyon licenses the schematics by the cycle.
 type|partitioned_flux_banks|null|0	0	<good>40%</good> increased flux reservation efficiency.
-type|partitioned_flux_banks|null|1	0	<bad>10%</bad> reduced range of auras from this ship.
+type|partitioned_flux_banks|null|1	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 type|partitioned_flux_banks|FRIGATE|0	0	<good>40%</good> increased flux reservation efficiency.
-type|partitioned_flux_banks|FRIGATE|1	0	<bad>10%</bad> reduced range of auras from this ship.
+type|partitioned_flux_banks|FRIGATE|1	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 type|partitioned_flux_banks|DESTROYER|0	0	<good>40%</good> increased flux reservation efficiency.
-type|partitioned_flux_banks|DESTROYER|1	0	<bad>10%</bad> reduced range of auras from this ship.
+type|partitioned_flux_banks|DESTROYER|1	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 type|partitioned_flux_banks|CRUISER|0	0	<good>40%</good> increased flux reservation efficiency.
-type|partitioned_flux_banks|CRUISER|1	0	<bad>10%</bad> reduced range of auras from this ship.
+type|partitioned_flux_banks|CRUISER|1	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 type|partitioned_flux_banks|CAPITAL_SHIP|0	0	<good>40%</good> increased flux reservation efficiency.
-type|partitioned_flux_banks|CAPITAL_SHIP|1	0	<bad>10%</bad> reduced range of auras from this ship.
+type|partitioned_flux_banks|CAPITAL_SHIP|1	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 integrable|partitioned_flux_banks|null|0	0	<good>40%</good> increased flux reservation efficiency.
-integrable|partitioned_flux_banks|null|1	0	<bad>10%</bad> reduced range of auras from this ship.
+integrable|partitioned_flux_banks|null|1	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 integrable|partitioned_flux_banks|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|partitioned_flux_banks|null|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|partitioned_flux_banks|null|4	0	Instead grants <builtIn>50%</builtIn> increased flux reservation efficiency.
 integrable|partitioned_flux_banks|FRIGATE|0	0	<good>40%</good> increased flux reservation efficiency.
-integrable|partitioned_flux_banks|FRIGATE|1	0	<bad>10%</bad> reduced range of auras from this ship.
+integrable|partitioned_flux_banks|FRIGATE|1	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 integrable|partitioned_flux_banks|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|partitioned_flux_banks|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|partitioned_flux_banks|FRIGATE|4	0	Instead grants <builtIn>50%</builtIn> increased flux reservation efficiency.
 integrable|partitioned_flux_banks|DESTROYER|0	0	<good>40%</good> increased flux reservation efficiency.
-integrable|partitioned_flux_banks|DESTROYER|1	0	<bad>10%</bad> reduced range of auras from this ship.
+integrable|partitioned_flux_banks|DESTROYER|1	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 integrable|partitioned_flux_banks|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|partitioned_flux_banks|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|partitioned_flux_banks|DESTROYER|4	0	Instead grants <builtIn>50%</builtIn> increased flux reservation efficiency.
 integrable|partitioned_flux_banks|CRUISER|0	0	<good>40%</good> increased flux reservation efficiency.
-integrable|partitioned_flux_banks|CRUISER|1	0	<bad>10%</bad> reduced range of auras from this ship.
+integrable|partitioned_flux_banks|CRUISER|1	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 integrable|partitioned_flux_banks|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|partitioned_flux_banks|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|partitioned_flux_banks|CRUISER|4	0	Instead grants <builtIn>50%</builtIn> increased flux reservation efficiency.
 integrable|partitioned_flux_banks|CAPITAL_SHIP|0	0	<good>40%</good> increased flux reservation efficiency.
-integrable|partitioned_flux_banks|CAPITAL_SHIP|1	0	<bad>10%</bad> reduced range of auras from this ship.
+integrable|partitioned_flux_banks|CAPITAL_SHIP|1	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 integrable|partitioned_flux_banks|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|partitioned_flux_banks|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|partitioned_flux_banks|CAPITAL_SHIP|4	0	Instead grants <builtIn>50%</builtIn> increased flux reservation efficiency.
 integrated|partitioned_flux_banks|null|0	0	<builtIn>Integrated</builtIn>
 integrated|partitioned_flux_banks|null|1	0	<builtIn>50%</builtIn> increased flux reservation efficiency.
-integrated|partitioned_flux_banks|null|2	0	<bad>10%</bad> reduced range of auras from this ship.
+integrated|partitioned_flux_banks|null|2	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 integrated|partitioned_flux_banks|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|partitioned_flux_banks|FRIGATE|1	0	<builtIn>50%</builtIn> increased flux reservation efficiency.
-integrated|partitioned_flux_banks|FRIGATE|2	0	<bad>10%</bad> reduced range of auras from this ship.
+integrated|partitioned_flux_banks|FRIGATE|2	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 integrated|partitioned_flux_banks|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|partitioned_flux_banks|DESTROYER|1	0	<builtIn>50%</builtIn> increased flux reservation efficiency.
-integrated|partitioned_flux_banks|DESTROYER|2	0	<bad>10%</bad> reduced range of auras from this ship.
+integrated|partitioned_flux_banks|DESTROYER|2	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 integrated|partitioned_flux_banks|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|partitioned_flux_banks|CRUISER|1	0	<builtIn>50%</builtIn> increased flux reservation efficiency.
-integrated|partitioned_flux_banks|CRUISER|2	0	<bad>10%</bad> reduced range of auras from this ship.
+integrated|partitioned_flux_banks|CRUISER|2	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 integrated|partitioned_flux_banks|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|partitioned_flux_banks|CAPITAL_SHIP|1	0	<builtIn>50%</builtIn> increased flux reservation efficiency.
-integrated|partitioned_flux_banks|CAPITAL_SHIP|2	0	<bad>10%</bad> reduced range of auras from this ship.
+integrated|partitioned_flux_banks|CAPITAL_SHIP|2	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 flavour|pathers_prow	0	Pather ships weld scrap plate over the prow until it is more ram than hull. The Path counts this among the few acceptable uses of technology.
 type|pathers_prow|null|0	0	<good>50%</good> more collision damage dealt to enemy ships and <good>50%</good> less collision damage taken.
 type|pathers_prow|FRIGATE|0	0	<good>50%</good> more collision damage dealt to enemy ships and <good>50%</good> less collision damage taken.
@@ -15252,6 +15577,61 @@ type|point_defense_damage_to_missiles_and_fighters|CRUISER|0	0	<good>10%</good> 
 type|point_defense_damage_to_missiles_and_fighters|CRUISER|1	0	<good>10%</good> increased damage to fighters.
 type|point_defense_damage_to_missiles_and_fighters|CAPITAL_SHIP|0	0	<good>10%</good> increased damage to missiles.
 type|point_defense_damage_to_missiles_and_fighters|CAPITAL_SHIP|1	0	<good>10%</good> increased damage to fighters.
+type|prismatic_cascade_emitter|null|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
+type|prismatic_cascade_emitter|null|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
+type|prismatic_cascade_emitter|FRIGATE|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
+type|prismatic_cascade_emitter|FRIGATE|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
+type|prismatic_cascade_emitter|DESTROYER|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
+type|prismatic_cascade_emitter|DESTROYER|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
+type|prismatic_cascade_emitter|CRUISER|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
+type|prismatic_cascade_emitter|CRUISER|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
+type|prismatic_cascade_emitter|CAPITAL_SHIP|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
+type|prismatic_cascade_emitter|CAPITAL_SHIP|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
+integrable|prismatic_cascade_emitter|null|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
+integrable|prismatic_cascade_emitter|null|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
+integrable|prismatic_cascade_emitter|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|prismatic_cascade_emitter|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|prismatic_cascade_emitter|null|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
+integrable|prismatic_cascade_emitter|null|5	0	Instead grants: Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
+integrable|prismatic_cascade_emitter|FRIGATE|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
+integrable|prismatic_cascade_emitter|FRIGATE|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
+integrable|prismatic_cascade_emitter|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|prismatic_cascade_emitter|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|prismatic_cascade_emitter|FRIGATE|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
+integrable|prismatic_cascade_emitter|FRIGATE|5	0	Instead grants: Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
+integrable|prismatic_cascade_emitter|DESTROYER|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
+integrable|prismatic_cascade_emitter|DESTROYER|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
+integrable|prismatic_cascade_emitter|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|prismatic_cascade_emitter|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|prismatic_cascade_emitter|DESTROYER|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
+integrable|prismatic_cascade_emitter|DESTROYER|5	0	Instead grants: Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
+integrable|prismatic_cascade_emitter|CRUISER|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
+integrable|prismatic_cascade_emitter|CRUISER|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
+integrable|prismatic_cascade_emitter|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|prismatic_cascade_emitter|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|prismatic_cascade_emitter|CRUISER|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
+integrable|prismatic_cascade_emitter|CRUISER|5	0	Instead grants: Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
+integrable|prismatic_cascade_emitter|CAPITAL_SHIP|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
+integrable|prismatic_cascade_emitter|CAPITAL_SHIP|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
+integrable|prismatic_cascade_emitter|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|prismatic_cascade_emitter|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|prismatic_cascade_emitter|CAPITAL_SHIP|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
+integrable|prismatic_cascade_emitter|CAPITAL_SHIP|5	0	Instead grants: Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
+integrated|prismatic_cascade_emitter|null|0	0	<builtIn>Integrated</builtIn>
+integrated|prismatic_cascade_emitter|null|1	0	Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
+integrated|prismatic_cascade_emitter|null|2	0	Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
+integrated|prismatic_cascade_emitter|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|prismatic_cascade_emitter|FRIGATE|1	0	Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
+integrated|prismatic_cascade_emitter|FRIGATE|2	0	Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
+integrated|prismatic_cascade_emitter|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|prismatic_cascade_emitter|DESTROYER|1	0	Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
+integrated|prismatic_cascade_emitter|DESTROYER|2	0	Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
+integrated|prismatic_cascade_emitter|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|prismatic_cascade_emitter|CRUISER|1	0	Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
+integrated|prismatic_cascade_emitter|CRUISER|2	0	Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
+integrated|prismatic_cascade_emitter|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|prismatic_cascade_emitter|CAPITAL_SHIP|1	0	Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
+integrated|prismatic_cascade_emitter|CAPITAL_SHIP|2	0	Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
 itemCost|rage_fueled_machine	0	Costs 1 na_stardust_core to allocate, returned when unallocated.
 type|rage_fueled_machine|null|0	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
 type|rage_fueled_machine|null|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
@@ -15368,6 +15748,61 @@ integrated|rationing|CRUISER|2	1	<builtIn>15%</builtIn> less fuel consumption ra
 integrated|rationing|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|rationing|CAPITAL_SHIP|1	1	<builtIn>15%</builtIn> less supply use for maintenance.
 integrated|rationing|CAPITAL_SHIP|2	1	<builtIn>15%</builtIn> less fuel consumption rate.
+type|reactor_signal_tuning|null|0	0	<good>12%</good> increased flux reservation efficiency.
+type|reactor_signal_tuning|null|1	0	<good>+200</good> to area of effect of auras from this ship.
+type|reactor_signal_tuning|FRIGATE|0	0	<good>12%</good> increased flux reservation efficiency.
+type|reactor_signal_tuning|FRIGATE|1	0	<good>+200</good> to area of effect of auras from this ship.
+type|reactor_signal_tuning|DESTROYER|0	0	<good>12%</good> increased flux reservation efficiency.
+type|reactor_signal_tuning|DESTROYER|1	0	<good>+200</good> to area of effect of auras from this ship.
+type|reactor_signal_tuning|CRUISER|0	0	<good>12%</good> increased flux reservation efficiency.
+type|reactor_signal_tuning|CRUISER|1	0	<good>+200</good> to area of effect of auras from this ship.
+type|reactor_signal_tuning|CAPITAL_SHIP|0	0	<good>12%</good> increased flux reservation efficiency.
+type|reactor_signal_tuning|CAPITAL_SHIP|1	0	<good>+200</good> to area of effect of auras from this ship.
+integrable|reactor_signal_tuning|null|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|reactor_signal_tuning|null|1	0	<good>+200</good> to area of effect of auras from this ship.
+integrable|reactor_signal_tuning|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|reactor_signal_tuning|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|reactor_signal_tuning|null|4	0	Instead grants <builtIn>18%</builtIn> increased flux reservation efficiency.
+integrable|reactor_signal_tuning|null|5	0	Instead grants <builtIn>+300</builtIn> to area of effect of auras from this ship.
+integrable|reactor_signal_tuning|FRIGATE|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|reactor_signal_tuning|FRIGATE|1	0	<good>+200</good> to area of effect of auras from this ship.
+integrable|reactor_signal_tuning|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|reactor_signal_tuning|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|reactor_signal_tuning|FRIGATE|4	0	Instead grants <builtIn>18%</builtIn> increased flux reservation efficiency.
+integrable|reactor_signal_tuning|FRIGATE|5	0	Instead grants <builtIn>+300</builtIn> to area of effect of auras from this ship.
+integrable|reactor_signal_tuning|DESTROYER|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|reactor_signal_tuning|DESTROYER|1	0	<good>+200</good> to area of effect of auras from this ship.
+integrable|reactor_signal_tuning|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|reactor_signal_tuning|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|reactor_signal_tuning|DESTROYER|4	0	Instead grants <builtIn>18%</builtIn> increased flux reservation efficiency.
+integrable|reactor_signal_tuning|DESTROYER|5	0	Instead grants <builtIn>+300</builtIn> to area of effect of auras from this ship.
+integrable|reactor_signal_tuning|CRUISER|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|reactor_signal_tuning|CRUISER|1	0	<good>+200</good> to area of effect of auras from this ship.
+integrable|reactor_signal_tuning|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|reactor_signal_tuning|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|reactor_signal_tuning|CRUISER|4	0	Instead grants <builtIn>18%</builtIn> increased flux reservation efficiency.
+integrable|reactor_signal_tuning|CRUISER|5	0	Instead grants <builtIn>+300</builtIn> to area of effect of auras from this ship.
+integrable|reactor_signal_tuning|CAPITAL_SHIP|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|reactor_signal_tuning|CAPITAL_SHIP|1	0	<good>+200</good> to area of effect of auras from this ship.
+integrable|reactor_signal_tuning|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|reactor_signal_tuning|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|reactor_signal_tuning|CAPITAL_SHIP|4	0	Instead grants <builtIn>18%</builtIn> increased flux reservation efficiency.
+integrable|reactor_signal_tuning|CAPITAL_SHIP|5	0	Instead grants <builtIn>+300</builtIn> to area of effect of auras from this ship.
+integrated|reactor_signal_tuning|null|0	0	<builtIn>Integrated</builtIn>
+integrated|reactor_signal_tuning|null|1	0	<builtIn>18%</builtIn> increased flux reservation efficiency.
+integrated|reactor_signal_tuning|null|2	0	<builtIn>+300</builtIn> to area of effect of auras from this ship.
+integrated|reactor_signal_tuning|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|reactor_signal_tuning|FRIGATE|1	0	<builtIn>18%</builtIn> increased flux reservation efficiency.
+integrated|reactor_signal_tuning|FRIGATE|2	0	<builtIn>+300</builtIn> to area of effect of auras from this ship.
+integrated|reactor_signal_tuning|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|reactor_signal_tuning|DESTROYER|1	0	<builtIn>18%</builtIn> increased flux reservation efficiency.
+integrated|reactor_signal_tuning|DESTROYER|2	0	<builtIn>+300</builtIn> to area of effect of auras from this ship.
+integrated|reactor_signal_tuning|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|reactor_signal_tuning|CRUISER|1	0	<builtIn>18%</builtIn> increased flux reservation efficiency.
+integrated|reactor_signal_tuning|CRUISER|2	0	<builtIn>+300</builtIn> to area of effect of auras from this ship.
+integrated|reactor_signal_tuning|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|reactor_signal_tuning|CAPITAL_SHIP|1	0	<builtIn>18%</builtIn> increased flux reservation efficiency.
+integrated|reactor_signal_tuning|CAPITAL_SHIP|2	0	<builtIn>+300</builtIn> to area of effect of auras from this ship.
 type-detail|recovery_shuttles|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>Cataphract LSM</hullmod>\n• <hullmod>Cataphract S-II</hullmod>\n• <hullmod>Recovery Shuttles</hullmod>
 type|recovery_shuttles|FRIGATE|0	0	Up to <good>10</good> additional strikecraft pilots are recovered after combat.
 type-detail|recovery_shuttles|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>Cataphract LSM</hullmod>\n• <hullmod>Cataphract S-II</hullmod>\n• <hullmod>Recovery Shuttles</hullmod>
@@ -18022,6 +18457,61 @@ integrated|tania_thermo_accelerator|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|tania_thermo_accelerator|CRUISER|1	0	Turret weapons have <builtIn>60%</builtIn> reduced flux cost. Hardpoint weapons can't fire.
 integrated|tania_thermo_accelerator|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|tania_thermo_accelerator|CAPITAL_SHIP|1	0	Turret weapons have <builtIn>60%</builtIn> reduced flux cost. Hardpoint weapons can't fire.
+type|telemetry_uplink|null|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
+type|telemetry_uplink|null|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+type|telemetry_uplink|FRIGATE|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
+type|telemetry_uplink|FRIGATE|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+type|telemetry_uplink|DESTROYER|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
+type|telemetry_uplink|DESTROYER|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+type|telemetry_uplink|CRUISER|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
+type|telemetry_uplink|CRUISER|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+type|telemetry_uplink|CAPITAL_SHIP|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
+type|telemetry_uplink|CAPITAL_SHIP|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+integrable|telemetry_uplink|null|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
+integrable|telemetry_uplink|null|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+integrable|telemetry_uplink|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|telemetry_uplink|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|telemetry_uplink|null|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
+integrable|telemetry_uplink|null|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
+integrable|telemetry_uplink|FRIGATE|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
+integrable|telemetry_uplink|FRIGATE|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+integrable|telemetry_uplink|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|telemetry_uplink|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|telemetry_uplink|FRIGATE|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
+integrable|telemetry_uplink|FRIGATE|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
+integrable|telemetry_uplink|DESTROYER|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
+integrable|telemetry_uplink|DESTROYER|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+integrable|telemetry_uplink|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|telemetry_uplink|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|telemetry_uplink|DESTROYER|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
+integrable|telemetry_uplink|DESTROYER|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
+integrable|telemetry_uplink|CRUISER|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
+integrable|telemetry_uplink|CRUISER|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+integrable|telemetry_uplink|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|telemetry_uplink|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|telemetry_uplink|CRUISER|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
+integrable|telemetry_uplink|CRUISER|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
+integrable|telemetry_uplink|CAPITAL_SHIP|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
+integrable|telemetry_uplink|CAPITAL_SHIP|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+integrable|telemetry_uplink|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|telemetry_uplink|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|telemetry_uplink|CAPITAL_SHIP|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
+integrable|telemetry_uplink|CAPITAL_SHIP|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
+integrated|telemetry_uplink|null|0	0	<builtIn>Integrated</builtIn>
+integrated|telemetry_uplink|null|1	0	Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
+integrated|telemetry_uplink|null|2	0	Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
+integrated|telemetry_uplink|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|telemetry_uplink|FRIGATE|1	0	Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
+integrated|telemetry_uplink|FRIGATE|2	0	Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
+integrated|telemetry_uplink|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|telemetry_uplink|DESTROYER|1	0	Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
+integrated|telemetry_uplink|DESTROYER|2	0	Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
+integrated|telemetry_uplink|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|telemetry_uplink|CRUISER|1	0	Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
+integrated|telemetry_uplink|CRUISER|2	0	Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
+integrated|telemetry_uplink|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|telemetry_uplink|CAPITAL_SHIP|1	0	Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
+integrated|telemetry_uplink|CAPITAL_SHIP|2	0	Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
 flavour|temporal_exhaust	0	"The plume showed up on our scopes before the drive lit. I have checked the clocks. Please stop asking me to check the clocks."\n- Sensor officer's log, Tri-Tachyon picket, name withheld
 type|temporal_exhaust|null|0	0	When this ship activates its ship system, it gains <good>20%</good> increased time flow, tapering off over <hl>4</hl> seconds, and leaves a trail of rift explosions behind its engines, each dealing <hl>100</hl> energy damage, at most once every <hl>30</hl> seconds.
 type|temporal_exhaust|FRIGATE|0	0	When this ship activates its ship system, it gains <good>20%</good> increased time flow, tapering off over <hl>4</hl> seconds, and leaves a trail of rift explosions behind its engines, each dealing <hl>100</hl> energy damage, at most once every <hl>30</hl> seconds.
@@ -18141,6 +18631,41 @@ integrated|terrifying_presence|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|terrifying_presence|CRUISER|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrated|terrifying_presence|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|terrifying_presence|CAPITAL_SHIP|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+type|thermal_dispersal_field|null|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
+type|thermal_dispersal_field|FRIGATE|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
+type|thermal_dispersal_field|DESTROYER|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
+type|thermal_dispersal_field|CRUISER|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
+type|thermal_dispersal_field|CAPITAL_SHIP|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
+integrable|thermal_dispersal_field|null|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
+integrable|thermal_dispersal_field|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|thermal_dispersal_field|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|thermal_dispersal_field|null|3	0	Instead grants: Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
+integrable|thermal_dispersal_field|FRIGATE|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
+integrable|thermal_dispersal_field|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|thermal_dispersal_field|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|thermal_dispersal_field|FRIGATE|3	0	Instead grants: Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
+integrable|thermal_dispersal_field|DESTROYER|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
+integrable|thermal_dispersal_field|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|thermal_dispersal_field|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|thermal_dispersal_field|DESTROYER|3	0	Instead grants: Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
+integrable|thermal_dispersal_field|CRUISER|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
+integrable|thermal_dispersal_field|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|thermal_dispersal_field|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|thermal_dispersal_field|CRUISER|3	0	Instead grants: Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
+integrable|thermal_dispersal_field|CAPITAL_SHIP|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
+integrable|thermal_dispersal_field|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|thermal_dispersal_field|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|thermal_dispersal_field|CAPITAL_SHIP|3	0	Instead grants: Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
+integrated|thermal_dispersal_field|null|0	0	<builtIn>Integrated</builtIn>
+integrated|thermal_dispersal_field|null|1	0	Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
+integrated|thermal_dispersal_field|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|thermal_dispersal_field|FRIGATE|1	0	Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
+integrated|thermal_dispersal_field|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|thermal_dispersal_field|DESTROYER|1	0	Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
+integrated|thermal_dispersal_field|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|thermal_dispersal_field|CRUISER|1	0	Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
+integrated|thermal_dispersal_field|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|thermal_dispersal_field|CAPITAL_SHIP|1	0	Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
 type|timeflow|null|0	0	<good>2%</good> increased time flow.
 type|timeflow|FRIGATE|0	0	<good>2%</good> increased time flow.
 type|timeflow|DESTROYER|0	0	<good>2%</good> increased time flow.
@@ -18309,6 +18834,61 @@ integrated|tripad_backdoor|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|tripad_backdoor|CRUISER|1	0	<builtIn>200%</builtIn> more combat objective capture rate.
 integrated|tripad_backdoor|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|tripad_backdoor|CAPITAL_SHIP|1	0	<builtIn>200%</builtIn> more combat objective capture rate.
+type|tuned_projector_housings|null|0	0	<good>10%</good> increased flux reservation efficiency.
+type|tuned_projector_housings|null|1	0	<good>15%</good> increased effect of auras from this ship.
+type|tuned_projector_housings|FRIGATE|0	0	<good>10%</good> increased flux reservation efficiency.
+type|tuned_projector_housings|FRIGATE|1	0	<good>15%</good> increased effect of auras from this ship.
+type|tuned_projector_housings|DESTROYER|0	0	<good>10%</good> increased flux reservation efficiency.
+type|tuned_projector_housings|DESTROYER|1	0	<good>15%</good> increased effect of auras from this ship.
+type|tuned_projector_housings|CRUISER|0	0	<good>10%</good> increased flux reservation efficiency.
+type|tuned_projector_housings|CRUISER|1	0	<good>15%</good> increased effect of auras from this ship.
+type|tuned_projector_housings|CAPITAL_SHIP|0	0	<good>10%</good> increased flux reservation efficiency.
+type|tuned_projector_housings|CAPITAL_SHIP|1	0	<good>15%</good> increased effect of auras from this ship.
+integrable|tuned_projector_housings|null|0	0	<good>10%</good> increased flux reservation efficiency.
+integrable|tuned_projector_housings|null|1	0	<good>15%</good> increased effect of auras from this ship.
+integrable|tuned_projector_housings|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|tuned_projector_housings|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|tuned_projector_housings|null|4	0	Instead grants <builtIn>15%</builtIn> increased flux reservation efficiency.
+integrable|tuned_projector_housings|null|5	0	Instead grants <builtIn>22%</builtIn> increased effect of auras from this ship.
+integrable|tuned_projector_housings|FRIGATE|0	0	<good>10%</good> increased flux reservation efficiency.
+integrable|tuned_projector_housings|FRIGATE|1	0	<good>15%</good> increased effect of auras from this ship.
+integrable|tuned_projector_housings|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|tuned_projector_housings|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|tuned_projector_housings|FRIGATE|4	0	Instead grants <builtIn>15%</builtIn> increased flux reservation efficiency.
+integrable|tuned_projector_housings|FRIGATE|5	0	Instead grants <builtIn>22%</builtIn> increased effect of auras from this ship.
+integrable|tuned_projector_housings|DESTROYER|0	0	<good>10%</good> increased flux reservation efficiency.
+integrable|tuned_projector_housings|DESTROYER|1	0	<good>15%</good> increased effect of auras from this ship.
+integrable|tuned_projector_housings|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|tuned_projector_housings|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|tuned_projector_housings|DESTROYER|4	0	Instead grants <builtIn>15%</builtIn> increased flux reservation efficiency.
+integrable|tuned_projector_housings|DESTROYER|5	0	Instead grants <builtIn>22%</builtIn> increased effect of auras from this ship.
+integrable|tuned_projector_housings|CRUISER|0	0	<good>10%</good> increased flux reservation efficiency.
+integrable|tuned_projector_housings|CRUISER|1	0	<good>15%</good> increased effect of auras from this ship.
+integrable|tuned_projector_housings|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|tuned_projector_housings|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|tuned_projector_housings|CRUISER|4	0	Instead grants <builtIn>15%</builtIn> increased flux reservation efficiency.
+integrable|tuned_projector_housings|CRUISER|5	0	Instead grants <builtIn>22%</builtIn> increased effect of auras from this ship.
+integrable|tuned_projector_housings|CAPITAL_SHIP|0	0	<good>10%</good> increased flux reservation efficiency.
+integrable|tuned_projector_housings|CAPITAL_SHIP|1	0	<good>15%</good> increased effect of auras from this ship.
+integrable|tuned_projector_housings|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|tuned_projector_housings|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|tuned_projector_housings|CAPITAL_SHIP|4	0	Instead grants <builtIn>15%</builtIn> increased flux reservation efficiency.
+integrable|tuned_projector_housings|CAPITAL_SHIP|5	0	Instead grants <builtIn>22%</builtIn> increased effect of auras from this ship.
+integrated|tuned_projector_housings|null|0	0	<builtIn>Integrated</builtIn>
+integrated|tuned_projector_housings|null|1	0	<builtIn>15%</builtIn> increased flux reservation efficiency.
+integrated|tuned_projector_housings|null|2	0	<builtIn>22%</builtIn> increased effect of auras from this ship.
+integrated|tuned_projector_housings|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|tuned_projector_housings|FRIGATE|1	0	<builtIn>15%</builtIn> increased flux reservation efficiency.
+integrated|tuned_projector_housings|FRIGATE|2	0	<builtIn>22%</builtIn> increased effect of auras from this ship.
+integrated|tuned_projector_housings|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|tuned_projector_housings|DESTROYER|1	0	<builtIn>15%</builtIn> increased flux reservation efficiency.
+integrated|tuned_projector_housings|DESTROYER|2	0	<builtIn>22%</builtIn> increased effect of auras from this ship.
+integrated|tuned_projector_housings|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|tuned_projector_housings|CRUISER|1	0	<builtIn>15%</builtIn> increased flux reservation efficiency.
+integrated|tuned_projector_housings|CRUISER|2	0	<builtIn>22%</builtIn> increased effect of auras from this ship.
+integrated|tuned_projector_housings|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|tuned_projector_housings|CAPITAL_SHIP|1	0	<builtIn>15%</builtIn> increased flux reservation efficiency.
+integrated|tuned_projector_housings|CAPITAL_SHIP|2	0	<builtIn>22%</builtIn> increased effect of auras from this ship.
 flavour|undershield_fallback	0	The IX Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. After deconstructing a wreck, your crew attempts the same design here.
 flavourAutomated|undershield_fallback	0	The IX Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. The ship's core maps every circuit of a deconstructed wreck, then directs the refit crew to attempt the same design here.
 type|undershield_fallback|null|0	0	A backup shield absorbs damage taken while this ship is overloaded, up to <good>1000</good> damage in total per deployment.

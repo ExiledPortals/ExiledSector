@@ -61,7 +61,7 @@ class GravityDragFieldTest {
     @Test
     void auraEffectScalesTheDragAndAuraRangeStretchesItsFalloff() {
         ShipAPI source = ship("scaled", 0, Map.of(GravityDragListener.TIMEFLOW_PERCENT_KEY, 4f, AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 50f,
-                AuraSourceListener.AURA_RANGE_PERCENT_KEY, 50f));
+                AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY, 50f));
         ShipAPI halfway = enemyAt(GravityDragField.RANGE * 0.75f);
         ShipAPI atBaseRange = enemyAt(GravityDragField.RANGE);
         GravityDragField.ShipsNear everyone = (field, radius, filter) -> List.of(halfway, atBaseRange).stream().filter(filter).toList();

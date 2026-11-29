@@ -51,6 +51,10 @@ public final class AuraReservations {
                 csv.skipRow(auraId, "no aura has this id");
                 return;
             }
+            if (!aura.reserves()) {
+                csv.skipRow(auraId, "this aura matches a hullmod and never reserves flux");
+                return;
+            }
             float percent = csv.number(row, PERCENT_COLUMN, 0f, auraId);
             if (percent < 0f) {
                 csv.problem(auraId, PERCENT_COLUMN, percent + " (needs 0 or more)");

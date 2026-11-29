@@ -1,0 +1,21 @@
+package exiledsector.skills.skilleffect.aura;
+
+import com.fs.starfarer.api.combat.ShipAPI;
+
+final class SharedStatAuraListener extends AuraSourceListener {
+
+    static final float RANGE = 1000f;
+
+    SharedStatAuraListener(ShipAPI ownerShip) {
+        super(ownerShip);
+        SharedStatAuraField.register(this);
+    }
+
+    float range() {
+        return auraRange(RANGE);
+    }
+
+    float strengthOf(SharedStat stat) {
+        return unlessRetreating(strength(stat.magnitudeKey()));
+    }
+}

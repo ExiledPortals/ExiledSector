@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ItemAuraReservationTest {
 
-    private static final String RESERVED = "20% of flux capacity is reserved";
+    private static final String RESERVED = "Flux Reservation: 20%";
     private static final Modifier GRAVITY_DRAG = Modifier.single(ModifierSlot.PREFIX, ModifierLine.range("GRAVITY_DRAG_TIMEFLOW_MULT", 5f, 8f));
     private static final Modifier PHASED_GRAVITY_DRAG = Modifier.single(ModifierSlot.SUFFIX,
             ModifierLine.range("GRAVITY_DRAG_PHASED_TIMEFLOW_MULT", 10f, 15f));

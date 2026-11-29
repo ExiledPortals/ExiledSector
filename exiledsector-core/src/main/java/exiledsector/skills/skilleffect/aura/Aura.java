@@ -10,17 +10,31 @@ import java.util.Map;
 
 public enum Aura {
 
-    AUXILIARY_SCREEN("auxiliary_screen", AuraSkillEffect.SMALLER_ALLY_DAMAGE_TAKEN_MULT),
-    DMOD_ARMOR("dmod_armor", AuraSkillEffect.ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD),
-    DMOD_TOP_SPEED("dmod_top_speed", AuraSkillEffect.ALLY_TOP_SPEED_PERCENT_PER_DMOD),
-    REPAIR_COORDINATOR("repair_coordinator", AuraSkillEffect.REPAIR_COORDINATOR_ARMOR_PERCENT),
-    HARMONIC_TUNING("harmonic_tuning", AuraSkillEffect.ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT),
-    TERRIFYING_PRESENCE("terrifying_presence", AuraSkillEffect.TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT),
-    RATE_OF_FIRE("rate_of_fire", AuraSkillEffect.RATE_OF_FIRE_AURA_MULT),
-    DISABLED_ENEMY_DAMAGE("disabled_enemy_damage", AuraSkillEffect.DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT),
-    MALFUNCTION("malfunction", AuraSkillEffect.MALFUNCTION_AURA_PERCENT),
-    GRAVITY_DRAG("gravity_drag", AuraSkillEffect.GRAVITY_DRAG_TIMEFLOW_MULT, AuraSkillEffect.GRAVITY_DRAG_PHASED_TIMEFLOW_MULT),
-    ENTROPY_PROJECTOR("entropy_projector", AuraSkillEffect.ENTROPY_PROJECTOR_ARCS_FLAT);
+    AUXILIARY_SCREEN("auxiliary_screen", Reservation.RESERVES, AuraSkillEffect.SMALLER_ALLY_DAMAGE_TAKEN_MULT),
+    DMOD("dmod", Reservation.RESERVES, AuraSkillEffect.ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD, AuraSkillEffect.ALLY_TOP_SPEED_PERCENT_PER_DMOD),
+    REPAIR_COORDINATOR("repair_coordinator", Reservation.RESERVES, AuraSkillEffect.REPAIR_COORDINATOR_ARMOR_PERCENT),
+    HARMONIC_TUNING("harmonic_tuning", Reservation.RESERVES, AuraSkillEffect.ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT),
+    TERRIFYING_PRESENCE("terrifying_presence", Reservation.RESERVES, AuraSkillEffect.TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT),
+    RATE_OF_FIRE("rate_of_fire", Reservation.RESERVES, AuraSkillEffect.RATE_OF_FIRE_AURA_MULT),
+    DISABLED_ENEMY_DAMAGE("disabled_enemy_damage", Reservation.RESERVES, AuraSkillEffect.DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT),
+    MALFUNCTION("malfunction", Reservation.RESERVES, AuraSkillEffect.MALFUNCTION_AURA_PERCENT),
+    GRAVITY_DRAG("gravity_drag", Reservation.RESERVES, AuraSkillEffect.GRAVITY_DRAG_TIMEFLOW_MULT,
+            AuraSkillEffect.GRAVITY_DRAG_PHASED_TIMEFLOW_MULT),
+    BALLISTIC_WEAPONS("ballistic_weapons", Reservation.RESERVES, AuraSkillEffect.AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT,
+            AuraSkillEffect.AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT),
+    BEAM_WEAPONS("beam_weapons", Reservation.RESERVES, AuraSkillEffect.AURA_BEAM_WEAPON_DAMAGE_PERCENT,
+            AuraSkillEffect.AURA_BEAM_WEAPON_HARD_FLUX_PERCENT),
+    NON_BEAM_ENERGY_WEAPONS("non_beam_energy_weapons", Reservation.RESERVES, AuraSkillEffect.AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT,
+            AuraSkillEffect.AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT),
+    ENERGY_DAMAGE_TAKEN("energy_damage_taken", Reservation.RESERVES, AuraSkillEffect.AURA_ENERGY_DAMAGE_TAKEN_PERCENT),
+    MISSILES("missiles", Reservation.RESERVES, AuraSkillEffect.AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT,
+            AuraSkillEffect.AURA_MISSILE_WEAPON_HEALTH_PERCENT),
+    ENTROPY_PROJECTOR("entropy_projector", Reservation.HULL_MOD_EQUIVALENT, AuraSkillEffect.ENTROPY_PROJECTOR_ARCS_FLAT);
+
+    public enum Reservation {
+        RESERVES,
+        HULL_MOD_EQUIVALENT
+    }
 
     private static final Map<String, Aura> BY_ID = new HashMap<>();
     private static final Map<SkillEffect, Aura> BY_MAIN_EFFECT = new HashMap<>();
@@ -33,11 +47,17 @@ public enum Aura {
     }
 
     private final String id;
+    private final Reservation reservation;
     private final List<SkillEffect> mainEffects;
 
-    Aura(String id, SkillEffect... mainEffects) {
+    Aura(String id, Reservation reservation, SkillEffect... mainEffects) {
         this.id = id;
+        this.reservation = reservation;
         this.mainEffects = List.of(mainEffects);
+    }
+
+    public boolean reserves() {
+        return reservation == Reservation.RESERVES;
     }
 
     public String id() {
@@ -71,7 +91,7 @@ public enum Aura {
     }
 
     boolean reservationShownOn(SkillEffect effect, DescribeContext context) {
-        if (!context.showsReservations()) {
+        if (!reserves() || !context.showsReservations()) {
             return false;
         }
         for (SkillEffect mainEffect : mainEffects) {

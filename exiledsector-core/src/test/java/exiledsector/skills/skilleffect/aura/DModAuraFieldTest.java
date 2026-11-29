@@ -99,7 +99,7 @@ class DModAuraFieldTest {
     void auraEffectAndAuraRangeScaleBothBuffsAndTheirReach() {
         ShipAPI source = ship(0, new Vector2f(), 4, 1f, 2f);
         when(source.getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 0f)).thenReturn(50f);
-        when(source.getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_RANGE_PERCENT_KEY, 0f)).thenReturn(20f);
+        when(source.getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY, 0f)).thenReturn(20f);
         ShipAPI allyBeyondBaseRange = ship(0, new Vector2f(DModAuraField.RANGE * 1.15f, 0f), 0, 0f);
         ShipAPI allyBeyondScaledRange = ship(0, new Vector2f(DModAuraField.RANGE * 1.25f, 0f), 0, 0f);
         List<ShipAPI> everyone = List.of(allyBeyondBaseRange, allyBeyondScaledRange);

@@ -57,7 +57,7 @@ class DisabledEnemyDamageFieldTest {
 
         Map<ShipAPI, Float> increases = DisabledEnemyDamageField.strongestPerTarget(List.of(auraSource(Map.of(
                 DisabledEnemyDamageListener.DAMAGE_TAKEN_PERCENT_KEY, 10f, AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 50f,
-                AuraSourceListener.AURA_RANGE_PERCENT_KEY, 20f))), everyone);
+                AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY, 20f))), everyone);
 
         assertEquals(15f, increases.get(enemyBeyondBaseRange), EPSILON);
         assertFalse(increases.containsKey(enemyBeyondScaledRange));
