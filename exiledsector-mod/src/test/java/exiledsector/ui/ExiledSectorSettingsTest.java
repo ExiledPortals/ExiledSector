@@ -284,8 +284,8 @@ class ExiledSectorSettingsTest {
     @Test
     void groupsEachTabUnderItsOwnHeaders() {
         assertEquals(List.of("exiledSector_header"), headersByTab.get(ExiledSectorSettings.MAIN_TAB));
-        assertEquals(List.of("exiledSector_skillTreeHeader", "exiledSector_levelHeader", "exiledSector_opCostHeader", "exiledSector_modulesHeader",
-                "exiledSector_unlockConditionsHeader", "exiledSector_treeItemsHeader", "exiledSector_areasHeader"),
+        assertEquals(List.of("exiledSector_skillTreeHeader", "exiledSector_treeScreenHeader", "exiledSector_levelHeader", "exiledSector_opCostHeader",
+                "exiledSector_modulesHeader", "exiledSector_unlockConditionsHeader", "exiledSector_treeItemsHeader", "exiledSector_areasHeader"),
                 headersByTab.get(SkillTreeSettings.skillTreeTab()));
         assertEquals(List.of("exiledSector_npcTreesHeader", "exiledSector_npcTreeSizeHeader", "exiledSector_npcLevelCapsHeader",
                 "exiledSector_npcBonusScaleHeader"),
@@ -302,5 +302,17 @@ class ExiledSectorSettingsTest {
         settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addKeybind(eq("exiledSector"),
                 eq(NpcInspectConfig.KEYBIND_FIELD_ID), anyString(), anyString(), eq(NpcInspectConfig.DEFAULT_KEY),
                 eq(SkillTreeSettings.npcTab())));
+    }
+
+    @Test
+    void registersTheShipCycleKeybindsOnTheSkillTreeTab() {
+        verifyKeybind(ShipCycle.PREVIOUS_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_PREVIOUS_KEY);
+        verifyKeybind(ShipCycle.NEXT_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_NEXT_KEY);
+        verifyKeybind(ShipCycle.NEXT_UNUSED_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_NEXT_UNUSED_KEY);
+    }
+
+    private void verifyKeybind(String fieldId, int defaultKey) {
+        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addKeybind(eq("exiledSector"), eq(fieldId), anyString(), anyString(),
+                eq(defaultKey), eq(SkillTreeSettings.skillTreeTab())));
     }
 }

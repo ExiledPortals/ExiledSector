@@ -41,6 +41,7 @@ import exiledsector.ui.node.SkillTreeNodeDrawer;
 import exiledsector.ui.node.TreeAllocationSession;
 import exiledsector.ui.perf.ScreenPerformance;
 import exiledsector.ui.refit.RefitButtonColumn;
+import exiledsector.ui.refit.RefitFleetList;
 import exiledsector.ui.tutorial.TutorialOverlay;
 import exiledsector.ui.tutorial.TutorialsSeen;
 import exiledsector.ui.util.GLDraw;
@@ -85,6 +86,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     private final PointerGesture<CanvasMode> gesture = drag.gesture();
     private final TreeCameraMemory.View cameraMemory;
     private final FleetShipList shipList;
+    private final Consumer<FleetMemberAPI> shipSwitcher;
     private final BaseRefitButton refitButton;
     private final TutorialOverlay tutorial = new TutorialOverlay(TutorialsSeen.standard(), () -> camera.isPanning() || camera.isDragging());
     private final SkillTreeTutorial skillTreeTutorial;
@@ -131,6 +133,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         this.chrome = ScreenPerformance.phase("chrome", () -> new SkillTreeChrome(member, panelStyle, shipStatPanel, searchBar, templateUi,
                 socketPlacement, schematicButtons, shipCardHeight, this::replayTutorial));
         this.shipList = new FleetShipList(hostPanel, shipCardHeight, shipSwitcher);
+        this.shipSwitcher = shipSwitcher;
         this.refitButton = refitButton;
         this.skillTreeTutorial = new SkillTreeTutorial(member.getId(), new TutorialScreen(), treeSession, chrome, statPanel);
 
@@ -357,6 +360,8 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         } else if (isOpenShortcut(event) && closesOnOpenShortcut(mode)) {
             refitButton.closePanel();
             event.consume();
+        } else if (event.isKeyDownEvent() && cycleShip(ShipCycle.actionFor(event.getEventValue()), mode)) {
+            event.consume();
         } else if (mode != CanvasMode.MODAL && TooltipExpansion.isToggle(event)) {
             TooltipExpansion.toggle();
             event.consume();
@@ -385,6 +390,22 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
             case TREE, EXOSHIP_VIEW, RESEARCH_STATION_VIEW, HYPERSPACE, ROOT_CHOICE -> true;
             case MODAL, CRAFTING_BENCH -> false;
         };
+    }
+
+    private boolean cycleShip(ShipCycle.Action action, CanvasMode mode) {
+        if (action == null || !mode.switchesShips() || searchBar.isFocused() || socketPlacement.isEngaged()) {
+            return false;
+        }
+        FleetMemberAPI target = ShipCycle.target(RefitFleetList.read(), action,
+                member -> SkillTreeRefitButton.treeOpen(member, member.getVariant()), UnusedPointsBadge::hasUnusedPoints);
+        if (target == null) {
+            SkillTreeSounds.play("ui_button_disabled_pressed");
+            return true;
+        }
+        shipList.close();
+        SkillTreeSounds.play("ui_button_pressed");
+        shipSwitcher.accept(target);
+        return true;
     }
 
     private boolean openHoveredItemCodex(CanvasMode mode) {
