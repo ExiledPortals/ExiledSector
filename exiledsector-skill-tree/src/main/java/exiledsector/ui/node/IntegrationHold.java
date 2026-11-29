@@ -1,15 +1,19 @@
 package exiledsector.ui.node;
 
+import exiledsector.skills.IntegrationHoldSetting;
+
+import java.util.function.DoubleSupplier;
+
 final class IntegrationHold {
 
-    static final float HOLD_SECONDS = 3f;
     static final float MARK_HOLD_SECONDS = 1f;
     static final float CLICK_SECONDS = 0.25f;
     static final float RETRACT_SECONDS = 0.4f;
 
     enum Step { NONE, CLAIMED, COMPLETED }
 
-    private final float holdSeconds;
+    private final DoubleSupplier holdSecondsSource;
+    private float holdSeconds;
     private String heldNodeId;
     private boolean affordable;
     private boolean holding;
@@ -19,14 +23,15 @@ final class IntegrationHold {
     private String warning;
 
     IntegrationHold() {
-        this(HOLD_SECONDS);
+        holdSecondsSource = IntegrationHoldSetting::seconds;
     }
 
     IntegrationHold(float holdSeconds) {
-        this.holdSeconds = holdSeconds;
+        holdSecondsSource = () -> holdSeconds;
     }
 
     void begin(String nodeId, boolean affordable) {
+        holdSeconds = (float) holdSecondsSource.getAsDouble();
         heldNodeId = nodeId;
         this.affordable = affordable;
         holding = true;

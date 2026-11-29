@@ -513,6 +513,8 @@
     "settings.opCost.cruiser": "Cruiser OP per Node",
     "settings.opCost.capital": "Capital OP per Node",
     "settings.opCost.other": "Other Hull Sizes OP per Node",
+    "settings.integrationHold.name": "Integration Hold Time",
+    "settings.integrationHold.tooltip": "Seconds you hold the mouse button on a node to integrate it.",
     "settings.integrationCost.name": "Integration Story Point Cost",
     "settings.integrationCost.tooltip": "Story points for each integrated node on a ship. Exponential costs 1, 2, 4, 8 and so on. Additive costs 1, 2, 3, 4 and so on. Static costs 2 each. Refunds follow the current mode.",
     "settings.autoAllocate.freeAllocationsOnly.name": "Auto-allocate Only Spends Free Allocations",

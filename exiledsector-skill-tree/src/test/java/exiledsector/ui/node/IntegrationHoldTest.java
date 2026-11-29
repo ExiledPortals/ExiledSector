@@ -10,10 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class IntegrationHoldTest {
 
     private static final String NODE_ID = "bulkheads_1";
+    private static final float HOLD_SECONDS = 3f;
 
     @Test
     void aShortClickIsNotClaimedSoItStillActsAsAClick() {
-        IntegrationHold hold = new IntegrationHold();
+        IntegrationHold hold = new IntegrationHold(HOLD_SECONDS);
         hold.begin(NODE_ID, true);
 
         assertEquals(IntegrationHold.Step.NONE, hold.advance(IntegrationHold.CLICK_SECONDS / 2f));
@@ -23,11 +24,11 @@ class IntegrationHoldTest {
 
     @Test
     void holdingPastAClickClaimsTheReleaseAndGrowsTheCircuit() {
-        IntegrationHold hold = new IntegrationHold();
+        IntegrationHold hold = new IntegrationHold(HOLD_SECONDS);
         hold.begin(NODE_ID, true);
 
         assertEquals(IntegrationHold.Step.CLAIMED, hold.advance(IntegrationHold.CLICK_SECONDS));
-        assertEquals(IntegrationHold.Step.NONE, hold.advance(IntegrationHold.HOLD_SECONDS / 2f - IntegrationHold.CLICK_SECONDS));
+        assertEquals(IntegrationHold.Step.NONE, hold.advance(HOLD_SECONDS / 2f - IntegrationHold.CLICK_SECONDS));
 
         assertEquals(0.5f, hold.progressFor(NODE_ID), 0.001f);
         assertEquals(0f, hold.progressFor("other_1"));
@@ -36,11 +37,11 @@ class IntegrationHoldTest {
 
     @Test
     void holdingTheFullTimeCompletesOnceAndTheReleaseStaysClaimed() {
-        IntegrationHold hold = new IntegrationHold();
+        IntegrationHold hold = new IntegrationHold(HOLD_SECONDS);
         hold.begin(NODE_ID, true);
         hold.advance(IntegrationHold.CLICK_SECONDS);
 
-        assertEquals(IntegrationHold.Step.COMPLETED, hold.advance(IntegrationHold.HOLD_SECONDS));
+        assertEquals(IntegrationHold.Step.COMPLETED, hold.advance(HOLD_SECONDS));
         assertEquals(IntegrationHold.Step.NONE, hold.advance(1f));
 
         assertNull(hold.heldNodeId());
@@ -49,12 +50,12 @@ class IntegrationHoldTest {
 
     @Test
     void anUnaffordableHoldWarnsButNeverGrowsOrCompletes() {
-        IntegrationHold hold = new IntegrationHold();
+        IntegrationHold hold = new IntegrationHold(HOLD_SECONDS);
         hold.begin(NODE_ID, false);
 
         assertEquals(IntegrationHold.Step.CLAIMED, hold.advance(IntegrationHold.CLICK_SECONDS));
         hold.warn("Not enough");
-        assertEquals(IntegrationHold.Step.NONE, hold.advance(IntegrationHold.HOLD_SECONDS * 2f));
+        assertEquals(IntegrationHold.Step.NONE, hold.advance(HOLD_SECONDS * 2f));
 
         assertEquals(0f, hold.progressFor(NODE_ID));
         assertEquals("Not enough", hold.warningFor(NODE_ID));
@@ -64,9 +65,9 @@ class IntegrationHoldTest {
 
     @Test
     void releasingEarlyRetractsTheCircuit() {
-        IntegrationHold hold = new IntegrationHold();
+        IntegrationHold hold = new IntegrationHold(HOLD_SECONDS);
         hold.begin(NODE_ID, true);
-        hold.advance(IntegrationHold.HOLD_SECONDS / 2f);
+        hold.advance(HOLD_SECONDS / 2f);
         hold.cancel();
 
         hold.advance(IntegrationHold.RETRACT_SECONDS / 4f);

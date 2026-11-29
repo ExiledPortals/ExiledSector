@@ -175,6 +175,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         SkillTreeSetting.reloadSettings();
         UniqueSubroutinesSetting.reloadSettings();
         IntegrationCostSetting.reloadSettings();
+        IntegrationHoldSetting.reloadSettings();
     }
 
     @Override

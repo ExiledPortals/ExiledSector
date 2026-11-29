@@ -9,6 +9,7 @@ import exiledsector.i18n.PseudoLeaks;
 import exiledsector.i18n.PseudoLocale;
 import exiledsector.i18n.RealCatalogue;
 import exiledsector.skills.IntegrationCostSetting;
+import exiledsector.skills.IntegrationHoldSetting;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.npc.NpcTreeConfig;
 import exiledsector.skills.npc.NpcTreeSize;
@@ -247,6 +248,12 @@ class ExiledSectorSettingsTest {
         settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addRadio(eq("exiledSector"), eq(IntegrationCostSetting.FIELD_ID),
                 anyString(), anyString(), eq(IntegrationCostSetting.EXPONENTIAL), eq("Exponential,Additive,Static"),
                 eq(SkillTreeSettings.skillTreeTab())));
+    }
+
+    @Test
+    void offersTheIntegrationHoldTimeAsASliderStartingAtOneSecond() {
+        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addDouble(eq("exiledSector"), eq(IntegrationHoldSetting.FIELD_ID),
+                anyString(), anyString(), eq(3.0), eq(1.0), eq(10.0), eq(SkillTreeSettings.skillTreeTab())));
     }
 
     @Test

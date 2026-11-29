@@ -7,6 +7,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.items.anchor.AnchorJanusGate;
 import exiledsector.items.subroutine.UniqueSubroutinesSetting;
 import exiledsector.skills.IntegrationCostSetting;
+import exiledsector.skills.IntegrationHoldSetting;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.npc.NpcLevelCategory;
 import exiledsector.skills.npc.NpcTreeConfig;
@@ -92,6 +93,8 @@ public final class SkillTreeSettings {
         treePage.intSetting(SkillNodeOpCost.UNDEFINED_FIELD_ID, untipped("settings.opCost.other"), SkillNodeOpCost.DEFAULT_UNDEFINED, 0, 100);
         treePage.radioSetting(IntegrationCostSetting.FIELD_ID, "settings.integrationCost", IntegrationCostSetting.DEFAULT,
                 IntegrationCostSetting.OPTIONS);
+        treePage.doubleSetting(IntegrationHoldSetting.FIELD_ID, "settings.integrationHold", IntegrationHoldSetting.DEFAULT_SECONDS,
+                IntegrationHoldSetting.MIN_SECONDS, IntegrationHoldSetting.MAX_SECONDS);
         treePage.booleanSetting(AutoAllocateSetting.FREE_ALLOCATIONS_ONLY_FIELD_ID, "settings.autoAllocate.freeAllocationsOnly",
                 AutoAllocateSetting.DEFAULT_FREE_ALLOCATIONS_ONLY);
 
