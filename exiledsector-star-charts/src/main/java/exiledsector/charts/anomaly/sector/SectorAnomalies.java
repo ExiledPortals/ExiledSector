@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import exiledsector.ModSettings;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.anomaly.SectorAnomalyHost;
+import exiledsector.charts.anomaly.excavation.ExcavationSectorSites;
 import exiledsector.ui.SettingsPage;
 import org.apache.log4j.Logger;
 
@@ -21,7 +22,7 @@ public final class SectorAnomalies {
     public static final boolean DEFAULT_ON = true;
     static final String HEADER_ID = "exiledSector_sectorAnomaliesHeader";
     static final String HEADER_KEY = "settings.starCharts.sectorAnomaly.header";
-    static final List<SectorAnomaly> BUILT_IN = List.of();
+    static final List<SectorAnomaly> BUILT_IN = List.of(ExcavationSectorSites.INSTANCE);
     private static final Logger LOG = Logger.getLogger(SectorAnomalies.class);
     private static final Map<String, Boolean> TOGGLES = new ConcurrentHashMap<>();
     private static volatile List<SectorAnomaly> anomalies = BUILT_IN;

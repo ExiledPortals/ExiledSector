@@ -7,7 +7,9 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.PlayerFleet;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.content.ChartFleetMarks;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunEffects;
@@ -187,8 +189,21 @@ public final class ChartFleetLedger {
         return fleetMemory != null && ChartFleetMarks.inRun(fleetMemory, run.runId()) ? run : null;
     }
 
+    public static AnomalyRun sectorHostOf(CampaignFleetAPI fleet) {
+        if (fleet == null || liveRunOf(fleet) != null) {
+            return null;
+        }
+        LocationAPI location = fleet.getContainingLocation();
+        if (location == null) {
+            CampaignFleetAPI playerFleet = PlayerFleet.orNull();
+            location = playerFleet == null ? null : playerFleet.getContainingLocation();
+        }
+        AnomalyRun host = AnomalyRun.inSector(location);
+        return host != null && ChartFleetMarks.inRun(fleet.getMemoryWithoutUpdate(), host.runId()) ? host : null;
+    }
+
     public static boolean isBoss(CampaignFleetAPI fleet, ChartRun run) {
-        if (fleet == null || fleet.getId() == null) {
+        if (fleet == null || fleet.getId() == null || run == null) {
             return false;
         }
         return fleet.getId().equals(run.bossFleetId()) || ChartFleetMarks.twinBossFlagshipId(fleet) != null;

@@ -3,6 +3,7 @@ package exiledsector.charts.loot;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.charts.StarChartSettings;
+import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.LootShaper;
 import exiledsector.charts.content.ChartContentPlanner;
@@ -51,9 +52,21 @@ public final class ChartFleetLoot {
         }
         ChartRun run = ChartFleetLedger.liveRunOf(fleet);
         if (run == null) {
-            return Loot.NONE;
+            return sectorAnomalyLoot(fleet, ChartFleetLedger.sectorHostOf(fleet), defeatedDeploymentPoints, battle, random);
         }
         return roll(sector, fleet, run, ChartLootContext.of(run), defeatedDeploymentPoints, battle, random);
+    }
+
+    static Loot sectorAnomalyLoot(CampaignFleetAPI fleet, AnomalyRun host, float defeatedDeploymentPoints, Battle battle, Random random) {
+        FleetClaim claim = host == null ? null : ChartFleetLedger.claim(fleet, null, defeatedDeploymentPoints);
+        if (claim == null) {
+            return Loot.NONE;
+        }
+        Loot anomalyLoot = Loot.NONE;
+        for (LootShaper anomaly : ChartAnomalies.among(host.anomalyIds(), LootShaper.class)) {
+            anomalyLoot = anomalyLoot.plus(anomaly.fleetLoot(claim, host.loot(), battle, random));
+        }
+        return anomalyLoot;
     }
 
     static Loot roll(SectorAPI sector, CampaignFleetAPI fleet, ChartRun run, ChartLootContext loot, float defeatedDeploymentPoints, Battle battle,

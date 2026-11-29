@@ -18,16 +18,16 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-final class SectorSystems {
+public final class SectorSystems {
 
     private SectorSystems() {
     }
 
-    static StarSystemAPI eligible(String systemId) {
+    public static StarSystemAPI eligible(String systemId) {
         return eligible(systemId, new ArrayList<>(), new ArrayList<>());
     }
 
-    static StarSystemAPI eligible(String systemId, List<PlanetAPI> planets, List<CustomCampaignEntityAPI> customEntities) {
+    public static StarSystemAPI eligible(String systemId, List<PlanetAPI> planets, List<CustomCampaignEntityAPI> customEntities) {
         StarSystemAPI system = SectorHostSystems.system(systemId);
         List<SectorEntityToken> entities = new ArrayList<>();
         when(system.isProcgen()).thenReturn(true);
@@ -43,7 +43,7 @@ final class SectorSystems {
         return system;
     }
 
-    static SectorEntityToken taggedEntity(String... tags) {
+    public static SectorEntityToken taggedEntity(String... tags) {
         SectorEntityToken entity = mock(SectorEntityToken.class);
         Set<String> entityTags = new LinkedHashSet<>(List.of(tags));
         when(entity.hasTag(anyString())).thenAnswer(invocation -> entityTags.contains((String) invocation.getArgument(0)));
@@ -52,7 +52,7 @@ final class SectorSystems {
         return entity;
     }
 
-    static PlanetAPI planet(String... conditions) {
+    public static PlanetAPI planet(String... conditions) {
         PlanetAPI planet = mock(PlanetAPI.class);
         MarketAPI market = mock(MarketAPI.class);
         Set<String> conditionIds = Set.of(conditions);
@@ -62,7 +62,7 @@ final class SectorSystems {
         return planet;
     }
 
-    static CustomCampaignEntityAPI customEntity(String entityType) {
+    public static CustomCampaignEntityAPI customEntity(String entityType) {
         CustomCampaignEntityAPI entity = mock(CustomCampaignEntityAPI.class);
         when(entity.getCustomEntityType()).thenReturn(entityType);
         return entity;

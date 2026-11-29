@@ -2,11 +2,13 @@ package exiledsector.charts.anomaly.excavation;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
+import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
+import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyRun;
@@ -53,8 +55,10 @@ public final class ExcavationFleets {
         ChartTier tier = ChartAnomalyFleets.tier(host.tier(), context);
         float fleetSize = ExcavationRules.guardianFleetSize(tier, guardians, tuning);
         int maxShipSize = ExcavationRules.maxShipSize(tuning);
-        boolean derelict = random.nextFloat() < ExcavationRules.DERELICT_CHANCE || host.contentFaction() == null;
-        CampaignFleetAPI fleet = derelict ? null : build(host.contentFaction(), tier, fleetSize, maxShipSize, random, true);
+        boolean rolledDerelict = random.nextFloat() < ExcavationRules.DERELICT_CHANCE;
+        String guardianFaction = host.inChart() ? host.contentFaction() : sectorGuardianFaction(host.system());
+        boolean derelict = guardianFaction == null || host.inChart() && rolledDerelict;
+        CampaignFleetAPI fleet = derelict ? null : build(guardianFaction, tier, fleetSize, maxShipSize, random, true);
         if (fleet == null) {
             derelict = true;
             fleet = build(Factions.DERELICT, tier, fleetSize, maxShipSize, random, false);
@@ -72,6 +76,10 @@ public final class ExcavationFleets {
         memory.set(MemFlags.MEMORY_KEY_NO_REP_IMPACT, true);
         fleet.addTag(FLEET_TAG);
         return fleet;
+    }
+
+    static String sectorGuardianFaction(StarSystemAPI system) {
+        return system != null && system.hasTag(Tags.THEME_REMNANT) ? Factions.REMNANTS : null;
     }
 
     static String fleetNameKey(boolean derelict, ExcavationGuardians guardians) {
