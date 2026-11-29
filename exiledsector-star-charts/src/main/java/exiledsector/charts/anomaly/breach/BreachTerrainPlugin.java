@@ -495,7 +495,7 @@ public class BreachTerrainPlugin extends CircularAnomalyTerrain {
         int supplyIncrease = Math.round(BreachRules.SUPPLY_USE_PERCENT * drainMult());
         VanillaText.addPara(tooltip, Translation.msg("chart.anomaly.spatial_breach.effect.supplies").arg("value", supplyIncrease).styled(), TOOLTIP_PAD, text);
         VanillaText.addPara(tooltip, Translation.msg("chart.anomaly.spatial_breach.effect.fuel").styled(), TOOLTIP_PAD, text);
-        VanillaText.plainPara(tooltip, Translation.gameText("chart.anomaly.spatial_breach.effect.charge"), TOOLTIP_PAD, text);
+        VanillaText.plainPara(tooltip, Translation.gameText(inSector() ? "chart.anomaly.spatial_breach.effect.chargeHostile" : "chart.anomaly.spatial_breach.effect.charge"), TOOLTIP_PAD, text);
         int warpedChance = Math.round(BreachRules.warpedChance(runContext().anomalyPercent(BreachLines.WARPED_KEY)) * ChartGenContext.PERCENT);
         VanillaText.addPara(tooltip, Translation.msg("chart.anomaly.spatial_breach.effect.warped").arg("value", warpedChance).styled(), TOOLTIP_PAD, text);
         VanillaText.plainPara(tooltip, Translation.gameText("chart.anomaly.spatial_breach.effect.caches"), TOOLTIP_PAD, Misc.getGrayColor());
