@@ -87,6 +87,24 @@ class AuxiliaryScreenFieldTest {
     }
 
     @Test
+    void auraRangeScalesTheRangeAfterItsFlatBonusAndAuraEffectScalesTheReduction() {
+        AuxiliaryScreenListener scaledSource = source(HullSize.CRUISER, 10f, 400f);
+        DynamicStatsAPI dynamic = scaledSource.source().getMutableStats().getDynamic();
+        when(dynamic.getValue(AuraSourceListener.AURA_RANGE_PERCENT_KEY, 0f)).thenReturn(25f);
+        when(dynamic.getValue(AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 0f)).thenReturn(50f);
+        float scaledRange = (AuxiliaryScreenField.RANGE + 400f) * 1.25f;
+        ShipAPI frigateInRange = shipAt(new Vector2f(scaledRange - 10f, 0f), 0, HullSize.FRIGATE);
+        ShipAPI frigateBeyondRange = shipAt(new Vector2f(scaledRange + 10f, 0f), 0, HullSize.FRIGATE);
+
+        Map<ShipAPI, Float> reductions = AuxiliaryScreenField.reductionPerAlly(List.of(scaledSource), among(List.of(frigateInRange, frigateBeyondRange)));
+
+        assertEquals(scaledRange, scaledSource.range(), EPSILON);
+        assertEquals(scaledRange, AuxiliaryScreenListener.range(400f, 25f), EPSILON);
+        assertEquals(15f, reductions.get(frigateInRange), EPSILON);
+        assertFalse(reductions.containsKey(frigateBeyondRange));
+    }
+
+    @Test
     void anAllyOfTheSameSizeAsEverySourceIsNotScreened() {
         ShipAPI cruiser = shipAt(new Vector2f(300f, 0f), 0, HullSize.CRUISER);
 

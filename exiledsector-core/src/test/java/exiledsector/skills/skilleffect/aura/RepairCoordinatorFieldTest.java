@@ -63,6 +63,22 @@ class RepairCoordinatorFieldTest {
     }
 
     @Test
+    void auraEffectScalesTheRepairRateAndAuraRangeWidensTheSearch() {
+        ShipAPI source = ship(0, 0f, grid(damagedCells()));
+        RepairCoordinatorListener scaled = coordinator(source, 2f);
+        when(source.getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 0f)).thenReturn(50f);
+        when(source.getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_RANGE_PERCENT_KEY, 0f)).thenReturn(20f);
+        ShipAPI allyBeyondBaseRange = ship(0, RepairCoordinatorField.RANGE * 1.15f, grid(damagedCells()));
+        ShipAPI allyBeyondScaledRange = ship(0, RepairCoordinatorField.RANGE * 1.25f, grid(damagedCells()));
+        Map<ShipAPI, Float> repaired = new IdentityHashMap<>();
+
+        RepairCoordinatorField.repair(List.of(scaled), among(allyBeyondScaledRange, allyBeyondBaseRange), repaired, 1f);
+
+        assertEquals(12f, repaired.get(allyBeyondBaseRange), 0.001f);
+        assertEquals(1, repaired.size());
+    }
+
+    @Test
     void restoringArmorFillsEachCellInProportionToWhatItIsMissing() {
         float[][] cells = damagedCells();
 

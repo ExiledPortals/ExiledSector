@@ -7,6 +7,8 @@ import com.fs.starfarer.api.campaign.SpecialItemSpecAPI;
 import com.fs.starfarer.api.campaign.listeners.ListenerManagerAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import exiledsector.skills.skilleffect.aura.Aura;
+import exiledsector.skills.skilleffect.aura.AuraReservations;
 import exiledsector.skills.skilleffect.logistics.FleetCrewLedger;
 import exiledsector.effects.NpcFleetDialogListener;
 import exiledsector.effects.NpcFleetInflationListener;
@@ -115,6 +117,8 @@ class ExiledSectorModPluginTest {
         when(settings.getMergedSpreadsheetDataForMod("faction", "data/config/exiledSector/tree_fleet_factions.csv", "exiledSector"))
                 .thenReturn(new JSONArray("[{\"faction\": \"threat\", \"volume\": \"threat\"}]"));
         when(settings.getMergedSpreadsheetDataForMod("tag", ThemeTags.PATH, "exiledSector")).thenReturn(RealThemeTags.rows());
+        when(settings.getMergedSpreadsheetDataForMod("aura", "data/config/exiledSector/aura_reservation.csv", "exiledSector"))
+                .thenReturn(new JSONArray("[{\"aura\": \"gravity_drag\", \"percent\": \"12\"}]"));
         when(settings.getMergedSpreadsheetDataForMod("faction", "data/config/exiledSector/npc_faction_focus.csv", "exiledSector"))
                 .thenReturn(new JSONArray("[{\"faction\": \"hegemony\", \"focus\": \"armour:2\"}]"));
         when(settings.getMergedSpreadsheetDataForMod("system", "data/config/exiledSector/npc_ship_system_focus.csv", "exiledSector"))
@@ -159,6 +163,7 @@ class ExiledSectorModPluginTest {
         TreeFleetFactions.clear();
         NpcFocus.clear();
         NpcLevelCaps.clear();
+        AuraReservations.clear();
         ItemDefinitions.clear();
         ItemNames.clear();
         ItemVolumes.bind(null);
@@ -387,6 +392,13 @@ class ExiledSectorModPluginTest {
         new ExiledSectorModPlugin().onApplicationLoad();
 
         assertEquals(NpcLevelCategory.AI, NpcLevelCaps.categoryFor("remnant", false, false));
+    }
+
+    @Test
+    void onApplicationLoadLoadsTheAuraReservationsMergedAcrossMods() throws Exception {
+        new ExiledSectorModPlugin().onApplicationLoad();
+
+        assertEquals(12f, AuraReservations.percentOf(Aura.GRAVITY_DRAG));
     }
 
     @Test

@@ -172,6 +172,18 @@ effect|AUGMENTED_SYSTEM_REGEN_PERCENT|12.5	0	On hulls with Augmented Systems, <g
 effect|AUGMENTED_SYSTEM_REGEN_PERCENT|100.0	0	On hulls with Augmented Systems, <good>100%</good> increased ship system charge regeneration.
 effect|AUGMENTED_SYSTEM_REGEN_PERCENT|-10.0	0	On hulls with Augmented Systems, <good>-10%</good> increased ship system charge regeneration.
 effect|AUGMENTED_SYSTEM_REGEN_PERCENT|-12.5	0	On hulls with Augmented Systems, <good>-12.5%</good> increased ship system charge regeneration.
+effect|AURA_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of auras from this ship.
+effect|AURA_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of auras from this ship.
+effect|AURA_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of auras from this ship.
+effect|AURA_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of auras from this ship.
+effect|AURA_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of auras from this ship.
+effect|AURA_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of auras from this ship.
+effect|AURA_RANGE_PERCENT|1.0	0	<good>1%</good> increased range of auras from this ship.
+effect|AURA_RANGE_PERCENT|10.0	0	<good>10%</good> increased range of auras from this ship.
+effect|AURA_RANGE_PERCENT|12.5	0	<good>12.5%</good> increased range of auras from this ship.
+effect|AURA_RANGE_PERCENT|100.0	0	<good>100%</good> increased range of auras from this ship.
+effect|AURA_RANGE_PERCENT|-10.0	0	<bad>10%</bad> reduced range of auras from this ship.
+effect|AURA_RANGE_PERCENT|-12.5	0	<bad>12.5%</bad> reduced range of auras from this ship.
 effect|AUTOFORGE_ESCORT_DRONES_FLAT|1.0	0	This ship launches <good>1</good> escort drones that stay close to it when it deploys. A destroyed drone is rebuilt after <hl>60</hl> seconds.
 effect|AUTOFORGE_ESCORT_DRONES_FLAT|10.0	0	This ship launches <good>8</good> escort drones that stay close to it when it deploys. A destroyed drone is rebuilt after <hl>60</hl> seconds.
 effect|AUTOFORGE_ESCORT_DRONES_FLAT|12.5	0	This ship launches <good>8</good> escort drones that stay close to it when it deploys. A destroyed drone is rebuilt after <hl>60</hl> seconds.
@@ -1702,6 +1714,12 @@ effect|FLUX_LEVEL_WEAPON_FLUX_COST_MULT|12.5	0	Up to <bad>12.5%</bad> more balli
 effect|FLUX_LEVEL_WEAPON_FLUX_COST_MULT|100.0	0	Up to <bad>100%</bad> more ballistic and energy weapon flux cost, scaling with flux level.
 effect|FLUX_LEVEL_WEAPON_FLUX_COST_MULT|-10.0	0	Up to <bad>-10%</bad> more ballistic and energy weapon flux cost, scaling with flux level.
 effect|FLUX_LEVEL_WEAPON_FLUX_COST_MULT|-12.5	0	Up to <bad>-12.5%</bad> more ballistic and energy weapon flux cost, scaling with flux level.
+effect|FLUX_RESERVATION_EFFICIENCY_PERCENT|1.0	0	<good>1%</good> increased flux reservation efficiency.
+effect|FLUX_RESERVATION_EFFICIENCY_PERCENT|10.0	0	<good>10%</good> increased flux reservation efficiency.
+effect|FLUX_RESERVATION_EFFICIENCY_PERCENT|12.5	0	<good>12.5%</good> increased flux reservation efficiency.
+effect|FLUX_RESERVATION_EFFICIENCY_PERCENT|100.0	0	<good>100%</good> increased flux reservation efficiency.
+effect|FLUX_RESERVATION_EFFICIENCY_PERCENT|-10.0	0	<bad>10%</bad> reduced flux reservation efficiency.
+effect|FLUX_RESERVATION_EFFICIENCY_PERCENT|-12.5	0	<bad>12.5%</bad> reduced flux reservation efficiency.
 effect|FRAGMENTATION_ARMOR_HULL_DAMAGE_TAKEN_PERCENT|1.0	1	<good>1%</good> increased fragmentation damage taken by armor and hull.
 effect|FRAGMENTATION_ARMOR_HULL_DAMAGE_TAKEN_PERCENT|10.0	1	<good>10%</good> increased fragmentation damage taken by armor and hull.
 effect|FRAGMENTATION_ARMOR_HULL_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased fragmentation damage taken by armor and hull.
@@ -5727,6 +5745,16 @@ integrated|augmented_drive_field|CRUISER|2	0	<builtIn>15%</builtIn> less fuel co
 integrated|augmented_drive_field|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|augmented_drive_field|CAPITAL_SHIP|1	0	<good>+1</good> to max burn level.
 integrated|augmented_drive_field|CAPITAL_SHIP|2	0	<builtIn>15%</builtIn> less fuel consumption rate.
+type|aura_effect|null|0	0	<good>10%</good> increased effect of auras from this ship.
+type|aura_effect|FRIGATE|0	0	<good>10%</good> increased effect of auras from this ship.
+type|aura_effect|DESTROYER|0	0	<good>10%</good> increased effect of auras from this ship.
+type|aura_effect|CRUISER|0	0	<good>10%</good> increased effect of auras from this ship.
+type|aura_effect|CAPITAL_SHIP|0	0	<good>10%</good> increased effect of auras from this ship.
+type|aura_range|null|0	0	<good>15%</good> increased range of auras from this ship.
+type|aura_range|FRIGATE|0	0	<good>15%</good> increased range of auras from this ship.
+type|aura_range|DESTROYER|0	0	<good>15%</good> increased range of auras from this ship.
+type|aura_range|CRUISER|0	0	<good>15%</good> increased range of auras from this ship.
+type|aura_range|CAPITAL_SHIP|0	0	<good>15%</good> increased range of auras from this ship.
 flavour|autoforge_escorts	0	Stripping the autoforge of a drifting survey mothership teaches the crew how it builds the small drones that once guarded it, and how to keep a smaller forge running aboard a warship.
 flavourAutomated|autoforge_escorts	0	The ship's core indexes the build queue of an autoforge salvaged from a survey mothership and finds the escort drones still listed first. It leaves the order unchanged.
 type|autoforge_escorts|FRIGATE|0	0	This ship launches <good>1</good> escort drones that stay close to it when it deploys. A destroyed drone is rebuilt after <hl>60</hl> seconds.
@@ -5872,46 +5900,46 @@ integrated|auxiliary_fuel_tanks|CAPITAL_SHIP|1	0	<builtIn>40%</builtIn> increase
 integrated|auxiliary_fuel_tanks|CAPITAL_SHIP|2	0	<builtIn>+250</builtIn> to fuel capacity.
 flavour|auxiliary_screen	0	Hegemony auxiliary fleets are made of whatever the Navy can requisition, and the battle line is expected to shelter them. A cycle of convoy duty out of Jangala teaches the crew to keep the ship between the enemy and the smaller hulls. The auxiliaries are grateful, in the manner of people who have been told to be.
 flavourAutomated|auxiliary_screen	0	Hegemony auxiliary fleets are made of whatever the Navy can requisition, and the battle line is expected to shelter them. The ship's core logs a cycle of convoy duty out of Jangala and learns to keep its hull between the enemy and the smaller ships. The auxiliaries are grateful, in the manner of people who have been told to be.
-type|auxiliary_screen|null|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+type|auxiliary_screen|null|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 type-detail|auxiliary_screen|null|0	0	Restricted to <hl>hull sizes</hl>: Destroyer, Cruiser, Capital.
-type|auxiliary_screen|FRIGATE|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+type|auxiliary_screen|FRIGATE|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 type-detail|auxiliary_screen|FRIGATE|0	0	Restricted to <hl>hull sizes</hl>: Destroyer, Cruiser, Capital.
-type|auxiliary_screen|DESTROYER|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+type|auxiliary_screen|DESTROYER|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 type-detail|auxiliary_screen|DESTROYER|0	0	Restricted to <hl>hull sizes</hl>: Destroyer, Cruiser, Capital.
-type|auxiliary_screen|CRUISER|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+type|auxiliary_screen|CRUISER|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 type-detail|auxiliary_screen|CRUISER|0	0	Restricted to <hl>hull sizes</hl>: Destroyer, Cruiser, Capital.
-type|auxiliary_screen|CAPITAL_SHIP|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+type|auxiliary_screen|CAPITAL_SHIP|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 type-detail|auxiliary_screen|CAPITAL_SHIP|0	0	Restricted to <hl>hull sizes</hl>: Destroyer, Cruiser, Capital.
-integrable|auxiliary_screen|null|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+integrable|auxiliary_screen|null|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 integrable|auxiliary_screen|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|auxiliary_screen|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|auxiliary_screen|null|3	0	Instead grants: Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
-integrable|auxiliary_screen|FRIGATE|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+integrable|auxiliary_screen|null|3	0	Instead grants: Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
+integrable|auxiliary_screen|FRIGATE|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 integrable|auxiliary_screen|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|auxiliary_screen|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|auxiliary_screen|FRIGATE|3	0	Instead grants: Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
-integrable|auxiliary_screen|DESTROYER|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+integrable|auxiliary_screen|FRIGATE|3	0	Instead grants: Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
+integrable|auxiliary_screen|DESTROYER|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 integrable|auxiliary_screen|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|auxiliary_screen|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|auxiliary_screen|DESTROYER|3	0	Instead grants: Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
-integrable|auxiliary_screen|CRUISER|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+integrable|auxiliary_screen|DESTROYER|3	0	Instead grants: Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
+integrable|auxiliary_screen|CRUISER|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 integrable|auxiliary_screen|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|auxiliary_screen|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|auxiliary_screen|CRUISER|3	0	Instead grants: Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
-integrable|auxiliary_screen|CAPITAL_SHIP|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+integrable|auxiliary_screen|CRUISER|3	0	Instead grants: Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
+integrable|auxiliary_screen|CAPITAL_SHIP|0	0	Allied ships of a smaller hull size within <hl>800</hl> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 integrable|auxiliary_screen|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|auxiliary_screen|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|auxiliary_screen|CAPITAL_SHIP|3	0	Instead grants: Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+integrable|auxiliary_screen|CAPITAL_SHIP|3	0	Instead grants: Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 integrated|auxiliary_screen|null|0	0	<builtIn>Integrated</builtIn>
-integrated|auxiliary_screen|null|1	0	Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+integrated|auxiliary_screen|null|1	0	Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 integrated|auxiliary_screen|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|auxiliary_screen|FRIGATE|1	0	Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+integrated|auxiliary_screen|FRIGATE|1	0	Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 integrated|auxiliary_screen|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|auxiliary_screen|DESTROYER|1	0	Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+integrated|auxiliary_screen|DESTROYER|1	0	Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 integrated|auxiliary_screen|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|auxiliary_screen|CRUISER|1	0	Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+integrated|auxiliary_screen|CRUISER|1	0	Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 integrated|auxiliary_screen|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|auxiliary_screen|CAPITAL_SHIP|1	0	Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>10%</good> less damage. Only the strongest buff of this effect applies at any one time.
+integrated|auxiliary_screen|CAPITAL_SHIP|1	0	Allied ships of a smaller hull size within <builtIn>1200</builtIn> su take <good>12%</good> less damage. Only the strongest buff of this effect applies at any one time.
 type|auxiliary_thrusters|null|0	0	<good>50%</good> increased maneuverability.
 type-detail|auxiliary_thrusters|null|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Adaptive Thruster Control</hullmod>\n• <hullmod>Auxiliary Thrusters</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Adaptive Thruster Control</node>
 type|auxiliary_thrusters|FRIGATE|0	0	<good>50%</good> increased maneuverability.
@@ -6312,47 +6340,103 @@ integrated|borrowed_grace|CAPITAL_SHIP|1	0	Every <hl>100</hl> armor and hull dam
 integrated|borrowed_grace|CAPITAL_SHIP|2	0	<good>20%</good> increased weapon durability.
 integrated|borrowed_grace|CAPITAL_SHIP|3	1	<bad>20%</bad> reduced weapon and engine repair time.
 integrated|borrowed_grace|CAPITAL_SHIP|4	1	No longer grants <good>20%</good> more damage taken by shields.
+flavour|broadcast_amplifiers	0	Hegemony flagships carry broadcast arrays built to reach an entire battle line. One pulled from a scrapped Onslaught fits along the ship's spine after a long argument with the bulkheads. Its maintenance manual runs to four volumes, three of them requisition forms.
+type|broadcast_amplifiers|null|0	0	<good>20%</good> increased effect of auras from this ship.
+type|broadcast_amplifiers|null|1	0	<good>15%</good> increased range of auras from this ship.
+type|broadcast_amplifiers|FRIGATE|0	0	<good>20%</good> increased effect of auras from this ship.
+type|broadcast_amplifiers|FRIGATE|1	0	<good>15%</good> increased range of auras from this ship.
+type|broadcast_amplifiers|DESTROYER|0	0	<good>20%</good> increased effect of auras from this ship.
+type|broadcast_amplifiers|DESTROYER|1	0	<good>15%</good> increased range of auras from this ship.
+type|broadcast_amplifiers|CRUISER|0	0	<good>20%</good> increased effect of auras from this ship.
+type|broadcast_amplifiers|CRUISER|1	0	<good>15%</good> increased range of auras from this ship.
+type|broadcast_amplifiers|CAPITAL_SHIP|0	0	<good>20%</good> increased effect of auras from this ship.
+type|broadcast_amplifiers|CAPITAL_SHIP|1	0	<good>15%</good> increased range of auras from this ship.
+integrable|broadcast_amplifiers|null|0	0	<good>20%</good> increased effect of auras from this ship.
+integrable|broadcast_amplifiers|null|1	0	<good>15%</good> increased range of auras from this ship.
+integrable|broadcast_amplifiers|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|broadcast_amplifiers|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|broadcast_amplifiers|null|4	0	Instead grants <builtIn>25%</builtIn> increased effect of auras from this ship.
+integrable|broadcast_amplifiers|null|5	0	Instead grants <builtIn>20%</builtIn> increased range of auras from this ship.
+integrable|broadcast_amplifiers|FRIGATE|0	0	<good>20%</good> increased effect of auras from this ship.
+integrable|broadcast_amplifiers|FRIGATE|1	0	<good>15%</good> increased range of auras from this ship.
+integrable|broadcast_amplifiers|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|broadcast_amplifiers|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|broadcast_amplifiers|FRIGATE|4	0	Instead grants <builtIn>25%</builtIn> increased effect of auras from this ship.
+integrable|broadcast_amplifiers|FRIGATE|5	0	Instead grants <builtIn>20%</builtIn> increased range of auras from this ship.
+integrable|broadcast_amplifiers|DESTROYER|0	0	<good>20%</good> increased effect of auras from this ship.
+integrable|broadcast_amplifiers|DESTROYER|1	0	<good>15%</good> increased range of auras from this ship.
+integrable|broadcast_amplifiers|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|broadcast_amplifiers|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|broadcast_amplifiers|DESTROYER|4	0	Instead grants <builtIn>25%</builtIn> increased effect of auras from this ship.
+integrable|broadcast_amplifiers|DESTROYER|5	0	Instead grants <builtIn>20%</builtIn> increased range of auras from this ship.
+integrable|broadcast_amplifiers|CRUISER|0	0	<good>20%</good> increased effect of auras from this ship.
+integrable|broadcast_amplifiers|CRUISER|1	0	<good>15%</good> increased range of auras from this ship.
+integrable|broadcast_amplifiers|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|broadcast_amplifiers|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|broadcast_amplifiers|CRUISER|4	0	Instead grants <builtIn>25%</builtIn> increased effect of auras from this ship.
+integrable|broadcast_amplifiers|CRUISER|5	0	Instead grants <builtIn>20%</builtIn> increased range of auras from this ship.
+integrable|broadcast_amplifiers|CAPITAL_SHIP|0	0	<good>20%</good> increased effect of auras from this ship.
+integrable|broadcast_amplifiers|CAPITAL_SHIP|1	0	<good>15%</good> increased range of auras from this ship.
+integrable|broadcast_amplifiers|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|broadcast_amplifiers|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|broadcast_amplifiers|CAPITAL_SHIP|4	0	Instead grants <builtIn>25%</builtIn> increased effect of auras from this ship.
+integrable|broadcast_amplifiers|CAPITAL_SHIP|5	0	Instead grants <builtIn>20%</builtIn> increased range of auras from this ship.
+integrated|broadcast_amplifiers|null|0	0	<builtIn>Integrated</builtIn>
+integrated|broadcast_amplifiers|null|1	0	<builtIn>25%</builtIn> increased effect of auras from this ship.
+integrated|broadcast_amplifiers|null|2	0	<builtIn>20%</builtIn> increased range of auras from this ship.
+integrated|broadcast_amplifiers|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|broadcast_amplifiers|FRIGATE|1	0	<builtIn>25%</builtIn> increased effect of auras from this ship.
+integrated|broadcast_amplifiers|FRIGATE|2	0	<builtIn>20%</builtIn> increased range of auras from this ship.
+integrated|broadcast_amplifiers|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|broadcast_amplifiers|DESTROYER|1	0	<builtIn>25%</builtIn> increased effect of auras from this ship.
+integrated|broadcast_amplifiers|DESTROYER|2	0	<builtIn>20%</builtIn> increased range of auras from this ship.
+integrated|broadcast_amplifiers|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|broadcast_amplifiers|CRUISER|1	0	<builtIn>25%</builtIn> increased effect of auras from this ship.
+integrated|broadcast_amplifiers|CRUISER|2	0	<builtIn>20%</builtIn> increased range of auras from this ship.
+integrated|broadcast_amplifiers|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|broadcast_amplifiers|CAPITAL_SHIP|1	0	<builtIn>25%</builtIn> increased effect of auras from this ship.
+integrated|broadcast_amplifiers|CAPITAL_SHIP|2	0	<builtIn>20%</builtIn> increased range of auras from this ship.
 type|cargo_capacity|FRIGATE|0	0	<good>+5</good> to cargo capacity.
 type|cargo_capacity|DESTROYER|0	0	<good>+15</good> to cargo capacity.
 type|cargo_capacity|CRUISER|0	0	<good>+25</good> to cargo capacity.
 type|cargo_capacity|CAPITAL_SHIP|0	0	<good>+50</good> to cargo capacity.
 flavour|cascading_vulnerabilities	0	"A brutal mallet to cry havoc so the dogs can be let loose."
 flavourAutomated|cascading_vulnerabilities	0	"A brutal mallet to cry havoc so the dogs can be let loose."
-type|cascading_vulnerabilities|null|0	0	Enemy ships within <hl>1000</hl> su take <good>15%</good> increased damage while they have a disabled weapon or engine.
-type|cascading_vulnerabilities|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su take <good>15%</good> increased damage while they have a disabled weapon or engine.
-type|cascading_vulnerabilities|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su take <good>15%</good> increased damage while they have a disabled weapon or engine.
-type|cascading_vulnerabilities|CRUISER|0	0	Enemy ships within <hl>1000</hl> su take <good>15%</good> increased damage while they have a disabled weapon or engine.
-type|cascading_vulnerabilities|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su take <good>15%</good> increased damage while they have a disabled weapon or engine.
-integrable|cascading_vulnerabilities|null|0	0	Enemy ships within <hl>1000</hl> su take <good>15%</good> increased damage while they have a disabled weapon or engine.
+type|cascading_vulnerabilities|null|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
+type|cascading_vulnerabilities|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
+type|cascading_vulnerabilities|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
+type|cascading_vulnerabilities|CRUISER|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
+type|cascading_vulnerabilities|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
+integrable|cascading_vulnerabilities|null|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
 integrable|cascading_vulnerabilities|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|cascading_vulnerabilities|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cascading_vulnerabilities|null|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>20%</builtIn> increased damage while they have a disabled weapon or engine.
-integrable|cascading_vulnerabilities|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su take <good>15%</good> increased damage while they have a disabled weapon or engine.
+integrable|cascading_vulnerabilities|null|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
+integrable|cascading_vulnerabilities|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
 integrable|cascading_vulnerabilities|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|cascading_vulnerabilities|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cascading_vulnerabilities|FRIGATE|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>20%</builtIn> increased damage while they have a disabled weapon or engine.
-integrable|cascading_vulnerabilities|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su take <good>15%</good> increased damage while they have a disabled weapon or engine.
+integrable|cascading_vulnerabilities|FRIGATE|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
+integrable|cascading_vulnerabilities|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
 integrable|cascading_vulnerabilities|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|cascading_vulnerabilities|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cascading_vulnerabilities|DESTROYER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>20%</builtIn> increased damage while they have a disabled weapon or engine.
-integrable|cascading_vulnerabilities|CRUISER|0	0	Enemy ships within <hl>1000</hl> su take <good>15%</good> increased damage while they have a disabled weapon or engine.
+integrable|cascading_vulnerabilities|DESTROYER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
+integrable|cascading_vulnerabilities|CRUISER|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
 integrable|cascading_vulnerabilities|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|cascading_vulnerabilities|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cascading_vulnerabilities|CRUISER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>20%</builtIn> increased damage while they have a disabled weapon or engine.
-integrable|cascading_vulnerabilities|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su take <good>15%</good> increased damage while they have a disabled weapon or engine.
+integrable|cascading_vulnerabilities|CRUISER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
+integrable|cascading_vulnerabilities|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
 integrable|cascading_vulnerabilities|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|cascading_vulnerabilities|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cascading_vulnerabilities|CAPITAL_SHIP|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>20%</builtIn> increased damage while they have a disabled weapon or engine.
+integrable|cascading_vulnerabilities|CAPITAL_SHIP|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
 integrated|cascading_vulnerabilities|null|0	0	<builtIn>Integrated</builtIn>
-integrated|cascading_vulnerabilities|null|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>20%</builtIn> increased damage while they have a disabled weapon or engine.
+integrated|cascading_vulnerabilities|null|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
 integrated|cascading_vulnerabilities|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|cascading_vulnerabilities|FRIGATE|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>20%</builtIn> increased damage while they have a disabled weapon or engine.
+integrated|cascading_vulnerabilities|FRIGATE|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
 integrated|cascading_vulnerabilities|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|cascading_vulnerabilities|DESTROYER|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>20%</builtIn> increased damage while they have a disabled weapon or engine.
+integrated|cascading_vulnerabilities|DESTROYER|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
 integrated|cascading_vulnerabilities|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|cascading_vulnerabilities|CRUISER|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>20%</builtIn> increased damage while they have a disabled weapon or engine.
+integrated|cascading_vulnerabilities|CRUISER|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
 integrated|cascading_vulnerabilities|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|cascading_vulnerabilities|CAPITAL_SHIP|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>20%</builtIn> increased damage while they have a disabled weapon or engine.
+integrated|cascading_vulnerabilities|CAPITAL_SHIP|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
 flavour|cease_and_desist	0	Tri-Tachyon does not tolerate unlicensed use of its designs, even mid-battle.
 type|cease_and_desist|null|0	0	Energy weapon hits give enemy ships an Injunction stack for <hl>10</hl> seconds, at most once a second. Ships can hold up to <hl>10</hl> Injunction stacks.\nEnemy ships recharge their ship systems <good>5%</good> slower for each Injunction stack.
 type|cease_and_desist|FRIGATE|0	0	Energy weapon hits give enemy ships an Injunction stack for <hl>10</hl> seconds, at most once a second. Ships can hold up to <hl>10</hl> Injunction stacks.\nEnemy ships recharge their ship systems <good>5%</good> slower for each Injunction stack.
@@ -10465,6 +10549,11 @@ integrated|flux_overdrive|CRUISER|2	0	Up to <bad>30%</bad> more ballistic and en
 integrated|flux_overdrive|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|flux_overdrive|CAPITAL_SHIP|1	0	Up to <builtIn>45%</builtIn> more ballistic and energy weapon damage, scaling with flux level.
 integrated|flux_overdrive|CAPITAL_SHIP|2	0	Up to <bad>30%</bad> more ballistic and energy weapon flux cost, scaling with flux level.
+type|flux_reservation_efficiency|null|0	0	<good>15%</good> increased flux reservation efficiency.
+type|flux_reservation_efficiency|FRIGATE|0	0	<good>15%</good> increased flux reservation efficiency.
+type|flux_reservation_efficiency|DESTROYER|0	0	<good>15%</good> increased flux reservation efficiency.
+type|flux_reservation_efficiency|CRUISER|0	0	<good>15%</good> increased flux reservation efficiency.
+type|flux_reservation_efficiency|CAPITAL_SHIP|0	0	<good>15%</good> increased flux reservation efficiency.
 flavour|flux_shunt_coupling	0	Fleet warships vent excess flux through a dedicated shunt that locks out every weapon while it runs. Your engineers piece together a smaller shunt from a captured IX hull and couple it to this ship's system trigger. It vents far less than the original, but the guns stay online.
 flavourAutomated|flux_shunt_coupling	0	Fleet warships vent excess flux through a dedicated shunt that locks out every weapon while it runs. The ship's core measures one on a captured IX hull and has the refit crew couple a smaller copy to its own system trigger. The core sees no reason for its guns to fall silent.
 type|flux_shunt_coupling|null|0	0	When this ship's system activates:\n• Vents <good>25%</good> of current soft flux over <hl>3</hl> seconds\n\nCooldown: <hl>10</hl>s
@@ -11168,41 +11257,41 @@ integrated|hardlight_marking|CAPITAL_SHIP|1	0	Each hit by a strikecraft launched
 integrated|hardlight_marking|CAPITAL_SHIP|2	0	Strikecraft marks grant up to a maximum of <builtIn>35%</builtIn> increased damage taken.
 flavour|harmonic_tuning	0	"I could try manually tuning a vessel's coils to match my Concord's - 'harmonic tuning', I suppose."
 flavourAutomated|harmonic_tuning	0	"I could try manually tuning a vessel's coils to match my Concord's - 'harmonic tuning', I suppose."
-type|harmonic_tuning|null|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-type|harmonic_tuning|FRIGATE|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-type|harmonic_tuning|DESTROYER|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-type|harmonic_tuning|CRUISER|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-type|harmonic_tuning|CAPITAL_SHIP|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-integrable|harmonic_tuning|null|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+type|harmonic_tuning|null|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+type|harmonic_tuning|FRIGATE|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+type|harmonic_tuning|DESTROYER|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+type|harmonic_tuning|CRUISER|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+type|harmonic_tuning|CAPITAL_SHIP|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|null|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrable|harmonic_tuning|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|harmonic_tuning|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|harmonic_tuning|null|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-integrable|harmonic_tuning|FRIGATE|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|null|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|FRIGATE|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrable|harmonic_tuning|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|harmonic_tuning|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|harmonic_tuning|FRIGATE|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-integrable|harmonic_tuning|DESTROYER|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|FRIGATE|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|DESTROYER|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrable|harmonic_tuning|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|harmonic_tuning|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|harmonic_tuning|DESTROYER|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-integrable|harmonic_tuning|CRUISER|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|DESTROYER|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|CRUISER|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrable|harmonic_tuning|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|harmonic_tuning|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|harmonic_tuning|CRUISER|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-integrable|harmonic_tuning|CAPITAL_SHIP|0	0	While Sierra is deployed, ships in your fleet have <good>15%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|CRUISER|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|CAPITAL_SHIP|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrable|harmonic_tuning|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|harmonic_tuning|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|harmonic_tuning|CAPITAL_SHIP|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|CAPITAL_SHIP|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrated|harmonic_tuning|null|0	0	<builtIn>Integrated</builtIn>
-integrated|harmonic_tuning|null|1	0	While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrated|harmonic_tuning|null|1	0	While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrated|harmonic_tuning|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|harmonic_tuning|FRIGATE|1	0	While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrated|harmonic_tuning|FRIGATE|1	0	While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrated|harmonic_tuning|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|harmonic_tuning|DESTROYER|1	0	While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrated|harmonic_tuning|DESTROYER|1	0	While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrated|harmonic_tuning|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|harmonic_tuning|CRUISER|1	0	While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrated|harmonic_tuning|CRUISER|1	0	While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrated|harmonic_tuning|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|harmonic_tuning|CAPITAL_SHIP|1	0	While Sierra is deployed, ships in your fleet have <builtIn>20%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrated|harmonic_tuning|CAPITAL_SHIP|1	0	While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 flavour|haul_the_prize	0	Pirates tow their prizes home on cables welded straight to the drive spine. It is slow, but nothing gets left behind.
 type|haul_the_prize|null|0	0	<bad>-1</bad> to max burn level.
 type|haul_the_prize|null|1	0	The slowest ship in your fleet of this ship's hull size or smaller has <good>+1</good> to max burn level, up to this ship's max burn level.
@@ -12940,41 +13029,41 @@ integrated|lions_guard_arsenal|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|lions_guard_arsenal|CAPITAL_SHIP|1	0	<builtIn>+100</builtIn> to the base range of weapons in energy slots.
 integrated|lions_guard_arsenal|CAPITAL_SHIP|2	0	<bad>15%</bad> less missile weapon damage.
 flavour|lions_roar	0	Diktat warships broadcast the Supreme Executor's addresses on open channels as they close, at a volume the comm filter can't fully block. Sindrian citizens are required to listen to the end.
-type|lions_roar|null|0	0	Enemy ships within <hl>1000</hl> su have <good>10%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
-type|lions_roar|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>10%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
-type|lions_roar|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>10%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
-type|lions_roar|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>10%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
-type|lions_roar|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>10%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
-integrable|lions_roar|null|0	0	Enemy ships within <hl>1000</hl> su have <good>10%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+type|lions_roar|null|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+type|lions_roar|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+type|lions_roar|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+type|lions_roar|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+type|lions_roar|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+integrable|lions_roar|null|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
 integrable|lions_roar|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|lions_roar|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|lions_roar|null|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>15%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
-integrable|lions_roar|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>10%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+integrable|lions_roar|null|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+integrable|lions_roar|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
 integrable|lions_roar|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|lions_roar|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|lions_roar|FRIGATE|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>15%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
-integrable|lions_roar|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>10%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+integrable|lions_roar|FRIGATE|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+integrable|lions_roar|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
 integrable|lions_roar|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|lions_roar|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|lions_roar|DESTROYER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>15%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
-integrable|lions_roar|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>10%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+integrable|lions_roar|DESTROYER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+integrable|lions_roar|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
 integrable|lions_roar|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|lions_roar|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|lions_roar|CRUISER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>15%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
-integrable|lions_roar|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>10%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+integrable|lions_roar|CRUISER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+integrable|lions_roar|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
 integrable|lions_roar|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|lions_roar|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|lions_roar|CAPITAL_SHIP|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>15%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+integrable|lions_roar|CAPITAL_SHIP|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
 integrated|lions_roar|null|0	0	<builtIn>Integrated</builtIn>
-integrated|lions_roar|null|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>15%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+integrated|lions_roar|null|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
 integrated|lions_roar|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|lions_roar|FRIGATE|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>15%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+integrated|lions_roar|FRIGATE|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
 integrated|lions_roar|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|lions_roar|DESTROYER|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>15%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+integrated|lions_roar|DESTROYER|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
 integrated|lions_roar|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|lions_roar|CRUISER|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>15%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+integrated|lions_roar|CRUISER|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
 integrated|lions_roar|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|lions_roar|CAPITAL_SHIP|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>15%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
+integrated|lions_roar|CAPITAL_SHIP|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire. Only the strongest debuff of this effect applies at any one time.
 flavour|litany_of_the_fallen	0	Luddic Church ships carry a memorial plate for every hand lost aboard. The oldest hulls are mostly memorial.
 type|litany_of_the_fallen|null|0	0	<good>1%</good> reduced hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
 type|litany_of_the_fallen|FRIGATE|0	0	<good>1%</good> reduced hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
@@ -14648,6 +14737,57 @@ integrated|particle_accelerator|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|particle_accelerator|CRUISER|1	0	<builtIn>50%</builtIn> increased projectile speed.
 integrated|particle_accelerator|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|particle_accelerator|CAPITAL_SHIP|1	0	<builtIn>50%</builtIn> increased projectile speed.
+flavour|partitioned_flux_banks	0	Tri-Tachyon schematics wall off a slice of the flux banks for each projector, so no emitter draws more than its share. The partitions cost the projectors some of their reach. Tri-Tachyon licenses the schematics by the cycle.
+type|partitioned_flux_banks|null|0	0	<good>40%</good> increased flux reservation efficiency.
+type|partitioned_flux_banks|null|1	0	<bad>10%</bad> reduced range of auras from this ship.
+type|partitioned_flux_banks|FRIGATE|0	0	<good>40%</good> increased flux reservation efficiency.
+type|partitioned_flux_banks|FRIGATE|1	0	<bad>10%</bad> reduced range of auras from this ship.
+type|partitioned_flux_banks|DESTROYER|0	0	<good>40%</good> increased flux reservation efficiency.
+type|partitioned_flux_banks|DESTROYER|1	0	<bad>10%</bad> reduced range of auras from this ship.
+type|partitioned_flux_banks|CRUISER|0	0	<good>40%</good> increased flux reservation efficiency.
+type|partitioned_flux_banks|CRUISER|1	0	<bad>10%</bad> reduced range of auras from this ship.
+type|partitioned_flux_banks|CAPITAL_SHIP|0	0	<good>40%</good> increased flux reservation efficiency.
+type|partitioned_flux_banks|CAPITAL_SHIP|1	0	<bad>10%</bad> reduced range of auras from this ship.
+integrable|partitioned_flux_banks|null|0	0	<good>40%</good> increased flux reservation efficiency.
+integrable|partitioned_flux_banks|null|1	0	<bad>10%</bad> reduced range of auras from this ship.
+integrable|partitioned_flux_banks|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|partitioned_flux_banks|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|partitioned_flux_banks|null|4	0	Instead grants <builtIn>50%</builtIn> increased flux reservation efficiency.
+integrable|partitioned_flux_banks|FRIGATE|0	0	<good>40%</good> increased flux reservation efficiency.
+integrable|partitioned_flux_banks|FRIGATE|1	0	<bad>10%</bad> reduced range of auras from this ship.
+integrable|partitioned_flux_banks|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|partitioned_flux_banks|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|partitioned_flux_banks|FRIGATE|4	0	Instead grants <builtIn>50%</builtIn> increased flux reservation efficiency.
+integrable|partitioned_flux_banks|DESTROYER|0	0	<good>40%</good> increased flux reservation efficiency.
+integrable|partitioned_flux_banks|DESTROYER|1	0	<bad>10%</bad> reduced range of auras from this ship.
+integrable|partitioned_flux_banks|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|partitioned_flux_banks|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|partitioned_flux_banks|DESTROYER|4	0	Instead grants <builtIn>50%</builtIn> increased flux reservation efficiency.
+integrable|partitioned_flux_banks|CRUISER|0	0	<good>40%</good> increased flux reservation efficiency.
+integrable|partitioned_flux_banks|CRUISER|1	0	<bad>10%</bad> reduced range of auras from this ship.
+integrable|partitioned_flux_banks|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|partitioned_flux_banks|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|partitioned_flux_banks|CRUISER|4	0	Instead grants <builtIn>50%</builtIn> increased flux reservation efficiency.
+integrable|partitioned_flux_banks|CAPITAL_SHIP|0	0	<good>40%</good> increased flux reservation efficiency.
+integrable|partitioned_flux_banks|CAPITAL_SHIP|1	0	<bad>10%</bad> reduced range of auras from this ship.
+integrable|partitioned_flux_banks|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|partitioned_flux_banks|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|partitioned_flux_banks|CAPITAL_SHIP|4	0	Instead grants <builtIn>50%</builtIn> increased flux reservation efficiency.
+integrated|partitioned_flux_banks|null|0	0	<builtIn>Integrated</builtIn>
+integrated|partitioned_flux_banks|null|1	0	<builtIn>50%</builtIn> increased flux reservation efficiency.
+integrated|partitioned_flux_banks|null|2	0	<bad>10%</bad> reduced range of auras from this ship.
+integrated|partitioned_flux_banks|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|partitioned_flux_banks|FRIGATE|1	0	<builtIn>50%</builtIn> increased flux reservation efficiency.
+integrated|partitioned_flux_banks|FRIGATE|2	0	<bad>10%</bad> reduced range of auras from this ship.
+integrated|partitioned_flux_banks|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|partitioned_flux_banks|DESTROYER|1	0	<builtIn>50%</builtIn> increased flux reservation efficiency.
+integrated|partitioned_flux_banks|DESTROYER|2	0	<bad>10%</bad> reduced range of auras from this ship.
+integrated|partitioned_flux_banks|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|partitioned_flux_banks|CRUISER|1	0	<builtIn>50%</builtIn> increased flux reservation efficiency.
+integrated|partitioned_flux_banks|CRUISER|2	0	<bad>10%</bad> reduced range of auras from this ship.
+integrated|partitioned_flux_banks|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|partitioned_flux_banks|CAPITAL_SHIP|1	0	<builtIn>50%</builtIn> increased flux reservation efficiency.
+integrated|partitioned_flux_banks|CAPITAL_SHIP|2	0	<bad>10%</bad> reduced range of auras from this ship.
 flavour|pathers_prow	0	Pather ships weld scrap plate over the prow until it is more ram than hull. The Path counts this among the few acceptable uses of technology.
 type|pathers_prow|null|0	0	<good>50%</good> more collision damage dealt to enemy ships and <good>50%</good> less collision damage taken.
 type|pathers_prow|FRIGATE|0	0	<good>50%</good> more collision damage dealt to enemy ships and <good>50%</good> less collision damage taken.
@@ -15530,41 +15670,41 @@ integrated|reloader|CAPITAL_SHIP|1	0	<builtIn>100%</builtIn> increased ballistic
 integrated|reloader|CAPITAL_SHIP|2	0	<bad>50%</bad> less ballistic and energy weapon ammo capacity.
 flavour|repair_coordinator	0	The wreck of an NCA Occator still holds the delta-level coordinator that once steered its repair drones between damaged hulls. The crew wires it into this ship's damage-control network, teaching it to send work teams and drones across to patch the armor of nearby allies in the middle of a battle.
 flavourAutomated|repair_coordinator	0	The wreck of an NCA Occator still holds the delta-level coordinator that once steered its repair drones between damaged hulls. Wired into this ship's damage-control network, it sends the ship's drones across to patch the armor of nearby allies in the middle of a battle.
-type|repair_coordinator|null|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-type|repair_coordinator|FRIGATE|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-type|repair_coordinator|DESTROYER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-type|repair_coordinator|CRUISER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-type|repair_coordinator|CAPITAL_SHIP|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-integrable|repair_coordinator|null|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+type|repair_coordinator|null|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+type|repair_coordinator|FRIGATE|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+type|repair_coordinator|DESTROYER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+type|repair_coordinator|CRUISER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+type|repair_coordinator|CAPITAL_SHIP|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrable|repair_coordinator|null|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
 integrable|repair_coordinator|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|repair_coordinator|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|repair_coordinator|null|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.5%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-integrable|repair_coordinator|FRIGATE|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrable|repair_coordinator|null|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrable|repair_coordinator|FRIGATE|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
 integrable|repair_coordinator|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|repair_coordinator|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|repair_coordinator|FRIGATE|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.5%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-integrable|repair_coordinator|DESTROYER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrable|repair_coordinator|FRIGATE|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrable|repair_coordinator|DESTROYER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
 integrable|repair_coordinator|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|repair_coordinator|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|repair_coordinator|DESTROYER|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.5%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-integrable|repair_coordinator|CRUISER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrable|repair_coordinator|DESTROYER|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrable|repair_coordinator|CRUISER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
 integrable|repair_coordinator|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|repair_coordinator|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|repair_coordinator|CRUISER|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.5%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-integrable|repair_coordinator|CAPITAL_SHIP|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrable|repair_coordinator|CRUISER|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrable|repair_coordinator|CAPITAL_SHIP|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
 integrable|repair_coordinator|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|repair_coordinator|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|repair_coordinator|CAPITAL_SHIP|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.5%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrable|repair_coordinator|CAPITAL_SHIP|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
 integrated|repair_coordinator|null|0	0	<builtIn>Integrated</builtIn>
-integrated|repair_coordinator|null|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.5%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrated|repair_coordinator|null|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
 integrated|repair_coordinator|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|repair_coordinator|FRIGATE|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.5%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrated|repair_coordinator|FRIGATE|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
 integrated|repair_coordinator|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|repair_coordinator|DESTROYER|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.5%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrated|repair_coordinator|DESTROYER|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
 integrated|repair_coordinator|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|repair_coordinator|CRUISER|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.5%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrated|repair_coordinator|CRUISER|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
 integrated|repair_coordinator|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|repair_coordinator|CAPITAL_SHIP|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.5%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrated|repair_coordinator|CAPITAL_SHIP|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
 type|repair_time|null|0	0	<good>15%</good> less weapon and engine repair time.
 type|repair_time|FRIGATE|0	0	<good>15%</good> less weapon and engine repair time.
 type|repair_time|DESTROYER|0	0	<good>15%</good> less weapon and engine repair time.
@@ -16151,46 +16291,46 @@ integrated|salvaged_abyssal_grid|CAPITAL_SHIP|2	0	<builtIn>+150</builtIn> to ene
 integrated|salvaged_abyssal_grid|CAPITAL_SHIP|3	1	<bad>25%</bad> reduced EMP damage taken.
 integrated|salvaged_abyssal_grid|CAPITAL_SHIP|4	1	<bad>25%</bad> less combat readiness loss from being in a solar corona or a deep hyperspace storm.
 flavour|sanctified_scars	0	Church doctrine reads every scar on a hull as a trial endured. A Luddic fleet forms up around its most battered ship.
-type|sanctified_scars|null|0	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
-type|sanctified_scars|FRIGATE|0	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
-type|sanctified_scars|DESTROYER|0	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
-type|sanctified_scars|CRUISER|0	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
-type|sanctified_scars|CAPITAL_SHIP|0	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
-integrable|sanctified_scars|null|0	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+type|sanctified_scars|null|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+type|sanctified_scars|FRIGATE|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+type|sanctified_scars|DESTROYER|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+type|sanctified_scars|CRUISER|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+type|sanctified_scars|CAPITAL_SHIP|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrable|sanctified_scars|null|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 integrable|sanctified_scars|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|sanctified_scars|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|sanctified_scars|null|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>2%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
-integrable|sanctified_scars|FRIGATE|0	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrable|sanctified_scars|null|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrable|sanctified_scars|FRIGATE|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 integrable|sanctified_scars|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|sanctified_scars|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|sanctified_scars|FRIGATE|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>2%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
-integrable|sanctified_scars|DESTROYER|0	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrable|sanctified_scars|FRIGATE|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrable|sanctified_scars|DESTROYER|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 integrable|sanctified_scars|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|sanctified_scars|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|sanctified_scars|DESTROYER|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>2%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
-integrable|sanctified_scars|CRUISER|0	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrable|sanctified_scars|DESTROYER|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrable|sanctified_scars|CRUISER|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 integrable|sanctified_scars|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|sanctified_scars|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|sanctified_scars|CRUISER|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>2%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
-integrable|sanctified_scars|CAPITAL_SHIP|0	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrable|sanctified_scars|CRUISER|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrable|sanctified_scars|CAPITAL_SHIP|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 integrable|sanctified_scars|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|sanctified_scars|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|sanctified_scars|CAPITAL_SHIP|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>2%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrable|sanctified_scars|CAPITAL_SHIP|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 integrated|sanctified_scars|null|0	0	<builtIn>Integrated</builtIn>
-integrated|sanctified_scars|null|1	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
-integrated|sanctified_scars|null|2	0	Allied ships within <hl>1000</hl> su have <builtIn>2%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrated|sanctified_scars|null|1	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrated|sanctified_scars|null|2	0	Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 integrated|sanctified_scars|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|sanctified_scars|FRIGATE|1	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
-integrated|sanctified_scars|FRIGATE|2	0	Allied ships within <hl>1000</hl> su have <builtIn>2%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrated|sanctified_scars|FRIGATE|1	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrated|sanctified_scars|FRIGATE|2	0	Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 integrated|sanctified_scars|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|sanctified_scars|DESTROYER|1	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
-integrated|sanctified_scars|DESTROYER|2	0	Allied ships within <hl>1000</hl> su have <builtIn>2%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrated|sanctified_scars|DESTROYER|1	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrated|sanctified_scars|DESTROYER|2	0	Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 integrated|sanctified_scars|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|sanctified_scars|CRUISER|1	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
-integrated|sanctified_scars|CRUISER|2	0	Allied ships within <hl>1000</hl> su have <builtIn>2%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrated|sanctified_scars|CRUISER|1	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrated|sanctified_scars|CRUISER|2	0	Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 integrated|sanctified_scars|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|sanctified_scars|CAPITAL_SHIP|1	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
-integrated|sanctified_scars|CAPITAL_SHIP|2	0	Allied ships within <hl>1000</hl> su have <builtIn>2%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrated|sanctified_scars|CAPITAL_SHIP|1	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
+integrated|sanctified_scars|CAPITAL_SHIP|2	0	Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Only the strongest buff of this effect applies at any one time.
 flavour|secondary_fabricator	0	A second Threat fabricator wired in beside the first replaces fragments as fast as the fighting destroys them.
 itemCost|secondary_fabricator	0	Costs 1 fragment_fabricator to allocate, returned when unallocated.
 type|secondary_fabricator|null|0	0	<good>30%</good> increased fragment replacement rate.
@@ -17966,41 +18106,41 @@ integrated|terminus_relay|CRUISER|1	0	Every <hl>10</hl> seconds, each of this sh
 integrated|terminus_relay|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|terminus_relay|CAPITAL_SHIP|1	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <builtIn>75</builtIn> energy and <builtIn>75</builtIn> EMP damage.
 flavour|terrifying_presence	0	Sensor logs from fights with Remnant fleets show how the drones flood the spectrum with false returns, and rebuilding the ship's ECM suite around those recordings feeds enemy fire control a target that is never quite where it seems.
-type|terrifying_presence|null|0	0	Enemy ships within <hl>1000</hl> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-type|terrifying_presence|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-type|terrifying_presence|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-type|terrifying_presence|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-type|terrifying_presence|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-integrable|terrifying_presence|null|0	0	Enemy ships within <hl>1000</hl> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+type|terrifying_presence|null|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+type|terrifying_presence|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+type|terrifying_presence|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+type|terrifying_presence|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+type|terrifying_presence|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|null|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrable|terrifying_presence|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|terrifying_presence|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|terrifying_presence|null|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-integrable|terrifying_presence|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|null|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrable|terrifying_presence|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|terrifying_presence|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|terrifying_presence|FRIGATE|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-integrable|terrifying_presence|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|FRIGATE|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrable|terrifying_presence|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|terrifying_presence|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|terrifying_presence|DESTROYER|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-integrable|terrifying_presence|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|DESTROYER|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrable|terrifying_presence|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|terrifying_presence|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|terrifying_presence|CRUISER|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-integrable|terrifying_presence|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|CRUISER|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrable|terrifying_presence|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|terrifying_presence|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|terrifying_presence|CAPITAL_SHIP|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|CAPITAL_SHIP|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrated|terrifying_presence|null|0	0	<builtIn>Integrated</builtIn>
-integrated|terrifying_presence|null|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrated|terrifying_presence|null|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrated|terrifying_presence|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|terrifying_presence|FRIGATE|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrated|terrifying_presence|FRIGATE|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrated|terrifying_presence|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|terrifying_presence|DESTROYER|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrated|terrifying_presence|DESTROYER|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrated|terrifying_presence|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|terrifying_presence|CRUISER|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrated|terrifying_presence|CRUISER|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrated|terrifying_presence|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|terrifying_presence|CAPITAL_SHIP|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-25%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrated|terrifying_presence|CAPITAL_SHIP|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 type|timeflow|null|0	0	<good>2%</good> increased time flow.
 type|timeflow|FRIGATE|0	0	<good>2%</good> increased time flow.
 type|timeflow|DESTROYER|0	0	<good>2%</good> increased time flow.

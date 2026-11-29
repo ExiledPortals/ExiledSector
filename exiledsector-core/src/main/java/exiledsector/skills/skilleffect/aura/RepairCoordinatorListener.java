@@ -25,7 +25,11 @@ final class RepairCoordinatorListener extends AuraSourceListener {
         if (ownerShip.isRetreating() || ownerShip.getFluxTracker() == null || ownerShip.getFluxTracker().isOverloadedOrVenting()) {
             return 0f;
         }
-        return magnitude(ARMOR_REPAIR_PERCENT_KEY);
+        return strength(ARMOR_REPAIR_PERCENT_KEY);
+    }
+
+    float range() {
+        return auraRange(RepairCoordinatorField.RANGE);
     }
 
     void workOn(ShipAPI ally, int cellX, int cellY) {

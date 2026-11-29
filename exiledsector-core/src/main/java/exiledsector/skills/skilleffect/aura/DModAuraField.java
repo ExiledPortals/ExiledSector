@@ -33,11 +33,12 @@ final class DModAuraField extends AuraField<DModAuraListener> {
     }
 
     static Map<ShipAPI, Float> strongestArmorReductionPerAlly(List<DModAuraListener> sources, ShipsNear shipsNear) {
-        return strongestPerShip(sources, shipsNear, RANGE, DModAuraListener::armorDamageTakenReductionPercent, DModAuraField::isCoveredBy);
+        return strongestPerShip(sources, shipsNear, DModAuraListener::range, DModAuraListener::armorDamageTakenReductionPercent,
+                DModAuraField::isCoveredBy);
     }
 
     static Map<ShipAPI, Float> strongestTopSpeedBonusPerAlly(List<DModAuraListener> sources, ShipsNear shipsNear) {
-        return strongestPerShip(sources, shipsNear, RANGE, DModAuraListener::topSpeedPercent, DModAuraField::isCoveredBy);
+        return strongestPerShip(sources, shipsNear, DModAuraListener::range, DModAuraListener::topSpeedPercent, DModAuraField::isCoveredBy);
     }
 
     static boolean isCoveredBy(ShipAPI sourceShip, ShipAPI other) {

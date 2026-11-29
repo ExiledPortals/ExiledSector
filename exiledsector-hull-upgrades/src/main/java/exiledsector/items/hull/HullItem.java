@@ -19,6 +19,7 @@ import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.skills.tags.NodeRequirements;
 import exiledsector.skills.tags.ShipProfile;
 import org.json.JSONObject;
@@ -222,10 +223,10 @@ public final class HullItem extends Item {
     }
 
     @Override
-    public List<SlottedLine> implicitSlottedLines(boolean withRollRanges) {
+    protected List<SlottedLine> implicitSlottedLines(boolean withRollRanges, DescribeContext describeContext) {
         ShipSection target = targetSection();
         if (target == null) {
-            return super.implicitSlottedLines(withRollRanges);
+            return super.implicitSlottedLines(withRollRanges, describeContext);
         }
         List<SlottedLine> lines = new ArrayList<>();
         lines.add(new SlottedLine(null, Translation.msg("hullItem.target.line").arg("section", target.displayName()).styled()));
@@ -233,7 +234,7 @@ public final class HullItem extends Item {
             String choices = targetChoices().stream().map(ShipSection::displayName).collect(Collectors.joining(", "));
             lines.add(new SlottedLine(null, Translation.msg("hullItem.target.choices").arg("sections", choices).styled()));
         }
-        lines.addAll(super.implicitSlottedLines(withRollRanges));
+        lines.addAll(super.implicitSlottedLines(withRollRanges, describeContext));
         return lines;
     }
 

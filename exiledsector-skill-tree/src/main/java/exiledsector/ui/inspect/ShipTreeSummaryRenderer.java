@@ -122,6 +122,7 @@ public final class ShipTreeSummaryRenderer {
         }
         renderPartLines(info, shipTree);
         renderModuleShare(info, moduleSharePercent);
+        renderFluxReserved(info, bonusSummary.fluxReservedPercent());
         renderSlotConflicts(info, shipTree);
 
         boolean sheetShown = sheet != null && StatSheetPanelPlugin.addTo(info, sheet, HULL_MOD_SHEET_WIDTH, HULL_MOD_SHEET_COLUMNS, SECTION_PAD);
@@ -150,6 +151,14 @@ public final class ShipTreeSummaryRenderer {
     private static void renderModuleShare(TooltipMakerAPI info, int moduleSharePercent) {
         if (moduleSharePercent > 0) {
             VanillaText.addPara(info, Translation.msg("summary.moduleShare").arg("percent", moduleSharePercent).styled(), LINE_PAD,
+                    Misc.getTextColor());
+        }
+    }
+
+    private static void renderFluxReserved(TooltipMakerAPI info, float fluxReservedPercent) {
+        float shownPercent = Math.round(fluxReservedPercent * 10f) / 10f;
+        if (shownPercent > 0f) {
+            VanillaText.addPara(info, Translation.msg("summary.fluxReserved").arg("percent", shownPercent).styled(), LINE_PAD,
                     Misc.getTextColor());
         }
     }

@@ -40,6 +40,7 @@
     "summary.more.other": "...and {count} more bonuses. Open the skill tree to see the full list.",
     "summary.diminished": "Bonuses reduced by diminishing returns: {stats}",
     "summary.moduleShare": "This ship's modules have <hl>{percent}%</hl> of its weapon, flux and defense bonuses.",
+    "summary.fluxReserved": "This ship's auras reserve <bad>{percent}%</bad> of its flux capacity.",
     "summary.slotConflict": "More than one effect changes this ship's {types} mounts; only one of them applies.",
 
     "node.requires.req_civilian_hull": "Can only be allocated on civilian-grade hulls.",
@@ -475,6 +476,7 @@
     "ui.stats.source.affinity": "Affinity",
     "ui.stats.source.hullItem": "Hull item",
     "ui.stats.source.exiledSector": "Exiled Sector",
+    "ui.stats.source.auraReservation": "Aura reservation",
     "ui.stats.source.fluxCapacitors": "Flux capacitors",
     "ui.stats.source.fluxVents": "Flux vents",
     "ui.stats.source.combatReadiness": "Combat readiness",

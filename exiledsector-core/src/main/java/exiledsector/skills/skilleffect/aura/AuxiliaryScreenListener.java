@@ -1,7 +1,6 @@
 package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.ParameterBonus;
 
 final class AuxiliaryScreenListener extends AuraSourceListener {
 
@@ -14,14 +13,14 @@ final class AuxiliaryScreenListener extends AuraSourceListener {
     }
 
     float range() {
-        return range(magnitude(RANGE_FLAT_KEY));
+        return auraRange(AuxiliaryScreenField.RANGE, magnitude(RANGE_FLAT_KEY), 0f);
     }
 
-    static float range(float rangeBonus) {
-        return ParameterBonus.plusFlat(AuxiliaryScreenField.RANGE, rangeBonus);
+    static float range(float flatBonus, float increasePercent) {
+        return scaledAuraRange(AuxiliaryScreenField.RANGE, flatBonus, increasePercent);
     }
 
     float damageTakenReductionPercent() {
-        return unlessRetreating(Math.min(AuxiliaryScreenField.MAX_REDUCTION_PERCENT, magnitude(DAMAGE_TAKEN_PERCENT_KEY)));
+        return unlessRetreating(Math.min(AuxiliaryScreenField.MAX_REDUCTION_PERCENT, strength(DAMAGE_TAKEN_PERCENT_KEY)));
     }
 }

@@ -552,14 +552,14 @@
 			"effects": [
 				{
 					"effect": "TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT",
-					"magnitude": 25
+					"magnitude": 30
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT",
-						"magnitude": 25
+						"magnitude": 30
 					},
 					{
 						"effect": "TERRIFYING_PRESENCE_RANGE_PERCENT",
@@ -1316,14 +1316,14 @@
 			"effects": [
 				{
 					"effect": "SMALLER_ALLY_DAMAGE_TAKEN_MULT",
-					"magnitude": 10
+					"magnitude": 12
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "SMALLER_ALLY_DAMAGE_TAKEN_MULT",
-						"magnitude": 10
+						"magnitude": 12
 					},
 					{
 						"effect": "SMALLER_ALLY_DAMAGE_TAKEN_RANGE_FLAT",
@@ -5141,18 +5141,18 @@
 			"effects": [
 				{
 					"effect": "ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD",
-					"magnitude": 1
+					"magnitude": 1.5
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD",
-						"magnitude": 1
+						"magnitude": 1.5
 					},
 					{
 						"effect": "ALLY_TOP_SPEED_PERCENT_PER_DMOD",
-						"magnitude": 2
+						"magnitude": 2.5
 					}
 				]
 			},
@@ -5964,14 +5964,14 @@
 			"effects": [
 				{
 					"effect": "RATE_OF_FIRE_AURA_MULT",
-					"magnitude": 10
+					"magnitude": 12
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "RATE_OF_FIRE_AURA_MULT",
-						"magnitude": 15
+						"magnitude": 18
 					}
 				]
 			},
@@ -6354,14 +6354,14 @@
 			"effects": [
 				{
 					"effect": "REPAIR_COORDINATOR_ARMOR_PERCENT",
-					"magnitude": 1
+					"magnitude": 1.25
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "REPAIR_COORDINATOR_ARMOR_PERCENT",
-						"magnitude": 1.5
+						"magnitude": 1.75
 					}
 				]
 			},
@@ -11608,14 +11608,14 @@
 			"effects": [
 				{
 					"effect": "ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT",
-					"magnitude": 15
+					"magnitude": 18
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT",
-						"magnitude": 20
+						"magnitude": 24
 					}
 				]
 			},
@@ -11824,14 +11824,14 @@
 			"effects": [
 				{
 					"effect": "DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT",
-					"magnitude": 15
+					"magnitude": 18
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT",
-						"magnitude": 20
+						"magnitude": 24
 					}
 				]
 			},
@@ -12097,6 +12097,117 @@
 				"fuel",
 				"campaign_only",
 				"logistics_cap"
+			]
+		},
+		{
+			"id": "aura_effect",
+			"name": "Aura Effect",
+			"icon": "graphics/exiledSector/tree/base/nav_relay.png",
+			"effects": [
+				{
+					"effect": "AURA_EFFECT_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"tags": [
+				"fleet_support",
+				"nearby_ships"
+			]
+		},
+		{
+			"id": "aura_range",
+			"name": "Aura Range",
+			"icon": "graphics/exiledSector/tree/base/high_resolution_sensors.png",
+			"effects": [
+				{
+					"effect": "AURA_RANGE_PERCENT",
+					"magnitude": 15
+				}
+			],
+			"tags": [
+				"fleet_support",
+				"nearby_ships"
+			]
+		},
+		{
+			"id": "flux_reservation_efficiency",
+			"name": "Flux Reservation Efficiency",
+			"icon": "graphics/exiledSector/tree/base/flux_distributor.png",
+			"effects": [
+				{
+					"effect": "FLUX_RESERVATION_EFFICIENCY_PERCENT",
+					"magnitude": 15
+				}
+			],
+			"tags": [
+				"fleet_support",
+				"flux"
+			]
+		},
+		{
+			"id": "broadcast_amplifiers",
+			"name": "Broadcast Amplifiers",
+			"icon": "graphics/exiledSector/tree/base/operations_center.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "AURA_EFFECT_PERCENT",
+					"magnitude": 20
+				},
+				{
+					"effect": "AURA_RANGE_PERCENT",
+					"magnitude": 15
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "AURA_EFFECT_PERCENT",
+						"magnitude": 25
+					},
+					{
+						"effect": "AURA_RANGE_PERCENT",
+						"magnitude": 20
+					}
+				]
+			},
+			"flavour": "Hegemony flagships carry broadcast arrays built to reach an entire battle line. One pulled from a scrapped Onslaught fits along the ship's spine after a long argument with the bulkheads. Its maintenance manual runs to four volumes, three of them requisition forms.",
+			"tags": [
+				"fleet_support",
+				"nearby_ships"
+			]
+		},
+		{
+			"id": "partitioned_flux_banks",
+			"name": "Partitioned Flux Banks",
+			"icon": "graphics/exiledSector/tree/base/efficiency_overhaul.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "FLUX_RESERVATION_EFFICIENCY_PERCENT",
+					"magnitude": 40
+				},
+				{
+					"effect": "AURA_RANGE_PERCENT",
+					"magnitude": -10
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "FLUX_RESERVATION_EFFICIENCY_PERCENT",
+						"magnitude": 50
+					},
+					{
+						"effect": "AURA_RANGE_PERCENT",
+						"magnitude": -10
+					}
+				]
+			},
+			"flavour": "Tri-Tachyon schematics wall off a slice of the flux banks for each projector, so no emitter draws more than its share. The partitions cost the projectors some of their reach. Tri-Tachyon licenses the schematics by the cycle.",
+			"tags": [
+				"fleet_support",
+				"flux"
 			]
 		}
 	]

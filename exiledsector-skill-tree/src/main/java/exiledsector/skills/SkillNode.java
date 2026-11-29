@@ -88,7 +88,15 @@ public class SkillNode extends TreeNode {
     }
 
     public static List<DescriptionLine> describeEffects(SkillType type, HullSize hullSize, boolean integrated) {
-        List<DescriptionLine> effects = effectLines(describedEffects(type, hullSize, integrated), hullSize);
+        return describeEffects(type, hullSize, integrated, true);
+    }
+
+    public static List<DescriptionLine> searchableEffects(SkillType type, HullSize hullSize) {
+        return describeEffects(type, hullSize, false, false);
+    }
+
+    private static List<DescriptionLine> describeEffects(SkillType type, HullSize hullSize, boolean integrated, boolean showsReservations) {
+        List<DescriptionLine> effects = effectLines(describedEffects(type, hullSize, integrated), hullSize, showsReservations);
         if (type.getVanillaHullModId() != null) {
             for (StyledText line : VanillaHullModLines.describe(type.getVanillaHullModId(), hullSize)) {
                 addLine(effects, line, false);
@@ -101,9 +109,9 @@ public class SkillNode extends TreeNode {
         return effects;
     }
 
-    static List<DescriptionLine> effectLines(List<SkillTypeEffect> described, HullSize hullSize) {
+    private static List<DescriptionLine> effectLines(List<SkillTypeEffect> described, HullSize hullSize, boolean showsReservations) {
         List<DescriptionLine> lines = new ArrayList<>();
-        for (DescribedEffects.Line line : DescribedEffects.of(described, hullSize)) {
+        for (DescribedEffects.Line line : DescribedEffects.of(described, hullSize, showsReservations)) {
             addLine(lines, line.text(), line.effect().effect().invertsDescriptionColours());
         }
         return lines;

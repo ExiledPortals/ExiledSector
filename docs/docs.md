@@ -41,6 +41,15 @@ base armor counts as 20%.
 Drawbacks lower the total first and are never reduced themselves. Temporary nodes and vanilla hull mods placed by nodes
 aren't reduced either. The thresholds and the kept share are LunaLib settings.
 
+### Auras
+
+Auras, the effects that reach other ships in battle, reserve part of the ship's flux capacity. Each aura reserves its
+share once, however many nodes or items grant it, and the shares of different auras add up to at most 80%. The share
+comes off the ship's final flux capacity, after every bonus to it.
+
+Flux reservation efficiency divides each share instead of subtracting from it: 100% increased efficiency halves every
+share, and 300% leaves a quarter. Effects that only widen or strengthen an aura reserve nothing on their own.
+
 ### Modules
 
 Ships with modules, and stations, give their modules part of the parent's tree: half of its shared effects by default,

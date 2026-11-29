@@ -6,6 +6,7 @@ import exiledsector.items.modifier.ModifierParts;
 import exiledsector.items.modifier.ShippedModifierParts;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
+import exiledsector.skills.skilleffect.aura.AuraReservations;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
@@ -30,6 +31,7 @@ class ItemStatPoolTest {
     @AfterEach
     void clear() {
         ShippedModifierParts.clear();
+        AuraReservations.clear();
     }
 
     private static Set<String> statsOf(List<Modifier> modifiers) {
@@ -98,5 +100,16 @@ class ItemStatPoolTest {
         assertTrue(fluxLabel.contains("flux dissipation"), fluxLabel);
         assertFalse(fluxLabel.endsWith("."), fluxLabel);
         assertFalse(fluxLabel.matches(".*\\d.*"), fluxLabel);
+    }
+
+    @Test
+    void anAurasLabelLeavesOutItsFluxReservation() throws Exception {
+        AuraReservations.register(new JSONArray().put(new JSONObject().put("aura", "gravity_drag").put("percent", "20")));
+
+        String auraLabel = ItemStatPool.labelFor("GRAVITY_DRAG_TIMEFLOW_MULT", 6f);
+
+        assertTrue(auraLabel.contains("time flow"), auraLabel);
+        assertFalse(auraLabel.contains("reserved"), auraLabel);
+        assertFalse(auraLabel.contains("\n"), auraLabel);
     }
 }

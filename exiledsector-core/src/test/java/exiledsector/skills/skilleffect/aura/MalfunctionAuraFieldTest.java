@@ -36,4 +36,27 @@ class MalfunctionAuraFieldTest {
         assertEquals(5f, malfunctions.get(enemy), 0.001f);
         assertFalse(malfunctions.containsKey(ally));
     }
+
+    @Test
+    void auraEffectAndAuraRangeScaleTheChanceAndItsReach() {
+        MalfunctionAuraListener scaledSource = auraSource(Map.of(MalfunctionAuraListener.MALFUNCTION_PERCENT_KEY, 4f,
+                AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 25f, AuraSourceListener.AURA_RANGE_PERCENT_KEY, 20f));
+        ShipAPI enemyBeyondBaseRange = enemyAt(MalfunctionAuraField.RANGE * 1.15f);
+        ShipAPI enemyBeyondScaledRange = enemyAt(MalfunctionAuraField.RANGE * 1.25f);
+        AuraField.ShipsNear everyone = (source, radius, filter) -> List.of(enemyBeyondBaseRange, enemyBeyondScaledRange).stream().filter(filter).toList();
+
+        Map<ShipAPI, Float> malfunctions = MalfunctionAuraField.strongestPerTarget(List.of(scaledSource), everyone);
+
+        assertEquals(5f, malfunctions.get(enemyBeyondBaseRange), 0.001f);
+        assertFalse(malfunctions.containsKey(enemyBeyondScaledRange));
+    }
+
+    private static MalfunctionAuraListener auraSource(Map<String, Float> magnitudes) {
+        return new MalfunctionAuraListener(ship("source", 0, magnitudes));
+    }
+
+    private static ShipAPI enemyAt(float distance) {
+        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id("enemy" + distance).owner(1).alive()
+                .at(new Vector2f(distance, 0f)).build();
+    }
 }

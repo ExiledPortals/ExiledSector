@@ -118,10 +118,11 @@ final class GravityDragField extends AuraField<GravityDragListener> {
                 continue;
             }
             ShipAPI sourceShip = source.source();
-            for (ShipAPI target : shipsNear.find(sourceShip, RANGE, other -> isHostileShip(sourceShip, other))) {
+            float range = source.range();
+            for (ShipAPI target : shipsNear.find(sourceShip, range, other -> isHostileShip(sourceShip, other))) {
                 float centreDistance = (float) Math.sqrt(CombatQueries.distanceSquared(sourceShip.getLocation(), target.getLocation()));
                 float distance = Math.max(0f, centreDistance - target.getCollisionRadius());
-                float closeness = Math.max(0f, 1f - distance / RANGE);
+                float closeness = range <= 0f ? 0f : Math.max(0f, 1f - distance / range);
                 if (closeness > 0f) {
                     reductions.merge(target, pointBlankPercent * closeness, Float::sum);
                 }

@@ -76,11 +76,6 @@ abstract class AuraField<S extends AuraField.Source> extends BaseEveryFrameComba
         update(updateTimer.elapsed());
     }
 
-    static <S extends Source> Map<ShipAPI, Float> strongestPerShip(List<S> sources, ShipsNear shipsNear, float range,
-                                                                   SourceStrength<S> strength, BiPredicate<ShipAPI, ShipAPI> covers) {
-        return strongestPerShip(sources, shipsNear, source -> range, strength, covers);
-    }
-
     static <S extends Source> Map<ShipAPI, Float> strongestPerShip(List<S> sources, ShipsNear shipsNear, SourceStrength<S> rangeOfSource,
                                                                    SourceStrength<S> strength, BiPredicate<ShipAPI, ShipAPI> covers) {
         Map<ShipAPI, Float> strongest = new IdentityHashMap<>();

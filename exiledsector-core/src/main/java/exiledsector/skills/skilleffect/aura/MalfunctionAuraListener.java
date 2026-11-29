@@ -11,7 +11,11 @@ final class MalfunctionAuraListener extends AuraSourceListener {
         MalfunctionAuraField.register(this);
     }
 
+    float range() {
+        return auraRange(MalfunctionAuraField.RANGE);
+    }
+
     float malfunctionPercent() {
-        return unlessRetreating(magnitude(MALFUNCTION_PERCENT_KEY));
+        return unlessRetreating(strength(MALFUNCTION_PERCENT_KEY));
     }
 }

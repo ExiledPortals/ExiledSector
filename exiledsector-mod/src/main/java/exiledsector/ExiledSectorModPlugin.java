@@ -15,6 +15,7 @@ import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.skills.skilleffect.CsvIdList;
 import exiledsector.skills.skilleffect.DamageTypeMults;
 import exiledsector.skills.skilleffect.EffectAliases;
+import exiledsector.skills.skilleffect.aura.AuraReservations;
 import exiledsector.skills.skilleffect.logistics.FleetCrewLedger;
 import exiledsector.skills.skilleffect.logistics.FleetWideEffects;
 import exiledsector.skills.skilleffect.logistics.PlayerFleetConditionScript;
@@ -93,6 +94,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         ExiledSectorSettings.register(DOMAINS);
         EffectAliases.load();
         CsvIdList.loadAll();
+        AuraReservations.load();
         ThemeTags.load();
         DOMAINS.forEach(ExiledSectorDomain::loadData);
         ItemIdAliases.load();

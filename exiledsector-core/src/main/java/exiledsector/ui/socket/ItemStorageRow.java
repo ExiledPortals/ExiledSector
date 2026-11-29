@@ -35,7 +35,7 @@ public record ItemStorageRow(Item item, int storeOrder, String name, ItemRarity 
         if (definition != null) {
             shownTexts.add(item.kindName());
         }
-        for (StyledText line : item.tooltipLines()) {
+        for (StyledText line : item.searchLines()) {
             shownTexts.add(line.plain());
         }
         List<String> searchLines = shownTexts.stream().map(text -> text.toLowerCase(Locale.ROOT)).toList();

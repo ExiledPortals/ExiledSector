@@ -7,6 +7,8 @@ import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierEffect;
 import exiledsector.modifiers.ModifierEffects;
 import exiledsector.modifiers.ModifierLine;
+import exiledsector.skills.skilleffect.DescribeContext;
+import exiledsector.skills.skilleffect.SkillEffect;
 
 import java.util.Collection;
 import java.util.Comparator;
@@ -99,7 +101,8 @@ public final class ItemStatPool {
         if (effect == null || sampleValue == null) {
             return statName;
         }
-        StyledText description = effect.description(sampleValue);
+        StyledText description = effect instanceof SkillEffect skillEffect
+                ? skillEffect.description(sampleValue, DescribeContext.withoutReservationsFor(null)) : effect.description(sampleValue);
         String plain = description.plain();
         if (!description.spans().isEmpty()) {
             StyledText.Span valueSpan = description.spans().get(0);

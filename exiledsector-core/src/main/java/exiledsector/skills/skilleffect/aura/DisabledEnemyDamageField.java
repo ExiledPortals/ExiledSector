@@ -30,7 +30,7 @@ final class DisabledEnemyDamageField extends AuraField<DisabledEnemyDamageListen
     }
 
     static Map<ShipAPI, Float> strongestPerTarget(List<DisabledEnemyDamageListener> sources, ShipsNear shipsNear) {
-        return strongestPerShip(sources, shipsNear, RANGE, DisabledEnemyDamageListener::damageTakenPercent,
+        return strongestPerShip(sources, shipsNear, DisabledEnemyDamageListener::range, DisabledEnemyDamageListener::damageTakenPercent,
                 (sourceShip, other) -> isHostileShip(sourceShip, other) && PartDisableWatch.hasDisabledPart(other));
     }
 }

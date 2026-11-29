@@ -9,14 +9,16 @@ import java.util.Map;
 
 public final class DescribeContext {
 
-    public static final DescribeContext NONE = new DescribeContext(null, Map.of());
+    public static final DescribeContext NONE = new DescribeContext(null, Map.of(), true);
 
     private final HullSize hullSize;
     private final Map<SkillEffect, Float> magnitudes;
+    private final boolean showsReservations;
 
-    private DescribeContext(HullSize hullSize, Map<SkillEffect, Float> magnitudes) {
+    private DescribeContext(HullSize hullSize, Map<SkillEffect, Float> magnitudes, boolean showsReservations) {
         this.hullSize = hullSize;
         this.magnitudes = magnitudes;
+        this.showsReservations = showsReservations;
     }
 
     public static DescribeContext of(List<SkillTypeEffect> effects, HullSize hullSize) {
@@ -24,7 +26,19 @@ public final class DescribeContext {
         for (SkillTypeEffect effect : effects) {
             magnitudes.merge(effect.effect(), effect.magnitude(), Float::sum);
         }
-        return new DescribeContext(hullSize, magnitudes);
+        return new DescribeContext(hullSize, magnitudes, true);
+    }
+
+    public static DescribeContext withoutReservationsFor(HullSize hullSize) {
+        return new DescribeContext(hullSize, Map.of(), false);
+    }
+
+    public DescribeContext withoutReservations() {
+        return new DescribeContext(hullSize, magnitudes, false);
+    }
+
+    public boolean showsReservations() {
+        return showsReservations;
     }
 
     public HullSize hullSize() {

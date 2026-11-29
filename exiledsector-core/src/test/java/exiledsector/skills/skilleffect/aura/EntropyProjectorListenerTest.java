@@ -141,6 +141,21 @@ class EntropyProjectorListenerTest {
     }
 
     @Test
+    void auraRangeWidensTheSearchAndAuraEffectScalesEachArcsDamage() {
+        ShipAPI ship = projector(1f);
+        when(ship.getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 0f)).thenReturn(50f);
+        when(ship.getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_RANGE_PERCENT_KEY, 0f)).thenReturn(50f);
+        ShipAPI beyondBaseRange = enemyAt(EntropyProjectorListener.RANGE * 1.4f);
+        EntropyProjectorListener listener = new EntropyProjectorListener(ship);
+
+        listener.advance(EntropyProjectorListener.CHARGE_SECONDS);
+
+        verify(engine, times(1)).spawnEmpArc(eq(ship), any(Vector2f.class), eq(ship), eq(beyondBaseRange), eq(DamageType.ENERGY),
+                eq(EntropyProjectorListener.ENERGY_DAMAGE * 1.5f), eq(EntropyProjectorListener.EMP_DAMAGE * 1.5f), anyFloat(), any(), anyFloat(),
+                any(Color.class), any(Color.class));
+    }
+
+    @Test
     void doesNothingWithoutArcs() {
         ShipAPI ship = projector(0f);
         ShipAPI close = enemyAt(300f);

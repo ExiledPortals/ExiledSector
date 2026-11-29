@@ -17,8 +17,13 @@ public final class DescribedEffects {
     }
 
     public static List<Line> of(List<SkillTypeEffect> effects, HullSize hullSize) {
+        return of(effects, hullSize, true);
+    }
+
+    public static List<Line> of(List<SkillTypeEffect> effects, HullSize hullSize, boolean showsReservations) {
         List<SkillTypeEffect> collapsed = WeaponEffectTooltipAggregator.collapse(effects);
-        DescribeContext context = DescribeContext.of(collapsed, hullSize);
+        DescribeContext effectsContext = DescribeContext.of(collapsed, hullSize);
+        DescribeContext context = showsReservations ? effectsContext : effectsContext.withoutReservations();
         List<Line> lines = new ArrayList<>();
         for (SkillTypeEffect effect : collapsed) {
             if (context.showsInParentLine(effect.effect())) {

@@ -21,6 +21,10 @@ public final class Backings {
         return listener(null, listenerType, listenerFactory);
     }
 
+    public static ListenerEffect<Object> magnitudeOnly(String magnitudeKey) {
+        return new ListenerEffect<>(magnitudeKey, null, null);
+    }
+
     public static FlagEffect flag(String flagKey) {
         return new FlagEffect(flagKey, null);
     }
