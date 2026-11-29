@@ -3,9 +3,27 @@ package exiledsector.skills;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
-public record AllocatedNode(SkillNode node, SkillType effectiveType) implements PlacedNode {
+public final class AllocatedNode implements PlacedNode {
+
+    private final SkillNode node;
+    private final SkillType effectiveType;
+    private SkillType declaredType;
+
+    public AllocatedNode(SkillNode node, SkillType effectiveType) {
+        this.node = node;
+        this.effectiveType = effectiveType;
+    }
+
+    public SkillNode node() {
+        return node;
+    }
+
+    public SkillType effectiveType() {
+        return effectiveType;
+    }
 
     @Override
     public String nodeId() {
@@ -38,7 +56,10 @@ public record AllocatedNode(SkillNode node, SkillType effectiveType) implements 
     }
 
     private SkillType declaredType() {
-        return isRewritten() ? effectiveType : node.getType();
+        if (declaredType == null) {
+            declaredType = isRewritten() ? effectiveType : node.getType();
+        }
+        return declaredType;
     }
 
     List<SkillType> conflictKey() {
@@ -46,16 +67,33 @@ public record AllocatedNode(SkillNode node, SkillType effectiveType) implements 
     }
 
     public boolean isExclusiveWith(SkillType other) {
-        return declaredType().isExclusiveWith(other) || effectiveType.isExclusiveWith(other);
+        SkillType declared = declaredType();
+        return declared.isExclusiveWith(other) || (declared != effectiveType && effectiveType.isExclusiveWith(other));
     }
 
     public boolean isExclusiveWith(AllocatedNode other) {
-        return isExclusiveWith(other.declaredType()) || isExclusiveWith(other.effectiveType());
+        SkillType otherDeclared = other.declaredType();
+        return isExclusiveWith(otherDeclared) || (otherDeclared != other.effectiveType && isExclusiveWith(other.effectiveType));
     }
 
     public Set<String> exclusiveHullModIds() {
         Set<String> ids = new LinkedHashSet<>(declaredType().getExclusiveAndOwnHullModIds());
         ids.addAll(effectiveType.getExclusiveAndOwnHullModIds());
         return ids;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof AllocatedNode allocated && Objects.equals(node, allocated.node) && Objects.equals(effectiveType, allocated.effectiveType);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(node, effectiveType);
+    }
+
+    @Override
+    public String toString() {
+        return "AllocatedNode[node=" + node + ", effectiveType=" + effectiveType + "]";
     }
 }

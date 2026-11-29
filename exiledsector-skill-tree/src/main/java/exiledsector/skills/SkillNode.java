@@ -13,12 +13,16 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 public class SkillNode extends TreeNode {
 
     private final SkillType type;
+    private final Map<SkillType, Set<String>> effectiveTagsByOption = new ConcurrentHashMap<>();
+    private volatile Set<String> ownEffectiveTags;
 
     public SkillNode(String id, SkillType type, List<String> connectedNodeIds, float offsetX, float offsetY) {
         this(id, type, connectedNodeIds, offsetX, offsetY, SkillNodeDecoration.NONE);
@@ -212,6 +216,19 @@ public class SkillNode extends TreeNode {
     }
 
     public Set<String> effectiveTags(SkillType chosenOption) {
+        if (chosenOption != null) {
+            boolean registeredOption = SkillTree.getType(chosenOption.getId()) == chosenOption;
+            return registeredOption ? effectiveTagsByOption.computeIfAbsent(chosenOption, this::combinedTags) : combinedTags(chosenOption);
+        }
+        Set<String> tags = ownEffectiveTags;
+        if (tags == null) {
+            tags = combinedTags(null);
+            ownEffectiveTags = tags;
+        }
+        return tags;
+    }
+
+    private Set<String> combinedTags(SkillType chosenOption) {
         Set<String> combined = new LinkedHashSet<>(getTags());
         combined.addAll(type.getTags());
         if (chosenOption != null) {

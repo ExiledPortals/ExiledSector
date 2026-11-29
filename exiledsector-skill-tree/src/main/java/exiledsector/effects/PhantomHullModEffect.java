@@ -22,11 +22,17 @@ import exiledsector.ui.VanillaText;
 import exiledsector.ui.refit.PhantomHullModRefitHider;
 
 import java.awt.Color;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 
 public final class PhantomHullModEffect extends BaseHullMod implements WrappingHullModEffect {
 
+    private static final MethodType ADVANCE_IN_CAMPAIGN_TYPE = MethodType.methodType(void.class, FleetMemberAPI.class, float.class);
+
     private HullModEffect originalEffect = new BaseHullMod();
     private boolean wrapsOriginal;
+    private boolean originalAdvancesInCampaign = true;
     private String hullModId;
     private String installedTag;
 
@@ -40,7 +46,18 @@ public final class PhantomHullModEffect extends BaseHullMod implements WrappingH
             originalEffect = createdOriginal;
             wrapsOriginal = true;
         }
+        originalAdvancesInCampaign = overridesAdvanceInCampaign(originalEffect);
         originalEffect.init(spec);
+    }
+
+    private static boolean overridesAdvanceInCampaign(HullModEffect effect) {
+        try {
+            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+            MethodHandle advance = lookup.findVirtual(effect.getClass(), "advanceInCampaign", ADVANCE_IN_CAMPAIGN_TYPE);
+            return lookup.revealDirect(advance).getDeclaringClass() != BaseHullMod.class;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return true;
+        }
     }
 
     boolean wrapsOriginal() {
@@ -96,7 +113,7 @@ public final class PhantomHullModEffect extends BaseHullMod implements WrappingH
 
     @Override
     public void advanceInCampaign(FleetMemberAPI member, float amount) {
-        if (member == null || !isPhantom(member.getVariant())) {
+        if (originalAdvancesInCampaign && (member == null || !isPhantom(member.getVariant()))) {
             originalEffect.advanceInCampaign(member, amount);
         }
     }

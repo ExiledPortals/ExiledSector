@@ -136,6 +136,9 @@ public final class NpcSkillTreeBuilder {
     private record PathStep(SkillNode node, SkillType option, boolean wormholeExit) {
     }
 
+    private record ChoiceKey(String nodeId, String optionId) {
+    }
+
     private record Search(TreeSearch treeSearch, List<String> reached, Set<String> fitInstalled, Map<String, SkillType> options) {
 
         static Search of(TreeSearch treeSearch, Set<String> fitInstalled, Map<String, SkillType> options) {
@@ -185,7 +188,8 @@ public final class NpcSkillTreeBuilder {
         private final SkillTreeTopology topology = SkillTree.topology();
         private final NpcMomentum momentum;
         private final Set<String> installedHullModIds;
-        private final Map<String, Float> tagScoreByChoice = new HashMap<>();
+        private final Map<ChoiceKey, Float> tagScoreByChoice = new HashMap<>();
+        private final Map<SkillType, Boolean> rootAffinityByOption = new HashMap<>();
         private final Set<String> rejectedNodeIds = new HashSet<>();
         private final List<NpcBuildStep> steps = new ArrayList<>();
         private final List<String> strippedHullModIds = new ArrayList<>();
@@ -599,7 +603,7 @@ public final class NpcSkillTreeBuilder {
         }
 
         private float tagScore(SkillNode node, SkillType option, SkillType effectiveType) {
-            String choiceKey = option == null ? node.getId() : node.getId() + "=" + option.getId();
+            ChoiceKey choiceKey = new ChoiceKey(node.getId(), option == null ? null : option.getId());
             return tagScoreByChoice.computeIfAbsent(choiceKey, key -> relevance.of(node.effectiveTags(option), NpcNodeTags.of(effectiveType)));
         }
 
@@ -737,7 +741,7 @@ public final class NpcSkillTreeBuilder {
         }
 
         private boolean sharesRootAffinity(SkillType option) {
-            return !Collections.disjoint(affinitiesOf(option), rootAffinities);
+            return rootAffinityByOption.computeIfAbsent(option, type -> !Collections.disjoint(affinitiesOf(type), rootAffinities));
         }
 
         private static Set<SkillEffect> affinitiesOf(SkillType type) {

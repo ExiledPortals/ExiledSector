@@ -50,6 +50,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 public final class NpcFleetLeveller {
 
@@ -60,41 +61,65 @@ public final class NpcFleetLeveller {
     }
 
     public static void ensure(CampaignFleetAPI npcFleet) {
-        if (!appliesTo(npcFleet)) {
-            return;
+        if (appliesTo(npcFleet)) {
+            new FleetLevelling(npcFleet).levelMembers(() -> true);
         }
-        Map<String, String> recordsByMemberId = NpcTreeRecords.of(npcFleet.getMemoryWithoutUpdate());
-        FleetLevelContext fleetContext = null;
-        NpcLevelLimit levelLimit = null;
-        List<FleetMemberAPI> members = npcFleet.getFleetData().getMembersListCopy();
-        for (int memberIndex = 0; memberIndex < members.size(); memberIndex++) {
-            FleetMemberAPI member = members.get(memberIndex);
-            if (isPlayerShip(member)) {
-                recordsByMemberId.remove(member.getId());
-                ShipTreeSync.dropNpcTree(member);
-                continue;
-            }
-            String memberRecord = recordsByMemberId.get(member.getId());
-            if (memberRecord == null) {
-                if (levelLimit == null) {
-                    levelLimit = NpcLevelCaps.limitFor(npcFleet);
+    }
+
+    static final class FleetLevelling {
+
+        private final CampaignFleetAPI npcFleet;
+        private NpcLevelLimit levelLimit;
+        private FleetLevelContext fleetContext;
+
+        FleetLevelling(CampaignFleetAPI npcFleet) {
+            this.npcFleet = npcFleet;
+        }
+
+        boolean levelMembers(BooleanSupplier mayGenerate) {
+            Map<String, String> recordsByMemberId = NpcTreeRecords.of(npcFleet.getMemoryWithoutUpdate());
+            boolean complete = true;
+            List<FleetMemberAPI> members = npcFleet.getFleetData().getMembersListCopy();
+            for (int memberIndex = 0; memberIndex < members.size(); memberIndex++) {
+                FleetMemberAPI member = members.get(memberIndex);
+                if (isPlayerShip(member)) {
+                    recordsByMemberId.remove(member.getId());
+                    ShipTreeSync.dropNpcTree(member);
+                    continue;
                 }
-                if (fleetContext == null) {
-                    fleetContext = FleetLevelContext.of(npcFleet, levelLimit);
-                }
-                memberRecord = decide(member, fleetContext.chartLevelsFor(member), fleetContext, fleetContext.randomFor(member, memberIndex));
-                recordsByMemberId.put(member.getId(), memberRecord);
-            }
-            if (NpcTreeRecords.isLevelled(memberRecord)) {
-                apply(member, memberRecord);
-                if (!NpcLevelCaps.hasTag(member.getVariant())) {
-                    if (levelLimit == null) {
-                        levelLimit = NpcLevelCaps.limitFor(npcFleet);
+                String memberRecord = recordsByMemberId.get(member.getId());
+                if (memberRecord == null) {
+                    if (!mayGenerate.getAsBoolean()) {
+                        complete = false;
+                        continue;
                     }
-                    NpcLevelCaps.tag(member.getVariant(), levelLimit.capFor(member.isFlagship()));
-                    NpcLevelCaps.tagRecovery(member.getVariant(), NpcLevelCaps.keepTreeSetting(npcFleet));
+                    FleetLevelContext context = fleetContext();
+                    memberRecord = decide(member, context.chartLevelsFor(member), context, context.randomFor(member, memberIndex));
+                    recordsByMemberId.put(member.getId(), memberRecord);
+                }
+                if (NpcTreeRecords.isLevelled(memberRecord)) {
+                    apply(member, memberRecord);
+                    if (!NpcLevelCaps.hasTag(member.getVariant())) {
+                        NpcLevelCaps.tag(member.getVariant(), levelLimit().capFor(member.isFlagship()));
+                        NpcLevelCaps.tagRecovery(member.getVariant(), NpcLevelCaps.keepTreeSetting(npcFleet));
+                    }
                 }
             }
+            return complete;
+        }
+
+        private NpcLevelLimit levelLimit() {
+            if (levelLimit == null) {
+                levelLimit = NpcLevelCaps.limitFor(npcFleet);
+            }
+            return levelLimit;
+        }
+
+        private FleetLevelContext fleetContext() {
+            if (fleetContext == null) {
+                fleetContext = FleetLevelContext.of(npcFleet, levelLimit());
+            }
+            return fleetContext;
         }
     }
 
