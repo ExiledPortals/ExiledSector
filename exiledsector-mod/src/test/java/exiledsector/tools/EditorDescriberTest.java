@@ -107,6 +107,34 @@ class EditorDescriberTest {
     }
 
     @Test
+    void anAuraTypeShowsItsFluxReservation() throws Exception {
+        JSONObject response = new JSONObject(new EditorDescriber().respond(request(savedTypes, "auxiliary_screen", "CRUISER").toString()));
+
+        String effects = response.getJSONArray("effects").toString();
+        assertTrue(effects.contains("Flux Reservation"), effects);
+    }
+
+    @Test
+    void anIntegrableTypeShowsWhatIntegratingItWouldChange() throws Exception {
+        JSONObject response = new JSONObject(new EditorDescriber().respond(request(savedTypes, "heavy_ballistics_integration", "CRUISER").toString()));
+
+        JSONArray integration = response.getJSONArray("integration");
+        assertTrue(integration.length() > 1, integration.toString());
+        assertTrue(integration.toString().contains("-2"), integration.toString());
+        assertEquals(0, new JSONObject(new EditorDescriber().respond(request(savedTypes, "flux_capacity", "CRUISER").toString()))
+                .getJSONArray("integration").length());
+    }
+
+    @Test
+    void aTypeShowsItsFlavourAndThemeTags() throws Exception {
+        JSONObject response = new JSONObject(new EditorDescriber().respond(request(savedTypes, "heavy_ballistics_integration", null).toString()));
+
+        assertTrue(response.getString("flavour").startsWith("Stripping decommissioned Onslaughts"), response.toString());
+        String details = response.getJSONArray("details").toString();
+        assertTrue(details.toLowerCase().contains("ballistic"), details);
+    }
+
+    @Test
     void anUnsavedEditIsDescribedStraightAway() throws Exception {
         JSONObject edited = new JSONObject(savedTypes.toString());
         JSONArray typeArray = edited.getJSONArray("skillTypes");

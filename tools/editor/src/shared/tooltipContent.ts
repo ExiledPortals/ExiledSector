@@ -6,6 +6,7 @@ export interface Described {
   flavour?: string | null;
   effects?: string[];
   details?: string[];
+  integration?: string[];
   expandHint?: string;
   keys?: string[];
 }
@@ -20,6 +21,7 @@ export interface TooltipContent {
   flavour: string | null;
   effects: TooltipGroup[];
   details: TooltipGroup[];
+  integration: TooltipGroup[];
   expandHint: string;
 }
 
@@ -50,6 +52,7 @@ export function mergeDescriptions(entries: LabelledDescription[]): TooltipConten
     flavour: first.flavour ?? null,
     effects: groupLines(entries.map(({ label, described }) => ({ label, lines: described.effects ?? [] }))),
     details: groupLines(entries.map(({ label, described }) => ({ label, lines: described.details ?? [] }))),
+    integration: groupLines(entries.map(({ label, described }) => ({ label, lines: described.integration ?? [] }))),
     expandHint: first.expandHint ?? '',
   };
 }

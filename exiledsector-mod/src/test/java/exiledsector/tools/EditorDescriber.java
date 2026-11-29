@@ -18,11 +18,18 @@ import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.TierGroup;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.HullModConflicts;
+import exiledsector.skills.IntegratedNodes;
+import exiledsector.skills.IntegrationLines;
+import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.NodeDescription;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.loader.SkillTypeLoader;
+import exiledsector.skills.skilleffect.aura.AuraReservations;
+import exiledsector.skills.tags.ModCredit;
+import exiledsector.skills.tags.ThemeTagLine;
+import exiledsector.skills.tags.ThemeTags;
 import exiledsector.ui.atlas.AtlasTreeNodeText;
 import org.json.CDL;
 import org.json.JSONArray;
@@ -33,12 +40,14 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public final class EditorDescriber {
 
     private String registeredTypesText;
+    private final Map<String, String> registeredTableTexts = new HashMap<>();
 
     public String respond(String requestLine) {
         try {
@@ -63,6 +72,7 @@ public final class EditorDescriber {
     }
 
     private JSONObject describe(JSONObject request) throws JSONException {
+        registerTables();
         JSONArray modifierLines = request.optJSONArray("modifierLines");
         if (modifierLines != null) {
             return describeModifierLines(modifierLines);
@@ -114,18 +124,33 @@ public final class EditorDescriber {
                 ? new NodeDescription(List.of(new DescriptionLine(Translation.styled("ui.node.choiceHint"), false)), List.of())
                 : SkillNode.describeMechanics(type, hullSize);
         StyledText itemCostLine = SkillNode.describeItemCost(type.getItemCost(), null);
+        List<DescriptionLine> effects = new ArrayList<>(description.effects().size() + 1);
         if (itemCostLine != null) {
-            List<DescriptionLine> effects = new ArrayList<>(description.effects().size() + 1);
             effects.add(new DescriptionLine(itemCostLine, false));
-            effects.addAll(description.effects());
-            description = new NodeDescription(effects, description.details());
         }
+        effects.addAll(description.effects());
+        List<DescriptionLine> details = new ArrayList<>(description.details());
+        addLine(details, ThemeTagLine.of(type.getTags()));
+        ModCredit credit = SkillTree.modCredit(type.getId());
+        addLine(details, credit == null ? null : credit.line());
+        List<DescriptionLine> integration = choiceHint ? List.of() : IntegrationLines.preview(type, hullSize, unintegratedState());
         return new JSONObject()
                 .put("title", type.getDisplayName())
                 .put("flavour", type.getFlavourText() == null ? JSONObject.NULL : type.getFlavourText())
-                .put("effects", markup(description.effects()))
-                .put("details", markup(description.details()))
+                .put("effects", markup(effects))
+                .put("details", markup(details))
+                .put("integration", markup(integration))
                 .put("expandHint", Translation.text("ui.tooltip.expandHint"));
+    }
+
+    private static IntegrationLines.State unintegratedState() {
+        return new IntegrationLines.State(false, IntegratedNodes.nextCost(new ShipSkillData()), false, IntegrationLines.TemplateMark.NONE);
+    }
+
+    private static void addLine(List<DescriptionLine> lines, StyledText text) {
+        if (text != null) {
+            lines.add(new DescriptionLine(text, false));
+        }
     }
 
     private static JSONObject describeEveryAtlasType(JSONObject typesJson) throws JSONException {
@@ -226,9 +251,24 @@ public final class EditorDescriber {
         registeredTypesText = typesText;
     }
 
+    private void registerTables() throws JSONException {
+        String reservationsCsv = projectFileText(AuraReservations.dataPath());
+        if (!reservationsCsv.equals(registeredTableTexts.put(AuraReservations.dataPath(), reservationsCsv))) {
+            AuraReservations.register(ProjectFiles.csvRowsOf(reservationsCsv));
+        }
+        String themeTagsCsv = projectFileText(ThemeTags.PATH);
+        if (!themeTagsCsv.equals(registeredTableTexts.put(ThemeTags.PATH, themeTagsCsv))) {
+            ThemeTags.register(ProjectFiles.csvRowsOf(themeTagsCsv));
+        }
+    }
+
     private static String conflictsCsv() {
+        return projectFileText(HullModConflicts.DATA_PATH);
+    }
+
+    private static String projectFileText(String relativePath) {
         try {
-            return Files.readString(ProjectFiles.projectRoot().resolve(HullModConflicts.DATA_PATH), StandardCharsets.UTF_8);
+            return Files.readString(ProjectFiles.projectRoot().resolve(relativePath), StandardCharsets.UTF_8);
         } catch (IOException e) {
             return "";
         }

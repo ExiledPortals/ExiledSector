@@ -159,7 +159,43 @@ describe('tree page', () => {
       window.dispatchEvent(new MouseEvent('pointerup', { clientX: 70, clientY: 10 }));
     });
     expect(shipTreeStore.getState().view.panX).toBe(panBefore + 60);
+    expect(shipTreeStore.getState().selection.nodes).toEqual([nodeId]);
+
+    fireEvent.pointerDown(svg, { button: 0, clientX: 10, clientY: 10 });
+    expect(shipTreeStore.getState().selection.nodes).toEqual([nodeId]);
+    act(() => window.dispatchEvent(new MouseEvent('pointerup', { clientX: 10, clientY: 10 })));
     expect(shipTreeStore.getState().selection.nodes).toEqual([]);
+  });
+
+  it('skips anchor and alignment snapping while ctrl is held during a drag', async () => {
+    const { container } = await renderLoadedTree();
+    act(() => shipTreeStore.setState({ view: { panX: 0, panY: 0, zoom: 1 } }));
+    const state = shipTreeStore.getState().document;
+    const anchor = state.anchors.find((candidate) => (candidate.shape ?? 'circle') === 'circle');
+    const free = state.nodes.find((node) => !node.orbitAnchorId);
+    expect(anchor && free).toBeTruthy();
+    const dragOntoRing = (ctrlKey: boolean) => {
+      const start = nodeById(shipTreeStore.getState().document, free!.id)!;
+      const element = container.querySelector(`[data-node-id="${free!.id}"]`) as Element;
+      const deltaX = anchor!.x + anchor!.radius - start.x;
+      const deltaY = anchor!.y - start.y;
+      fireEvent.pointerDown(element, { button: 0, clientX: 0, clientY: 0 });
+      act(() => {
+        window.dispatchEvent(new MouseEvent('pointermove', { clientX: deltaX, clientY: deltaY, ctrlKey }));
+        window.dispatchEvent(new MouseEvent('pointerup', { clientX: deltaX, clientY: deltaY, ctrlKey }));
+      });
+      return nodeById(shipTreeStore.getState().document, free!.id)!;
+    };
+
+    expect(dragOntoRing(false).orbitAnchorId).toBe(anchor!.id);
+    act(() =>
+      shipTreeEditor.actions.editDocument((draft) => {
+        Object.assign(nodeById(draft, free!.id)!, { x: free!.x, y: free!.y, orbitAnchorId: undefined, orbitAngle: undefined });
+      }),
+    );
+    const precise = dragOntoRing(true);
+    expect(precise.orbitAnchorId).toBeUndefined();
+    expect({ x: precise.x, y: precise.y }).toEqual({ x: Math.round(anchor!.x + anchor!.radius), y: Math.round(anchor!.y) });
   });
 
   it('shows the in-game tooltip next to a hovered node without needing the mouse to move', async () => {
@@ -184,7 +220,14 @@ describe('tree page', () => {
           Object.fromEntries(
             ['FRIGATE', 'DESTROYER', 'CRUISER', 'CAPITAL_SHIP'].map((hullSize) => [
               hullSize,
-              { title: `Copied ${type.id}`, flavour: null, effects: [`${hullSize} line`], details: [], expandHint: '' },
+              {
+                title: `Copied ${type.id}`,
+                flavour: `Flavour of ${type.id}`,
+                effects: [`${hullSize} line`, 'Flux Reservation: <bad>10%</bad>'],
+                details: ['<muted>Aura</muted>'],
+                integration: ['Integrating costs 1 story point', `${hullSize} integrated line`],
+                expandHint: 'Press F1 for more',
+              },
             ]),
           ),
         ]),
@@ -199,6 +242,16 @@ describe('tree page', () => {
       fireEvent.mouseOver(firstNode, { clientX: 100, clientY: 50 });
       expect(await screen.findByText(`Copied ${firstType}`)).toBeTruthy();
       expect(screen.getByText('CAPITAL_SHIP line')).toBeTruthy();
+      expect(screen.getByText(`Flavour of ${firstType}`)).toBeTruthy();
+      expect(screen.getByText('Flux Reservation:', { exact: false })).toBeTruthy();
+      expect(screen.getByText('Press F1 for more')).toBeTruthy();
+      expect(screen.queryByText('CRUISER integrated line')).toBeNull();
+      fireEvent.keyDown(document, { key: 'F1' });
+      expect(await screen.findByText('CRUISER integrated line')).toBeTruthy();
+      expect(screen.getByText('Integrating costs 1 story point')).toBeTruthy();
+      expect(screen.getByText('Aura')).toBeTruthy();
+      expect(screen.queryByText('Press F1 for more')).toBeNull();
+      fireEvent.keyDown(document, { key: 'F1' });
       fireEvent.mouseOver(container, { clientX: 0, clientY: 0 });
       fireEvent.mouseOver(secondNode, { clientX: 100, clientY: 50 });
       expect(await screen.findByText(`Copied ${secondType}`)).toBeTruthy();

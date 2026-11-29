@@ -26,13 +26,15 @@ interface TooltipBodyProps {
 }
 
 export function TooltipBody({ content, showDetails }: TooltipBodyProps) {
+  const expandable = content.details.length > 0 || content.integration.length > 0;
   return (
     <>
       <div className={classes.title}>{content.title}</div>
       {content.flavour ? <div className={classes.flavour}>{content.flavour}</div> : null}
       <Groups groups={content.effects} />
+      {showDetails ? <Groups groups={content.integration} /> : null}
       {showDetails ? <Groups groups={content.details} /> : null}
-      {content.details.length > 0 && !showDetails ? <div className={classes.note}>{content.expandHint}</div> : null}
+      {expandable && !showDetails ? <div className={classes.note}>{content.expandHint}</div> : null}
     </>
   );
 }

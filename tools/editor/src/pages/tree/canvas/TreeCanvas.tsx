@@ -72,7 +72,7 @@ interface MoveDrag {
 type DocumentEditor = (recipe: DocumentRecipe) => void;
 
 type DragState =
-  | { kind: 'pan'; startClientX: number; startClientY: number; startPanX: number; startPanY: number }
+  | { kind: 'pan'; startClientX: number; startClientY: number; startPanX: number; startPanY: number; panned: boolean }
   | { kind: 'marquee'; startClientX: number; startClientY: number }
   | { kind: 'curve'; a: string; b: string }
   | { kind: HandleKind; id: string }
@@ -81,6 +81,10 @@ type DragState =
   | MoveDrag;
 
 const MOVE_THRESHOLD_PIXELS = 3;
+
+function isPrecise(event: PointerEvent): boolean {
+  return event.ctrlKey || event.metaKey;
+}
 
 const MODE_CLASSES: Record<string, string | undefined> = {
   add: classes.modeAdd,
@@ -138,7 +142,8 @@ function applyMove(editDocument: DocumentEditor, drag: MoveDrag, world: Point, e
       }
       const tentativeX = start.x + deltaX;
       const tentativeY = start.y + deltaY;
-      const anchor = findSnapAnchor(document, node, tentativeX, tentativeY);
+      const precise = isPrecise(event);
+      const anchor = precise ? null : findSnapAnchor(document, node, tentativeX, tentativeY);
       if (anchor) {
         snapNodeToAnchor(document, node, anchor, tentativeX, tentativeY);
         return;
@@ -146,7 +151,7 @@ function applyMove(editDocument: DocumentEditor, drag: MoveDrag, world: Point, e
       if (node.orbitAnchorId) {
         detachNodeFromAnchor(node);
       }
-      const aligned = computeAlignmentSnap(document, node, tentativeX, tentativeY);
+      const aligned = precise ? null : computeAlignmentSnap(document, node, tentativeX, tentativeY);
       node.x = Math.round(aligned ? aligned.x : tentativeX);
       node.y = Math.round(aligned ? aligned.y : tentativeY);
       return;
@@ -178,7 +183,7 @@ function applyDecorationHandleDrag(editDocument: DocumentEditor, id: string, han
   });
 }
 
-function applyAnchorHandleDrag(editDocument: DocumentEditor, kind: HandleKind, id: string, world: Point): void {
+function applyAnchorHandleDrag(editDocument: DocumentEditor, kind: HandleKind, id: string, world: Point, precise: boolean): void {
   editDocument((document) => {
     const anchor = anchorById(document, id);
     if (!anchor) {
@@ -187,7 +192,8 @@ function applyAnchorHandleDrag(editDocument: DocumentEditor, kind: HandleKind, i
     if (kind === 'anchorResize') {
       anchor.radius = Math.max(10, Math.round(Math.hypot(world.x - anchor.x, world.y - anchor.y)));
     } else {
-      const rotation = snapAngleToTargets(angleDegrees(anchor.x, anchor.y, world.x, world.y) + 90, ORBIT_CARDINAL_ANGLES);
+      const rawRotation = angleDegrees(anchor.x, anchor.y, world.x, world.y) + 90;
+      const rotation = precise ? rawRotation : snapAngleToTargets(rawRotation, ORBIT_CARDINAL_ANGLES);
       anchor.rotation = Math.round(normalizeDegrees(rotation) * 10) / 10;
     }
     resyncNodesOnAnchor(document, anchor);
@@ -221,7 +227,7 @@ export function TreeCanvas({ onRequestAddNode }: TreeCanvasProps) {
   const dragRef = useRef<DragState | null>(null);
   const measuredRef = useRef(false);
   const { store, actions } = useTreeEditor();
-  const { editDocument, setSelection, selectOnly, toggleSelected } = actions;
+  const { editDocument, setSelection, selectOnly, toggleSelected, clearSelection } = actions;
   const staticImages = useStaticImages();
   const vocabulary = useTreeVocabulary();
   const nodeRadii = useNodeRadii(vocabulary.data?.radiusSizes);
@@ -311,6 +317,9 @@ export function TreeCanvas({ onRequestAddNode }: TreeCanvasProps) {
         return;
       }
       if (drag.kind === 'pan') {
+        if (Math.hypot(event.clientX - drag.startClientX, event.clientY - drag.startClientY) >= MOVE_THRESHOLD_PIXELS) {
+          drag.panned = true;
+        }
         store.setState((state) => ({
           view: { ...state.view, panX: drag.startPanX + (event.clientX - drag.startClientX), panY: drag.startPanY + (event.clientY - drag.startClientY) },
         }));
@@ -324,7 +333,7 @@ export function TreeCanvas({ onRequestAddNode }: TreeCanvasProps) {
       } else if (drag.kind === 'decorationHandle') {
         applyDecorationHandleDrag(editDocument, drag.id, drag.handle, world);
       } else {
-        applyAnchorHandleDrag(editDocument, drag.kind, drag.id, world);
+        applyAnchorHandleDrag(editDocument, drag.kind, drag.id, world, isPrecise(event));
       }
     };
 
@@ -350,8 +359,10 @@ export function TreeCanvas({ onRequestAddNode }: TreeCanvasProps) {
       const released = event.type === 'pointerup';
       if (drag.kind === 'marquee') {
         finishMarquee(drag, event);
-      } else if (drag.kind === 'curve') {
+      } else if (drag.kind === 'curve' && !isPrecise(event)) {
         editDocument((draft) => snapCurveToStraightIfClose(draft, drag.a, drag.b));
+      } else if (drag.kind === 'pan' && !drag.panned && released) {
+        clearSelection();
       } else if (drag.kind === 'toggleSelected' && released) {
         toggleSelected(drag.pressed.kind, drag.pressed.id);
       } else if (drag.kind === 'move' && drag.selectOnRelease && !drag.moved && released) {
@@ -368,7 +379,7 @@ export function TreeCanvas({ onRequestAddNode }: TreeCanvasProps) {
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
     };
-  }, [store, editDocument, setSelection, selectOnly, toggleSelected]);
+  }, [store, editDocument, setSelection, selectOnly, toggleSelected, clearSelection]);
 
   const worldPoint = (clientX: number, clientY: number): Point => {
     const rect = frameRef.current?.getBoundingClientRect();
@@ -435,8 +446,7 @@ export function TreeCanvas({ onRequestAddNode }: TreeCanvasProps) {
     } else if (event.shiftKey) {
       beginDrag({ kind: 'marquee', startClientX: event.clientX, startClientY: event.clientY }, event);
     } else {
-      actions.clearSelection();
-      beginDrag({ kind: 'pan', startClientX: event.clientX, startClientY: event.clientY, startPanX: view.panX, startPanY: view.panY }, event);
+      beginDrag({ kind: 'pan', startClientX: event.clientX, startClientY: event.clientY, startPanX: view.panX, startPanY: view.panY, panned: false }, event);
     }
   };
 
