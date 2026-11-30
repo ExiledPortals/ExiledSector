@@ -321,7 +321,9 @@ public sealed interface StatTarget {
 
         @Override
         public void applyAfterShipCreation(ShipAPI ship) {
-            CriticalHits.install(ship);
+            if (stat.dealerSide()) {
+                CriticalHits.install(ship);
+            }
         }
 
         @Override

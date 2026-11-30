@@ -23,6 +23,8 @@ import exiledsector.skills.skilleffect.PerDModMultEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 import exiledsector.skills.skilleffect.StatMode;
+import exiledsector.skills.skilleffect.weapon.CriticalHitStatEffect;
+import exiledsector.skills.skilleffect.weapon.CriticalHits;
 import exiledsector.skills.skilleffect.StatTarget;
 
 import java.util.ArrayList;
@@ -176,6 +178,7 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
         }
     },
     EMP_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getEmpDamageTakenMult), "stat.empDamageTaken", true)),
+    CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT(CriticalHitStatEffect.criticalTaken(PERCENT, CriticalHits.Stat.EXTRA_DAMAGE_TAKEN)),
     EMP_DAMAGE_TAKEN_MULT(statEffect(MULT, liveStat(MutableShipStatsAPI::getEmpDamageTakenMult), "stat.empDamageTaken", true)),
     BEAM_DAMAGE_TAKEN_MULT(statEffect(MULT, all(liveStat(MutableShipStatsAPI::getBeamDamageTakenMult),
             liveStat(MutableShipStatsAPI::getBeamShieldDamageTakenMult)), "stat.beamDamageTaken", true)),

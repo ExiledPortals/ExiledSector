@@ -1,16 +1,23 @@
 package exiledsector.skills.skilleffect.weapon;
 
+import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
+import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
+import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -90,5 +97,110 @@ class CriticalHitsTest {
         CriticalHits.Stat.DAMAGE_BONUS.bonus(stats, WeaponScope.ALL).modifyPercent("reduced", -300f);
 
         assertEquals(1f, CriticalHits.damageMult(stats, weapon(WeaponType.BALLISTIC, false)), 1e-4f);
+    }
+
+    @Test
+    void theCritEffectsReduceTheChanceAndIncreaseTheBaseMultiplier() {
+        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.ALL).modifyFlat("source", 20f);
+        WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_PERCENT.apply(stats, "fallacy", -30f);
+        WeaponSkillEffect.CRITICAL_STRIKE_MULTIPLIER_PERCENT.apply(stats, "fallacy", 80f);
+
+        WeaponAPI weapon = weapon(WeaponType.MISSILE, false);
+        assertEquals(14f, CriticalHits.chancePercent(stats, weapon), 1e-4f);
+        assertEquals(CriticalHits.BASE_DAMAGE_BONUS_PERCENT * 1.8f, CriticalHits.damageBonusPercent(stats, weapon), 1e-4f);
+    }
+
+    @Test
+    void theLuckyEffectMarksTheShipsCritChanceAsLucky() {
+        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        assertFalse(CriticalHits.hasLuckyChance(stats));
+
+        WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_LUCKY.apply(stats, "precognition", 1f);
+
+        assertTrue(CriticalHits.hasLuckyChance(stats));
+    }
+
+    @Test
+    void aLuckyCritRollsASecondTimeWhenTheFirstRollMisses() {
+        assertFalse(CriticalHits.rollsCritical(rolls(0.5f, 0.1f), 30f, false));
+        assertTrue(CriticalHits.rollsCritical(rolls(0.5f, 0.1f), 30f, true));
+        assertFalse(CriticalHits.rollsCritical(rolls(0.5f, 0.6f), 30f, true));
+    }
+
+    static ShipAPI targetShip(MutableShipStatsAPI stats, boolean overloaded) {
+        FluxTrackerAPI fluxTracker = mock(FluxTrackerAPI.class);
+        when(fluxTracker.isOverloaded()).thenReturn(overloaded);
+        ShipAPI target = mock(ShipAPI.class);
+        when(target.getFluxTracker()).thenReturn(fluxTracker);
+        when(target.getMutableStats()).thenReturn(stats);
+        return target;
+    }
+
+    @Test
+    void chanceAgainstHelplessShipsAddsOnlyAgainstAHelplessTargetBeforeIncreased() {
+        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.ALL).modifyFlat("all", 10f);
+        CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.ALL).modifyPercent("increased", 50f);
+        WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT.apply(stats, "opportunist", 6f);
+        WeaponAPI weapon = weapon(WeaponType.BALLISTIC, false);
+
+        assertEquals(15f, CriticalHits.chancePercent(stats, weapon, targetShip(statsWithDynamicBonuses(), false)), 1e-4f);
+        assertEquals(24f, CriticalHits.chancePercent(stats, weapon, targetShip(statsWithDynamicBonuses(), true)), 1e-4f);
+        assertEquals(15f, CriticalHits.chancePercent(stats, weapon), 1e-4f);
+    }
+
+    @Test
+    void theFlatChanceEffectsAddToTheirOwnWeaponTypes() {
+        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_FLAT.apply(stats, "implicit", 4f);
+        WeaponSkillEffect.BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT.apply(stats, "lockOn", 3f);
+
+        assertEquals(7f, CriticalHits.chancePercent(stats, weapon(WeaponType.ENERGY, true)), 1e-4f);
+        assertEquals(4f, CriticalHits.chancePercent(stats, weapon(WeaponType.ENERGY, false)), 1e-4f);
+    }
+
+    @Test
+    void theFlatMultiplierEffectAddsToTheBaseDamageBonus() {
+        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        WeaponSkillEffect.CRITICAL_STRIKE_MULTIPLIER_FLAT.apply(stats, "lethality", 8f);
+
+        assertEquals(CriticalHits.BASE_DAMAGE_BONUS_PERCENT + 8f, CriticalHits.damageBonusPercent(stats, weapon(WeaponType.MISSILE, false)), 1e-4f);
+    }
+
+    @Test
+    void theEmpShareStartsAtNothingAndSumsItsSources() {
+        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        WeaponAPI weapon = weapon(WeaponType.BALLISTIC, false);
+        assertEquals(0f, CriticalHits.empSharePercent(stats, weapon), 1e-4f);
+
+        OnHitSkillEffect.CRITICAL_STRIKE_EMP_PERCENT.apply(stats, "arcing", 15f);
+
+        assertEquals(15f, CriticalHits.empSharePercent(stats, weapon), 1e-4f);
+    }
+
+    @Test
+    void reducedExtraDamageTakenScalesTheCritBonusAShipTakes() {
+        MutableShipStatsAPI targetStats = statsWithDynamicBonuses();
+        ShipAPI target = targetShip(targetStats, false);
+        assertEquals(1f, CriticalHits.extraDamageTakenMult(target), 1e-4f);
+
+        DefenseSkillEffect.CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.apply(targetStats, "bracing", -20f);
+        assertEquals(0.8f, CriticalHits.extraDamageTakenMult(target), 1e-4f);
+
+        DefenseSkillEffect.CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.apply(targetStats, "bracing", -150f);
+        assertEquals(0f, CriticalHits.extraDamageTakenMult(target), 1e-4f);
+        assertEquals(1f, CriticalHits.extraDamageTakenMult(null), 1e-4f);
+    }
+
+    private static Random rolls(float... values) {
+        return new Random() {
+            private int next;
+
+            @Override
+            public float nextFloat() {
+                return values[next++];
+            }
+        };
     }
 }

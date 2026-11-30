@@ -11,6 +11,10 @@ import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.skills.skilleffect.EffectBacking;
 import exiledsector.skills.skilleffect.EffectText;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.StatMode;
+import exiledsector.skills.skilleffect.weapon.CriticalHitStatEffect;
+import exiledsector.skills.skilleffect.weapon.CriticalHits;
+import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 
 import java.util.Arrays;
@@ -31,6 +35,7 @@ public enum OnHitSkillEffect implements BackedSkillEffect {
     },
     BEAM_WEAPON_HARD_FLUX_PERCENT(listener(BeamHardFluxListener.HARD_FLUX_PERCENT_KEY, BeamHardFluxListener.class, ship -> new BeamHardFluxListener())),
     BEAM_WEAPON_EMP_PERCENT(listener(BeamEmpListener.EMP_PERCENT_KEY, BeamEmpListener.class, BeamEmpListener::new)),
+    CRITICAL_STRIKE_EMP_PERCENT(CriticalHitStatEffect.critical(StatMode.FLAT, WeaponScope.ALL, CriticalHits.Stat.EMP_SHARE)),
     BEAM_WEAPON_SHIELD_DISRUPTION_PERCENT(listener(BeamShieldDisruptionListener.SHIELD_DAMAGE_PERCENT_KEY, BeamShieldDisruptionListener.class,
             BeamShieldDisruptionListener::new)),
     BEAM_WEAPON_SPLIT_TARGETS_FLAT(listener(LionsGazeListener.TARGETS_KEY, LionsGazeListener.class, LionsGazeListener::new)) {

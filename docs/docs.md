@@ -84,6 +84,18 @@ shrinks with it. Integrated Lion's Gaze lets the nearest few split targets take 
 Each split is a real beam fired by an invisible drone, so the weapon's own effects and your on-hit bonuses apply to it.
 A few modded weapons that break when copied use simpler splits without their special effects.
 
+### Critical strikes
+
+Ships have no critical strike chance until something grants it. Every "+N% to" source adds up first, and "increased"
+then scales that total, so increased chance does nothing on its own. Each hit rolls separately, and lucky chance rolls
+twice and keeps the better result. A critical strike deals 10% extra damage, raised by critical strike multiplier. The
+extra damage doesn't make the hit stronger against armor: armor blocks the same share of a critical strike as of a
+normal hit.
+
+Burst beams roll once per burst. Continuous beams roll once every 3 seconds: a critical strike starts at twice the
+extra damage and fades to nothing over those 3 seconds, which adds up to the same extra damage as a normal critical
+strike.
+
 ## Items
 
 ### Drops

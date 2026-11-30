@@ -406,6 +406,12 @@ effect|BALLISTIC_WEAPON_AMMO_REGEN_PERCENT|12.5	0	<good>12.5%</good> increased b
 effect|BALLISTIC_WEAPON_AMMO_REGEN_PERCENT|100.0	0	<good>100%</good> increased ballistic weapon ammo regeneration rate.
 effect|BALLISTIC_WEAPON_AMMO_REGEN_PERCENT|-10.0	0	<bad>10%</bad> reduced ballistic weapon ammo regeneration rate.
 effect|BALLISTIC_WEAPON_AMMO_REGEN_PERCENT|-12.5	0	<bad>12.5%</bad> reduced ballistic weapon ammo regeneration rate.
+effect|BALLISTIC_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|1.0	0	<good>+1%</good> to critical strike chance with ballistic weapons.
+effect|BALLISTIC_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|10.0	0	<good>+10%</good> to critical strike chance with ballistic weapons.
+effect|BALLISTIC_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|12.5	0	<good>+12.5%</good> to critical strike chance with ballistic weapons.
+effect|BALLISTIC_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|100.0	0	<good>+100%</good> to critical strike chance with ballistic weapons.
+effect|BALLISTIC_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|-10.0	0	<bad>-10%</bad> to critical strike chance with ballistic weapons.
+effect|BALLISTIC_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|-12.5	0	<bad>-12.5%</bad> to critical strike chance with ballistic weapons.
 effect|BALLISTIC_WEAPON_DAMAGE_FLAT|1.0	0	<good>+1</good> to ballistic weapon damage.
 effect|BALLISTIC_WEAPON_DAMAGE_FLAT|10.0	0	<good>+10</good> to ballistic weapon damage.
 effect|BALLISTIC_WEAPON_DAMAGE_FLAT|12.5	0	<good>+12.5</good> to ballistic weapon damage.
@@ -562,6 +568,12 @@ effect|BEAM_WEAPON_AMMO_REGEN_PERCENT|12.5	0	<good>12.5%</good> increased beam w
 effect|BEAM_WEAPON_AMMO_REGEN_PERCENT|100.0	0	<good>100%</good> increased beam weapon ammo regeneration rate. The refit screen's weapon tooltips don't show this.
 effect|BEAM_WEAPON_AMMO_REGEN_PERCENT|-10.0	0	<bad>10%</bad> reduced beam weapon ammo regeneration rate. The refit screen's weapon tooltips don't show this.
 effect|BEAM_WEAPON_AMMO_REGEN_PERCENT|-12.5	0	<bad>12.5%</bad> reduced beam weapon ammo regeneration rate. The refit screen's weapon tooltips don't show this.
+effect|BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|1.0	0	<good>+1%</good> to critical strike chance with beam weapons.
+effect|BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|10.0	0	<good>+10%</good> to critical strike chance with beam weapons.
+effect|BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|12.5	0	<good>+12.5%</good> to critical strike chance with beam weapons.
+effect|BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|100.0	0	<good>+100%</good> to critical strike chance with beam weapons.
+effect|BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|-10.0	0	<bad>-10%</bad> to critical strike chance with beam weapons.
+effect|BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|-12.5	0	<bad>-12.5%</bad> to critical strike chance with beam weapons.
 effect|BEAM_WEAPON_DAMAGE_FLAT|1.0	0	<good>+1</good> to beam weapon damage.
 effect|BEAM_WEAPON_DAMAGE_FLAT|10.0	0	<good>+10</good> to beam weapon damage.
 effect|BEAM_WEAPON_DAMAGE_FLAT|12.5	0	<good>+12.5</good> to beam weapon damage.
@@ -922,6 +934,54 @@ effect|CREW_STEAL_SKELETON_CREW_PERCENT|12.5	0	Takes <good>12.5%</good> of each 
 effect|CREW_STEAL_SKELETON_CREW_PERCENT|100.0	0	Takes <good>100%</good> of each such wreck's skeleton crew.
 effect|CREW_STEAL_SKELETON_CREW_PERCENT|-10.0	0	Takes <good>-10%</good> of each such wreck's skeleton crew.
 effect|CREW_STEAL_SKELETON_CREW_PERCENT|-12.5	0	Takes <good>-12.5%</good> of each such wreck's skeleton crew.
+effect|CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT|1.0	0	<good>+1%</good> to critical strike chance against overloaded, venting or flamed-out ships.
+effect|CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT|10.0	0	<good>+10%</good> to critical strike chance against overloaded, venting or flamed-out ships.
+effect|CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT|12.5	0	<good>+12.5%</good> to critical strike chance against overloaded, venting or flamed-out ships.
+effect|CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT|100.0	0	<good>+100%</good> to critical strike chance against overloaded, venting or flamed-out ships.
+effect|CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT|-10.0	0	<bad>-10%</bad> to critical strike chance against overloaded, venting or flamed-out ships.
+effect|CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT|-12.5	0	<bad>-12.5%</bad> to critical strike chance against overloaded, venting or flamed-out ships.
+effect|CRITICAL_STRIKE_CHANCE_FLAT|1.0	0	<good>+1%</good> to critical strike chance.
+effect|CRITICAL_STRIKE_CHANCE_FLAT|10.0	0	<good>+10%</good> to critical strike chance.
+effect|CRITICAL_STRIKE_CHANCE_FLAT|12.5	0	<good>+12.5%</good> to critical strike chance.
+effect|CRITICAL_STRIKE_CHANCE_FLAT|100.0	0	<good>+100%</good> to critical strike chance.
+effect|CRITICAL_STRIKE_CHANCE_FLAT|-10.0	0	<bad>-10%</bad> to critical strike chance.
+effect|CRITICAL_STRIKE_CHANCE_FLAT|-12.5	0	<bad>-12.5%</bad> to critical strike chance.
+effect|CRITICAL_STRIKE_CHANCE_LUCKY|1.0	0	This ship's critical strike chance is <good>lucky</good>.
+effect|CRITICAL_STRIKE_CHANCE_LUCKY|10.0	0	This ship's critical strike chance is <good>lucky</good>.
+effect|CRITICAL_STRIKE_CHANCE_LUCKY|12.5	0	This ship's critical strike chance is <good>lucky</good>.
+effect|CRITICAL_STRIKE_CHANCE_LUCKY|100.0	0	This ship's critical strike chance is <good>lucky</good>.
+effect|CRITICAL_STRIKE_CHANCE_LUCKY|-10.0	0	This ship's critical strike chance is <good>lucky</good>.
+effect|CRITICAL_STRIKE_CHANCE_LUCKY|-12.5	0	This ship's critical strike chance is <good>lucky</good>.
+effect|CRITICAL_STRIKE_CHANCE_PERCENT|1.0	0	<good>1%</good> increased critical strike chance.
+effect|CRITICAL_STRIKE_CHANCE_PERCENT|10.0	0	<good>10%</good> increased critical strike chance.
+effect|CRITICAL_STRIKE_CHANCE_PERCENT|12.5	0	<good>12.5%</good> increased critical strike chance.
+effect|CRITICAL_STRIKE_CHANCE_PERCENT|100.0	0	<good>100%</good> increased critical strike chance.
+effect|CRITICAL_STRIKE_CHANCE_PERCENT|-10.0	0	<bad>10%</bad> reduced critical strike chance.
+effect|CRITICAL_STRIKE_CHANCE_PERCENT|-12.5	0	<bad>12.5%</bad> reduced critical strike chance.
+effect|CRITICAL_STRIKE_EMP_PERCENT|1.0	0	Critical strikes on armor and hull deal extra EMP damage equal to <good>1%</good> of their damage.
+effect|CRITICAL_STRIKE_EMP_PERCENT|10.0	0	Critical strikes on armor and hull deal extra EMP damage equal to <good>10%</good> of their damage.
+effect|CRITICAL_STRIKE_EMP_PERCENT|12.5	0	Critical strikes on armor and hull deal extra EMP damage equal to <good>12.5%</good> of their damage.
+effect|CRITICAL_STRIKE_EMP_PERCENT|100.0	0	Critical strikes on armor and hull deal extra EMP damage equal to <good>100%</good> of their damage.
+effect|CRITICAL_STRIKE_EMP_PERCENT|-10.0	0	Critical strikes on armor and hull deal <bad>10%</bad> less EMP damage, as a share of their damage.
+effect|CRITICAL_STRIKE_EMP_PERCENT|-12.5	0	Critical strikes on armor and hull deal <bad>12.5%</bad> less EMP damage, as a share of their damage.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|1.0	0	<bad>1%</bad> increased extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|10.0	0	<bad>10%</bad> increased extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|12.5	0	<bad>12.5%</bad> increased extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|100.0	0	<bad>100%</bad> increased extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|-10.0	0	<good>10%</good> reduced extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|-12.5	0	<good>12.5%</good> reduced extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_MULTIPLIER_FLAT|1.0	0	<good>+1%</good> to critical strike multiplier.
+effect|CRITICAL_STRIKE_MULTIPLIER_FLAT|10.0	0	<good>+10%</good> to critical strike multiplier.
+effect|CRITICAL_STRIKE_MULTIPLIER_FLAT|12.5	0	<good>+12.5%</good> to critical strike multiplier.
+effect|CRITICAL_STRIKE_MULTIPLIER_FLAT|100.0	0	<good>+100%</good> to critical strike multiplier.
+effect|CRITICAL_STRIKE_MULTIPLIER_FLAT|-10.0	0	<bad>-10%</bad> to critical strike multiplier.
+effect|CRITICAL_STRIKE_MULTIPLIER_FLAT|-12.5	0	<bad>-12.5%</bad> to critical strike multiplier.
+effect|CRITICAL_STRIKE_MULTIPLIER_PERCENT|1.0	0	<good>1%</good> increased critical strike multiplier.
+effect|CRITICAL_STRIKE_MULTIPLIER_PERCENT|10.0	0	<good>10%</good> increased critical strike multiplier.
+effect|CRITICAL_STRIKE_MULTIPLIER_PERCENT|12.5	0	<good>12.5%</good> increased critical strike multiplier.
+effect|CRITICAL_STRIKE_MULTIPLIER_PERCENT|100.0	0	<good>100%</good> increased critical strike multiplier.
+effect|CRITICAL_STRIKE_MULTIPLIER_PERCENT|-10.0	0	<bad>10%</bad> reduced critical strike multiplier.
+effect|CRITICAL_STRIKE_MULTIPLIER_PERCENT|-12.5	0	<bad>12.5%</bad> reduced critical strike multiplier.
 effect|CR_LOSS_PER_SECOND_MULT|1.0	1	<good>1%</good> more rate of combat readiness loss from extended deployment.
 effect|CR_LOSS_PER_SECOND_MULT|10.0	1	<good>10%</good> more rate of combat readiness loss from extended deployment.
 effect|CR_LOSS_PER_SECOND_MULT|12.5	1	<good>12.5%</good> more rate of combat readiness loss from extended deployment.
@@ -2632,6 +2692,12 @@ effect|MISSILE_WEAPON_AMMO_REGEN_PERCENT|12.5	0	<good>12.5%</good> increased mis
 effect|MISSILE_WEAPON_AMMO_REGEN_PERCENT|100.0	0	<good>100%</good> increased missile weapon ammo regeneration rate.
 effect|MISSILE_WEAPON_AMMO_REGEN_PERCENT|-10.0	0	<bad>10%</bad> reduced missile weapon ammo regeneration rate.
 effect|MISSILE_WEAPON_AMMO_REGEN_PERCENT|-12.5	0	<bad>12.5%</bad> reduced missile weapon ammo regeneration rate.
+effect|MISSILE_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|1.0	0	<good>+1%</good> to critical strike chance with missile weapons.
+effect|MISSILE_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|10.0	0	<good>+10%</good> to critical strike chance with missile weapons.
+effect|MISSILE_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|12.5	0	<good>+12.5%</good> to critical strike chance with missile weapons.
+effect|MISSILE_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|100.0	0	<good>+100%</good> to critical strike chance with missile weapons.
+effect|MISSILE_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|-10.0	0	<bad>-10%</bad> to critical strike chance with missile weapons.
+effect|MISSILE_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|-12.5	0	<bad>-12.5%</bad> to critical strike chance with missile weapons.
 effect|MISSILE_WEAPON_DAMAGE_FLAT|1.0	0	<good>+1</good> to missile weapon damage.
 effect|MISSILE_WEAPON_DAMAGE_FLAT|10.0	0	<good>+10</good> to missile weapon damage.
 effect|MISSILE_WEAPON_DAMAGE_FLAT|12.5	0	<good>+12.5</good> to missile weapon damage.
@@ -2878,6 +2944,12 @@ effect|NON_BEAM_ENERGY_WEAPON_AMMO_REGEN_PERCENT|12.5	0	<good>12.5%</good> incre
 effect|NON_BEAM_ENERGY_WEAPON_AMMO_REGEN_PERCENT|100.0	0	<good>100%</good> increased non-beam energy weapon ammo regeneration rate. The refit screen's weapon tooltips don't show this.
 effect|NON_BEAM_ENERGY_WEAPON_AMMO_REGEN_PERCENT|-10.0	0	<bad>10%</bad> reduced non-beam energy weapon ammo regeneration rate. The refit screen's weapon tooltips don't show this.
 effect|NON_BEAM_ENERGY_WEAPON_AMMO_REGEN_PERCENT|-12.5	0	<bad>12.5%</bad> reduced non-beam energy weapon ammo regeneration rate. The refit screen's weapon tooltips don't show this.
+effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|1.0	0	<good>+1%</good> to critical strike chance with non-beam energy weapons.
+effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|10.0	0	<good>+10%</good> to critical strike chance with non-beam energy weapons.
+effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|12.5	0	<good>+12.5%</good> to critical strike chance with non-beam energy weapons.
+effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|100.0	0	<good>+100%</good> to critical strike chance with non-beam energy weapons.
+effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|-10.0	0	<bad>-10%</bad> to critical strike chance with non-beam energy weapons.
+effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|-12.5	0	<bad>-12.5%</bad> to critical strike chance with non-beam energy weapons.
 effect|NON_BEAM_ENERGY_WEAPON_DAMAGE_FLAT|1.0	0	<good>+1</good> to non-beam energy weapon damage.
 effect|NON_BEAM_ENERGY_WEAPON_DAMAGE_FLAT|10.0	0	<good>+10</good> to non-beam energy weapon damage.
 effect|NON_BEAM_ENERGY_WEAPON_DAMAGE_FLAT|12.5	0	<good>+12.5</good> to non-beam energy weapon damage.
@@ -3166,6 +3238,12 @@ effect|PHASE_ENTRY_HARD_FLUX_TO_SOFT_PERCENT|12.5	0	When this ship enters phase,
 effect|PHASE_ENTRY_HARD_FLUX_TO_SOFT_PERCENT|100.0	0	When this ship enters phase, <good>100%</good> of its hard flux is converted to soft flux.
 effect|PHASE_ENTRY_HARD_FLUX_TO_SOFT_PERCENT|-10.0	0	When this ship enters phase, <good>-10%</good> of its hard flux is converted to soft flux.
 effect|PHASE_ENTRY_HARD_FLUX_TO_SOFT_PERCENT|-12.5	0	When this ship enters phase, <good>-12.5%</good> of its hard flux is converted to soft flux.
+effect|PHASE_EXIT_CRITICAL_STRIKE_CHANCE_PERCENT|1.0	0	<good>1%</good> increased critical strike chance for <hl>3</hl> seconds after this ship leaves phase.
+effect|PHASE_EXIT_CRITICAL_STRIKE_CHANCE_PERCENT|10.0	0	<good>10%</good> increased critical strike chance for <hl>3</hl> seconds after this ship leaves phase.
+effect|PHASE_EXIT_CRITICAL_STRIKE_CHANCE_PERCENT|12.5	0	<good>12.5%</good> increased critical strike chance for <hl>3</hl> seconds after this ship leaves phase.
+effect|PHASE_EXIT_CRITICAL_STRIKE_CHANCE_PERCENT|100.0	0	<good>100%</good> increased critical strike chance for <hl>3</hl> seconds after this ship leaves phase.
+effect|PHASE_EXIT_CRITICAL_STRIKE_CHANCE_PERCENT|-10.0	0	<good>-10%</good> increased critical strike chance for <hl>3</hl> seconds after this ship leaves phase.
+effect|PHASE_EXIT_CRITICAL_STRIKE_CHANCE_PERCENT|-12.5	0	<good>-12.5%</good> increased critical strike chance for <hl>3</hl> seconds after this ship leaves phase.
 effect|PHASE_EXIT_EMP_ARCS_FLAT|1.0	0	When this ship leaves phase, it discharges <good>1</good> EMP arc at the nearest enemy ship within <hl>600</hl> su, dealing <hl>100/150/200/300</hl> energy and EMP damage.
 effect|PHASE_EXIT_EMP_ARCS_FLAT|10.0	0	When this ship leaves phase, it discharges <good>10</good> EMP arcs at the nearest enemy ships within <hl>600</hl> su, each dealing <hl>100/150/200/300</hl> energy and EMP damage.
 effect|PHASE_EXIT_EMP_ARCS_FLAT|12.5	0	When this ship leaves phase, it discharges <good>12.5</good> EMP arcs at the nearest enemy ships within <hl>600</hl> su, each dealing <hl>100/150/200/300</hl> energy and EMP damage.
@@ -3808,12 +3886,6 @@ effect|SERAPH_HUNTING_HEAL_PERCENT|12.5	0	Repairs hull equal to <good>12.5%</goo
 effect|SERAPH_HUNTING_HEAL_PERCENT|100.0	0	Repairs hull equal to <good>100%</good> of the armor and hull damage this ship deals to enemy ships.
 effect|SERAPH_HUNTING_HEAL_PERCENT|-10.0	0	Repairs hull equal to <good>-10%</good> of the armor and hull damage this ship deals to enemy ships.
 effect|SERAPH_HUNTING_HEAL_PERCENT|-12.5	0	Repairs hull equal to <good>-12.5%</good> of the armor and hull damage this ship deals to enemy ships.
-effect|SHARED_TARGET_DAMAGE_PERCENT|1.0	0	<good>1%</good> increased damage to enemy ships an allied ship has targeted.
-effect|SHARED_TARGET_DAMAGE_PERCENT|10.0	0	<good>10%</good> increased damage to enemy ships an allied ship has targeted.
-effect|SHARED_TARGET_DAMAGE_PERCENT|12.5	0	<good>12.5%</good> increased damage to enemy ships an allied ship has targeted.
-effect|SHARED_TARGET_DAMAGE_PERCENT|100.0	0	<good>100%</good> increased damage to enemy ships an allied ship has targeted.
-effect|SHARED_TARGET_DAMAGE_PERCENT|-10.0	0	<good>-10%</good> increased damage to enemy ships an allied ship has targeted.
-effect|SHARED_TARGET_DAMAGE_PERCENT|-12.5	0	<good>-12.5%</good> increased damage to enemy ships an allied ship has targeted.
 effect|SHIELD_ABSORB_MAX_RESERVE_PERCENT|1.0	0	<good>1%</good> increased maximum reserve charged by the shield.
 effect|SHIELD_ABSORB_MAX_RESERVE_PERCENT|10.0	0	<good>10%</good> increased maximum reserve charged by the shield.
 effect|SHIELD_ABSORB_MAX_RESERVE_PERCENT|12.5	0	<good>12.5%</good> increased maximum reserve charged by the shield.

@@ -39,6 +39,7 @@ import static exiledsector.skills.skilleffect.StatTarget.dynamicMod;
 import static exiledsector.skills.skilleffect.StatTarget.liveBonus;
 import static exiledsector.skills.skilleffect.StatTarget.liveStat;
 import static exiledsector.skills.skilleffect.StatTarget.stat;
+import static exiledsector.skills.skilleffect.weapon.CriticalHitStatEffect.critical;
 import static exiledsector.skills.skilleffect.weapon.TargetDamageBonusEffect.damageType;
 import static exiledsector.skills.skilleffect.weapon.TargetDamageBonusEffect.targetDamage;
 
@@ -128,10 +129,20 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
             return EffectText.msg(this).arg("value", magnitude).arg("seconds", OpeningVolley.SECONDS).styled();
         }
     },
-    SHARED_TARGET_DAMAGE_PERCENT(listener(SharedTargetDamageListener.DAMAGE_PERCENT_KEY, SharedTargetDamageListener.class,
-            SharedTargetDamageListener::new)),
     NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT(listener(NonPointDefenseDamageListener.DAMAGE_PERCENT_KEY, NonPointDefenseDamageListener.class,
             NonPointDefenseDamageListener::new)),
+    CRITICAL_STRIKE_CHANCE_PERCENT(statEffect(PERCENT, new StatTarget.CriticalHit(WeaponScope.ALL, CriticalHits.Stat.CHANCE),
+            "stat.criticalStrikeChance", false)),
+    CRITICAL_STRIKE_MULTIPLIER_PERCENT(statEffect(PERCENT, new StatTarget.CriticalHit(WeaponScope.ALL, CriticalHits.Stat.DAMAGE_BONUS),
+            "stat.criticalStrikeMultiplier", false)),
+    CRITICAL_STRIKE_CHANCE_LUCKY(flag(CriticalHits.LUCKY_CHANCE_KEY)),
+    CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.ALL, CriticalHits.Stat.CHANCE)),
+    BALLISTIC_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.BALLISTIC, CriticalHits.Stat.CHANCE)),
+    NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.NON_BEAM_ENERGY, CriticalHits.Stat.CHANCE)),
+    BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.BEAM, CriticalHits.Stat.CHANCE)),
+    MISSILE_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.MISSILE, CriticalHits.Stat.CHANCE)),
+    CRITICAL_STRIKE_MULTIPLIER_FLAT(critical(FLAT, WeaponScope.ALL, CriticalHits.Stat.DAMAGE_BONUS)),
+    CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT(critical(FLAT, WeaponScope.ALL, CriticalHits.Stat.CHANCE_AGAINST_HELPLESS)),
     EMP_DAMAGE_PERCENT(listener(EmpDamageListener.EMP_INCREASED_PERCENT_KEY, EmpDamageListener.class, EmpDamageListener::new)),
     EMP_DAMAGE_MULT(listener(EmpDamageListener.EMP_MORE_PERCENT_KEY, EmpDamageListener.class, EmpDamageListener::new)),
     KINETIC_DAMAGE_PERCENT(damageType(DamageTypeListener.KINETIC_PERCENT_KEY, "stat.kineticDamage")),

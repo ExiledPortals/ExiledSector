@@ -120,7 +120,7 @@ public enum BiomeCraft implements HullItemCraft {
         if (definition == null || grants.isEmpty()) {
             return item.explicits();
         }
-        Modifier granted = ItemModifiers.get(grants.get(random.nextInt(grants.size())));
+        Modifier granted = ItemModifiers.get(BiomeModifiers.pick(grants, random));
         List<RolledModifier> modifiers = new ArrayList<>(Engram.keptModifiers(item, inhibited));
         if (granted != null && modifiers.stream().noneMatch(rolled -> rolled.modifierId().equals(granted.id()))) {
             AffixLayout.insert(modifiers, RolledModifier.roll(granted, random));
@@ -171,7 +171,7 @@ public enum BiomeCraft implements HullItemCraft {
         List<RolledModifier> removable = graftable(item, inhibited);
         RolledModifier removed = removable.get(random.nextInt(removable.size()));
         List<String> grafts = graftsAfterRemoving(item, removed);
-        Modifier granted = ItemModifiers.get(grafts.get(random.nextInt(grafts.size())));
+        Modifier granted = ItemModifiers.get(BiomeModifiers.pick(grafts, random));
         List<RolledModifier> modifiers = remainingAfter(item, removed);
         AffixLayout.insert(modifiers, RolledModifier.roll(granted, random));
         return modifiers;

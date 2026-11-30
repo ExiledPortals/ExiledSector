@@ -212,8 +212,7 @@ public final class OfficerRewardPool {
 
     static String biomeFor(ItemDefinition definition, RewardContext context, Random random) {
         String centreBiomeId = context.commandCentreBiomeId();
-        String centreModifier = BiomeModifiers.modifierFor(centreBiomeId, definition.kind());
-        if (centreModifier != null && GrantedModifiers.canGrant(definition, centreModifier) && CarriedItem.isSafeId(centreBiomeId)) {
+        if (!BiomeModifiers.grantableFor(definition, centreBiomeId).isEmpty() && CarriedItem.isSafeId(centreBiomeId)) {
             return centreBiomeId;
         }
         List<String> openBiomes = BiomeModifiers.modifiersFor(definition.kind()).stream()

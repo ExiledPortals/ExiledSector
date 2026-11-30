@@ -2,7 +2,6 @@ package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import exiledsector.skills.skilleffect.Chance;
 
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -31,14 +30,14 @@ final class BeamCrits {
         this.clock = clock;
     }
 
-    float critShare(BeamAPI beam, WeaponAPI weapon, float chancePercent) {
-        return weapon.isBurstBeam() ? burstShare(beam, weapon, chancePercent) : continuousShare(weapon, chancePercent);
+    float critShare(BeamAPI beam, WeaponAPI weapon, float chancePercent, boolean lucky) {
+        return weapon.isBurstBeam() ? burstShare(beam, weapon, chancePercent, lucky) : continuousShare(weapon, chancePercent, lucky);
     }
 
-    private float burstShare(BeamAPI beam, WeaponAPI weapon, float chancePercent) {
+    private float burstShare(BeamAPI beam, WeaponAPI weapon, float chancePercent, boolean lucky) {
         BurstRoll roll = burstRolls.get(weapon);
         if (roll == null || !isFiring(weapon, roll.firstBeam())) {
-            roll = new BurstRoll(beam, Chance.roll(random, chancePercent));
+            roll = new BurstRoll(beam, CriticalHits.rollsCritical(random, chancePercent, lucky));
             burstRolls.put(weapon, roll);
         }
         return roll.critical() ? 1f : 0f;
@@ -49,11 +48,11 @@ final class BeamCrits {
         return firingBeams != null && firingBeams.contains(beam);
     }
 
-    private float continuousShare(WeaponAPI weapon, float chancePercent) {
+    private float continuousShare(WeaponAPI weapon, float chancePercent, boolean lucky) {
         float now = (float) clock.getAsDouble();
         ContinuousRoll roll = continuousRolls.get(weapon);
         if (roll == null || now >= roll.rolledAt() + CONTINUOUS_ROLL_SECONDS) {
-            roll = new ContinuousRoll(now, Chance.roll(random, chancePercent));
+            roll = new ContinuousRoll(now, CriticalHits.rollsCritical(random, chancePercent, lucky));
             continuousRolls.put(weapon, roll);
         }
         if (!roll.critical()) {

@@ -57,6 +57,17 @@ public final class EmpOnlyHits implements DamageListener {
         }
     }
 
+    public static void queue(ShipAPI dealer, ShipAPI target, Vector2f point, float emp) {
+        EmpOnlyHits router = routerInCombat();
+        if (router != null) {
+            router.queueLateEmp(dealer, target, point, emp);
+        }
+    }
+
+    void queueLateEmp(ShipAPI dealer, ShipAPI target, Vector2f point, float emp) {
+        lateEmpHits.add(new LateEmpHit(dealer, ShipFramePoint.of(target, point), emp));
+    }
+
     private static EmpOnlyHits routerInCombat() {
         if (LiveCombat.engineOrNull() == null) {
             return null;
@@ -103,7 +114,7 @@ public final class EmpOnlyHits implements DamageListener {
         }
         float extraEmp = baseEmp * (HitMix.resolveEmpOnly(dealer, param, targetShip, point, false, baseEmp).empMult() - 1f);
         if (extraEmp > 0f) {
-            lateEmpHits.add(new LateEmpHit(dealer, ShipFramePoint.of(targetShip, point), extraEmp));
+            queueLateEmp(dealer, targetShip, point, extraEmp);
         }
     }
 

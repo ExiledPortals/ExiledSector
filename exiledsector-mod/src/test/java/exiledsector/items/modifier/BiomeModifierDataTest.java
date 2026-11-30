@@ -49,7 +49,7 @@ class BiomeModifierDataTest {
     }
 
     @Test
-    void everyShippedRowNamesAnAtlasRegionAndAHullItemPartOnce() throws Exception {
+    void everyShippedRowNamesAnAtlasRegionAndAHullItemPartAndNoRowRepeats() throws Exception {
         Set<String> regionIds = new HashSet<>();
         JSONArray regions = HullItemRows.shippedRows(REGIONS_PATH);
         for (int i = 0; i < regions.length(); i++) {
@@ -64,7 +64,7 @@ class BiomeModifierDataTest {
             assertTrue(regionIds.contains(biomeId), biomeId);
             assertNotNull(kind, row.toString());
             assertEquals(ItemType.HULL_ITEM, kind.type(), row.toString());
-            assertTrue(biomeParts.add(biomeId + "|" + kind.id()), row.toString());
+            assertTrue(biomeParts.add(row.getString(BiomeModifiers.ID_COLUMN) + "|" + biomeId + "|" + kind.id()), row.toString());
         }
     }
 }

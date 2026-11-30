@@ -70,8 +70,13 @@ public final class ChartForge {
     public record BiomeInfusion(String biomeId) implements ForgeInfusions.Source {
 
         @Override
-        public String modifierFor(ItemDefinition definition) {
-            return BiomeModifiers.modifierFor(biomeId, definition.kind());
+        public List<String> modifiersFor(ItemDefinition definition) {
+            return BiomeModifiers.modifiersFor(biomeId, definition.kind());
+        }
+
+        @Override
+        public float weightOf(String modifierId) {
+            return BiomeModifiers.weightOf(modifierId);
         }
 
         @Override

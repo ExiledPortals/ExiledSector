@@ -122,6 +122,13 @@ public enum PhaseSkillEffect implements BackedSkillEffect {
             return Set.of(PHASE_EXIT_WEAPON_DAMAGE_PERCENT);
         }
     },
+    PHASE_EXIT_CRITICAL_STRIKE_CHANCE_PERCENT(listener(PhaseExitCritListener.CHANCE_PERCENT_KEY, PhaseExitCritListener.class,
+            PhaseExitCritListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("seconds", PhaseExitCritListener.WINDOW_SECONDS).styled();
+        }
+    },
     GRAND_ENTRANCE_PHASED_SECONDS_FLAT(listener(GrandEntranceListener.SECONDS_KEY, GrandEntranceListener.class, GrandEntranceListener::new)) {
         @Override
         public StyledText description(float magnitude) {

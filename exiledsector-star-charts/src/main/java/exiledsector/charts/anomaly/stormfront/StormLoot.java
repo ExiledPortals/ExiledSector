@@ -76,13 +76,13 @@ public final class StormLoot {
     }
 
     private static String modifierFor(ItemDefinition definition, String systemBiomeId, Predicate<String> biomeOpen, Random random) {
-        String systemModifier = BiomeModifiers.modifierFor(systemBiomeId, definition.kind());
-        if (systemModifier != null && GrantedModifiers.canGrant(definition, systemModifier)) {
-            return systemModifier;
+        List<String> systemModifiers = BiomeModifiers.grantableFor(definition, systemBiomeId);
+        if (!systemModifiers.isEmpty()) {
+            return BiomeModifiers.pick(systemModifiers, random);
         }
         List<String> grantable = BiomeModifiers.modifiersFor(definition.kind()).stream()
                 .filter(modifierId -> biomeOpen.test(BiomeModifiers.biomeOfModifier(modifierId)) && GrantedModifiers.canGrant(definition, modifierId))
                 .toList();
-        return grantable.isEmpty() ? null : grantable.get(random.nextInt(grantable.size()));
+        return BiomeModifiers.pick(grantable, random);
     }
 }

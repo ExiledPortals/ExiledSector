@@ -1,30 +1,44 @@
 package exiledsector.skills.skilleffect.weapon;
 
+import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
+import exiledsector.skills.skilleffect.Chance;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
+
+import java.util.Random;
 
 public final class CriticalHits {
 
     public static final float BASE_DAMAGE_BONUS_PERCENT = 10f;
     public static final float ARMOR_COUNTED_SHARE = 0f;
+    public static final String LUCKY_CHANCE_KEY = "exiledSector_CRITICAL_HIT_LUCKY_CHANCE";
 
     private static final WeaponScope[] SCOPES = WeaponScope.values();
 
     public enum Stat {
-        CHANCE(0f),
-        DAMAGE_BONUS(BASE_DAMAGE_BONUS_PERCENT);
+        CHANCE(0f, true),
+        DAMAGE_BONUS(BASE_DAMAGE_BONUS_PERCENT, true),
+        CHANCE_AGAINST_HELPLESS(0f, true),
+        EMP_SHARE(0f, true),
+        EXTRA_DAMAGE_TAKEN(0f, false);
 
         private final float basePercent;
+        private final boolean dealerSide;
         private final String[] keysByScope = new String[SCOPES.length];
 
-        Stat(float basePercent) {
+        Stat(float basePercent, boolean dealerSide) {
             this.basePercent = basePercent;
+            this.dealerSide = dealerSide;
             for (WeaponScope scope : SCOPES) {
                 keysByScope[scope.ordinal()] = "exiledSector_CRITICAL_HIT_" + name() + "_" + scope.name();
             }
+        }
+
+        public boolean dealerSide() {
+            return dealerSide;
         }
 
         public String key(WeaponScope scope) {
@@ -44,7 +58,26 @@ public final class CriticalHits {
     }
 
     public static float chancePercent(MutableShipStatsAPI stats, WeaponAPI weapon) {
-        return Math.min(100f, Math.max(0f, pooledPercent(stats, weapon, Stat.CHANCE)));
+        return chancePercent(stats, weapon, null);
+    }
+
+    public static float chancePercent(MutableShipStatsAPI stats, WeaponAPI weapon, CombatEntityAPI target) {
+        float targetFlat = target instanceof ShipAPI ship && HelplessShipDamageListener.isHelpless(ship)
+                ? pooledPercent(stats, weapon, Stat.CHANCE_AGAINST_HELPLESS) : 0f;
+        return Math.min(100f, Math.max(0f, pooledPercent(stats, weapon, Stat.CHANCE, targetFlat)));
+    }
+
+    public static float empSharePercent(MutableShipStatsAPI stats, WeaponAPI weapon) {
+        return Math.max(0f, pooledPercent(stats, weapon, Stat.EMP_SHARE));
+    }
+
+    public static float extraDamageTakenMult(CombatEntityAPI target) {
+        MutableShipStatsAPI targetStats = target instanceof ShipAPI ship ? ship.getMutableStats() : null;
+        if (targetStats == null) {
+            return 1f;
+        }
+        StatBonus taken = Stat.EXTRA_DAMAGE_TAKEN.bonus(targetStats, WeaponScope.ALL);
+        return Math.max(0f, 1f + taken.getPercentMod() / 100f) * taken.getMult();
     }
 
     public static float damageMult(MutableShipStatsAPI stats, WeaponAPI weapon) {
@@ -55,12 +88,25 @@ public final class CriticalHits {
         return Math.max(0f, pooledPercent(stats, weapon, Stat.DAMAGE_BONUS));
     }
 
+    static boolean hasLuckyChance(MutableShipStatsAPI stats) {
+        return stats.getDynamic().getMod(LUCKY_CHANCE_KEY).getFlatBonus() > 0f;
+    }
+
+    static boolean rollsCritical(Random random, float chancePercent, boolean lucky) {
+        boolean firstRoll = Chance.roll(random, chancePercent);
+        return firstRoll || lucky && Chance.roll(random, chancePercent);
+    }
+
     static float hitStrengthMult(float damageMult) {
         return (float) Math.pow(damageMult, ARMOR_COUNTED_SHARE - 1f);
     }
 
     private static float pooledPercent(MutableShipStatsAPI stats, WeaponAPI weapon, Stat stat) {
-        float flat = stat.basePercent;
+        return pooledPercent(stats, weapon, stat, 0f);
+    }
+
+    private static float pooledPercent(MutableShipStatsAPI stats, WeaponAPI weapon, Stat stat, float extraFlat) {
+        float flat = stat.basePercent + extraFlat;
         float increasedPercent = 0f;
         float more = 1f;
         for (WeaponScope scope : SCOPES) {

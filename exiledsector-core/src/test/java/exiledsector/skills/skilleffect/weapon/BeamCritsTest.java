@@ -35,9 +35,9 @@ class BeamCritsTest {
         BeamAPI firstBurst = mock(BeamAPI.class);
         firingBeams.add(firstBurst);
 
-        assertEquals(1f, beamCrits.critShare(firstBurst, weapon, CERTAIN), 1e-6f);
+        assertEquals(1f, beamCrits.critShare(firstBurst, weapon, CERTAIN, false), 1e-6f);
         now = 1.5f;
-        assertEquals(1f, beamCrits.critShare(firstBurst, weapon, NEVER), 1e-6f);
+        assertEquals(1f, beamCrits.critShare(firstBurst, weapon, NEVER, false), 1e-6f);
     }
 
     @Test
@@ -46,13 +46,13 @@ class BeamCritsTest {
         WeaponAPI weapon = burstBeam(firingBeams);
         BeamAPI firstBurst = mock(BeamAPI.class);
         firingBeams.add(firstBurst);
-        beamCrits.critShare(firstBurst, weapon, CERTAIN);
+        beamCrits.critShare(firstBurst, weapon, CERTAIN, false);
 
         firingBeams.clear();
         BeamAPI secondBurst = mock(BeamAPI.class);
         firingBeams.add(secondBurst);
 
-        assertEquals(0f, beamCrits.critShare(secondBurst, weapon, NEVER), 1e-6f);
+        assertEquals(0f, beamCrits.critShare(secondBurst, weapon, NEVER, false), 1e-6f);
     }
 
     @Test
@@ -64,9 +64,9 @@ class BeamCritsTest {
         firingBeams.add(leftBarrel);
         firingBeams.add(rightBarrel);
 
-        beamCrits.critShare(leftBarrel, weapon, CERTAIN);
+        beamCrits.critShare(leftBarrel, weapon, CERTAIN, false);
 
-        assertEquals(1f, beamCrits.critShare(rightBarrel, weapon, NEVER), 1e-6f);
+        assertEquals(1f, beamCrits.critShare(rightBarrel, weapon, NEVER, false), 1e-6f);
     }
 
     @Test
@@ -74,9 +74,9 @@ class BeamCritsTest {
         WeaponAPI weapon = CriticalHitsTest.weapon(WeaponType.ENERGY, true);
         BeamAPI beam = mock(BeamAPI.class);
 
-        assertEquals(BeamCrits.CONTINUOUS_PEAK_SHARE, beamCrits.critShare(beam, weapon, CERTAIN), 1e-6f);
+        assertEquals(BeamCrits.CONTINUOUS_PEAK_SHARE, beamCrits.critShare(beam, weapon, CERTAIN, false), 1e-6f);
         now = BeamCrits.CONTINUOUS_ROLL_SECONDS / 2f;
-        assertEquals(BeamCrits.CONTINUOUS_PEAK_SHARE / 2f, beamCrits.critShare(beam, weapon, NEVER), 1e-6f);
+        assertEquals(BeamCrits.CONTINUOUS_PEAK_SHARE / 2f, beamCrits.critShare(beam, weapon, NEVER, false), 1e-6f);
     }
 
     @Test
@@ -89,7 +89,7 @@ class BeamCritsTest {
         float summedShare = 0f;
         for (int i = 0; i < ticks; i++) {
             now = i * tick;
-            summedShare += beamCrits.critShare(beam, weapon, i == 0 ? CERTAIN : NEVER) * tick;
+            summedShare += beamCrits.critShare(beam, weapon, i == 0 ? CERTAIN : NEVER, false) * tick;
         }
 
         assertEquals(BeamCrits.CONTINUOUS_ROLL_SECONDS, summedShare, BeamCrits.CONTINUOUS_PEAK_SHARE * tick);
@@ -100,11 +100,11 @@ class BeamCritsTest {
         WeaponAPI weapon = CriticalHitsTest.weapon(WeaponType.ENERGY, true);
         BeamAPI beam = mock(BeamAPI.class);
 
-        assertEquals(0f, beamCrits.critShare(beam, weapon, NEVER), 1e-6f);
+        assertEquals(0f, beamCrits.critShare(beam, weapon, NEVER, false), 1e-6f);
         now = BeamCrits.CONTINUOUS_ROLL_SECONDS - 0.1f;
-        assertEquals(0f, beamCrits.critShare(beam, weapon, CERTAIN), 1e-6f);
+        assertEquals(0f, beamCrits.critShare(beam, weapon, CERTAIN, false), 1e-6f);
 
         now = BeamCrits.CONTINUOUS_ROLL_SECONDS + 5f;
-        assertEquals(BeamCrits.CONTINUOUS_PEAK_SHARE, beamCrits.critShare(beam, weapon, CERTAIN), 1e-6f);
+        assertEquals(BeamCrits.CONTINUOUS_PEAK_SHARE, beamCrits.critShare(beam, weapon, CERTAIN, false), 1e-6f);
     }
 }

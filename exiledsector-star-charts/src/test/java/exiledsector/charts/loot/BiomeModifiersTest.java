@@ -94,10 +94,10 @@ class BiomeModifiersTest {
         assertEquals(BiomeModifiers.headerKey(RIFT), ModifierSources.headerKey(PLASMATIC));
         assertEquals(Set.of(ItemKind.BRIDGE), ModifierSources.parts(CHRONAL));
         assertEquals(Set.of(ItemKind.SHIELD_GENERATOR), ModifierSources.parts(PLASMATIC));
-        assertEquals(CHRONAL, BiomeModifiers.modifierFor(RIFT, ItemKind.BRIDGE));
-        assertEquals(PLASMATIC, BiomeModifiers.modifierFor(RIFT, ItemKind.SHIELD_GENERATOR));
-        assertNull(BiomeModifiers.modifierFor(RIFT, ItemKind.REACTOR));
-        assertNull(BiomeModifiers.modifierFor("normal", ItemKind.BRIDGE));
+        assertEquals(List.of(CHRONAL), BiomeModifiers.modifiersFor(RIFT, ItemKind.BRIDGE));
+        assertEquals(List.of(PLASMATIC), BiomeModifiers.modifiersFor(RIFT, ItemKind.SHIELD_GENERATOR));
+        assertEquals(List.of(), BiomeModifiers.modifiersFor(RIFT, ItemKind.REACTOR));
+        assertEquals(List.of(), BiomeModifiers.modifiersFor("normal", ItemKind.BRIDGE));
     }
 
     @Test
@@ -105,17 +105,38 @@ class BiomeModifiersTest {
         BiomeModifiers.register(new JSONArray().put(biomeRow(CHRONAL, RIFT, "bridge")).put(biomeRow(CHRONAL, RIFT, "shield_generator")));
 
         assertEquals(Set.of(ItemKind.BRIDGE, ItemKind.SHIELD_GENERATOR), ModifierSources.parts(CHRONAL));
-        assertEquals(CHRONAL, BiomeModifiers.modifierFor(RIFT, ItemKind.SHIELD_GENERATOR));
+        assertEquals(List.of(CHRONAL), BiomeModifiers.modifiersFor(RIFT, ItemKind.SHIELD_GENERATOR));
     }
 
     @Test
-    void aSecondRowForTheSameBiomeAndPartOrANonHullPartIsSkipped() throws Exception {
-        BiomeModifiers.register(new JSONArray().put(biomeRow(CHRONAL, RIFT, "bridge")).put(biomeRow(PLASMATIC, RIFT, "bridge"))
+    void aBiomeCanGiveOnePartSeveralModifiersWhileANonHullModifierOrAnUnweightedRowIsSkipped() throws Exception {
+        BiomeModifiers.register(new JSONArray().put(biomeRow(CHRONAL, RIFT, "bridge")).put(biomeRow(PLASMATIC, RIFT, "bridge").put("weight", "250"))
                 .put(biomeRow("MISSING_MODIFIER", RIFT, "reactor")));
 
-        assertEquals(CHRONAL, BiomeModifiers.modifierFor(RIFT, ItemKind.BRIDGE));
-        assertFalse(ModifierSources.isReserved(PLASMATIC));
-        assertNull(BiomeModifiers.modifierFor(RIFT, ItemKind.REACTOR));
+        assertEquals(List.of(CHRONAL, PLASMATIC), BiomeModifiers.modifiersFor(RIFT, ItemKind.BRIDGE));
+        assertEquals(BiomeModifiers.DEFAULT_WEIGHT, BiomeModifiers.weightOf(CHRONAL), 1e-6f);
+        assertEquals(250f, BiomeModifiers.weightOf(PLASMATIC), 1e-6f);
+        assertEquals(List.of(), BiomeModifiers.modifiersFor(RIFT, ItemKind.REACTOR));
+
+        BiomeModifiers.register(new JSONArray().put(biomeRow(CHRONAL, RIFT, "bridge").put("weight", "0")));
+        assertFalse(ModifierSources.isReserved(CHRONAL));
+    }
+
+    @Test
+    void aBiomeDropPicksAmongItsPartsModifiersByWeight() throws Exception {
+        BiomeModifiers.register(new JSONArray().put(biomeRow(CHRONAL, RIFT, "bridge").put("weight", "750"))
+                .put(biomeRow(PLASMATIC, RIFT, "bridge").put("weight", "250")));
+        int grants = 4000;
+        int plasmatic = 0;
+        Random random = new Random(7L);
+        for (int grant = 0; grant < grants; grant++) {
+            ItemData granted = BiomeModifiers.grant(ItemData.rolled(ItemDefinitions.get(BRIDGE), random.nextLong()), RIFT, random);
+            if (carries(granted, PLASMATIC)) {
+                plasmatic++;
+            }
+        }
+
+        assertEquals(0.25f, plasmatic / (float) grants, 0.03f);
     }
 
     @Test
@@ -190,7 +211,7 @@ class BiomeModifiersTest {
         BiomeModifiers.unregisterAll();
 
         assertFalse(ModifierSources.isReserved(CHRONAL));
-        assertNull(BiomeModifiers.modifierFor(RIFT, ItemKind.BRIDGE));
+        assertEquals(List.of(), BiomeModifiers.modifiersFor(RIFT, ItemKind.BRIDGE));
     }
 
     @Test

@@ -8,8 +8,8 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import exiledsector.LiveCombat;
-import exiledsector.skills.skilleffect.Chance;
 import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.skills.skilleffect.EmpOnlyHits;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -22,17 +22,28 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
     private final Random random;
     private final BeamCrits beamCrits;
     private final Supplier<CriticalHitStrength> hitStrengthSource;
+    private final LateEmp lateEmp;
     private CriticalHitStrength hitStrength;
+
+    @FunctionalInterface
+    interface LateEmp {
+        void queue(ShipAPI dealer, ShipAPI target, Vector2f point, float emp);
+    }
 
     CriticalHitListener(ShipAPI ownerShip) {
         this(ownerShip, new Random(), LiveCombat::elapsedSeconds, CriticalHitStrength::inCombat);
     }
 
     CriticalHitListener(ShipAPI ownerShip, Random random, DoubleSupplier clock, Supplier<CriticalHitStrength> hitStrengthSource) {
+        this(ownerShip, random, clock, hitStrengthSource, EmpOnlyHits::queue);
+    }
+
+    CriticalHitListener(ShipAPI ownerShip, Random random, DoubleSupplier clock, Supplier<CriticalHitStrength> hitStrengthSource, LateEmp lateEmp) {
         super(ownerShip, "exiledSector_criticalHit_");
         this.random = random;
         this.beamCrits = new BeamCrits(random, clock);
         this.hitStrengthSource = hitStrengthSource;
+        this.lateEmp = lateEmp;
     }
 
     @Override
@@ -46,11 +57,18 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
             return null;
         }
         MutableShipStatsAPI critStats = ownerShip.getMutableStats();
-        float critShare = critShare(param, weapon, CriticalHits.chancePercent(critStats, weapon));
+        float critShare = critShare(param, weapon, CriticalHits.chancePercent(critStats, weapon, target), CriticalHits.hasLuckyChance(critStats));
         if (critShare <= 0f) {
             return null;
         }
-        float damageMult = 1f + critShare * CriticalHits.damageBonusPercent(critStats, weapon) / 100f;
+        if (!shieldHit) {
+            queueEmp(target, point, CombatQueries.hitDamage(damage) * critShare * CriticalHits.empSharePercent(critStats, weapon) / 100f);
+        }
+        float damageBonusPercent = CriticalHits.damageBonusPercent(critStats, weapon) * CriticalHits.extraDamageTakenMult(target);
+        float damageMult = 1f + critShare * damageBonusPercent / 100f;
+        if (damageMult == 1f) {
+            return null;
+        }
         damage.getModifier().modifyMult(modId, damageMult);
         if (!shieldHit && holdsHitStrength()) {
             hitStrength.hold(dealerStats, target, damageMult);
@@ -58,11 +76,17 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
         return modId;
     }
 
-    private float critShare(Object param, WeaponAPI weapon, float chancePercent) {
-        if (param instanceof BeamAPI beam) {
-            return beamCrits.critShare(beam, weapon, chancePercent);
+    private void queueEmp(CombatEntityAPI target, Vector2f point, float emp) {
+        if (emp > 0f && point != null && target instanceof ShipAPI targetShip) {
+            lateEmp.queue(ownerShip, targetShip, point, emp);
         }
-        return Chance.roll(random, chancePercent) ? 1f : 0f;
+    }
+
+    private float critShare(Object param, WeaponAPI weapon, float chancePercent, boolean lucky) {
+        if (param instanceof BeamAPI beam) {
+            return beamCrits.critShare(beam, weapon, chancePercent, lucky);
+        }
+        return CriticalHits.rollsCritical(random, chancePercent, lucky) ? 1f : 0f;
     }
 
     private boolean holdsHitStrength() {

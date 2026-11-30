@@ -1,5 +1,6 @@
 package exiledsector.items.crafting;
 
+import exiledsector.data.WeightedPick;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.modifier.AffixLayout;
@@ -28,9 +29,13 @@ public final class ForgeInfusions {
     @FunctionalInterface
     public interface Source {
 
-        Source NONE = definition -> null;
+        Source NONE = definition -> List.of();
 
-        String modifierFor(ItemDefinition definition);
+        List<String> modifiersFor(ItemDefinition definition);
+
+        default float weightOf(String modifierId) {
+            return 1f;
+        }
 
         default boolean hasRoomFor(List<RolledModifier> present, String modifierId) {
             return true;
@@ -40,9 +45,9 @@ public final class ForgeInfusions {
     private ForgeInfusions() {
     }
 
-    static String modifierFor(Item item, Source source) {
+    static List<String> modifiersFor(Item item, Source source) {
         ItemDefinition definition = item == null ? null : item.definition();
-        return definition == null || source == null ? null : source.modifierFor(definition);
+        return definition == null || source == null ? List.of() : source.modifiersFor(definition);
     }
 
     static Block block(Item item, Source source) {
@@ -50,7 +55,24 @@ public final class ForgeInfusions {
         if (definition == null || definition.unique() || definition.keepsOneModifier()) {
             return Block.UNIQUE;
         }
-        String modifierId = modifierFor(item, source);
+        List<String> candidates = modifiersFor(item, source);
+        if (candidates.isEmpty()) {
+            return Block.NONE;
+        }
+        Block firstBlock = null;
+        for (String modifierId : candidates) {
+            Block candidateBlock = block(item, definition, source, modifierId);
+            if (candidateBlock == null) {
+                return null;
+            }
+            if (firstBlock == null) {
+                firstBlock = candidateBlock;
+            }
+        }
+        return firstBlock;
+    }
+
+    private static Block block(Item item, ItemDefinition definition, Source source, String modifierId) {
         Modifier modifier = modifierId == null ? null : ItemModifiers.get(modifierId);
         if (modifier == null || modifier.slot() == ModifierSlot.IMPLICIT || !ItemModifiers.itemTypes(modifierId).contains(definition.type())) {
             return Block.NONE;
@@ -85,7 +107,10 @@ public final class ForgeInfusions {
         if (block(item, source) != null) {
             return false;
         }
-        item.addExplicit(RolledModifier.roll(ItemModifiers.get(modifierFor(item, source)), random));
+        List<String> open = modifiersFor(item, source).stream()
+                .filter(modifierId -> block(item, item.definition(), source, modifierId) == null)
+                .toList();
+        item.addExplicit(RolledModifier.roll(ItemModifiers.get(WeightedPick.pickOrUniform(open, source::weightOf, random)), random));
         return true;
     }
 }

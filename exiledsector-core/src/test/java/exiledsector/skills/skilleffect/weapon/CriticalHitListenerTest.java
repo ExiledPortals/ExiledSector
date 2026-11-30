@@ -12,11 +12,14 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -148,6 +151,55 @@ class CriticalHitListenerTest {
 
         hitStrength.reportDamageApplied(ship, critTarget, null);
         assertEquals(1f, hitStrengthBonus.getMult(), 1e-5f);
+    }
+
+    private record QueuedEmp(ShipAPI target, float emp) {
+    }
+
+    private CriticalHitListener arcingListener(List<QueuedEmp> queued) {
+        return new CriticalHitListener(ship, new Random(1L), () -> 0d, () -> hitStrength,
+                (dealer, target, point, emp) -> queued.add(new QueuedEmp(target, emp)));
+    }
+
+    @Test
+    void anArcingCritQueuesItsShareOfTheHitAsEmpOnTheTarget() {
+        critChance(100f);
+        CriticalHits.Stat.EMP_SHARE.bonus(stats, WeaponScope.ALL).modifyFlat("arcing", 20f);
+        List<QueuedEmp> queued = new ArrayList<>();
+        ShipAPI target = CriticalHitsTest.targetShip(CriticalHitsTest.statsWithDynamicBonuses(), false);
+
+        arcingListener(queued).modifyDamageDealt(shot(), target, damage(100f), new Vector2f(), false);
+
+        assertEquals(List.of(new QueuedEmp(target, 20f)), queued);
+    }
+
+    @Test
+    void anArcingCritOnShieldsOrAMissQueuesNoEmp() {
+        CriticalHits.Stat.EMP_SHARE.bonus(stats, WeaponScope.ALL).modifyFlat("arcing", 20f);
+        List<QueuedEmp> queued = new ArrayList<>();
+        CriticalHitListener arcing = arcingListener(queued);
+        ShipAPI target = CriticalHitsTest.targetShip(CriticalHitsTest.statsWithDynamicBonuses(), false);
+
+        critChance(100f);
+        arcing.modifyDamageDealt(shot(), target, damage(100f), new Vector2f(), true);
+        critChance(0f);
+        arcing.modifyDamageDealt(shot(), target, damage(100f), new Vector2f(), false);
+
+        assertTrue(queued.isEmpty());
+    }
+
+    @Test
+    void aBracedTargetTakesLessOfTheCritsBonusDamage() {
+        critChance(100f);
+        MutableShipStatsAPI targetStats = CriticalHitsTest.statsWithDynamicBonuses();
+        CriticalHits.Stat.EXTRA_DAMAGE_TAKEN.bonus(targetStats, WeaponScope.ALL).modifyPercent("bracing", -50f);
+        DamageAPI damage = damage(100f);
+
+        listener.modifyDamageDealt(shot(), CriticalHitsTest.targetShip(targetStats, false), damage, new Vector2f(), false);
+
+        float bracedMult = 1f + CriticalHits.BASE_DAMAGE_BONUS_PERCENT * 0.5f / 100f;
+        assertEquals(bracedMult, damage.getModifier().getModifiedValue(), 1e-5f);
+        assertEquals(1f / bracedMult, hitStrengthBonus.getMult(), 1e-5f);
     }
 
     @Test
