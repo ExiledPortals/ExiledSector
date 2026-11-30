@@ -552,14 +552,14 @@
 			"effects": [
 				{
 					"effect": "TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT",
-					"magnitude": 30
+					"magnitude": 10
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT",
-						"magnitude": 30
+						"magnitude": 10
 					},
 					{
 						"effect": "TERRIFYING_PRESENCE_RANGE_PERCENT",
@@ -5141,18 +5141,18 @@
 			"effects": [
 				{
 					"effect": "ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD",
-					"magnitude": 1.5
+					"magnitude": 0.5
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD",
-						"magnitude": 1.5
+						"magnitude": 0.5
 					},
 					{
 						"effect": "ALLY_TOP_SPEED_PERCENT_PER_DMOD",
-						"magnitude": 2.5
+						"magnitude": 1
 					}
 				]
 			},
@@ -5965,14 +5965,14 @@
 			"effects": [
 				{
 					"effect": "RATE_OF_FIRE_AURA_MULT",
-					"magnitude": 12
+					"magnitude": 4
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "RATE_OF_FIRE_AURA_MULT",
-						"magnitude": 18
+						"magnitude": 6
 					}
 				]
 			},
@@ -6355,14 +6355,14 @@
 			"effects": [
 				{
 					"effect": "REPAIR_COORDINATOR_ARMOR_PERCENT",
-					"magnitude": 1.25
+					"magnitude": 0.4
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "REPAIR_COORDINATOR_ARMOR_PERCENT",
-						"magnitude": 1.75
+						"magnitude": 0.6
 					}
 				]
 			},
@@ -11610,14 +11610,14 @@
 			"effects": [
 				{
 					"effect": "ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT",
-					"magnitude": 18
+					"magnitude": 6
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT",
-						"magnitude": 24
+						"magnitude": 8
 					}
 				]
 			},
@@ -11827,14 +11827,14 @@
 			"effects": [
 				{
 					"effect": "DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT",
-					"magnitude": 18
+					"magnitude": 6
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT",
-						"magnitude": 24
+						"magnitude": 8
 					}
 				]
 			},
@@ -12216,84 +12216,6 @@
 			]
 		},
 		{
-			"id": "greater_ballistic_weapon_damage",
-			"name": "Ballistic Weapon Damage",
-			"icon": "graphics/exiledSector/tree/base/ballistic_weapon_damage.png",
-			"effects": [
-				{
-					"effect": "BALLISTIC_WEAPON_DAMAGE_PERCENT",
-					"magnitude": 5
-				}
-			],
-			"tags": [
-				"ballistic",
-				"damage",
-				"req_ballistic"
-			]
-		},
-		{
-			"id": "lesser_ballistic_projectile_speed",
-			"name": "Ballistic Projectile Speed",
-			"icon": "graphics/exiledSector/tree/base/ballistic_projectile_speed.png",
-			"effects": [
-				{
-					"effect": "BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT",
-					"magnitude": 5
-				}
-			],
-			"tags": [
-				"ballistic",
-				"req_ballistic"
-			]
-		},
-		{
-			"id": "greater_beam_weapon_damage",
-			"name": "Beam Weapon Damage",
-			"icon": "graphics/exiledSector/tree/base/beam_weapon_damage.png",
-			"effects": [
-				{
-					"effect": "BEAM_WEAPON_DAMAGE_PERCENT",
-					"magnitude": 5
-				}
-			],
-			"tags": [
-				"beam",
-				"damage",
-				"req_beam"
-			]
-		},
-		{
-			"id": "beam_hard_flux",
-			"name": "Beam Hard Flux",
-			"icon": "graphics/exiledSector/tree/base/high_scatter_amplifier.png",
-			"effects": [
-				{
-					"effect": "BEAM_WEAPON_HARD_FLUX_PERCENT",
-					"magnitude": 3
-				}
-			],
-			"tags": [
-				"beam",
-				"req_beam"
-			]
-		},
-		{
-			"id": "non_beam_energy_range",
-			"name": "Non-Beam Energy Range",
-			"icon": "graphics/exiledSector/tree/base/ballistic_and_energy_weapon_range.png",
-			"effects": [
-				{
-					"effect": "NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT",
-					"magnitude": 5
-				}
-			],
-			"tags": [
-				"non_beam_energy",
-				"range",
-				"req_non_beam_energy"
-			]
-		},
-		{
 			"id": "lesser_energy_damage_resistance",
 			"name": "Energy Damage Resistance",
 			"icon": "graphics/exiledSector/tree/sindrian_dictat/energy_damage_resistance.png",
@@ -12355,108 +12277,6 @@
 			]
 		},
 		{
-			"id": "networked_fire_control",
-			"name": "Networked Fire Control",
-			"icon": "graphics/exiledSector/tree/base/networked_fire_control.png",
-			"tier": "NOTABLE",
-			"effects": [
-				{
-					"effect": "AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT",
-					"magnitude": 10
-				},
-				{
-					"effect": "AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT",
-					"magnitude": 10
-				}
-			],
-			"integrated": {
-				"effects": [
-					{
-						"effect": "AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT",
-						"magnitude": 15
-					},
-					{
-						"effect": "AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT",
-						"magnitude": 15
-					}
-				]
-			},
-			"tags": [
-				"fleet_support",
-				"ballistic",
-				"damage",
-				"aura"
-			]
-		},
-		{
-			"id": "prismatic_cascade_emitter",
-			"name": "Prismatic Cascade Emitter",
-			"icon": "graphics/exiledSector/tree/base/prismatic_cascade_emitter.png",
-			"tier": "NOTABLE",
-			"effects": [
-				{
-					"effect": "AURA_BEAM_WEAPON_DAMAGE_PERCENT",
-					"magnitude": 10
-				},
-				{
-					"effect": "AURA_BEAM_WEAPON_HARD_FLUX_PERCENT",
-					"magnitude": 5
-				}
-			],
-			"integrated": {
-				"effects": [
-					{
-						"effect": "AURA_BEAM_WEAPON_DAMAGE_PERCENT",
-						"magnitude": 15
-					},
-					{
-						"effect": "AURA_BEAM_WEAPON_HARD_FLUX_PERCENT",
-						"magnitude": 8
-					}
-				]
-			},
-			"tags": [
-				"fleet_support",
-				"beam",
-				"damage",
-				"aura"
-			]
-		},
-		{
-			"id": "cohesion_field_emitter",
-			"name": "Cohesion Field Emitter",
-			"icon": "graphics/exiledSector/tree/base/cohesion_field_emitter.png",
-			"tier": "NOTABLE",
-			"effects": [
-				{
-					"effect": "AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT",
-					"magnitude": 25
-				},
-				{
-					"effect": "AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT",
-					"magnitude": 10
-				}
-			],
-			"integrated": {
-				"effects": [
-					{
-						"effect": "AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT",
-						"magnitude": 35
-					},
-					{
-						"effect": "AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT",
-						"magnitude": 15
-					}
-				]
-			},
-			"tags": [
-				"fleet_support",
-				"non_beam_energy",
-				"range",
-				"aura"
-			]
-		},
-		{
 			"id": "thermal_dispersal_field",
 			"name": "Thermal Dispersal Field",
 			"icon": "graphics/exiledSector/tree/base/thermal_dispersal_field.png",
@@ -12464,14 +12284,14 @@
 			"effects": [
 				{
 					"effect": "AURA_ENERGY_DAMAGE_TAKEN_PERCENT",
-					"magnitude": 5
+					"magnitude": 2
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "AURA_ENERGY_DAMAGE_TAKEN_PERCENT",
-						"magnitude": 8
+						"magnitude": 3
 					}
 				]
 			},
@@ -12490,22 +12310,22 @@
 			"effects": [
 				{
 					"effect": "AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT",
-					"magnitude": 10
+					"magnitude": 3
 				},
 				{
 					"effect": "AURA_MISSILE_WEAPON_HEALTH_PERCENT",
-					"magnitude": 10
+					"magnitude": 3
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT",
-						"magnitude": 15
+						"magnitude": 5
 					},
 					{
 						"effect": "AURA_MISSILE_WEAPON_HEALTH_PERCENT",
-						"magnitude": 15
+						"magnitude": 5
 					}
 				]
 			},

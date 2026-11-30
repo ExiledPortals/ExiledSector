@@ -29,6 +29,14 @@ public enum Aura {
     ENERGY_DAMAGE_TAKEN("energy_damage_taken", Reservation.RESERVES, AuraSkillEffect.AURA_ENERGY_DAMAGE_TAKEN_PERCENT),
     MISSILES("missiles", Reservation.RESERVES, AuraSkillEffect.AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT,
             AuraSkillEffect.AURA_MISSILE_WEAPON_HEALTH_PERCENT),
+    DISCIPLINE("discipline", Reservation.RESERVES, AuraSkillEffect.AURA_FLUX_CAPACITY_PERCENT),
+    ANGER("anger", Reservation.RESERVES, AuraSkillEffect.AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT),
+    WRATH("wrath", Reservation.RESERVES, AuraSkillEffect.AURA_ADDED_KINETIC_DAMAGE_FLAT),
+    HATRED("hatred", Reservation.RESERVES, AuraSkillEffect.AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT),
+    CLARITY("clarity", Reservation.RESERVES, AuraSkillEffect.AURA_FLUX_DISSIPATION_PERCENT),
+    DETERMINATION("determination", Reservation.RESERVES, AuraSkillEffect.AURA_ARMOR_DAMAGE_TAKEN_PERCENT),
+    VITALITY("vitality", Reservation.RESERVES, AuraSkillEffect.AURA_HULL_DAMAGE_TAKEN_PERCENT),
+    HASTE("haste", Reservation.RESERVES, AuraSkillEffect.AURA_TOP_SPEED_PERCENT, AuraSkillEffect.AURA_MANEUVERABILITY_PERCENT),
     ENTROPY_PROJECTOR("entropy_projector", Reservation.HULL_MOD_EQUIVALENT, AuraSkillEffect.ENTROPY_PROJECTOR_ARCS_FLAT);
 
     public enum Reservation {

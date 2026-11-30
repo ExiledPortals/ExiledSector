@@ -52,24 +52,24 @@ effect|AFFINITY_EXCHANGE_TO_MIDLINE_PERCENT|12.5	0	Removes all Low Tech and High
 effect|AFFINITY_EXCHANGE_TO_MIDLINE_PERCENT|100.0	0	Removes all Low Tech and High Tech Affinity and grants <good>100%</good> of it as Midline Affinity.
 effect|AFFINITY_EXCHANGE_TO_MIDLINE_PERCENT|-10.0	0	Removes all Low Tech and High Tech Affinity and grants <good>-10%</good> of it as Midline Affinity.
 effect|AFFINITY_EXCHANGE_TO_MIDLINE_PERCENT|-12.5	0	Removes all Low Tech and High Tech Affinity and grants <good>-12.5%</good> of it as Midline Affinity.
-effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|1.0	0	Allied ships within <hl>1000</hl> su have <good>1%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|10.0	0	Allied ships within <hl>1000</hl> su have <good>10%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|12.5	0	Allied ships within <hl>1000</hl> su have <good>12.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|100.0	0	Allied ships within <hl>1000</hl> su have <good>100%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|-10.0	0	Allied ships within <hl>1000</hl> su have <good>-10%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|-12.5	0	Allied ships within <hl>1000</hl> su have <good>-12.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|1.0	0	While Sierra is deployed, ships in your fleet have <good>1%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|10.0	0	While Sierra is deployed, ships in your fleet have <good>10%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|12.5	0	While Sierra is deployed, ships in your fleet have <good>12.5%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|100.0	0	While Sierra is deployed, ships in your fleet have <good>100%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|-10.0	0	While Sierra is deployed, ships in your fleet have <good>-10%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|-12.5	0	While Sierra is deployed, ships in your fleet have <good>-12.5%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|1.0	0	Allied ships within <hl>1000</hl> su have <good>1%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|10.0	0	Allied ships within <hl>1000</hl> su have <good>10%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|12.5	0	Allied ships within <hl>1000</hl> su have <good>12.5%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|100.0	0	Allied ships within <hl>1000</hl> su have <good>100%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|-10.0	0	Allied ships within <hl>1000</hl> su have <good>-10%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|-12.5	0	Allied ships within <hl>1000</hl> su have <good>-12.5%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
+effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|1.0	0	Allied ships within <hl>1000</hl> su have <good>1/2/3/4%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|10.0	0	Allied ships within <hl>1000</hl> su have <good>10/20/30/40%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|12.5	0	Allied ships within <hl>1000</hl> su have <good>12.5/25/37.5/50%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|100.0	0	Allied ships within <hl>1000</hl> su have <good>100/200/300/400%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|-10.0	0	Allied ships within <hl>1000</hl> su have <good>-10/-20/-30/-40%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|-12.5	0	Allied ships within <hl>1000</hl> su have <good>-12.5/-25/-37.5/-50%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|1.0	0	While Sierra is deployed, ships in your fleet have <good>1/2/3/4%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|10.0	0	While Sierra is deployed, ships in your fleet have <good>10/20/30/40%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|12.5	0	While Sierra is deployed, ships in your fleet have <good>12.5/25/37.5/50%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|100.0	0	While Sierra is deployed, ships in your fleet have <good>100/200/300/400%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|-10.0	0	While Sierra is deployed, ships in your fleet have <good>-10/-20/-30/-40%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|-12.5	0	While Sierra is deployed, ships in your fleet have <good>-12.5/-25/-37.5/-50%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|1.0	0	Allied ships within <hl>1000</hl> su have <good>1/2/3/4%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|10.0	0	Allied ships within <hl>1000</hl> su have <good>10/20/30/40%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|12.5	0	Allied ships within <hl>1000</hl> su have <good>12.5/25/37.5/50%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|100.0	0	Allied ships within <hl>1000</hl> su have <good>100/200/300/400%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|-10.0	0	Allied ships within <hl>1000</hl> su have <good>-10/-20/-30/-40%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_TOP_SPEED_PERCENT_PER_DMOD|-12.5	0	Allied ships within <hl>1000</hl> su have <good>-12.5/-25/-37.5/-50%</good> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
 effect|AMMO_REGEN_WHILE_PHASED_PERCENT|1.0	0	<good>1%</good> increased ammo regeneration while phased.
 effect|AMMO_REGEN_WHILE_PHASED_PERCENT|10.0	0	<good>10%</good> increased ammo regeneration while phased.
 effect|AMMO_REGEN_WHILE_PHASED_PERCENT|12.5	0	<good>12.5%</good> increased ammo regeneration while phased.
@@ -172,6 +172,18 @@ effect|AUGMENTED_SYSTEM_REGEN_PERCENT|12.5	0	On hulls with Augmented Systems, <g
 effect|AUGMENTED_SYSTEM_REGEN_PERCENT|100.0	0	On hulls with Augmented Systems, <good>100%</good> increased ship system charge regeneration.
 effect|AUGMENTED_SYSTEM_REGEN_PERCENT|-10.0	0	On hulls with Augmented Systems, <good>-10%</good> increased ship system charge regeneration.
 effect|AUGMENTED_SYSTEM_REGEN_PERCENT|-12.5	0	On hulls with Augmented Systems, <good>-12.5%</good> increased ship system charge regeneration.
+effect|AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT|1.0	0	Nearby allies' ballistic and energy weapons add <good>1/2/3/4</good> high explosive damage per second. This damage is scaled by the weapon's base DPS.
+effect|AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT|10.0	0	Nearby allies' ballistic and energy weapons add <good>10/20/30/40</good> high explosive damage per second. This damage is scaled by the weapon's base DPS.
+effect|AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT|12.5	0	Nearby allies' ballistic and energy weapons add <good>12.5/25/37.5/50</good> high explosive damage per second. This damage is scaled by the weapon's base DPS.
+effect|AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT|100.0	0	Nearby allies' ballistic and energy weapons add <good>100/200/300/400</good> high explosive damage per second. This damage is scaled by the weapon's base DPS.
+effect|AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT|-10.0	0	Nearby allies' ballistic and energy weapons add <good>-10/-20/-30/-40</good> high explosive damage per second. This damage is scaled by the weapon's base DPS.
+effect|AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT|-12.5	0	Nearby allies' ballistic and energy weapons add <good>-12.5/-25/-37.5/-50</good> high explosive damage per second. This damage is scaled by the weapon's base DPS.
+effect|AURA_ADDED_KINETIC_DAMAGE_FLAT|1.0	0	Nearby allies' ballistic and energy weapons add <good>1</good> to <good>1/2/3/4</good> kinetic damage per second. This damage is scaled by the weapon's base DPS.
+effect|AURA_ADDED_KINETIC_DAMAGE_FLAT|10.0	0	Nearby allies' ballistic and energy weapons add <good>1</good> to <good>10/20/30/40</good> kinetic damage per second. This damage is scaled by the weapon's base DPS.
+effect|AURA_ADDED_KINETIC_DAMAGE_FLAT|12.5	0	Nearby allies' ballistic and energy weapons add <good>1</good> to <good>12.5/25/37.5/50</good> kinetic damage per second. This damage is scaled by the weapon's base DPS.
+effect|AURA_ADDED_KINETIC_DAMAGE_FLAT|100.0	0	Nearby allies' ballistic and energy weapons add <good>1</good> to <good>100/200/300/400</good> kinetic damage per second. This damage is scaled by the weapon's base DPS.
+effect|AURA_ADDED_KINETIC_DAMAGE_FLAT|-10.0	0	Nearby allies' ballistic and energy weapons add <good>1</good> to <good>-10/-20/-30/-40</good> kinetic damage per second. This damage is scaled by the weapon's base DPS.
+effect|AURA_ADDED_KINETIC_DAMAGE_FLAT|-12.5	0	Nearby allies' ballistic and energy weapons add <good>1</good> to <good>-12.5/-25/-37.5/-50</good> kinetic damage per second. This damage is scaled by the weapon's base DPS.
 effect|AURA_AREA_OF_EFFECT_FLAT|1.0	0	<good>+1</good> to area of effect of auras from this ship.
 effect|AURA_AREA_OF_EFFECT_FLAT|10.0	0	<good>+10</good> to area of effect of auras from this ship.
 effect|AURA_AREA_OF_EFFECT_FLAT|12.5	0	<good>+12.5</good> to area of effect of auras from this ship.
@@ -184,66 +196,108 @@ effect|AURA_AREA_OF_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased area of e
 effect|AURA_AREA_OF_EFFECT_PERCENT|100.0	0	<good>100%</good> increased area of effect of auras from this ship.
 effect|AURA_AREA_OF_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 effect|AURA_AREA_OF_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced area of effect of auras from this ship.
-effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|1.0	0	Nearby allies gain <good>1%</good> increased ballistic weapon damage.
-effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|10.0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
-effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> increased ballistic weapon damage.
-effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|100.0	0	Nearby allies gain <good>100%</good> increased ballistic weapon damage.
-effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> increased ballistic weapon damage.
-effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> increased ballistic weapon damage.
-effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|1.0	0	Nearby allies gain <good>1%</good> increased ballistic weapon projectile speed.
-effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|10.0	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
-effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> increased ballistic weapon projectile speed.
-effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|100.0	0	Nearby allies gain <good>100%</good> increased ballistic weapon projectile speed.
-effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> increased ballistic weapon projectile speed.
-effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> increased ballistic weapon projectile speed.
-effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|1.0	0	Nearby allies gain <good>1%</good> increased beam weapon damage.
-effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|10.0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
-effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> increased beam weapon damage.
-effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|100.0	0	Nearby allies gain <good>100%</good> increased beam weapon damage.
-effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> increased beam weapon damage.
-effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> increased beam weapon damage.
-effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|1.0	0	Nearby allies deal <good>1%</good> of their beam weapon damage to shields as hard flux.
-effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|10.0	0	Nearby allies deal <good>10%</good> of their beam weapon damage to shields as hard flux.
-effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|12.5	0	Nearby allies deal <good>12.5%</good> of their beam weapon damage to shields as hard flux.
-effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|100.0	0	Nearby allies deal <good>100%</good> of their beam weapon damage to shields as hard flux.
-effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|-10.0	0	Nearby allies deal <good>-10%</good> of their beam weapon damage to shields as hard flux.
-effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|-12.5	0	Nearby allies deal <good>-12.5%</good> of their beam weapon damage to shields as hard flux.
+effect|AURA_ARMOR_DAMAGE_TAKEN_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> reduced armor damage taken.
+effect|AURA_ARMOR_DAMAGE_TAKEN_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> reduced armor damage taken.
+effect|AURA_ARMOR_DAMAGE_TAKEN_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> reduced armor damage taken.
+effect|AURA_ARMOR_DAMAGE_TAKEN_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> reduced armor damage taken.
+effect|AURA_ARMOR_DAMAGE_TAKEN_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> reduced armor damage taken.
+effect|AURA_ARMOR_DAMAGE_TAKEN_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> reduced armor damage taken.
+effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> increased ballistic weapon damage.
+effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> increased ballistic weapon damage.
+effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> increased ballistic weapon damage.
+effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> increased ballistic weapon damage.
+effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> increased ballistic weapon damage.
+effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> increased ballistic weapon damage.
+effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> increased ballistic weapon projectile speed.
+effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> increased ballistic weapon projectile speed.
+effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> increased ballistic weapon projectile speed.
+effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> increased ballistic weapon projectile speed.
+effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> increased ballistic weapon projectile speed.
+effect|AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> increased ballistic weapon projectile speed.
+effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> increased beam weapon damage.
+effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> increased beam weapon damage.
+effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> increased beam weapon damage.
+effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> increased beam weapon damage.
+effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> increased beam weapon damage.
+effect|AURA_BEAM_WEAPON_DAMAGE_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> increased beam weapon damage.
+effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|1.0	0	Nearby allies deal <good>1/2/3/4%</good> of their beam weapon damage to shields as hard flux.
+effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|10.0	0	Nearby allies deal <good>10/20/30/40%</good> of their beam weapon damage to shields as hard flux.
+effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|12.5	0	Nearby allies deal <good>12.5/25/37.5/50%</good> of their beam weapon damage to shields as hard flux.
+effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|100.0	0	Nearby allies deal <good>100/200/300/400%</good> of their beam weapon damage to shields as hard flux.
+effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|-10.0	0	Nearby allies deal <good>-10/-20/-30/-40%</good> of their beam weapon damage to shields as hard flux.
+effect|AURA_BEAM_WEAPON_HARD_FLUX_PERCENT|-12.5	0	Nearby allies deal <good>-12.5/-25/-37.5/-50%</good> of their beam weapon damage to shields as hard flux.
 effect|AURA_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of auras from this ship.
 effect|AURA_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of auras from this ship.
 effect|AURA_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of auras from this ship.
 effect|AURA_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of auras from this ship.
 effect|AURA_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of auras from this ship.
 effect|AURA_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of auras from this ship.
-effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|1.0	0	Nearby allies gain <good>1%</good> reduced energy damage taken.
-effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|10.0	0	Nearby allies gain <good>10%</good> reduced energy damage taken.
-effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> reduced energy damage taken.
-effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|100.0	0	Nearby allies gain <good>100%</good> reduced energy damage taken.
-effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> reduced energy damage taken.
-effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> reduced energy damage taken.
-effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|1.0	0	Nearby allies gain <good>1%</good> increased missile maneuverability.
-effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|10.0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
-effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> increased missile maneuverability.
-effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|100.0	0	Nearby allies gain <good>100%</good> increased missile maneuverability.
-effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> increased missile maneuverability.
-effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> increased missile maneuverability.
-effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|1.0	0	Nearby allies gain <good>1%</good> increased missile hitpoints.
-effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|10.0	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
-effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> increased missile hitpoints.
-effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|100.0	0	Nearby allies gain <good>100%</good> increased missile hitpoints.
-effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> increased missile hitpoints.
-effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> increased missile hitpoints.
-effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|1.0	0	Nearby allies gain <good>1%</good> increased non-beam energy weapon projectile speed.
-effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|10.0	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon projectile speed.
-effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> increased non-beam energy weapon projectile speed.
-effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|100.0	0	Nearby allies gain <good>100%</good> increased non-beam energy weapon projectile speed.
-effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> increased non-beam energy weapon projectile speed.
-effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> increased non-beam energy weapon projectile speed.
-effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|1.0	0	Nearby allies gain <good>1%</good> increased non-beam energy weapon range.
-effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|10.0	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
-effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|12.5	0	Nearby allies gain <good>12.5%</good> increased non-beam energy weapon range.
-effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|100.0	0	Nearby allies gain <good>100%</good> increased non-beam energy weapon range.
-effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|-10.0	0	Nearby allies gain <good>-10%</good> increased non-beam energy weapon range.
-effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|-12.5	0	Nearby allies gain <good>-12.5%</good> increased non-beam energy weapon range.
+effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> reduced energy damage taken.
+effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> reduced energy damage taken.
+effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> reduced energy damage taken.
+effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> reduced energy damage taken.
+effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> reduced energy damage taken.
+effect|AURA_ENERGY_DAMAGE_TAKEN_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> reduced energy damage taken.
+effect|AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT|1.0	0	Nearby allies' weapons deal extra fragmentation damage equal to <good>1/2/3/4%</good> of each hit's damage.
+effect|AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT|10.0	0	Nearby allies' weapons deal extra fragmentation damage equal to <good>10/20/30/40%</good> of each hit's damage.
+effect|AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT|12.5	0	Nearby allies' weapons deal extra fragmentation damage equal to <good>12.5/25/37.5/50%</good> of each hit's damage.
+effect|AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT|100.0	0	Nearby allies' weapons deal extra fragmentation damage equal to <good>100/200/300/400%</good> of each hit's damage.
+effect|AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT|-10.0	0	Nearby allies' weapons deal extra fragmentation damage equal to <good>-10/-20/-30/-40%</good> of each hit's damage.
+effect|AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT|-12.5	0	Nearby allies' weapons deal extra fragmentation damage equal to <good>-12.5/-25/-37.5/-50%</good> of each hit's damage.
+effect|AURA_FLUX_CAPACITY_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> increased flux capacity.
+effect|AURA_FLUX_CAPACITY_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> increased flux capacity.
+effect|AURA_FLUX_CAPACITY_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> increased flux capacity.
+effect|AURA_FLUX_CAPACITY_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> increased flux capacity.
+effect|AURA_FLUX_CAPACITY_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> increased flux capacity.
+effect|AURA_FLUX_CAPACITY_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> increased flux capacity.
+effect|AURA_FLUX_DISSIPATION_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> increased flux dissipation.
+effect|AURA_FLUX_DISSIPATION_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> increased flux dissipation.
+effect|AURA_FLUX_DISSIPATION_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> increased flux dissipation.
+effect|AURA_FLUX_DISSIPATION_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> increased flux dissipation.
+effect|AURA_FLUX_DISSIPATION_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> increased flux dissipation.
+effect|AURA_FLUX_DISSIPATION_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> increased flux dissipation.
+effect|AURA_HULL_DAMAGE_TAKEN_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> reduced hull damage taken.
+effect|AURA_HULL_DAMAGE_TAKEN_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> reduced hull damage taken.
+effect|AURA_HULL_DAMAGE_TAKEN_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> reduced hull damage taken.
+effect|AURA_HULL_DAMAGE_TAKEN_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> reduced hull damage taken.
+effect|AURA_HULL_DAMAGE_TAKEN_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> reduced hull damage taken.
+effect|AURA_HULL_DAMAGE_TAKEN_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> reduced hull damage taken.
+effect|AURA_MANEUVERABILITY_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> increased maneuverability.
+effect|AURA_MANEUVERABILITY_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> increased maneuverability.
+effect|AURA_MANEUVERABILITY_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> increased maneuverability.
+effect|AURA_MANEUVERABILITY_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> increased maneuverability.
+effect|AURA_MANEUVERABILITY_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> increased maneuverability.
+effect|AURA_MANEUVERABILITY_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> increased maneuverability.
+effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> increased missile maneuverability.
+effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> increased missile maneuverability.
+effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> increased missile maneuverability.
+effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> increased missile maneuverability.
+effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> increased missile maneuverability.
+effect|AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> increased missile maneuverability.
+effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> increased missile hitpoints.
+effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> increased missile hitpoints.
+effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> increased missile hitpoints.
+effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> increased missile hitpoints.
+effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> increased missile hitpoints.
+effect|AURA_MISSILE_WEAPON_HEALTH_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> increased missile hitpoints.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> increased non-beam energy weapon projectile speed.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> increased non-beam energy weapon projectile speed.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> increased non-beam energy weapon projectile speed.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> increased non-beam energy weapon projectile speed.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> increased non-beam energy weapon projectile speed.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> increased non-beam energy weapon projectile speed.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> increased non-beam energy weapon range.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> increased non-beam energy weapon range.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> increased non-beam energy weapon range.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> increased non-beam energy weapon range.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> increased non-beam energy weapon range.
+effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> increased non-beam energy weapon range.
+effect|AURA_TOP_SPEED_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> increased top speed.
+effect|AURA_TOP_SPEED_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> increased top speed.
+effect|AURA_TOP_SPEED_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> increased top speed.
+effect|AURA_TOP_SPEED_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> increased top speed.
+effect|AURA_TOP_SPEED_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> increased top speed.
+effect|AURA_TOP_SPEED_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> increased top speed.
 effect|AUTOFORGE_ESCORT_DRONES_FLAT|1.0	0	This ship launches <good>1</good> escort drones that stay close to it when it deploys. A destroyed drone is rebuilt after <hl>60</hl> seconds.
 effect|AUTOFORGE_ESCORT_DRONES_FLAT|10.0	0	This ship launches <good>8</good> escort drones that stay close to it when it deploys. A destroyed drone is rebuilt after <hl>60</hl> seconds.
 effect|AUTOFORGE_ESCORT_DRONES_FLAT|12.5	0	This ship launches <good>8</good> escort drones that stay close to it when it deploys. A destroyed drone is rebuilt after <hl>60</hl> seconds.
@@ -1048,12 +1102,12 @@ effect|DEPLOYMENT_POINTS_PERCENT_PER_DMOD|12.5	1	<good>12.5%</good> increased de
 effect|DEPLOYMENT_POINTS_PERCENT_PER_DMOD|100.0	1	<good>100%</good> increased deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 effect|DEPLOYMENT_POINTS_PERCENT_PER_DMOD|-10.0	1	<bad>10%</bad> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 effect|DEPLOYMENT_POINTS_PERCENT_PER_DMOD|-12.5	1	<bad>12.5%</bad> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
-effect|DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT|1.0	0	Enemy ships within <hl>1000</hl> su take <good>1%</good> increased damage while they have a disabled weapon or engine.
-effect|DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT|10.0	0	Enemy ships within <hl>1000</hl> su take <good>10%</good> increased damage while they have a disabled weapon or engine.
-effect|DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT|12.5	0	Enemy ships within <hl>1000</hl> su take <good>12.5%</good> increased damage while they have a disabled weapon or engine.
-effect|DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT|100.0	0	Enemy ships within <hl>1000</hl> su take <good>100%</good> increased damage while they have a disabled weapon or engine.
-effect|DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT|-10.0	0	Enemy ships within <hl>1000</hl> su take <good>-10%</good> increased damage while they have a disabled weapon or engine.
-effect|DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT|-12.5	0	Enemy ships within <hl>1000</hl> su take <good>-12.5%</good> increased damage while they have a disabled weapon or engine.
+effect|DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT|1.0	0	Enemy ships within <hl>1000</hl> su take <good>1/2/3/4%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
+effect|DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT|10.0	0	Enemy ships within <hl>1000</hl> su take <good>10/20/30/40%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
+effect|DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT|12.5	0	Enemy ships within <hl>1000</hl> su take <good>12.5/25/37.5/50%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
+effect|DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT|100.0	0	Enemy ships within <hl>1000</hl> su take <good>100/200/300/400%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
+effect|DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT|-10.0	0	Enemy ships within <hl>1000</hl> su take <good>-10/-20/-30/-40%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
+effect|DISABLED_ENEMY_DAMAGE_TAKEN_PERCENT|-12.5	0	Enemy ships within <hl>1000</hl> su take <good>-12.5/-25/-37.5/-50%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
 effect|DISABLED_PART_EMP_TO_HIGH_EXPLOSIVE_PERCENT|1.0	0	<good>1%</good> of EMP damage this ship deals to the nearest disabled weapon or engine is converted to high explosive damage.
 effect|DISABLED_PART_EMP_TO_HIGH_EXPLOSIVE_PERCENT|10.0	0	<good>10%</good> of EMP damage this ship deals to the nearest disabled weapon or engine is converted to high explosive damage.
 effect|DISABLED_PART_EMP_TO_HIGH_EXPLOSIVE_PERCENT|12.5	0	<good>12.5%</good> of EMP damage this ship deals to the nearest disabled weapon or engine is converted to high explosive damage.
@@ -1342,12 +1396,12 @@ effect|ENGINE_DURABILITY_PERCENT|12.5	0	<good>12.5%</good> increased engine dura
 effect|ENGINE_DURABILITY_PERCENT|100.0	0	<good>100%</good> increased engine durability.
 effect|ENGINE_DURABILITY_PERCENT|-10.0	0	<bad>10%</bad> reduced engine durability.
 effect|ENGINE_DURABILITY_PERCENT|-12.5	0	<bad>12.5%</bad> reduced engine durability.
-effect|ENTROPY_PROJECTOR_ARCS_FLAT|1.0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>1</good> arc dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased.
-effect|ENTROPY_PROJECTOR_ARCS_FLAT|10.0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>10</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased.
-effect|ENTROPY_PROJECTOR_ARCS_FLAT|12.5	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>12.5</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased.
-effect|ENTROPY_PROJECTOR_ARCS_FLAT|100.0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>100</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased.
-effect|ENTROPY_PROJECTOR_ARCS_FLAT|-10.0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>-10</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased.
-effect|ENTROPY_PROJECTOR_ARCS_FLAT|-12.5	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>-12.5</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased.
+effect|ENTROPY_PROJECTOR_ARCS_FLAT|1.0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>1</good> arc dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
+effect|ENTROPY_PROJECTOR_ARCS_FLAT|10.0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>10</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
+effect|ENTROPY_PROJECTOR_ARCS_FLAT|12.5	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>12.5</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
+effect|ENTROPY_PROJECTOR_ARCS_FLAT|100.0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>100</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
+effect|ENTROPY_PROJECTOR_ARCS_FLAT|-10.0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>-10</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
+effect|ENTROPY_PROJECTOR_ARCS_FLAT|-12.5	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>-12.5</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
 effect|ENTROPY_PROJECTOR_CHAIN_CHANCE_PERCENT|1.0	0	Each arc has a <good>1%</good> chance to also strike the enemy ship nearest its target within <hl>1000</hl> su.
 effect|ENTROPY_PROJECTOR_CHAIN_CHANCE_PERCENT|10.0	0	Each arc has a <good>10%</good> chance to also strike the enemy ship nearest its target within <hl>1000</hl> su.
 effect|ENTROPY_PROJECTOR_CHAIN_CHANCE_PERCENT|12.5	0	Each arc has a <good>12.5%</good> chance to also strike the enemy ship nearest its target within <hl>1000</hl> su.
@@ -1894,18 +1948,18 @@ effect|GRAND_ENTRANCE_TOP_SPEED_FLAT|12.5	0	<good>+12.5</good> to top speed whil
 effect|GRAND_ENTRANCE_TOP_SPEED_FLAT|100.0	0	<good>+100</good> to top speed while held in phase after deploying.
 effect|GRAND_ENTRANCE_TOP_SPEED_FLAT|-10.0	0	<good>+-10</good> to top speed while held in phase after deploying.
 effect|GRAND_ENTRANCE_TOP_SPEED_FLAT|-12.5	0	<good>+-12.5</good> to top speed while held in phase after deploying.
-effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|1.0	0	Enemy ships within <hl>1500</hl> su have up to <good>1%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|10.0	0	Enemy ships within <hl>1500</hl> su have up to <good>10%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|12.5	0	Enemy ships within <hl>1500</hl> su have up to <good>12.5%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|100.0	0	Enemy ships within <hl>1500</hl> su have up to <good>100%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|-10.0	0	Enemy ships within <hl>1500</hl> su have up to <good>-10%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|-12.5	0	Enemy ships within <hl>1500</hl> su have up to <good>-12.5%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-effect|GRAVITY_DRAG_TIMEFLOW_MULT|1.0	0	Enemy ships within <hl>1500</hl> su have up to <good>1%</good> less time flow, strongest at close range, or up to <good>2%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-effect|GRAVITY_DRAG_TIMEFLOW_MULT|10.0	0	Enemy ships within <hl>1500</hl> su have up to <good>10%</good> less time flow, strongest at close range, or up to <good>20%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-effect|GRAVITY_DRAG_TIMEFLOW_MULT|12.5	0	Enemy ships within <hl>1500</hl> su have up to <good>12.5%</good> less time flow, strongest at close range, or up to <good>25%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-effect|GRAVITY_DRAG_TIMEFLOW_MULT|100.0	0	Enemy ships within <hl>1500</hl> su have up to <good>100%</good> less time flow, strongest at close range, or up to <good>200%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-effect|GRAVITY_DRAG_TIMEFLOW_MULT|-10.0	0	Enemy ships within <hl>1500</hl> su have up to <good>-10%</good> less time flow, strongest at close range, or up to <good>-20%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
-effect|GRAVITY_DRAG_TIMEFLOW_MULT|-12.5	0	Enemy ships within <hl>1500</hl> su have up to <good>-12.5%</good> less time flow, strongest at close range, or up to <good>-25%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship.
+effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|1.0	0	Enemy ships within <hl>1500</hl> su have up to <good>1/2/3/4%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship. Does not affect strikecraft.
+effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|10.0	0	Enemy ships within <hl>1500</hl> su have up to <good>10/20/30/40%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship. Does not affect strikecraft.
+effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|12.5	0	Enemy ships within <hl>1500</hl> su have up to <good>12.5/25/37.5/50%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship. Does not affect strikecraft.
+effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|100.0	0	Enemy ships within <hl>1500</hl> su have up to <good>100/200/300/400%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship. Does not affect strikecraft.
+effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|-10.0	0	Enemy ships within <hl>1500</hl> su have up to <good>-10/-20/-30/-40%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship. Does not affect strikecraft.
+effect|GRAVITY_DRAG_PHASED_TIMEFLOW_MULT|-12.5	0	Enemy ships within <hl>1500</hl> su have up to <good>-12.5/-25/-37.5/-50%</good> less time flow while this ship is phased, strongest at close range. Gravitational drag from every source is capped at <hl>25%</hl> per ship. Does not affect strikecraft.
+effect|GRAVITY_DRAG_TIMEFLOW_MULT|1.0	0	Enemy ships within <hl>1500</hl> su have up to <good>1/2/3/4%</good> less time flow, strongest at close range, or up to <good>2/4/6/8%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship. Does not affect strikecraft.
+effect|GRAVITY_DRAG_TIMEFLOW_MULT|10.0	0	Enemy ships within <hl>1500</hl> su have up to <good>10/20/30/40%</good> less time flow, strongest at close range, or up to <good>20/40/60/80%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship. Does not affect strikecraft.
+effect|GRAVITY_DRAG_TIMEFLOW_MULT|12.5	0	Enemy ships within <hl>1500</hl> su have up to <good>12.5/25/37.5/50%</good> less time flow, strongest at close range, or up to <good>25/50/75/100%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship. Does not affect strikecraft.
+effect|GRAVITY_DRAG_TIMEFLOW_MULT|100.0	0	Enemy ships within <hl>1500</hl> su have up to <good>100/200/300/400%</good> less time flow, strongest at close range, or up to <good>200/400/600/800%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship. Does not affect strikecraft.
+effect|GRAVITY_DRAG_TIMEFLOW_MULT|-10.0	0	Enemy ships within <hl>1500</hl> su have up to <good>-10/-20/-30/-40%</good> less time flow, strongest at close range, or up to <good>-20/-40/-60/-80%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship. Does not affect strikecraft.
+effect|GRAVITY_DRAG_TIMEFLOW_MULT|-12.5	0	Enemy ships within <hl>1500</hl> su have up to <good>-12.5/-25/-37.5/-50%</good> less time flow, strongest at close range, or up to <good>-25/-50/-75/-100%</good> less while this ship is phased. Gravitational drag from every source is capped at <hl>25%</hl> per ship. Does not affect strikecraft.
 effect|GROUND_SUPPORT_FLAT|1.0	0	Your fleet has <good>+1</good> to effective planetary raid strength, up to the total number of marines in the fleet.
 effect|GROUND_SUPPORT_FLAT|10.0	0	Your fleet has <good>+10</good> to effective planetary raid strength, up to the total number of marines in the fleet.
 effect|GROUND_SUPPORT_FLAT|12.5	0	Your fleet has <good>+12.5</good> to effective planetary raid strength, up to the total number of marines in the fleet.
@@ -2344,12 +2398,12 @@ effect|MAKESHIFT_CYBERWARFARE_SUITE|12.5	0	Every <hl>35</hl> seconds, executes a
 effect|MAKESHIFT_CYBERWARFARE_SUITE|100.0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
 effect|MAKESHIFT_CYBERWARFARE_SUITE|-10.0	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
 effect|MAKESHIFT_CYBERWARFARE_SUITE|-12.5	0	Every <hl>35</hl> seconds, executes a cyberwarfare attack on this ship's target within <hl>900</hl> su. Successful intrusions disrupt the target's weapons, engines, defenses or ship system.\nIntrusion effectiveness scales with this ship's ECM rating against the target's.
-effect|MALFUNCTION_AURA_PERCENT|1.0	0	Enemy ships within <hl>1000</hl> su have <good>1%</good> chance for their weapons to malfunction.
-effect|MALFUNCTION_AURA_PERCENT|10.0	0	Enemy ships within <hl>1000</hl> su have <good>10%</good> chance for their weapons to malfunction.
-effect|MALFUNCTION_AURA_PERCENT|12.5	0	Enemy ships within <hl>1000</hl> su have <good>12.5%</good> chance for their weapons to malfunction.
-effect|MALFUNCTION_AURA_PERCENT|100.0	0	Enemy ships within <hl>1000</hl> su have <good>100%</good> chance for their weapons to malfunction.
-effect|MALFUNCTION_AURA_PERCENT|-10.0	0	Enemy ships within <hl>1000</hl> su have <good>-10%</good> chance for their weapons to malfunction.
-effect|MALFUNCTION_AURA_PERCENT|-12.5	0	Enemy ships within <hl>1000</hl> su have <good>-12.5%</good> chance for their weapons to malfunction.
+effect|MALFUNCTION_AURA_PERCENT|1.0	0	Enemy ships within <hl>1000</hl> su have <good>1/2/3/4%</good> chance for their weapons to malfunction.
+effect|MALFUNCTION_AURA_PERCENT|10.0	0	Enemy ships within <hl>1000</hl> su have <good>10/20/30/40%</good> chance for their weapons to malfunction.
+effect|MALFUNCTION_AURA_PERCENT|12.5	0	Enemy ships within <hl>1000</hl> su have <good>12.5/25/37.5/50%</good> chance for their weapons to malfunction.
+effect|MALFUNCTION_AURA_PERCENT|100.0	0	Enemy ships within <hl>1000</hl> su have <good>100/200/300/400%</good> chance for their weapons to malfunction.
+effect|MALFUNCTION_AURA_PERCENT|-10.0	0	Enemy ships within <hl>1000</hl> su have <good>-10/-20/-30/-40%</good> chance for their weapons to malfunction.
+effect|MALFUNCTION_AURA_PERCENT|-12.5	0	Enemy ships within <hl>1000</hl> su have <good>-12.5/-25/-37.5/-50%</good> chance for their weapons to malfunction.
 effect|MANEUVERABILITY_MULT|1.0	0	<good>1%</good> more maneuverability.
 effect|MANEUVERABILITY_MULT|10.0	0	<good>10%</good> more maneuverability.
 effect|MANEUVERABILITY_MULT|12.5	0	<good>12.5%</good> more maneuverability.
@@ -3220,12 +3274,12 @@ effect|RAM_PROW_COLLISION_DAMAGE_MULT|12.5	0	<good>12.5%</good> more collision d
 effect|RAM_PROW_COLLISION_DAMAGE_MULT|100.0	0	<good>100%</good> more collision damage dealt to enemy ships and <good>100%</good> less collision damage taken.
 effect|RAM_PROW_COLLISION_DAMAGE_MULT|-10.0	0	<good>-10%</good> more collision damage dealt to enemy ships and <good>-10%</good> less collision damage taken.
 effect|RAM_PROW_COLLISION_DAMAGE_MULT|-12.5	0	<good>-12.5%</good> more collision damage dealt to enemy ships and <good>-12.5%</good> less collision damage taken.
-effect|RATE_OF_FIRE_AURA_MULT|1.0	0	Enemy ships within <hl>1000</hl> su have <good>1%</good> less weapon rate of fire.
-effect|RATE_OF_FIRE_AURA_MULT|10.0	0	Enemy ships within <hl>1000</hl> su have <good>10%</good> less weapon rate of fire.
-effect|RATE_OF_FIRE_AURA_MULT|12.5	0	Enemy ships within <hl>1000</hl> su have <good>12.5%</good> less weapon rate of fire.
-effect|RATE_OF_FIRE_AURA_MULT|100.0	0	Enemy ships within <hl>1000</hl> su have <good>100%</good> less weapon rate of fire.
-effect|RATE_OF_FIRE_AURA_MULT|-10.0	0	Enemy ships within <hl>1000</hl> su have <good>-10%</good> less weapon rate of fire.
-effect|RATE_OF_FIRE_AURA_MULT|-12.5	0	Enemy ships within <hl>1000</hl> su have <good>-12.5%</good> less weapon rate of fire.
+effect|RATE_OF_FIRE_AURA_MULT|1.0	0	Enemy ships within <hl>1000</hl> su have <good>1/2/3/4%</good> less weapon rate of fire.
+effect|RATE_OF_FIRE_AURA_MULT|10.0	0	Enemy ships within <hl>1000</hl> su have <good>10/20/30/40%</good> less weapon rate of fire.
+effect|RATE_OF_FIRE_AURA_MULT|12.5	0	Enemy ships within <hl>1000</hl> su have <good>12.5/25/37.5/50%</good> less weapon rate of fire.
+effect|RATE_OF_FIRE_AURA_MULT|100.0	0	Enemy ships within <hl>1000</hl> su have <good>100/200/300/400%</good> less weapon rate of fire.
+effect|RATE_OF_FIRE_AURA_MULT|-10.0	0	Enemy ships within <hl>1000</hl> su have <good>-10/-20/-30/-40%</good> less weapon rate of fire.
+effect|RATE_OF_FIRE_AURA_MULT|-12.5	0	Enemy ships within <hl>1000</hl> su have <good>-12.5/-25/-37.5/-50%</good> less weapon rate of fire.
 effect|RECOVERED_HULL_AND_CR_FLAT|1.0	0	When recovered after the battle, starts with <good>1%</good> to <good>21%</good> hull integrity and combat readiness.
 effect|RECOVERED_HULL_AND_CR_FLAT|10.0	0	When recovered after the battle, starts with <good>10%</good> to <good>30%</good> hull integrity and combat readiness.
 effect|RECOVERED_HULL_AND_CR_FLAT|12.5	0	When recovered after the battle, starts with <good>12.5%</good> to <good>32.5%</good> hull integrity and combat readiness.
@@ -3256,12 +3310,12 @@ effect|REMOVE_SHIELD|12.5	0	Removes this ship's shield.
 effect|REMOVE_SHIELD|100.0	0	Removes this ship's shield.
 effect|REMOVE_SHIELD|-10.0	0	Removes this ship's shield.
 effect|REMOVE_SHIELD|-12.5	0	Removes this ship's shield.
-effect|REPAIR_COORDINATOR_ARMOR_PERCENT|1.0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-effect|REPAIR_COORDINATOR_ARMOR_PERCENT|10.0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>10%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-effect|REPAIR_COORDINATOR_ARMOR_PERCENT|12.5	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>12.5%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-effect|REPAIR_COORDINATOR_ARMOR_PERCENT|100.0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>100%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-effect|REPAIR_COORDINATOR_ARMOR_PERCENT|-10.0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>-10%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-effect|REPAIR_COORDINATOR_ARMOR_PERCENT|-12.5	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>-12.5%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+effect|REPAIR_COORDINATOR_ARMOR_PERCENT|1.0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1/2/3/4%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
+effect|REPAIR_COORDINATOR_ARMOR_PERCENT|10.0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>10/20/30/40%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
+effect|REPAIR_COORDINATOR_ARMOR_PERCENT|12.5	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>12.5/25/37.5/50%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
+effect|REPAIR_COORDINATOR_ARMOR_PERCENT|100.0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>100/200/300/400%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
+effect|REPAIR_COORDINATOR_ARMOR_PERCENT|-10.0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>-10/-20/-30/-40%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
+effect|REPAIR_COORDINATOR_ARMOR_PERCENT|-12.5	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>-12.5/-25/-37.5/-50%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
 effect|REPAIR_RATE_PER_DAY_PERCENT|1.0	0	<good>1%</good> increased repair rate per day.
 effect|REPAIR_RATE_PER_DAY_PERCENT|10.0	0	<good>10%</good> increased repair rate per day.
 effect|REPAIR_RATE_PER_DAY_PERCENT|12.5	0	<good>12.5%</good> increased repair rate per day.
@@ -4270,12 +4324,12 @@ effect|TERRAIN_MOVEMENT_PENALTY_PERCENT|12.5	1	Your fleet has <good>12.5%</good>
 effect|TERRAIN_MOVEMENT_PENALTY_PERCENT|100.0	1	Your fleet has <good>100%</good> increased terrain movement penalty.
 effect|TERRAIN_MOVEMENT_PENALTY_PERCENT|-10.0	1	Your fleet has <bad>10%</bad> reduced terrain movement penalty, up to a maximum of <hl>50%</hl>.
 effect|TERRAIN_MOVEMENT_PENALTY_PERCENT|-12.5	1	Your fleet has <bad>12.5%</bad> reduced terrain movement penalty, up to a maximum of <hl>50%</hl>.
-effect|TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT|1.0	0	Enemy ships within <hl>1000</hl> su have <good>-1%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-effect|TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT|10.0	0	Enemy ships within <hl>1000</hl> su have <good>-10%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-effect|TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT|12.5	0	Enemy ships within <hl>1000</hl> su have <good>-12.5%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-effect|TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT|100.0	0	Enemy ships within <hl>1000</hl> su have <good>-100%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-effect|TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT|-10.0	0	Enemy ships within <hl>1000</hl> su have <good>--10%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-effect|TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT|-12.5	0	Enemy ships within <hl>1000</hl> su have <good>--12.5%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+effect|TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT|1.0	0	Enemy ships within <hl>1000</hl> su have <good>-1/2/3/4%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+effect|TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT|10.0	0	Enemy ships within <hl>1000</hl> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+effect|TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT|12.5	0	Enemy ships within <hl>1000</hl> su have <good>-12.5/25/37.5/50%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+effect|TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT|100.0	0	Enemy ships within <hl>1000</hl> su have <good>-100/200/300/400%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+effect|TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT|-10.0	0	Enemy ships within <hl>1000</hl> su have <good>--10/-20/-30/-40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+effect|TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT|-12.5	0	Enemy ships within <hl>1000</hl> su have <good>--12.5/-25/-37.5/-50%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 effect|TERRIFYING_PRESENCE_RANGE_PERCENT|1.0	0	<good>1%</good> increased range of the target leading accuracy penalty on enemy autofiring weapons.
 effect|TERRIFYING_PRESENCE_RANGE_PERCENT|10.0	0	<good>10%</good> increased range of the target leading accuracy penalty on enemy autofiring weapons.
 effect|TERRIFYING_PRESENCE_RANGE_PERCENT|12.5	0	<good>12.5%</good> increased range of the target leading accuracy penalty on enemy autofiring weapons.
@@ -4729,16 +4783,16 @@ integrated|a_million_fingers|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|a_million_fingers|CAPITAL_SHIP|1	0	Cyberwarfare attacks chain to <builtIn>2</builtIn> additional enemy ships within <hl>70%</hl> of the attack's range from the target.
 flavour|abyssal_entropy_projector	0	This unusual adaptive subsystem appears to directly harness the destructive power of transdimensional storms.
 type-detail|abyssal_entropy_projector|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Abyssal Entropy Projector</hullmod>
-type|abyssal_entropy_projector|FRIGATE|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>2</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased.
+type|abyssal_entropy_projector|FRIGATE|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>2</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
 type|abyssal_entropy_projector|FRIGATE|1	0	Each arc has a <good>20%</good> chance to also strike the enemy ship nearest its target within <hl>1000</hl> su.
 type-detail|abyssal_entropy_projector|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Abyssal Entropy Projector</hullmod>
-type|abyssal_entropy_projector|DESTROYER|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>2</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased.
+type|abyssal_entropy_projector|DESTROYER|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>2</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
 type|abyssal_entropy_projector|DESTROYER|1	0	Each arc has a <good>20%</good> chance to also strike the enemy ship nearest its target within <hl>1000</hl> su.
 type-detail|abyssal_entropy_projector|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Abyssal Entropy Projector</hullmod>
-type|abyssal_entropy_projector|CRUISER|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>3</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased.
+type|abyssal_entropy_projector|CRUISER|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>3</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
 type|abyssal_entropy_projector|CRUISER|1	0	Each arc has a <good>20%</good> chance to also strike the enemy ship nearest its target within <hl>1000</hl> su.
 type-detail|abyssal_entropy_projector|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Abyssal Entropy Projector</hullmod>
-type|abyssal_entropy_projector|CAPITAL_SHIP|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>4</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased.
+type|abyssal_entropy_projector|CAPITAL_SHIP|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>4</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
 type|abyssal_entropy_projector|CAPITAL_SHIP|1	0	Each arc has a <good>20%</good> chance to also strike the enemy ship nearest its target within <hl>1000</hl> su.
 type-detail|abyssal_entropy_projector|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Abyssal Entropy Projector</hullmod>
 flavour|accelerated_sabotage	0	"This ought to be fun."
@@ -4904,13 +4958,13 @@ type|adaptive_entropy_arrester|CAPITAL_SHIP|1	0	<good>50%</good> less weapon and
 type-detail|adaptive_entropy_arrester|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Automated Repair Unit</hullmod>\n• <hullmod>Field Repair Nanites</hullmod>\n• <hullmod>Adaptive Entropy Arrester</hullmod>\n\nMutually exclusive with <node>nodes</node>:\n• <node>Automated Repair Unit</node>\n• <node>Field Repair Nanites</node>
 flavour|adaptive_entropy_projector	0	This unusual adaptive subsystem appears to directly harness the destructive power of transdimensional storms. Its late Expansion Epoch system architecture is compatible with modern Tri-Tachyon automation protocols, although the more exotic effects of the subsystem do not appear to be operational.
 type-detail|adaptive_entropy_projector|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Adaptive Entropy Projector</hullmod>
-type|adaptive_entropy_projector|FRIGATE|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>2</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased.
+type|adaptive_entropy_projector|FRIGATE|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>2</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
 type-detail|adaptive_entropy_projector|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Adaptive Entropy Projector</hullmod>
-type|adaptive_entropy_projector|DESTROYER|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>2</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased.
+type|adaptive_entropy_projector|DESTROYER|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>2</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
 type-detail|adaptive_entropy_projector|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Adaptive Entropy Projector</hullmod>
-type|adaptive_entropy_projector|CRUISER|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>3</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased.
+type|adaptive_entropy_projector|CRUISER|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>3</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
 type-detail|adaptive_entropy_projector|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Adaptive Entropy Projector</hullmod>
-type|adaptive_entropy_projector|CAPITAL_SHIP|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>4</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased.
+type|adaptive_entropy_projector|CAPITAL_SHIP|0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>4</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
 type-detail|adaptive_entropy_projector|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Adaptive Entropy Projector</hullmod>
 flavour|adaptive_flight_command	0	This AI-designed adaptive subsystem converts a carrier's standard flight command relay into a high-throughput network hub, suited to optimising a smaller number of elite units.
 type|adaptive_flight_command|null|0	1	<bad>50%</bad> less strikecraft refit time.
@@ -6120,11 +6174,6 @@ type|ballistic_weapon_damage|FRIGATE|0	0	<good>3%</good> increased ballistic wea
 type|ballistic_weapon_damage|DESTROYER|0	0	<good>3%</good> increased ballistic weapon damage.
 type|ballistic_weapon_damage|CRUISER|0	0	<good>3%</good> increased ballistic weapon damage.
 type|ballistic_weapon_damage|CAPITAL_SHIP|0	0	<good>3%</good> increased ballistic weapon damage.
-type|beam_hard_flux|null|0	0	<good>3%</good> of beam weapon damage to shields is dealt as hard flux.
-type|beam_hard_flux|FRIGATE|0	0	<good>3%</good> of beam weapon damage to shields is dealt as hard flux.
-type|beam_hard_flux|DESTROYER|0	0	<good>3%</good> of beam weapon damage to shields is dealt as hard flux.
-type|beam_hard_flux|CRUISER|0	0	<good>3%</good> of beam weapon damage to shields is dealt as hard flux.
-type|beam_hard_flux|CAPITAL_SHIP|0	0	<good>3%</good> of beam weapon damage to shields is dealt as hard flux.
 flavour|beam_or_non_beam_energy_weapon_damage	0	Emitter coils salvaged from Remnant wrecks can be wound for a steady beam or a hard pulse, but not both. Remnant drones never seem to need the choice.
 type|beam_weapon_damage|null|0	0	<good>3%</good> increased beam weapon damage.
 type|beam_weapon_damage|FRIGATE|0	0	<good>3%</good> increased beam weapon damage.
@@ -6467,41 +6516,41 @@ type|cargo_capacity|CRUISER|0	0	<good>+25</good> to cargo capacity.
 type|cargo_capacity|CAPITAL_SHIP|0	0	<good>+50</good> to cargo capacity.
 flavour|cascading_vulnerabilities	0	"A brutal mallet to cry havoc so the dogs can be let loose."
 flavourAutomated|cascading_vulnerabilities	0	"A brutal mallet to cry havoc so the dogs can be let loose."
-type|cascading_vulnerabilities|null|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
-type|cascading_vulnerabilities|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
-type|cascading_vulnerabilities|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
-type|cascading_vulnerabilities|CRUISER|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
-type|cascading_vulnerabilities|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
-integrable|cascading_vulnerabilities|null|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
+type|cascading_vulnerabilities|null|0	0	Enemy ships within <hl>1000</hl> su take <good>6/12/18/24%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
+type|cascading_vulnerabilities|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su take <good>6/12/18/24%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
+type|cascading_vulnerabilities|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su take <good>6/12/18/24%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
+type|cascading_vulnerabilities|CRUISER|0	0	Enemy ships within <hl>1000</hl> su take <good>6/12/18/24%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
+type|cascading_vulnerabilities|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su take <good>6/12/18/24%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
+integrable|cascading_vulnerabilities|null|0	0	Enemy ships within <hl>1000</hl> su take <good>6/12/18/24%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
 integrable|cascading_vulnerabilities|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|cascading_vulnerabilities|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cascading_vulnerabilities|null|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
-integrable|cascading_vulnerabilities|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
+integrable|cascading_vulnerabilities|null|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>8/16/24/32%</builtIn> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
+integrable|cascading_vulnerabilities|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su take <good>6/12/18/24%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
 integrable|cascading_vulnerabilities|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|cascading_vulnerabilities|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cascading_vulnerabilities|FRIGATE|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
-integrable|cascading_vulnerabilities|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
+integrable|cascading_vulnerabilities|FRIGATE|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>8/16/24/32%</builtIn> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
+integrable|cascading_vulnerabilities|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su take <good>6/12/18/24%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
 integrable|cascading_vulnerabilities|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|cascading_vulnerabilities|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cascading_vulnerabilities|DESTROYER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
-integrable|cascading_vulnerabilities|CRUISER|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
+integrable|cascading_vulnerabilities|DESTROYER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>8/16/24/32%</builtIn> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
+integrable|cascading_vulnerabilities|CRUISER|0	0	Enemy ships within <hl>1000</hl> su take <good>6/12/18/24%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
 integrable|cascading_vulnerabilities|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|cascading_vulnerabilities|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cascading_vulnerabilities|CRUISER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
-integrable|cascading_vulnerabilities|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su take <good>18%</good> increased damage while they have a disabled weapon or engine.
+integrable|cascading_vulnerabilities|CRUISER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>8/16/24/32%</builtIn> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
+integrable|cascading_vulnerabilities|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su take <good>6/12/18/24%</good> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
 integrable|cascading_vulnerabilities|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|cascading_vulnerabilities|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cascading_vulnerabilities|CAPITAL_SHIP|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
+integrable|cascading_vulnerabilities|CAPITAL_SHIP|3	0	Instead grants: Enemy ships within <hl>1000</hl> su take <builtIn>8/16/24/32%</builtIn> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
 integrated|cascading_vulnerabilities|null|0	0	<builtIn>Integrated</builtIn>
-integrated|cascading_vulnerabilities|null|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
+integrated|cascading_vulnerabilities|null|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>8/16/24/32%</builtIn> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
 integrated|cascading_vulnerabilities|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|cascading_vulnerabilities|FRIGATE|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
+integrated|cascading_vulnerabilities|FRIGATE|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>8/16/24/32%</builtIn> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
 integrated|cascading_vulnerabilities|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|cascading_vulnerabilities|DESTROYER|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
+integrated|cascading_vulnerabilities|DESTROYER|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>8/16/24/32%</builtIn> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
 integrated|cascading_vulnerabilities|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|cascading_vulnerabilities|CRUISER|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
+integrated|cascading_vulnerabilities|CRUISER|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>8/16/24/32%</builtIn> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
 integrated|cascading_vulnerabilities|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|cascading_vulnerabilities|CAPITAL_SHIP|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>24%</builtIn> increased damage while they have a disabled weapon or engine.
+integrated|cascading_vulnerabilities|CAPITAL_SHIP|1	0	Enemy ships within <hl>1000</hl> su take <builtIn>8/16/24/32%</builtIn> increased damage while they have a disabled weapon or engine. Does not affect strikecraft.
 flavour|cease_and_desist	0	Tri-Tachyon does not tolerate unlicensed use of its designs, even mid-battle.
 type|cease_and_desist|null|0	0	Energy weapon hits give enemy ships an Injunction stack for <hl>10</hl> seconds, at most once a second. Ships can hold up to <hl>10</hl> Injunction stacks.\nEnemy ships recharge their ship systems <good>5%</good> slower for each Injunction stack.
 type|cease_and_desist|FRIGATE|0	0	Energy weapon hits give enemy ships an Injunction stack for <hl>10</hl> seconds, at most once a second. Ships can hold up to <hl>10</hl> Injunction stacks.\nEnemy ships recharge their ship systems <good>5%</good> slower for each Injunction stack.
@@ -6689,61 +6738,6 @@ integrated|coalition_flight_doctrine|CRUISER|2	0	Strikecraft launched from this 
 integrated|coalition_flight_doctrine|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|coalition_flight_doctrine|CAPITAL_SHIP|1	0	When this ship deploys, its wings that share a role lend each other strikecraft. Each wing keeps at least <hl>1</hl> of its own strikecraft and fills the rest of its normal wing size with up to <good>1</good> of every other strikecraft type in its group. All its wings use the engagement range of its longest-ranged wing. Strikecraft in each group fly at the group's average top speed.
 integrated|coalition_flight_doctrine|CAPITAL_SHIP|2	0	Strikecraft launched from this ship have <builtIn>15%</builtIn> less damage taken.
-type|cohesion_field_emitter|null|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
-type|cohesion_field_emitter|null|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
-type|cohesion_field_emitter|FRIGATE|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
-type|cohesion_field_emitter|FRIGATE|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
-type|cohesion_field_emitter|DESTROYER|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
-type|cohesion_field_emitter|DESTROYER|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
-type|cohesion_field_emitter|CRUISER|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
-type|cohesion_field_emitter|CRUISER|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
-type|cohesion_field_emitter|CAPITAL_SHIP|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
-type|cohesion_field_emitter|CAPITAL_SHIP|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
-integrable|cohesion_field_emitter|null|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
-integrable|cohesion_field_emitter|null|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
-integrable|cohesion_field_emitter|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|cohesion_field_emitter|null|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cohesion_field_emitter|null|4	0	Instead grants: Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
-integrable|cohesion_field_emitter|null|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
-integrable|cohesion_field_emitter|FRIGATE|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
-integrable|cohesion_field_emitter|FRIGATE|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
-integrable|cohesion_field_emitter|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|cohesion_field_emitter|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cohesion_field_emitter|FRIGATE|4	0	Instead grants: Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
-integrable|cohesion_field_emitter|FRIGATE|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
-integrable|cohesion_field_emitter|DESTROYER|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
-integrable|cohesion_field_emitter|DESTROYER|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
-integrable|cohesion_field_emitter|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|cohesion_field_emitter|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cohesion_field_emitter|DESTROYER|4	0	Instead grants: Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
-integrable|cohesion_field_emitter|DESTROYER|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
-integrable|cohesion_field_emitter|CRUISER|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
-integrable|cohesion_field_emitter|CRUISER|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
-integrable|cohesion_field_emitter|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|cohesion_field_emitter|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cohesion_field_emitter|CRUISER|4	0	Instead grants: Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
-integrable|cohesion_field_emitter|CRUISER|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
-integrable|cohesion_field_emitter|CAPITAL_SHIP|0	0	Nearby allies gain <good>25%</good> increased non-beam energy weapon projectile speed.
-integrable|cohesion_field_emitter|CAPITAL_SHIP|1	0	Nearby allies gain <good>10%</good> increased non-beam energy weapon range.
-integrable|cohesion_field_emitter|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|cohesion_field_emitter|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|cohesion_field_emitter|CAPITAL_SHIP|4	0	Instead grants: Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
-integrable|cohesion_field_emitter|CAPITAL_SHIP|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
-integrated|cohesion_field_emitter|null|0	0	<builtIn>Integrated</builtIn>
-integrated|cohesion_field_emitter|null|1	0	Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
-integrated|cohesion_field_emitter|null|2	0	Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
-integrated|cohesion_field_emitter|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|cohesion_field_emitter|FRIGATE|1	0	Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
-integrated|cohesion_field_emitter|FRIGATE|2	0	Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
-integrated|cohesion_field_emitter|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|cohesion_field_emitter|DESTROYER|1	0	Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
-integrated|cohesion_field_emitter|DESTROYER|2	0	Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
-integrated|cohesion_field_emitter|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|cohesion_field_emitter|CRUISER|1	0	Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
-integrated|cohesion_field_emitter|CRUISER|2	0	Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
-integrated|cohesion_field_emitter|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|cohesion_field_emitter|CAPITAL_SHIP|1	0	Nearby allies gain <builtIn>35%</builtIn> increased non-beam energy weapon projectile speed.
-integrated|cohesion_field_emitter|CAPITAL_SHIP|2	0	Nearby allies gain <builtIn>15%</builtIn> increased non-beam energy weapon range.
 type|cold_reserve_banks|null|0	0	<good>10%</good> increased flux reservation efficiency.
 type|cold_reserve_banks|null|1	0	<good>10%</good> increased flux dissipation.
 type|cold_reserve_banks|FRIGATE|0	0	<good>10%</good> increased flux reservation efficiency.
@@ -11231,16 +11225,6 @@ integrated|grand_entrance|CRUISER|2	0	<good>10%</good> increased time flow.
 integrated|grand_entrance|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|grand_entrance|CAPITAL_SHIP|1	0	When this ship deploys, it stays in phase for <builtIn>8</builtIn> seconds with <good>+50</good> to top speed.
 integrated|grand_entrance|CAPITAL_SHIP|2	0	<good>10%</good> increased time flow.
-type|greater_ballistic_weapon_damage|null|0	0	<good>5%</good> increased ballistic weapon damage.
-type|greater_ballistic_weapon_damage|FRIGATE|0	0	<good>5%</good> increased ballistic weapon damage.
-type|greater_ballistic_weapon_damage|DESTROYER|0	0	<good>5%</good> increased ballistic weapon damage.
-type|greater_ballistic_weapon_damage|CRUISER|0	0	<good>5%</good> increased ballistic weapon damage.
-type|greater_ballistic_weapon_damage|CAPITAL_SHIP|0	0	<good>5%</good> increased ballistic weapon damage.
-type|greater_beam_weapon_damage|null|0	0	<good>5%</good> increased beam weapon damage.
-type|greater_beam_weapon_damage|FRIGATE|0	0	<good>5%</good> increased beam weapon damage.
-type|greater_beam_weapon_damage|DESTROYER|0	0	<good>5%</good> increased beam weapon damage.
-type|greater_beam_weapon_damage|CRUISER|0	0	<good>5%</good> increased beam weapon damage.
-type|greater_beam_weapon_damage|CAPITAL_SHIP|0	0	<good>5%</good> increased beam weapon damage.
 type|greater_flux_reservation_efficiency|null|0	0	<good>8%</good> increased flux reservation efficiency.
 type|greater_flux_reservation_efficiency|FRIGATE|0	0	<good>8%</good> increased flux reservation efficiency.
 type|greater_flux_reservation_efficiency|DESTROYER|0	0	<good>8%</good> increased flux reservation efficiency.
@@ -11502,41 +11486,41 @@ integrated|hardlight_marking|CAPITAL_SHIP|1	0	Each hit by a strikecraft launched
 integrated|hardlight_marking|CAPITAL_SHIP|2	0	Strikecraft marks grant up to a maximum of <builtIn>35%</builtIn> increased damage taken.
 flavour|harmonic_tuning	0	"I could try manually tuning a vessel's coils to match my Concord's - 'harmonic tuning', I suppose."
 flavourAutomated|harmonic_tuning	0	"I could try manually tuning a vessel's coils to match my Concord's - 'harmonic tuning', I suppose."
-type|harmonic_tuning|null|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-type|harmonic_tuning|FRIGATE|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-type|harmonic_tuning|DESTROYER|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-type|harmonic_tuning|CRUISER|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-type|harmonic_tuning|CAPITAL_SHIP|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-integrable|harmonic_tuning|null|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+type|harmonic_tuning|null|0	0	While Sierra is deployed, ships in your fleet have <good>6/12/18/24%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+type|harmonic_tuning|FRIGATE|0	0	While Sierra is deployed, ships in your fleet have <good>6/12/18/24%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+type|harmonic_tuning|DESTROYER|0	0	While Sierra is deployed, ships in your fleet have <good>6/12/18/24%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+type|harmonic_tuning|CRUISER|0	0	While Sierra is deployed, ships in your fleet have <good>6/12/18/24%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+type|harmonic_tuning|CAPITAL_SHIP|0	0	While Sierra is deployed, ships in your fleet have <good>6/12/18/24%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|null|0	0	While Sierra is deployed, ships in your fleet have <good>6/12/18/24%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrable|harmonic_tuning|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|harmonic_tuning|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|harmonic_tuning|null|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-integrable|harmonic_tuning|FRIGATE|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|null|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>8/16/24/32%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|FRIGATE|0	0	While Sierra is deployed, ships in your fleet have <good>6/12/18/24%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrable|harmonic_tuning|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|harmonic_tuning|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|harmonic_tuning|FRIGATE|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-integrable|harmonic_tuning|DESTROYER|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|FRIGATE|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>8/16/24/32%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|DESTROYER|0	0	While Sierra is deployed, ships in your fleet have <good>6/12/18/24%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrable|harmonic_tuning|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|harmonic_tuning|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|harmonic_tuning|DESTROYER|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-integrable|harmonic_tuning|CRUISER|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|DESTROYER|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>8/16/24/32%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|CRUISER|0	0	While Sierra is deployed, ships in your fleet have <good>6/12/18/24%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrable|harmonic_tuning|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|harmonic_tuning|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|harmonic_tuning|CRUISER|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
-integrable|harmonic_tuning|CAPITAL_SHIP|0	0	While Sierra is deployed, ships in your fleet have <good>18%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|CRUISER|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>8/16/24/32%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|CAPITAL_SHIP|0	0	While Sierra is deployed, ships in your fleet have <good>6/12/18/24%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrable|harmonic_tuning|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|harmonic_tuning|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|harmonic_tuning|CAPITAL_SHIP|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrable|harmonic_tuning|CAPITAL_SHIP|3	0	Instead grants: While Sierra is deployed, ships in your fleet have <builtIn>8/16/24/32%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrated|harmonic_tuning|null|0	0	<builtIn>Integrated</builtIn>
-integrated|harmonic_tuning|null|1	0	While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrated|harmonic_tuning|null|1	0	While Sierra is deployed, ships in your fleet have <builtIn>8/16/24/32%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrated|harmonic_tuning|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|harmonic_tuning|FRIGATE|1	0	While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrated|harmonic_tuning|FRIGATE|1	0	While Sierra is deployed, ships in your fleet have <builtIn>8/16/24/32%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrated|harmonic_tuning|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|harmonic_tuning|DESTROYER|1	0	While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrated|harmonic_tuning|DESTROYER|1	0	While Sierra is deployed, ships in your fleet have <builtIn>8/16/24/32%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrated|harmonic_tuning|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|harmonic_tuning|CRUISER|1	0	While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrated|harmonic_tuning|CRUISER|1	0	While Sierra is deployed, ships in your fleet have <builtIn>8/16/24/32%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 integrated|harmonic_tuning|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|harmonic_tuning|CAPITAL_SHIP|1	0	While Sierra is deployed, ships in your fleet have <builtIn>24%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
+integrated|harmonic_tuning|CAPITAL_SHIP|1	0	While Sierra is deployed, ships in your fleet have <builtIn>8/16/24/32%</builtIn> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 flavour|haul_the_prize	0	Pirates tow their prizes home on cables welded straight to the drive spine. It is slow, but nothing gets left behind.
 type|haul_the_prize|null|0	0	<bad>-1</bad> to max burn level.
 type|haul_the_prize|null|1	0	The slowest ship in your fleet of this ship's hull size or smaller has <good>+1</good> to max burn level, up to this ship's max burn level.
@@ -13185,11 +13169,6 @@ type|less_emp_damage_taken|FRIGATE|0	1	<bad>20%</bad> less EMP damage taken.
 type|less_emp_damage_taken|DESTROYER|0	1	<bad>20%</bad> less EMP damage taken.
 type|less_emp_damage_taken|CRUISER|0	1	<bad>20%</bad> less EMP damage taken.
 type|less_emp_damage_taken|CAPITAL_SHIP|0	1	<bad>20%</bad> less EMP damage taken.
-type|lesser_ballistic_projectile_speed|null|0	0	<good>5%</good> increased ballistic weapon projectile speed.
-type|lesser_ballistic_projectile_speed|FRIGATE|0	0	<good>5%</good> increased ballistic weapon projectile speed.
-type|lesser_ballistic_projectile_speed|DESTROYER|0	0	<good>5%</good> increased ballistic weapon projectile speed.
-type|lesser_ballistic_projectile_speed|CRUISER|0	0	<good>5%</good> increased ballistic weapon projectile speed.
-type|lesser_ballistic_projectile_speed|CAPITAL_SHIP|0	0	<good>5%</good> increased ballistic weapon projectile speed.
 type|lesser_energy_damage_resistance|null|0	1	<bad>3%</bad> reduced energy damage taken.
 type|lesser_energy_damage_resistance|FRIGATE|0	1	<bad>3%</bad> reduced energy damage taken.
 type|lesser_energy_damage_resistance|DESTROYER|0	1	<bad>3%</bad> reduced energy damage taken.
@@ -13284,41 +13263,41 @@ integrated|lions_guard_arsenal|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|lions_guard_arsenal|CAPITAL_SHIP|1	0	<builtIn>+100</builtIn> to the base range of weapons in energy slots.
 integrated|lions_guard_arsenal|CAPITAL_SHIP|2	0	<bad>15%</bad> less missile weapon damage.
 flavour|lions_roar	0	Diktat warships broadcast the Supreme Executor's addresses on open channels as they close, at a volume the comm filter can't fully block. Sindrian citizens are required to listen to the end.
-type|lions_roar|null|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire.
-type|lions_roar|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire.
-type|lions_roar|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire.
-type|lions_roar|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire.
-type|lions_roar|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire.
-integrable|lions_roar|null|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire.
+type|lions_roar|null|0	0	Enemy ships within <hl>1000</hl> su have <good>4/8/12/16%</good> less weapon rate of fire.
+type|lions_roar|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>4/8/12/16%</good> less weapon rate of fire.
+type|lions_roar|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>4/8/12/16%</good> less weapon rate of fire.
+type|lions_roar|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>4/8/12/16%</good> less weapon rate of fire.
+type|lions_roar|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>4/8/12/16%</good> less weapon rate of fire.
+integrable|lions_roar|null|0	0	Enemy ships within <hl>1000</hl> su have <good>4/8/12/16%</good> less weapon rate of fire.
 integrable|lions_roar|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|lions_roar|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|lions_roar|null|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire.
-integrable|lions_roar|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire.
+integrable|lions_roar|null|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>6/12/18/24%</builtIn> less weapon rate of fire.
+integrable|lions_roar|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>4/8/12/16%</good> less weapon rate of fire.
 integrable|lions_roar|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|lions_roar|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|lions_roar|FRIGATE|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire.
-integrable|lions_roar|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire.
+integrable|lions_roar|FRIGATE|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>6/12/18/24%</builtIn> less weapon rate of fire.
+integrable|lions_roar|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>4/8/12/16%</good> less weapon rate of fire.
 integrable|lions_roar|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|lions_roar|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|lions_roar|DESTROYER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire.
-integrable|lions_roar|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire.
+integrable|lions_roar|DESTROYER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>6/12/18/24%</builtIn> less weapon rate of fire.
+integrable|lions_roar|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>4/8/12/16%</good> less weapon rate of fire.
 integrable|lions_roar|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|lions_roar|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|lions_roar|CRUISER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire.
-integrable|lions_roar|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>12%</good> less weapon rate of fire.
+integrable|lions_roar|CRUISER|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>6/12/18/24%</builtIn> less weapon rate of fire.
+integrable|lions_roar|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>4/8/12/16%</good> less weapon rate of fire.
 integrable|lions_roar|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|lions_roar|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|lions_roar|CAPITAL_SHIP|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire.
+integrable|lions_roar|CAPITAL_SHIP|3	0	Instead grants: Enemy ships within <hl>1000</hl> su have <builtIn>6/12/18/24%</builtIn> less weapon rate of fire.
 integrated|lions_roar|null|0	0	<builtIn>Integrated</builtIn>
-integrated|lions_roar|null|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire.
+integrated|lions_roar|null|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>6/12/18/24%</builtIn> less weapon rate of fire.
 integrated|lions_roar|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|lions_roar|FRIGATE|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire.
+integrated|lions_roar|FRIGATE|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>6/12/18/24%</builtIn> less weapon rate of fire.
 integrated|lions_roar|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|lions_roar|DESTROYER|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire.
+integrated|lions_roar|DESTROYER|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>6/12/18/24%</builtIn> less weapon rate of fire.
 integrated|lions_roar|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|lions_roar|CRUISER|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire.
+integrated|lions_roar|CRUISER|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>6/12/18/24%</builtIn> less weapon rate of fire.
 integrated|lions_roar|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|lions_roar|CAPITAL_SHIP|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>18%</builtIn> less weapon rate of fire.
+integrated|lions_roar|CAPITAL_SHIP|1	0	Enemy ships within <hl>1000</hl> su have <builtIn>6/12/18/24%</builtIn> less weapon rate of fire.
 flavour|litany_of_the_fallen	0	Luddic Church ships carry a memorial plate for every hand lost aboard. The oldest hulls are mostly memorial.
 type|litany_of_the_fallen|null|0	0	<good>1%</good> reduced hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
 type|litany_of_the_fallen|FRIGATE|0	0	<good>1%</good> reduced hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
@@ -14338,61 +14317,6 @@ integrated|navy_heartbeat|CRUISER|2	0	<builtIn>+1</builtIn> to max burn level.
 integrated|navy_heartbeat|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|navy_heartbeat|CAPITAL_SHIP|1	0	<good>3%</good> more ballistic weapon damage for every burn level this ship has above its hull's default.
 integrated|navy_heartbeat|CAPITAL_SHIP|2	0	<builtIn>+1</builtIn> to max burn level.
-type|networked_fire_control|null|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
-type|networked_fire_control|null|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
-type|networked_fire_control|FRIGATE|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
-type|networked_fire_control|FRIGATE|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
-type|networked_fire_control|DESTROYER|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
-type|networked_fire_control|DESTROYER|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
-type|networked_fire_control|CRUISER|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
-type|networked_fire_control|CRUISER|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
-type|networked_fire_control|CAPITAL_SHIP|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
-type|networked_fire_control|CAPITAL_SHIP|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
-integrable|networked_fire_control|null|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
-integrable|networked_fire_control|null|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
-integrable|networked_fire_control|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|networked_fire_control|null|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|networked_fire_control|null|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
-integrable|networked_fire_control|null|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
-integrable|networked_fire_control|FRIGATE|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
-integrable|networked_fire_control|FRIGATE|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
-integrable|networked_fire_control|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|networked_fire_control|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|networked_fire_control|FRIGATE|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
-integrable|networked_fire_control|FRIGATE|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
-integrable|networked_fire_control|DESTROYER|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
-integrable|networked_fire_control|DESTROYER|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
-integrable|networked_fire_control|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|networked_fire_control|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|networked_fire_control|DESTROYER|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
-integrable|networked_fire_control|DESTROYER|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
-integrable|networked_fire_control|CRUISER|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
-integrable|networked_fire_control|CRUISER|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
-integrable|networked_fire_control|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|networked_fire_control|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|networked_fire_control|CRUISER|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
-integrable|networked_fire_control|CRUISER|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
-integrable|networked_fire_control|CAPITAL_SHIP|0	0	Nearby allies gain <good>10%</good> increased ballistic weapon damage.
-integrable|networked_fire_control|CAPITAL_SHIP|1	0	Nearby allies gain <good>10%</good> increased ballistic weapon projectile speed.
-integrable|networked_fire_control|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|networked_fire_control|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|networked_fire_control|CAPITAL_SHIP|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
-integrable|networked_fire_control|CAPITAL_SHIP|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
-integrated|networked_fire_control|null|0	0	<builtIn>Integrated</builtIn>
-integrated|networked_fire_control|null|1	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
-integrated|networked_fire_control|null|2	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
-integrated|networked_fire_control|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|networked_fire_control|FRIGATE|1	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
-integrated|networked_fire_control|FRIGATE|2	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
-integrated|networked_fire_control|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|networked_fire_control|DESTROYER|1	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
-integrated|networked_fire_control|DESTROYER|2	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
-integrated|networked_fire_control|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|networked_fire_control|CRUISER|1	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
-integrated|networked_fire_control|CRUISER|2	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
-integrated|networked_fire_control|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|networked_fire_control|CAPITAL_SHIP|1	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon damage.
-integrated|networked_fire_control|CAPITAL_SHIP|2	0	Nearby allies gain <builtIn>15%</builtIn> increased ballistic weapon projectile speed.
 flavour|neural_interface	0	A direct neural link between this ship and the flagship. Captains who use one describe it as standing on two bridges at once, and are sometimes vague afterwards about which one they were on.
 flavourAutomated|neural_interface	0	A direct neural link between this ship and the flagship. Captains who link to an automated hull describe a second bridge with nobody else on it, and are not always certain of that afterwards.
 type|neural_interface|null|0	0	Transferring to either linked ship resets its ship system cooldown and adds a charge.
@@ -14445,11 +14369,6 @@ type|non_beam_energy_projectile_speed|FRIGATE|0	0	<good>10%</good> increased non
 type|non_beam_energy_projectile_speed|DESTROYER|0	0	<good>10%</good> increased non-beam energy weapon projectile speed.
 type|non_beam_energy_projectile_speed|CRUISER|0	0	<good>10%</good> increased non-beam energy weapon projectile speed.
 type|non_beam_energy_projectile_speed|CAPITAL_SHIP|0	0	<good>10%</good> increased non-beam energy weapon projectile speed.
-type|non_beam_energy_range|null|0	0	<good>5%</good> increased non-beam energy weapon range.
-type|non_beam_energy_range|FRIGATE|0	0	<good>5%</good> increased non-beam energy weapon range.
-type|non_beam_energy_range|DESTROYER|0	0	<good>5%</good> increased non-beam energy weapon range.
-type|non_beam_energy_range|CRUISER|0	0	<good>5%</good> increased non-beam energy weapon range.
-type|non_beam_energy_range|CAPITAL_SHIP|0	0	<good>5%</good> increased non-beam energy weapon range.
 type|non_beam_energy_weapon_damage|null|0	0	<good>3%</good> increased non-beam energy weapon damage.
 type|non_beam_energy_weapon_damage|FRIGATE|0	0	<good>3%</good> increased non-beam energy weapon damage.
 type|non_beam_energy_weapon_damage|DESTROYER|0	0	<good>3%</good> increased non-beam energy weapon damage.
@@ -15577,61 +15496,6 @@ type|point_defense_damage_to_missiles_and_fighters|CRUISER|0	0	<good>10%</good> 
 type|point_defense_damage_to_missiles_and_fighters|CRUISER|1	0	<good>10%</good> increased damage to fighters.
 type|point_defense_damage_to_missiles_and_fighters|CAPITAL_SHIP|0	0	<good>10%</good> increased damage to missiles.
 type|point_defense_damage_to_missiles_and_fighters|CAPITAL_SHIP|1	0	<good>10%</good> increased damage to fighters.
-type|prismatic_cascade_emitter|null|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
-type|prismatic_cascade_emitter|null|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
-type|prismatic_cascade_emitter|FRIGATE|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
-type|prismatic_cascade_emitter|FRIGATE|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
-type|prismatic_cascade_emitter|DESTROYER|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
-type|prismatic_cascade_emitter|DESTROYER|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
-type|prismatic_cascade_emitter|CRUISER|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
-type|prismatic_cascade_emitter|CRUISER|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
-type|prismatic_cascade_emitter|CAPITAL_SHIP|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
-type|prismatic_cascade_emitter|CAPITAL_SHIP|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
-integrable|prismatic_cascade_emitter|null|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
-integrable|prismatic_cascade_emitter|null|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
-integrable|prismatic_cascade_emitter|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|prismatic_cascade_emitter|null|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|prismatic_cascade_emitter|null|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
-integrable|prismatic_cascade_emitter|null|5	0	Instead grants: Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
-integrable|prismatic_cascade_emitter|FRIGATE|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
-integrable|prismatic_cascade_emitter|FRIGATE|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
-integrable|prismatic_cascade_emitter|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|prismatic_cascade_emitter|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|prismatic_cascade_emitter|FRIGATE|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
-integrable|prismatic_cascade_emitter|FRIGATE|5	0	Instead grants: Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
-integrable|prismatic_cascade_emitter|DESTROYER|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
-integrable|prismatic_cascade_emitter|DESTROYER|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
-integrable|prismatic_cascade_emitter|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|prismatic_cascade_emitter|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|prismatic_cascade_emitter|DESTROYER|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
-integrable|prismatic_cascade_emitter|DESTROYER|5	0	Instead grants: Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
-integrable|prismatic_cascade_emitter|CRUISER|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
-integrable|prismatic_cascade_emitter|CRUISER|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
-integrable|prismatic_cascade_emitter|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|prismatic_cascade_emitter|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|prismatic_cascade_emitter|CRUISER|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
-integrable|prismatic_cascade_emitter|CRUISER|5	0	Instead grants: Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
-integrable|prismatic_cascade_emitter|CAPITAL_SHIP|0	0	Nearby allies gain <good>10%</good> increased beam weapon damage.
-integrable|prismatic_cascade_emitter|CAPITAL_SHIP|1	0	Nearby allies deal <good>5%</good> of their beam weapon damage to shields as hard flux.
-integrable|prismatic_cascade_emitter|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|prismatic_cascade_emitter|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|prismatic_cascade_emitter|CAPITAL_SHIP|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
-integrable|prismatic_cascade_emitter|CAPITAL_SHIP|5	0	Instead grants: Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
-integrated|prismatic_cascade_emitter|null|0	0	<builtIn>Integrated</builtIn>
-integrated|prismatic_cascade_emitter|null|1	0	Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
-integrated|prismatic_cascade_emitter|null|2	0	Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
-integrated|prismatic_cascade_emitter|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|prismatic_cascade_emitter|FRIGATE|1	0	Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
-integrated|prismatic_cascade_emitter|FRIGATE|2	0	Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
-integrated|prismatic_cascade_emitter|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|prismatic_cascade_emitter|DESTROYER|1	0	Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
-integrated|prismatic_cascade_emitter|DESTROYER|2	0	Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
-integrated|prismatic_cascade_emitter|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|prismatic_cascade_emitter|CRUISER|1	0	Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
-integrated|prismatic_cascade_emitter|CRUISER|2	0	Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
-integrated|prismatic_cascade_emitter|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|prismatic_cascade_emitter|CAPITAL_SHIP|1	0	Nearby allies gain <builtIn>15%</builtIn> increased beam weapon damage.
-integrated|prismatic_cascade_emitter|CAPITAL_SHIP|2	0	Nearby allies deal <builtIn>8%</builtIn> of their beam weapon damage to shields as hard flux.
 itemCost|rage_fueled_machine	0	Costs 1 na_stardust_core to allocate, returned when unallocated.
 type|rage_fueled_machine|null|0	0	Up to <good>30%</good> increased stardust regeneration, scaling with flux level.
 type|rage_fueled_machine|null|1	0	Up to <good>30%</good> increased stardust regeneration, scaling with missing hull up to the maximum at <hl>30%</hl> hull level.
@@ -16105,41 +15969,41 @@ integrated|reloader|CAPITAL_SHIP|1	0	<builtIn>100%</builtIn> increased ballistic
 integrated|reloader|CAPITAL_SHIP|2	0	<bad>50%</bad> less ballistic and energy weapon ammo capacity.
 flavour|repair_coordinator	0	The wreck of an NCA Occator still holds the delta-level coordinator that once steered its repair drones between damaged hulls. The crew wires it into this ship's damage-control network, teaching it to send work teams and drones across to patch the armor of nearby allies in the middle of a battle.
 flavourAutomated|repair_coordinator	0	The wreck of an NCA Occator still holds the delta-level coordinator that once steered its repair drones between damaged hulls. Wired into this ship's damage-control network, it sends the ship's drones across to patch the armor of nearby allies in the middle of a battle.
-type|repair_coordinator|null|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-type|repair_coordinator|FRIGATE|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-type|repair_coordinator|DESTROYER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-type|repair_coordinator|CRUISER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-type|repair_coordinator|CAPITAL_SHIP|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-integrable|repair_coordinator|null|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+type|repair_coordinator|null|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>0.4/0.8/1.2/1.6%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
+type|repair_coordinator|FRIGATE|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>0.4/0.8/1.2/1.6%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
+type|repair_coordinator|DESTROYER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>0.4/0.8/1.2/1.6%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
+type|repair_coordinator|CRUISER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>0.4/0.8/1.2/1.6%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
+type|repair_coordinator|CAPITAL_SHIP|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>0.4/0.8/1.2/1.6%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
+integrable|repair_coordinator|null|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>0.4/0.8/1.2/1.6%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
 integrable|repair_coordinator|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|repair_coordinator|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|repair_coordinator|null|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-integrable|repair_coordinator|FRIGATE|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrable|repair_coordinator|null|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>0.6/1.2/1.8/2.4%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
+integrable|repair_coordinator|FRIGATE|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>0.4/0.8/1.2/1.6%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
 integrable|repair_coordinator|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|repair_coordinator|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|repair_coordinator|FRIGATE|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-integrable|repair_coordinator|DESTROYER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrable|repair_coordinator|FRIGATE|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>0.6/1.2/1.8/2.4%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
+integrable|repair_coordinator|DESTROYER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>0.4/0.8/1.2/1.6%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
 integrable|repair_coordinator|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|repair_coordinator|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|repair_coordinator|DESTROYER|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-integrable|repair_coordinator|CRUISER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrable|repair_coordinator|DESTROYER|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>0.6/1.2/1.8/2.4%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
+integrable|repair_coordinator|CRUISER|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>0.4/0.8/1.2/1.6%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
 integrable|repair_coordinator|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|repair_coordinator|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|repair_coordinator|CRUISER|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
-integrable|repair_coordinator|CAPITAL_SHIP|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>1.25%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrable|repair_coordinator|CRUISER|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>0.6/1.2/1.8/2.4%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
+integrable|repair_coordinator|CAPITAL_SHIP|0	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <good>0.4/0.8/1.2/1.6%</good> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
 integrable|repair_coordinator|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|repair_coordinator|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|repair_coordinator|CAPITAL_SHIP|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrable|repair_coordinator|CAPITAL_SHIP|3	0	Instead grants: Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>0.6/1.2/1.8/2.4%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
 integrated|repair_coordinator|null|0	0	<builtIn>Integrated</builtIn>
-integrated|repair_coordinator|null|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrated|repair_coordinator|null|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>0.6/1.2/1.8/2.4%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
 integrated|repair_coordinator|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|repair_coordinator|FRIGATE|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrated|repair_coordinator|FRIGATE|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>0.6/1.2/1.8/2.4%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
 integrated|repair_coordinator|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|repair_coordinator|DESTROYER|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrated|repair_coordinator|DESTROYER|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>0.6/1.2/1.8/2.4%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
 integrated|repair_coordinator|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|repair_coordinator|CRUISER|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrated|repair_coordinator|CRUISER|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>0.6/1.2/1.8/2.4%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
 integrated|repair_coordinator|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|repair_coordinator|CAPITAL_SHIP|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>1.75%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting.
+integrated|repair_coordinator|CAPITAL_SHIP|1	0	Repairs the armor of the closest damaged allied ship within <hl>1000</hl> su by <builtIn>0.6/1.2/1.8/2.4%</builtIn> of its total armor per second. Each ship with this effect restores at most <hl>10%</hl> of any one ally's armor per battle, and each ally regains at most <hl>30%</hl> in total from all of them. Pauses while overloaded or venting. Does not affect strikecraft.
 type|repair_time|null|0	0	<good>15%</good> less weapon and engine repair time.
 type|repair_time|FRIGATE|0	0	<good>15%</good> less weapon and engine repair time.
 type|repair_time|DESTROYER|0	0	<good>15%</good> less weapon and engine repair time.
@@ -16726,46 +16590,46 @@ integrated|salvaged_abyssal_grid|CAPITAL_SHIP|2	0	<builtIn>+150</builtIn> to ene
 integrated|salvaged_abyssal_grid|CAPITAL_SHIP|3	1	<bad>25%</bad> reduced EMP damage taken.
 integrated|salvaged_abyssal_grid|CAPITAL_SHIP|4	1	<bad>25%</bad> less combat readiness loss from being in a solar corona or a deep hyperspace storm.
 flavour|sanctified_scars	0	Church doctrine reads every scar on a hull as a trial endured. A Luddic fleet forms up around its most battered ship.
-type|sanctified_scars|null|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-type|sanctified_scars|FRIGATE|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-type|sanctified_scars|DESTROYER|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-type|sanctified_scars|CRUISER|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-type|sanctified_scars|CAPITAL_SHIP|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-integrable|sanctified_scars|null|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
+type|sanctified_scars|null|0	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+type|sanctified_scars|FRIGATE|0	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+type|sanctified_scars|DESTROYER|0	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+type|sanctified_scars|CRUISER|0	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+type|sanctified_scars|CAPITAL_SHIP|0	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+integrable|sanctified_scars|null|0	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
 integrable|sanctified_scars|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|sanctified_scars|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|sanctified_scars|null|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-integrable|sanctified_scars|FRIGATE|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
+integrable|sanctified_scars|null|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>1/2/3/4%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+integrable|sanctified_scars|FRIGATE|0	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
 integrable|sanctified_scars|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|sanctified_scars|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|sanctified_scars|FRIGATE|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-integrable|sanctified_scars|DESTROYER|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
+integrable|sanctified_scars|FRIGATE|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>1/2/3/4%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+integrable|sanctified_scars|DESTROYER|0	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
 integrable|sanctified_scars|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|sanctified_scars|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|sanctified_scars|DESTROYER|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-integrable|sanctified_scars|CRUISER|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
+integrable|sanctified_scars|DESTROYER|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>1/2/3/4%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+integrable|sanctified_scars|CRUISER|0	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
 integrable|sanctified_scars|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|sanctified_scars|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|sanctified_scars|CRUISER|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-integrable|sanctified_scars|CAPITAL_SHIP|0	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
+integrable|sanctified_scars|CRUISER|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>1/2/3/4%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+integrable|sanctified_scars|CAPITAL_SHIP|0	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
 integrable|sanctified_scars|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|sanctified_scars|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|sanctified_scars|CAPITAL_SHIP|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
+integrable|sanctified_scars|CAPITAL_SHIP|3	0	In addition, grants: Allied ships within <hl>1000</hl> su have <builtIn>1/2/3/4%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
 integrated|sanctified_scars|null|0	0	<builtIn>Integrated</builtIn>
-integrated|sanctified_scars|null|1	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-integrated|sanctified_scars|null|2	0	Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
+integrated|sanctified_scars|null|1	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+integrated|sanctified_scars|null|2	0	Allied ships within <hl>1000</hl> su have <builtIn>1/2/3/4%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
 integrated|sanctified_scars|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|sanctified_scars|FRIGATE|1	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-integrated|sanctified_scars|FRIGATE|2	0	Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
+integrated|sanctified_scars|FRIGATE|1	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+integrated|sanctified_scars|FRIGATE|2	0	Allied ships within <hl>1000</hl> su have <builtIn>1/2/3/4%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
 integrated|sanctified_scars|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|sanctified_scars|DESTROYER|1	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-integrated|sanctified_scars|DESTROYER|2	0	Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
+integrated|sanctified_scars|DESTROYER|1	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+integrated|sanctified_scars|DESTROYER|2	0	Allied ships within <hl>1000</hl> su have <builtIn>1/2/3/4%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
 integrated|sanctified_scars|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|sanctified_scars|CRUISER|1	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-integrated|sanctified_scars|CRUISER|2	0	Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
+integrated|sanctified_scars|CRUISER|1	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+integrated|sanctified_scars|CRUISER|2	0	Allied ships within <hl>1000</hl> su have <builtIn>1/2/3/4%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
 integrated|sanctified_scars|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|sanctified_scars|CAPITAL_SHIP|1	0	Allied ships within <hl>1000</hl> su have <good>1.5%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
-integrated|sanctified_scars|CAPITAL_SHIP|2	0	Allied ships within <hl>1000</hl> su have <builtIn>2.5%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods.
+integrated|sanctified_scars|CAPITAL_SHIP|1	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+integrated|sanctified_scars|CAPITAL_SHIP|2	0	Allied ships within <hl>1000</hl> su have <builtIn>1/2/3/4%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
 flavour|secondary_fabricator	0	A second Threat fabricator wired in beside the first replaces fragments as fast as the fighting destroys them.
 itemCost|secondary_fabricator	0	Costs 1 fragment_fabricator to allocate, returned when unallocated.
 type|secondary_fabricator|null|0	0	<good>30%</good> increased fragment replacement rate.
@@ -18457,61 +18321,61 @@ integrated|tania_thermo_accelerator|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|tania_thermo_accelerator|CRUISER|1	0	Turret weapons have <builtIn>60%</builtIn> reduced flux cost. Hardpoint weapons can't fire.
 integrated|tania_thermo_accelerator|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|tania_thermo_accelerator|CAPITAL_SHIP|1	0	Turret weapons have <builtIn>60%</builtIn> reduced flux cost. Hardpoint weapons can't fire.
-type|telemetry_uplink|null|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
-type|telemetry_uplink|null|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
-type|telemetry_uplink|FRIGATE|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
-type|telemetry_uplink|FRIGATE|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
-type|telemetry_uplink|DESTROYER|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
-type|telemetry_uplink|DESTROYER|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
-type|telemetry_uplink|CRUISER|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
-type|telemetry_uplink|CRUISER|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
-type|telemetry_uplink|CAPITAL_SHIP|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
-type|telemetry_uplink|CAPITAL_SHIP|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
-integrable|telemetry_uplink|null|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
-integrable|telemetry_uplink|null|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+type|telemetry_uplink|null|0	0	Nearby allies gain <good>3/6/9/12%</good> increased missile maneuverability.
+type|telemetry_uplink|null|1	0	Nearby allies gain <good>3/6/9/12%</good> increased missile hitpoints.
+type|telemetry_uplink|FRIGATE|0	0	Nearby allies gain <good>3/6/9/12%</good> increased missile maneuverability.
+type|telemetry_uplink|FRIGATE|1	0	Nearby allies gain <good>3/6/9/12%</good> increased missile hitpoints.
+type|telemetry_uplink|DESTROYER|0	0	Nearby allies gain <good>3/6/9/12%</good> increased missile maneuverability.
+type|telemetry_uplink|DESTROYER|1	0	Nearby allies gain <good>3/6/9/12%</good> increased missile hitpoints.
+type|telemetry_uplink|CRUISER|0	0	Nearby allies gain <good>3/6/9/12%</good> increased missile maneuverability.
+type|telemetry_uplink|CRUISER|1	0	Nearby allies gain <good>3/6/9/12%</good> increased missile hitpoints.
+type|telemetry_uplink|CAPITAL_SHIP|0	0	Nearby allies gain <good>3/6/9/12%</good> increased missile maneuverability.
+type|telemetry_uplink|CAPITAL_SHIP|1	0	Nearby allies gain <good>3/6/9/12%</good> increased missile hitpoints.
+integrable|telemetry_uplink|null|0	0	Nearby allies gain <good>3/6/9/12%</good> increased missile maneuverability.
+integrable|telemetry_uplink|null|1	0	Nearby allies gain <good>3/6/9/12%</good> increased missile hitpoints.
 integrable|telemetry_uplink|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|telemetry_uplink|null|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|telemetry_uplink|null|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
-integrable|telemetry_uplink|null|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
-integrable|telemetry_uplink|FRIGATE|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
-integrable|telemetry_uplink|FRIGATE|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+integrable|telemetry_uplink|null|4	0	Instead grants: Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile maneuverability.
+integrable|telemetry_uplink|null|5	0	Instead grants: Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile hitpoints.
+integrable|telemetry_uplink|FRIGATE|0	0	Nearby allies gain <good>3/6/9/12%</good> increased missile maneuverability.
+integrable|telemetry_uplink|FRIGATE|1	0	Nearby allies gain <good>3/6/9/12%</good> increased missile hitpoints.
 integrable|telemetry_uplink|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|telemetry_uplink|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|telemetry_uplink|FRIGATE|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
-integrable|telemetry_uplink|FRIGATE|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
-integrable|telemetry_uplink|DESTROYER|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
-integrable|telemetry_uplink|DESTROYER|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+integrable|telemetry_uplink|FRIGATE|4	0	Instead grants: Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile maneuverability.
+integrable|telemetry_uplink|FRIGATE|5	0	Instead grants: Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile hitpoints.
+integrable|telemetry_uplink|DESTROYER|0	0	Nearby allies gain <good>3/6/9/12%</good> increased missile maneuverability.
+integrable|telemetry_uplink|DESTROYER|1	0	Nearby allies gain <good>3/6/9/12%</good> increased missile hitpoints.
 integrable|telemetry_uplink|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|telemetry_uplink|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|telemetry_uplink|DESTROYER|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
-integrable|telemetry_uplink|DESTROYER|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
-integrable|telemetry_uplink|CRUISER|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
-integrable|telemetry_uplink|CRUISER|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+integrable|telemetry_uplink|DESTROYER|4	0	Instead grants: Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile maneuverability.
+integrable|telemetry_uplink|DESTROYER|5	0	Instead grants: Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile hitpoints.
+integrable|telemetry_uplink|CRUISER|0	0	Nearby allies gain <good>3/6/9/12%</good> increased missile maneuverability.
+integrable|telemetry_uplink|CRUISER|1	0	Nearby allies gain <good>3/6/9/12%</good> increased missile hitpoints.
 integrable|telemetry_uplink|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|telemetry_uplink|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|telemetry_uplink|CRUISER|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
-integrable|telemetry_uplink|CRUISER|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
-integrable|telemetry_uplink|CAPITAL_SHIP|0	0	Nearby allies gain <good>10%</good> increased missile maneuverability.
-integrable|telemetry_uplink|CAPITAL_SHIP|1	0	Nearby allies gain <good>10%</good> increased missile hitpoints.
+integrable|telemetry_uplink|CRUISER|4	0	Instead grants: Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile maneuverability.
+integrable|telemetry_uplink|CRUISER|5	0	Instead grants: Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile hitpoints.
+integrable|telemetry_uplink|CAPITAL_SHIP|0	0	Nearby allies gain <good>3/6/9/12%</good> increased missile maneuverability.
+integrable|telemetry_uplink|CAPITAL_SHIP|1	0	Nearby allies gain <good>3/6/9/12%</good> increased missile hitpoints.
 integrable|telemetry_uplink|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|telemetry_uplink|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|telemetry_uplink|CAPITAL_SHIP|4	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
-integrable|telemetry_uplink|CAPITAL_SHIP|5	0	Instead grants: Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
+integrable|telemetry_uplink|CAPITAL_SHIP|4	0	Instead grants: Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile maneuverability.
+integrable|telemetry_uplink|CAPITAL_SHIP|5	0	Instead grants: Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile hitpoints.
 integrated|telemetry_uplink|null|0	0	<builtIn>Integrated</builtIn>
-integrated|telemetry_uplink|null|1	0	Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
-integrated|telemetry_uplink|null|2	0	Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
+integrated|telemetry_uplink|null|1	0	Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile maneuverability.
+integrated|telemetry_uplink|null|2	0	Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile hitpoints.
 integrated|telemetry_uplink|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|telemetry_uplink|FRIGATE|1	0	Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
-integrated|telemetry_uplink|FRIGATE|2	0	Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
+integrated|telemetry_uplink|FRIGATE|1	0	Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile maneuverability.
+integrated|telemetry_uplink|FRIGATE|2	0	Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile hitpoints.
 integrated|telemetry_uplink|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|telemetry_uplink|DESTROYER|1	0	Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
-integrated|telemetry_uplink|DESTROYER|2	0	Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
+integrated|telemetry_uplink|DESTROYER|1	0	Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile maneuverability.
+integrated|telemetry_uplink|DESTROYER|2	0	Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile hitpoints.
 integrated|telemetry_uplink|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|telemetry_uplink|CRUISER|1	0	Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
-integrated|telemetry_uplink|CRUISER|2	0	Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
+integrated|telemetry_uplink|CRUISER|1	0	Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile maneuverability.
+integrated|telemetry_uplink|CRUISER|2	0	Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile hitpoints.
 integrated|telemetry_uplink|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|telemetry_uplink|CAPITAL_SHIP|1	0	Nearby allies gain <builtIn>15%</builtIn> increased missile maneuverability.
-integrated|telemetry_uplink|CAPITAL_SHIP|2	0	Nearby allies gain <builtIn>15%</builtIn> increased missile hitpoints.
+integrated|telemetry_uplink|CAPITAL_SHIP|1	0	Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile maneuverability.
+integrated|telemetry_uplink|CAPITAL_SHIP|2	0	Nearby allies gain <builtIn>5/10/15/20%</builtIn> increased missile hitpoints.
 flavour|temporal_exhaust	0	"The plume showed up on our scopes before the drive lit. I have checked the clocks. Please stop asking me to check the clocks."\n- Sensor officer's log, Tri-Tachyon picket, name withheld
 type|temporal_exhaust|null|0	0	When this ship activates its ship system, it gains <good>20%</good> increased time flow, tapering off over <hl>4</hl> seconds, and leaves a trail of rift explosions behind its engines, each dealing <hl>100</hl> energy damage, at most once every <hl>30</hl> seconds.
 type|temporal_exhaust|FRIGATE|0	0	When this ship activates its ship system, it gains <good>20%</good> increased time flow, tapering off over <hl>4</hl> seconds, and leaves a trail of rift explosions behind its engines, each dealing <hl>100</hl> energy damage, at most once every <hl>30</hl> seconds.
@@ -18596,76 +18460,76 @@ integrated|terminus_relay|CRUISER|1	0	Every <hl>10</hl> seconds, each of this sh
 integrated|terminus_relay|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|terminus_relay|CAPITAL_SHIP|1	0	Every <hl>10</hl> seconds, each of this ship's fighters arcs to the nearest enemy within <hl>600</hl> su, dealing <builtIn>75</builtIn> energy and <builtIn>75</builtIn> EMP damage.
 flavour|terrifying_presence	0	Sensor logs from fights with Remnant fleets show how the drones flood the spectrum with false returns, and rebuilding the ship's ECM suite around those recordings feeds enemy fire control a target that is never quite where it seems.
-type|terrifying_presence|null|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-type|terrifying_presence|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-type|terrifying_presence|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-type|terrifying_presence|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-type|terrifying_presence|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-integrable|terrifying_presence|null|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+type|terrifying_presence|null|0	0	Enemy ships within <hl>1000</hl> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+type|terrifying_presence|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+type|terrifying_presence|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+type|terrifying_presence|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+type|terrifying_presence|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|null|0	0	Enemy ships within <hl>1000</hl> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrable|terrifying_presence|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|terrifying_presence|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|terrifying_presence|null|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-integrable|terrifying_presence|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|null|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|FRIGATE|0	0	Enemy ships within <hl>1000</hl> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrable|terrifying_presence|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|terrifying_presence|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|terrifying_presence|FRIGATE|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-integrable|terrifying_presence|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|FRIGATE|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|DESTROYER|0	0	Enemy ships within <hl>1000</hl> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrable|terrifying_presence|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|terrifying_presence|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|terrifying_presence|DESTROYER|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-integrable|terrifying_presence|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|DESTROYER|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|CRUISER|0	0	Enemy ships within <hl>1000</hl> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrable|terrifying_presence|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|terrifying_presence|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|terrifying_presence|CRUISER|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-integrable|terrifying_presence|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|CRUISER|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|CAPITAL_SHIP|0	0	Enemy ships within <hl>1000</hl> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrable|terrifying_presence|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|terrifying_presence|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|terrifying_presence|CAPITAL_SHIP|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrable|terrifying_presence|CAPITAL_SHIP|3	0	Instead grants: Enemy ships within <builtIn>1500</builtIn> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrated|terrifying_presence|null|0	0	<builtIn>Integrated</builtIn>
-integrated|terrifying_presence|null|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrated|terrifying_presence|null|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrated|terrifying_presence|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|terrifying_presence|FRIGATE|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrated|terrifying_presence|FRIGATE|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrated|terrifying_presence|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|terrifying_presence|DESTROYER|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrated|terrifying_presence|DESTROYER|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrated|terrifying_presence|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|terrifying_presence|CRUISER|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+integrated|terrifying_presence|CRUISER|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
 integrated|terrifying_presence|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|terrifying_presence|CAPITAL_SHIP|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-30%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
-type|thermal_dispersal_field|null|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
-type|thermal_dispersal_field|FRIGATE|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
-type|thermal_dispersal_field|DESTROYER|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
-type|thermal_dispersal_field|CRUISER|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
-type|thermal_dispersal_field|CAPITAL_SHIP|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
-integrable|thermal_dispersal_field|null|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
+integrated|terrifying_presence|CAPITAL_SHIP|1	0	Enemy ships within <builtIn>1500</builtIn> su have <good>-10/20/30/40%</good> to the target leading accuracy of their autofiring weapons. Penalties from several ships with this effect stack.
+type|thermal_dispersal_field|null|0	0	Nearby allies gain <good>2/4/6/8%</good> reduced energy damage taken.
+type|thermal_dispersal_field|FRIGATE|0	0	Nearby allies gain <good>2/4/6/8%</good> reduced energy damage taken.
+type|thermal_dispersal_field|DESTROYER|0	0	Nearby allies gain <good>2/4/6/8%</good> reduced energy damage taken.
+type|thermal_dispersal_field|CRUISER|0	0	Nearby allies gain <good>2/4/6/8%</good> reduced energy damage taken.
+type|thermal_dispersal_field|CAPITAL_SHIP|0	0	Nearby allies gain <good>2/4/6/8%</good> reduced energy damage taken.
+integrable|thermal_dispersal_field|null|0	0	Nearby allies gain <good>2/4/6/8%</good> reduced energy damage taken.
 integrable|thermal_dispersal_field|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|thermal_dispersal_field|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|thermal_dispersal_field|null|3	0	Instead grants: Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
-integrable|thermal_dispersal_field|FRIGATE|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
+integrable|thermal_dispersal_field|null|3	0	Instead grants: Nearby allies gain <builtIn>3/6/9/12%</builtIn> reduced energy damage taken.
+integrable|thermal_dispersal_field|FRIGATE|0	0	Nearby allies gain <good>2/4/6/8%</good> reduced energy damage taken.
 integrable|thermal_dispersal_field|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|thermal_dispersal_field|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|thermal_dispersal_field|FRIGATE|3	0	Instead grants: Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
-integrable|thermal_dispersal_field|DESTROYER|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
+integrable|thermal_dispersal_field|FRIGATE|3	0	Instead grants: Nearby allies gain <builtIn>3/6/9/12%</builtIn> reduced energy damage taken.
+integrable|thermal_dispersal_field|DESTROYER|0	0	Nearby allies gain <good>2/4/6/8%</good> reduced energy damage taken.
 integrable|thermal_dispersal_field|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|thermal_dispersal_field|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|thermal_dispersal_field|DESTROYER|3	0	Instead grants: Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
-integrable|thermal_dispersal_field|CRUISER|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
+integrable|thermal_dispersal_field|DESTROYER|3	0	Instead grants: Nearby allies gain <builtIn>3/6/9/12%</builtIn> reduced energy damage taken.
+integrable|thermal_dispersal_field|CRUISER|0	0	Nearby allies gain <good>2/4/6/8%</good> reduced energy damage taken.
 integrable|thermal_dispersal_field|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|thermal_dispersal_field|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|thermal_dispersal_field|CRUISER|3	0	Instead grants: Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
-integrable|thermal_dispersal_field|CAPITAL_SHIP|0	0	Nearby allies gain <good>5%</good> reduced energy damage taken.
+integrable|thermal_dispersal_field|CRUISER|3	0	Instead grants: Nearby allies gain <builtIn>3/6/9/12%</builtIn> reduced energy damage taken.
+integrable|thermal_dispersal_field|CAPITAL_SHIP|0	0	Nearby allies gain <good>2/4/6/8%</good> reduced energy damage taken.
 integrable|thermal_dispersal_field|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|thermal_dispersal_field|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|thermal_dispersal_field|CAPITAL_SHIP|3	0	Instead grants: Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
+integrable|thermal_dispersal_field|CAPITAL_SHIP|3	0	Instead grants: Nearby allies gain <builtIn>3/6/9/12%</builtIn> reduced energy damage taken.
 integrated|thermal_dispersal_field|null|0	0	<builtIn>Integrated</builtIn>
-integrated|thermal_dispersal_field|null|1	0	Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
+integrated|thermal_dispersal_field|null|1	0	Nearby allies gain <builtIn>3/6/9/12%</builtIn> reduced energy damage taken.
 integrated|thermal_dispersal_field|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|thermal_dispersal_field|FRIGATE|1	0	Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
+integrated|thermal_dispersal_field|FRIGATE|1	0	Nearby allies gain <builtIn>3/6/9/12%</builtIn> reduced energy damage taken.
 integrated|thermal_dispersal_field|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|thermal_dispersal_field|DESTROYER|1	0	Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
+integrated|thermal_dispersal_field|DESTROYER|1	0	Nearby allies gain <builtIn>3/6/9/12%</builtIn> reduced energy damage taken.
 integrated|thermal_dispersal_field|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|thermal_dispersal_field|CRUISER|1	0	Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
+integrated|thermal_dispersal_field|CRUISER|1	0	Nearby allies gain <builtIn>3/6/9/12%</builtIn> reduced energy damage taken.
 integrated|thermal_dispersal_field|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|thermal_dispersal_field|CAPITAL_SHIP|1	0	Nearby allies gain <builtIn>8%</builtIn> reduced energy damage taken.
+integrated|thermal_dispersal_field|CAPITAL_SHIP|1	0	Nearby allies gain <builtIn>3/6/9/12%</builtIn> reduced energy damage taken.
 type|timeflow|null|0	0	<good>2%</good> increased time flow.
 type|timeflow|FRIGATE|0	0	<good>2%</good> increased time flow.
 type|timeflow|DESTROYER|0	0	<good>2%</good> increased time flow.

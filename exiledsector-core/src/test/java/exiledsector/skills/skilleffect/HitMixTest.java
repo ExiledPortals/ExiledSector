@@ -366,4 +366,42 @@ class HitMixTest {
 
         assertEquals(List.of("only", "only"), calls);
     }
+
+    @Test
+    void addedDamageOfAnotherTypeMixesIntoTheSameHitUntilItsReport() {
+        ShipAPI attacker = attackerWith(hit -> hit.addDamage(DamageType.KINETIC, 50f));
+        ShipAPI target = ship();
+        DamageAPI damage = trackedDamage(DamageType.ENERGY, 100f, 0f);
+
+        HitMix.Hit hit = HitMix.resolve(attacker, null, target, damage, null, false);
+
+        assertEquals(150f, damage.getBaseDamage(), TOLERANCE);
+        assertEquals(2f / 3f, hit.shares().share(DamageType.ENERGY), TOLERANCE);
+        assertEquals(1f / 3f, hit.shares().share(DamageType.KINETIC), TOLERANCE);
+
+        mixedHits.report(target, DamageType.ENERGY);
+
+        assertEquals(100f, damage.getBaseDamage(), TOLERANCE);
+    }
+
+    @Test
+    void extraDamageOfATypeIsTakenFromTheWholeHitIncludingAddedDamage() {
+        ShipAPI attacker = attackerWith(hit -> hit.addDamage(DamageType.HIGH_EXPLOSIVE, 100f), hit -> hit.gainDamage(DamageType.FRAGMENTATION, 0.15f));
+        DamageAPI damage = trackedDamage(DamageType.KINETIC, 100f, 0f);
+
+        HitMix.Hit hit = HitMix.resolve(attacker, null, ship(), damage, null, false);
+
+        assertEquals(230f, damage.getBaseDamage(), TOLERANCE);
+        assertEquals(30f / 230f, hit.shares().share(DamageType.FRAGMENTATION), TOLERANCE);
+    }
+
+    @Test
+    void anEmpOnlyHitGainsNoAddedDamage() {
+        ShipAPI dealer = attackerWith(hit -> hit.addDamage(DamageType.KINETIC, 50f));
+
+        HitMix.EmpOnlyResult result = HitMix.resolveEmpOnly(dealer, null, ship(), null, false, 100f);
+
+        assertEquals(100f, result.emp(), TOLERANCE);
+        assertEquals(Map.of(), result.movedDamage());
+    }
 }

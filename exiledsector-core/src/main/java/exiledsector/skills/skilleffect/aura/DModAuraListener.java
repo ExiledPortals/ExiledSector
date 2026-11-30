@@ -31,6 +31,6 @@ final class DModAuraListener extends AuraSourceListener {
     }
 
     private float percentForEachDMod(String percentPerDModKey) {
-        return unlessRetreating(strength(percentPerDModKey) * countedDMods);
+        return unlessRetreating(hullScaledStrength(percentPerDModKey) * countedDMods);
     }
 }

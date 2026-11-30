@@ -1,5 +1,6 @@
 package exiledsector.skills.skilleffect.aura;
 
+import exiledsector.i18n.Message;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.BackedSkillEffect;
@@ -86,7 +87,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
             float rangeIncreasePercent = context.magnitudeOf(TERRIFYING_PRESENCE_RANGE_PERCENT) + context.magnitudeOf(AURA_AREA_OF_EFFECT_PERCENT);
             float range = TerrifyingPresenceListener.range(context.magnitudeOf(AURA_AREA_OF_EFFECT_FLAT), rangeIncreasePercent);
             return withReservation(this, EffectText.msg(this).arg("range", Math.round(range))
-                    .arg("value", magnitude).styled(), context);
+                    .arg("value", AuraHullScale.values(magnitude)).styled(), context);
         }
     },
     TERRIFYING_PRESENCE_RANGE_PERCENT(listener(TerrifyingPresenceListener.RANGE_PERCENT_KEY,
@@ -109,8 +110,8 @@ public enum AuraSkillEffect implements BackedSkillEffect {
 
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
-            return withReservation(this, EffectText.msg(this).arg("value", magnitude).arg("range", auraRange(GravityDragField.RANGE, context))
-                    .arg("phased", magnitude * GravityDragListener.PHASED_MULT).arg("cap", GravityDragField.MAX_TOTAL_REDUCTION_PERCENT).styled(),
+            return withReservation(this, EffectText.msg(this).arg("value", AuraHullScale.values(magnitude)).arg("range", auraRange(GravityDragField.RANGE, context))
+                    .arg("phased", AuraHullScale.values(magnitude * GravityDragListener.PHASED_MULT)).arg("cap", GravityDragField.MAX_TOTAL_REDUCTION_PERCENT).styled(),
                     context);
         }
     },
@@ -123,7 +124,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
 
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
-            return withReservation(this, EffectText.msg(this).arg("value", magnitude).arg("range", auraRange(GravityDragField.RANGE, context))
+            return withReservation(this, EffectText.msg(this).arg("value", AuraHullScale.values(magnitude)).arg("range", auraRange(GravityDragField.RANGE, context))
                     .arg("cap", GravityDragField.MAX_TOTAL_REDUCTION_PERCENT).styled(), context);
         }
     },
@@ -156,7 +157,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
 
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
-            return withReservation(this, EffectText.msg(this).arg("value", magnitude).arg("range", auraRange(MalfunctionAuraField.RANGE, context)).styled(),
+            return withReservation(this, EffectText.msg(this).arg("value", AuraHullScale.values(magnitude)).arg("range", auraRange(MalfunctionAuraField.RANGE, context)).styled(),
                     context);
         }
     },
@@ -169,7 +170,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
 
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
-            return withReservation(this, EffectText.msg(this).arg("value", magnitude)
+            return withReservation(this, EffectText.msg(this).arg("value", AuraHullScale.values(magnitude))
                     .arg("range", auraRange(DisabledEnemyDamageField.RANGE, context)).styled(), context);
         }
     },
@@ -182,7 +183,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
 
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
-            return withReservation(this, EffectText.msg(this).arg("value", magnitude).arg("range", auraRange(RateOfFireAuraField.RANGE, context)).styled(),
+            return withReservation(this, EffectText.msg(this).arg("value", AuraHullScale.values(magnitude)).arg("range", auraRange(RateOfFireAuraField.RANGE, context)).styled(),
                     context);
         }
     },
@@ -195,7 +196,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
 
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
-            return withReservation(this, EffectText.templated(this, magnitude), context);
+            return withReservation(this, EffectText.msg(this).arg("value", AuraHullScale.values(magnitude)).styled(), context);
         }
     },
     ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD(listener(DModAuraListener.ARMOR_PERCENT_PER_DMOD_KEY, DModAuraListener.class,
@@ -231,7 +232,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
 
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
-            return withReservation(this, EffectText.msg(this).arg("value", magnitude).arg("range", auraRange(RepairCoordinatorField.RANGE, context))
+            return withReservation(this, EffectText.msg(this).arg("value", AuraHullScale.values(magnitude)).arg("range", auraRange(RepairCoordinatorField.RANGE, context))
                     .arg("perShip", RepairCoordinatorField.MAX_REPAIR_PERCENT_PER_COORDINATOR)
                     .arg("limit", RepairCoordinatorField.MAX_REPAIR_PERCENT_OF_ARMOR).styled(), context);
         }
@@ -396,6 +397,106 @@ public enum AuraSkillEffect implements BackedSkillEffect {
             return sharedStatDescription(this, magnitude, context);
         }
     },
+    AURA_FLUX_CAPACITY_PERCENT(sharedStat(SharedStat.FLUX_CAPACITY)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
+    AURA_FLUX_DISSIPATION_PERCENT(sharedStat(SharedStat.FLUX_DISSIPATION)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
+    AURA_ARMOR_DAMAGE_TAKEN_PERCENT(sharedStat(SharedStat.ARMOR_DAMAGE_TAKEN)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
+    AURA_HULL_DAMAGE_TAKEN_PERCENT(sharedStat(SharedStat.HULL_DAMAGE_TAKEN)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
+    AURA_TOP_SPEED_PERCENT(sharedStat(SharedStat.TOP_SPEED)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
+    AURA_MANEUVERABILITY_PERCENT(sharedStat(SharedStat.MANEUVERABILITY)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
+    AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT(sharedStat(SharedStat.ADDED_HIGH_EXPLOSIVE_DAMAGE)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return withReservation(this, addedDamage(EffectText.msg(this), magnitude).styled(), context);
+        }
+    },
+    AURA_ADDED_KINETIC_DAMAGE_FLAT(sharedStat(SharedStat.ADDED_KINETIC_DAMAGE)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return withReservation(this, addedDamage(EffectText.msg(this), magnitude)
+                    .arg("low", AuraHitDamageListener.KINETIC_LOW_PER_SECOND).styled(), context);
+        }
+    },
+    AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT(sharedStat(SharedStat.EXTRA_FRAGMENTATION_DAMAGE)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
     AURA_EFFECT_PERCENT(magnitudeOnly(AuraSourceListener.AURA_EFFECT_PERCENT_KEY)) {
         @Override
         public StyledText description(float magnitude) {
@@ -428,11 +529,15 @@ public enum AuraSkillEffect implements BackedSkillEffect {
     }
 
     private static StyledText sharedStatDescription(AuraSkillEffect effect, float magnitude, DescribeContext context) {
-        return withReservation(effect, EffectText.msg(effect).arg("value", magnitude).styled(), context);
+        return withReservation(effect, EffectText.msg(effect).arg("value", AuraHullScale.values(magnitude)).styled(), context);
+    }
+
+    private static Message addedDamage(Message message, float magnitude) {
+        return message.arg("value", AuraHullScale.values(magnitude));
     }
 
     private static StyledText dModAuraDescription(AuraSkillEffect effect, float magnitude, DescribeContext context) {
-        return withReservation(effect, EffectText.msg(effect).arg("value", magnitude).arg("range", auraRange(DModAuraField.RANGE, context))
+        return withReservation(effect, EffectText.msg(effect).arg("value", AuraHullScale.values(magnitude)).arg("range", auraRange(DModAuraField.RANGE, context))
                 .arg("max", SkillEffectSupport.MAX_COUNTED_DMODS).styled(), context);
     }
 

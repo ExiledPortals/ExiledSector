@@ -36,7 +36,7 @@ final class AuxiliaryScreenField extends AuraField<AuxiliaryScreenListener> {
     }
 
     static boolean isScreenedBy(ShipAPI sourceShip, ShipAPI other) {
-        return CombatQueries.isAlliedShip(sourceShip, other) && !other.isStationModule()
+        return CombatQueries.isAlliedShipOrStrikecraft(sourceShip, other) && !other.isStationModule()
                 && other.getHullSize().ordinal() < sourceShip.getHullSize().ordinal();
     }
 }

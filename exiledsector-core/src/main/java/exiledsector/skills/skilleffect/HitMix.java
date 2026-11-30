@@ -137,6 +137,18 @@ public final class HitMix {
             conversions.convert(EMP, portionOf(toType), share);
         }
 
+        public void gainDamage(DamageType toType, float shareOfDamage) {
+            for (DamageType type : DAMAGE_TYPES) {
+                conversions.gain(portionOf(type), portionOf(toType), shareOfDamage);
+            }
+        }
+
+        public void addDamage(DamageType type, float amount) {
+            if (damage != null) {
+                conversions.add(portionOf(type), amount);
+            }
+        }
+
         public void gainEmp(float shareOfDamage) {
             for (DamageType type : DAMAGE_TYPES) {
                 conversions.gain(portionOf(type), EMP, shareOfDamage);

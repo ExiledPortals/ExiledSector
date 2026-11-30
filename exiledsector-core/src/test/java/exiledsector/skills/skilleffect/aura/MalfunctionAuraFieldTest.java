@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class MalfunctionAuraFieldTest {
 
@@ -35,6 +36,20 @@ class MalfunctionAuraFieldTest {
 
         assertEquals(5f, malfunctions.get(enemy), 0.001f);
         assertFalse(malfunctions.containsKey(ally));
+    }
+
+    @Test
+    void enemyFightersAndDronesCanMalfunctionToo() {
+        ShipAPI fighter = ship("fighter", 1, Map.of());
+        when(fighter.isFighter()).thenReturn(true);
+        ShipAPI drone = ship("drone", 1, Map.of());
+        when(drone.isDrone()).thenReturn(true);
+        AuraField.ShipsNear everyone = (source, radius, filter) -> List.of(fighter, drone).stream().filter(filter).toList();
+
+        Map<ShipAPI, Float> malfunctions = MalfunctionAuraField.strongestPerTarget(List.of(auraSource("a", 5f)), everyone);
+
+        assertEquals(5f, malfunctions.get(fighter), 0.001f);
+        assertEquals(5f, malfunctions.get(drone), 0.001f);
     }
 
     @Test

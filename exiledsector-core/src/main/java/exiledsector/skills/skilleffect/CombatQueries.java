@@ -79,8 +79,16 @@ public final class CombatQueries {
         return other != source && isAlliedShipOfSide(source.getOwner(), other);
     }
 
+    public static boolean isAlliedShipOrStrikecraft(ShipAPI source, ShipAPI other) {
+        return other != source && isAlliedShipOrStrikecraftOfSide(source.getOwner(), other);
+    }
+
     public static boolean isAlliedShipOfSide(int side, ShipAPI ship) {
-        return ship.getOwner() == side && !ship.isFighter() && !ship.isDrone() && isAliveNotHulk(ship) && !isAfterimage(ship);
+        return !ship.isFighter() && !ship.isDrone() && isAlliedShipOrStrikecraftOfSide(side, ship);
+    }
+
+    public static boolean isAlliedShipOrStrikecraftOfSide(int side, ShipAPI ship) {
+        return ship.getOwner() == side && isAliveNotHulk(ship) && !isAfterimage(ship);
     }
 
     public static ShipAPI carrierOf(ShipAPI fighter) {

@@ -13,7 +13,7 @@ final class TerrifyingPresenceListener extends AuraSourceListener {
     }
 
     float accuracyPenalty() {
-        return unlessRetreating(strength(ACCURACY_PENALTY_PERCENT_KEY) / 100f);
+        return unlessRetreating(hullScaledStrength(ACCURACY_PENALTY_PERCENT_KEY) / 100f);
     }
 
     float range() {

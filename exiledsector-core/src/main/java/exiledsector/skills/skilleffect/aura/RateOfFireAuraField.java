@@ -44,6 +44,6 @@ final class RateOfFireAuraField extends AuraField<RateOfFireAuraListener> {
 
     static Map<ShipAPI, Float> strongestPerTarget(List<RateOfFireAuraListener> sources, ShipsNear shipsNear) {
         return strongestPerShip(sources, shipsNear, RateOfFireAuraListener::range, RateOfFireAuraListener::rateOfFirePenaltyPercent,
-                AuraField::isHostileShip);
+                AuraField::isHostileShipOrStrikecraft);
     }
 }

@@ -197,4 +197,30 @@ class HitConversionsTest {
         assertEquals(100f * 0.8f / 1.4f, converted[HIGH_EXPLOSIVE], TOLERANCE);
         assertEquals(100f * 0.6f / 1.4f, converted[ENERGY], TOLERANCE);
     }
+
+    @Test
+    void anAddedAmountJoinsItsPortionBeforeConversionsAndGainsAreTaken() {
+        HitConversions conversions = new HitConversions();
+        conversions.add(HIGH_EXPLOSIVE, 50f);
+        conversions.convert(HIGH_EXPLOSIVE, ENERGY, 0.5f);
+        conversions.gain(KINETIC, EMP, 0.1f);
+        conversions.gain(HIGH_EXPLOSIVE, EMP, 0.1f);
+
+        float[] converted = conversions.applyTo(hit(100f, 0f));
+
+        assertFalse(conversions.isEmpty());
+        assertEquals(100f, converted[KINETIC], TOLERANCE);
+        assertEquals(25f, converted[HIGH_EXPLOSIVE], TOLERANCE);
+        assertEquals(25f, converted[ENERGY], TOLERANCE);
+        assertEquals(15f, converted[EMP], TOLERANCE);
+    }
+
+    @Test
+    void addingNothingLeavesTheHitAsItWas() {
+        HitConversions conversions = new HitConversions();
+        conversions.add(KINETIC, 0f);
+        conversions.add(KINETIC, -5f);
+
+        assertTrue(conversions.isEmpty());
+    }
 }

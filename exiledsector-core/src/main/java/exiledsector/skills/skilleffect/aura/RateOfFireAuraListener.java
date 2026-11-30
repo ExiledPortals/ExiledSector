@@ -16,6 +16,6 @@ final class RateOfFireAuraListener extends AuraSourceListener {
     }
 
     float rateOfFirePenaltyPercent() {
-        return unlessRetreating(strength(RATE_OF_FIRE_PERCENT_KEY));
+        return unlessRetreating(hullScaledStrength(RATE_OF_FIRE_PERCENT_KEY));
     }
 }

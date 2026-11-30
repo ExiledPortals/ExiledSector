@@ -12,6 +12,6 @@ final class HarmonicTuningListener extends AuraSourceListener {
     }
 
     float upkeepReductionPercent() {
-        return unlessRetreating(strength(UPKEEP_PERCENT_KEY));
+        return unlessRetreating(hullScaledStrength(UPKEEP_PERCENT_KEY));
     }
 }

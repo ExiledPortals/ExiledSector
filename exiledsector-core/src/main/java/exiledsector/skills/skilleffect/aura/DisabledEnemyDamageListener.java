@@ -16,6 +16,6 @@ final class DisabledEnemyDamageListener extends AuraSourceListener {
     }
 
     float damageTakenPercent() {
-        return unlessRetreating(strength(DAMAGE_TAKEN_PERCENT_KEY));
+        return unlessRetreating(hullScaledStrength(DAMAGE_TAKEN_PERCENT_KEY));
     }
 }

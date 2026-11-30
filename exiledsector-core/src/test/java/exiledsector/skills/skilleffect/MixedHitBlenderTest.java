@@ -510,4 +510,20 @@ class MixedHitBlenderTest {
         Map<String, MutableStat.StatMod> multMods = modifier.getMultMods();
         return multMods.get(id).getValue();
     }
+
+    @Test
+    void aTypeIncreaseScalesOnlyTheAddedShareOfItsTypeWhenTheMixedHitIsTaken() {
+        ShipAPI target = ship();
+        DamageAPI damage = trackedDamage(DamageType.ENERGY, 100f, 0f);
+        DamagingProjectileAPI shot = shotFrom(hit -> {
+            hit.addDamage(DamageType.KINETIC, 50f);
+            hit.increase(DamageType.KINETIC, 100f);
+        });
+
+        blender.modifyDamageDealt(shot, target, damage, null, false);
+        blender.modifyDamageTaken(shot, target, damage, null, false);
+
+        assertEquals(150f, damage.getBaseDamage(), TOLERANCE);
+        assertCarrier(new Mults(2f / 3f + 1f / 3f * 2f * 2f, 2f / 3f * 1f + 1f / 3f * 2f * 0.5f, 2f / 3f + 1f / 3f * 2f));
+    }
 }

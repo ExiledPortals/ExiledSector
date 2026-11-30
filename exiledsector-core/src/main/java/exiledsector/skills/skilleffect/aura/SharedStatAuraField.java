@@ -34,6 +34,6 @@ final class SharedStatAuraField extends AuraField<SharedStatAuraListener> {
     }
 
     static boolean isCoveredBy(ShipAPI sourceShip, ShipAPI other) {
-        return !other.isStationModule() && CombatQueries.isAlliedShipOfSide(sourceShip.getOwner(), other);
+        return !other.isStationModule() && CombatQueries.isAlliedShipOrStrikecraftOfSide(sourceShip.getOwner(), other);
     }
 }

@@ -43,6 +43,20 @@ class RateOfFireAuraFieldTest {
     }
 
     @Test
+    void enemyFightersAndDronesAreSlowedToo() {
+        ShipAPI fighter = ship(1, new Vector2f(), Map.of());
+        when(fighter.isFighter()).thenReturn(true);
+        ShipAPI drone = ship(1, new Vector2f(), Map.of());
+        when(drone.isDrone()).thenReturn(true);
+        AuraField.ShipsNear everyone = (source, radius, filter) -> List.of(fighter, drone).stream().filter(filter).toList();
+
+        Map<ShipAPI, Float> penalties = RateOfFireAuraField.strongestPerTarget(List.of(auraSource(10f)), everyone);
+
+        assertEquals(10f, penalties.get(fighter), EPSILON);
+        assertEquals(10f, penalties.get(drone), EPSILON);
+    }
+
+    @Test
     void auraEffectAndAuraRangeScaleThePenaltyAndItsReach() {
         ShipAPI scaledSource = ship(0, new Vector2f(), Map.of(RateOfFireAuraListener.RATE_OF_FIRE_PERCENT_KEY, 10f,
                 AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 50f, AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY, 20f));

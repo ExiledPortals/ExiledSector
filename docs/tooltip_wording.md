@@ -111,6 +111,8 @@ A flat chance is "N% chance to X" or "N% chance for X". A change to an existing 
 
 Conditions go after the value and stat: "while phased", "while in the system", "for each Heartless stack", "for every su/s of current speed", "up to a maximum of N". Never open a line with a state ("While this ship is phased, enemy ships..."); a trigger may open it: "When this ship enters phase", "Whenever an enemy ship is destroyed", "Every 500 damage". A cap on a scaling value is always "up to a maximum of N", while a repair total keeps "up to N% of ... per deployment".
 
+A value that depends on hull size is written as frigate/destroyer/cruiser/capital, as vanilla does: "3/6/9/12% increased flux capacity". Never add "based on hull size" or "depending on hull size"; the slashes already say it.
+
 ## Highlighting
 
 The effect's own value is `<good>` or `<bad>`, by whether it helps the ship. Every other number in the line, such as a range, duration, cap, stack limit or threshold, is `<hl>`, as in vanilla hullmod descriptions. A line without a value may colour its key phrase instead: "split to 1 additional nearby enemy ship <good>at full damage</good>". On an integrated node only what integration changes or adds turns story point green; a "No longer grants" line keeps the colours of the line it removes.

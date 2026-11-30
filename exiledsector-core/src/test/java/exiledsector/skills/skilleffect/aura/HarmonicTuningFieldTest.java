@@ -56,6 +56,21 @@ class HarmonicTuningFieldTest {
     }
 
     @Test
+    void theSidesFightersAndDronesAreTunedToo() {
+        ShipAPI tunedShip = ship(0, Map.of(HarmonicTuningListener.UPKEEP_PERCENT_KEY, 15f));
+        ShipAPI fighter = ship(0, Map.of());
+        when(fighter.isFighter()).thenReturn(true);
+        ShipAPI drone = ship(0, Map.of());
+        when(drone.isDrone()).thenReturn(true);
+
+        Map<ShipAPI, Float> tuning = HarmonicTuningField.strongestPerTarget(List.of(new HarmonicTuningListener(tunedShip)),
+                List.of(tunedShip, sierra(0), fighter, drone));
+
+        assertEquals(15f, tuning.get(fighter), EPSILON);
+        assertEquals(15f, tuning.get(drone), EPSILON);
+    }
+
+    @Test
     void auraEffectScalesTheTuningWhileAuraRangeChangesNothing() {
         ShipAPI tunedShip = ship(0, Map.of(HarmonicTuningListener.UPKEEP_PERCENT_KEY, 10f, AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 50f,
                 AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY, -100f));

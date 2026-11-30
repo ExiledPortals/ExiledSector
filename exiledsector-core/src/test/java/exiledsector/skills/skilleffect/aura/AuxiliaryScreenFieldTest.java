@@ -73,7 +73,7 @@ class AuxiliaryScreenFieldTest {
         assertFalse(reductions.containsKey(farFrigate));
         assertEquals(15f, reductions.get(cruiserAlly), EPSILON);
         assertFalse(reductions.containsKey(enemyFrigate));
-        assertFalse(reductions.containsKey(fighter));
+        assertEquals(15f, reductions.get(fighter), EPSILON);
     }
 
     @Test

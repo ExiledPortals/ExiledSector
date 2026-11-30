@@ -1725,8 +1725,7 @@
 				"affinity_12",
 				"affinity_14",
 				"affinity_170",
-				"ammo_capacity_4",
-				"greater_ballistic_weapon_damage_1"
+				"ammo_capacity_4"
 			],
 			"x": 2645,
 			"y": 3641,
@@ -10438,8 +10437,7 @@
 			"connectedTo": [
 				"affinity_183",
 				"affinity_185",
-				"affinity_23",
-				"greater_beam_weapon_damage_1"
+				"affinity_23"
 			],
 			"x": -3527,
 			"y": -4854,
@@ -10470,8 +10468,7 @@
 			"type": "affinity",
 			"connectedTo": [
 				"affinity_185",
-				"affinity_187",
-				"non_beam_energy_projectile_speed_1"
+				"affinity_187"
 			],
 			"x": -1247,
 			"y": -5869,
@@ -13467,138 +13464,6 @@
 			"y": -4812,
 			"tags": [
 				"dustkeeper"
-			]
-		},
-		{
-			"id": "greater_ballistic_weapon_damage_1",
-			"type": "greater_ballistic_weapon_damage",
-			"connectedTo": [
-				"affinity_13",
-				"lesser_ballistic_projectile_speed_1"
-			],
-			"x": 3360,
-			"y": 3713,
-			"orbitAnchorId": "networked_fire_control_anchor",
-			"orbitAngle": -129.0938588862295,
-			"tags": [
-				"core"
-			]
-		},
-		{
-			"id": "lesser_ballistic_projectile_speed_1",
-			"type": "lesser_ballistic_projectile_speed",
-			"connectedTo": [
-				"greater_ballistic_weapon_damage_1",
-				"networked_fire_control_1"
-			],
-			"x": 3616,
-			"y": 3735,
-			"orbitAnchorId": "networked_fire_control_anchor",
-			"orbitAngle": -41.27335507676074,
-			"tags": [
-				"core"
-			]
-		},
-		{
-			"id": "networked_fire_control_1",
-			"type": "networked_fire_control",
-			"connectedTo": [
-				"lesser_ballistic_projectile_speed_1"
-			],
-			"x": 3604,
-			"y": 3991,
-			"orbitAnchorId": "networked_fire_control_anchor",
-			"orbitAngle": 46.53630012888379,
-			"tags": [
-				"core"
-			]
-		},
-		{
-			"id": "greater_beam_weapon_damage_1",
-			"type": "greater_beam_weapon_damage",
-			"connectedTo": [
-				"beam_hard_flux_1",
-				"affinity_184"
-			],
-			"x": -3550,
-			"y": -4285,
-			"orbitAnchorId": "prismatic_cascade_emitter_anchor",
-			"orbitAngle": -102.79920783378401,
-			"tags": [
-				"core"
-			]
-		},
-		{
-			"id": "beam_hard_flux_1",
-			"type": "beam_hard_flux",
-			"connectedTo": [
-				"greater_beam_weapon_damage_1",
-				"prismatic_cascade_emitter_1"
-			],
-			"x": -3326,
-			"y": -4134,
-			"orbitAnchorId": "prismatic_cascade_emitter_anchor",
-			"orbitAngle": -9.003671766443391,
-			"tags": [
-				"core"
-			]
-		},
-		{
-			"id": "prismatic_cascade_emitter_1",
-			"type": "prismatic_cascade_emitter",
-			"connectedTo": [
-				"beam_hard_flux_1"
-			],
-			"x": -3509,
-			"y": -3920,
-			"orbitAnchorId": "prismatic_cascade_emitter_anchor",
-			"orbitAngle": 90,
-			"tags": [
-				"core"
-			]
-		},
-		{
-			"id": "non_beam_energy_projectile_speed_1",
-			"type": "non_beam_energy_projectile_speed",
-			"connectedTo": [
-				"non_beam_energy_range_1",
-				"affinity_186"
-			],
-			"x": -916,
-			"y": -5578,
-			"orbitAnchorId": "cohesion_field_emitter_anchor",
-			"orbitAngle": -149.0741435630822,
-			"tags": [
-				"core"
-			]
-		},
-		{
-			"id": "non_beam_energy_range_1",
-			"type": "non_beam_energy_range",
-			"connectedTo": [
-				"non_beam_energy_projectile_speed_1",
-				"cohesion_field_emitter_1"
-			],
-			"x": -848,
-			"y": -5322,
-			"orbitAnchorId": "cohesion_field_emitter_anchor",
-			"orbitAngle": 119.49781316511181,
-			"tags": [
-				"core"
-			]
-		},
-		{
-			"id": "cohesion_field_emitter_1",
-			"type": "cohesion_field_emitter",
-			"connectedTo": [
-				"non_beam_energy_range_1"
-			],
-			"x": -594,
-			"y": -5395,
-			"orbitAnchorId": "cohesion_field_emitter_anchor",
-			"orbitAngle": 28.37964887752817,
-			"tags": [
-				"core"
 			]
 		},
 		{
@@ -17636,42 +17501,6 @@
 			"controlY": -5098
 		},
 		{
-			"a": "greater_ballistic_weapon_damage_1",
-			"b": "lesser_ballistic_projectile_speed_1",
-			"controlX": 3493,
-			"controlY": 3673
-		},
-		{
-			"a": "lesser_ballistic_projectile_speed_1",
-			"b": "networked_fire_control_1",
-			"controlX": 3662,
-			"controlY": 3865
-		},
-		{
-			"a": "greater_beam_weapon_damage_1",
-			"b": "beam_hard_flux_1",
-			"controlX": -3405,
-			"controlY": -4258
-		},
-		{
-			"a": "beam_hard_flux_1",
-			"b": "prismatic_cascade_emitter_1",
-			"controlX": -3368,
-			"controlY": -3985
-		},
-		{
-			"a": "non_beam_energy_projectile_speed_1",
-			"b": "non_beam_energy_range_1",
-			"controlX": -936,
-			"controlY": -5436
-		},
-		{
-			"a": "non_beam_energy_range_1",
-			"b": "cohesion_field_emitter_1",
-			"controlX": -706,
-			"controlY": -5305
-		},
-		{
 			"a": "lesser_energy_damage_resistance_1",
 			"b": "lesser_energy_damage_resistance_2",
 			"controlX": -542,
@@ -18668,24 +18497,6 @@
 			"x": 49500,
 			"y": -4276,
 			"radius": 975
-		},
-		{
-			"id": "networked_fire_control_anchor",
-			"x": 3477,
-			"y": 3857,
-			"radius": 185
-		},
-		{
-			"id": "prismatic_cascade_emitter_anchor",
-			"x": -3509,
-			"y": -4105,
-			"radius": 185
-		},
-		{
-			"id": "cohesion_field_emitter_anchor",
-			"x": -757,
-			"y": -5483,
-			"radius": 185
 		},
 		{
 			"id": "thermal_dispersal_field_anchor",

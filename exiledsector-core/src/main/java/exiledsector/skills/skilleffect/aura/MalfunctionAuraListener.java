@@ -16,6 +16,6 @@ final class MalfunctionAuraListener extends AuraSourceListener {
     }
 
     float malfunctionPercent() {
-        return unlessRetreating(strength(MALFUNCTION_PERCENT_KEY));
+        return unlessRetreating(hullScaledStrength(MALFUNCTION_PERCENT_KEY));
     }
 }

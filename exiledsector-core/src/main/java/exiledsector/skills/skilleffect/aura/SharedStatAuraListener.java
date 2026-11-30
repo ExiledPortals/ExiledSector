@@ -16,6 +16,6 @@ final class SharedStatAuraListener extends AuraSourceListener {
     }
 
     float strengthOf(SharedStat stat) {
-        return unlessRetreating(strength(stat.magnitudeKey()));
+        return unlessRetreating(hullScaledStrength(stat.magnitudeKey()));
     }
 }

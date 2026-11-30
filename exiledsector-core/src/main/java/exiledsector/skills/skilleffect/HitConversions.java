@@ -14,6 +14,8 @@ final class HitConversions {
     }
 
     private final List<Request> requests = new ArrayList<>();
+    private final float[] added = new float[PORTIONS];
+    private boolean anyAdded;
 
     static int portionOf(DamageType type) {
         return type.ordinal();
@@ -31,14 +33,25 @@ final class HitConversions {
         }
     }
 
+    void add(int to, float amount) {
+        if (amount > 0f) {
+            added[to] += amount;
+            anyAdded = true;
+        }
+    }
+
     boolean isEmpty() {
-        return requests.isEmpty();
+        return requests.isEmpty() && !anyAdded;
     }
 
     float[] applyTo(float[] original) {
-        float[] converted = original.clone();
+        float[] withAdded = original.clone();
+        for (int portion = 0; portion < PORTIONS; portion++) {
+            withAdded[portion] += added[portion];
+        }
+        float[] converted = withAdded.clone();
         for (int from = 0; from < PORTIONS; from++) {
-            float amount = original[from];
+            float amount = withAdded[from];
             if (amount > 0f) {
                 spread(from, amount, converted);
             }

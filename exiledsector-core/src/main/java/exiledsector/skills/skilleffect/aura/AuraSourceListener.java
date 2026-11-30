@@ -28,6 +28,10 @@ abstract class AuraSourceListener extends ShipCombatListener implements AuraFiel
         return magnitude(magnitudeKey) * auraEffectMult();
     }
 
+    final float hullScaledStrength(String magnitudeKey) {
+        return strength(magnitudeKey) * AuraHullScale.mult(ownerShip);
+    }
+
     final float auraEffectMult() {
         return auraEffectMult(magnitude(AURA_EFFECT_PERCENT_KEY));
     }

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.StatTarget;
+import exiledsector.skills.skilleffect.movement.Maneuverability;
 import exiledsector.skills.skilleffect.onhit.BeamHardFluxListener;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
@@ -33,7 +34,46 @@ enum SharedStat {
     ENERGY_DAMAGE_TAKEN(scaled(all(liveStat(MutableShipStatsAPI::getEnergyDamageTakenMult),
             liveStat(MutableShipStatsAPI::getEnergyShieldDamageTakenMult)), -1f)),
     MISSILE_MANEUVERABILITY(WeaponStatFamily.FLIGHT_MANEUVERABILITY.target(WeaponScope.MISSILE)),
-    MISSILE_HITPOINTS(WeaponStatFamily.HEALTH.target(WeaponScope.MISSILE));
+    MISSILE_HITPOINTS(WeaponStatFamily.HEALTH.target(WeaponScope.MISSILE)),
+    FLUX_CAPACITY(liveStat(MutableShipStatsAPI::getFluxCapacity)),
+    FLUX_DISSIPATION(liveStat(MutableShipStatsAPI::getFluxDissipation)),
+    ARMOR_DAMAGE_TAKEN(scaled(liveStat(MutableShipStatsAPI::getArmorDamageTakenMult), -1f)),
+    HULL_DAMAGE_TAKEN(scaled(liveStat(MutableShipStatsAPI::getHullDamageTakenMult), -1f)),
+    TOP_SPEED(liveStat(MutableShipStatsAPI::getMaxSpeed)),
+    MANEUVERABILITY(Maneuverability.target()),
+    ADDED_HIGH_EXPLOSIVE_DAMAGE(null) {
+        @Override
+        void apply(ShipAPI target, float damagePerSecond) {
+            AuraHitDamageListener.grant(target, AuraHitDamageListener.ADDED_HIGH_EXPLOSIVE_KEY, modId(), damagePerSecond);
+        }
+
+        @Override
+        void remove(ShipAPI target) {
+            AuraHitDamageListener.revoke(target, AuraHitDamageListener.ADDED_HIGH_EXPLOSIVE_KEY, modId());
+        }
+    },
+    ADDED_KINETIC_DAMAGE(null) {
+        @Override
+        void apply(ShipAPI target, float highDamagePerSecond) {
+            AuraHitDamageListener.grant(target, AuraHitDamageListener.ADDED_KINETIC_KEY, modId(), highDamagePerSecond);
+        }
+
+        @Override
+        void remove(ShipAPI target) {
+            AuraHitDamageListener.revoke(target, AuraHitDamageListener.ADDED_KINETIC_KEY, modId());
+        }
+    },
+    EXTRA_FRAGMENTATION_DAMAGE(null) {
+        @Override
+        void apply(ShipAPI target, float percent) {
+            AuraHitDamageListener.grant(target, AuraHitDamageListener.EXTRA_FRAGMENTATION_PERCENT_KEY, modId(), percent);
+        }
+
+        @Override
+        void remove(ShipAPI target) {
+            AuraHitDamageListener.revoke(target, AuraHitDamageListener.EXTRA_FRAGMENTATION_PERCENT_KEY, modId());
+        }
+    };
 
     private static final String ID_PREFIX = "exiledSector_sharedStatAura_";
 

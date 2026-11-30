@@ -48,7 +48,9 @@ share once, however many nodes or items grant it, and the shares of different au
 comes off the ship's final flux capacity, after every bonus to it.
 
 Flux reservation efficiency divides each share instead of subtracting from it: 100% increased efficiency halves every
-share, and 300% leaves a quarter. Effects that only widen or strengthen an aura reserve nothing on their own.
+share, and 300% leaves a quarter. Effects that only widen or strengthen an aura reserve nothing on their own. Most auras
+also reach fighters and drones, friendly or hostile. Armor repairs, gravitational drag, entropy arcs, the d-mod aura and
+the extra damage against disabled enemies affect only ships.
 
 ### Modules
 

@@ -25,7 +25,7 @@ final class RepairCoordinatorListener extends AuraSourceListener {
         if (ownerShip.isRetreating() || ownerShip.getFluxTracker() == null || ownerShip.getFluxTracker().isOverloadedOrVenting()) {
             return 0f;
         }
-        return strength(ARMOR_REPAIR_PERCENT_KEY);
+        return hullScaledStrength(ARMOR_REPAIR_PERCENT_KEY);
     }
 
     float range() {

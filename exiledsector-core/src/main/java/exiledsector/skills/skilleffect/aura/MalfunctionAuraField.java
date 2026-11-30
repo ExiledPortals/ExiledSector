@@ -32,6 +32,6 @@ final class MalfunctionAuraField extends AuraField<MalfunctionAuraListener> {
 
     static Map<ShipAPI, Float> strongestPerTarget(List<MalfunctionAuraListener> sources, ShipsNear shipsNear) {
         return strongestPerShip(sources, shipsNear, MalfunctionAuraListener::range, MalfunctionAuraListener::malfunctionPercent,
-                AuraField::isHostileShip);
+                AuraField::isHostileShipOrStrikecraft);
     }
 }

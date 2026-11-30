@@ -95,7 +95,11 @@ abstract class AuraField<S extends AuraField.Source> extends BaseEveryFrameComba
     }
 
     static boolean isHostileShip(ShipAPI sourceShip, ShipAPI other) {
-        return !other.isFighter() && CombatQueries.isAliveNotHulk(other) && CombatQueries.isHostile(sourceShip, other);
+        return !other.isFighter() && isHostileShipOrStrikecraft(sourceShip, other);
+    }
+
+    static boolean isHostileShipOrStrikecraft(ShipAPI sourceShip, ShipAPI other) {
+        return CombatQueries.isAliveNotHulk(other) && CombatQueries.isHostile(sourceShip, other);
     }
 
     void everyFrame(CombatEngineAPI engine) {

@@ -58,7 +58,7 @@ final class HarmonicTuningField extends AuraField<HarmonicTuningListener> {
         for (Map.Entry<Integer, Float> side : strongestPerSide.entrySet()) {
             if (sierraDeployed(side.getKey(), ships)) {
                 for (ShipAPI ship : ships) {
-                    if (CombatQueries.isAlliedShipOfSide(side.getKey(), ship)) {
+                    if (CombatQueries.isAlliedShipOrStrikecraftOfSide(side.getKey(), ship)) {
                         tuning.put(ship, side.getValue());
                     }
                 }

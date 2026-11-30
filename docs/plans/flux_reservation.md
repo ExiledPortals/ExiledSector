@@ -8,6 +8,7 @@ Flux capacity works as the ship's mana pool. Auras become stronger than they are
 
 - Reservation is paid once per aura. A ship pays an aura's base reservation while it has any magnitude of that aura's main effect. Nodes that strengthen the same aura add nothing to the cost, and refining effects (such as an area of effect bonus for one aura) never reserve.
 - Enemy auras reserve too, as curse auras do under Blasphemy. Every standing effect that the ship projects onto other ships in a radius counts as an aura, buff or debuff.
+- Auras cover fighters and drones, allied or enemy, unless blacklisted; station modules stay excluded. The blacklist, which reaches ships only: the d-mod aura, Repair Coordinator, Disabled enemy damage, Gravity Drag and Entropy Projector.
 - Proximity bonuses the ship itself gets (escort, formation speed, Panoptic Mesh), effects triggered by nearby destruction, and one-off support effects (shield damage sharing, hull damage ally repair, sacrifice) are not auras and never reserve.
 - Integrating a node never adds reservation. An integrated block may strengthen its aura or add a second main effect of the same aura, never a new reserving aura (`AuraNodeRulesTest`).
 - An aura with an equivalent hullmod never reserves (Entropy Projector, from the Adaptive and Abyssal Entropy Projector nodes). Nodes that stand in for a hullmod can't carry a reserving aura (`AuraNodeRulesTest`).
@@ -31,10 +32,46 @@ Flux capacity works as the ship's mana pool. Auras become stronger than they are
 | Non-beam energy weapons | `AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT`, `AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT` | this ship and allies |
 | Energy damage taken | `AURA_ENERGY_DAMAGE_TAKEN_PERCENT` | this ship and allies |
 | Missiles | `AURA_MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT`, `AURA_MISSILE_WEAPON_HEALTH_PERCENT` | this ship and allies |
+| Discipline | `AURA_FLUX_CAPACITY_PERCENT` | this ship and allies |
+| Anger | `AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT` | this ship and allies |
+| Wrath | `AURA_ADDED_KINETIC_DAMAGE_FLAT` | this ship and allies |
+| Hatred | `AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT` | this ship and allies |
+| Clarity | `AURA_FLUX_DISSIPATION_PERCENT` | this ship and allies |
+| Determination | `AURA_ARMOR_DAMAGE_TAKEN_PERCENT` | this ship and allies |
+| Vitality | `AURA_HULL_DAMAGE_TAKEN_PERCENT` | this ship and allies |
+| Haste | `AURA_TOP_SPEED_PERCENT`, `AURA_MANEUVERABILITY_PERCENT` | this ship and allies |
 
-The two d-mod effects are one aura, so Sanctified Scars costs the same integrated or not. Every reserving aura reserves 10% for now (placeholder).
+The two d-mod effects are one aura, so Sanctified Scars costs the same integrated or not. Every reserving aura reserves 10% for now (placeholder), except the unique aura items at 15-25%.
 
 Harmonic Tuning has no radius, so aura area of effect does nothing for it. Its "does not stack" rule stays.
+
+## Hull size scaling
+
+A fixed reservation share would let a frigate carry an aura for a whole fleet, so every reserving aura scales its strength with the source ship's hull size: the stored magnitude is the frigate value, times 1/2/3/4 for frigate/destroyer/cruiser/capital. Tooltips show the four values with slashes, as vanilla does. Wrath's low end stays at 1. Auxiliary Screen and Entropy Projector stay unscaled.
+
+| Aura | Frigate/destroyer/cruiser/capital |
+|---|---|
+| Discipline | 3/6/9/12% increased flux capacity |
+| Anger | 7/14/21/28 high explosive damage per second |
+| Wrath | 1 to 10/20/30/40 kinetic damage per second |
+| Hatred | 5/10/15/20% |
+| Clarity | 4/8/12/16% increased flux dissipation |
+| Determination | 2.5/5/7.5/10% reduced armor damage taken |
+| Vitality | 5/10/15/20% reduced hull damage taken |
+| Haste | 2.5/5/7.5/10% increased top speed, 2.5/5/7.5/10% increased maneuverability |
+| Networked Fire Control | 5/10/15/20% ballistic damage, 5/10/15/20% ballistic projectile speed |
+| Prismatic Cascade Emitter | 5/10/15/20% beam damage, 3/6/9/12% hard flux |
+| Cohesion Field Emitter | 12/24/36/48% projectile speed, 5/10/15/20% range |
+| Energy damage taken | 3/6/9/12% |
+| Missiles | 5/10/15/20% maneuverability, 5/10/15/20% hitpoints |
+| D-mod aura | 0.5/1/1.5/2% armor damage taken and 1/2/3/4% top speed for each d-mod |
+| Repair Coordinator | 0.6/1.2/1.8/2.4% |
+| Harmonic Tuning | 8/16/24/32% |
+| Terrifying Presence | 10/20/30/40% |
+| Rate of fire | 6/12/18/24% |
+| Disabled enemy damage | 8/16/24/32% |
+| Malfunction | 2/4/6/8% |
+| Gravity Drag | 3/6/9/12%, phased 5/10/15/20% |
 
 ## Reservation
 
@@ -76,6 +113,8 @@ The ship summary shows the total reserved share: "Flux Reservation: `<bad>35%</b
 
 ## Wheels (core volume, outer ring)
 
+The Networked Fire Control, Prismatic Cascade Emitter and Cohesion Field Emitter wheels were too strong for the core volume and became unique hull items (below); their rows stay here for reference.
+
 Each wheel runs from an outer ring node through two lead-ins to its notable. The lead-ins of an aura wheel give its stats to this ship only, at about half strength, and reserve nothing. Flavour text for the new notables is pending.
 
 | Wheel | Ring node | Lead-ins | Notable |
@@ -90,7 +129,29 @@ Each wheel runs from an outer ring node through two lead-ins to its notable. The
 | Reactor Signal Tuning | `affinity_7`, outward | Flux Reservation Efficiency (8%), Aura Area of Effect (8%) | 12% reservation efficiency, +200 area of effect |
 | Tuned Projector Housings | `affinity_10`, outward | Aura Effect (5%) twice | 10% reservation efficiency, 15% increased aura effect |
 
-Reactor hull items can also roll `FLUX_RESERVATION_EFFICIENCY_PERCENT` (prefix Partitioned), `AURA_AREA_OF_EFFECT_PERCENT` (suffix of the Halo) and `AURA_EFFECT_PERCENT` (suffix of Resonance).
+Reactor and Bridge hull items can also roll `FLUX_RESERVATION_EFFICIENCY_PERCENT` (prefix Partitioned), `AURA_AREA_OF_EFFECT_PERCENT` (suffix of the Halo) and `AURA_EFFECT_PERCENT` (suffix of Resonance).
+
+## Unique aura items
+
+Eleven unique hull items in the general drop pool, each in the socket that matches its stats: Discipline and Clarity in the Reactor; Anger, Wrath, Hatred and Prismatic Cascade Emitter in the Weapon Mount; Networked Fire Control in the Bridge; Cohesion Field Emitter in the Shield Generator; Determination in the Armor Plating; Vitality in the Crew Quarters; Haste in the Engine Room. Discipline, Anger, Wrath, Hatred, Clarity, Determination and Haste reserve 25% and Vitality 15%; these eight share the Prismatic Cascade Emitter starburst recoloured per aura and have blank descriptions the user will write. Networked Fire Control, Prismatic Cascade Emitter and Cohesion Field Emitter are the former wheel notables, reserve 10%, use their circular node icons and have no flavour yet.
+
+| Item | Line |
+|---|---|
+| Discipline | Nearby allies gain 3/6/9/12% increased flux capacity. |
+| Anger | Nearby allies' ballistic and energy weapons add 7/14/21/28 high explosive damage per second. This damage is scaled by the weapon's base DPS. |
+| Wrath | Nearby allies' ballistic and energy weapons add 1 to 10/20/30/40 kinetic damage per second. This damage is scaled by the weapon's base DPS. |
+| Hatred | Nearby allies' weapons deal extra fragmentation damage equal to 5/10/15/20% of each hit's damage. |
+| Networked Fire Control | Nearby allies gain 5/10/15/20% increased ballistic weapon damage. Nearby allies gain 5/10/15/20% increased ballistic weapon projectile speed. |
+| Prismatic Cascade Emitter | Nearby allies gain 5/10/15/20% increased beam weapon damage. Nearby allies deal 3/6/9/12% of their beam weapon damage to shields as hard flux. |
+| Cohesion Field Emitter | Nearby allies gain 12/24/36/48% increased non-beam energy weapon projectile speed. Nearby allies gain 5/10/15/20% increased non-beam energy weapon range. |
+| Clarity | Nearby allies gain 4/8/12/16% increased flux dissipation. |
+| Determination | Nearby allies gain 2.5/5/7.5/10% reduced armor damage taken. |
+| Vitality | Nearby allies gain 5/10/15/20% reduced hull damage taken. |
+| Haste | Nearby allies gain 2.5/5/7.5/10% increased top speed. Nearby allies gain 2.5/5/7.5/10% increased maneuverability. |
+
+Every weapon size adds the same amount. A shot's share is the damage per second times the weapon's base seconds between shots (damage per shot over damage per second), capped at 2 seconds. Beams add the per-second amount to their own damage per second. Missiles get no added damage but do gain Hatred's fragmentation. Wrath rolls a fresh value on every hit, with the low end fixed at 1.
+
+The added and extra damage joins the hit through the hit mix, so it lands as one hit. Weapon damage bonuses and increased damage of its own type scale it, and the target takes it with that type's shield, armor and hull multipliers.
 
 ## Steps
 
@@ -104,3 +165,6 @@ Reactor hull items can also roll `FLUX_RESERVATION_EFFICIENCY_PERCENT` (prefix P
 8. Done. Area of effect: `AURA_AREA_OF_EFFECT_FLAT` and the renamed `AURA_AREA_OF_EFFECT_PERCENT` in `AuraSkillEffect`, read in `AuraSourceListener.auraRange`; `AuraDescriptionTest`, the field tests.
 9. Done. Shared stat auras: `SharedStat` (the nine stats and how each applies), `SharedStatAuraListener` and `SharedStatAuraField` in `skills/skilleffect/aura`, beam hard flux through `BeamHardFluxListener.grant`; registered in `Aura`, rows in `aura_reservation.csv`; `SharedStatAuraFieldTest`.
 10. Done. The nine wheels above in `ship_skill_tree.json`, their types in `skill_types.json`, and the reactor modifiers in `item_modifiers.csv` and the `reactor_regulator` pools.
+11. Done. Unique Bridge auras: `SharedStat` `FLUX_CAPACITY`, `ADDED_HIGH_EXPLOSIVE_DAMAGE`, `ADDED_KINETIC_DAMAGE` and `EXTRA_FRAGMENTATION_DAMAGE`; the hit side in `AuraHitDamageListener` (flat adds through `HitMix.Hit.addDamage`, extra damage through `gainDamage`); strikecraft coverage in `SharedStatAuraField`, `AuxiliaryScreenField`, `HarmonicTuningField`, `RateOfFireAuraField` and `MalfunctionAuraField` (blacklisted auras keep ships-only checks); rows in `aura_reservation.csv`, `item_modifiers.csv` and `hull_items.csv`. Tests in `AuraHitDamageListenerTest`, `SharedStatAuraFieldTest`, `HitMixTest`, `HitConversionsTest` and `MixedHitBlenderTest`.
+12. Done. Hull size scaling: `AuraHullScale` (multipliers and the slash text), `AuraSourceListener.hullScaledStrength` read by every scaled listener, slash values in `AuraSkillEffect`; magnitudes rebased to frigate values in `skill_types.json` and `item_modifiers.csv`. The three wheels removed from `ship_skill_tree.json` and `skill_types.json`, their notables added as `unique_networked_fire_control`, `unique_prismatic_cascade_emitter` and `unique_cohesion_field_emitter` in `hull_items.csv` with their modifiers in `item_modifiers.csv`. `AuraHullScaleTest`.
+13. Done. Clarity, Determination, Vitality and Haste: `SharedStat` `FLUX_DISSIPATION`, `ARMOR_DAMAGE_TAKEN`, `HULL_DAMAGE_TAKEN`, `TOP_SPEED` and `MANEUVERABILITY`, their effects in `AuraSkillEffect` and auras in `Aura`; rows in `aura_reservation.csv`, `item_modifiers.csv` and `hull_items.csv`. Tests in `SharedStatAuraFieldTest`.

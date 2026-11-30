@@ -21,7 +21,7 @@ final class GravityDragListener extends AuraSourceListener {
         if (ownerShip.isRetreating()) {
             return 0f;
         }
-        float percent = strength(TIMEFLOW_PERCENT_KEY);
-        return ownerShip.isPhased() ? percent * PHASED_MULT + strength(PHASED_TIMEFLOW_PERCENT_KEY) : percent;
+        float percent = hullScaledStrength(TIMEFLOW_PERCENT_KEY);
+        return ownerShip.isPhased() ? percent * PHASED_MULT + hullScaledStrength(PHASED_TIMEFLOW_PERCENT_KEY) : percent;
     }
 }
