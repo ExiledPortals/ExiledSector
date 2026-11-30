@@ -10,6 +10,7 @@ import exiledsector.items.hull.HullItem;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.ItemRoller;
+import exiledsector.items.modifier.ModifierIdAliases;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
@@ -105,6 +106,21 @@ class ItemNamesTest {
         assertEquals("Dissipation command suite", name("military_bridge", 1L, List.of(DISSIPATION, ARMOR)).title());
         assertEquals("Command suite of Fortitude",
                 name("military_bridge", 1L, List.of(new RolledLine("REMOVED_EFFECT", 1f), HULL)).title());
+    }
+
+    @Test
+    void aFrozenWordWhoseModifierWasRenamedKeepsItsWord() throws Exception {
+        ModifierIdAliases.register(new JSONArray().put(new JSONObject().put("alias", "HULL_MULT_OLD_SECTION").put("id", "HULL_MULT")));
+        ItemDefinition definition = ItemDefinitions.get("military_bridge");
+
+        try {
+            ItemName name = ItemNames.render(definition, definition.kind(), TestItems.explicits(definition, List.of(DISSIPATION, SHIELDING)),
+                    new FrozenName("FLUX_DISSIPATION_MULT", "HULL_MULT_OLD_SECTION", null, null));
+
+            assertEquals("Vent-efficient command suite of Fortitude", name.title());
+        } finally {
+            ModifierIdAliases.clear();
+        }
     }
 
     @Test

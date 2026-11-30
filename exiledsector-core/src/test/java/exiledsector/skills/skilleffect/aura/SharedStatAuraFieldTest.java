@@ -62,6 +62,20 @@ class SharedStatAuraFieldTest {
     }
 
     @Test
+    void increasedAuraEffectMakesASourceTheStrongestOverTheSameAuraWithoutIt() {
+        ShipAPI boostedShip = ship(0, new Vector2f(), Map.of(DAMAGE.magnitudeKey(), 10f, AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 20f));
+        ShipAPI plainShip = ship(0, new Vector2f(), Map.of(DAMAGE.magnitudeKey(), 10f));
+        ShipAPI ally = ship(0, new Vector2f(), Map.of());
+
+        Map<ShipAPI, Float> bonuses = SharedStatAuraField.strongestPerCoveredShip(List.of(auraSource(plainShip), auraSource(boostedShip)),
+                among(boostedShip, plainShip, ally), DAMAGE);
+
+        assertEquals(12f, bonuses.get(boostedShip), EPSILON);
+        assertEquals(12f, bonuses.get(plainShip), EPSILON);
+        assertEquals(12f, bonuses.get(ally), EPSILON);
+    }
+
+    @Test
     void eachStatOfAnAuraOnlyCountsSourcesThatCarryIt() {
         ShipAPI sourceShip = ship(0, new Vector2f(), Map.of(DAMAGE.magnitudeKey(), 10f));
 

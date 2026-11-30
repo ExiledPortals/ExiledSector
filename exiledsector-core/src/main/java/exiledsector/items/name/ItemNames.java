@@ -6,6 +6,7 @@ import exiledsector.items.ItemType;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRarity;
+import exiledsector.items.modifier.ModifierIdAliases;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.Modifier;
@@ -163,7 +164,7 @@ public final class ItemNames {
         if (frozenModifierId == null) {
             return null;
         }
-        String word = modifierName(definition, frozenModifierId, slot);
+        String word = modifierName(definition, ModifierIdAliases.currentId(frozenModifierId), slot);
         return word != null ? word : modifierName(definition, firstInSlot(definition, modifiers, slot), slot);
     }
 
