@@ -1846,6 +1846,12 @@ effect|FLUX_RESERVATION_EFFICIENCY_PERCENT|12.5	0	<good>12.5%</good> increased f
 effect|FLUX_RESERVATION_EFFICIENCY_PERCENT|100.0	0	<good>100%</good> increased flux reservation efficiency.
 effect|FLUX_RESERVATION_EFFICIENCY_PERCENT|-10.0	0	<bad>10%</bad> reduced flux reservation efficiency.
 effect|FLUX_RESERVATION_EFFICIENCY_PERCENT|-12.5	0	<bad>12.5%</bad> reduced flux reservation efficiency.
+effect|FLUX_RESERVATION_EFFICIENCY_PERCENT_PER_MIDLINE_AFFINITY|1.0	0	<good>1%</good> increased flux reservation efficiency for every <hl>5</hl> Midline Affinity.
+effect|FLUX_RESERVATION_EFFICIENCY_PERCENT_PER_MIDLINE_AFFINITY|10.0	0	<good>10%</good> increased flux reservation efficiency for every <hl>5</hl> Midline Affinity.
+effect|FLUX_RESERVATION_EFFICIENCY_PERCENT_PER_MIDLINE_AFFINITY|12.5	0	<good>12.5%</good> increased flux reservation efficiency for every <hl>5</hl> Midline Affinity.
+effect|FLUX_RESERVATION_EFFICIENCY_PERCENT_PER_MIDLINE_AFFINITY|100.0	0	<good>100%</good> increased flux reservation efficiency for every <hl>5</hl> Midline Affinity.
+effect|FLUX_RESERVATION_EFFICIENCY_PERCENT_PER_MIDLINE_AFFINITY|-10.0	0	<bad>10%</bad> reduced flux reservation efficiency for every <hl>5</hl> Midline Affinity.
+effect|FLUX_RESERVATION_EFFICIENCY_PERCENT_PER_MIDLINE_AFFINITY|-12.5	0	<bad>12.5%</bad> reduced flux reservation efficiency for every <hl>5</hl> Midline Affinity.
 effect|FRAGMENTATION_ARMOR_HULL_DAMAGE_TAKEN_PERCENT|1.0	1	<good>1%</good> increased fragmentation damage taken by armor and hull.
 effect|FRAGMENTATION_ARMOR_HULL_DAMAGE_TAKEN_PERCENT|10.0	1	<good>10%</good> increased fragmentation damage taken by armor and hull.
 effect|FRAGMENTATION_ARMOR_HULL_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased fragmentation damage taken by armor and hull.
@@ -2962,6 +2968,18 @@ effect|NON_MISSILE_WEAPON_RANGE_CAP_FLAT|12.5	0	Non-missile weapon range can't e
 effect|NON_MISSILE_WEAPON_RANGE_CAP_FLAT|100.0	0	Non-missile weapon range can't exceed <bad>100</bad> su.
 effect|NON_MISSILE_WEAPON_RANGE_CAP_FLAT|-10.0	0	Non-missile weapon range can't exceed <bad>-10</bad> su.
 effect|NON_MISSILE_WEAPON_RANGE_CAP_FLAT|-12.5	0	Non-missile weapon range can't exceed <bad>-12.5</bad> su.
+effect|NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT|1.0	0	<good>1%</good> increased non-point-defense weapon damage.
+effect|NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT|10.0	0	<good>10%</good> increased non-point-defense weapon damage.
+effect|NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT|12.5	0	<good>12.5%</good> increased non-point-defense weapon damage.
+effect|NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT|100.0	0	<good>100%</good> increased non-point-defense weapon damage.
+effect|NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT|-10.0	0	<good>-10%</good> increased non-point-defense weapon damage.
+effect|NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT|-12.5	0	<good>-12.5%</good> increased non-point-defense weapon damage.
+effect|NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT_PER_MIDLINE_AFFINITY|1.0	0	<good>1%</good> increased non-point-defense weapon damage for every <hl>5</hl> Midline Affinity.
+effect|NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT_PER_MIDLINE_AFFINITY|10.0	0	<good>10%</good> increased non-point-defense weapon damage for every <hl>5</hl> Midline Affinity.
+effect|NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT_PER_MIDLINE_AFFINITY|12.5	0	<good>12.5%</good> increased non-point-defense weapon damage for every <hl>5</hl> Midline Affinity.
+effect|NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT_PER_MIDLINE_AFFINITY|100.0	0	<good>100%</good> increased non-point-defense weapon damage for every <hl>5</hl> Midline Affinity.
+effect|NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT_PER_MIDLINE_AFFINITY|-10.0	0	<bad>10%</bad> reduced non-point-defense weapon damage for every <hl>5</hl> Midline Affinity.
+effect|NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT_PER_MIDLINE_AFFINITY|-12.5	0	<bad>12.5%</bad> reduced non-point-defense weapon damage for every <hl>5</hl> Midline Affinity.
 effect|NO_PHASE_UPKEEP_NEAR_WRECK_CAPPED_RANGE|1.0	0	No phase cloak flux upkeep while within <good>1</good> su of a wreck, for up to <hl>5</hl> seconds each time this ship phases.
 effect|NO_PHASE_UPKEEP_NEAR_WRECK_CAPPED_RANGE|10.0	0	No phase cloak flux upkeep while within <good>10</good> su of a wreck, for up to <hl>5</hl> seconds each time this ship phases.
 effect|NO_PHASE_UPKEEP_NEAR_WRECK_CAPPED_RANGE|12.5	0	No phase cloak flux upkeep while within <good>12.5</good> su of a wreck, for up to <hl>5</hl> seconds each time this ship phases.

@@ -162,6 +162,8 @@ Three unique Bridge items change auras instead of granting one, and reserve noth
 | Champion of the Cause | 20% increased flux reservation efficiency. 15% increased effect of auras from this ship. |
 | Sovereignty | 50% increased area of effect of auras from this ship. 20% increased flux reservation efficiency. |
 
+The unique Armor Plating item The Golden Rule turns a Midline ship into an escort: for every 5 Midline Affinity it grants 1% increased flux reservation efficiency and 1% reduced non-point-defense weapon damage. The damage line is `NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT` (`NonPointDefenseDamageListener`, skipping weapons with the PD or PD_ONLY hint, which includes weapons a node reclassified as point defense).
+
 The added and extra damage joins the hit through the hit mix, so it lands as one hit. Weapon damage bonuses and increased damage of its own type scale it, and the target takes it with that type's shield, armor and hull multipliers.
 
 ## Steps

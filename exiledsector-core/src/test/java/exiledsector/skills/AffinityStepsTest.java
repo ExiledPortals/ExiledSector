@@ -1,6 +1,7 @@
 package exiledsector.skills;
 
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
 import exiledsector.skills.skilleffect.battle.BattleSkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
@@ -9,6 +10,7 @@ import exiledsector.skills.skilleffect.logistics.LogisticsSkillEffect;
 import exiledsector.skills.skilleffect.movement.MovementSkillEffect;
 import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
+import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import org.junit.jupiter.api.Test;
 
 import java.util.LinkedHashMap;
@@ -52,6 +54,17 @@ class AffinityStepsTest {
                 scaled(List.of(item, node(LOW_TECH, 25f), node(HIGH_TECH, 9f))));
         assertEquals(Map.of(FighterSkillEffect.FIGHTER_DAMAGE_TAKEN_MULT, -1f), scaled(List.of(item, node(HIGH_TECH, 9f), node(MIDLINE, 6f))));
         assertEquals(Map.of(), scaled(List.of(item, node(LOW_TECH, 9f))));
+    }
+
+    @Test
+    void theGoldenRuleTradesNonPointDefenseDamageForReservationEfficiencyEveryFiveMidlineAffinity() {
+        EffectContribution item = EffectContribution.scaledPermanent("item", "item_", List.of(
+                new SkillTypeEffect(SpecialSkillEffect.FLUX_RESERVATION_EFFICIENCY_PERCENT_PER_MIDLINE_AFFINITY, 1f),
+                new SkillTypeEffect(SpecialSkillEffect.NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT_PER_MIDLINE_AFFINITY, -1f)));
+
+        assertEquals(Map.of(AuraSkillEffect.FLUX_RESERVATION_EFFICIENCY_PERCENT, 7f, WeaponSkillEffect.NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT, -7f),
+                scaled(List.of(item, node(MIDLINE, 37f), node(LOW_TECH, 40f))));
+        assertEquals(Map.of(), scaled(List.of(item, node(MIDLINE, 4f))));
     }
 
     @Test

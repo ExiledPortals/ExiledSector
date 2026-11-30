@@ -130,6 +130,8 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
     },
     SHARED_TARGET_DAMAGE_PERCENT(listener(SharedTargetDamageListener.DAMAGE_PERCENT_KEY, SharedTargetDamageListener.class,
             SharedTargetDamageListener::new)),
+    NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT(listener(NonPointDefenseDamageListener.DAMAGE_PERCENT_KEY, NonPointDefenseDamageListener.class,
+            NonPointDefenseDamageListener::new)),
     EMP_DAMAGE_PERCENT(listener(EmpDamageListener.EMP_INCREASED_PERCENT_KEY, EmpDamageListener.class, EmpDamageListener::new)),
     EMP_DAMAGE_MULT(listener(EmpDamageListener.EMP_MORE_PERCENT_KEY, EmpDamageListener.class, EmpDamageListener::new)),
     KINETIC_DAMAGE_PERCENT(damageType(DamageTypeListener.KINETIC_PERCENT_KEY, "stat.kineticDamage")),

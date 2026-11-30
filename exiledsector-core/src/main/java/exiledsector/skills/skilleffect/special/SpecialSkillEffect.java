@@ -9,6 +9,7 @@ import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.skills.skilleffect.EffectBacking;
 import exiledsector.skills.skilleffect.EffectText;
 import exiledsector.skills.skilleffect.StatMode;
+import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
 import exiledsector.skills.skilleffect.battle.BattleSkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
@@ -17,6 +18,7 @@ import exiledsector.skills.skilleffect.shipsystem.ShipSystemSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
+import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
 
 import java.util.List;
@@ -137,6 +139,10 @@ public enum SpecialSkillEffect implements BackedSkillEffect {
             ScopedWeaponEffect.find(WeaponStatFamily.RATE_OF_FIRE, WeaponScope.ALL, StatMode.PERCENT))),
     SHIELD_PIERCE_CHANCE_PERCENT_PER_MIDLINE_AFFINITY(new AffinityScaling(AffinityScaling.Filter.MIDLINE, AffinityScaling.LARGE_STEP,
             ShieldSkillEffect.SHIELD_PIERCE_CHANCE_PERCENT)),
+    FLUX_RESERVATION_EFFICIENCY_PERCENT_PER_MIDLINE_AFFINITY(new AffinityScaling(AffinityScaling.Filter.MIDLINE, AffinityScaling.SMALL_STEP,
+            AuraSkillEffect.FLUX_RESERVATION_EFFICIENCY_PERCENT)),
+    NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT_PER_MIDLINE_AFFINITY(new AffinityScaling(AffinityScaling.Filter.MIDLINE, AffinityScaling.SMALL_STEP,
+            WeaponSkillEffect.NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT)),
     ARMOR_PERCENT_PER_LOW_TECH_AFFINITY(new AffinityScaling(AffinityScaling.Filter.LOW_TECH, AffinityScaling.LARGE_STEP, DefenseSkillEffect.ARMOR_PERCENT)),
     ARMOR_PERCENT_PER_HIGH_TECH_AFFINITY(new AffinityScaling(AffinityScaling.Filter.HIGH_TECH, AffinityScaling.LARGE_STEP, DefenseSkillEffect.ARMOR_PERCENT)),
     WEAPON_RANGE_PERCENT_PER_AFFINITY(new AffinityScaling(AffinityScaling.Filter.ALL, AffinityScaling.LARGE_STEP,
