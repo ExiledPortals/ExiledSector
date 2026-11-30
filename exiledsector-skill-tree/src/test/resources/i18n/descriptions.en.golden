@@ -3196,6 +3196,18 @@ effect|PHASE_CLOAK_ACTIVATION_COST_MULT|12.5	1	<good>12.5%</good> more phase clo
 effect|PHASE_CLOAK_ACTIVATION_COST_MULT|100.0	1	<good>100%</good> more phase cloak activation cost.
 effect|PHASE_CLOAK_ACTIVATION_COST_MULT|-10.0	1	<bad>10%</bad> less phase cloak activation cost.
 effect|PHASE_CLOAK_ACTIVATION_COST_MULT|-12.5	1	<bad>12.5%</bad> less phase cloak activation cost.
+effect|PHASE_CLOAK_ACTIVATION_COST_PERCENT|1.0	1	<good>1%</good> increased phase cloak activation cost.
+effect|PHASE_CLOAK_ACTIVATION_COST_PERCENT|10.0	1	<good>10%</good> increased phase cloak activation cost.
+effect|PHASE_CLOAK_ACTIVATION_COST_PERCENT|12.5	1	<good>12.5%</good> increased phase cloak activation cost.
+effect|PHASE_CLOAK_ACTIVATION_COST_PERCENT|100.0	1	<good>100%</good> increased phase cloak activation cost.
+effect|PHASE_CLOAK_ACTIVATION_COST_PERCENT|-10.0	1	<bad>10%</bad> reduced phase cloak activation cost.
+effect|PHASE_CLOAK_ACTIVATION_COST_PERCENT|-12.5	1	<bad>12.5%</bad> reduced phase cloak activation cost.
+effect|PHASE_CLOAK_ACTIVATION_COST_PERCENT_PER_HIGH_TECH_AFFINITY|1.0	1	<good>1%</good> increased phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+effect|PHASE_CLOAK_ACTIVATION_COST_PERCENT_PER_HIGH_TECH_AFFINITY|10.0	1	<good>10%</good> increased phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+effect|PHASE_CLOAK_ACTIVATION_COST_PERCENT_PER_HIGH_TECH_AFFINITY|12.5	1	<good>12.5%</good> increased phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+effect|PHASE_CLOAK_ACTIVATION_COST_PERCENT_PER_HIGH_TECH_AFFINITY|100.0	1	<good>100%</good> increased phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+effect|PHASE_CLOAK_ACTIVATION_COST_PERCENT_PER_HIGH_TECH_AFFINITY|-10.0	1	<bad>10%</bad> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+effect|PHASE_CLOAK_ACTIVATION_COST_PERCENT_PER_HIGH_TECH_AFFINITY|-12.5	1	<bad>12.5%</bad> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
 effect|PHASE_CLOAK_COOLDOWN_PERCENT|1.0	1	<good>1%</good> increased phase cloak cooldown.
 effect|PHASE_CLOAK_COOLDOWN_PERCENT|10.0	1	<good>10%</good> increased phase cloak cooldown.
 effect|PHASE_CLOAK_COOLDOWN_PERCENT|12.5	1	<good>12.5%</good> increased phase cloak cooldown.
@@ -3214,6 +3226,18 @@ effect|PHASE_CLOAK_UPKEEP_COST_MULT|12.5	1	<good>12.5%</good> more phase cloak f
 effect|PHASE_CLOAK_UPKEEP_COST_MULT|100.0	1	<good>100%</good> more phase cloak flux upkeep.
 effect|PHASE_CLOAK_UPKEEP_COST_MULT|-10.0	1	<bad>10%</bad> less phase cloak flux upkeep.
 effect|PHASE_CLOAK_UPKEEP_COST_MULT|-12.5	1	<bad>12.5%</bad> less phase cloak flux upkeep.
+effect|PHASE_CLOAK_UPKEEP_COST_PERCENT|1.0	1	<good>1%</good> increased phase cloak flux upkeep.
+effect|PHASE_CLOAK_UPKEEP_COST_PERCENT|10.0	1	<good>10%</good> increased phase cloak flux upkeep.
+effect|PHASE_CLOAK_UPKEEP_COST_PERCENT|12.5	1	<good>12.5%</good> increased phase cloak flux upkeep.
+effect|PHASE_CLOAK_UPKEEP_COST_PERCENT|100.0	1	<good>100%</good> increased phase cloak flux upkeep.
+effect|PHASE_CLOAK_UPKEEP_COST_PERCENT|-10.0	1	<bad>10%</bad> reduced phase cloak flux upkeep.
+effect|PHASE_CLOAK_UPKEEP_COST_PERCENT|-12.5	1	<bad>12.5%</bad> reduced phase cloak flux upkeep.
+effect|PHASE_CLOAK_UPKEEP_COST_PERCENT_PER_HIGH_TECH_AFFINITY|1.0	1	<good>1%</good> increased phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+effect|PHASE_CLOAK_UPKEEP_COST_PERCENT_PER_HIGH_TECH_AFFINITY|10.0	1	<good>10%</good> increased phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+effect|PHASE_CLOAK_UPKEEP_COST_PERCENT_PER_HIGH_TECH_AFFINITY|12.5	1	<good>12.5%</good> increased phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+effect|PHASE_CLOAK_UPKEEP_COST_PERCENT_PER_HIGH_TECH_AFFINITY|100.0	1	<good>100%</good> increased phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+effect|PHASE_CLOAK_UPKEEP_COST_PERCENT_PER_HIGH_TECH_AFFINITY|-10.0	1	<bad>10%</bad> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+effect|PHASE_CLOAK_UPKEEP_COST_PERCENT_PER_HIGH_TECH_AFFINITY|-12.5	1	<bad>12.5%</bad> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
 effect|PHASE_CLOAK_UPKEEP_WITHOUT_CAPTAIN_MULT|1.0	1	<good>1%</good> more phase cloak flux upkeep while this ship has no captain.
 effect|PHASE_CLOAK_UPKEEP_WITHOUT_CAPTAIN_MULT|10.0	1	<good>10%</good> more phase cloak flux upkeep while this ship has no captain.
 effect|PHASE_CLOAK_UPKEEP_WITHOUT_CAPTAIN_MULT|12.5	1	<good>12.5%</good> more phase cloak flux upkeep while this ship has no captain.
@@ -7888,59 +7912,61 @@ integrated|disintegration|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|disintegration|CRUISER|1	0	Energy weapon hits on armor strip an additional <builtIn>30%</builtIn> of the hit's damage from the armor around the impact over <hl>5</hl> seconds.
 integrated|disintegration|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|disintegration|CAPITAL_SHIP|1	0	Energy weapon hits on armor strip an additional <builtIn>30%</builtIn> of the hit's damage from the armor around the impact over <hl>5</hl> seconds.
-flavour|doctrine_alpha_grade_fire_control	0	Fire-control routines lifted from a Tri-Tachyon line ship, written by an alpha core that never meant to share them.
-type|doctrine_alpha_grade_fire_control|null|0	0	<good>50%</good> increased target leading accuracy of autofiring weapons.
+type|doctrine_alpha_grade_fire_control|null|0	0	<good>+5%</good> to critical strike chance with non-beam energy weapons.
 type|doctrine_alpha_grade_fire_control|null|1	0	<good>10%</good> increased energy weapon range.
-type|doctrine_alpha_grade_fire_control|FRIGATE|0	0	<good>50%</good> increased target leading accuracy of autofiring weapons.
+type|doctrine_alpha_grade_fire_control|FRIGATE|0	0	<good>+5%</good> to critical strike chance with non-beam energy weapons.
 type|doctrine_alpha_grade_fire_control|FRIGATE|1	0	<good>10%</good> increased energy weapon range.
-type|doctrine_alpha_grade_fire_control|DESTROYER|0	0	<good>50%</good> increased target leading accuracy of autofiring weapons.
+type|doctrine_alpha_grade_fire_control|DESTROYER|0	0	<good>+5%</good> to critical strike chance with non-beam energy weapons.
 type|doctrine_alpha_grade_fire_control|DESTROYER|1	0	<good>10%</good> increased energy weapon range.
-type|doctrine_alpha_grade_fire_control|CRUISER|0	0	<good>50%</good> increased target leading accuracy of autofiring weapons.
+type|doctrine_alpha_grade_fire_control|CRUISER|0	0	<good>+5%</good> to critical strike chance with non-beam energy weapons.
 type|doctrine_alpha_grade_fire_control|CRUISER|1	0	<good>10%</good> increased energy weapon range.
-type|doctrine_alpha_grade_fire_control|CAPITAL_SHIP|0	0	<good>50%</good> increased target leading accuracy of autofiring weapons.
+type|doctrine_alpha_grade_fire_control|CAPITAL_SHIP|0	0	<good>+5%</good> to critical strike chance with non-beam energy weapons.
 type|doctrine_alpha_grade_fire_control|CAPITAL_SHIP|1	0	<good>10%</good> increased energy weapon range.
-integrable|doctrine_alpha_grade_fire_control|null|0	0	<good>50%</good> increased target leading accuracy of autofiring weapons.
+integrable|doctrine_alpha_grade_fire_control|null|0	0	<good>+5%</good> to critical strike chance with non-beam energy weapons.
 integrable|doctrine_alpha_grade_fire_control|null|1	0	<good>10%</good> increased energy weapon range.
 integrable|doctrine_alpha_grade_fire_control|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_alpha_grade_fire_control|null|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_alpha_grade_fire_control|null|4	0	Instead grants <builtIn>15%</builtIn> increased energy weapon range.
-integrable|doctrine_alpha_grade_fire_control|FRIGATE|0	0	<good>50%</good> increased target leading accuracy of autofiring weapons.
+integrable|doctrine_alpha_grade_fire_control|null|4	0	Instead grants <builtIn>+8%</builtIn> to critical strike chance with non-beam energy weapons.
+integrable|doctrine_alpha_grade_fire_control|null|5	0	Instead grants <builtIn>15%</builtIn> increased energy weapon range.
+integrable|doctrine_alpha_grade_fire_control|FRIGATE|0	0	<good>+5%</good> to critical strike chance with non-beam energy weapons.
 integrable|doctrine_alpha_grade_fire_control|FRIGATE|1	0	<good>10%</good> increased energy weapon range.
 integrable|doctrine_alpha_grade_fire_control|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_alpha_grade_fire_control|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_alpha_grade_fire_control|FRIGATE|4	0	Instead grants <builtIn>15%</builtIn> increased energy weapon range.
-integrable|doctrine_alpha_grade_fire_control|DESTROYER|0	0	<good>50%</good> increased target leading accuracy of autofiring weapons.
+integrable|doctrine_alpha_grade_fire_control|FRIGATE|4	0	Instead grants <builtIn>+8%</builtIn> to critical strike chance with non-beam energy weapons.
+integrable|doctrine_alpha_grade_fire_control|FRIGATE|5	0	Instead grants <builtIn>15%</builtIn> increased energy weapon range.
+integrable|doctrine_alpha_grade_fire_control|DESTROYER|0	0	<good>+5%</good> to critical strike chance with non-beam energy weapons.
 integrable|doctrine_alpha_grade_fire_control|DESTROYER|1	0	<good>10%</good> increased energy weapon range.
 integrable|doctrine_alpha_grade_fire_control|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_alpha_grade_fire_control|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_alpha_grade_fire_control|DESTROYER|4	0	Instead grants <builtIn>15%</builtIn> increased energy weapon range.
-integrable|doctrine_alpha_grade_fire_control|CRUISER|0	0	<good>50%</good> increased target leading accuracy of autofiring weapons.
+integrable|doctrine_alpha_grade_fire_control|DESTROYER|4	0	Instead grants <builtIn>+8%</builtIn> to critical strike chance with non-beam energy weapons.
+integrable|doctrine_alpha_grade_fire_control|DESTROYER|5	0	Instead grants <builtIn>15%</builtIn> increased energy weapon range.
+integrable|doctrine_alpha_grade_fire_control|CRUISER|0	0	<good>+5%</good> to critical strike chance with non-beam energy weapons.
 integrable|doctrine_alpha_grade_fire_control|CRUISER|1	0	<good>10%</good> increased energy weapon range.
 integrable|doctrine_alpha_grade_fire_control|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_alpha_grade_fire_control|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_alpha_grade_fire_control|CRUISER|4	0	Instead grants <builtIn>15%</builtIn> increased energy weapon range.
-integrable|doctrine_alpha_grade_fire_control|CAPITAL_SHIP|0	0	<good>50%</good> increased target leading accuracy of autofiring weapons.
+integrable|doctrine_alpha_grade_fire_control|CRUISER|4	0	Instead grants <builtIn>+8%</builtIn> to critical strike chance with non-beam energy weapons.
+integrable|doctrine_alpha_grade_fire_control|CRUISER|5	0	Instead grants <builtIn>15%</builtIn> increased energy weapon range.
+integrable|doctrine_alpha_grade_fire_control|CAPITAL_SHIP|0	0	<good>+5%</good> to critical strike chance with non-beam energy weapons.
 integrable|doctrine_alpha_grade_fire_control|CAPITAL_SHIP|1	0	<good>10%</good> increased energy weapon range.
 integrable|doctrine_alpha_grade_fire_control|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_alpha_grade_fire_control|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_alpha_grade_fire_control|CAPITAL_SHIP|4	0	Instead grants <builtIn>15%</builtIn> increased energy weapon range.
+integrable|doctrine_alpha_grade_fire_control|CAPITAL_SHIP|4	0	Instead grants <builtIn>+8%</builtIn> to critical strike chance with non-beam energy weapons.
+integrable|doctrine_alpha_grade_fire_control|CAPITAL_SHIP|5	0	Instead grants <builtIn>15%</builtIn> increased energy weapon range.
 integrated|doctrine_alpha_grade_fire_control|null|0	0	<builtIn>Integrated</builtIn>
-integrated|doctrine_alpha_grade_fire_control|null|1	0	<good>50%</good> increased target leading accuracy of autofiring weapons.
+integrated|doctrine_alpha_grade_fire_control|null|1	0	<builtIn>+8%</builtIn> to critical strike chance with non-beam energy weapons.
 integrated|doctrine_alpha_grade_fire_control|null|2	0	<builtIn>15%</builtIn> increased energy weapon range.
 integrated|doctrine_alpha_grade_fire_control|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|doctrine_alpha_grade_fire_control|FRIGATE|1	0	<good>50%</good> increased target leading accuracy of autofiring weapons.
+integrated|doctrine_alpha_grade_fire_control|FRIGATE|1	0	<builtIn>+8%</builtIn> to critical strike chance with non-beam energy weapons.
 integrated|doctrine_alpha_grade_fire_control|FRIGATE|2	0	<builtIn>15%</builtIn> increased energy weapon range.
 integrated|doctrine_alpha_grade_fire_control|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|doctrine_alpha_grade_fire_control|DESTROYER|1	0	<good>50%</good> increased target leading accuracy of autofiring weapons.
+integrated|doctrine_alpha_grade_fire_control|DESTROYER|1	0	<builtIn>+8%</builtIn> to critical strike chance with non-beam energy weapons.
 integrated|doctrine_alpha_grade_fire_control|DESTROYER|2	0	<builtIn>15%</builtIn> increased energy weapon range.
 integrated|doctrine_alpha_grade_fire_control|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|doctrine_alpha_grade_fire_control|CRUISER|1	0	<good>50%</good> increased target leading accuracy of autofiring weapons.
+integrated|doctrine_alpha_grade_fire_control|CRUISER|1	0	<builtIn>+8%</builtIn> to critical strike chance with non-beam energy weapons.
 integrated|doctrine_alpha_grade_fire_control|CRUISER|2	0	<builtIn>15%</builtIn> increased energy weapon range.
 integrated|doctrine_alpha_grade_fire_control|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|doctrine_alpha_grade_fire_control|CAPITAL_SHIP|1	0	<good>50%</good> increased target leading accuracy of autofiring weapons.
+integrated|doctrine_alpha_grade_fire_control|CAPITAL_SHIP|1	0	<builtIn>+8%</builtIn> to critical strike chance with non-beam energy weapons.
 integrated|doctrine_alpha_grade_fire_control|CAPITAL_SHIP|2	0	<builtIn>15%</builtIn> increased energy weapon range.
-flavour|doctrine_black_ledger_coil_tuning	0	Maintenance notes recovered from a Tri-Tachyon phase frigate's wreck, filed under a cost center that officially does not exist, show the crew how to slip this ship's coils into p-space cheaply and shed heat while it waits there.
-flavourAutomated|doctrine_black_ledger_coil_tuning	0	Maintenance notes recovered from a Tri-Tachyon phase frigate's wreck, filed under a cost center that officially does not exist, show the refit crew how to slip this ship's coils into p-space cheaply and shed heat while it waits there.
 type|doctrine_black_ledger_coil_tuning|null|0	1	<bad>25%</bad> less phase cloak activation cost.
 type|doctrine_black_ledger_coil_tuning|null|1	0	<good>25%</good> increased flux dissipation while phased.
 type|doctrine_black_ledger_coil_tuning|FRIGATE|0	1	<bad>25%</bad> less phase cloak activation cost.
@@ -8094,58 +8120,71 @@ integrated|doctrine_cold_logic|CRUISER|2	0	<builtIn>15%</builtIn> increased maxi
 integrated|doctrine_cold_logic|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_cold_logic|CAPITAL_SHIP|1	1	<bad>25%</bad> less rate of combat readiness loss from extended deployment.
 integrated|doctrine_cold_logic|CAPITAL_SHIP|2	0	<builtIn>15%</builtIn> increased maximum combat readiness.
-flavour|doctrine_escrowed_emitters	0	Tri-Tachyon sells its shield emitters with firmware locked behind subscription keys. A crew that cracks the lock on a salvaged emitter finds the full rated performance sitting under it.
-flavourAutomated|doctrine_escrowed_emitters	0	Tri-Tachyon sells its shield emitters with firmware locked behind subscription keys. The ship's core breaks the lock on a salvaged emitter by brute force and finds the full rated performance sitting under it.
 type|doctrine_escrowed_emitters|null|0	1	<bad>10%</bad> less damage taken by shields.
 type|doctrine_escrowed_emitters|null|1	1	<bad>25%</bad> less shield flux upkeep.
+type|doctrine_escrowed_emitters|null|2	1	<bad>25%</bad> less phase cloak flux upkeep.
 type|doctrine_escrowed_emitters|FRIGATE|0	1	<bad>10%</bad> less damage taken by shields.
 type|doctrine_escrowed_emitters|FRIGATE|1	1	<bad>25%</bad> less shield flux upkeep.
+type|doctrine_escrowed_emitters|FRIGATE|2	1	<bad>25%</bad> less phase cloak flux upkeep.
 type|doctrine_escrowed_emitters|DESTROYER|0	1	<bad>10%</bad> less damage taken by shields.
 type|doctrine_escrowed_emitters|DESTROYER|1	1	<bad>25%</bad> less shield flux upkeep.
+type|doctrine_escrowed_emitters|DESTROYER|2	1	<bad>25%</bad> less phase cloak flux upkeep.
 type|doctrine_escrowed_emitters|CRUISER|0	1	<bad>10%</bad> less damage taken by shields.
 type|doctrine_escrowed_emitters|CRUISER|1	1	<bad>25%</bad> less shield flux upkeep.
+type|doctrine_escrowed_emitters|CRUISER|2	1	<bad>25%</bad> less phase cloak flux upkeep.
 type|doctrine_escrowed_emitters|CAPITAL_SHIP|0	1	<bad>10%</bad> less damage taken by shields.
 type|doctrine_escrowed_emitters|CAPITAL_SHIP|1	1	<bad>25%</bad> less shield flux upkeep.
+type|doctrine_escrowed_emitters|CAPITAL_SHIP|2	1	<bad>25%</bad> less phase cloak flux upkeep.
 integrable|doctrine_escrowed_emitters|null|0	1	<bad>10%</bad> less damage taken by shields.
 integrable|doctrine_escrowed_emitters|null|1	1	<bad>25%</bad> less shield flux upkeep.
-integrable|doctrine_escrowed_emitters|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_escrowed_emitters|null|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_escrowed_emitters|null|4	1	Instead grants <builtIn>15%</builtIn> less damage taken by shields.
+integrable|doctrine_escrowed_emitters|null|2	1	<bad>25%</bad> less phase cloak flux upkeep.
+integrable|doctrine_escrowed_emitters|null|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_escrowed_emitters|null|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_escrowed_emitters|null|5	1	Instead grants <builtIn>15%</builtIn> less damage taken by shields.
 integrable|doctrine_escrowed_emitters|FRIGATE|0	1	<bad>10%</bad> less damage taken by shields.
 integrable|doctrine_escrowed_emitters|FRIGATE|1	1	<bad>25%</bad> less shield flux upkeep.
-integrable|doctrine_escrowed_emitters|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_escrowed_emitters|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_escrowed_emitters|FRIGATE|4	1	Instead grants <builtIn>15%</builtIn> less damage taken by shields.
+integrable|doctrine_escrowed_emitters|FRIGATE|2	1	<bad>25%</bad> less phase cloak flux upkeep.
+integrable|doctrine_escrowed_emitters|FRIGATE|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_escrowed_emitters|FRIGATE|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_escrowed_emitters|FRIGATE|5	1	Instead grants <builtIn>15%</builtIn> less damage taken by shields.
 integrable|doctrine_escrowed_emitters|DESTROYER|0	1	<bad>10%</bad> less damage taken by shields.
 integrable|doctrine_escrowed_emitters|DESTROYER|1	1	<bad>25%</bad> less shield flux upkeep.
-integrable|doctrine_escrowed_emitters|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_escrowed_emitters|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_escrowed_emitters|DESTROYER|4	1	Instead grants <builtIn>15%</builtIn> less damage taken by shields.
+integrable|doctrine_escrowed_emitters|DESTROYER|2	1	<bad>25%</bad> less phase cloak flux upkeep.
+integrable|doctrine_escrowed_emitters|DESTROYER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_escrowed_emitters|DESTROYER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_escrowed_emitters|DESTROYER|5	1	Instead grants <builtIn>15%</builtIn> less damage taken by shields.
 integrable|doctrine_escrowed_emitters|CRUISER|0	1	<bad>10%</bad> less damage taken by shields.
 integrable|doctrine_escrowed_emitters|CRUISER|1	1	<bad>25%</bad> less shield flux upkeep.
-integrable|doctrine_escrowed_emitters|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_escrowed_emitters|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_escrowed_emitters|CRUISER|4	1	Instead grants <builtIn>15%</builtIn> less damage taken by shields.
+integrable|doctrine_escrowed_emitters|CRUISER|2	1	<bad>25%</bad> less phase cloak flux upkeep.
+integrable|doctrine_escrowed_emitters|CRUISER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_escrowed_emitters|CRUISER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_escrowed_emitters|CRUISER|5	1	Instead grants <builtIn>15%</builtIn> less damage taken by shields.
 integrable|doctrine_escrowed_emitters|CAPITAL_SHIP|0	1	<bad>10%</bad> less damage taken by shields.
 integrable|doctrine_escrowed_emitters|CAPITAL_SHIP|1	1	<bad>25%</bad> less shield flux upkeep.
-integrable|doctrine_escrowed_emitters|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_escrowed_emitters|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_escrowed_emitters|CAPITAL_SHIP|4	1	Instead grants <builtIn>15%</builtIn> less damage taken by shields.
+integrable|doctrine_escrowed_emitters|CAPITAL_SHIP|2	1	<bad>25%</bad> less phase cloak flux upkeep.
+integrable|doctrine_escrowed_emitters|CAPITAL_SHIP|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_escrowed_emitters|CAPITAL_SHIP|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_escrowed_emitters|CAPITAL_SHIP|5	1	Instead grants <builtIn>15%</builtIn> less damage taken by shields.
 integrated|doctrine_escrowed_emitters|null|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_escrowed_emitters|null|1	1	<builtIn>15%</builtIn> less damage taken by shields.
 integrated|doctrine_escrowed_emitters|null|2	1	<bad>25%</bad> less shield flux upkeep.
+integrated|doctrine_escrowed_emitters|null|3	1	<bad>25%</bad> less phase cloak flux upkeep.
 integrated|doctrine_escrowed_emitters|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_escrowed_emitters|FRIGATE|1	1	<builtIn>15%</builtIn> less damage taken by shields.
 integrated|doctrine_escrowed_emitters|FRIGATE|2	1	<bad>25%</bad> less shield flux upkeep.
+integrated|doctrine_escrowed_emitters|FRIGATE|3	1	<bad>25%</bad> less phase cloak flux upkeep.
 integrated|doctrine_escrowed_emitters|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_escrowed_emitters|DESTROYER|1	1	<builtIn>15%</builtIn> less damage taken by shields.
 integrated|doctrine_escrowed_emitters|DESTROYER|2	1	<bad>25%</bad> less shield flux upkeep.
+integrated|doctrine_escrowed_emitters|DESTROYER|3	1	<bad>25%</bad> less phase cloak flux upkeep.
 integrated|doctrine_escrowed_emitters|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_escrowed_emitters|CRUISER|1	1	<builtIn>15%</builtIn> less damage taken by shields.
 integrated|doctrine_escrowed_emitters|CRUISER|2	1	<bad>25%</bad> less shield flux upkeep.
+integrated|doctrine_escrowed_emitters|CRUISER|3	1	<bad>25%</bad> less phase cloak flux upkeep.
 integrated|doctrine_escrowed_emitters|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_escrowed_emitters|CAPITAL_SHIP|1	1	<builtIn>15%</builtIn> less damage taken by shields.
 integrated|doctrine_escrowed_emitters|CAPITAL_SHIP|2	1	<bad>25%</bad> less shield flux upkeep.
+integrated|doctrine_escrowed_emitters|CAPITAL_SHIP|3	1	<bad>25%</bad> less phase cloak flux upkeep.
 flavour|doctrine_faithful_hands	0	The faithful do not trust machines to mend machines. Hand-repair crews drilled in the Church's way keep a ship's systems fighting through damage, slowly and without complaint.
 flavourAutomated|doctrine_faithful_hands	0	The faithful do not trust machines to mend machines, which is exactly what this ship does. Its repair drones copy the Church's hand-repair procedures from logged footage, slowly and without complaint. Nobody tells the Church.
 type|doctrine_faithful_hands|null|0	0	<good>25%</good> less weapon and engine repair time.
@@ -8198,7 +8237,6 @@ integrated|doctrine_faithful_hands|CRUISER|2	0	<good>25%</good> increased combat
 integrated|doctrine_faithful_hands|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_faithful_hands|CAPITAL_SHIP|1	0	<builtIn>35%</builtIn> less weapon and engine repair time.
 integrated|doctrine_faithful_hands|CAPITAL_SHIP|2	0	<good>25%</good> increased combat readiness recovery rate.
-flavour|doctrine_flux_arbitrage	0	Corporate engineers treat flux like capital: borrow hard and repay fast. Their venting schedules carry a confidentiality notice longer than the schedules themselves.
 type|doctrine_flux_arbitrage|null|0	0	<good>10%</good> increased flux dissipation.
 type|doctrine_flux_arbitrage|null|1	0	<good>25%</good> increased venting speed.
 type|doctrine_flux_arbitrage|FRIGATE|0	0	<good>10%</good> increased flux dissipation.
@@ -8321,72 +8359,126 @@ integrated|doctrine_fortress_lattice|CAPITAL_SHIP|0	0	<builtIn>Integrated</built
 integrated|doctrine_fortress_lattice|CAPITAL_SHIP|1	0	<builtIn>100%</builtIn> increased shield turn rate.
 integrated|doctrine_fortress_lattice|CAPITAL_SHIP|2	0	<builtIn>100%</builtIn> increased shield raise rate.
 integrated|doctrine_fortress_lattice|CAPITAL_SHIP|3	1	<bad>25%</bad> reduced EMP damage taken.
-flavour|doctrine_hostile_takeover	0	Tri-Tachyon's boardroom answer to every fight: commit everything and win before the bill arrives. The bill always arrives.
-type|doctrine_hostile_takeover|null|0	0	<good>20%</good> increased energy weapon damage.
+type|doctrine_hostile_takeover|null|0	0	<good>15%</good> increased energy weapon damage.
 type|doctrine_hostile_takeover|null|1	0	<good>5%</good> increased time flow.
-type|doctrine_hostile_takeover|null|2	0	<bad>30%</bad> reduced peak performance time.
-type|doctrine_hostile_takeover|FRIGATE|0	0	<good>20%</good> increased energy weapon damage.
+type|doctrine_hostile_takeover|null|2	0	<bad>20%</bad> reduced peak performance time.
+type|doctrine_hostile_takeover|FRIGATE|0	0	<good>15%</good> increased energy weapon damage.
 type|doctrine_hostile_takeover|FRIGATE|1	0	<good>5%</good> increased time flow.
-type|doctrine_hostile_takeover|FRIGATE|2	0	<bad>30%</bad> reduced peak performance time.
-type|doctrine_hostile_takeover|DESTROYER|0	0	<good>20%</good> increased energy weapon damage.
+type|doctrine_hostile_takeover|FRIGATE|2	0	<bad>20%</bad> reduced peak performance time.
+type|doctrine_hostile_takeover|DESTROYER|0	0	<good>15%</good> increased energy weapon damage.
 type|doctrine_hostile_takeover|DESTROYER|1	0	<good>5%</good> increased time flow.
-type|doctrine_hostile_takeover|DESTROYER|2	0	<bad>30%</bad> reduced peak performance time.
-type|doctrine_hostile_takeover|CRUISER|0	0	<good>20%</good> increased energy weapon damage.
+type|doctrine_hostile_takeover|DESTROYER|2	0	<bad>20%</bad> reduced peak performance time.
+type|doctrine_hostile_takeover|CRUISER|0	0	<good>15%</good> increased energy weapon damage.
 type|doctrine_hostile_takeover|CRUISER|1	0	<good>5%</good> increased time flow.
-type|doctrine_hostile_takeover|CRUISER|2	0	<bad>30%</bad> reduced peak performance time.
-type|doctrine_hostile_takeover|CAPITAL_SHIP|0	0	<good>20%</good> increased energy weapon damage.
+type|doctrine_hostile_takeover|CRUISER|2	0	<bad>20%</bad> reduced peak performance time.
+type|doctrine_hostile_takeover|CAPITAL_SHIP|0	0	<good>15%</good> increased energy weapon damage.
 type|doctrine_hostile_takeover|CAPITAL_SHIP|1	0	<good>5%</good> increased time flow.
-type|doctrine_hostile_takeover|CAPITAL_SHIP|2	0	<bad>30%</bad> reduced peak performance time.
-integrable|doctrine_hostile_takeover|null|0	0	<good>20%</good> increased energy weapon damage.
+type|doctrine_hostile_takeover|CAPITAL_SHIP|2	0	<bad>20%</bad> reduced peak performance time.
+integrable|doctrine_hostile_takeover|null|0	0	<good>15%</good> increased energy weapon damage.
 integrable|doctrine_hostile_takeover|null|1	0	<good>5%</good> increased time flow.
-integrable|doctrine_hostile_takeover|null|2	0	<bad>30%</bad> reduced peak performance time.
+integrable|doctrine_hostile_takeover|null|2	0	<bad>20%</bad> reduced peak performance time.
 integrable|doctrine_hostile_takeover|null|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_hostile_takeover|null|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_hostile_takeover|null|5	0	Instead grants <bad>15%</bad> reduced peak performance time.
-integrable|doctrine_hostile_takeover|FRIGATE|0	0	<good>20%</good> increased energy weapon damage.
+integrable|doctrine_hostile_takeover|null|5	0	Instead grants <builtIn>25%</builtIn> increased energy weapon damage.
+integrable|doctrine_hostile_takeover|FRIGATE|0	0	<good>15%</good> increased energy weapon damage.
 integrable|doctrine_hostile_takeover|FRIGATE|1	0	<good>5%</good> increased time flow.
-integrable|doctrine_hostile_takeover|FRIGATE|2	0	<bad>30%</bad> reduced peak performance time.
+integrable|doctrine_hostile_takeover|FRIGATE|2	0	<bad>20%</bad> reduced peak performance time.
 integrable|doctrine_hostile_takeover|FRIGATE|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_hostile_takeover|FRIGATE|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_hostile_takeover|FRIGATE|5	0	Instead grants <bad>15%</bad> reduced peak performance time.
-integrable|doctrine_hostile_takeover|DESTROYER|0	0	<good>20%</good> increased energy weapon damage.
+integrable|doctrine_hostile_takeover|FRIGATE|5	0	Instead grants <builtIn>25%</builtIn> increased energy weapon damage.
+integrable|doctrine_hostile_takeover|DESTROYER|0	0	<good>15%</good> increased energy weapon damage.
 integrable|doctrine_hostile_takeover|DESTROYER|1	0	<good>5%</good> increased time flow.
-integrable|doctrine_hostile_takeover|DESTROYER|2	0	<bad>30%</bad> reduced peak performance time.
+integrable|doctrine_hostile_takeover|DESTROYER|2	0	<bad>20%</bad> reduced peak performance time.
 integrable|doctrine_hostile_takeover|DESTROYER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_hostile_takeover|DESTROYER|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_hostile_takeover|DESTROYER|5	0	Instead grants <bad>15%</bad> reduced peak performance time.
-integrable|doctrine_hostile_takeover|CRUISER|0	0	<good>20%</good> increased energy weapon damage.
+integrable|doctrine_hostile_takeover|DESTROYER|5	0	Instead grants <builtIn>25%</builtIn> increased energy weapon damage.
+integrable|doctrine_hostile_takeover|CRUISER|0	0	<good>15%</good> increased energy weapon damage.
 integrable|doctrine_hostile_takeover|CRUISER|1	0	<good>5%</good> increased time flow.
-integrable|doctrine_hostile_takeover|CRUISER|2	0	<bad>30%</bad> reduced peak performance time.
+integrable|doctrine_hostile_takeover|CRUISER|2	0	<bad>20%</bad> reduced peak performance time.
 integrable|doctrine_hostile_takeover|CRUISER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_hostile_takeover|CRUISER|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_hostile_takeover|CRUISER|5	0	Instead grants <bad>15%</bad> reduced peak performance time.
-integrable|doctrine_hostile_takeover|CAPITAL_SHIP|0	0	<good>20%</good> increased energy weapon damage.
+integrable|doctrine_hostile_takeover|CRUISER|5	0	Instead grants <builtIn>25%</builtIn> increased energy weapon damage.
+integrable|doctrine_hostile_takeover|CAPITAL_SHIP|0	0	<good>15%</good> increased energy weapon damage.
 integrable|doctrine_hostile_takeover|CAPITAL_SHIP|1	0	<good>5%</good> increased time flow.
-integrable|doctrine_hostile_takeover|CAPITAL_SHIP|2	0	<bad>30%</bad> reduced peak performance time.
+integrable|doctrine_hostile_takeover|CAPITAL_SHIP|2	0	<bad>20%</bad> reduced peak performance time.
 integrable|doctrine_hostile_takeover|CAPITAL_SHIP|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_hostile_takeover|CAPITAL_SHIP|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_hostile_takeover|CAPITAL_SHIP|5	0	Instead grants <bad>15%</bad> reduced peak performance time.
+integrable|doctrine_hostile_takeover|CAPITAL_SHIP|5	0	Instead grants <builtIn>25%</builtIn> increased energy weapon damage.
 integrated|doctrine_hostile_takeover|null|0	0	<builtIn>Integrated</builtIn>
-integrated|doctrine_hostile_takeover|null|1	0	<good>20%</good> increased energy weapon damage.
+integrated|doctrine_hostile_takeover|null|1	0	<builtIn>25%</builtIn> increased energy weapon damage.
 integrated|doctrine_hostile_takeover|null|2	0	<good>5%</good> increased time flow.
-integrated|doctrine_hostile_takeover|null|3	0	<bad>15%</bad> reduced peak performance time.
+integrated|doctrine_hostile_takeover|null|3	0	<bad>20%</bad> reduced peak performance time.
 integrated|doctrine_hostile_takeover|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|doctrine_hostile_takeover|FRIGATE|1	0	<good>20%</good> increased energy weapon damage.
+integrated|doctrine_hostile_takeover|FRIGATE|1	0	<builtIn>25%</builtIn> increased energy weapon damage.
 integrated|doctrine_hostile_takeover|FRIGATE|2	0	<good>5%</good> increased time flow.
-integrated|doctrine_hostile_takeover|FRIGATE|3	0	<bad>15%</bad> reduced peak performance time.
+integrated|doctrine_hostile_takeover|FRIGATE|3	0	<bad>20%</bad> reduced peak performance time.
 integrated|doctrine_hostile_takeover|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|doctrine_hostile_takeover|DESTROYER|1	0	<good>20%</good> increased energy weapon damage.
+integrated|doctrine_hostile_takeover|DESTROYER|1	0	<builtIn>25%</builtIn> increased energy weapon damage.
 integrated|doctrine_hostile_takeover|DESTROYER|2	0	<good>5%</good> increased time flow.
-integrated|doctrine_hostile_takeover|DESTROYER|3	0	<bad>15%</bad> reduced peak performance time.
+integrated|doctrine_hostile_takeover|DESTROYER|3	0	<bad>20%</bad> reduced peak performance time.
 integrated|doctrine_hostile_takeover|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|doctrine_hostile_takeover|CRUISER|1	0	<good>20%</good> increased energy weapon damage.
+integrated|doctrine_hostile_takeover|CRUISER|1	0	<builtIn>25%</builtIn> increased energy weapon damage.
 integrated|doctrine_hostile_takeover|CRUISER|2	0	<good>5%</good> increased time flow.
-integrated|doctrine_hostile_takeover|CRUISER|3	0	<bad>15%</bad> reduced peak performance time.
+integrated|doctrine_hostile_takeover|CRUISER|3	0	<bad>20%</bad> reduced peak performance time.
 integrated|doctrine_hostile_takeover|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|doctrine_hostile_takeover|CAPITAL_SHIP|1	0	<good>20%</good> increased energy weapon damage.
+integrated|doctrine_hostile_takeover|CAPITAL_SHIP|1	0	<builtIn>25%</builtIn> increased energy weapon damage.
 integrated|doctrine_hostile_takeover|CAPITAL_SHIP|2	0	<good>5%</good> increased time flow.
-integrated|doctrine_hostile_takeover|CAPITAL_SHIP|3	0	<bad>15%</bad> reduced peak performance time.
+integrated|doctrine_hostile_takeover|CAPITAL_SHIP|3	0	<bad>20%</bad> reduced peak performance time.
+type|doctrine_limited_liability|null|0	1	<bad>2%</bad> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+type|doctrine_limited_liability|null|1	1	<bad>2%</bad> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+type|doctrine_limited_liability|FRIGATE|0	1	<bad>2%</bad> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+type|doctrine_limited_liability|FRIGATE|1	1	<bad>2%</bad> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+type|doctrine_limited_liability|DESTROYER|0	1	<bad>2%</bad> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+type|doctrine_limited_liability|DESTROYER|1	1	<bad>2%</bad> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+type|doctrine_limited_liability|CRUISER|0	1	<bad>2%</bad> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+type|doctrine_limited_liability|CRUISER|1	1	<bad>2%</bad> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+type|doctrine_limited_liability|CAPITAL_SHIP|0	1	<bad>2%</bad> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+type|doctrine_limited_liability|CAPITAL_SHIP|1	1	<bad>2%</bad> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|null|0	1	<bad>2%</bad> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|null|1	1	<bad>2%</bad> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_limited_liability|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_limited_liability|null|4	1	Instead grants <builtIn>3%</builtIn> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|null|5	1	Instead grants <builtIn>3%</builtIn> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|FRIGATE|0	1	<bad>2%</bad> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|FRIGATE|1	1	<bad>2%</bad> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_limited_liability|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_limited_liability|FRIGATE|4	1	Instead grants <builtIn>3%</builtIn> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|FRIGATE|5	1	Instead grants <builtIn>3%</builtIn> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|DESTROYER|0	1	<bad>2%</bad> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|DESTROYER|1	1	<bad>2%</bad> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_limited_liability|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_limited_liability|DESTROYER|4	1	Instead grants <builtIn>3%</builtIn> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|DESTROYER|5	1	Instead grants <builtIn>3%</builtIn> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|CRUISER|0	1	<bad>2%</bad> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|CRUISER|1	1	<bad>2%</bad> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_limited_liability|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_limited_liability|CRUISER|4	1	Instead grants <builtIn>3%</builtIn> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|CRUISER|5	1	Instead grants <builtIn>3%</builtIn> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|CAPITAL_SHIP|0	1	<bad>2%</bad> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|CAPITAL_SHIP|1	1	<bad>2%</bad> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_limited_liability|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_limited_liability|CAPITAL_SHIP|4	1	Instead grants <builtIn>3%</builtIn> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+integrable|doctrine_limited_liability|CAPITAL_SHIP|5	1	Instead grants <builtIn>3%</builtIn> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+integrated|doctrine_limited_liability|null|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_limited_liability|null|1	1	<builtIn>3%</builtIn> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+integrated|doctrine_limited_liability|null|2	1	<builtIn>3%</builtIn> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+integrated|doctrine_limited_liability|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_limited_liability|FRIGATE|1	1	<builtIn>3%</builtIn> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+integrated|doctrine_limited_liability|FRIGATE|2	1	<builtIn>3%</builtIn> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+integrated|doctrine_limited_liability|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_limited_liability|DESTROYER|1	1	<builtIn>3%</builtIn> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+integrated|doctrine_limited_liability|DESTROYER|2	1	<builtIn>3%</builtIn> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+integrated|doctrine_limited_liability|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_limited_liability|CRUISER|1	1	<builtIn>3%</builtIn> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+integrated|doctrine_limited_liability|CRUISER|2	1	<builtIn>3%</builtIn> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
+integrated|doctrine_limited_liability|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_limited_liability|CAPITAL_SHIP|1	1	<builtIn>3%</builtIn> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
+integrated|doctrine_limited_liability|CAPITAL_SHIP|2	1	<builtIn>3%</builtIn> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
 flavour|doctrine_lumen_harmonics	0	Energy mounts pulled from Remnant wrecks cycle on patterns no human foundry ever wrote. Reworking this ship's firing cycles to match lets its energy weapons fire faster and run cooler.
 type|doctrine_lumen_harmonics|null|0	0	<good>10%</good> increased energy weapon rate of fire. Burst beams instead recharge faster between bursts.
 type|doctrine_lumen_harmonics|null|1	1	<bad>10%</bad> reduced energy weapon flux cost.
@@ -8643,8 +8735,6 @@ integrated|doctrine_pilgrims_burn|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_pilgrims_burn|CAPITAL_SHIP|1	0	<good>+1</good> to max burn level.
 integrated|doctrine_pilgrims_burn|CAPITAL_SHIP|2	1	<builtIn>25%</builtIn> less fuel consumption rate.
 flavour|doctrine_plain_rites	0	Luddic doctrine calls a ship system's refinements vanity. Stripped back to plain, honest machinery, it does what it was built to do and nothing more.
-flavour|doctrine_quarterly_targets	0	Tri-Tachyon fleet doctrine ranks every target by the value it carries, and its threat tables push gunners toward the largest hulls on the field. Frigates, the tables note, are rarely worth the ammunition.
-flavourAutomated|doctrine_quarterly_targets	0	Tri-Tachyon fleet doctrine ranks every target by the value it carries, and its threat tables push fire control toward the largest hulls on the field. The ship's core loads the tables unedited. Frigates, the tables note, are rarely worth the ammunition.
 type|doctrine_quarterly_targets|null|0	0	<good>10%</good> increased damage to cruisers.
 type|doctrine_quarterly_targets|null|1	0	<good>10%</good> increased damage to capital ships and stations.
 type|doctrine_quarterly_targets|FRIGATE|0	0	<good>10%</good> increased damage to cruisers.
@@ -8788,58 +8878,76 @@ integrated|doctrine_swarm_logic|CRUISER|2	0	Strikecraft launched from this ship 
 integrated|doctrine_swarm_logic|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_swarm_logic|CAPITAL_SHIP|1	0	<good>25%</good> increased rate at which the strikecraft replacement rate recovers.
 integrated|doctrine_swarm_logic|CAPITAL_SHIP|2	0	Strikecraft launched from this ship have <builtIn>25%</builtIn> increased weapon damage.
-flavour|doctrine_tachyon_lance_licensing	0	A Tri-Tachyon commission hands its captains a binder of licensed beam calibration tables, each page watermarked and every one of them copied by a crew that never planned to renew.
-flavourAutomated|doctrine_tachyon_lance_licensing	0	A Tri-Tachyon commission hands its captains a binder of licensed beam calibration tables, each page watermarked. The ship's core scans every page once.
 type|doctrine_tachyon_lance_licensing|null|0	0	<good>15%</good> increased beam weapon damage.
 type|doctrine_tachyon_lance_licensing|null|1	0	<good>10%</good> increased beam weapon range.
+type|doctrine_tachyon_lance_licensing|null|2	0	<good>+5%</good> to critical strike chance with beam weapons.
 type|doctrine_tachyon_lance_licensing|FRIGATE|0	0	<good>15%</good> increased beam weapon damage.
 type|doctrine_tachyon_lance_licensing|FRIGATE|1	0	<good>10%</good> increased beam weapon range.
+type|doctrine_tachyon_lance_licensing|FRIGATE|2	0	<good>+5%</good> to critical strike chance with beam weapons.
 type|doctrine_tachyon_lance_licensing|DESTROYER|0	0	<good>15%</good> increased beam weapon damage.
 type|doctrine_tachyon_lance_licensing|DESTROYER|1	0	<good>10%</good> increased beam weapon range.
+type|doctrine_tachyon_lance_licensing|DESTROYER|2	0	<good>+5%</good> to critical strike chance with beam weapons.
 type|doctrine_tachyon_lance_licensing|CRUISER|0	0	<good>15%</good> increased beam weapon damage.
 type|doctrine_tachyon_lance_licensing|CRUISER|1	0	<good>10%</good> increased beam weapon range.
+type|doctrine_tachyon_lance_licensing|CRUISER|2	0	<good>+5%</good> to critical strike chance with beam weapons.
 type|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|0	0	<good>15%</good> increased beam weapon damage.
 type|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|1	0	<good>10%</good> increased beam weapon range.
+type|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|2	0	<good>+5%</good> to critical strike chance with beam weapons.
 integrable|doctrine_tachyon_lance_licensing|null|0	0	<good>15%</good> increased beam weapon damage.
 integrable|doctrine_tachyon_lance_licensing|null|1	0	<good>10%</good> increased beam weapon range.
-integrable|doctrine_tachyon_lance_licensing|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_tachyon_lance_licensing|null|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_tachyon_lance_licensing|null|4	0	Instead grants <builtIn>15%</builtIn> increased beam weapon range.
+integrable|doctrine_tachyon_lance_licensing|null|2	0	<good>+5%</good> to critical strike chance with beam weapons.
+integrable|doctrine_tachyon_lance_licensing|null|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_tachyon_lance_licensing|null|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_tachyon_lance_licensing|null|5	0	Instead grants <builtIn>15%</builtIn> increased beam weapon range.
+integrable|doctrine_tachyon_lance_licensing|null|6	0	Instead grants <builtIn>+8%</builtIn> to critical strike chance with beam weapons.
 integrable|doctrine_tachyon_lance_licensing|FRIGATE|0	0	<good>15%</good> increased beam weapon damage.
 integrable|doctrine_tachyon_lance_licensing|FRIGATE|1	0	<good>10%</good> increased beam weapon range.
-integrable|doctrine_tachyon_lance_licensing|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_tachyon_lance_licensing|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_tachyon_lance_licensing|FRIGATE|4	0	Instead grants <builtIn>15%</builtIn> increased beam weapon range.
+integrable|doctrine_tachyon_lance_licensing|FRIGATE|2	0	<good>+5%</good> to critical strike chance with beam weapons.
+integrable|doctrine_tachyon_lance_licensing|FRIGATE|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_tachyon_lance_licensing|FRIGATE|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_tachyon_lance_licensing|FRIGATE|5	0	Instead grants <builtIn>15%</builtIn> increased beam weapon range.
+integrable|doctrine_tachyon_lance_licensing|FRIGATE|6	0	Instead grants <builtIn>+8%</builtIn> to critical strike chance with beam weapons.
 integrable|doctrine_tachyon_lance_licensing|DESTROYER|0	0	<good>15%</good> increased beam weapon damage.
 integrable|doctrine_tachyon_lance_licensing|DESTROYER|1	0	<good>10%</good> increased beam weapon range.
-integrable|doctrine_tachyon_lance_licensing|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_tachyon_lance_licensing|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_tachyon_lance_licensing|DESTROYER|4	0	Instead grants <builtIn>15%</builtIn> increased beam weapon range.
+integrable|doctrine_tachyon_lance_licensing|DESTROYER|2	0	<good>+5%</good> to critical strike chance with beam weapons.
+integrable|doctrine_tachyon_lance_licensing|DESTROYER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_tachyon_lance_licensing|DESTROYER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_tachyon_lance_licensing|DESTROYER|5	0	Instead grants <builtIn>15%</builtIn> increased beam weapon range.
+integrable|doctrine_tachyon_lance_licensing|DESTROYER|6	0	Instead grants <builtIn>+8%</builtIn> to critical strike chance with beam weapons.
 integrable|doctrine_tachyon_lance_licensing|CRUISER|0	0	<good>15%</good> increased beam weapon damage.
 integrable|doctrine_tachyon_lance_licensing|CRUISER|1	0	<good>10%</good> increased beam weapon range.
-integrable|doctrine_tachyon_lance_licensing|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_tachyon_lance_licensing|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_tachyon_lance_licensing|CRUISER|4	0	Instead grants <builtIn>15%</builtIn> increased beam weapon range.
+integrable|doctrine_tachyon_lance_licensing|CRUISER|2	0	<good>+5%</good> to critical strike chance with beam weapons.
+integrable|doctrine_tachyon_lance_licensing|CRUISER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_tachyon_lance_licensing|CRUISER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_tachyon_lance_licensing|CRUISER|5	0	Instead grants <builtIn>15%</builtIn> increased beam weapon range.
+integrable|doctrine_tachyon_lance_licensing|CRUISER|6	0	Instead grants <builtIn>+8%</builtIn> to critical strike chance with beam weapons.
 integrable|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|0	0	<good>15%</good> increased beam weapon damage.
 integrable|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|1	0	<good>10%</good> increased beam weapon range.
-integrable|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|4	0	Instead grants <builtIn>15%</builtIn> increased beam weapon range.
+integrable|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|2	0	<good>+5%</good> to critical strike chance with beam weapons.
+integrable|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|5	0	Instead grants <builtIn>15%</builtIn> increased beam weapon range.
+integrable|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|6	0	Instead grants <builtIn>+8%</builtIn> to critical strike chance with beam weapons.
 integrated|doctrine_tachyon_lance_licensing|null|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_tachyon_lance_licensing|null|1	0	<good>15%</good> increased beam weapon damage.
 integrated|doctrine_tachyon_lance_licensing|null|2	0	<builtIn>15%</builtIn> increased beam weapon range.
+integrated|doctrine_tachyon_lance_licensing|null|3	0	<builtIn>+8%</builtIn> to critical strike chance with beam weapons.
 integrated|doctrine_tachyon_lance_licensing|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_tachyon_lance_licensing|FRIGATE|1	0	<good>15%</good> increased beam weapon damage.
 integrated|doctrine_tachyon_lance_licensing|FRIGATE|2	0	<builtIn>15%</builtIn> increased beam weapon range.
+integrated|doctrine_tachyon_lance_licensing|FRIGATE|3	0	<builtIn>+8%</builtIn> to critical strike chance with beam weapons.
 integrated|doctrine_tachyon_lance_licensing|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_tachyon_lance_licensing|DESTROYER|1	0	<good>15%</good> increased beam weapon damage.
 integrated|doctrine_tachyon_lance_licensing|DESTROYER|2	0	<builtIn>15%</builtIn> increased beam weapon range.
+integrated|doctrine_tachyon_lance_licensing|DESTROYER|3	0	<builtIn>+8%</builtIn> to critical strike chance with beam weapons.
 integrated|doctrine_tachyon_lance_licensing|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_tachyon_lance_licensing|CRUISER|1	0	<good>15%</good> increased beam weapon damage.
 integrated|doctrine_tachyon_lance_licensing|CRUISER|2	0	<builtIn>15%</builtIn> increased beam weapon range.
+integrated|doctrine_tachyon_lance_licensing|CRUISER|3	0	<builtIn>+8%</builtIn> to critical strike chance with beam weapons.
 integrated|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|1	0	<good>15%</good> increased beam weapon damage.
 integrated|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|2	0	<builtIn>15%</builtIn> increased beam weapon range.
+integrated|doctrine_tachyon_lance_licensing|CAPITAL_SHIP|3	0	<builtIn>+8%</builtIn> to critical strike chance with beam weapons.
 flavour|doctrine_tireless_cadence	0	Remnant warships never stand down, their systems cycling at a tempo built for machines that never tire. Copied into this ship's reactor and fire control, that tempo is easy to keep in battle and hard to recover from afterwards.
 type|doctrine_tireless_cadence|null|0	0	<good>10%</good> increased time flow.
 type|doctrine_tireless_cadence|null|1	0	<good>15%</good> increased flux dissipation.

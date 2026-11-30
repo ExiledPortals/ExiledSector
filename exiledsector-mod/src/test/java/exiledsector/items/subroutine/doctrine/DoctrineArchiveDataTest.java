@@ -154,12 +154,11 @@ class DoctrineArchiveDataTest {
     }
 
     @Test
-    void curatedDoctrineNodesHaveFlavourDescriptionsWithoutNumbers() throws Exception {
+    void curatedDoctrineNodeFlavourHasNoNumbers() throws Exception {
         RealSkillData.load();
         for (SkillType type : SkillTree.getAllTypes().values()) {
-            if (type.getId().startsWith("doctrine_")) {
-                String description = type.getFlavourSource();
-                assertNotNull(description, type.getId());
+            String description = type.getFlavourSource();
+            if (type.getId().startsWith("doctrine_") && description != null) {
                 assertTrue(description.chars().noneMatch(Character::isDigit), type.getId() + ": " + description);
             }
         }
