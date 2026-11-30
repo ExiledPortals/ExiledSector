@@ -15,7 +15,7 @@ import java.util.function.Predicate;
 record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSetup newGame, List<String> skippedCases) {
 
     static final String KNOWN_STEPS = "wait, mark, startClip, endClip, showcase, openAtlas, openAtlasTree, openSkillTree, openRefit, closeScreen, zoom, focusAtlasSystem, screenshot, expectScreen, "
-            + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, autopilot, expectPhased, speed, recordStats, recordDamage, endSimulation, "
+            + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, npcFleet, spawnFleet, autopilot, expectPhased, speed, recordStats, recordDamage, recordModules, endSimulation, "
             + "moveMouse, drag, click, key, scroll, dumpUi, growAtlas, aimAtlas, officerTurns, dressOfficers, addShip, levelShip, buildTree, clearFleets, readyFleet, saveGame, addItem, addSpecial, addSchematic, addCargo, foundColony, visitColony, visitNearest, openRuleDialog, setMemory, moveFleet, transponder, destroyFleet, surveyPlanets, closeDialog, campaignZoom, openCoreTab, console, openChart, lockPhasePlanet, defeatChartBoss, leaveChart, passDays, expectPhasePull, advancePhasePull, "
             + "expectPhasedPlanet";
     static final int DEFAULT_COLONY_SIZE = 4;
@@ -76,6 +76,9 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             case "simulate" -> new SimulateStep(step.optString("ship", OpenSkillTreeStep.FLAGSHIP));
             case "spawn" -> new SpawnStep(step.getString("variant"), SpawnStep.side(step.optString("side", CombatShips.ENEMY)),
                     (float) step.optDouble("distance", SpawnStep.DEFAULT_DISTANCE), step.optInt("count", 1));
+            case "npcFleet" -> new NpcFleetStep(NpcFleetStep.Options.parse(step, defaultSeed));
+            case "spawnFleet" -> new SpawnFleetStep(SpawnStep.side(step.optString("side", CombatShips.ENEMY)),
+                    (float) step.optDouble("distance", SpawnStep.DEFAULT_DISTANCE));
             case "expectPhased" -> new ExpectPhasedStep(step.optString("ship", CombatShips.PLAYER), step.optBoolean("phased", true),
                     (float) step.optDouble("seconds", ExpectPhasedStep.DEFAULT_SECONDS));
             case "autopilot" -> new AutopilotStep(step.optBoolean("on", true));
@@ -86,6 +89,8 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             }
             case "recordDamage" -> new RecordDamageStep(step.optString("name", "damage"), (float) step.optDouble("seconds", RecordDamageStep.DEFAULT_COMBAT_SECONDS),
                     step.optBoolean("untilNoEnemies", false), (float) step.optDouble("minEnemyDamage", 0d));
+            case "recordModules" -> new RecordModulesStep(step.optString("name", "modules"),
+                    (float) step.optDouble("seconds", RecordModulesStep.DEFAULT_COMBAT_SECONDS), (float) step.optDouble("maxShake", RecordModulesStep.NO_LIMIT));
             case "endSimulation" -> new EndSimulationStep();
             case "addShip" -> new AddShipStep(step.getString("variant"), step.optInt("count", 1), AddShipStep.Loadout.parse(step));
             case "levelShip" -> new LevelShipStep(step.optString("ship", OpenSkillTreeStep.FLAGSHIP), step.getInt("level"));

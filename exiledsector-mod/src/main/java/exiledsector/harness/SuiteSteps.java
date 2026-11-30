@@ -29,7 +29,7 @@ final class SuiteSteps {
     private SuiteSteps() {
     }
 
-    static final class CaptureBaselineStep extends CampaignStep {
+    static final class CaptureBaselineStep implements HarnessStep {
 
         private final Baseline baseline;
 
@@ -43,7 +43,14 @@ final class SuiteSteps {
         }
 
         @Override
-        protected StepOutcome advanceInCampaign(StepContext context) throws Throwable {
+        public StepOutcome advance(StepContext context) throws Throwable {
+            if (Global.getCurrentState() == GameState.TITLE) {
+                return StepOutcome.running("waiting for the save to finish loading");
+            }
+            StepOutcome notInCampaign = HarnessCampaign.notInCampaign(name());
+            if (notInCampaign != null) {
+                return notInCampaign;
+            }
             baseline.captured = HarnessBaseline.capture(Global.getSector());
             return StepOutcome.passed("baseline " + baseline.captured.describe());
         }
@@ -124,7 +131,13 @@ final class SuiteSteps {
                     + (leaks.isEmpty() ? "" : "left behind " + leaks)));
         }
 
-        private static void endCombat() {
+        private static void endCombat() throws Throwable {
+            CombatEngineAPI simulation = SimulatorAccess.simulation();
+            if (simulation != null) {
+                simulation.getTimeMult().unmodify(SpeedStep.TIME_SOURCE);
+                SimulatorAccess.leaveCombat(simulation);
+                return;
+            }
             CombatEngineAPI engine = Global.getCombatEngine();
             if (engine != null && !engine.isCombatOver()) {
                 engine.endCombat(0f, FleetSide.PLAYER);
