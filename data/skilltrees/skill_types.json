@@ -8044,7 +8044,6 @@
 					}
 				]
 			},
-			"flavour": "Luddic shipwrights bless every plate they hang, and they hang far more of them than any yard would allow. Their slow, devout layering takes cycles to learn and longer to finish.",
 			"tags": [
 				"armour",
 				"hull"
@@ -8061,8 +8060,8 @@
 					"magnitude": -25
 				},
 				{
-					"effect": "CR_RECOVERY_RATE_PERCENT",
-					"magnitude": 25
+					"effect": "FIELD_REPAIR_HULL_REGEN_PERCENT",
+					"magnitude": 0.25
 				}
 			],
 			"integrated": {
@@ -8072,16 +8071,14 @@
 						"magnitude": -35
 					},
 					{
-						"effect": "CR_RECOVERY_RATE_PERCENT",
-						"magnitude": 25
+						"effect": "FIELD_REPAIR_HULL_REGEN_PERCENT",
+						"magnitude": 0.35
 					}
 				]
 			},
-			"flavour": "The faithful do not trust machines to mend machines. Hand-repair crews drilled in the Church's way keep a ship's systems fighting through damage, slowly and without complaint.",
-			"flavourAutomated": "The faithful do not trust machines to mend machines, which is exactly what this ship does. Its repair drones copy the Church's hand-repair procedures from logged footage, slowly and without complaint. Nobody tells the Church.",
 			"tags": [
 				"repair",
-				"combat_readiness"
+				"hull"
 			]
 		},
 		{
@@ -8097,6 +8094,10 @@
 				{
 					"effect": "FUEL_USE_MULT",
 					"magnitude": -15
+				},
+				{
+					"effect": "SENSOR_PROFILE_PERCENT",
+					"magnitude": -15
 				}
 			],
 			"integrated": {
@@ -8108,11 +8109,13 @@
 					{
 						"effect": "FUEL_USE_MULT",
 						"magnitude": -25
+					},
+					{
+						"effect": "SENSOR_PROFILE_PERCENT",
+						"magnitude": -25
 					}
 				]
 			},
-			"flavour": "Pilgrim fleets cross the Sector on whatever drives they can keep lit. Their frugal burn discipline is learned between stations, with the tanks running low.",
-			"flavourAutomated": "Pilgrim fleets cross the Sector on whatever drives they can keep lit. The ship's core logs their burn profiles between stations and flies the same frugal burn, tanks running low.",
 			"tags": [
 				"mobility",
 				"fuel",
@@ -8127,31 +8130,38 @@
 			"effects": [
 				{
 					"effect": "BALLISTIC_WEAPON_DAMAGE_PERCENT",
-					"magnitude": 15
+					"magnitude": 10
 				},
 				{
 					"effect": "MISSILE_WEAPON_DAMAGE_PERCENT",
-					"magnitude": 15
+					"magnitude": 10
+				},
+				{
+					"effect": "BALLISTIC_AND_MISSILE_WEAPON_DAMAGE_PERCENT_PER_MISSING_HULL",
+					"magnitude": 1
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "BALLISTIC_WEAPON_DAMAGE_PERCENT",
-						"magnitude": 20
+						"magnitude": 15
 					},
 					{
 						"effect": "MISSILE_WEAPON_DAMAGE_PERCENT",
-						"magnitude": 20
+						"magnitude": 15
+					},
+					{
+						"effect": "BALLISTIC_AND_MISSILE_WEAPON_DAMAGE_PERCENT_PER_MISSING_HULL",
+						"magnitude": 1.5
 					}
 				]
 			},
-			"flavour": "Knights of Ludd gunners load each round as if it were a verdict. Their gunnery is crude, patient and difficult to argue with.",
-			"flavourAutomated": "Knights of Ludd gunners load each round as if it were a verdict. The ship's core logs their gunnery round by round and reproduces it exactly.",
 			"tags": [
 				"ballistic",
 				"missile",
-				"damage"
+				"damage",
+				"hull"
 			]
 		},
 		{
@@ -8165,8 +8175,8 @@
 					"magnitude": -25
 				},
 				{
-					"effect": "SUPPLIES_PER_MONTH_MULT",
-					"magnitude": -10
+					"effect": "DEPLOYMENT_POINTS_PERCENT_PER_DMOD",
+					"magnitude": -3
 				}
 			],
 			"integrated": {
@@ -8176,15 +8186,13 @@
 						"magnitude": -40
 					},
 					{
-						"effect": "SUPPLIES_PER_MONTH_MULT",
-						"magnitude": -10
+						"effect": "DEPLOYMENT_POINTS_PERCENT_PER_DMOD",
+						"magnitude": -4
 					}
 				]
 			},
-			"flavour": "Church salvage yards on Asher send no ship to the breakers while it can still fly, and keep their scarred hulls flying on patience and very little else.",
 			"tags": [
 				"d_mods",
-				"supplies",
 				"logistics_cap"
 			]
 		},
@@ -8201,6 +8209,10 @@
 				{
 					"effect": "CREW_LOSS_PERCENT",
 					"magnitude": -25
+				},
+				{
+					"effect": "CREW_CAPACITY_PERCENT",
+					"magnitude": 20
 				}
 			],
 			"integrated": {
@@ -8212,11 +8224,13 @@
 					{
 						"effect": "CREW_LOSS_PERCENT",
 						"magnitude": -25
+					},
+					{
+						"effect": "CREW_CAPACITY_PERCENT",
+						"magnitude": 30
 					}
 				]
 			},
-			"flavour": "Pilgrims who sign on at Hesperus count it a blessing to stand their stations through the worst of a fight and keep vigil without complaint.",
-			"flavourAutomated": "Pilgrims who sign on at Hesperus stand their stations through the worst of a fight and keep vigil without complaint. This ship has no stations to stand, so its core logs their watch rotations and runs its systems on the same unbroken vigil.",
 			"tags": [
 				"combat_readiness",
 				"crew"
@@ -8226,8 +8240,73 @@
 			"id": "doctrine_plain_rites",
 			"name": "Plain Rites",
 			"icon": "graphics/exiledSector/tree/doctrine/doctrine_plain_rites.png",
-			"flavour": "Luddic doctrine calls a ship system's refinements vanity. Stripped back to plain, honest machinery, it does what it was built to do and nothing more.",
 			"tags": [
+				"low_tech"
+			]
+		},
+		{
+			"id": "doctrine_tithe_of_restraint",
+			"name": "Tithe of Restraint",
+			"icon": "graphics/exiledSector/tree/doctrine/doctrine_tithe_of_restraint.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "FLUX_RESERVATION_EFFICIENCY_PERCENT",
+					"magnitude": 12
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "FLUX_RESERVATION_EFFICIENCY_PERCENT",
+						"magnitude": 18
+					}
+				]
+			},
+			"tags": [
+				"fleet_support",
+				"flux",
+				"aura"
+			]
+		},
+		{
+			"id": "doctrine_purity_of_purpose",
+			"name": "Purity of Purpose",
+			"icon": "graphics/exiledSector/tree/doctrine/doctrine_purity_of_purpose.png",
+			"tier": "KEYSTONE",
+			"effects": [
+				{
+					"effect": "BALLISTIC_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY",
+					"magnitude": 2
+				},
+				{
+					"effect": "ENERGY_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY",
+					"magnitude": -2
+				},
+				{
+					"effect": "MISSILE_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY",
+					"magnitude": -2
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "BALLISTIC_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY",
+						"magnitude": 3
+					},
+					{
+						"effect": "ENERGY_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY",
+						"magnitude": -2
+					},
+					{
+						"effect": "MISSILE_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY",
+						"magnitude": -2
+					}
+				]
+			},
+			"tags": [
+				"ballistic",
+				"damage",
 				"low_tech"
 			]
 		},

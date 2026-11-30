@@ -370,6 +370,14 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
             return EffectText.msg(this).arg("value", magnitude).arg("hull", CombatGate.LOW_HULL_LEVEL * 100f).styled();
         }
     },
+    BALLISTIC_AND_MISSILE_WEAPON_DAMAGE_PERCENT_PER_MISSING_HULL(listener(MissingHullDamageListener.DAMAGE_PERCENT_KEY,
+            MissingHullDamageListener.class, MissingHullDamageListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.signed(this, magnitude).arg("step", MissingHullDamageListener.MISSING_HULL_PERCENT_PER_STEP)
+                    .arg("cap", Math.abs(magnitude) * MissingHullDamageListener.MAX_STEPS).styled();
+        }
+    },
     ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_PERCENT(new ConditionalStatEffect(PERCENT, liveStat(MutableShipStatsAPI::getArmorDamageTakenMult),
             "stat.armorDamageTaken", HoldingStation::isHoldingStation)) {
         @Override

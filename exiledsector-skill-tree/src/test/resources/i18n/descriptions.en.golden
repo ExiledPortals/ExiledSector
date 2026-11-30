@@ -328,6 +328,12 @@ effect|BALLISTIC_AND_ENERGY_WEAPON_AMMO_SAVE_CHANCE_PERCENT|12.5	0	Ballistic and
 effect|BALLISTIC_AND_ENERGY_WEAPON_AMMO_SAVE_CHANCE_PERCENT|100.0	0	Ballistic and energy weapons have a <good>100%</good> chance not to consume ammo when firing.
 effect|BALLISTIC_AND_ENERGY_WEAPON_AMMO_SAVE_CHANCE_PERCENT|-10.0	0	Ballistic and energy weapons have a <good>-10%</good> chance not to consume ammo when firing.
 effect|BALLISTIC_AND_ENERGY_WEAPON_AMMO_SAVE_CHANCE_PERCENT|-12.5	0	Ballistic and energy weapons have a <good>-12.5%</good> chance not to consume ammo when firing.
+effect|BALLISTIC_AND_MISSILE_WEAPON_DAMAGE_PERCENT_PER_MISSING_HULL|1.0	0	<good>1%</good> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>20%</hl>.
+effect|BALLISTIC_AND_MISSILE_WEAPON_DAMAGE_PERCENT_PER_MISSING_HULL|10.0	0	<good>10%</good> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>200%</hl>.
+effect|BALLISTIC_AND_MISSILE_WEAPON_DAMAGE_PERCENT_PER_MISSING_HULL|12.5	0	<good>12.5%</good> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>250%</hl>.
+effect|BALLISTIC_AND_MISSILE_WEAPON_DAMAGE_PERCENT_PER_MISSING_HULL|100.0	0	<good>100%</good> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>2000%</hl>.
+effect|BALLISTIC_AND_MISSILE_WEAPON_DAMAGE_PERCENT_PER_MISSING_HULL|-10.0	0	<bad>10%</bad> reduced ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>200%</hl>.
+effect|BALLISTIC_AND_MISSILE_WEAPON_DAMAGE_PERCENT_PER_MISSING_HULL|-12.5	0	<bad>12.5%</bad> reduced ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>250%</hl>.
 effect|BALLISTIC_COUNTS_AS_ENERGY|1.0	0	Ballistic weapons also gain this ship's energy weapon modifiers.
 effect|BALLISTIC_COUNTS_AS_ENERGY|10.0	0	Ballistic weapons also gain this ship's energy weapon modifiers.
 effect|BALLISTIC_COUNTS_AS_ENERGY|12.5	0	Ballistic weapons also gain this ship's energy weapon modifiers.
@@ -1414,6 +1420,12 @@ effect|ENERGY_WEAPON_DAMAGE_PERCENT_PER_HIGH_TECH_AFFINITY|12.5	0	<good>12.5%</g
 effect|ENERGY_WEAPON_DAMAGE_PERCENT_PER_HIGH_TECH_AFFINITY|100.0	0	<good>100%</good> increased energy weapon damage for every <hl>5</hl> High Tech Affinity.
 effect|ENERGY_WEAPON_DAMAGE_PERCENT_PER_HIGH_TECH_AFFINITY|-10.0	0	<bad>10%</bad> reduced energy weapon damage for every <hl>5</hl> High Tech Affinity.
 effect|ENERGY_WEAPON_DAMAGE_PERCENT_PER_HIGH_TECH_AFFINITY|-12.5	0	<bad>12.5%</bad> reduced energy weapon damage for every <hl>5</hl> High Tech Affinity.
+effect|ENERGY_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY|1.0	0	<good>1%</good> increased energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+effect|ENERGY_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY|10.0	0	<good>10%</good> increased energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+effect|ENERGY_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY|12.5	0	<good>12.5%</good> increased energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+effect|ENERGY_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY|100.0	0	<good>100%</good> increased energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+effect|ENERGY_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY|-10.0	0	<bad>10%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+effect|ENERGY_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY|-12.5	0	<bad>12.5%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
 effect|ENERGY_WEAPON_FLUX_COST_MULT|1.0	1	<good>1%</good> more energy weapon flux cost.
 effect|ENERGY_WEAPON_FLUX_COST_MULT|10.0	1	<good>10%</good> more energy weapon flux cost.
 effect|ENERGY_WEAPON_FLUX_COST_MULT|12.5	1	<good>12.5%</good> more energy weapon flux cost.
@@ -2728,6 +2740,12 @@ effect|MISSILE_WEAPON_DAMAGE_PERCENT|12.5	0	<good>12.5%</good> increased missile
 effect|MISSILE_WEAPON_DAMAGE_PERCENT|100.0	0	<good>100%</good> increased missile weapon damage.
 effect|MISSILE_WEAPON_DAMAGE_PERCENT|-10.0	0	<bad>10%</bad> reduced missile weapon damage.
 effect|MISSILE_WEAPON_DAMAGE_PERCENT|-12.5	0	<bad>12.5%</bad> reduced missile weapon damage.
+effect|MISSILE_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY|1.0	0	<good>1%</good> increased missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+effect|MISSILE_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY|10.0	0	<good>10%</good> increased missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+effect|MISSILE_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY|12.5	0	<good>12.5%</good> increased missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+effect|MISSILE_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY|100.0	0	<good>100%</good> increased missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+effect|MISSILE_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY|-10.0	0	<bad>10%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+effect|MISSILE_WEAPON_DAMAGE_PERCENT_PER_LOW_TECH_AFFINITY|-12.5	0	<bad>12.5%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
 effect|MISSILE_WEAPON_DAMAGE_PERCENT_PER_MIDLINE_AFFINITY|1.0	0	<good>1%</good> increased missile weapon damage for every <hl>5</hl> Midline Affinity.
 effect|MISSILE_WEAPON_DAMAGE_PERCENT_PER_MIDLINE_AFFINITY|10.0	0	<good>10%</good> increased missile weapon damage for every <hl>5</hl> Midline Affinity.
 effect|MISSILE_WEAPON_DAMAGE_PERCENT_PER_MIDLINE_AFFINITY|12.5	0	<good>12.5%</good> increased missile weapon damage for every <hl>5</hl> Midline Affinity.
@@ -8035,7 +8053,6 @@ integrated|doctrine_black_ledger_coil_tuning|CRUISER|2	0	<good>25%</good> increa
 integrated|doctrine_black_ledger_coil_tuning|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_black_ledger_coil_tuning|CAPITAL_SHIP|1	1	<builtIn>40%</builtIn> less phase cloak activation cost.
 integrated|doctrine_black_ledger_coil_tuning|CAPITAL_SHIP|2	0	<good>25%</good> increased flux dissipation while phased.
-flavour|doctrine_blessed_plating	0	Luddic shipwrights bless every plate they hang, and they hang far more of them than any yard would allow. Their slow, devout layering takes cycles to learn and longer to finish.
 type|doctrine_blessed_plating|null|0	0	<good>20%</good> increased armor.
 type|doctrine_blessed_plating|null|1	0	<good>15%</good> increased hull points.
 type|doctrine_blessed_plating|FRIGATE|0	0	<good>20%</good> increased armor.
@@ -8203,58 +8220,61 @@ integrated|doctrine_escrowed_emitters|CAPITAL_SHIP|0	0	<builtIn>Integrated</buil
 integrated|doctrine_escrowed_emitters|CAPITAL_SHIP|1	1	<builtIn>15%</builtIn> less damage taken by shields.
 integrated|doctrine_escrowed_emitters|CAPITAL_SHIP|2	1	<bad>25%</bad> less shield flux upkeep.
 integrated|doctrine_escrowed_emitters|CAPITAL_SHIP|3	1	<bad>25%</bad> less phase cloak flux upkeep.
-flavour|doctrine_faithful_hands	0	The faithful do not trust machines to mend machines. Hand-repair crews drilled in the Church's way keep a ship's systems fighting through damage, slowly and without complaint.
-flavourAutomated|doctrine_faithful_hands	0	The faithful do not trust machines to mend machines, which is exactly what this ship does. Its repair drones copy the Church's hand-repair procedures from logged footage, slowly and without complaint. Nobody tells the Church.
 type|doctrine_faithful_hands|null|0	0	<good>25%</good> less weapon and engine repair time.
-type|doctrine_faithful_hands|null|1	0	<good>25%</good> increased combat readiness recovery rate.
+type|doctrine_faithful_hands|null|1	0	Repairs <good>0.25%</good> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 type|doctrine_faithful_hands|FRIGATE|0	0	<good>25%</good> less weapon and engine repair time.
-type|doctrine_faithful_hands|FRIGATE|1	0	<good>25%</good> increased combat readiness recovery rate.
+type|doctrine_faithful_hands|FRIGATE|1	0	Repairs <good>0.25%</good> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 type|doctrine_faithful_hands|DESTROYER|0	0	<good>25%</good> less weapon and engine repair time.
-type|doctrine_faithful_hands|DESTROYER|1	0	<good>25%</good> increased combat readiness recovery rate.
+type|doctrine_faithful_hands|DESTROYER|1	0	Repairs <good>0.25%</good> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 type|doctrine_faithful_hands|CRUISER|0	0	<good>25%</good> less weapon and engine repair time.
-type|doctrine_faithful_hands|CRUISER|1	0	<good>25%</good> increased combat readiness recovery rate.
+type|doctrine_faithful_hands|CRUISER|1	0	Repairs <good>0.25%</good> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 type|doctrine_faithful_hands|CAPITAL_SHIP|0	0	<good>25%</good> less weapon and engine repair time.
-type|doctrine_faithful_hands|CAPITAL_SHIP|1	0	<good>25%</good> increased combat readiness recovery rate.
+type|doctrine_faithful_hands|CAPITAL_SHIP|1	0	Repairs <good>0.25%</good> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 integrable|doctrine_faithful_hands|null|0	0	<good>25%</good> less weapon and engine repair time.
-integrable|doctrine_faithful_hands|null|1	0	<good>25%</good> increased combat readiness recovery rate.
+integrable|doctrine_faithful_hands|null|1	0	Repairs <good>0.25%</good> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 integrable|doctrine_faithful_hands|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_faithful_hands|null|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|doctrine_faithful_hands|null|4	0	Instead grants <builtIn>35%</builtIn> less weapon and engine repair time.
+integrable|doctrine_faithful_hands|null|5	0	Instead grants: Repairs <builtIn>0.35%</builtIn> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 integrable|doctrine_faithful_hands|FRIGATE|0	0	<good>25%</good> less weapon and engine repair time.
-integrable|doctrine_faithful_hands|FRIGATE|1	0	<good>25%</good> increased combat readiness recovery rate.
+integrable|doctrine_faithful_hands|FRIGATE|1	0	Repairs <good>0.25%</good> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 integrable|doctrine_faithful_hands|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_faithful_hands|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|doctrine_faithful_hands|FRIGATE|4	0	Instead grants <builtIn>35%</builtIn> less weapon and engine repair time.
+integrable|doctrine_faithful_hands|FRIGATE|5	0	Instead grants: Repairs <builtIn>0.35%</builtIn> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 integrable|doctrine_faithful_hands|DESTROYER|0	0	<good>25%</good> less weapon and engine repair time.
-integrable|doctrine_faithful_hands|DESTROYER|1	0	<good>25%</good> increased combat readiness recovery rate.
+integrable|doctrine_faithful_hands|DESTROYER|1	0	Repairs <good>0.25%</good> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 integrable|doctrine_faithful_hands|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_faithful_hands|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|doctrine_faithful_hands|DESTROYER|4	0	Instead grants <builtIn>35%</builtIn> less weapon and engine repair time.
+integrable|doctrine_faithful_hands|DESTROYER|5	0	Instead grants: Repairs <builtIn>0.35%</builtIn> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 integrable|doctrine_faithful_hands|CRUISER|0	0	<good>25%</good> less weapon and engine repair time.
-integrable|doctrine_faithful_hands|CRUISER|1	0	<good>25%</good> increased combat readiness recovery rate.
+integrable|doctrine_faithful_hands|CRUISER|1	0	Repairs <good>0.25%</good> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 integrable|doctrine_faithful_hands|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_faithful_hands|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|doctrine_faithful_hands|CRUISER|4	0	Instead grants <builtIn>35%</builtIn> less weapon and engine repair time.
+integrable|doctrine_faithful_hands|CRUISER|5	0	Instead grants: Repairs <builtIn>0.35%</builtIn> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 integrable|doctrine_faithful_hands|CAPITAL_SHIP|0	0	<good>25%</good> less weapon and engine repair time.
-integrable|doctrine_faithful_hands|CAPITAL_SHIP|1	0	<good>25%</good> increased combat readiness recovery rate.
+integrable|doctrine_faithful_hands|CAPITAL_SHIP|1	0	Repairs <good>0.25%</good> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 integrable|doctrine_faithful_hands|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_faithful_hands|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|doctrine_faithful_hands|CAPITAL_SHIP|4	0	Instead grants <builtIn>35%</builtIn> less weapon and engine repair time.
+integrable|doctrine_faithful_hands|CAPITAL_SHIP|5	0	Instead grants: Repairs <builtIn>0.35%</builtIn> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 integrated|doctrine_faithful_hands|null|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_faithful_hands|null|1	0	<builtIn>35%</builtIn> less weapon and engine repair time.
-integrated|doctrine_faithful_hands|null|2	0	<good>25%</good> increased combat readiness recovery rate.
+integrated|doctrine_faithful_hands|null|2	0	Repairs <builtIn>0.35%</builtIn> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 integrated|doctrine_faithful_hands|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_faithful_hands|FRIGATE|1	0	<builtIn>35%</builtIn> less weapon and engine repair time.
-integrated|doctrine_faithful_hands|FRIGATE|2	0	<good>25%</good> increased combat readiness recovery rate.
+integrated|doctrine_faithful_hands|FRIGATE|2	0	Repairs <builtIn>0.35%</builtIn> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 integrated|doctrine_faithful_hands|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_faithful_hands|DESTROYER|1	0	<builtIn>35%</builtIn> less weapon and engine repair time.
-integrated|doctrine_faithful_hands|DESTROYER|2	0	<good>25%</good> increased combat readiness recovery rate.
+integrated|doctrine_faithful_hands|DESTROYER|2	0	Repairs <builtIn>0.35%</builtIn> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 integrated|doctrine_faithful_hands|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_faithful_hands|CRUISER|1	0	<builtIn>35%</builtIn> less weapon and engine repair time.
-integrated|doctrine_faithful_hands|CRUISER|2	0	<good>25%</good> increased combat readiness recovery rate.
+integrated|doctrine_faithful_hands|CRUISER|2	0	Repairs <builtIn>0.35%</builtIn> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 integrated|doctrine_faithful_hands|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_faithful_hands|CAPITAL_SHIP|1	0	<builtIn>35%</builtIn> less weapon and engine repair time.
-integrated|doctrine_faithful_hands|CAPITAL_SHIP|2	0	<good>25%</good> increased combat readiness recovery rate.
+integrated|doctrine_faithful_hands|CAPITAL_SHIP|2	0	Repairs <builtIn>0.35%</builtIn> of maximum hull per second in combat, up to a maximum of <hl>100</hl> hull points per second, while combat readiness is above <hl>15%</hl>. Loses <hl>1%</hl> combat readiness for every <hl>3%</hl> of maximum hull repaired.
 type|doctrine_flux_arbitrage|null|0	0	<good>10%</good> increased flux dissipation.
 type|doctrine_flux_arbitrage|null|1	0	<good>25%</good> increased venting speed.
 type|doctrine_flux_arbitrage|FRIGATE|0	0	<good>10%</good> increased flux dissipation.
@@ -8707,162 +8727,201 @@ integrated|doctrine_ordo_signal_mesh|CRUISER|2	0	<good>+20</good> to this ship's
 integrated|doctrine_ordo_signal_mesh|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_ordo_signal_mesh|CAPITAL_SHIP|1	0	<builtIn>+2</builtIn> to ECM rating.
 integrated|doctrine_ordo_signal_mesh|CAPITAL_SHIP|2	0	<good>+30</good> to this ship's sensor strength.
-flavour|doctrine_penitent_hulls	0	Church salvage yards on Asher send no ship to the breakers while it can still fly, and keep their scarred hulls flying on patience and very little else.
 type|doctrine_penitent_hulls|null|0	1	<bad>25%</bad> less negative effects from d-mods.
-type|doctrine_penitent_hulls|null|1	1	<bad>10%</bad> less supply use for maintenance.
+type|doctrine_penitent_hulls|null|1	1	<bad>3%</bad> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 type|doctrine_penitent_hulls|FRIGATE|0	1	<bad>25%</bad> less negative effects from d-mods.
-type|doctrine_penitent_hulls|FRIGATE|1	1	<bad>10%</bad> less supply use for maintenance.
+type|doctrine_penitent_hulls|FRIGATE|1	1	<bad>3%</bad> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 type|doctrine_penitent_hulls|DESTROYER|0	1	<bad>25%</bad> less negative effects from d-mods.
-type|doctrine_penitent_hulls|DESTROYER|1	1	<bad>10%</bad> less supply use for maintenance.
+type|doctrine_penitent_hulls|DESTROYER|1	1	<bad>3%</bad> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 type|doctrine_penitent_hulls|CRUISER|0	1	<bad>25%</bad> less negative effects from d-mods.
-type|doctrine_penitent_hulls|CRUISER|1	1	<bad>10%</bad> less supply use for maintenance.
+type|doctrine_penitent_hulls|CRUISER|1	1	<bad>3%</bad> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 type|doctrine_penitent_hulls|CAPITAL_SHIP|0	1	<bad>25%</bad> less negative effects from d-mods.
-type|doctrine_penitent_hulls|CAPITAL_SHIP|1	1	<bad>10%</bad> less supply use for maintenance.
+type|doctrine_penitent_hulls|CAPITAL_SHIP|1	1	<bad>3%</bad> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrable|doctrine_penitent_hulls|null|0	1	<bad>25%</bad> less negative effects from d-mods.
-integrable|doctrine_penitent_hulls|null|1	1	<bad>10%</bad> less supply use for maintenance.
+integrable|doctrine_penitent_hulls|null|1	1	<bad>3%</bad> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrable|doctrine_penitent_hulls|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_penitent_hulls|null|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|doctrine_penitent_hulls|null|4	1	Instead grants <builtIn>40%</builtIn> less negative effects from d-mods.
+integrable|doctrine_penitent_hulls|null|5	1	Instead grants <builtIn>4%</builtIn> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrable|doctrine_penitent_hulls|FRIGATE|0	1	<bad>25%</bad> less negative effects from d-mods.
-integrable|doctrine_penitent_hulls|FRIGATE|1	1	<bad>10%</bad> less supply use for maintenance.
+integrable|doctrine_penitent_hulls|FRIGATE|1	1	<bad>3%</bad> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrable|doctrine_penitent_hulls|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_penitent_hulls|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|doctrine_penitent_hulls|FRIGATE|4	1	Instead grants <builtIn>40%</builtIn> less negative effects from d-mods.
+integrable|doctrine_penitent_hulls|FRIGATE|5	1	Instead grants <builtIn>4%</builtIn> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrable|doctrine_penitent_hulls|DESTROYER|0	1	<bad>25%</bad> less negative effects from d-mods.
-integrable|doctrine_penitent_hulls|DESTROYER|1	1	<bad>10%</bad> less supply use for maintenance.
+integrable|doctrine_penitent_hulls|DESTROYER|1	1	<bad>3%</bad> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrable|doctrine_penitent_hulls|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_penitent_hulls|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|doctrine_penitent_hulls|DESTROYER|4	1	Instead grants <builtIn>40%</builtIn> less negative effects from d-mods.
+integrable|doctrine_penitent_hulls|DESTROYER|5	1	Instead grants <builtIn>4%</builtIn> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrable|doctrine_penitent_hulls|CRUISER|0	1	<bad>25%</bad> less negative effects from d-mods.
-integrable|doctrine_penitent_hulls|CRUISER|1	1	<bad>10%</bad> less supply use for maintenance.
+integrable|doctrine_penitent_hulls|CRUISER|1	1	<bad>3%</bad> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrable|doctrine_penitent_hulls|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_penitent_hulls|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|doctrine_penitent_hulls|CRUISER|4	1	Instead grants <builtIn>40%</builtIn> less negative effects from d-mods.
+integrable|doctrine_penitent_hulls|CRUISER|5	1	Instead grants <builtIn>4%</builtIn> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrable|doctrine_penitent_hulls|CAPITAL_SHIP|0	1	<bad>25%</bad> less negative effects from d-mods.
-integrable|doctrine_penitent_hulls|CAPITAL_SHIP|1	1	<bad>10%</bad> less supply use for maintenance.
+integrable|doctrine_penitent_hulls|CAPITAL_SHIP|1	1	<bad>3%</bad> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrable|doctrine_penitent_hulls|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|doctrine_penitent_hulls|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|doctrine_penitent_hulls|CAPITAL_SHIP|4	1	Instead grants <builtIn>40%</builtIn> less negative effects from d-mods.
+integrable|doctrine_penitent_hulls|CAPITAL_SHIP|5	1	Instead grants <builtIn>4%</builtIn> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrated|doctrine_penitent_hulls|null|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_penitent_hulls|null|1	1	<builtIn>40%</builtIn> less negative effects from d-mods.
-integrated|doctrine_penitent_hulls|null|2	1	<bad>10%</bad> less supply use for maintenance.
+integrated|doctrine_penitent_hulls|null|2	1	<builtIn>4%</builtIn> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrated|doctrine_penitent_hulls|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_penitent_hulls|FRIGATE|1	1	<builtIn>40%</builtIn> less negative effects from d-mods.
-integrated|doctrine_penitent_hulls|FRIGATE|2	1	<bad>10%</bad> less supply use for maintenance.
+integrated|doctrine_penitent_hulls|FRIGATE|2	1	<builtIn>4%</builtIn> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrated|doctrine_penitent_hulls|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_penitent_hulls|DESTROYER|1	1	<builtIn>40%</builtIn> less negative effects from d-mods.
-integrated|doctrine_penitent_hulls|DESTROYER|2	1	<bad>10%</bad> less supply use for maintenance.
+integrated|doctrine_penitent_hulls|DESTROYER|2	1	<builtIn>4%</builtIn> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrated|doctrine_penitent_hulls|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_penitent_hulls|CRUISER|1	1	<builtIn>40%</builtIn> less negative effects from d-mods.
-integrated|doctrine_penitent_hulls|CRUISER|2	1	<bad>10%</bad> less supply use for maintenance.
+integrated|doctrine_penitent_hulls|CRUISER|2	1	<builtIn>4%</builtIn> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 integrated|doctrine_penitent_hulls|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_penitent_hulls|CAPITAL_SHIP|1	1	<builtIn>40%</builtIn> less negative effects from d-mods.
-integrated|doctrine_penitent_hulls|CAPITAL_SHIP|2	1	<bad>10%</bad> less supply use for maintenance.
-flavour|doctrine_pilgrim_volunteers	0	Pilgrims who sign on at Hesperus count it a blessing to stand their stations through the worst of a fight and keep vigil without complaint.
-flavourAutomated|doctrine_pilgrim_volunteers	0	Pilgrims who sign on at Hesperus stand their stations through the worst of a fight and keep vigil without complaint. This ship has no stations to stand, so its core logs their watch rotations and runs its systems on the same unbroken vigil.
+integrated|doctrine_penitent_hulls|CAPITAL_SHIP|2	1	<builtIn>4%</builtIn> reduced deployment points for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 type|doctrine_pilgrim_volunteers|null|0	0	<good>20%</good> increased peak performance time.
 type|doctrine_pilgrim_volunteers|null|1	1	<bad>25%</bad> reduced crew casualties.
+type|doctrine_pilgrim_volunteers|null|2	0	<good>20%</good> increased crew capacity.
 type|doctrine_pilgrim_volunteers|FRIGATE|0	0	<good>20%</good> increased peak performance time.
 type|doctrine_pilgrim_volunteers|FRIGATE|1	1	<bad>25%</bad> reduced crew casualties.
+type|doctrine_pilgrim_volunteers|FRIGATE|2	0	<good>20%</good> increased crew capacity.
 type|doctrine_pilgrim_volunteers|DESTROYER|0	0	<good>20%</good> increased peak performance time.
 type|doctrine_pilgrim_volunteers|DESTROYER|1	1	<bad>25%</bad> reduced crew casualties.
+type|doctrine_pilgrim_volunteers|DESTROYER|2	0	<good>20%</good> increased crew capacity.
 type|doctrine_pilgrim_volunteers|CRUISER|0	0	<good>20%</good> increased peak performance time.
 type|doctrine_pilgrim_volunteers|CRUISER|1	1	<bad>25%</bad> reduced crew casualties.
+type|doctrine_pilgrim_volunteers|CRUISER|2	0	<good>20%</good> increased crew capacity.
 type|doctrine_pilgrim_volunteers|CAPITAL_SHIP|0	0	<good>20%</good> increased peak performance time.
 type|doctrine_pilgrim_volunteers|CAPITAL_SHIP|1	1	<bad>25%</bad> reduced crew casualties.
+type|doctrine_pilgrim_volunteers|CAPITAL_SHIP|2	0	<good>20%</good> increased crew capacity.
 integrable|doctrine_pilgrim_volunteers|null|0	0	<good>20%</good> increased peak performance time.
 integrable|doctrine_pilgrim_volunteers|null|1	1	<bad>25%</bad> reduced crew casualties.
-integrable|doctrine_pilgrim_volunteers|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_pilgrim_volunteers|null|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_pilgrim_volunteers|null|4	0	Instead grants <builtIn>30%</builtIn> increased peak performance time.
+integrable|doctrine_pilgrim_volunteers|null|2	0	<good>20%</good> increased crew capacity.
+integrable|doctrine_pilgrim_volunteers|null|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_pilgrim_volunteers|null|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_pilgrim_volunteers|null|5	0	Instead grants <builtIn>30%</builtIn> increased peak performance time.
+integrable|doctrine_pilgrim_volunteers|null|6	0	Instead grants <builtIn>30%</builtIn> increased crew capacity.
 integrable|doctrine_pilgrim_volunteers|FRIGATE|0	0	<good>20%</good> increased peak performance time.
 integrable|doctrine_pilgrim_volunteers|FRIGATE|1	1	<bad>25%</bad> reduced crew casualties.
-integrable|doctrine_pilgrim_volunteers|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_pilgrim_volunteers|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_pilgrim_volunteers|FRIGATE|4	0	Instead grants <builtIn>30%</builtIn> increased peak performance time.
+integrable|doctrine_pilgrim_volunteers|FRIGATE|2	0	<good>20%</good> increased crew capacity.
+integrable|doctrine_pilgrim_volunteers|FRIGATE|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_pilgrim_volunteers|FRIGATE|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_pilgrim_volunteers|FRIGATE|5	0	Instead grants <builtIn>30%</builtIn> increased peak performance time.
+integrable|doctrine_pilgrim_volunteers|FRIGATE|6	0	Instead grants <builtIn>30%</builtIn> increased crew capacity.
 integrable|doctrine_pilgrim_volunteers|DESTROYER|0	0	<good>20%</good> increased peak performance time.
 integrable|doctrine_pilgrim_volunteers|DESTROYER|1	1	<bad>25%</bad> reduced crew casualties.
-integrable|doctrine_pilgrim_volunteers|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_pilgrim_volunteers|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_pilgrim_volunteers|DESTROYER|4	0	Instead grants <builtIn>30%</builtIn> increased peak performance time.
+integrable|doctrine_pilgrim_volunteers|DESTROYER|2	0	<good>20%</good> increased crew capacity.
+integrable|doctrine_pilgrim_volunteers|DESTROYER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_pilgrim_volunteers|DESTROYER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_pilgrim_volunteers|DESTROYER|5	0	Instead grants <builtIn>30%</builtIn> increased peak performance time.
+integrable|doctrine_pilgrim_volunteers|DESTROYER|6	0	Instead grants <builtIn>30%</builtIn> increased crew capacity.
 integrable|doctrine_pilgrim_volunteers|CRUISER|0	0	<good>20%</good> increased peak performance time.
 integrable|doctrine_pilgrim_volunteers|CRUISER|1	1	<bad>25%</bad> reduced crew casualties.
-integrable|doctrine_pilgrim_volunteers|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_pilgrim_volunteers|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_pilgrim_volunteers|CRUISER|4	0	Instead grants <builtIn>30%</builtIn> increased peak performance time.
+integrable|doctrine_pilgrim_volunteers|CRUISER|2	0	<good>20%</good> increased crew capacity.
+integrable|doctrine_pilgrim_volunteers|CRUISER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_pilgrim_volunteers|CRUISER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_pilgrim_volunteers|CRUISER|5	0	Instead grants <builtIn>30%</builtIn> increased peak performance time.
+integrable|doctrine_pilgrim_volunteers|CRUISER|6	0	Instead grants <builtIn>30%</builtIn> increased crew capacity.
 integrable|doctrine_pilgrim_volunteers|CAPITAL_SHIP|0	0	<good>20%</good> increased peak performance time.
 integrable|doctrine_pilgrim_volunteers|CAPITAL_SHIP|1	1	<bad>25%</bad> reduced crew casualties.
-integrable|doctrine_pilgrim_volunteers|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_pilgrim_volunteers|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_pilgrim_volunteers|CAPITAL_SHIP|4	0	Instead grants <builtIn>30%</builtIn> increased peak performance time.
+integrable|doctrine_pilgrim_volunteers|CAPITAL_SHIP|2	0	<good>20%</good> increased crew capacity.
+integrable|doctrine_pilgrim_volunteers|CAPITAL_SHIP|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_pilgrim_volunteers|CAPITAL_SHIP|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_pilgrim_volunteers|CAPITAL_SHIP|5	0	Instead grants <builtIn>30%</builtIn> increased peak performance time.
+integrable|doctrine_pilgrim_volunteers|CAPITAL_SHIP|6	0	Instead grants <builtIn>30%</builtIn> increased crew capacity.
 integrated|doctrine_pilgrim_volunteers|null|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_pilgrim_volunteers|null|1	0	<builtIn>30%</builtIn> increased peak performance time.
 integrated|doctrine_pilgrim_volunteers|null|2	1	<bad>25%</bad> reduced crew casualties.
+integrated|doctrine_pilgrim_volunteers|null|3	0	<builtIn>30%</builtIn> increased crew capacity.
 integrated|doctrine_pilgrim_volunteers|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_pilgrim_volunteers|FRIGATE|1	0	<builtIn>30%</builtIn> increased peak performance time.
 integrated|doctrine_pilgrim_volunteers|FRIGATE|2	1	<bad>25%</bad> reduced crew casualties.
+integrated|doctrine_pilgrim_volunteers|FRIGATE|3	0	<builtIn>30%</builtIn> increased crew capacity.
 integrated|doctrine_pilgrim_volunteers|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_pilgrim_volunteers|DESTROYER|1	0	<builtIn>30%</builtIn> increased peak performance time.
 integrated|doctrine_pilgrim_volunteers|DESTROYER|2	1	<bad>25%</bad> reduced crew casualties.
+integrated|doctrine_pilgrim_volunteers|DESTROYER|3	0	<builtIn>30%</builtIn> increased crew capacity.
 integrated|doctrine_pilgrim_volunteers|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_pilgrim_volunteers|CRUISER|1	0	<builtIn>30%</builtIn> increased peak performance time.
 integrated|doctrine_pilgrim_volunteers|CRUISER|2	1	<bad>25%</bad> reduced crew casualties.
+integrated|doctrine_pilgrim_volunteers|CRUISER|3	0	<builtIn>30%</builtIn> increased crew capacity.
 integrated|doctrine_pilgrim_volunteers|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_pilgrim_volunteers|CAPITAL_SHIP|1	0	<builtIn>30%</builtIn> increased peak performance time.
 integrated|doctrine_pilgrim_volunteers|CAPITAL_SHIP|2	1	<bad>25%</bad> reduced crew casualties.
-flavour|doctrine_pilgrims_burn	0	Pilgrim fleets cross the Sector on whatever drives they can keep lit. Their frugal burn discipline is learned between stations, with the tanks running low.
-flavourAutomated|doctrine_pilgrims_burn	0	Pilgrim fleets cross the Sector on whatever drives they can keep lit. The ship's core logs their burn profiles between stations and flies the same frugal burn, tanks running low.
+integrated|doctrine_pilgrim_volunteers|CAPITAL_SHIP|3	0	<builtIn>30%</builtIn> increased crew capacity.
 type|doctrine_pilgrims_burn|null|0	0	<good>+1</good> to max burn level.
 type|doctrine_pilgrims_burn|null|1	1	<bad>15%</bad> less fuel consumption rate.
+type|doctrine_pilgrims_burn|null|2	1	<bad>15%</bad> reduced sensor profile.
 type|doctrine_pilgrims_burn|FRIGATE|0	0	<good>+1</good> to max burn level.
 type|doctrine_pilgrims_burn|FRIGATE|1	1	<bad>15%</bad> less fuel consumption rate.
+type|doctrine_pilgrims_burn|FRIGATE|2	1	<bad>15%</bad> reduced sensor profile.
 type|doctrine_pilgrims_burn|DESTROYER|0	0	<good>+1</good> to max burn level.
 type|doctrine_pilgrims_burn|DESTROYER|1	1	<bad>15%</bad> less fuel consumption rate.
+type|doctrine_pilgrims_burn|DESTROYER|2	1	<bad>15%</bad> reduced sensor profile.
 type|doctrine_pilgrims_burn|CRUISER|0	0	<good>+1</good> to max burn level.
 type|doctrine_pilgrims_burn|CRUISER|1	1	<bad>15%</bad> less fuel consumption rate.
+type|doctrine_pilgrims_burn|CRUISER|2	1	<bad>15%</bad> reduced sensor profile.
 type|doctrine_pilgrims_burn|CAPITAL_SHIP|0	0	<good>+1</good> to max burn level.
 type|doctrine_pilgrims_burn|CAPITAL_SHIP|1	1	<bad>15%</bad> less fuel consumption rate.
+type|doctrine_pilgrims_burn|CAPITAL_SHIP|2	1	<bad>15%</bad> reduced sensor profile.
 integrable|doctrine_pilgrims_burn|null|0	0	<good>+1</good> to max burn level.
 integrable|doctrine_pilgrims_burn|null|1	1	<bad>15%</bad> less fuel consumption rate.
-integrable|doctrine_pilgrims_burn|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_pilgrims_burn|null|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_pilgrims_burn|null|4	1	Instead grants <builtIn>25%</builtIn> less fuel consumption rate.
+integrable|doctrine_pilgrims_burn|null|2	1	<bad>15%</bad> reduced sensor profile.
+integrable|doctrine_pilgrims_burn|null|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_pilgrims_burn|null|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_pilgrims_burn|null|5	1	Instead grants <builtIn>25%</builtIn> less fuel consumption rate.
+integrable|doctrine_pilgrims_burn|null|6	1	Instead grants <builtIn>25%</builtIn> reduced sensor profile.
 integrable|doctrine_pilgrims_burn|FRIGATE|0	0	<good>+1</good> to max burn level.
 integrable|doctrine_pilgrims_burn|FRIGATE|1	1	<bad>15%</bad> less fuel consumption rate.
-integrable|doctrine_pilgrims_burn|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_pilgrims_burn|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_pilgrims_burn|FRIGATE|4	1	Instead grants <builtIn>25%</builtIn> less fuel consumption rate.
+integrable|doctrine_pilgrims_burn|FRIGATE|2	1	<bad>15%</bad> reduced sensor profile.
+integrable|doctrine_pilgrims_burn|FRIGATE|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_pilgrims_burn|FRIGATE|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_pilgrims_burn|FRIGATE|5	1	Instead grants <builtIn>25%</builtIn> less fuel consumption rate.
+integrable|doctrine_pilgrims_burn|FRIGATE|6	1	Instead grants <builtIn>25%</builtIn> reduced sensor profile.
 integrable|doctrine_pilgrims_burn|DESTROYER|0	0	<good>+1</good> to max burn level.
 integrable|doctrine_pilgrims_burn|DESTROYER|1	1	<bad>15%</bad> less fuel consumption rate.
-integrable|doctrine_pilgrims_burn|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_pilgrims_burn|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_pilgrims_burn|DESTROYER|4	1	Instead grants <builtIn>25%</builtIn> less fuel consumption rate.
+integrable|doctrine_pilgrims_burn|DESTROYER|2	1	<bad>15%</bad> reduced sensor profile.
+integrable|doctrine_pilgrims_burn|DESTROYER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_pilgrims_burn|DESTROYER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_pilgrims_burn|DESTROYER|5	1	Instead grants <builtIn>25%</builtIn> less fuel consumption rate.
+integrable|doctrine_pilgrims_burn|DESTROYER|6	1	Instead grants <builtIn>25%</builtIn> reduced sensor profile.
 integrable|doctrine_pilgrims_burn|CRUISER|0	0	<good>+1</good> to max burn level.
 integrable|doctrine_pilgrims_burn|CRUISER|1	1	<bad>15%</bad> less fuel consumption rate.
-integrable|doctrine_pilgrims_burn|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_pilgrims_burn|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_pilgrims_burn|CRUISER|4	1	Instead grants <builtIn>25%</builtIn> less fuel consumption rate.
+integrable|doctrine_pilgrims_burn|CRUISER|2	1	<bad>15%</bad> reduced sensor profile.
+integrable|doctrine_pilgrims_burn|CRUISER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_pilgrims_burn|CRUISER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_pilgrims_burn|CRUISER|5	1	Instead grants <builtIn>25%</builtIn> less fuel consumption rate.
+integrable|doctrine_pilgrims_burn|CRUISER|6	1	Instead grants <builtIn>25%</builtIn> reduced sensor profile.
 integrable|doctrine_pilgrims_burn|CAPITAL_SHIP|0	0	<good>+1</good> to max burn level.
 integrable|doctrine_pilgrims_burn|CAPITAL_SHIP|1	1	<bad>15%</bad> less fuel consumption rate.
-integrable|doctrine_pilgrims_burn|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_pilgrims_burn|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_pilgrims_burn|CAPITAL_SHIP|4	1	Instead grants <builtIn>25%</builtIn> less fuel consumption rate.
+integrable|doctrine_pilgrims_burn|CAPITAL_SHIP|2	1	<bad>15%</bad> reduced sensor profile.
+integrable|doctrine_pilgrims_burn|CAPITAL_SHIP|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_pilgrims_burn|CAPITAL_SHIP|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_pilgrims_burn|CAPITAL_SHIP|5	1	Instead grants <builtIn>25%</builtIn> less fuel consumption rate.
+integrable|doctrine_pilgrims_burn|CAPITAL_SHIP|6	1	Instead grants <builtIn>25%</builtIn> reduced sensor profile.
 integrated|doctrine_pilgrims_burn|null|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_pilgrims_burn|null|1	0	<good>+1</good> to max burn level.
 integrated|doctrine_pilgrims_burn|null|2	1	<builtIn>25%</builtIn> less fuel consumption rate.
+integrated|doctrine_pilgrims_burn|null|3	1	<builtIn>25%</builtIn> reduced sensor profile.
 integrated|doctrine_pilgrims_burn|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_pilgrims_burn|FRIGATE|1	0	<good>+1</good> to max burn level.
 integrated|doctrine_pilgrims_burn|FRIGATE|2	1	<builtIn>25%</builtIn> less fuel consumption rate.
+integrated|doctrine_pilgrims_burn|FRIGATE|3	1	<builtIn>25%</builtIn> reduced sensor profile.
 integrated|doctrine_pilgrims_burn|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_pilgrims_burn|DESTROYER|1	0	<good>+1</good> to max burn level.
 integrated|doctrine_pilgrims_burn|DESTROYER|2	1	<builtIn>25%</builtIn> less fuel consumption rate.
+integrated|doctrine_pilgrims_burn|DESTROYER|3	1	<builtIn>25%</builtIn> reduced sensor profile.
 integrated|doctrine_pilgrims_burn|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_pilgrims_burn|CRUISER|1	0	<good>+1</good> to max burn level.
 integrated|doctrine_pilgrims_burn|CRUISER|2	1	<builtIn>25%</builtIn> less fuel consumption rate.
+integrated|doctrine_pilgrims_burn|CRUISER|3	1	<builtIn>25%</builtIn> reduced sensor profile.
 integrated|doctrine_pilgrims_burn|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_pilgrims_burn|CAPITAL_SHIP|1	0	<good>+1</good> to max burn level.
 integrated|doctrine_pilgrims_burn|CAPITAL_SHIP|2	1	<builtIn>25%</builtIn> less fuel consumption rate.
-flavour|doctrine_plain_rites	0	Luddic doctrine calls a ship system's refinements vanity. Stripped back to plain, honest machinery, it does what it was built to do and nothing more.
+integrated|doctrine_pilgrims_burn|CAPITAL_SHIP|3	1	<builtIn>25%</builtIn> reduced sensor profile.
 type|doctrine_proximity_fuze_calibration|null|0	0	<good>+8%</good> to critical strike chance with missile weapons.
 type|doctrine_proximity_fuze_calibration|null|1	0	<good>10%</good> increased missile weapon damage.
 type|doctrine_proximity_fuze_calibration|FRIGATE|0	0	<good>+8%</good> to critical strike chance with missile weapons.
@@ -8918,6 +8977,71 @@ integrated|doctrine_proximity_fuze_calibration|CRUISER|2	0	<builtIn>15%</builtIn
 integrated|doctrine_proximity_fuze_calibration|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_proximity_fuze_calibration|CAPITAL_SHIP|1	0	<builtIn>+12%</builtIn> to critical strike chance with missile weapons.
 integrated|doctrine_proximity_fuze_calibration|CAPITAL_SHIP|2	0	<builtIn>15%</builtIn> increased missile weapon damage.
+type|doctrine_purity_of_purpose|null|0	0	<good>2%</good> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+type|doctrine_purity_of_purpose|null|1	0	<bad>2%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+type|doctrine_purity_of_purpose|null|2	0	<bad>2%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+type|doctrine_purity_of_purpose|FRIGATE|0	0	<good>2%</good> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+type|doctrine_purity_of_purpose|FRIGATE|1	0	<bad>2%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+type|doctrine_purity_of_purpose|FRIGATE|2	0	<bad>2%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+type|doctrine_purity_of_purpose|DESTROYER|0	0	<good>2%</good> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+type|doctrine_purity_of_purpose|DESTROYER|1	0	<bad>2%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+type|doctrine_purity_of_purpose|DESTROYER|2	0	<bad>2%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+type|doctrine_purity_of_purpose|CRUISER|0	0	<good>2%</good> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+type|doctrine_purity_of_purpose|CRUISER|1	0	<bad>2%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+type|doctrine_purity_of_purpose|CRUISER|2	0	<bad>2%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+type|doctrine_purity_of_purpose|CAPITAL_SHIP|0	0	<good>2%</good> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+type|doctrine_purity_of_purpose|CAPITAL_SHIP|1	0	<bad>2%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+type|doctrine_purity_of_purpose|CAPITAL_SHIP|2	0	<bad>2%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|null|0	0	<good>2%</good> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|null|1	0	<bad>2%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|null|2	0	<bad>2%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|null|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_purity_of_purpose|null|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_purity_of_purpose|null|5	0	Instead grants <builtIn>3%</builtIn> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|FRIGATE|0	0	<good>2%</good> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|FRIGATE|1	0	<bad>2%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|FRIGATE|2	0	<bad>2%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|FRIGATE|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_purity_of_purpose|FRIGATE|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_purity_of_purpose|FRIGATE|5	0	Instead grants <builtIn>3%</builtIn> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|DESTROYER|0	0	<good>2%</good> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|DESTROYER|1	0	<bad>2%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|DESTROYER|2	0	<bad>2%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|DESTROYER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_purity_of_purpose|DESTROYER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_purity_of_purpose|DESTROYER|5	0	Instead grants <builtIn>3%</builtIn> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|CRUISER|0	0	<good>2%</good> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|CRUISER|1	0	<bad>2%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|CRUISER|2	0	<bad>2%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|CRUISER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_purity_of_purpose|CRUISER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_purity_of_purpose|CRUISER|5	0	Instead grants <builtIn>3%</builtIn> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|CAPITAL_SHIP|0	0	<good>2%</good> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|CAPITAL_SHIP|1	0	<bad>2%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|CAPITAL_SHIP|2	0	<bad>2%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrable|doctrine_purity_of_purpose|CAPITAL_SHIP|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_purity_of_purpose|CAPITAL_SHIP|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_purity_of_purpose|CAPITAL_SHIP|5	0	Instead grants <builtIn>3%</builtIn> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrated|doctrine_purity_of_purpose|null|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_purity_of_purpose|null|1	0	<builtIn>3%</builtIn> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrated|doctrine_purity_of_purpose|null|2	0	<bad>2%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrated|doctrine_purity_of_purpose|null|3	0	<bad>2%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrated|doctrine_purity_of_purpose|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_purity_of_purpose|FRIGATE|1	0	<builtIn>3%</builtIn> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrated|doctrine_purity_of_purpose|FRIGATE|2	0	<bad>2%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrated|doctrine_purity_of_purpose|FRIGATE|3	0	<bad>2%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrated|doctrine_purity_of_purpose|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_purity_of_purpose|DESTROYER|1	0	<builtIn>3%</builtIn> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrated|doctrine_purity_of_purpose|DESTROYER|2	0	<bad>2%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrated|doctrine_purity_of_purpose|DESTROYER|3	0	<bad>2%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrated|doctrine_purity_of_purpose|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_purity_of_purpose|CRUISER|1	0	<builtIn>3%</builtIn> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrated|doctrine_purity_of_purpose|CRUISER|2	0	<bad>2%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrated|doctrine_purity_of_purpose|CRUISER|3	0	<bad>2%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrated|doctrine_purity_of_purpose|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_purity_of_purpose|CAPITAL_SHIP|1	0	<builtIn>3%</builtIn> increased ballistic weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrated|doctrine_purity_of_purpose|CAPITAL_SHIP|2	0	<bad>2%</bad> reduced energy weapon damage for every <hl>5</hl> Low Tech Affinity.
+integrated|doctrine_purity_of_purpose|CAPITAL_SHIP|3	0	<bad>2%</bad> reduced missile weapon damage for every <hl>5</hl> Low Tech Affinity.
 type|doctrine_quarterly_targets|null|0	0	<good>10%</good> increased damage to cruisers.
 type|doctrine_quarterly_targets|null|1	0	<good>10%</good> increased damage to capital ships and stations.
 type|doctrine_quarterly_targets|FRIGATE|0	0	<good>10%</good> increased damage to cruisers.
@@ -8973,43 +9097,61 @@ integrated|doctrine_quarterly_targets|CRUISER|2	0	<builtIn>15%</builtIn> increas
 integrated|doctrine_quarterly_targets|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_quarterly_targets|CAPITAL_SHIP|1	0	<builtIn>15%</builtIn> increased damage to cruisers.
 integrated|doctrine_quarterly_targets|CAPITAL_SHIP|2	0	<builtIn>15%</builtIn> increased damage to capital ships and stations.
-flavour|doctrine_righteous_fury	0	Knights of Ludd gunners load each round as if it were a verdict. Their gunnery is crude, patient and difficult to argue with.
-flavourAutomated|doctrine_righteous_fury	0	Knights of Ludd gunners load each round as if it were a verdict. The ship's core logs their gunnery round by round and reproduces it exactly.
-type|doctrine_righteous_fury|null|0	0	<good>15%</good> increased ballistic and missile weapon damage.
-type|doctrine_righteous_fury|FRIGATE|0	0	<good>15%</good> increased ballistic and missile weapon damage.
-type|doctrine_righteous_fury|DESTROYER|0	0	<good>15%</good> increased ballistic and missile weapon damage.
-type|doctrine_righteous_fury|CRUISER|0	0	<good>15%</good> increased ballistic and missile weapon damage.
-type|doctrine_righteous_fury|CAPITAL_SHIP|0	0	<good>15%</good> increased ballistic and missile weapon damage.
-integrable|doctrine_righteous_fury|null|0	0	<good>15%</good> increased ballistic and missile weapon damage.
-integrable|doctrine_righteous_fury|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_righteous_fury|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_righteous_fury|null|3	0	Instead grants <builtIn>20%</builtIn> increased ballistic and missile weapon damage.
-integrable|doctrine_righteous_fury|FRIGATE|0	0	<good>15%</good> increased ballistic and missile weapon damage.
-integrable|doctrine_righteous_fury|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_righteous_fury|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_righteous_fury|FRIGATE|3	0	Instead grants <builtIn>20%</builtIn> increased ballistic and missile weapon damage.
-integrable|doctrine_righteous_fury|DESTROYER|0	0	<good>15%</good> increased ballistic and missile weapon damage.
-integrable|doctrine_righteous_fury|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_righteous_fury|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_righteous_fury|DESTROYER|3	0	Instead grants <builtIn>20%</builtIn> increased ballistic and missile weapon damage.
-integrable|doctrine_righteous_fury|CRUISER|0	0	<good>15%</good> increased ballistic and missile weapon damage.
-integrable|doctrine_righteous_fury|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_righteous_fury|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_righteous_fury|CRUISER|3	0	Instead grants <builtIn>20%</builtIn> increased ballistic and missile weapon damage.
-integrable|doctrine_righteous_fury|CAPITAL_SHIP|0	0	<good>15%</good> increased ballistic and missile weapon damage.
-integrable|doctrine_righteous_fury|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|doctrine_righteous_fury|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|doctrine_righteous_fury|CAPITAL_SHIP|3	0	Instead grants <builtIn>20%</builtIn> increased ballistic and missile weapon damage.
+type|doctrine_righteous_fury|null|0	0	<good>10%</good> increased ballistic and missile weapon damage.
+type|doctrine_righteous_fury|null|1	0	<good>1%</good> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>20%</hl>.
+type|doctrine_righteous_fury|FRIGATE|0	0	<good>10%</good> increased ballistic and missile weapon damage.
+type|doctrine_righteous_fury|FRIGATE|1	0	<good>1%</good> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>20%</hl>.
+type|doctrine_righteous_fury|DESTROYER|0	0	<good>10%</good> increased ballistic and missile weapon damage.
+type|doctrine_righteous_fury|DESTROYER|1	0	<good>1%</good> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>20%</hl>.
+type|doctrine_righteous_fury|CRUISER|0	0	<good>10%</good> increased ballistic and missile weapon damage.
+type|doctrine_righteous_fury|CRUISER|1	0	<good>1%</good> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>20%</hl>.
+type|doctrine_righteous_fury|CAPITAL_SHIP|0	0	<good>10%</good> increased ballistic and missile weapon damage.
+type|doctrine_righteous_fury|CAPITAL_SHIP|1	0	<good>1%</good> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>20%</hl>.
+integrable|doctrine_righteous_fury|null|0	0	<good>10%</good> increased ballistic and missile weapon damage.
+integrable|doctrine_righteous_fury|null|1	0	<good>1%</good> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>20%</hl>.
+integrable|doctrine_righteous_fury|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_righteous_fury|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_righteous_fury|null|4	0	Instead grants <builtIn>15%</builtIn> increased ballistic and missile weapon damage.
+integrable|doctrine_righteous_fury|null|5	0	Instead grants <builtIn>1.5%</builtIn> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <builtIn>30%</builtIn>.
+integrable|doctrine_righteous_fury|FRIGATE|0	0	<good>10%</good> increased ballistic and missile weapon damage.
+integrable|doctrine_righteous_fury|FRIGATE|1	0	<good>1%</good> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>20%</hl>.
+integrable|doctrine_righteous_fury|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_righteous_fury|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_righteous_fury|FRIGATE|4	0	Instead grants <builtIn>15%</builtIn> increased ballistic and missile weapon damage.
+integrable|doctrine_righteous_fury|FRIGATE|5	0	Instead grants <builtIn>1.5%</builtIn> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <builtIn>30%</builtIn>.
+integrable|doctrine_righteous_fury|DESTROYER|0	0	<good>10%</good> increased ballistic and missile weapon damage.
+integrable|doctrine_righteous_fury|DESTROYER|1	0	<good>1%</good> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>20%</hl>.
+integrable|doctrine_righteous_fury|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_righteous_fury|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_righteous_fury|DESTROYER|4	0	Instead grants <builtIn>15%</builtIn> increased ballistic and missile weapon damage.
+integrable|doctrine_righteous_fury|DESTROYER|5	0	Instead grants <builtIn>1.5%</builtIn> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <builtIn>30%</builtIn>.
+integrable|doctrine_righteous_fury|CRUISER|0	0	<good>10%</good> increased ballistic and missile weapon damage.
+integrable|doctrine_righteous_fury|CRUISER|1	0	<good>1%</good> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>20%</hl>.
+integrable|doctrine_righteous_fury|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_righteous_fury|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_righteous_fury|CRUISER|4	0	Instead grants <builtIn>15%</builtIn> increased ballistic and missile weapon damage.
+integrable|doctrine_righteous_fury|CRUISER|5	0	Instead grants <builtIn>1.5%</builtIn> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <builtIn>30%</builtIn>.
+integrable|doctrine_righteous_fury|CAPITAL_SHIP|0	0	<good>10%</good> increased ballistic and missile weapon damage.
+integrable|doctrine_righteous_fury|CAPITAL_SHIP|1	0	<good>1%</good> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <hl>20%</hl>.
+integrable|doctrine_righteous_fury|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_righteous_fury|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_righteous_fury|CAPITAL_SHIP|4	0	Instead grants <builtIn>15%</builtIn> increased ballistic and missile weapon damage.
+integrable|doctrine_righteous_fury|CAPITAL_SHIP|5	0	Instead grants <builtIn>1.5%</builtIn> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <builtIn>30%</builtIn>.
 integrated|doctrine_righteous_fury|null|0	0	<builtIn>Integrated</builtIn>
-integrated|doctrine_righteous_fury|null|1	0	<builtIn>20%</builtIn> increased ballistic and missile weapon damage.
+integrated|doctrine_righteous_fury|null|1	0	<builtIn>15%</builtIn> increased ballistic and missile weapon damage.
+integrated|doctrine_righteous_fury|null|2	0	<builtIn>1.5%</builtIn> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <builtIn>30%</builtIn>.
 integrated|doctrine_righteous_fury|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|doctrine_righteous_fury|FRIGATE|1	0	<builtIn>20%</builtIn> increased ballistic and missile weapon damage.
+integrated|doctrine_righteous_fury|FRIGATE|1	0	<builtIn>15%</builtIn> increased ballistic and missile weapon damage.
+integrated|doctrine_righteous_fury|FRIGATE|2	0	<builtIn>1.5%</builtIn> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <builtIn>30%</builtIn>.
 integrated|doctrine_righteous_fury|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|doctrine_righteous_fury|DESTROYER|1	0	<builtIn>20%</builtIn> increased ballistic and missile weapon damage.
+integrated|doctrine_righteous_fury|DESTROYER|1	0	<builtIn>15%</builtIn> increased ballistic and missile weapon damage.
+integrated|doctrine_righteous_fury|DESTROYER|2	0	<builtIn>1.5%</builtIn> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <builtIn>30%</builtIn>.
 integrated|doctrine_righteous_fury|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|doctrine_righteous_fury|CRUISER|1	0	<builtIn>20%</builtIn> increased ballistic and missile weapon damage.
+integrated|doctrine_righteous_fury|CRUISER|1	0	<builtIn>15%</builtIn> increased ballistic and missile weapon damage.
+integrated|doctrine_righteous_fury|CRUISER|2	0	<builtIn>1.5%</builtIn> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <builtIn>30%</builtIn>.
 integrated|doctrine_righteous_fury|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|doctrine_righteous_fury|CAPITAL_SHIP|1	0	<builtIn>20%</builtIn> increased ballistic and missile weapon damage.
+integrated|doctrine_righteous_fury|CAPITAL_SHIP|1	0	<builtIn>15%</builtIn> increased ballistic and missile weapon damage.
+integrated|doctrine_righteous_fury|CAPITAL_SHIP|2	0	<builtIn>1.5%</builtIn> increased ballistic and missile weapon damage for every <hl>4%</hl> of hull missing, up to a maximum of <builtIn>30%</builtIn>.
 type|doctrine_spall_liners|null|0	0	<good>30%</good> reduced extra damage taken from critical strikes on shields.
 type|doctrine_spall_liners|null|1	0	<good>10%</good> increased armor.
 type|doctrine_spall_liners|FRIGATE|0	0	<good>30%</good> reduced extra damage taken from critical strikes on shields.
@@ -9252,6 +9394,41 @@ integrated|doctrine_tireless_cadence|CAPITAL_SHIP|0	0	<builtIn>Integrated</built
 integrated|doctrine_tireless_cadence|CAPITAL_SHIP|1	0	<good>10%</good> increased time flow.
 integrated|doctrine_tireless_cadence|CAPITAL_SHIP|2	0	<good>15%</good> increased flux dissipation.
 integrated|doctrine_tireless_cadence|CAPITAL_SHIP|3	0	<bad>25%</bad> reduced combat readiness recovery rate.
+type|doctrine_tithe_of_restraint|null|0	0	<good>12%</good> increased flux reservation efficiency.
+type|doctrine_tithe_of_restraint|FRIGATE|0	0	<good>12%</good> increased flux reservation efficiency.
+type|doctrine_tithe_of_restraint|DESTROYER|0	0	<good>12%</good> increased flux reservation efficiency.
+type|doctrine_tithe_of_restraint|CRUISER|0	0	<good>12%</good> increased flux reservation efficiency.
+type|doctrine_tithe_of_restraint|CAPITAL_SHIP|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|doctrine_tithe_of_restraint|null|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|doctrine_tithe_of_restraint|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_tithe_of_restraint|null|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_tithe_of_restraint|null|3	0	Instead grants <builtIn>18%</builtIn> increased flux reservation efficiency.
+integrable|doctrine_tithe_of_restraint|FRIGATE|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|doctrine_tithe_of_restraint|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_tithe_of_restraint|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_tithe_of_restraint|FRIGATE|3	0	Instead grants <builtIn>18%</builtIn> increased flux reservation efficiency.
+integrable|doctrine_tithe_of_restraint|DESTROYER|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|doctrine_tithe_of_restraint|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_tithe_of_restraint|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_tithe_of_restraint|DESTROYER|3	0	Instead grants <builtIn>18%</builtIn> increased flux reservation efficiency.
+integrable|doctrine_tithe_of_restraint|CRUISER|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|doctrine_tithe_of_restraint|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_tithe_of_restraint|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_tithe_of_restraint|CRUISER|3	0	Instead grants <builtIn>18%</builtIn> increased flux reservation efficiency.
+integrable|doctrine_tithe_of_restraint|CAPITAL_SHIP|0	0	<good>12%</good> increased flux reservation efficiency.
+integrable|doctrine_tithe_of_restraint|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_tithe_of_restraint|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_tithe_of_restraint|CAPITAL_SHIP|3	0	Instead grants <builtIn>18%</builtIn> increased flux reservation efficiency.
+integrated|doctrine_tithe_of_restraint|null|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_tithe_of_restraint|null|1	0	<builtIn>18%</builtIn> increased flux reservation efficiency.
+integrated|doctrine_tithe_of_restraint|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_tithe_of_restraint|FRIGATE|1	0	<builtIn>18%</builtIn> increased flux reservation efficiency.
+integrated|doctrine_tithe_of_restraint|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_tithe_of_restraint|DESTROYER|1	0	<builtIn>18%</builtIn> increased flux reservation efficiency.
+integrated|doctrine_tithe_of_restraint|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_tithe_of_restraint|CRUISER|1	0	<builtIn>18%</builtIn> increased flux reservation efficiency.
+integrated|doctrine_tithe_of_restraint|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_tithe_of_restraint|CAPITAL_SHIP|1	0	<builtIn>18%</builtIn> increased flux reservation efficiency.
 flavour|doctrine_unblinking_watch	0	Remnant point defense never tires and never flinches. Its tracking routines, recovered from a gutted drone, carry none of the hesitation a human gunner would add.
 type|doctrine_unblinking_watch|null|0	0	<good>50%</good> increased damage to missiles.
 type|doctrine_unblinking_watch|null|1	0	<good>30%</good> increased weapon turn rate.
