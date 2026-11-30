@@ -37,6 +37,8 @@ public enum Aura {
     DETERMINATION("determination", Reservation.RESERVES, AuraSkillEffect.AURA_ARMOR_DAMAGE_TAKEN_PERCENT),
     VITALITY("vitality", Reservation.RESERVES, AuraSkillEffect.AURA_HULL_DAMAGE_TAKEN_PERCENT),
     HASTE("haste", Reservation.RESERVES, AuraSkillEffect.AURA_TOP_SPEED_PERCENT, AuraSkillEffect.AURA_MANEUVERABILITY_PERCENT),
+    GRACE("grace", Reservation.RESERVES, AuraSkillEffect.AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT,
+            AuraSkillEffect.AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT),
     ENTROPY_PROJECTOR("entropy_projector", Reservation.HULL_MOD_EQUIVALENT, AuraSkillEffect.ENTROPY_PROJECTOR_ARCS_FLAT);
 
     public enum Reservation {

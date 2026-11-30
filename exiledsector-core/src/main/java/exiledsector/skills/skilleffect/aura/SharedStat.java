@@ -10,6 +10,7 @@ import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
 
 import static exiledsector.skills.skilleffect.StatTarget.all;
+import static exiledsector.skills.skilleffect.StatTarget.liveBonus;
 import static exiledsector.skills.skilleffect.StatTarget.liveStat;
 import static exiledsector.skills.skilleffect.StatTarget.scaled;
 
@@ -41,6 +42,8 @@ enum SharedStat {
     HULL_DAMAGE_TAKEN(scaled(liveStat(MutableShipStatsAPI::getHullDamageTakenMult), -1f)),
     TOP_SPEED(liveStat(MutableShipStatsAPI::getMaxSpeed)),
     MANEUVERABILITY(Maneuverability.target()),
+    PHASE_CLOAK_ACTIVATION_COST(scaled(liveBonus(MutableShipStatsAPI::getPhaseCloakActivationCostBonus), -1f)),
+    PHASE_CLOAK_UPKEEP_COST(scaled(liveBonus(MutableShipStatsAPI::getPhaseCloakUpkeepCostBonus), -1f)),
     ADDED_HIGH_EXPLOSIVE_DAMAGE(null) {
         @Override
         void apply(ShipAPI target, float damagePerSecond) {

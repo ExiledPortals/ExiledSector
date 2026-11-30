@@ -1154,6 +1154,8 @@
     "effect.AURA_HULL_DAMAGE_TAKEN_PERCENT": "附近友方舰船受到的结构伤害降低<good>{value}%</good>。",
     "effect.AURA_TOP_SPEED_PERCENT": "附近友方舰船的最高速度提高<good>{value}%</good>。",
     "effect.AURA_MANEUVERABILITY_PERCENT": "附近友方舰船的机动性提高<good>{value}%</good>。",
+    "effect.AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT": "附近友方舰船的相位斗篷启动消耗降低<good>{value}%</good>。",
+    "effect.AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT": "附近友方舰船的相位斗篷维持消耗降低<good>{value}%</good>。",
     "effect.AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT": "附近友方舰船的实弹与能量武器每秒附加<good>{value}</good>点高爆伤害。该伤害随武器的基础每秒伤害缩放。",
     "effect.AURA_ADDED_KINETIC_DAMAGE_FLAT": "附近友方舰船的实弹与能量武器每秒附加<good>{low}</good>至<good>{value}</good>点动能伤害。该伤害随武器的基础每秒伤害缩放。",
     "effect.AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT": "附近友方舰船的武器造成额外破片伤害，相当于每次命中伤害的<good>{value}%</good>。",

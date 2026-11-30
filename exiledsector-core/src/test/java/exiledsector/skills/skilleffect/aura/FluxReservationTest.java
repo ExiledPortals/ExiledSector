@@ -70,11 +70,14 @@ class FluxReservationTest {
     }
 
     @Test
-    void negativeEfficiencyRaisesTheShare() {
-        Map<SkillEffect, Float> totals = Map.of(AuraSkillEffect.MALFUNCTION_AURA_PERCENT, 5f,
+    void negativeEfficiencyMultipliesTheShare() {
+        Map<SkillEffect, Float> halfReduced = Map.of(AuraSkillEffect.MALFUNCTION_AURA_PERCENT, 5f,
                 AuraSkillEffect.FLUX_RESERVATION_EFFICIENCY_PERCENT, -50f);
+        Map<SkillEffect, Float> fullyReduced = Map.of(AuraSkillEffect.MALFUNCTION_AURA_PERCENT, 5f,
+                AuraSkillEffect.FLUX_RESERVATION_EFFICIENCY_PERCENT, -100f);
 
-        assertEquals(30f, FluxReservation.reservedPercent(totals), EPSILON);
+        assertEquals(22.5f, FluxReservation.reservedPercent(halfReduced), EPSILON);
+        assertEquals(30f, FluxReservation.reservedPercent(fullyReduced), EPSILON);
     }
 
     @Test

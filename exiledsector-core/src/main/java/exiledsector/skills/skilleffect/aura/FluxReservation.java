@@ -11,7 +11,6 @@ public final class FluxReservation {
     public static final String MOD_ID = "exiledSector_fluxReservation";
     static final String EFFICIENCY_PERCENT_KEY = "exiledSector_fluxReservationEfficiencyPercent";
     public static final float MAX_RESERVED_PERCENT = 80f;
-    private static final float MIN_COST_DIVISOR = 0.01f;
 
     private FluxReservation() {
     }
@@ -35,6 +34,9 @@ public final class FluxReservation {
     }
 
     static float share(float basePercent, float efficiencyPercent) {
-        return basePercent / Math.max(MIN_COST_DIVISOR, SkillEffectSupport.multFrom(efficiencyPercent));
+        if (efficiencyPercent < 0f) {
+            return basePercent * SkillEffectSupport.multFrom(-efficiencyPercent);
+        }
+        return basePercent / SkillEffectSupport.multFrom(efficiencyPercent);
     }
 }

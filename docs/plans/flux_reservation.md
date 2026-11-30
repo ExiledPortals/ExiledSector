@@ -40,6 +40,7 @@ Flux capacity works as the ship's mana pool. Auras become stronger than they are
 | Determination | `AURA_ARMOR_DAMAGE_TAKEN_PERCENT` | this ship and allies |
 | Vitality | `AURA_HULL_DAMAGE_TAKEN_PERCENT` | this ship and allies |
 | Haste | `AURA_TOP_SPEED_PERCENT`, `AURA_MANEUVERABILITY_PERCENT` | this ship and allies |
+| Grace | `AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT`, `AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT` | this ship and allies |
 
 The two d-mod effects are one aura, so Sanctified Scars costs the same integrated or not. Every reserving aura reserves 10% for now (placeholder), except the unique aura items at 15-25%.
 
@@ -59,6 +60,7 @@ A fixed reservation share would let a frigate carry an aura for a whole fleet, s
 | Determination | 2.5/5/7.5/10% reduced armor damage taken |
 | Vitality | 5/10/15/20% reduced hull damage taken |
 | Haste | 2.5/5/7.5/10% increased top speed, 2.5/5/7.5/10% increased maneuverability |
+| Grace | 5/10/15/20% reduced phase cloak activation cost, 5/10/15/20% reduced phase cloak upkeep |
 | Networked Fire Control | 5/10/15/20% ballistic damage, 5/10/15/20% ballistic projectile speed |
 | Prismatic Cascade Emitter | 5/10/15/20% beam damage, 3/6/9/12% hard flux |
 | Cohesion Field Emitter | 12/24/36/48% projectile speed, 5/10/15/20% range |
@@ -76,7 +78,7 @@ A fixed reservation share would let a frigate carry an aura for a whole fleet, s
 ## Reservation
 
 1. Each aura's base reservation is a percent of flux capacity, read from `data/config/exiledSector/aura_reservation.csv` (`aura`, `percent`), merged across mods. Auras are defined in code, so other mods can retune the shipped auras' percents; a row naming an unknown aura is skipped with a warning.
-2. Reserved share for one aura = `base / (1 + efficiency / 100)`, where efficiency is the ship's summed `FLUX_RESERVATION_EFFICIENCY_PERCENT`. Efficiency divides the cost and never reaches zero.
+2. Reserved share for one aura = `base / (1 + efficiency / 100)`, where efficiency is the ship's summed `FLUX_RESERVATION_EFFICIENCY_PERCENT`. Efficiency divides the cost and never reaches zero. Below zero it multiplies instead: share = `base × (1 + |efficiency| / 100)`, so 100% reduced efficiency doubles it (as Path of Exile does).
 3. The ship's shares are summed, clamped to a maximum (placeholder 80%), and applied as one `modifyMult(1 - total)` on flux capacity under a single mod id. A multiplier comes after every flat and percent source, so the reservation is a share of the final capacity and capacity nodes still help.
 4. It applies wherever the ship's stats are applied, so the refit screen shows the reduced capacity and combat uses it. Flux capacity is a live stat, so nothing needs rebuilding mid-combat.
 5. Flux level is measured against the reduced capacity, so high-flux-level effects trigger sooner on a ship with many auras. That's intended synergy.
@@ -133,7 +135,7 @@ Reactor and Bridge hull items can also roll `FLUX_RESERVATION_EFFICIENCY_PERCENT
 
 ## Unique aura items
 
-Eleven unique hull items in the general drop pool, each in the socket that matches its stats: Discipline and Clarity in the Reactor; Anger, Wrath, Hatred and Prismatic Cascade Emitter in the Weapon Mount; Networked Fire Control in the Bridge; Cohesion Field Emitter in the Shield Generator; Determination in the Armor Plating; Vitality in the Crew Quarters; Haste in the Engine Room. Discipline, Anger, Wrath, Hatred, Clarity, Determination and Haste reserve 25% and Vitality 15%; these eight share the Prismatic Cascade Emitter starburst recoloured per aura and have blank descriptions the user will write. Networked Fire Control, Prismatic Cascade Emitter and Cohesion Field Emitter are the former wheel notables, reserve 10%, use their circular node icons and have no flavour yet.
+Twelve unique hull items in the general drop pool, each in the socket that matches its stats: Discipline and Clarity in the Reactor; Anger, Wrath, Hatred and Prismatic Cascade Emitter in the Weapon Mount; Networked Fire Control in the Bridge; Cohesion Field Emitter in the Shield Generator; Determination in the Armor Plating; Vitality in the Crew Quarters; Haste in the Engine Room; Grace in the Phase Coil. Discipline, Anger, Wrath, Hatred, Clarity, Determination, Haste and Grace reserve 25% and Vitality 15%; these nine share the Prismatic Cascade Emitter starburst recoloured per aura and have blank descriptions the user will write. Networked Fire Control, Prismatic Cascade Emitter and Cohesion Field Emitter are the former wheel notables, reserve 10%, use their circular node icons and have no flavour yet.
 
 | Item | Line |
 |---|---|
@@ -148,8 +150,17 @@ Eleven unique hull items in the general drop pool, each in the socket that match
 | Determination | Nearby allies gain 2.5/5/7.5/10% reduced armor damage taken. |
 | Vitality | Nearby allies gain 5/10/15/20% reduced hull damage taken. |
 | Haste | Nearby allies gain 2.5/5/7.5/10% increased top speed. Nearby allies gain 2.5/5/7.5/10% increased maneuverability. |
+| Grace | Nearby allies gain 5/10/15/20% reduced phase cloak activation cost. Nearby allies gain 5/10/15/20% reduced phase cloak upkeep. |
 
 Every weapon size adds the same amount. A shot's share is the damage per second times the weapon's base seconds between shots (damage per shot over damage per second), capped at 2 seconds. Beams add the per-second amount to their own damage per second. Missiles get no added damage but do gain Hatred's fragmentation. Wrath rolls a fresh value on every hit, with the low end fixed at 1.
+
+Three unique Bridge items change auras instead of granting one, and reserve nothing themselves:
+
+| Item | Lines |
+|---|---|
+| Supreme Ego | 100% reduced flux reservation efficiency. 50% increased effect of auras from this ship. |
+| Champion of the Cause | 20% increased flux reservation efficiency. 15% increased effect of auras from this ship. |
+| Sovereignty | 50% increased area of effect of auras from this ship. 20% increased flux reservation efficiency. |
 
 The added and extra damage joins the hit through the hit mix, so it lands as one hit. Weapon damage bonuses and increased damage of its own type scale it, and the target takes it with that type's shield, armor and hull multipliers.
 
@@ -168,3 +179,5 @@ The added and extra damage joins the hit through the hit mix, so it lands as one
 11. Done. Unique Bridge auras: `SharedStat` `FLUX_CAPACITY`, `ADDED_HIGH_EXPLOSIVE_DAMAGE`, `ADDED_KINETIC_DAMAGE` and `EXTRA_FRAGMENTATION_DAMAGE`; the hit side in `AuraHitDamageListener` (flat adds through `HitMix.Hit.addDamage`, extra damage through `gainDamage`); strikecraft coverage in `SharedStatAuraField`, `AuxiliaryScreenField`, `HarmonicTuningField`, `RateOfFireAuraField` and `MalfunctionAuraField` (blacklisted auras keep ships-only checks); rows in `aura_reservation.csv`, `item_modifiers.csv` and `hull_items.csv`. Tests in `AuraHitDamageListenerTest`, `SharedStatAuraFieldTest`, `HitMixTest`, `HitConversionsTest` and `MixedHitBlenderTest`.
 12. Done. Hull size scaling: `AuraHullScale` (multipliers and the slash text), `AuraSourceListener.hullScaledStrength` read by every scaled listener, slash values in `AuraSkillEffect`; magnitudes rebased to frigate values in `skill_types.json` and `item_modifiers.csv`. The three wheels removed from `ship_skill_tree.json` and `skill_types.json`, their notables added as `unique_networked_fire_control`, `unique_prismatic_cascade_emitter` and `unique_cohesion_field_emitter` in `hull_items.csv` with their modifiers in `item_modifiers.csv`. `AuraHullScaleTest`.
 13. Done. Clarity, Determination, Vitality and Haste: `SharedStat` `FLUX_DISSIPATION`, `ARMOR_DAMAGE_TAKEN`, `HULL_DAMAGE_TAKEN`, `TOP_SPEED` and `MANEUVERABILITY`, their effects in `AuraSkillEffect` and auras in `Aura`; rows in `aura_reservation.csv`, `item_modifiers.csv` and `hull_items.csv`. Tests in `SharedStatAuraFieldTest`.
+14. Done. Grace: `SharedStat` `PHASE_CLOAK_ACTIVATION_COST` and `PHASE_CLOAK_UPKEEP_COST`, the Phase Coil item and its rows. Tests in `SharedStatAuraFieldTest`.
+15. Done. Supreme Ego, Champion of the Cause and Sovereignty: rows in `item_modifiers.csv` and `hull_items.csv`; negative efficiency multiplies the share in `FluxReservation.share`. Tests in `FluxReservationTest`.

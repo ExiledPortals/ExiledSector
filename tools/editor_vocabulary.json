@@ -50,6 +50,8 @@
     {"name": "AURA_MISSILE_WEAPON_HEALTH_PERCENT", "statMode": null, "lowerIsBetter": false},
     {"name": "AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT", "statMode": null, "lowerIsBetter": false},
     {"name": "AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT", "statMode": null, "lowerIsBetter": false},
+    {"name": "AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT", "statMode": null, "lowerIsBetter": false},
+    {"name": "AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT", "statMode": null, "lowerIsBetter": false},
     {"name": "AURA_TOP_SPEED_PERCENT", "statMode": null, "lowerIsBetter": false},
     {"name": "AUTOFORGE_ESCORT_DRONES_FLAT", "statMode": null, "lowerIsBetter": false},
     {"name": "AUTO_FLARES_PER_BURST_FLAT", "statMode": null, "lowerIsBetter": false},

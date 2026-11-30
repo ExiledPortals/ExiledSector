@@ -292,6 +292,18 @@ effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|12.5	0	Nearby allies gain <good
 effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> increased non-beam energy weapon range.
 effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> increased non-beam energy weapon range.
 effect|AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> increased non-beam energy weapon range.
+effect|AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> reduced phase cloak activation cost.
+effect|AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> reduced phase cloak activation cost.
+effect|AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> reduced phase cloak activation cost.
+effect|AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> reduced phase cloak activation cost.
+effect|AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> reduced phase cloak activation cost.
+effect|AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> reduced phase cloak activation cost.
+effect|AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> reduced phase cloak upkeep.
+effect|AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> reduced phase cloak upkeep.
+effect|AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> reduced phase cloak upkeep.
+effect|AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> reduced phase cloak upkeep.
+effect|AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> reduced phase cloak upkeep.
+effect|AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> reduced phase cloak upkeep.
 effect|AURA_TOP_SPEED_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> increased top speed.
 effect|AURA_TOP_SPEED_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> increased top speed.
 effect|AURA_TOP_SPEED_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> increased top speed.

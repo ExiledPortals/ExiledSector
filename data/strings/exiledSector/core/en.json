@@ -677,6 +677,8 @@
     "effect.AURA_HULL_DAMAGE_TAKEN_PERCENT": "Nearby allies gain <good>{value}%</good> reduced hull damage taken.",
     "effect.AURA_TOP_SPEED_PERCENT": "Nearby allies gain <good>{value}%</good> increased top speed.",
     "effect.AURA_MANEUVERABILITY_PERCENT": "Nearby allies gain <good>{value}%</good> increased maneuverability.",
+    "effect.AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT": "Nearby allies gain <good>{value}%</good> reduced phase cloak activation cost.",
+    "effect.AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT": "Nearby allies gain <good>{value}%</good> reduced phase cloak upkeep.",
     "effect.AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT": "Nearby allies' ballistic and energy weapons add <good>{value}</good> high explosive damage per second. This damage is scaled by the weapon's base DPS.",
     "effect.AURA_ADDED_KINETIC_DAMAGE_FLAT": "Nearby allies' ballistic and energy weapons add <good>{low}</good> to <good>{value}</good> kinetic damage per second. This damage is scaled by the weapon's base DPS.",
     "effect.AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT": "Nearby allies' weapons deal extra fragmentation damage equal to <good>{value}%</good> of each hit's damage.",

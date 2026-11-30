@@ -463,6 +463,28 @@ public enum AuraSkillEffect implements BackedSkillEffect {
             return sharedStatDescription(this, magnitude, context);
         }
     },
+    AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT(sharedStat(SharedStat.PHASE_CLOAK_ACTIVATION_COST)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
+    AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT(sharedStat(SharedStat.PHASE_CLOAK_UPKEEP_COST)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return description(magnitude, DescribeContext.NONE);
+        }
+
+        @Override
+        public StyledText description(float magnitude, DescribeContext context) {
+            return sharedStatDescription(this, magnitude, context);
+        }
+    },
     AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT(sharedStat(SharedStat.ADDED_HIGH_EXPLOSIVE_DAMAGE)) {
         @Override
         public StyledText description(float magnitude) {

@@ -149,6 +149,29 @@ class SharedStatAuraFieldTest {
     }
 
     @Test
+    void phaseCloakCostsAreReducedAndRestored() {
+        ShipAPI target = mock(ShipAPI.class);
+        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
+        StatBonus activationCost = new StatBonus();
+        StatBonus upkeepCost = new StatBonus();
+        when(target.getMutableStats()).thenReturn(stats);
+        when(stats.getPhaseCloakActivationCostBonus()).thenReturn(activationCost);
+        when(stats.getPhaseCloakUpkeepCostBonus()).thenReturn(upkeepCost);
+
+        SharedStat.PHASE_CLOAK_ACTIVATION_COST.apply(target, 20f);
+        SharedStat.PHASE_CLOAK_UPKEEP_COST.apply(target, 20f);
+
+        assertEquals(80f, activationCost.computeEffective(100f), EPSILON);
+        assertEquals(80f, upkeepCost.computeEffective(100f), EPSILON);
+
+        SharedStat.PHASE_CLOAK_ACTIVATION_COST.remove(target);
+        SharedStat.PHASE_CLOAK_UPKEEP_COST.remove(target);
+
+        assertEquals(100f, activationCost.computeEffective(100f), EPSILON);
+        assertEquals(100f, upkeepCost.computeEffective(100f), EPSILON);
+    }
+
+    @Test
     void hasteRaisesTopSpeedAndEveryManeuverabilityStat() {
         ShipAPI target = mock(ShipAPI.class);
         MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
