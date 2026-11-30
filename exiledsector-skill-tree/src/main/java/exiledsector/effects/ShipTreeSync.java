@@ -13,6 +13,7 @@ import exiledsector.skills.skilleffect.weapon.WeaponSlotConversion;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.InstalledHullMods;
+import exiledsector.skills.ResearchStationAccess;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
@@ -21,7 +22,6 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.record.NpcTreeTag;
-import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.ShipLevelSystem;
@@ -152,7 +152,7 @@ public final class ShipTreeSync {
     static boolean syncResearchStation(FleetMemberAPI member, ShipVariantAPI variant) {
         if (variant == null || !SkillTreeSetting.enabled() || SkillDataResolver.isNpcTree(variant)) return false;
         ShipSkillData shipData = ShipSkillDataManager.find(member.getId());
-        return ResearchStationNodes.sync(shipData, ShipProfile.automated(variant));
+        return ResearchStationNodes.sync(shipData, ResearchStationAccess.of(variant, shipData).isFree());
     }
 
     static void raiseToLevelFloor(CampaignFleetAPI fleet) {

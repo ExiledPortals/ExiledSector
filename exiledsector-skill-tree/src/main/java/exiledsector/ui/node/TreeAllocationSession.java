@@ -411,7 +411,7 @@ public final class TreeAllocationSession {
     }
 
     public boolean isResearchStationActive() {
-        return ResearchStationNodes.isActive(allocator.data(), allocator.isAutomated());
+        return ResearchStationNodes.isActive(allocator.data(), allocator.stationAccess().isFree());
     }
 
     private void removeOrSwitchOption(SkillNode node, NodeAllocator.Snapshot allocation) {
@@ -941,7 +941,7 @@ public final class TreeAllocationSession {
 
     private boolean canIntegrate(SkillNode node) {
         return !planner.isActive() && !isBusy() && IntegratedNodes.canIntegrate(allocator.data(), node)
-                && !(ResearchStationNodes.isStation(node) && allocator.isAutomated());
+                && !(ResearchStationNodes.isStation(node) && !allocator.stationAccess().allowsIntegration());
     }
 
     private void advanceIntegrationHold(float amount) {

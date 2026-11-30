@@ -22,6 +22,7 @@ import exiledsector.skills.ItemCostLedger;
 import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.NodeIntegration;
 import exiledsector.skills.ReleasedNodes;
+import exiledsector.skills.ResearchStationAccess;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.RespecPlan;
 import exiledsector.skills.ShipFacts;
@@ -36,7 +37,6 @@ import exiledsector.skills.SkillType;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.ShipOpBudget;
 import exiledsector.skills.progression.SkillNodeOpCost;
-import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
@@ -322,13 +322,13 @@ final class NodeAllocator {
         return changed(NodeIntegration.integrate(data(), node, fleetMember.getShipName()));
     }
 
-    boolean isAutomated() {
-        return ShipProfile.automated(shipVariant);
+    ResearchStationAccess stationAccess() {
+        return ResearchStationAccess.of(shipVariant, data());
     }
 
     private boolean integrateStation(SkillNode station) {
         ShipSkillData skillData = data();
-        if (isAutomated() || skillData.isIntegrated(station.getId())) {
+        if (!stationAccess().allowsIntegration() || skillData.isIntegrated(station.getId())) {
             return false;
         }
         boolean grantedHere = !skillData.isAllocated(station.getId());
@@ -347,7 +347,7 @@ final class NodeAllocator {
     boolean selectSubsystem(SkillNode subsystem, Snapshot snapshot) {
         ShipSkillData skillData = snapshot.skillData();
         if (!ResearchStationNodes.isSubsystem(subsystem) || skillData.isAllocated(subsystem.getId())
-                || !ResearchStationNodes.isActive(skillData, isAutomated()) || !snapshot.gate().grant(subsystem).allowed()) {
+                || !ResearchStationNodes.isActive(skillData, stationAccess().isFree()) || !snapshot.gate().grant(subsystem).allowed()) {
             return false;
         }
         ResearchStationNodes.select(skillData, subsystem);
@@ -361,7 +361,7 @@ final class NodeAllocator {
     boolean syncResearchStation() {
         ShipSkillData skillData = data();
         HullForms.bindHull(skillData, shipVariant);
-        return changed(ResearchStationNodes.sync(skillData, isAutomated()));
+        return changed(ResearchStationNodes.sync(skillData, stationAccess().isFree()));
     }
 
     void applyIntegrationReset() {

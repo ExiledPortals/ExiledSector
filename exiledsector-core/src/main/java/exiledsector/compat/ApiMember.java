@@ -26,7 +26,7 @@ public record ApiMember(Kind kind, String className, String memberName, String t
         return new ApiMember(Kind.INSTANCE_METHOD, className, methodName, returnClassName, List.of(parameterClassNames));
     }
 
-    static ApiMember constructor(String className, String... parameterClassNames) {
+    public static ApiMember constructor(String className, String... parameterClassNames) {
         return new ApiMember(Kind.CONSTRUCTOR, className, CONSTRUCTOR_NAME, VOID, List.of(parameterClassNames));
     }
 

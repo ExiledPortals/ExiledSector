@@ -10,6 +10,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.IntegrationLines;
+import exiledsector.skills.ResearchStationAccess;
 import exiledsector.skills.ShipFacts;
 import exiledsector.effects.ModuleShareSetting;
 import exiledsector.effects.PlayerShipFacts;
@@ -33,7 +34,6 @@ import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.TypeAffinity;
 import exiledsector.skills.tags.ModCredit;
-import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ThemeTagLine;
 import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
@@ -147,7 +147,7 @@ final class SkillTreeNodeTooltipRenderer {
         LogisticsStatus logistics = hidden || socketed != null ? null : LogisticsStatus.of(effectiveType, skillData.isAllocated(node.getId()),
                 allocation.gate());
         IntegrationLines.State integration = integrationState(skillData, node);
-        ResearchStationLines station = hidden ? ResearchStationLines.NONE : ResearchStationLines.of(node, skillData, automated());
+        ResearchStationLines station = hidden ? ResearchStationLines.NONE : ResearchStationLines.of(node, skillData, stationAccess(skillData));
         boolean previewsIntegration = !hidden && !showChoiceHint && socketed == null;
         List<Object> signature = List.of(effectiveType.getId(), hidden, showChoiceHint, expanded, allocatedSocket,
                 socketed == null ? "" : socketed.id(), refusalReason == null ? "" : refusalReason, shipState, shipStateRevision,
@@ -360,8 +360,8 @@ final class SkillTreeNodeTooltipRenderer {
         return new NodeDescription(effects, description.details());
     }
 
-    private boolean automated() {
-        return ShipProfile.automated(fleetMember.getVariant());
+    private ResearchStationAccess stationAccess(ShipSkillData skillData) {
+        return ResearchStationAccess.of(fleetMember.getVariant(), skillData);
     }
 
     private static NodeDescription withLeadingLines(NodeDescription description, List<StyledText> leadingLines) {
@@ -415,7 +415,7 @@ final class SkillTreeNodeTooltipRenderer {
     }
 
     private IntegrationLines.State integrationState(ShipSkillData skillData, SkillNode node) {
-        boolean offersIntegration = !planning.getAsBoolean() && ResearchStationLines.of(node, skillData, automated()).offersIntegration();
+        boolean offersIntegration = !planning.getAsBoolean() && ResearchStationLines.of(node, skillData, stationAccess(skillData)).offersIntegration();
         return IntegrationLines.State.of(skillData, node, offersIntegration, templateMark.apply(node));
     }
 

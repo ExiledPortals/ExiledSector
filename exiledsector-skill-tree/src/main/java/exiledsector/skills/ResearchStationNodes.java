@@ -43,9 +43,9 @@ public final class ResearchStationNodes {
         return isStationNode(SkillTree.get(nodeId));
     }
 
-    public static boolean isActive(ShipSkillData data, boolean automated) {
+    public static boolean isActive(ShipSkillData data, boolean freeStation) {
         SkillNode station = station();
-        return data != null && station != null && data.startingRootId != null && (automated || data.isIntegrated(station.getId()));
+        return data != null && station != null && data.startingRootId != null && (freeStation || data.isIntegrated(station.getId()));
     }
 
     public static boolean countsAsIntegration(ShipSkillData data) {
@@ -65,12 +65,12 @@ public final class ResearchStationNodes {
         return null;
     }
 
-    public static boolean sync(ShipSkillData data, boolean automated) {
+    public static boolean sync(ShipSkillData data, boolean freeStation) {
         SkillNode station = station();
         if (data == null || station == null) {
             return false;
         }
-        boolean active = isActive(data, automated);
+        boolean active = isActive(data, freeStation);
         boolean changed = false;
         if (active && !data.isAllocated(station.getId())) {
             ShipTrees.allocateGranted(data, station);
