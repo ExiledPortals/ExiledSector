@@ -98,6 +98,19 @@ class ItemTooltipTest {
     }
 
     @Test
+    void aUniqueItemNeverCaptionsItsModifiersAsPrefixesOrSuffixes() throws Exception {
+        ItemDefinitions.register(new org.json.JSONArray().put(HullItemRows.row("unique_plating", "bridge", "HULL_MULT:5:5", "ARMOR_PERCENT:7:7")
+                .put("unique", "true")));
+        Item item = TestItems.withLines("socketable_8", "unique_plating", 1L,
+                List.of(new RolledLine("HULL_MULT", 5f), new RolledLine("ARMOR_PERCENT", 7f)));
+
+        List<String> expanded = item.effectLines(true).stream().map(StyledText::plain).toList();
+
+        assertTrue(expanded.contains("5% more hull points."), expanded.toString());
+        assertFalse(expanded.contains("Prefix") || expanded.contains("Suffix"), expanded.toString());
+    }
+
+    @Test
     void onAKnownHullSizeTheTooltipShowsOnlyThatSizesValue() throws Exception {
         ItemDefinitions.register(new org.json.JSONArray().put(HullItemRows.row("plating", "bridge", "ARMOR_FLAT:5/10/15/20")));
         Item item = TestItems.withLines("socketable_6", "plating", 1L, List.of(new RolledLine("ARMOR_FLAT", 5f)));

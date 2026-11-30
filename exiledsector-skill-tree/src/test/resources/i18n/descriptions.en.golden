@@ -3784,12 +3784,12 @@ effect|SENSOR_STRENGTH_PERCENT_PER_FRAGMENT_SWARM|12.5	0	Your fleet has <good>12
 effect|SENSOR_STRENGTH_PERCENT_PER_FRAGMENT_SWARM|100.0	0	Your fleet has <good>100%</good> increased sensor strength for each ship in it with a Fragment Swarm.
 effect|SENSOR_STRENGTH_PERCENT_PER_FRAGMENT_SWARM|-10.0	0	Your fleet has <good>-10%</good> increased sensor strength for each ship in it with a Fragment Swarm.
 effect|SENSOR_STRENGTH_PERCENT_PER_FRAGMENT_SWARM|-12.5	0	Your fleet has <good>-12.5%</good> increased sensor strength for each ship in it with a Fragment Swarm.
-effect|SERAPH_HUNTING_DAMAGE_BONUS_PERCENT|1.0	0	Up to <good>1%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
-effect|SERAPH_HUNTING_DAMAGE_BONUS_PERCENT|10.0	0	Up to <good>10%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
-effect|SERAPH_HUNTING_DAMAGE_BONUS_PERCENT|12.5	0	Up to <good>12.5%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
-effect|SERAPH_HUNTING_DAMAGE_BONUS_PERCENT|100.0	0	Up to <good>100%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
-effect|SERAPH_HUNTING_DAMAGE_BONUS_PERCENT|-10.0	0	Up to <good>-10%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
-effect|SERAPH_HUNTING_DAMAGE_BONUS_PERCENT|-12.5	0	Up to <good>-12.5%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+effect|SERAPH_HUNTING_DAMAGE_BONUS_PERCENT|1.0	0	Up to <good>1%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
+effect|SERAPH_HUNTING_DAMAGE_BONUS_PERCENT|10.0	0	Up to <good>10%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
+effect|SERAPH_HUNTING_DAMAGE_BONUS_PERCENT|12.5	0	Up to <good>12.5%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
+effect|SERAPH_HUNTING_DAMAGE_BONUS_PERCENT|100.0	0	Up to <good>100%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
+effect|SERAPH_HUNTING_DAMAGE_BONUS_PERCENT|-10.0	0	Up to <good>-10%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
+effect|SERAPH_HUNTING_DAMAGE_BONUS_PERCENT|-12.5	0	Up to <good>-12.5%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 effect|SERAPH_HUNTING_FULL_BONUS_DAMAGE_FLAT|1.0	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>1</hl> armor and hull damage.
 effect|SERAPH_HUNTING_FULL_BONUS_DAMAGE_FLAT|10.0	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>10</hl> armor and hull damage.
 effect|SERAPH_HUNTING_FULL_BONUS_DAMAGE_FLAT|12.5	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>12.5</hl> armor and hull damage.
@@ -4750,12 +4750,12 @@ effect|WING_SCRAMBLE_COPIES|12.5	0	When this ship deploys, its wings that share 
 effect|WING_SCRAMBLE_COPIES|100.0	0	When this ship deploys, its wings that share a role lend each other strikecraft. Each wing keeps at least <hl>1</hl> of its own strikecraft and fills the rest of its normal wing size with up to <good>100</good> of every other strikecraft type in its group. All its wings use the engagement range of its longest-ranged wing. Strikecraft in each group fly at the group's average top speed.
 effect|WING_SCRAMBLE_COPIES|-10.0	0	When this ship deploys, its wings that share a role lend each other strikecraft. Each wing keeps at least <hl>1</hl> of its own strikecraft and fills the rest of its normal wing size with up to <good>-10</good> of every other strikecraft type in its group. All its wings use the engagement range of its longest-ranged wing. Strikecraft in each group fly at the group's average top speed.
 effect|WING_SCRAMBLE_COPIES|-12.5	0	When this ship deploys, its wings that share a role lend each other strikecraft. Each wing keeps at least <hl>1</hl> of its own strikecraft and fills the rest of its normal wing size with up to <good>-12.5</good> of every other strikecraft type in its group. All its wings use the engagement range of its longest-ranged wing. Strikecraft in each group fly at the group's average top speed.
-effect|ZERO_FLUX_ALWAYS_ON|1.0	0	The zero-flux speed boost works at any flux level.
-effect|ZERO_FLUX_ALWAYS_ON|10.0	0	The zero-flux speed boost works at any flux level.
-effect|ZERO_FLUX_ALWAYS_ON|12.5	0	The zero-flux speed boost works at any flux level.
-effect|ZERO_FLUX_ALWAYS_ON|100.0	0	The zero-flux speed boost works at any flux level.
-effect|ZERO_FLUX_ALWAYS_ON|-10.0	0	The zero-flux speed boost works at any flux level.
-effect|ZERO_FLUX_ALWAYS_ON|-12.5	0	The zero-flux speed boost works at any flux level.
+effect|ZERO_FLUX_ALWAYS_ON|1.0	0	The zero-flux speed boost is active at any flux level.
+effect|ZERO_FLUX_ALWAYS_ON|10.0	0	The zero-flux speed boost is active at any flux level.
+effect|ZERO_FLUX_ALWAYS_ON|12.5	0	The zero-flux speed boost is active at any flux level.
+effect|ZERO_FLUX_ALWAYS_ON|100.0	0	The zero-flux speed boost is active at any flux level.
+effect|ZERO_FLUX_ALWAYS_ON|-10.0	0	The zero-flux speed boost is active at any flux level.
+effect|ZERO_FLUX_ALWAYS_ON|-12.5	0	The zero-flux speed boost is active at any flux level.
 effect|ZERO_FLUX_BOOST_FLUX_LEVEL_PERCENT|1.0	0	The zero-flux speed boost also works while flux is at or below <good>1%</good>.
 effect|ZERO_FLUX_BOOST_FLUX_LEVEL_PERCENT|10.0	0	The zero-flux speed boost also works while flux is at or below <good>10%</good>.
 effect|ZERO_FLUX_BOOST_FLUX_LEVEL_PERCENT|12.5	0	The zero-flux speed boost also works while flux is at or below <good>12.5%</good>.
@@ -10692,60 +10692,60 @@ integrated|flux_distributor|CAPITAL_SHIP|2	0	<builtIn>+200</builtIn> to flux dis
 flavour|flux_generator	0	The crew wires a small generator straight into the flux grid to keep the capacitors charged, and tells the engines to ignore it.
 flavourAutomated|flux_generator	0	The ship's core feeds a generator into its own grid and logs that its engines run as if the grid were empty.
 type|flux_generator|null|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-type|flux_generator|null|1	0	The zero-flux speed boost works at any flux level.
+type|flux_generator|null|1	0	The zero-flux speed boost is active at any flux level.
 type-detail|flux_generator|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Flux Generator</hullmod>
 type|flux_generator|FRIGATE|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-type|flux_generator|FRIGATE|1	0	The zero-flux speed boost works at any flux level.
+type|flux_generator|FRIGATE|1	0	The zero-flux speed boost is active at any flux level.
 type-detail|flux_generator|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Flux Generator</hullmod>
 type|flux_generator|DESTROYER|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-type|flux_generator|DESTROYER|1	0	The zero-flux speed boost works at any flux level.
+type|flux_generator|DESTROYER|1	0	The zero-flux speed boost is active at any flux level.
 type-detail|flux_generator|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Flux Generator</hullmod>
 type|flux_generator|CRUISER|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-type|flux_generator|CRUISER|1	0	The zero-flux speed boost works at any flux level.
+type|flux_generator|CRUISER|1	0	The zero-flux speed boost is active at any flux level.
 type-detail|flux_generator|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Flux Generator</hullmod>
 type|flux_generator|CAPITAL_SHIP|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-type|flux_generator|CAPITAL_SHIP|1	0	The zero-flux speed boost works at any flux level.
+type|flux_generator|CAPITAL_SHIP|1	0	The zero-flux speed boost is active at any flux level.
 type-detail|flux_generator|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Flux Generator</hullmod>
 integrable|flux_generator|null|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-integrable|flux_generator|null|1	0	The zero-flux speed boost works at any flux level.
+integrable|flux_generator|null|1	0	The zero-flux speed boost is active at any flux level.
 integrable|flux_generator|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|flux_generator|null|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|flux_generator|null|4	0	Instead grants: Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
 integrable|flux_generator|FRIGATE|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-integrable|flux_generator|FRIGATE|1	0	The zero-flux speed boost works at any flux level.
+integrable|flux_generator|FRIGATE|1	0	The zero-flux speed boost is active at any flux level.
 integrable|flux_generator|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|flux_generator|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|flux_generator|FRIGATE|4	0	Instead grants: Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
 integrable|flux_generator|DESTROYER|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-integrable|flux_generator|DESTROYER|1	0	The zero-flux speed boost works at any flux level.
+integrable|flux_generator|DESTROYER|1	0	The zero-flux speed boost is active at any flux level.
 integrable|flux_generator|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|flux_generator|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|flux_generator|DESTROYER|4	0	Instead grants: Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
 integrable|flux_generator|CRUISER|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-integrable|flux_generator|CRUISER|1	0	The zero-flux speed boost works at any flux level.
+integrable|flux_generator|CRUISER|1	0	The zero-flux speed boost is active at any flux level.
 integrable|flux_generator|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|flux_generator|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|flux_generator|CRUISER|4	0	Instead grants: Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
 integrable|flux_generator|CAPITAL_SHIP|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-integrable|flux_generator|CAPITAL_SHIP|1	0	The zero-flux speed boost works at any flux level.
+integrable|flux_generator|CAPITAL_SHIP|1	0	The zero-flux speed boost is active at any flux level.
 integrable|flux_generator|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|flux_generator|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|flux_generator|CAPITAL_SHIP|4	0	Instead grants: Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
 integrated|flux_generator|null|0	0	<builtIn>Integrated</builtIn>
 integrated|flux_generator|null|1	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
-integrated|flux_generator|null|2	0	The zero-flux speed boost works at any flux level.
+integrated|flux_generator|null|2	0	The zero-flux speed boost is active at any flux level.
 integrated|flux_generator|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|flux_generator|FRIGATE|1	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
-integrated|flux_generator|FRIGATE|2	0	The zero-flux speed boost works at any flux level.
+integrated|flux_generator|FRIGATE|2	0	The zero-flux speed boost is active at any flux level.
 integrated|flux_generator|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|flux_generator|DESTROYER|1	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
-integrated|flux_generator|DESTROYER|2	0	The zero-flux speed boost works at any flux level.
+integrated|flux_generator|DESTROYER|2	0	The zero-flux speed boost is active at any flux level.
 integrated|flux_generator|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|flux_generator|CRUISER|1	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
-integrated|flux_generator|CRUISER|2	0	The zero-flux speed boost works at any flux level.
+integrated|flux_generator|CRUISER|2	0	The zero-flux speed boost is active at any flux level.
 integrated|flux_generator|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|flux_generator|CAPITAL_SHIP|1	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
-integrated|flux_generator|CAPITAL_SHIP|2	0	The zero-flux speed boost works at any flux level.
+integrated|flux_generator|CAPITAL_SHIP|2	0	The zero-flux speed boost is active at any flux level.
 flavour|flux_overdrive	0	The crew bypasses the regulators on the weapon capacitors. The hotter the flux grid runs, the harder the guns hit and the more each shot costs.
 flavourAutomated|flux_overdrive	0	The ship's core strips the regulators from its weapon capacitors and records how its guns hit harder as its grid heats.
 type|flux_overdrive|null|0	0	Up to <good>30%</good> more ballistic and energy weapon damage, scaling with flux level.
@@ -12369,38 +12369,38 @@ type-detail|hyper_engine_upgrade|CAPITAL_SHIP|0	0	Mutually exclusive with <hullm
 integrable|hyper_engine_upgrade|null|0	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
 integrable|hyper_engine_upgrade|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|hyper_engine_upgrade|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|hyper_engine_upgrade|null|3	0	In addition, grants: <builtIn>The zero-flux speed boost works at any flux level.</builtIn>
+integrable|hyper_engine_upgrade|null|3	0	In addition, grants: <builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
 integrable|hyper_engine_upgrade|FRIGATE|0	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
 integrable|hyper_engine_upgrade|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|hyper_engine_upgrade|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|hyper_engine_upgrade|FRIGATE|3	0	In addition, grants: <builtIn>The zero-flux speed boost works at any flux level.</builtIn>
+integrable|hyper_engine_upgrade|FRIGATE|3	0	In addition, grants: <builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
 integrable|hyper_engine_upgrade|DESTROYER|0	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
 integrable|hyper_engine_upgrade|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|hyper_engine_upgrade|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|hyper_engine_upgrade|DESTROYER|3	0	In addition, grants: <builtIn>The zero-flux speed boost works at any flux level.</builtIn>
+integrable|hyper_engine_upgrade|DESTROYER|3	0	In addition, grants: <builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
 integrable|hyper_engine_upgrade|CRUISER|0	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
 integrable|hyper_engine_upgrade|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|hyper_engine_upgrade|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|hyper_engine_upgrade|CRUISER|3	0	In addition, grants: <builtIn>The zero-flux speed boost works at any flux level.</builtIn>
+integrable|hyper_engine_upgrade|CRUISER|3	0	In addition, grants: <builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
 integrable|hyper_engine_upgrade|CAPITAL_SHIP|0	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
 integrable|hyper_engine_upgrade|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|hyper_engine_upgrade|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|hyper_engine_upgrade|CAPITAL_SHIP|3	0	In addition, grants: <builtIn>The zero-flux speed boost works at any flux level.</builtIn>
+integrable|hyper_engine_upgrade|CAPITAL_SHIP|3	0	In addition, grants: <builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
 integrated|hyper_engine_upgrade|null|0	0	<builtIn>Integrated</builtIn>
 integrated|hyper_engine_upgrade|null|1	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
-integrated|hyper_engine_upgrade|null|2	0	<builtIn>The zero-flux speed boost works at any flux level.</builtIn>
+integrated|hyper_engine_upgrade|null|2	0	<builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
 integrated|hyper_engine_upgrade|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|hyper_engine_upgrade|FRIGATE|1	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
-integrated|hyper_engine_upgrade|FRIGATE|2	0	<builtIn>The zero-flux speed boost works at any flux level.</builtIn>
+integrated|hyper_engine_upgrade|FRIGATE|2	0	<builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
 integrated|hyper_engine_upgrade|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|hyper_engine_upgrade|DESTROYER|1	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
-integrated|hyper_engine_upgrade|DESTROYER|2	0	<builtIn>The zero-flux speed boost works at any flux level.</builtIn>
+integrated|hyper_engine_upgrade|DESTROYER|2	0	<builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
 integrated|hyper_engine_upgrade|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|hyper_engine_upgrade|CRUISER|1	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
-integrated|hyper_engine_upgrade|CRUISER|2	0	<builtIn>The zero-flux speed boost works at any flux level.</builtIn>
+integrated|hyper_engine_upgrade|CRUISER|2	0	<builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
 integrated|hyper_engine_upgrade|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|hyper_engine_upgrade|CAPITAL_SHIP|1	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
-integrated|hyper_engine_upgrade|CAPITAL_SHIP|2	0	<builtIn>The zero-flux speed boost works at any flux level.</builtIn>
+integrated|hyper_engine_upgrade|CAPITAL_SHIP|2	0	<builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
 flavour|in_sacrifice_meaning	0	"In today's sacrifice we receive meaning, in meaning we are victorious."
 flavourAutomated|in_sacrifice_meaning	0	"In today's sacrifice we receive meaning, in meaning we are victorious."
 type|in_sacrifice_meaning|null|0	0	When this ship is destroyed:\n• Crewed allied ships within <hl>3000</hl> su restore <good>15%</good> of their hull and armor
@@ -16469,7 +16469,7 @@ integrated|running_dark|CRUISER|2	0	Your fleet has <builtIn>+1</builtIn> to max 
 integrated|running_dark|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|running_dark|CAPITAL_SHIP|1	1	Your fleet has <bad>10%</bad> reduced sensor profile while its transponder is off, up to a maximum of <hl>30%</hl>.
 integrated|running_dark|CAPITAL_SHIP|2	0	Your fleet has <builtIn>+1</builtIn> to max burn level while its transponder is off. Only the strongest applies.
-type|safety_overrides|null|0	0	The zero-flux speed boost works at any flux level.
+type|safety_overrides|null|0	0	The zero-flux speed boost is active at any flux level.
 type|safety_overrides|null|1	0	<good>100%</good> more flux dissipation.
 type|safety_overrides|null|2	0	<good>+450</good> to range before falloff effectiveness applies.
 type|safety_overrides|null|3	0	<bad>67%</bad> less peak performance time.
@@ -16479,7 +16479,7 @@ type|safety_overrides|null|6	1	Loses up to <bad>40%</bad> of its crew over its p
 type|safety_overrides|null|7	1	<good>100%</good> more monthly crew salaries.
 type-detail|safety_overrides|null|0	0	Restricted to <hl>hull sizes</hl>: Frigate, Destroyer, Cruiser.
 type-detail|safety_overrides|null|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Flux Core Overdrive</hullmod>\n• <hullmod>Fusion Cores</hullmod>\n• <hullmod>Thermal Conduits</hullmod>\n• <hullmod>Probability Space Hypervessel</hullmod>\n• <hullmod>Domain Machinery</hullmod>\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>SILVERSWORD [Type A]</hullmod>\n• <hullmod>Cetan Frame</hullmod>\n• <hullmod>Ultimate Design</hullmod>\n• <hullmod>Invasive Timefield</hullmod>\n• <hullmod>PD Specialization</hullmod>\n• <hullmod>Aquila Reactor Protocol</hullmod>\n• <hullmod>(Consumable) Aquila Reactor Protocol</hullmod>\n• <hullmod>Avaritia Capacity Overhaul</hullmod>\n• <hullmod>Volatile Flux Injector</hullmod>\n• <hullmod>Ancient Frame</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Exogrid Overload</hullmod>\n• <hullmod>Extra Propulsion Systems</hullmod>\n• <hullmod>Prototype Core</hullmod>\n• <hullmod>Pristine Condition</hullmod>\n• <hullmod>Robust Flux Reactor</hullmod>\n• <hullmod>Repulse-Field</hullmod>\n• <hullmod>Guerrilla Overhaul</hullmod>\n• <hullmod>Necro Scavenger</hullmod>\n• <hullmod>Quantum Damper</hullmod>\n• <hullmod>Illusia Resonance</hullmod>\n• <hullmod>Safety Protocols</hullmod>\n• <hullmod>Singularity Hullmod</hullmod>\n• <hullmod>Silberherz Core</hullmod>\n• <hullmod>Silberherz Subcore</hullmod>\n• <hullmod>Edge Capacitors Retrofit</hullmod>\n• <hullmod>Anti-Terminal Reactive Breakers</hullmod>\n• <hullmod>Safety Overrides</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Volatile Flux Tuning</node>
-type|safety_overrides|FRIGATE|0	0	The zero-flux speed boost works at any flux level.
+type|safety_overrides|FRIGATE|0	0	The zero-flux speed boost is active at any flux level.
 type|safety_overrides|FRIGATE|1	0	<good>100%</good> more flux dissipation.
 type|safety_overrides|FRIGATE|2	0	<good>+450</good> to range before falloff effectiveness applies.
 type|safety_overrides|FRIGATE|3	0	<good>+50</good> to top speed.
@@ -16492,7 +16492,7 @@ type|safety_overrides|FRIGATE|9	1	Loses up to <bad>40%</bad> of its crew over it
 type|safety_overrides|FRIGATE|10	1	<good>100%</good> more monthly crew salaries.
 type-detail|safety_overrides|FRIGATE|0	0	Restricted to <hl>hull sizes</hl>: Frigate, Destroyer, Cruiser.
 type-detail|safety_overrides|FRIGATE|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Flux Core Overdrive</hullmod>\n• <hullmod>Fusion Cores</hullmod>\n• <hullmod>Thermal Conduits</hullmod>\n• <hullmod>Probability Space Hypervessel</hullmod>\n• <hullmod>Domain Machinery</hullmod>\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>SILVERSWORD [Type A]</hullmod>\n• <hullmod>Cetan Frame</hullmod>\n• <hullmod>Ultimate Design</hullmod>\n• <hullmod>Invasive Timefield</hullmod>\n• <hullmod>PD Specialization</hullmod>\n• <hullmod>Aquila Reactor Protocol</hullmod>\n• <hullmod>(Consumable) Aquila Reactor Protocol</hullmod>\n• <hullmod>Avaritia Capacity Overhaul</hullmod>\n• <hullmod>Volatile Flux Injector</hullmod>\n• <hullmod>Ancient Frame</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Exogrid Overload</hullmod>\n• <hullmod>Extra Propulsion Systems</hullmod>\n• <hullmod>Prototype Core</hullmod>\n• <hullmod>Pristine Condition</hullmod>\n• <hullmod>Robust Flux Reactor</hullmod>\n• <hullmod>Repulse-Field</hullmod>\n• <hullmod>Guerrilla Overhaul</hullmod>\n• <hullmod>Necro Scavenger</hullmod>\n• <hullmod>Quantum Damper</hullmod>\n• <hullmod>Illusia Resonance</hullmod>\n• <hullmod>Safety Protocols</hullmod>\n• <hullmod>Singularity Hullmod</hullmod>\n• <hullmod>Silberherz Core</hullmod>\n• <hullmod>Silberherz Subcore</hullmod>\n• <hullmod>Edge Capacitors Retrofit</hullmod>\n• <hullmod>Anti-Terminal Reactive Breakers</hullmod>\n• <hullmod>Safety Overrides</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Volatile Flux Tuning</node>
-type|safety_overrides|DESTROYER|0	0	The zero-flux speed boost works at any flux level.
+type|safety_overrides|DESTROYER|0	0	The zero-flux speed boost is active at any flux level.
 type|safety_overrides|DESTROYER|1	0	<good>100%</good> more flux dissipation.
 type|safety_overrides|DESTROYER|2	0	<good>+450</good> to range before falloff effectiveness applies.
 type|safety_overrides|DESTROYER|3	0	<good>+30</good> to top speed.
@@ -16505,7 +16505,7 @@ type|safety_overrides|DESTROYER|9	1	Loses up to <bad>40%</bad> of its crew over 
 type|safety_overrides|DESTROYER|10	1	<good>100%</good> more monthly crew salaries.
 type-detail|safety_overrides|DESTROYER|0	0	Restricted to <hl>hull sizes</hl>: Frigate, Destroyer, Cruiser.
 type-detail|safety_overrides|DESTROYER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Flux Core Overdrive</hullmod>\n• <hullmod>Fusion Cores</hullmod>\n• <hullmod>Thermal Conduits</hullmod>\n• <hullmod>Probability Space Hypervessel</hullmod>\n• <hullmod>Domain Machinery</hullmod>\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>SILVERSWORD [Type A]</hullmod>\n• <hullmod>Cetan Frame</hullmod>\n• <hullmod>Ultimate Design</hullmod>\n• <hullmod>Invasive Timefield</hullmod>\n• <hullmod>PD Specialization</hullmod>\n• <hullmod>Aquila Reactor Protocol</hullmod>\n• <hullmod>(Consumable) Aquila Reactor Protocol</hullmod>\n• <hullmod>Avaritia Capacity Overhaul</hullmod>\n• <hullmod>Volatile Flux Injector</hullmod>\n• <hullmod>Ancient Frame</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Exogrid Overload</hullmod>\n• <hullmod>Extra Propulsion Systems</hullmod>\n• <hullmod>Prototype Core</hullmod>\n• <hullmod>Pristine Condition</hullmod>\n• <hullmod>Robust Flux Reactor</hullmod>\n• <hullmod>Repulse-Field</hullmod>\n• <hullmod>Guerrilla Overhaul</hullmod>\n• <hullmod>Necro Scavenger</hullmod>\n• <hullmod>Quantum Damper</hullmod>\n• <hullmod>Illusia Resonance</hullmod>\n• <hullmod>Safety Protocols</hullmod>\n• <hullmod>Singularity Hullmod</hullmod>\n• <hullmod>Silberherz Core</hullmod>\n• <hullmod>Silberherz Subcore</hullmod>\n• <hullmod>Edge Capacitors Retrofit</hullmod>\n• <hullmod>Anti-Terminal Reactive Breakers</hullmod>\n• <hullmod>Safety Overrides</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Volatile Flux Tuning</node>
-type|safety_overrides|CRUISER|0	0	The zero-flux speed boost works at any flux level.
+type|safety_overrides|CRUISER|0	0	The zero-flux speed boost is active at any flux level.
 type|safety_overrides|CRUISER|1	0	<good>100%</good> more flux dissipation.
 type|safety_overrides|CRUISER|2	0	<good>+450</good> to range before falloff effectiveness applies.
 type|safety_overrides|CRUISER|3	0	<good>+20</good> to top speed.
@@ -16518,7 +16518,7 @@ type|safety_overrides|CRUISER|9	1	Loses up to <bad>40%</bad> of its crew over it
 type|safety_overrides|CRUISER|10	1	<good>100%</good> more monthly crew salaries.
 type-detail|safety_overrides|CRUISER|0	0	Restricted to <hl>hull sizes</hl>: Frigate, Destroyer, Cruiser.
 type-detail|safety_overrides|CRUISER|1	0	Mutually exclusive with <hullmod>hullmods</hullmod>:\n• <hullmod>Flux Core Overdrive</hullmod>\n• <hullmod>Fusion Cores</hullmod>\n• <hullmod>Thermal Conduits</hullmod>\n• <hullmod>Probability Space Hypervessel</hullmod>\n• <hullmod>Domain Machinery</hullmod>\n• <hullmod>SILVERSWORD</hullmod>\n• <hullmod>SILVERSWORD [Type A]</hullmod>\n• <hullmod>Cetan Frame</hullmod>\n• <hullmod>Ultimate Design</hullmod>\n• <hullmod>Invasive Timefield</hullmod>\n• <hullmod>PD Specialization</hullmod>\n• <hullmod>Aquila Reactor Protocol</hullmod>\n• <hullmod>(Consumable) Aquila Reactor Protocol</hullmod>\n• <hullmod>Avaritia Capacity Overhaul</hullmod>\n• <hullmod>Volatile Flux Injector</hullmod>\n• <hullmod>Ancient Frame</hullmod>\n• <hullmod>Enraged Systems</hullmod>\n• <hullmod>Exogrid Overload</hullmod>\n• <hullmod>Extra Propulsion Systems</hullmod>\n• <hullmod>Prototype Core</hullmod>\n• <hullmod>Pristine Condition</hullmod>\n• <hullmod>Robust Flux Reactor</hullmod>\n• <hullmod>Repulse-Field</hullmod>\n• <hullmod>Guerrilla Overhaul</hullmod>\n• <hullmod>Necro Scavenger</hullmod>\n• <hullmod>Quantum Damper</hullmod>\n• <hullmod>Illusia Resonance</hullmod>\n• <hullmod>Safety Protocols</hullmod>\n• <hullmod>Singularity Hullmod</hullmod>\n• <hullmod>Silberherz Core</hullmod>\n• <hullmod>Silberherz Subcore</hullmod>\n• <hullmod>Edge Capacitors Retrofit</hullmod>\n• <hullmod>Anti-Terminal Reactive Breakers</hullmod>\n• <hullmod>Safety Overrides</hullmod>\n\nMutually exclusive with <node>node</node>:\n• <node>Volatile Flux Tuning</node>
-type|safety_overrides|CAPITAL_SHIP|0	0	The zero-flux speed boost works at any flux level.
+type|safety_overrides|CAPITAL_SHIP|0	0	The zero-flux speed boost is active at any flux level.
 type|safety_overrides|CAPITAL_SHIP|1	0	<good>100%</good> more flux dissipation.
 type|safety_overrides|CAPITAL_SHIP|2	0	<good>+450</good> to range before falloff effectiveness applies.
 type|safety_overrides|CAPITAL_SHIP|3	0	<good>+10</good> to top speed.
@@ -16778,53 +16778,53 @@ flavour|seraph_hunting_routines	0	Code pulled from a dissected Seraph core, piec
 itemCost|seraph_hunting_routines	0	Costs 25 rat_abyssal_matter to allocate, returned when unallocated.
 type|seraph_hunting_routines|null|0	0	Repairs hull equal to <good>10%</good> of the armor and hull damage this ship deals to enemy ships.
 type|seraph_hunting_routines|null|1	0	Seraph Hunting Routines repair at most <good>20%</good> of this ship's maximum hull per battle.
-type|seraph_hunting_routines|null|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+type|seraph_hunting_routines|null|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 type|seraph_hunting_routines|FRIGATE|0	0	Repairs hull equal to <good>10%</good> of the armor and hull damage this ship deals to enemy ships.
 type|seraph_hunting_routines|FRIGATE|1	0	Seraph Hunting Routines repair at most <good>20%</good> of this ship's maximum hull per battle.
-type|seraph_hunting_routines|FRIGATE|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+type|seraph_hunting_routines|FRIGATE|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 type|seraph_hunting_routines|FRIGATE|3	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>75000</hl> armor and hull damage.
 type|seraph_hunting_routines|DESTROYER|0	0	Repairs hull equal to <good>10%</good> of the armor and hull damage this ship deals to enemy ships.
 type|seraph_hunting_routines|DESTROYER|1	0	Seraph Hunting Routines repair at most <good>20%</good> of this ship's maximum hull per battle.
-type|seraph_hunting_routines|DESTROYER|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+type|seraph_hunting_routines|DESTROYER|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 type|seraph_hunting_routines|DESTROYER|3	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>125000</hl> armor and hull damage.
 type|seraph_hunting_routines|CRUISER|0	0	Repairs hull equal to <good>10%</good> of the armor and hull damage this ship deals to enemy ships.
 type|seraph_hunting_routines|CRUISER|1	0	Seraph Hunting Routines repair at most <good>20%</good> of this ship's maximum hull per battle.
-type|seraph_hunting_routines|CRUISER|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+type|seraph_hunting_routines|CRUISER|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 type|seraph_hunting_routines|CRUISER|3	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>175000</hl> armor and hull damage.
 type|seraph_hunting_routines|CAPITAL_SHIP|0	0	Repairs hull equal to <good>10%</good> of the armor and hull damage this ship deals to enemy ships.
 type|seraph_hunting_routines|CAPITAL_SHIP|1	0	Seraph Hunting Routines repair at most <good>20%</good> of this ship's maximum hull per battle.
-type|seraph_hunting_routines|CAPITAL_SHIP|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+type|seraph_hunting_routines|CAPITAL_SHIP|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 type|seraph_hunting_routines|CAPITAL_SHIP|3	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>225000</hl> armor and hull damage.
 integrable|seraph_hunting_routines|null|0	0	Repairs hull equal to <good>10%</good> of the armor and hull damage this ship deals to enemy ships.
 integrable|seraph_hunting_routines|null|1	0	Seraph Hunting Routines repair at most <good>20%</good> of this ship's maximum hull per battle.
-integrable|seraph_hunting_routines|null|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+integrable|seraph_hunting_routines|null|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 integrable|seraph_hunting_routines|null|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|seraph_hunting_routines|null|4	0	<muted>When integrated, for 2 story points:</muted>
 integrable|seraph_hunting_routines|null|5	0	Instead grants: Seraph Hunting Routines repair at most <builtIn>30%</builtIn> of this ship's maximum hull per battle.
 integrable|seraph_hunting_routines|FRIGATE|0	0	Repairs hull equal to <good>10%</good> of the armor and hull damage this ship deals to enemy ships.
 integrable|seraph_hunting_routines|FRIGATE|1	0	Seraph Hunting Routines repair at most <good>20%</good> of this ship's maximum hull per battle.
-integrable|seraph_hunting_routines|FRIGATE|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+integrable|seraph_hunting_routines|FRIGATE|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 integrable|seraph_hunting_routines|FRIGATE|3	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>75000</hl> armor and hull damage.
 integrable|seraph_hunting_routines|FRIGATE|4	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|seraph_hunting_routines|FRIGATE|5	0	<muted>When integrated, for 2 story points:</muted>
 integrable|seraph_hunting_routines|FRIGATE|6	0	Instead grants: Seraph Hunting Routines repair at most <builtIn>30%</builtIn> of this ship's maximum hull per battle.
 integrable|seraph_hunting_routines|DESTROYER|0	0	Repairs hull equal to <good>10%</good> of the armor and hull damage this ship deals to enemy ships.
 integrable|seraph_hunting_routines|DESTROYER|1	0	Seraph Hunting Routines repair at most <good>20%</good> of this ship's maximum hull per battle.
-integrable|seraph_hunting_routines|DESTROYER|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+integrable|seraph_hunting_routines|DESTROYER|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 integrable|seraph_hunting_routines|DESTROYER|3	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>125000</hl> armor and hull damage.
 integrable|seraph_hunting_routines|DESTROYER|4	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|seraph_hunting_routines|DESTROYER|5	0	<muted>When integrated, for 2 story points:</muted>
 integrable|seraph_hunting_routines|DESTROYER|6	0	Instead grants: Seraph Hunting Routines repair at most <builtIn>30%</builtIn> of this ship's maximum hull per battle.
 integrable|seraph_hunting_routines|CRUISER|0	0	Repairs hull equal to <good>10%</good> of the armor and hull damage this ship deals to enemy ships.
 integrable|seraph_hunting_routines|CRUISER|1	0	Seraph Hunting Routines repair at most <good>20%</good> of this ship's maximum hull per battle.
-integrable|seraph_hunting_routines|CRUISER|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+integrable|seraph_hunting_routines|CRUISER|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 integrable|seraph_hunting_routines|CRUISER|3	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>175000</hl> armor and hull damage.
 integrable|seraph_hunting_routines|CRUISER|4	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|seraph_hunting_routines|CRUISER|5	0	<muted>When integrated, for 2 story points:</muted>
 integrable|seraph_hunting_routines|CRUISER|6	0	Instead grants: Seraph Hunting Routines repair at most <builtIn>30%</builtIn> of this ship's maximum hull per battle.
 integrable|seraph_hunting_routines|CAPITAL_SHIP|0	0	Repairs hull equal to <good>10%</good> of the armor and hull damage this ship deals to enemy ships.
 integrable|seraph_hunting_routines|CAPITAL_SHIP|1	0	Seraph Hunting Routines repair at most <good>20%</good> of this ship's maximum hull per battle.
-integrable|seraph_hunting_routines|CAPITAL_SHIP|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+integrable|seraph_hunting_routines|CAPITAL_SHIP|2	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 integrable|seraph_hunting_routines|CAPITAL_SHIP|3	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>225000</hl> armor and hull damage.
 integrable|seraph_hunting_routines|CAPITAL_SHIP|4	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|seraph_hunting_routines|CAPITAL_SHIP|5	0	<muted>When integrated, for 2 story points:</muted>
@@ -16832,26 +16832,26 @@ integrable|seraph_hunting_routines|CAPITAL_SHIP|6	0	Instead grants: Seraph Hunti
 integrated|seraph_hunting_routines|null|0	0	<builtIn>Integrated</builtIn>
 integrated|seraph_hunting_routines|null|1	0	Repairs hull equal to <good>10%</good> of the armor and hull damage this ship deals to enemy ships.
 integrated|seraph_hunting_routines|null|2	0	Seraph Hunting Routines repair at most <builtIn>30%</builtIn> of this ship's maximum hull per battle.
-integrated|seraph_hunting_routines|null|3	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+integrated|seraph_hunting_routines|null|3	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 integrated|seraph_hunting_routines|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|seraph_hunting_routines|FRIGATE|1	0	Repairs hull equal to <good>10%</good> of the armor and hull damage this ship deals to enemy ships.
 integrated|seraph_hunting_routines|FRIGATE|2	0	Seraph Hunting Routines repair at most <builtIn>30%</builtIn> of this ship's maximum hull per battle.
-integrated|seraph_hunting_routines|FRIGATE|3	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+integrated|seraph_hunting_routines|FRIGATE|3	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 integrated|seraph_hunting_routines|FRIGATE|4	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>75000</hl> armor and hull damage.
 integrated|seraph_hunting_routines|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|seraph_hunting_routines|DESTROYER|1	0	Repairs hull equal to <good>10%</good> of the armor and hull damage this ship deals to enemy ships.
 integrated|seraph_hunting_routines|DESTROYER|2	0	Seraph Hunting Routines repair at most <builtIn>30%</builtIn> of this ship's maximum hull per battle.
-integrated|seraph_hunting_routines|DESTROYER|3	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+integrated|seraph_hunting_routines|DESTROYER|3	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 integrated|seraph_hunting_routines|DESTROYER|4	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>125000</hl> armor and hull damage.
 integrated|seraph_hunting_routines|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|seraph_hunting_routines|CRUISER|1	0	Repairs hull equal to <good>10%</good> of the armor and hull damage this ship deals to enemy ships.
 integrated|seraph_hunting_routines|CRUISER|2	0	Seraph Hunting Routines repair at most <builtIn>30%</builtIn> of this ship's maximum hull per battle.
-integrated|seraph_hunting_routines|CRUISER|3	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+integrated|seraph_hunting_routines|CRUISER|3	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 integrated|seraph_hunting_routines|CRUISER|4	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>175000</hl> armor and hull damage.
 integrated|seraph_hunting_routines|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|seraph_hunting_routines|CAPITAL_SHIP|1	0	Repairs hull equal to <good>10%</good> of the armor and hull damage this ship deals to enemy ships.
 integrated|seraph_hunting_routines|CAPITAL_SHIP|2	0	Seraph Hunting Routines repair at most <builtIn>30%</builtIn> of this ship's maximum hull per battle.
-integrated|seraph_hunting_routines|CAPITAL_SHIP|3	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.
+integrated|seraph_hunting_routines|CAPITAL_SHIP|3	0	Up to <good>30%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.
 integrated|seraph_hunting_routines|CAPITAL_SHIP|4	0	The full Seraph Hunting Routines damage bonus is reached after dealing <hl>225000</hl> armor and hull damage.
 flavour|sever_the_head	0	"Sever the head, and the body dies..."
 flavourAutomated|sever_the_head	0	"Sever the head, and the body dies..."

@@ -3,7 +3,8 @@ package exiledsector.skills.skilleffect;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.SkillTypeEffect;
 
-import java.util.HashMap;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -22,7 +23,7 @@ public final class DescribeContext {
     }
 
     public static DescribeContext of(List<SkillTypeEffect> effects, HullSize hullSize) {
-        Map<SkillEffect, Float> magnitudes = new HashMap<>();
+        Map<SkillEffect, Float> magnitudes = new LinkedHashMap<>();
         for (SkillTypeEffect effect : effects) {
             magnitudes.merge(effect.effect(), effect.magnitude(), Float::sum);
         }
@@ -47,6 +48,16 @@ public final class DescribeContext {
 
     public float magnitudeOf(SkillEffect effect) {
         return magnitudes.getOrDefault(effect, 0f);
+    }
+
+    public SkillEffect lastListedOf(Collection<? extends SkillEffect> candidates) {
+        SkillEffect lastListed = null;
+        for (Map.Entry<SkillEffect, Float> entry : magnitudes.entrySet()) {
+            if (entry.getValue() != 0f && candidates.contains(entry.getKey())) {
+                lastListed = entry.getKey();
+            }
+        }
+        return lastListed;
     }
 
     public boolean showsInParentLine(SkillEffect effect) {

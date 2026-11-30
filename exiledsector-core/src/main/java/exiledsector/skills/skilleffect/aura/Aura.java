@@ -101,17 +101,10 @@ public enum Aura {
     }
 
     boolean reservationShownOn(SkillEffect effect, DescribeContext context) {
-        if (!reserves() || !context.showsReservations()) {
+        if (!reserves() || !context.showsReservations() || !mainEffects.contains(effect)) {
             return false;
         }
-        for (SkillEffect mainEffect : mainEffects) {
-            if (mainEffect == effect) {
-                return true;
-            }
-            if (context.magnitudeOf(mainEffect) != 0f) {
-                return false;
-            }
-        }
-        return false;
+        SkillEffect lastListed = context.lastListedOf(mainEffects);
+        return lastListed == null || lastListed == effect;
     }
 }

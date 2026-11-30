@@ -538,7 +538,7 @@
     "stat.shipSystemChargeRegeneration": "ship system charge regeneration",
     "stat.weaponAndEngineRepairTime": "weapon and engine repair time",
 
-    "effect.ZERO_FLUX_ALWAYS_ON": "The zero-flux speed boost works at any flux level.",
+    "effect.ZERO_FLUX_ALWAYS_ON": "The zero-flux speed boost is active at any flux level.",
     "effect.ACTIVE_VENTING_DISABLED": "<bad>Prevents the use of active venting.</bad>",
     "effect.ZERO_FLUX_BOOST_FLUX_LEVEL_PERCENT": "The zero-flux speed boost also works while flux is at or below <good>{value}%</good>.",
     "stat.fluxDissipationWhileVenting": "flux dissipation rate while venting",
@@ -726,7 +726,7 @@
     "pirateFrenzy.fluxCost": "<good>{value}%</good> reduced weapon flux cost for each Pirate Frenzy stack.",
     "effect.SERAPH_HUNTING_HEAL_PERCENT": "Repairs hull equal to <good>{value}%</good> of the armor and hull damage this ship deals to enemy ships.",
     "effect.SERAPH_HUNTING_HEAL_CAP_PERCENT": "Seraph Hunting Routines repair at most <good>{value}%</good> of this ship's maximum hull per battle.",
-    "effect.SERAPH_HUNTING_DAMAGE_BONUS_PERCENT": "Up to <good>{value}%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost works at any flux level.",
+    "effect.SERAPH_HUNTING_DAMAGE_BONUS_PERCENT": "Up to <good>{value}%</good> increased ballistic and energy weapon damage, building up as this ship deals armor and hull damage to enemy ships. At the full bonus, the zero-flux speed boost is active at any flux level.",
     "effect.SERAPH_HUNTING_FULL_BONUS_DAMAGE_FLAT": "The full Seraph Hunting Routines damage bonus is reached after dealing <hl>{value}</hl> armor and hull damage.",
     "effect.LOW_TECH_AFFINITY_FLAT.more": "<good>+{value}</good> to Low Tech Affinity.",
     "effect.LOW_TECH_AFFINITY_FLAT.less": "<bad>-{value}</bad> to Low Tech Affinity.",

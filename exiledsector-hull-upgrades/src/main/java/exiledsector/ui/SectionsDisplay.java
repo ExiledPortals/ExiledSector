@@ -188,12 +188,8 @@ final class SectionsDisplay {
             } else if (unlocked.item() == null) {
                 stateLabels[i].set(Translation.text("framework.section.empty"));
                 stateLabels[i].setColor(Misc.getGrayColor());
-            } else if (unlocked.cloned()) {
-                stateLabels[i].set(Translation.msg("pattern.section.clonedLabel").arg("item", unlocked.item().name()).text());
-                stateLabels[i].setColor(unlocked.item().rarity().color());
             } else {
-                stateLabels[i].set(unlocked.item().name());
-                stateLabels[i].setColor(unlocked.item().rarity().color());
+                stateLabels[i].set("");
             }
         }
     }

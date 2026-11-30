@@ -77,22 +77,23 @@ class AuraDescriptionTest {
     }
 
     @Test
-    void aSharedStatAuraShowsItsReservationOnceUnderItsFirstLine() {
+    void aSharedStatAuraShowsItsReservationOnceUnderItsLastLine() {
         SkillTypeEffect damage = new SkillTypeEffect(AuraSkillEffect.AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT, 10f);
         SkillTypeEffect speed = new SkillTypeEffect(AuraSkillEffect.AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT, 10f);
 
-        assertTrue(describe(AuraSkillEffect.AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT, damage, speed).contains("Flux Reservation: 10%"));
-        assertFalse(describe(AuraSkillEffect.AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT, damage, speed).contains("Flux Reservation"));
+        assertFalse(describe(AuraSkillEffect.AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT, damage, speed).contains("Flux Reservation"));
+        assertTrue(describe(AuraSkillEffect.AURA_BALLISTIC_WEAPON_PROJECTILE_SPEED_PERCENT, damage, speed).contains("Flux Reservation: 10%"));
     }
 
     @Test
-    void anAuraWithTwoMainLinesShowsItsReservationOnce() {
+    void anAuraWithTwoMainLinesShowsItsReservationOnceAfterBoth() {
         SkillTypeEffect drag = new SkillTypeEffect(AuraSkillEffect.GRAVITY_DRAG_TIMEFLOW_MULT, 5f);
         SkillTypeEffect phasedDrag = new SkillTypeEffect(AuraSkillEffect.GRAVITY_DRAG_PHASED_TIMEFLOW_MULT, 5f);
 
-        assertTrue(describe(AuraSkillEffect.GRAVITY_DRAG_TIMEFLOW_MULT, drag, phasedDrag).contains("Flux Reservation"));
-        assertFalse(describe(AuraSkillEffect.GRAVITY_DRAG_PHASED_TIMEFLOW_MULT, drag, phasedDrag).contains("Flux Reservation"));
-        assertTrue(describe(AuraSkillEffect.GRAVITY_DRAG_PHASED_TIMEFLOW_MULT, phasedDrag).contains("Flux Reservation"));
+        assertFalse(describe(AuraSkillEffect.GRAVITY_DRAG_TIMEFLOW_MULT, drag, phasedDrag).contains("Flux Reservation"));
+        assertTrue(describe(AuraSkillEffect.GRAVITY_DRAG_PHASED_TIMEFLOW_MULT, drag, phasedDrag).contains("Flux Reservation"));
+        assertTrue(describe(AuraSkillEffect.GRAVITY_DRAG_TIMEFLOW_MULT, phasedDrag, drag).contains("Flux Reservation"));
+        assertTrue(describe(AuraSkillEffect.GRAVITY_DRAG_TIMEFLOW_MULT, drag).contains("Flux Reservation"));
     }
 
     @Test

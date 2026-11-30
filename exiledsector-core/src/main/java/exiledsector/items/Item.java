@@ -566,7 +566,7 @@ public abstract class Item {
         if (described.isEmpty()) {
             return;
         }
-        SlottedLine caption = withRollRanges ? caption(rolledModifier, modifier) : null;
+        SlottedLine caption = withRollRanges ? caption(rolledModifier, modifier, isUnique()) : null;
         if (caption != null) {
             lines.add(caption);
         }
@@ -578,9 +578,14 @@ public abstract class Item {
         return rolledModifier.immutable() ? shown.withUnstyledAs(Style.IMMUTABLE) : shown;
     }
 
-    private static SlottedLine caption(RolledModifier rolledModifier, Modifier modifier) {
+    private boolean isUnique() {
+        ItemDefinition definition = definition();
+        return definition != null && definition.unique();
+    }
+
+    private static SlottedLine caption(RolledModifier rolledModifier, Modifier modifier, boolean unique) {
         List<StyledText> labels = new ArrayList<>(4);
-        String slotKey = captionSlotKey(rolledModifier.slot());
+        String slotKey = unique ? null : captionSlotKey(rolledModifier.slot());
         if (slotKey != null) {
             labels.add(Translation.styled(slotKey));
         }

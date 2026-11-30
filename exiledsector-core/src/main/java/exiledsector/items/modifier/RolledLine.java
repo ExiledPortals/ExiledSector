@@ -74,12 +74,30 @@ public final class RolledLine {
         if (rollRange == null || !rollRange.canVary() || effectText.spans().isEmpty()) {
             return effectText;
         }
-        String lowText = valueText(effect, rollRange.boundNearestZero());
-        String highText = valueText(effect, rollRange.boundFarthestFromZero());
-        if (lowText == null || highText == null) {
+        StyledText lowDescription = effect.description(rollRange.boundNearestZero());
+        StyledText highDescription = effect.description(rollRange.boundFarthestFromZero());
+        int rolledSpan = firstVaryingSpan(lowDescription, highDescription);
+        if (rolledSpan < 0 || rolledSpan >= effectText.spans().size()) {
             return effectText;
         }
-        return effectText.insert(effectText.spans().get(0).end(), Translation.msg("socketable.rollRange").arg("low", lowText).arg("high", highText).text());
+        String lowText = spanText(lowDescription, lowDescription.spans().get(rolledSpan));
+        String highText = spanText(highDescription, highDescription.spans().get(rolledSpan));
+        return effectText.insert(effectText.spans().get(rolledSpan).end(),
+                Translation.msg("socketable.rollRange").arg("low", lowText).arg("high", highText).text());
+    }
+
+    private static int firstVaryingSpan(StyledText lowDescription, StyledText highDescription) {
+        List<StyledText.Span> lowSpans = lowDescription.spans();
+        List<StyledText.Span> highSpans = highDescription.spans();
+        if (lowSpans.size() != highSpans.size()) {
+            return -1;
+        }
+        for (int index = 0; index < lowSpans.size(); index++) {
+            if (!spanText(lowDescription, lowSpans.get(index)).equals(spanText(highDescription, highSpans.get(index)))) {
+                return index;
+            }
+        }
+        return -1;
     }
 
     public StyledText hullValuesDescription(List<Float> hullValues) {

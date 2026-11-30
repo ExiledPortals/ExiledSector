@@ -59,7 +59,7 @@ class ItemAuraReservationTest {
 
         assertEquals(1, reservationLines(item.effectLines(false)));
         assertEquals(1, reservationLines(item.effectLines(true)));
-        assertTrue(item.effectLines(false).get(0).plain().contains(RESERVED));
+        assertTrue(item.effectLines(false).get(1).plain().contains(RESERVED));
     }
 
     @Test
@@ -82,7 +82,7 @@ class ItemAuraReservationTest {
     void eachModifiersOwnLinesFollowTheWholeItem() {
         Item item = Item.create("coil_3", "coil", 1L, List.of(gravityDrag(), phasedGravityDrag()));
 
-        assertEquals(1, reservationLines(item.explicitLines(item.explicits().get(0))));
-        assertEquals(0, reservationLines(item.explicitLines(item.explicits().get(1))));
+        assertEquals(0, reservationLines(item.explicitLines(item.explicits().get(0))));
+        assertEquals(1, reservationLines(item.explicitLines(item.explicits().get(1))));
     }
 }
