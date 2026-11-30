@@ -7600,8 +7600,8 @@
 			"tier": "NOTABLE",
 			"effects": [
 				{
-					"effect": "WEAPON_AUTOFIRE_ACCURACY_PERCENT",
-					"magnitude": 50
+					"effect": "NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT",
+					"magnitude": 5
 				},
 				{
 					"effect": "ENERGY_WEAPON_RANGE_PERCENT",
@@ -7611,8 +7611,8 @@
 			"integrated": {
 				"effects": [
 					{
-						"effect": "WEAPON_AUTOFIRE_ACCURACY_PERCENT",
-						"magnitude": 50
+						"effect": "NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT",
+						"magnitude": 8
 					},
 					{
 						"effect": "ENERGY_WEAPON_RANGE_PERCENT",
@@ -7620,9 +7620,9 @@
 					}
 				]
 			},
-			"flavour": "Fire-control routines lifted from a Tri-Tachyon line ship, written by an alpha core that never meant to share them.",
 			"tags": [
 				"energy",
+				"damage",
 				"range"
 			]
 		},
@@ -7653,7 +7653,6 @@
 					}
 				]
 			},
-			"flavour": "Corporate engineers treat flux like capital: borrow hard and repay fast. Their venting schedules carry a confidentiality notice longer than the schedules themselves.",
 			"tags": [
 				"flux"
 			],
@@ -7686,8 +7685,6 @@
 					}
 				]
 			},
-			"flavour": "Tri-Tachyon fleet doctrine ranks every target by the value it carries, and its threat tables push gunners toward the largest hulls on the field. Frigates, the tables note, are rarely worth the ammunition.",
-			"flavourAutomated": "Tri-Tachyon fleet doctrine ranks every target by the value it carries, and its threat tables push fire control toward the largest hulls on the field. The ship's core loads the tables unedited. Frigates, the tables note, are rarely worth the ammunition.",
 			"tags": [
 				"damage"
 			]
@@ -7705,6 +7702,10 @@
 				{
 					"effect": "BEAM_WEAPON_RANGE_PERCENT",
 					"magnitude": 10
+				},
+				{
+					"effect": "BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT",
+					"magnitude": 5
 				}
 			],
 			"integrated": {
@@ -7716,11 +7717,13 @@
 					{
 						"effect": "BEAM_WEAPON_RANGE_PERCENT",
 						"magnitude": 15
+					},
+					{
+						"effect": "BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT",
+						"magnitude": 8
 					}
 				]
 			},
-			"flavour": "A Tri-Tachyon commission hands its captains a binder of licensed beam calibration tables, each page watermarked and every one of them copied by a crew that never planned to renew.",
-			"flavourAutomated": "A Tri-Tachyon commission hands its captains a binder of licensed beam calibration tables, each page watermarked. The ship's core scans every page once.",
 			"tags": [
 				"beam",
 				"damage",
@@ -7755,8 +7758,6 @@
 					}
 				]
 			},
-			"flavour": "Maintenance notes recovered from a Tri-Tachyon phase frigate's wreck, filed under a cost center that officially does not exist, show the crew how to slip this ship's coils into p-space cheaply and shed heat while it waits there.",
-			"flavourAutomated": "Maintenance notes recovered from a Tri-Tachyon phase frigate's wreck, filed under a cost center that officially does not exist, show the refit crew how to slip this ship's coils into p-space cheaply and shed heat while it waits there.",
 			"tags": [
 				"phase",
 				"flux",
@@ -7777,6 +7778,10 @@
 				{
 					"effect": "SHIELD_UPKEEP_MULT",
 					"magnitude": -25
+				},
+				{
+					"effect": "PHASE_CLOAK_UPKEEP_COST_MULT",
+					"magnitude": -25
 				}
 			],
 			"integrated": {
@@ -7788,26 +7793,29 @@
 					{
 						"effect": "SHIELD_UPKEEP_MULT",
 						"magnitude": -25
+					},
+					{
+						"effect": "PHASE_CLOAK_UPKEEP_COST_MULT",
+						"magnitude": -25
 					}
 				]
 			},
-			"flavour": "Tri-Tachyon sells its shield emitters with firmware locked behind subscription keys. A crew that cracks the lock on a salvaged emitter finds the full rated performance sitting under it.",
-			"flavourAutomated": "Tri-Tachyon sells its shield emitters with firmware locked behind subscription keys. The ship's core breaks the lock on a salvaged emitter by brute force and finds the full rated performance sitting under it.",
 			"tags": [
 				"shield",
+				"phase",
 				"damage_taken",
-				"req_shields"
+				"flux"
 			]
 		},
 		{
 			"id": "doctrine_hostile_takeover",
 			"name": "Hostile Takeover",
 			"icon": "graphics/exiledSector/tree/tritachyon/tripad_backdoor.png",
-			"tier": "KEYSTONE",
+			"tier": "NOTABLE",
 			"effects": [
 				{
 					"effect": "ENERGY_WEAPON_DAMAGE_PERCENT",
-					"magnitude": 20
+					"magnitude": 15
 				},
 				{
 					"effect": "TIMEFLOW_PERCENT",
@@ -7815,14 +7823,14 @@
 				},
 				{
 					"effect": "PEAK_CR_DURATION_PERCENT",
-					"magnitude": -30
+					"magnitude": -20
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "ENERGY_WEAPON_DAMAGE_PERCENT",
-						"magnitude": 20
+						"magnitude": 25
 					},
 					{
 						"effect": "TIMEFLOW_PERCENT",
@@ -7830,16 +7838,49 @@
 					},
 					{
 						"effect": "PEAK_CR_DURATION_PERCENT",
-						"magnitude": -15
+						"magnitude": -20
 					}
 				]
 			},
-			"flavour": "Tri-Tachyon's boardroom answer to every fight: commit everything and win before the bill arrives. The bill always arrives.",
 			"tags": [
 				"energy",
 				"damage",
 				"mobility",
 				"combat_readiness"
+			]
+		},
+		{
+			"id": "doctrine_limited_liability",
+			"name": "Limited Liability",
+			"icon": "graphics/exiledSector/tree/tritachyon/phase_cloak_activation_cost.png",
+			"tier": "KEYSTONE",
+			"effects": [
+				{
+					"effect": "PHASE_CLOAK_ACTIVATION_COST_PERCENT_PER_HIGH_TECH_AFFINITY",
+					"magnitude": -2
+				},
+				{
+					"effect": "PHASE_CLOAK_UPKEEP_COST_PERCENT_PER_HIGH_TECH_AFFINITY",
+					"magnitude": -2
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "PHASE_CLOAK_ACTIVATION_COST_PERCENT_PER_HIGH_TECH_AFFINITY",
+						"magnitude": -3
+					},
+					{
+						"effect": "PHASE_CLOAK_UPKEEP_COST_PERCENT_PER_HIGH_TECH_AFFINITY",
+						"magnitude": -3
+					}
+				]
+			},
+			"tags": [
+				"phase",
+				"flux",
+				"high_tech",
+				"req_phase"
 			]
 		},
 		{
