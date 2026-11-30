@@ -4,7 +4,7 @@ import exiledsector.ProjectFiles;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.decoration.Decoration;
-import exiledsector.skills.npc.RealSkillData;
+import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.skills.tags.SkillTags;
 import org.json.JSONObject;

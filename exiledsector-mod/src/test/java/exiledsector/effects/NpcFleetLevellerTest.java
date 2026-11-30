@@ -42,11 +42,11 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.layout.SkillNodeDecoration;
-import exiledsector.skills.npc.NpcFactionVolumes;
-import exiledsector.skills.npc.NpcLevelCaps;
-import exiledsector.skills.npc.NpcTreeConfig;
-import exiledsector.skills.npc.NpcTreeRecords;
-import exiledsector.skills.npc.NpcTreeTag;
+import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.level.NpcLevelCaps;
+import exiledsector.skills.npc.level.NpcTreeConfig;
+import exiledsector.skills.npc.record.NpcTreeRecords;
+import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.SkillNodeOpCost;
 import lunalib.lunaSettings.LunaSettings;
@@ -424,7 +424,7 @@ class NpcFleetLevellerTest {
         FleetMemberAPI near = member("near", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(near), location, new Vector2f(100f, 0f));
         when(location.getFleets()).thenReturn(List.of(nearFleet));
-        NpcFleetSweepScript script = new NpcFleetSweepScript();
+        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> 0L);
 
         script.advance(0f);
         assertNotNull(NpcTreeTag.find(near.getVariant()));
@@ -438,14 +438,62 @@ class NpcFleetLevellerTest {
         FleetMemberAPI second = member("second", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(first, second), location, new Vector2f(100f, 0f));
         when(location.getFleets()).thenReturn(List.of(nearFleet));
-        AtomicLong clockNanos = new AtomicLong();
-        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> clockNanos.addAndGet(NpcFleetSweepScript.GENERATION_BUDGET_NANOS));
+        NpcFleetSweepScript script = oneStepPerFrameSweep();
 
-        script.advance(0f);
-        assertNotNull(NpcTreeTag.find(first.getVariant()));
+        int firstFrames = advanceUntilTagged(script, first);
+        assertTrue(firstFrames > 1);
         assertNull(NpcTreeTag.find(second.getVariant()));
 
+        assertTrue(advanceUntilTagged(script, second) > 1);
+    }
+
+    @Test
+    void aTreeGrownOverManyFramesMatchesOneBuiltInASingleFrame() {
+        String singleFrameTag = secondMemberTagOfAFreshlyLevelledFleet();
+        FleetMemberAPI first = member("first", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        FleetMemberAPI second = member("second", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(first, second), location, new Vector2f(100f, 0f));
+        when(location.getFleets()).thenReturn(List.of(nearFleet));
+
+        advanceUntilTagged(oneStepPerFrameSweep(), second);
+
+        assertEquals(singleFrameTag, NpcTreeTag.find(second.getVariant()));
+    }
+
+    @Test
+    void aMemberThatLeavesWhileItsTreeIsGrowingDoesNotHoldUpTheRest() {
+        FleetMemberAPI first = member("first", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        FleetMemberAPI second = member("second", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        List<FleetMemberAPI> members = new ArrayList<>(List.of(first, second));
+        CampaignFleetAPI nearFleet = fleet("near-fleet", members, location, new Vector2f(100f, 0f));
+        when(location.getFleets()).thenReturn(List.of(nearFleet));
+        NpcFleetSweepScript script = oneStepPerFrameSweep();
+        script.advance(0f);
         script.advance(0.01f);
+        members.remove(first);
+
+        advanceUntilTagged(script, second);
+
+        assertNull(NpcTreeTag.find(first.getVariant()));
+        assertNotNull(NpcTreeTag.find(second.getVariant()));
+    }
+
+    @Test
+    void aMemberThatBecomesYourShipWhileItsTreeIsGrowingDoesNotHoldUpTheRest() {
+        FleetMemberAPI first = member("first", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        FleetMemberAPI second = member("second", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(first, second), location, new Vector2f(100f, 0f));
+        when(location.getFleets()).thenReturn(List.of(nearFleet));
+        NpcFleetSweepScript script = oneStepPerFrameSweep();
+        script.advance(0f);
+        script.advance(0.01f);
+        ShipSkillData progress = new ShipSkillData();
+        progress.addXp(10f);
+        ShipSkillDataManager.put("first", progress);
+
+        advanceUntilTagged(script, second);
+
+        assertNull(NpcTreeTag.find(first.getVariant()));
         assertNotNull(NpcTreeTag.find(second.getVariant()));
     }
 
@@ -456,16 +504,30 @@ class NpcFleetLevellerTest {
         FleetMemberAPI second = member("second", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(first, second), location, new Vector2f(100f, 0f));
         when(location.getFleets()).thenReturn(List.of(nearFleet));
-        AtomicLong clockNanos = new AtomicLong();
-        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> clockNanos.addAndGet(NpcFleetSweepScript.GENERATION_BUDGET_NANOS));
+        NpcFleetSweepScript script = oneStepPerFrameSweep();
         script.advance(0f);
         when(playerStats.getLevel()).thenReturn(1);
         PlayerTreePower.invalidate();
 
-        script.advance(0.01f);
+        advanceUntilTagged(script, second);
 
         assertEquals(levelFifteenTag, NpcTreeTag.find(second.getVariant()));
         assertNotEquals(levelFifteenTag, secondMemberTagOfAFreshlyLevelledFleet());
+    }
+
+    private static NpcFleetSweepScript oneStepPerFrameSweep() {
+        AtomicLong clockNanos = new AtomicLong();
+        return new NpcFleetSweepScript(() -> clockNanos.addAndGet(NpcFleetSweepScript.GENERATION_BUDGET_NANOS));
+    }
+
+    private static int advanceUntilTagged(NpcFleetSweepScript script, FleetMemberAPI member) {
+        int frames = 0;
+        while (NpcTreeTag.find(member.getVariant()) == null) {
+            assertTrue(frames < 10_000, "tree never finished growing");
+            script.advance(0.01f);
+            frames++;
+        }
+        return frames;
     }
 
     private String secondMemberTagOfAFreshlyLevelledFleet() {

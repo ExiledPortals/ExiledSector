@@ -13,7 +13,7 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.SkillTreeSetting;
-import exiledsector.skills.npc.RealSkillData;
+import exiledsector.skills.npc.build.RealSkillData;
 import org.json.CDL;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

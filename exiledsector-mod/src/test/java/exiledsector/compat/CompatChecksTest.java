@@ -15,7 +15,7 @@ import com.fs.starfarer.api.loading.HullModSpecAPI;
 import exiledsector.ProjectFiles;
 import exiledsector.data.CsvRows;
 import exiledsector.skills.HullModConflicts;
-import exiledsector.skills.npc.RealSkillData;
+import exiledsector.skills.npc.build.RealSkillData;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;

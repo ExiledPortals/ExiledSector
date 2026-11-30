@@ -8,7 +8,7 @@ import exiledsector.charts.StarChartsDomain;
 import exiledsector.items.hull.HullUpgradesDomain;
 import exiledsector.skills.SkillTreeDomain;
 import exiledsector.skills.VanillaHullModLines;
-import exiledsector.skills.npc.RealSkillData;
+import exiledsector.skills.npc.build.RealSkillData;
 
 import java.io.BufferedReader;
 import java.io.FileDescriptor;

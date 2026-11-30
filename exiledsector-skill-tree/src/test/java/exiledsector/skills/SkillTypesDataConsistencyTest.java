@@ -2,7 +2,7 @@ package exiledsector.skills;
 
 import exiledsector.ProjectFiles;
 import exiledsector.data.CsvRows;
-import exiledsector.skills.npc.RealSkillData;
+import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.tags.ThemeTagScope;
 import exiledsector.skills.tags.ThemeTags;

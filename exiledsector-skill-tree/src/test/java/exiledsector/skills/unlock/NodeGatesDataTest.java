@@ -12,7 +12,7 @@ import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
-import exiledsector.skills.npc.RealSkillData;
+import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.skills.tags.SkillTags;
 import lunalib.lunaSettings.LunaSettings;

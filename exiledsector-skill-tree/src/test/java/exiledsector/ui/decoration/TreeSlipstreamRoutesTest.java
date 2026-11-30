@@ -4,7 +4,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.layout.ConnectorCurve;
 import exiledsector.skills.layout.TreeTopology;
-import exiledsector.skills.npc.RealSkillData;
+import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.ui.slipstream.SlipstreamRoute;
 import exiledsector.ui.slipstream.SlipstreamRoutes;

@@ -18,7 +18,7 @@ import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
-import exiledsector.skills.npc.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.radius.RadiusSize;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;

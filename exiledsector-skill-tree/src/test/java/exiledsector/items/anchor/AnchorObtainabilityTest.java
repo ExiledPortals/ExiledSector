@@ -19,7 +19,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.layout.SkillNodeDecoration;
-import exiledsector.skills.npc.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.UnlockCondition;

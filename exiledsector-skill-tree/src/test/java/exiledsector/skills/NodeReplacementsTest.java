@@ -1,8 +1,8 @@
 package exiledsector.skills;
 
 import exiledsector.ProjectFiles;
-import exiledsector.skills.npc.NpcTreeTag;
-import exiledsector.skills.npc.RealSkillData;
+import exiledsector.skills.npc.record.NpcTreeTag;
+import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.template.SkillTreeTemplate;
 import exiledsector.skills.template.TemplateCodec;
 import exiledsector.skills.template.TemplateStep;

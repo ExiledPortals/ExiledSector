@@ -4,7 +4,7 @@ import exiledsector.ExiledSectorModPlugin;
 import exiledsector.ExiledSector;
 import exiledsector.ProjectFiles;
 import exiledsector.skills.SkillTreeDomain;
-import exiledsector.skills.npc.RealSkillData;
+import exiledsector.skills.npc.build.RealSkillData;
 import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONException;

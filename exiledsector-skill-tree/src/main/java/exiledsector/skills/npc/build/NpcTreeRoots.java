@@ -1,0 +1,59 @@
+package exiledsector.skills.npc.build;
+
+import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.ShipTrees;
+import exiledsector.skills.SkillNode;
+import exiledsector.skills.SkillTier;
+import exiledsector.skills.SkillTree;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+public final class NpcTreeRoots {
+
+    private static final Map<String, String> ROOT_TYPE_BY_DESIGN_TYPE = Map.of(
+            "Low Tech", "root_low_tech", "Midline", "root_midline", "High Tech", "root_high_tech");
+
+    private NpcTreeRoots() {
+    }
+
+    public static boolean hasRootFor(String designType) {
+        return designType != null && ROOT_TYPE_BY_DESIGN_TYPE.containsKey(designType.trim());
+    }
+
+    public static ShipSkillData emptyTree() {
+        ShipSkillData shipData = new ShipSkillData();
+        shipData.markNpcBuild();
+        return shipData;
+    }
+
+    public static ShipSkillData rootedTree(SkillNode rootNode, int startingLevel) {
+        ShipSkillData shipData = emptyTree();
+        if (rootNode == null || !ShipTrees.chooseStartingRoot(shipData, rootNode)) {
+            return null;
+        }
+        for (int i = 0; i < startingLevel; i++) {
+            shipData.addFreeAllocation();
+            shipData.incrementLevel();
+        }
+        return shipData;
+    }
+
+    static SkillNode choose(String designType, Random random) {
+        List<SkillNode> roots = new ArrayList<>();
+        for (SkillNode node : SkillTree.topology().sortedById()) {
+            if (node.getType().getTier() == SkillTier.ROOT) {
+                roots.add(node);
+            }
+        }
+        String rootTypeId = designType == null ? null : ROOT_TYPE_BY_DESIGN_TYPE.get(designType.trim());
+        for (SkillNode rootNode : roots) {
+            if (rootNode.getType().getId().equals(rootTypeId)) {
+                return rootNode;
+            }
+        }
+        return roots.isEmpty() ? null : roots.get(random.nextInt(roots.size()));
+    }
+}

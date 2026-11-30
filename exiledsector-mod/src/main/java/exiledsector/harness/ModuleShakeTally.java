@@ -3,7 +3,7 @@ package exiledsector.harness;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
-import exiledsector.skills.npc.NpcTreeTag;
+import exiledsector.skills.npc.record.NpcTreeTag;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;

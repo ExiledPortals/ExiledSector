@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ModSettings;
-import exiledsector.skills.npc.NpcLevelCaps;
+import exiledsector.skills.npc.level.NpcLevelCaps;
 
 import java.util.concurrent.atomic.AtomicReference;
 

@@ -7,7 +7,7 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemType;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
-import exiledsector.skills.npc.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.NpcFactionVolumes;
 
 import java.util.ArrayList;
 import java.util.Collections;

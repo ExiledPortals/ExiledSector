@@ -4,7 +4,7 @@ import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
-import exiledsector.skills.npc.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.tags.SkillTags;
 
 import java.util.List;

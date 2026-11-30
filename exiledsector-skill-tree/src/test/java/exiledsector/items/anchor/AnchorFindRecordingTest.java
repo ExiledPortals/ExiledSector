@@ -18,7 +18,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.layout.SkillNodeDecoration;
-import exiledsector.skills.npc.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.unlock.AnchorFinds;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.RelockedGates;

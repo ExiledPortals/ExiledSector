@@ -9,7 +9,7 @@ import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.StatBaseline;
-import exiledsector.skills.npc.NpcTreeTag;
+import exiledsector.skills.npc.record.NpcTreeTag;
 
 import java.util.List;
 

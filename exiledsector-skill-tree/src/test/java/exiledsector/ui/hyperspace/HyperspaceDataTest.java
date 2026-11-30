@@ -8,7 +8,7 @@ import exiledsector.skills.decoration.Decorations;
 import exiledsector.skills.loader.DecorationLoader;
 import exiledsector.skills.loader.SkillTreeLoader;
 import exiledsector.skills.loader.SkillTypeLoader;
-import exiledsector.skills.npc.RealSkillData;
+import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.tags.SkillTags;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeAll;

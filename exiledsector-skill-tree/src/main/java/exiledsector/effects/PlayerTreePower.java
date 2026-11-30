@@ -8,10 +8,10 @@ import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
-import exiledsector.skills.npc.NpcLevelCaps;
-import exiledsector.skills.npc.NpcLevelCategory;
-import exiledsector.skills.npc.NpcTreeConfig;
-import exiledsector.skills.npc.NpcTreeSize;
+import exiledsector.skills.npc.level.NpcLevelCaps;
+import exiledsector.skills.npc.level.NpcLevelCategory;
+import exiledsector.skills.npc.level.NpcTreeConfig;
+import exiledsector.skills.npc.level.NpcTreeSize;
 import exiledsector.skills.progression.SkillNodeOpCost;
 import org.apache.log4j.Logger;
 

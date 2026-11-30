@@ -36,7 +36,7 @@ import exiledsector.loot.LootSource;
 import exiledsector.loot.LootSources;
 import exiledsector.loot.MarketStock;
 import exiledsector.skills.SkillTreeSetting;
-import exiledsector.skills.npc.NpcTreeTag;
+import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.progression.ShipLevelSystem;
 import org.apache.log4j.Logger;
 

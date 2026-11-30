@@ -1,0 +1,171 @@
+package exiledsector.skills.npc.build;
+
+import exiledsector.data.WeightedPick;
+import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.SkillNode;
+import exiledsector.skills.SkillTier;
+import exiledsector.skills.SkillTree;
+import exiledsector.skills.SkillType;
+import exiledsector.skills.npc.role.NpcRole;
+import exiledsector.skills.npc.scoring.NpcGoalTier;
+import exiledsector.skills.npc.scoring.NpcNodeTags;
+import exiledsector.skills.npc.scoring.NpcStationNodes;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
+
+final class NpcGoalPursuit {
+
+    static final float PAYOFF_WEIGHT = 3f;
+    private static final float UNBIASED = 1f;
+
+    private final NpcBuildContext context;
+    private final NpcNodeBudget budget;
+    private final NpcNodeScoring scoring;
+    private final NpcPathfinder pathfinder;
+    private final NpcPathAllocator allocator;
+    private final NpcFactionVolume factionVolume;
+    private String payoffNodeId;
+
+    NpcGoalPursuit(NpcBuildContext context, NpcNodeBudget budget, NpcNodeScoring scoring, NpcPathfinder pathfinder,
+                   NpcPathAllocator allocator, NpcFactionVolume factionVolume) {
+        this.context = context;
+        this.budget = budget;
+        this.scoring = scoring;
+        this.pathfinder = pathfinder;
+        this.allocator = allocator;
+        this.factionVolume = factionVolume;
+    }
+
+    void pursuePayoff(NpcRole primaryRole) {
+        if (primaryRole == null || !budget.canGrow()) {
+            return;
+        }
+        NpcReach reach = pathfinder.searchCurrentFit();
+        List<String> candidates = goalCandidates(reach, budget.directionAllowance());
+        String pickedNodeId = WeightedPick.pickOrUniform(candidates,
+                nodeId -> NpcNodeScoring.sharpened(payoffWeight(primaryRole, reach, nodeId)), context.random());
+        if (pickedNodeId != null && allocator.allocateOrReject(reach, pickedNodeId, NpcBuildStep.PAYOFF, NpcBuildStep.PATH_TO_PAYOFF)) {
+            payoffNodeId = pickedNodeId;
+        }
+    }
+
+    private double payoffWeight(NpcRole primaryRole, NpcReach reach, String nodeId) {
+        SkillNode node = context.node(nodeId);
+        SkillType option = reach.option(nodeId);
+        boolean named = primaryRole.isPayoff(node.getType().getId()) || option != null && primaryRole.isPayoff(option.getId());
+        return scoring.score(node, option) * (named ? PAYOFF_WEIGHT : UNBIASED);
+    }
+
+    boolean pursueNextFirstGoal() {
+        if (!budget.canGrow()) {
+            return false;
+        }
+        NpcReach reach = pathfinder.searchCurrentFit();
+        String goalNodeId = pickGoal(reach, nodeId -> takenFirst(reach, nodeId));
+        if (goalNodeId == null) {
+            return false;
+        }
+        allocator.allocateOrReject(reach, goalNodeId, NpcBuildStep.GOAL, NpcBuildStep.PATH_TO_GOAL);
+        return true;
+    }
+
+    private boolean takenFirst(NpcReach reach, String nodeId) {
+        SkillType option = reach.option(nodeId);
+        return NpcNodeTags.takenFirstBy(context.node(nodeId).getType(), context.profile(), context.weaponShare())
+                || NpcNodeTags.takenFirstBy(option, context.profile(), context.weaponShare());
+    }
+
+    void tasteFactionVolume() {
+        if (!factionVolume.isOpen() || !budget.canGrow() || factionVolume.takesGoal()) {
+            return;
+        }
+        NpcReach reach = pathfinder.searchCurrentFit();
+        String goalNodeId = pickGoal(reach, nodeId -> factionVolume.contains(context.node(nodeId)));
+        if (goalNodeId != null) {
+            allocator.allocateOrReject(reach, goalNodeId, NpcBuildStep.FACTION_GOAL, NpcBuildStep.PATH_TO_GOAL);
+        }
+    }
+
+    boolean pursueNextGoal() {
+        if (!budget.canGrow()) {
+            return false;
+        }
+        NpcReach reach = pathfinder.searchCurrentFit();
+        List<String> goals = goalCandidates(reach, budget.remaining());
+        if (goals.isEmpty()) {
+            return fillOne(reach);
+        }
+        String goalNodeId = WeightedPick.pickOrUniform(goals, nodeId -> NpcNodeScoring.sharpened(scoring.value(reach, nodeId)), context.random());
+        String goalOutcome = factionVolume.contains(context.node(goalNodeId)) ? NpcBuildStep.FACTION_GOAL : NpcBuildStep.GOAL;
+        allocator.allocateOrReject(reach, goalNodeId, goalOutcome, NpcBuildStep.PATH_TO_GOAL);
+        return true;
+    }
+
+    private String pickGoal(NpcReach reach, Predicate<String> wanted) {
+        List<String> candidates = new ArrayList<>(goalCandidates(reach, budget.remaining()));
+        candidates.removeIf(wanted.negate());
+        return WeightedPick.pickOrUniform(candidates, nodeId -> NpcNodeScoring.sharpened(scoring.value(reach, nodeId)), context.random());
+    }
+
+    private List<String> goalCandidates(NpcReach reach, int allowance) {
+        return candidates(reach, allowance, NpcGoalTier::isGoal);
+    }
+
+    private boolean fillOne(NpcReach reach) {
+        List<String> candidates = candidates(reach, budget.remaining(), NpcGoalPursuit::isFillTier);
+        String pickedNodeId = WeightedPick.pickOrUniform(candidates, nodeId -> NpcNodeScoring.sharpened(scoring.value(reach, nodeId)),
+                context.random());
+        if (pickedNodeId == null) {
+            return false;
+        }
+        allocator.allocateOrReject(reach, pickedNodeId, NpcBuildStep.ALLOCATED, NpcBuildStep.PATH_TO_GOAL);
+        return true;
+    }
+
+    private List<String> candidates(NpcReach reach, int allowance, Predicate<SkillTier> tierWanted) {
+        List<String> candidates = new ArrayList<>();
+        for (String nodeId : reach.reached()) {
+            if (tierWanted.test(context.node(nodeId).getType().getTier()) && !context.isRejected(nodeId)
+                    && !wastedOnStation(reach, nodeId) && budget.affordable(reach, nodeId, allowance)) {
+                candidates.add(nodeId);
+            }
+        }
+        return candidates;
+    }
+
+    private static boolean isFillTier(SkillTier tier) {
+        return tier == SkillTier.SMALL || tier == SkillTier.ROOT;
+    }
+
+    private boolean wastedOnStation(NpcReach reach, String nodeId) {
+        SkillType effectiveType = AllocatedNode.planned(context.node(nodeId), reach.option(nodeId)).effectiveType();
+        return NpcStationNodes.isWasted(effectiveType, context.profile());
+    }
+
+    List<String> integrationPriority() {
+        ShipSkillData shipData = context.shipData();
+        List<String> priority = new ArrayList<>();
+        if (payoffNodeId != null && shipData.isAllocated(payoffNodeId)) {
+            priority.add(payoffNodeId);
+        }
+        Map<String, Double> scoreByNodeId = new HashMap<>();
+        for (String nodeId : shipData.getAllocatedNodeIds()) {
+            SkillNode node = context.node(nodeId);
+            if (node == null || nodeId.equals(payoffNodeId) || shipData.isFleetGranted(nodeId) || !NpcGoalTier.isGoal(node.getType().getTier())) {
+                continue;
+            }
+            String optionId = shipData.getChoiceSelection(nodeId);
+            scoreByNodeId.put(nodeId, scoring.score(node, optionId == null ? null : SkillTree.getType(optionId)));
+        }
+        List<String> ranked = new ArrayList<>(scoreByNodeId.keySet());
+        ranked.sort(Comparator.comparing((String nodeId) -> -scoreByNodeId.get(nodeId)).thenComparing(Comparator.naturalOrder()));
+        priority.addAll(ranked);
+        return priority;
+    }
+}

@@ -1,6 +1,6 @@
 package exiledsector.harness;
 
-import exiledsector.skills.npc.NpcTreeTag;
+import exiledsector.skills.npc.record.NpcTreeTag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;

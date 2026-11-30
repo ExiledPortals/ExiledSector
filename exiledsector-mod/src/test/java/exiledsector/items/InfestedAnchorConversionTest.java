@@ -5,7 +5,7 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.items.subroutine.doctrine.DoctrineArchives;
 import exiledsector.skills.ClearedSkillTreeExtension;
-import exiledsector.skills.npc.RealSkillData;
+import exiledsector.skills.npc.build.RealSkillData;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;

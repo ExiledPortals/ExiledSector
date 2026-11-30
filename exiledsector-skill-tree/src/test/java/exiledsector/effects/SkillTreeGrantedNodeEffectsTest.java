@@ -16,8 +16,8 @@ import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.layout.SkillNodeDecoration;
-import exiledsector.skills.npc.NpcSkillTreeBuilder;
-import exiledsector.skills.npc.RealSkillData;
+import exiledsector.skills.npc.build.NpcTreeRoots;
+import exiledsector.skills.npc.build.RealSkillData;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -69,7 +69,7 @@ class SkillTreeGrantedNodeEffectsTest {
     }
 
     private static ShipSkillData npcTreeHolding(String nodeId) {
-        ShipSkillData shipData = NpcSkillTreeBuilder.emptyTree();
+        ShipSkillData shipData = NpcTreeRoots.emptyTree();
         ShipTrees.allocateFleetGrant(shipData, SkillTree.get(nodeId));
         return shipData;
     }

@@ -2,8 +2,8 @@ package exiledsector.skills;
 
 import exiledsector.MockSector;
 import exiledsector.skills.layout.SkillNodeDecoration;
-import exiledsector.skills.npc.NpcStationSubsystem;
-import exiledsector.skills.npc.NpcTreeTag;
+import exiledsector.skills.npc.record.NpcStationSubsystem;
+import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.tags.SkillTags;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

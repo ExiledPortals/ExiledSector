@@ -4,8 +4,8 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.npc.NpcSkillTreeBuilder;
-import exiledsector.skills.npc.NpcTreeTag;
+import exiledsector.skills.npc.build.NpcTreeRoots;
+import exiledsector.skills.npc.record.NpcTreeTag;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -94,6 +94,6 @@ public final class SkillDataResolver {
 
     private static ShipSkillData decodeOrEmpty(String tag) {
         ShipSkillData data = NpcTreeTag.decode(tag);
-        return data != null ? data : NpcSkillTreeBuilder.emptyTree();
+        return data != null ? data : NpcTreeRoots.emptyTree();
     }
 }

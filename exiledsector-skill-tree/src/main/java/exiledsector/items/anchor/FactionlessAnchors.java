@@ -10,7 +10,7 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemType;
 import exiledsector.items.drop.FactionFleetDrops;
-import exiledsector.skills.npc.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;

@@ -13,7 +13,7 @@ import exiledsector.items.subroutine.Subroutine;
 import exiledsector.loot.FleetDifficulties;
 import exiledsector.loot.LootSources;
 import exiledsector.skills.SkillTreeSetting;
-import exiledsector.skills.npc.NpcTreeConfig;
+import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.ui.inspect.ShipSummaryParts;
 import exiledsector.ui.section.SectionShipSummary;
 import org.junit.jupiter.api.AfterEach;

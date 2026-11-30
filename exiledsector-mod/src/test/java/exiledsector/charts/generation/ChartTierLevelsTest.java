@@ -4,7 +4,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.ExiledSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
-import exiledsector.skills.npc.NpcNodeRange;
+import exiledsector.skills.npc.level.NpcNodeRange;
 import exiledsector.skills.progression.ShipLevelConfig;
 import lunalib.lunaSettings.LunaSettings;
 import org.junit.jupiter.api.AfterEach;

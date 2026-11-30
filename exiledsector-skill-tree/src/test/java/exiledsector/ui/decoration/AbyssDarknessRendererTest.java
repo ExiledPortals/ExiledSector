@@ -9,7 +9,7 @@ import exiledsector.skills.SkillType;
 import exiledsector.skills.decoration.StaticImage;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.loader.DecorationLoader;
-import exiledsector.skills.npc.RealSkillData;
+import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.ui.TreeViewport;
 import org.junit.jupiter.api.Test;

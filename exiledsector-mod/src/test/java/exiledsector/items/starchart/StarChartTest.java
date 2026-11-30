@@ -32,7 +32,7 @@ import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.schematic.RefitSchematic;
 import exiledsector.skills.SkillTree;
-import exiledsector.skills.npc.RealSkillData;
+import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.tags.ThemeTagLine;
 import exiledsector.charts.effect.ChartModifier;

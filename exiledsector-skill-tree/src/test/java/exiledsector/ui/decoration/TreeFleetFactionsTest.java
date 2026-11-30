@@ -1,7 +1,7 @@
 package exiledsector.ui.decoration;
 
 import exiledsector.ProjectFiles;
-import exiledsector.skills.npc.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.tags.SkillTags;
 import org.json.CDL;
 import org.json.JSONArray;
