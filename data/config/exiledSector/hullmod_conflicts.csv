@@ -8,6 +8,16 @@ frontemitter,adaptiveshields,Vanilla
 ground_support,advanced_ground_support,Vanilla
 shield_shunt,frontemitter; adaptiveshields; frontshield,Vanilla
 targetingunit,advancedcore; distributed_fire_control,Vanilla
+ah_crystalized_armor,heavyarmor; shield_shunt,Advanced Modifications
+ah_delta_shield,hardenedshieldemitter; shield_shunt; frontshield; stabilizedshieldemitter,Advanced Modifications
+ah_flux_shield_matrix,shield_shunt,Advanced Modifications
+ah_fluxcore_overdrive,safetyoverrides,Advanced Modifications
+ah_fusion_cores,safetyoverrides,Advanced Modifications
+ah_infinity,targetingunit; dedicated_targeting_core,Advanced Modifications
+ah_prismatic_shield,hardenedshieldemitter; shield_shunt,Advanced Modifications
+ah_proton_wall,eccm; ecm,Advanced Modifications
+ah_submatter_shield,frontshield; shield_shunt; stabilizedshieldemitter,Advanced Modifications
+ah_thermal_conduits,safetyoverrides,Advanced Modifications
 A_S-F_integratedRangefinders,ballistic_rangefinder,Amazigh's Ship Foundry
 A_S-F_MaliceCoils,adaptive_coils; phase_anchor,Amazigh's Ship Foundry
 A_S-F_PhantasmagoriaHullmod,safetyoverrides,Amazigh's Ship Foundry
