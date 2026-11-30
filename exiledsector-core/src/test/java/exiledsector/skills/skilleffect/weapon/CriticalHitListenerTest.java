@@ -1,0 +1,164 @@
+package exiledsector.skills.skilleffect.weapon;
+
+import com.fs.starfarer.api.combat.BeamAPI;
+import com.fs.starfarer.api.combat.DamageAPI;
+import com.fs.starfarer.api.combat.DamagingProjectileAPI;
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.MutableStat;
+import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.StatBonus;
+import com.fs.starfarer.api.combat.WeaponAPI;
+import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
+import org.junit.jupiter.api.Test;
+import org.lwjgl.util.vector.Vector2f;
+
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+class CriticalHitListenerTest {
+
+    private static final float ENGINE_MIN_DAMAGE_FRACTION = 0.15f;
+
+    private final MutableShipStatsAPI stats = CriticalHitsTest.statsWithDynamicBonuses();
+    private final StatBonus hitStrengthBonus = new StatBonus();
+    private final CriticalHitStrength hitStrength = new CriticalHitStrength();
+    private final ShipAPI ship = mock(ShipAPI.class);
+    private final WeaponAPI weapon = CriticalHitsTest.weapon(WeaponType.BALLISTIC, false);
+    private final CriticalHitListener listener;
+
+    CriticalHitListenerTest() {
+        when(stats.getHitStrengthBonus()).thenReturn(hitStrengthBonus);
+        when(ship.getMutableStats()).thenReturn(stats);
+        when(ship.getId()).thenReturn("dealer");
+        listener = new CriticalHitListener(ship, new Random(1L), () -> 0d, () -> hitStrength);
+    }
+
+    private void critChance(float percent) {
+        CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.ALL).modifyFlat("test", percent);
+    }
+
+    private DamageAPI damage(float amount) {
+        DamageAPI damage = mock(DamageAPI.class);
+        MutableStat modifier = new MutableStat(1f);
+        when(damage.getModifier()).thenReturn(modifier);
+        when(damage.getStats()).thenReturn(stats);
+        when(damage.getDamage()).thenAnswer(call -> amount * modifier.getModifiedValue());
+        return damage;
+    }
+
+    private DamagingProjectileAPI shot() {
+        DamagingProjectileAPI projectile = mock(DamagingProjectileAPI.class);
+        when(projectile.getWeapon()).thenReturn(weapon);
+        return projectile;
+    }
+
+    private float armorHit(float amount, float armor, boolean critical) {
+        critChance(critical ? 100f : 0f);
+        DamageAPI damage = damage(amount);
+        listener.modifyDamageDealt(shot(), null, damage, new Vector2f(), false);
+        float dealt = damage.getDamage();
+        float hitStrengthValue = Math.max(1f, hitStrengthBonus.computeEffective(dealt));
+        float dealtToArmor = dealt * Math.max(ENGINE_MIN_DAMAGE_FRACTION, hitStrengthValue / (hitStrengthValue + armor));
+        hitStrength.reportDamageApplied(ship, null, null);
+        return dealtToArmor;
+    }
+
+    @Test
+    void aCritDealsExactlyItsMultiplierAgainstAnyArmor() {
+        float damageMult = CriticalHits.damageMult(stats, weapon);
+        for (float armor : new float[]{0f, 100f, 500f, 1500f, 5000f}) {
+            assertEquals(armorHit(100f, armor, false) * damageMult, armorHit(100f, armor, true), 1e-3f, "armor " + armor);
+        }
+    }
+
+    @Test
+    void aCritMultipliesTheHitAndHoldsHitStrengthUntilTheHitIsReported() {
+        critChance(100f);
+        DamageAPI damage = damage(100f);
+
+        String modId = listener.modifyDamageDealt(shot(), null, damage, new Vector2f(), false);
+
+        assertNotNull(modId);
+        float damageMult = CriticalHits.damageMult(stats, weapon);
+        assertEquals(damageMult, damage.getModifier().getModifiedValue(), 1e-5f);
+        assertEquals(1f / damageMult, hitStrengthBonus.getMult(), 1e-5f);
+
+        hitStrength.reportDamageApplied(ship, null, null);
+        assertEquals(1f, hitStrengthBonus.getMult(), 1e-5f);
+    }
+
+    @Test
+    void theNextHitFromTheShipClearsAHeldHitStrength() {
+        critChance(100f);
+        listener.modifyDamageDealt(shot(), null, damage(100f), new Vector2f(), false);
+        critChance(0f);
+
+        assertNull(listener.modifyDamageDealt(shot(), null, damage(100f), new Vector2f(), false));
+        assertEquals(1f, hitStrengthBonus.getMult(), 1e-5f);
+    }
+
+    @Test
+    void aShieldCritLeavesHitStrengthAlone() {
+        critChance(100f);
+        DamageAPI damage = damage(100f);
+
+        assertNotNull(listener.modifyDamageDealt(shot(), null, damage, new Vector2f(), true));
+        assertEquals(1f, hitStrengthBonus.getMult(), 1e-5f);
+    }
+
+    @Test
+    void aContinuousBeamCritStartsAtTwiceTheBonusAndHoldsHitStrengthForThatTick() {
+        critChance(100f);
+        WeaponAPI beamWeapon = CriticalHitsTest.weapon(WeaponType.ENERGY, true);
+        BeamAPI beam = mock(BeamAPI.class);
+        when(beam.getWeapon()).thenReturn(beamWeapon);
+        DamageAPI damage = damage(100f);
+
+        assertNotNull(listener.modifyDamageDealt(beam, null, damage, new Vector2f(), false));
+
+        float peakMult = 1f + BeamCrits.CONTINUOUS_PEAK_SHARE * CriticalHits.BASE_DAMAGE_BONUS_PERCENT / 100f;
+        assertEquals(peakMult, damage.getModifier().getModifiedValue(), 1e-5f);
+        assertEquals(1f / peakMult, hitStrengthBonus.getMult(), 1e-5f);
+    }
+
+    @Test
+    void damageWithoutAWeaponNeverCrits() {
+        critChance(100f);
+        DamageAPI damage = damage(100f);
+
+        assertNull(listener.modifyDamageDealt(null, null, damage, new Vector2f(), false));
+        assertEquals(1f, damage.getModifier().getModifiedValue(), 1e-5f);
+    }
+
+    @Test
+    void aSideHitOnAnotherTargetDuringTheCritKeepsTheHoldUntilTheCritIsReported() {
+        critChance(100f);
+        ShipAPI critTarget = mock(ShipAPI.class);
+        ShipAPI splitTarget = mock(ShipAPI.class);
+        listener.modifyDamageDealt(shot(), critTarget, damage(100f), new Vector2f(), false);
+        float heldMult = 1f / CriticalHits.damageMult(stats, weapon);
+
+        hitStrength.reportDamageApplied(ship, splitTarget, null);
+        assertEquals(heldMult, hitStrengthBonus.getMult(), 1e-5f);
+
+        hitStrength.reportDamageApplied(ship, critTarget, null);
+        assertEquals(1f, hitStrengthBonus.getMult(), 1e-5f);
+    }
+
+    @Test
+    void reportsFromOtherDealersKeepTheHold() {
+        critChance(100f);
+        listener.modifyDamageDealt(shot(), null, damage(100f), new Vector2f(), false);
+        ShipAPI otherShip = mock(ShipAPI.class);
+        when(otherShip.getMutableStats()).thenReturn(mock(MutableShipStatsAPI.class));
+
+        hitStrength.reportDamageApplied(otherShip, null, null);
+
+        assertEquals(1f / CriticalHits.damageMult(stats, weapon), hitStrengthBonus.getMult(), 1e-5f);
+    }
+}

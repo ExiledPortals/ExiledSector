@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
+import exiledsector.skills.skilleffect.weapon.CriticalHits;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
 
 import java.util.List;
@@ -303,6 +304,29 @@ public sealed interface StatTarget {
         @Override
         public boolean supports(StatMode mode) {
             return !regeneration || mode != StatMode.FLAT;
+        }
+    }
+
+    record CriticalHit(WeaponScope scope, CriticalHits.Stat stat) implements StatTarget {
+
+        @Override
+        public void apply(MutableShipStatsAPI stats, String modId, StatMode mode, float magnitude) {
+            mode.apply(stat.bonus(stats, scope), modId, magnitude);
+        }
+
+        @Override
+        public void remove(MutableShipStatsAPI stats, String modId) {
+            stat.bonus(stats, scope).unmodify(modId);
+        }
+
+        @Override
+        public void applyAfterShipCreation(ShipAPI ship) {
+            CriticalHits.install(ship);
+        }
+
+        @Override
+        public boolean supportsTemporaryGating() {
+            return true;
         }
     }
 }
