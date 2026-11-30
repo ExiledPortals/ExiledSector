@@ -10,6 +10,7 @@ import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.EmpOnlyHits;
+import exiledsector.skills.skilleffect.FluxMoves;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -19,8 +20,11 @@ import java.util.function.Supplier;
 
 final class CriticalHitListener extends ShipCombatListener implements DamageDealtModifier {
 
+    static final String HARD_FLUX_VENT_PERCENT_KEY = "exiledSector_criticalStrikeHardFluxVentPercent";
+
     private final Random random;
     private final BeamCrits beamCrits;
+    private final KillChainBroadcast killChain;
     private final Supplier<CriticalHitStrength> hitStrengthSource;
     private final LateEmp lateEmp;
     private CriticalHitStrength hitStrength;
@@ -39,11 +43,17 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
     }
 
     CriticalHitListener(ShipAPI ownerShip, Random random, DoubleSupplier clock, Supplier<CriticalHitStrength> hitStrengthSource, LateEmp lateEmp) {
+        this(ownerShip, random, clock, hitStrengthSource, lateEmp, new KillChainBroadcast(clock));
+    }
+
+    CriticalHitListener(ShipAPI ownerShip, Random random, DoubleSupplier clock, Supplier<CriticalHitStrength> hitStrengthSource, LateEmp lateEmp,
+                        KillChainBroadcast killChain) {
         super(ownerShip, "exiledSector_criticalHit_");
         this.random = random;
         this.beamCrits = new BeamCrits(random, clock);
         this.hitStrengthSource = hitStrengthSource;
         this.lateEmp = lateEmp;
+        this.killChain = killChain;
     }
 
     @Override
@@ -61,10 +71,11 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
         if (critShare <= 0f) {
             return null;
         }
+        float hitDamage = CombatQueries.hitDamage(damage);
         if (!shieldHit) {
-            queueEmp(target, point, CombatQueries.hitDamage(damage) * critShare * CriticalHits.empSharePercent(critStats, weapon) / 100f);
+            queueEmp(target, point, hitDamage * critShare * CriticalHits.empSharePercent(critStats, weapon) / 100f);
         }
-        float damageBonusPercent = CriticalHits.damageBonusPercent(critStats, weapon) * CriticalHits.extraDamageTakenMult(target);
+        float damageBonusPercent = CriticalHits.damageBonusPercent(critStats, weapon) * CriticalHits.extraDamageTakenMult(target, shieldHit);
         float damageMult = 1f + critShare * damageBonusPercent / 100f;
         if (damageMult == 1f) {
             return null;
@@ -73,7 +84,19 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
         if (!shieldHit && holdsHitStrength()) {
             hitStrength.hold(dealerStats, target, damageMult);
         }
+        onCriticalStrike(hitDamage * (damageMult - 1f));
         return modId;
+    }
+
+    private void onCriticalStrike(float extraDamage) {
+        float ventPercent = magnitude(HARD_FLUX_VENT_PERCENT_KEY);
+        if (ventPercent > 0f && extraDamage > 0f) {
+            FluxMoves.ventHardFlux(ownerShip.getFluxTracker(), extraDamage * ventPercent / 100f);
+        }
+        float allyRateOfFirePercent = magnitude(KillChainBroadcast.RATE_OF_FIRE_PERCENT_KEY);
+        if (allyRateOfFirePercent > 0f) {
+            killChain.broadcast(ownerShip, allyRateOfFirePercent);
+        }
     }
 
     private void queueEmp(CombatEntityAPI target, Vector2f point, float emp) {

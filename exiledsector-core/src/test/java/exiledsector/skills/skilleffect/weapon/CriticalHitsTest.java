@@ -9,6 +9,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
+import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -183,14 +184,25 @@ class CriticalHitsTest {
     void reducedExtraDamageTakenScalesTheCritBonusAShipTakes() {
         MutableShipStatsAPI targetStats = statsWithDynamicBonuses();
         ShipAPI target = targetShip(targetStats, false);
-        assertEquals(1f, CriticalHits.extraDamageTakenMult(target), 1e-4f);
+        assertEquals(1f, CriticalHits.extraDamageTakenMult(target, false), 1e-4f);
 
         DefenseSkillEffect.CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.apply(targetStats, "bracing", -20f);
-        assertEquals(0.8f, CriticalHits.extraDamageTakenMult(target), 1e-4f);
+        assertEquals(0.8f, CriticalHits.extraDamageTakenMult(target, false), 1e-4f);
 
         DefenseSkillEffect.CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.apply(targetStats, "bracing", -150f);
-        assertEquals(0f, CriticalHits.extraDamageTakenMult(target), 1e-4f);
-        assertEquals(1f, CriticalHits.extraDamageTakenMult(null), 1e-4f);
+        assertEquals(0f, CriticalHits.extraDamageTakenMult(target, false), 1e-4f);
+        assertEquals(1f, CriticalHits.extraDamageTakenMult(null, false), 1e-4f);
+    }
+
+    @Test
+    void reducedExtraDamageTakenOnShieldsAddsToTheGeneralReductionOnlyForShieldHits() {
+        MutableShipStatsAPI targetStats = statsWithDynamicBonuses();
+        ShipAPI target = targetShip(targetStats, false);
+        DefenseSkillEffect.CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.apply(targetStats, "bracing", -20f);
+        ShieldSkillEffect.SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.apply(targetStats, "spall", -30f);
+
+        assertEquals(0.8f, CriticalHits.extraDamageTakenMult(target, false), 1e-4f);
+        assertEquals(0.5f, CriticalHits.extraDamageTakenMult(target, true), 1e-4f);
     }
 
     private static Random rolls(float... values) {

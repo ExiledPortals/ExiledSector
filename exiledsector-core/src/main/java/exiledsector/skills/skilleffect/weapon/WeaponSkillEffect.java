@@ -143,6 +143,16 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
     MISSILE_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.MISSILE, CriticalHits.Stat.CHANCE)),
     CRITICAL_STRIKE_MULTIPLIER_FLAT(critical(FLAT, WeaponScope.ALL, CriticalHits.Stat.DAMAGE_BONUS)),
     CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT(critical(FLAT, WeaponScope.ALL, CriticalHits.Stat.CHANCE_AGAINST_HELPLESS)),
+    CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT(listener(CriticalHitListener.HARD_FLUX_VENT_PERCENT_KEY, CriticalHitListener.class,
+            CriticalHitListener::new)),
+    CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT(listener(KillChainBroadcast.RATE_OF_FIRE_PERCENT_KEY, CriticalHitListener.class,
+            CriticalHitListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", magnitude).arg("range", KillChainBroadcast.RANGE)
+                    .arg("seconds", KillChainBroadcast.BUFF_SECONDS).styled();
+        }
+    },
     EMP_DAMAGE_PERCENT(listener(EmpDamageListener.EMP_INCREASED_PERCENT_KEY, EmpDamageListener.class, EmpDamageListener::new)),
     EMP_DAMAGE_MULT(listener(EmpDamageListener.EMP_MORE_PERCENT_KEY, EmpDamageListener.class, EmpDamageListener::new)),
     KINETIC_DAMAGE_PERCENT(damageType(DamageTypeListener.KINETIC_PERCENT_KEY, "stat.kineticDamage")),

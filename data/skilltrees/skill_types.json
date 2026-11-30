@@ -7810,7 +7810,7 @@
 		{
 			"id": "doctrine_hostile_takeover",
 			"name": "Hostile Takeover",
-			"icon": "graphics/exiledSector/tree/tritachyon/tripad_backdoor.png",
+			"icon": "graphics/exiledSector/tree/doctrine/doctrine_hostile_takeover.png",
 			"tier": "NOTABLE",
 			"effects": [
 				{
@@ -7852,7 +7852,7 @@
 		{
 			"id": "doctrine_limited_liability",
 			"name": "Limited Liability",
-			"icon": "graphics/exiledSector/tree/tritachyon/phase_cloak_activation_cost.png",
+			"icon": "graphics/exiledSector/tree/doctrine/doctrine_limited_liability.png",
 			"tier": "KEYSTONE",
 			"effects": [
 				{
@@ -7881,6 +7881,140 @@
 				"flux",
 				"high_tech",
 				"req_phase"
+			]
+		},
+		{
+			"id": "doctrine_spall_liners",
+			"name": "Spall Liners",
+			"icon": "graphics/exiledSector/tree/doctrine/doctrine_spall_liners.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT",
+					"magnitude": -30
+				},
+				{
+					"effect": "ARMOR_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT",
+						"magnitude": -45
+					},
+					{
+						"effect": "ARMOR_PERCENT",
+						"magnitude": 15
+					}
+				]
+			},
+			"tags": [
+				"shield",
+				"armour",
+				"damage_taken",
+				"req_shields"
+			]
+		},
+		{
+			"id": "doctrine_proximity_fuze_calibration",
+			"name": "Proximity Fuze Calibration",
+			"icon": "graphics/exiledSector/tree/doctrine/doctrine_proximity_fuze_calibration.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "MISSILE_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT",
+					"magnitude": 8
+				},
+				{
+					"effect": "MISSILE_WEAPON_DAMAGE_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "MISSILE_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT",
+						"magnitude": 12
+					},
+					{
+						"effect": "MISSILE_WEAPON_DAMAGE_PERCENT",
+						"magnitude": 15
+					}
+				]
+			},
+			"tags": [
+				"missile",
+				"damage"
+			]
+		},
+		{
+			"id": "doctrine_kill_chain_broadcast",
+			"name": "Kill Chain Broadcast",
+			"icon": "graphics/exiledSector/tree/doctrine/doctrine_kill_chain_broadcast.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "CRITICAL_STRIKE_CHANCE_FLAT",
+					"magnitude": 3
+				},
+				{
+					"effect": "CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "CRITICAL_STRIKE_CHANCE_FLAT",
+						"magnitude": 5
+					},
+					{
+						"effect": "CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT",
+						"magnitude": 15
+					}
+				]
+			},
+			"tags": [
+				"damage",
+				"rate_of_fire",
+				"fleet_support",
+				"nearby_ships",
+				"on_hit"
+			]
+		},
+		{
+			"id": "doctrine_heat_sink_recapture",
+			"name": "Heat Sink Recapture",
+			"icon": "graphics/exiledSector/tree/doctrine/doctrine_heat_sink_recapture.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "CRITICAL_STRIKE_CHANCE_FLAT",
+					"magnitude": 3
+				},
+				{
+					"effect": "CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "CRITICAL_STRIKE_CHANCE_FLAT",
+						"magnitude": 5
+					},
+					{
+						"effect": "CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT",
+						"magnitude": 15
+					}
+				]
+			},
+			"tags": [
+				"damage",
+				"flux",
+				"on_hit"
 			]
 		},
 		{

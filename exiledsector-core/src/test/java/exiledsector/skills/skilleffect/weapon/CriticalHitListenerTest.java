@@ -3,6 +3,7 @@ package exiledsector.skills.skilleffect.weapon;
 import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
+import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
@@ -21,6 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class CriticalHitListenerTest {
@@ -212,5 +215,37 @@ class CriticalHitListenerTest {
         hitStrength.reportDamageApplied(otherShip, null, null);
 
         assertEquals(1f / CriticalHits.damageMult(stats, weapon), hitStrengthBonus.getMult(), 1e-5f);
+    }
+
+    @Test
+    void aCritDissipatesHardFluxEqualToItsShareOfTheExtraDamage() {
+        critChance(100f);
+        when(stats.getDynamic().getValue(CriticalHitListener.HARD_FLUX_VENT_PERCENT_KEY, 0f)).thenReturn(10f);
+        FluxTrackerAPI flux = mock(FluxTrackerAPI.class);
+        when(flux.getHardFlux()).thenReturn(500f);
+        when(flux.getCurrFlux()).thenReturn(800f);
+        when(ship.getFluxTracker()).thenReturn(flux);
+
+        listener.modifyDamageDealt(shot(), null, damage(100f), new Vector2f(), true);
+
+        float extraDamage = 100f * CriticalHits.BASE_DAMAGE_BONUS_PERCENT / 100f;
+        verify(flux).setHardFlux(500f - extraDamage * 0.1f);
+        verify(flux).setCurrFlux(800f - extraDamage * 0.1f);
+    }
+
+    @Test
+    void onlyACritBroadcastsTheKillChain() {
+        when(stats.getDynamic().getValue(KillChainBroadcast.RATE_OF_FIRE_PERCENT_KEY, 0f)).thenReturn(10f);
+        KillChainBroadcast killChain = mock(KillChainBroadcast.class);
+        CriticalHitListener broadcasting = new CriticalHitListener(ship, new Random(1L), () -> 0d, () -> hitStrength,
+                (dealer, target, point, emp) -> { }, killChain);
+
+        critChance(0f);
+        broadcasting.modifyDamageDealt(shot(), null, damage(100f), new Vector2f(), false);
+        verifyNoInteractions(killChain);
+
+        critChance(100f);
+        broadcasting.modifyDamageDealt(shot(), null, damage(100f), new Vector2f(), false);
+        verify(killChain).broadcast(ship, 10f);
     }
 }

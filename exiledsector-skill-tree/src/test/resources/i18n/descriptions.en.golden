@@ -934,6 +934,12 @@ effect|CREW_STEAL_SKELETON_CREW_PERCENT|12.5	0	Takes <good>12.5%</good> of each 
 effect|CREW_STEAL_SKELETON_CREW_PERCENT|100.0	0	Takes <good>100%</good> of each such wreck's skeleton crew.
 effect|CREW_STEAL_SKELETON_CREW_PERCENT|-10.0	0	Takes <good>-10%</good> of each such wreck's skeleton crew.
 effect|CREW_STEAL_SKELETON_CREW_PERCENT|-12.5	0	Takes <good>-12.5%</good> of each such wreck's skeleton crew.
+effect|CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT|1.0	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>1%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+effect|CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT|10.0	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>10%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+effect|CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT|12.5	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>12.5%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+effect|CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT|100.0	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>100%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+effect|CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT|-10.0	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>-10%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+effect|CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT|-12.5	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>-12.5%</good> increased weapon rate of fire for <hl>3</hl> seconds.
 effect|CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT|1.0	0	<good>+1%</good> to critical strike chance against overloaded, venting or flamed-out ships.
 effect|CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT|10.0	0	<good>+10%</good> to critical strike chance against overloaded, venting or flamed-out ships.
 effect|CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT|12.5	0	<good>+12.5%</good> to critical strike chance against overloaded, venting or flamed-out ships.
@@ -970,6 +976,12 @@ effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|12.5	0	<bad>12.5%</bad> increa
 effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|100.0	0	<bad>100%</bad> increased extra damage taken from critical strikes.
 effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|-10.0	0	<good>10%</good> reduced extra damage taken from critical strikes.
 effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|-12.5	0	<good>12.5%</good> reduced extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT|1.0	0	Critical strikes dissipate hard flux equal to <good>1%</good> of their extra damage.
+effect|CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT|10.0	0	Critical strikes dissipate hard flux equal to <good>10%</good> of their extra damage.
+effect|CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT|12.5	0	Critical strikes dissipate hard flux equal to <good>12.5%</good> of their extra damage.
+effect|CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT|100.0	0	Critical strikes dissipate hard flux equal to <good>100%</good> of their extra damage.
+effect|CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT|-10.0	0	Critical strikes dissipate hard flux equal to <good>-10%</good> of their extra damage.
+effect|CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT|-12.5	0	Critical strikes dissipate hard flux equal to <good>-12.5%</good> of their extra damage.
 effect|CRITICAL_STRIKE_MULTIPLIER_FLAT|1.0	0	<good>+1%</good> to critical strike multiplier.
 effect|CRITICAL_STRIKE_MULTIPLIER_FLAT|10.0	0	<good>+10%</good> to critical strike multiplier.
 effect|CRITICAL_STRIKE_MULTIPLIER_FLAT|12.5	0	<good>+12.5%</good> to critical strike multiplier.
@@ -3952,6 +3964,12 @@ effect|SHIELD_ARC_PERCENT|12.5	0	<good>12.5%</good> increased shield arc.
 effect|SHIELD_ARC_PERCENT|100.0	0	<good>100%</good> increased shield arc.
 effect|SHIELD_ARC_PERCENT|-10.0	0	<bad>10%</bad> reduced shield arc.
 effect|SHIELD_ARC_PERCENT|-12.5	0	<bad>12.5%</bad> reduced shield arc.
+effect|SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|1.0	0	<bad>1%</bad> increased extra damage taken from critical strikes on shields.
+effect|SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|10.0	0	<bad>10%</bad> increased extra damage taken from critical strikes on shields.
+effect|SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|12.5	0	<bad>12.5%</bad> increased extra damage taken from critical strikes on shields.
+effect|SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|100.0	0	<bad>100%</bad> increased extra damage taken from critical strikes on shields.
+effect|SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|-10.0	0	<good>10%</good> reduced extra damage taken from critical strikes on shields.
+effect|SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|-12.5	0	<good>12.5%</good> reduced extra damage taken from critical strikes on shields.
 effect|SHIELD_DAMAGE_ABSORBED_BY_FRAGMENTS_PERCENT|1.0	0	<good>1%</good> reduced damage taken by shields while this ship's fragment swarm has fragments, spending <hl>1</hl> fragment for every <hl>30</hl> damage absorbed.
 effect|SHIELD_DAMAGE_ABSORBED_BY_FRAGMENTS_PERCENT|10.0	0	<good>10%</good> reduced damage taken by shields while this ship's fragment swarm has fragments, spending <hl>1</hl> fragment for every <hl>30</hl> damage absorbed.
 effect|SHIELD_DAMAGE_ABSORBED_BY_FRAGMENTS_PERCENT|12.5	0	<good>12.5%</good> reduced damage taken by shields while this ship's fragment swarm has fragments, spending <hl>1</hl> fragment for every <hl>30</hl> damage absorbed.
@@ -8359,6 +8377,61 @@ integrated|doctrine_fortress_lattice|CAPITAL_SHIP|0	0	<builtIn>Integrated</built
 integrated|doctrine_fortress_lattice|CAPITAL_SHIP|1	0	<builtIn>100%</builtIn> increased shield turn rate.
 integrated|doctrine_fortress_lattice|CAPITAL_SHIP|2	0	<builtIn>100%</builtIn> increased shield raise rate.
 integrated|doctrine_fortress_lattice|CAPITAL_SHIP|3	1	<bad>25%</bad> reduced EMP damage taken.
+type|doctrine_heat_sink_recapture|null|0	0	<good>+3%</good> to critical strike chance.
+type|doctrine_heat_sink_recapture|null|1	0	Critical strikes dissipate hard flux equal to <good>10%</good> of their extra damage.
+type|doctrine_heat_sink_recapture|FRIGATE|0	0	<good>+3%</good> to critical strike chance.
+type|doctrine_heat_sink_recapture|FRIGATE|1	0	Critical strikes dissipate hard flux equal to <good>10%</good> of their extra damage.
+type|doctrine_heat_sink_recapture|DESTROYER|0	0	<good>+3%</good> to critical strike chance.
+type|doctrine_heat_sink_recapture|DESTROYER|1	0	Critical strikes dissipate hard flux equal to <good>10%</good> of their extra damage.
+type|doctrine_heat_sink_recapture|CRUISER|0	0	<good>+3%</good> to critical strike chance.
+type|doctrine_heat_sink_recapture|CRUISER|1	0	Critical strikes dissipate hard flux equal to <good>10%</good> of their extra damage.
+type|doctrine_heat_sink_recapture|CAPITAL_SHIP|0	0	<good>+3%</good> to critical strike chance.
+type|doctrine_heat_sink_recapture|CAPITAL_SHIP|1	0	Critical strikes dissipate hard flux equal to <good>10%</good> of their extra damage.
+integrable|doctrine_heat_sink_recapture|null|0	0	<good>+3%</good> to critical strike chance.
+integrable|doctrine_heat_sink_recapture|null|1	0	Critical strikes dissipate hard flux equal to <good>10%</good> of their extra damage.
+integrable|doctrine_heat_sink_recapture|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_heat_sink_recapture|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_heat_sink_recapture|null|4	0	Instead grants <builtIn>+5%</builtIn> to critical strike chance.
+integrable|doctrine_heat_sink_recapture|null|5	0	Instead grants: Critical strikes dissipate hard flux equal to <builtIn>15%</builtIn> of their extra damage.
+integrable|doctrine_heat_sink_recapture|FRIGATE|0	0	<good>+3%</good> to critical strike chance.
+integrable|doctrine_heat_sink_recapture|FRIGATE|1	0	Critical strikes dissipate hard flux equal to <good>10%</good> of their extra damage.
+integrable|doctrine_heat_sink_recapture|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_heat_sink_recapture|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_heat_sink_recapture|FRIGATE|4	0	Instead grants <builtIn>+5%</builtIn> to critical strike chance.
+integrable|doctrine_heat_sink_recapture|FRIGATE|5	0	Instead grants: Critical strikes dissipate hard flux equal to <builtIn>15%</builtIn> of their extra damage.
+integrable|doctrine_heat_sink_recapture|DESTROYER|0	0	<good>+3%</good> to critical strike chance.
+integrable|doctrine_heat_sink_recapture|DESTROYER|1	0	Critical strikes dissipate hard flux equal to <good>10%</good> of their extra damage.
+integrable|doctrine_heat_sink_recapture|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_heat_sink_recapture|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_heat_sink_recapture|DESTROYER|4	0	Instead grants <builtIn>+5%</builtIn> to critical strike chance.
+integrable|doctrine_heat_sink_recapture|DESTROYER|5	0	Instead grants: Critical strikes dissipate hard flux equal to <builtIn>15%</builtIn> of their extra damage.
+integrable|doctrine_heat_sink_recapture|CRUISER|0	0	<good>+3%</good> to critical strike chance.
+integrable|doctrine_heat_sink_recapture|CRUISER|1	0	Critical strikes dissipate hard flux equal to <good>10%</good> of their extra damage.
+integrable|doctrine_heat_sink_recapture|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_heat_sink_recapture|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_heat_sink_recapture|CRUISER|4	0	Instead grants <builtIn>+5%</builtIn> to critical strike chance.
+integrable|doctrine_heat_sink_recapture|CRUISER|5	0	Instead grants: Critical strikes dissipate hard flux equal to <builtIn>15%</builtIn> of their extra damage.
+integrable|doctrine_heat_sink_recapture|CAPITAL_SHIP|0	0	<good>+3%</good> to critical strike chance.
+integrable|doctrine_heat_sink_recapture|CAPITAL_SHIP|1	0	Critical strikes dissipate hard flux equal to <good>10%</good> of their extra damage.
+integrable|doctrine_heat_sink_recapture|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_heat_sink_recapture|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_heat_sink_recapture|CAPITAL_SHIP|4	0	Instead grants <builtIn>+5%</builtIn> to critical strike chance.
+integrable|doctrine_heat_sink_recapture|CAPITAL_SHIP|5	0	Instead grants: Critical strikes dissipate hard flux equal to <builtIn>15%</builtIn> of their extra damage.
+integrated|doctrine_heat_sink_recapture|null|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_heat_sink_recapture|null|1	0	<builtIn>+5%</builtIn> to critical strike chance.
+integrated|doctrine_heat_sink_recapture|null|2	0	Critical strikes dissipate hard flux equal to <builtIn>15%</builtIn> of their extra damage.
+integrated|doctrine_heat_sink_recapture|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_heat_sink_recapture|FRIGATE|1	0	<builtIn>+5%</builtIn> to critical strike chance.
+integrated|doctrine_heat_sink_recapture|FRIGATE|2	0	Critical strikes dissipate hard flux equal to <builtIn>15%</builtIn> of their extra damage.
+integrated|doctrine_heat_sink_recapture|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_heat_sink_recapture|DESTROYER|1	0	<builtIn>+5%</builtIn> to critical strike chance.
+integrated|doctrine_heat_sink_recapture|DESTROYER|2	0	Critical strikes dissipate hard flux equal to <builtIn>15%</builtIn> of their extra damage.
+integrated|doctrine_heat_sink_recapture|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_heat_sink_recapture|CRUISER|1	0	<builtIn>+5%</builtIn> to critical strike chance.
+integrated|doctrine_heat_sink_recapture|CRUISER|2	0	Critical strikes dissipate hard flux equal to <builtIn>15%</builtIn> of their extra damage.
+integrated|doctrine_heat_sink_recapture|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_heat_sink_recapture|CAPITAL_SHIP|1	0	<builtIn>+5%</builtIn> to critical strike chance.
+integrated|doctrine_heat_sink_recapture|CAPITAL_SHIP|2	0	Critical strikes dissipate hard flux equal to <builtIn>15%</builtIn> of their extra damage.
 type|doctrine_hostile_takeover|null|0	0	<good>15%</good> increased energy weapon damage.
 type|doctrine_hostile_takeover|null|1	0	<good>5%</good> increased time flow.
 type|doctrine_hostile_takeover|null|2	0	<bad>20%</bad> reduced peak performance time.
@@ -8424,6 +8497,61 @@ integrated|doctrine_hostile_takeover|CAPITAL_SHIP|0	0	<builtIn>Integrated</built
 integrated|doctrine_hostile_takeover|CAPITAL_SHIP|1	0	<builtIn>25%</builtIn> increased energy weapon damage.
 integrated|doctrine_hostile_takeover|CAPITAL_SHIP|2	0	<good>5%</good> increased time flow.
 integrated|doctrine_hostile_takeover|CAPITAL_SHIP|3	0	<bad>20%</bad> reduced peak performance time.
+type|doctrine_kill_chain_broadcast|null|0	0	<good>+3%</good> to critical strike chance.
+type|doctrine_kill_chain_broadcast|null|1	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>10%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+type|doctrine_kill_chain_broadcast|FRIGATE|0	0	<good>+3%</good> to critical strike chance.
+type|doctrine_kill_chain_broadcast|FRIGATE|1	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>10%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+type|doctrine_kill_chain_broadcast|DESTROYER|0	0	<good>+3%</good> to critical strike chance.
+type|doctrine_kill_chain_broadcast|DESTROYER|1	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>10%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+type|doctrine_kill_chain_broadcast|CRUISER|0	0	<good>+3%</good> to critical strike chance.
+type|doctrine_kill_chain_broadcast|CRUISER|1	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>10%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+type|doctrine_kill_chain_broadcast|CAPITAL_SHIP|0	0	<good>+3%</good> to critical strike chance.
+type|doctrine_kill_chain_broadcast|CAPITAL_SHIP|1	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>10%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+integrable|doctrine_kill_chain_broadcast|null|0	0	<good>+3%</good> to critical strike chance.
+integrable|doctrine_kill_chain_broadcast|null|1	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>10%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+integrable|doctrine_kill_chain_broadcast|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_kill_chain_broadcast|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_kill_chain_broadcast|null|4	0	Instead grants <builtIn>+5%</builtIn> to critical strike chance.
+integrable|doctrine_kill_chain_broadcast|null|5	0	Instead grants: When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <builtIn>15%</builtIn> increased weapon rate of fire for <hl>3</hl> seconds.
+integrable|doctrine_kill_chain_broadcast|FRIGATE|0	0	<good>+3%</good> to critical strike chance.
+integrable|doctrine_kill_chain_broadcast|FRIGATE|1	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>10%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+integrable|doctrine_kill_chain_broadcast|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_kill_chain_broadcast|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_kill_chain_broadcast|FRIGATE|4	0	Instead grants <builtIn>+5%</builtIn> to critical strike chance.
+integrable|doctrine_kill_chain_broadcast|FRIGATE|5	0	Instead grants: When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <builtIn>15%</builtIn> increased weapon rate of fire for <hl>3</hl> seconds.
+integrable|doctrine_kill_chain_broadcast|DESTROYER|0	0	<good>+3%</good> to critical strike chance.
+integrable|doctrine_kill_chain_broadcast|DESTROYER|1	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>10%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+integrable|doctrine_kill_chain_broadcast|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_kill_chain_broadcast|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_kill_chain_broadcast|DESTROYER|4	0	Instead grants <builtIn>+5%</builtIn> to critical strike chance.
+integrable|doctrine_kill_chain_broadcast|DESTROYER|5	0	Instead grants: When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <builtIn>15%</builtIn> increased weapon rate of fire for <hl>3</hl> seconds.
+integrable|doctrine_kill_chain_broadcast|CRUISER|0	0	<good>+3%</good> to critical strike chance.
+integrable|doctrine_kill_chain_broadcast|CRUISER|1	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>10%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+integrable|doctrine_kill_chain_broadcast|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_kill_chain_broadcast|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_kill_chain_broadcast|CRUISER|4	0	Instead grants <builtIn>+5%</builtIn> to critical strike chance.
+integrable|doctrine_kill_chain_broadcast|CRUISER|5	0	Instead grants: When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <builtIn>15%</builtIn> increased weapon rate of fire for <hl>3</hl> seconds.
+integrable|doctrine_kill_chain_broadcast|CAPITAL_SHIP|0	0	<good>+3%</good> to critical strike chance.
+integrable|doctrine_kill_chain_broadcast|CAPITAL_SHIP|1	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>10%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+integrable|doctrine_kill_chain_broadcast|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_kill_chain_broadcast|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_kill_chain_broadcast|CAPITAL_SHIP|4	0	Instead grants <builtIn>+5%</builtIn> to critical strike chance.
+integrable|doctrine_kill_chain_broadcast|CAPITAL_SHIP|5	0	Instead grants: When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <builtIn>15%</builtIn> increased weapon rate of fire for <hl>3</hl> seconds.
+integrated|doctrine_kill_chain_broadcast|null|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_kill_chain_broadcast|null|1	0	<builtIn>+5%</builtIn> to critical strike chance.
+integrated|doctrine_kill_chain_broadcast|null|2	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <builtIn>15%</builtIn> increased weapon rate of fire for <hl>3</hl> seconds.
+integrated|doctrine_kill_chain_broadcast|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_kill_chain_broadcast|FRIGATE|1	0	<builtIn>+5%</builtIn> to critical strike chance.
+integrated|doctrine_kill_chain_broadcast|FRIGATE|2	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <builtIn>15%</builtIn> increased weapon rate of fire for <hl>3</hl> seconds.
+integrated|doctrine_kill_chain_broadcast|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_kill_chain_broadcast|DESTROYER|1	0	<builtIn>+5%</builtIn> to critical strike chance.
+integrated|doctrine_kill_chain_broadcast|DESTROYER|2	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <builtIn>15%</builtIn> increased weapon rate of fire for <hl>3</hl> seconds.
+integrated|doctrine_kill_chain_broadcast|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_kill_chain_broadcast|CRUISER|1	0	<builtIn>+5%</builtIn> to critical strike chance.
+integrated|doctrine_kill_chain_broadcast|CRUISER|2	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <builtIn>15%</builtIn> increased weapon rate of fire for <hl>3</hl> seconds.
+integrated|doctrine_kill_chain_broadcast|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_kill_chain_broadcast|CAPITAL_SHIP|1	0	<builtIn>+5%</builtIn> to critical strike chance.
+integrated|doctrine_kill_chain_broadcast|CAPITAL_SHIP|2	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <builtIn>15%</builtIn> increased weapon rate of fire for <hl>3</hl> seconds.
 type|doctrine_limited_liability|null|0	1	<bad>2%</bad> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
 type|doctrine_limited_liability|null|1	1	<bad>2%</bad> reduced phase cloak flux upkeep for every <hl>5</hl> High Tech Affinity.
 type|doctrine_limited_liability|FRIGATE|0	1	<bad>2%</bad> reduced phase cloak activation cost for every <hl>5</hl> High Tech Affinity.
@@ -8735,6 +8863,61 @@ integrated|doctrine_pilgrims_burn|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_pilgrims_burn|CAPITAL_SHIP|1	0	<good>+1</good> to max burn level.
 integrated|doctrine_pilgrims_burn|CAPITAL_SHIP|2	1	<builtIn>25%</builtIn> less fuel consumption rate.
 flavour|doctrine_plain_rites	0	Luddic doctrine calls a ship system's refinements vanity. Stripped back to plain, honest machinery, it does what it was built to do and nothing more.
+type|doctrine_proximity_fuze_calibration|null|0	0	<good>+8%</good> to critical strike chance with missile weapons.
+type|doctrine_proximity_fuze_calibration|null|1	0	<good>10%</good> increased missile weapon damage.
+type|doctrine_proximity_fuze_calibration|FRIGATE|0	0	<good>+8%</good> to critical strike chance with missile weapons.
+type|doctrine_proximity_fuze_calibration|FRIGATE|1	0	<good>10%</good> increased missile weapon damage.
+type|doctrine_proximity_fuze_calibration|DESTROYER|0	0	<good>+8%</good> to critical strike chance with missile weapons.
+type|doctrine_proximity_fuze_calibration|DESTROYER|1	0	<good>10%</good> increased missile weapon damage.
+type|doctrine_proximity_fuze_calibration|CRUISER|0	0	<good>+8%</good> to critical strike chance with missile weapons.
+type|doctrine_proximity_fuze_calibration|CRUISER|1	0	<good>10%</good> increased missile weapon damage.
+type|doctrine_proximity_fuze_calibration|CAPITAL_SHIP|0	0	<good>+8%</good> to critical strike chance with missile weapons.
+type|doctrine_proximity_fuze_calibration|CAPITAL_SHIP|1	0	<good>10%</good> increased missile weapon damage.
+integrable|doctrine_proximity_fuze_calibration|null|0	0	<good>+8%</good> to critical strike chance with missile weapons.
+integrable|doctrine_proximity_fuze_calibration|null|1	0	<good>10%</good> increased missile weapon damage.
+integrable|doctrine_proximity_fuze_calibration|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_proximity_fuze_calibration|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_proximity_fuze_calibration|null|4	0	Instead grants <builtIn>+12%</builtIn> to critical strike chance with missile weapons.
+integrable|doctrine_proximity_fuze_calibration|null|5	0	Instead grants <builtIn>15%</builtIn> increased missile weapon damage.
+integrable|doctrine_proximity_fuze_calibration|FRIGATE|0	0	<good>+8%</good> to critical strike chance with missile weapons.
+integrable|doctrine_proximity_fuze_calibration|FRIGATE|1	0	<good>10%</good> increased missile weapon damage.
+integrable|doctrine_proximity_fuze_calibration|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_proximity_fuze_calibration|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_proximity_fuze_calibration|FRIGATE|4	0	Instead grants <builtIn>+12%</builtIn> to critical strike chance with missile weapons.
+integrable|doctrine_proximity_fuze_calibration|FRIGATE|5	0	Instead grants <builtIn>15%</builtIn> increased missile weapon damage.
+integrable|doctrine_proximity_fuze_calibration|DESTROYER|0	0	<good>+8%</good> to critical strike chance with missile weapons.
+integrable|doctrine_proximity_fuze_calibration|DESTROYER|1	0	<good>10%</good> increased missile weapon damage.
+integrable|doctrine_proximity_fuze_calibration|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_proximity_fuze_calibration|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_proximity_fuze_calibration|DESTROYER|4	0	Instead grants <builtIn>+12%</builtIn> to critical strike chance with missile weapons.
+integrable|doctrine_proximity_fuze_calibration|DESTROYER|5	0	Instead grants <builtIn>15%</builtIn> increased missile weapon damage.
+integrable|doctrine_proximity_fuze_calibration|CRUISER|0	0	<good>+8%</good> to critical strike chance with missile weapons.
+integrable|doctrine_proximity_fuze_calibration|CRUISER|1	0	<good>10%</good> increased missile weapon damage.
+integrable|doctrine_proximity_fuze_calibration|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_proximity_fuze_calibration|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_proximity_fuze_calibration|CRUISER|4	0	Instead grants <builtIn>+12%</builtIn> to critical strike chance with missile weapons.
+integrable|doctrine_proximity_fuze_calibration|CRUISER|5	0	Instead grants <builtIn>15%</builtIn> increased missile weapon damage.
+integrable|doctrine_proximity_fuze_calibration|CAPITAL_SHIP|0	0	<good>+8%</good> to critical strike chance with missile weapons.
+integrable|doctrine_proximity_fuze_calibration|CAPITAL_SHIP|1	0	<good>10%</good> increased missile weapon damage.
+integrable|doctrine_proximity_fuze_calibration|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_proximity_fuze_calibration|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_proximity_fuze_calibration|CAPITAL_SHIP|4	0	Instead grants <builtIn>+12%</builtIn> to critical strike chance with missile weapons.
+integrable|doctrine_proximity_fuze_calibration|CAPITAL_SHIP|5	0	Instead grants <builtIn>15%</builtIn> increased missile weapon damage.
+integrated|doctrine_proximity_fuze_calibration|null|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_proximity_fuze_calibration|null|1	0	<builtIn>+12%</builtIn> to critical strike chance with missile weapons.
+integrated|doctrine_proximity_fuze_calibration|null|2	0	<builtIn>15%</builtIn> increased missile weapon damage.
+integrated|doctrine_proximity_fuze_calibration|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_proximity_fuze_calibration|FRIGATE|1	0	<builtIn>+12%</builtIn> to critical strike chance with missile weapons.
+integrated|doctrine_proximity_fuze_calibration|FRIGATE|2	0	<builtIn>15%</builtIn> increased missile weapon damage.
+integrated|doctrine_proximity_fuze_calibration|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_proximity_fuze_calibration|DESTROYER|1	0	<builtIn>+12%</builtIn> to critical strike chance with missile weapons.
+integrated|doctrine_proximity_fuze_calibration|DESTROYER|2	0	<builtIn>15%</builtIn> increased missile weapon damage.
+integrated|doctrine_proximity_fuze_calibration|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_proximity_fuze_calibration|CRUISER|1	0	<builtIn>+12%</builtIn> to critical strike chance with missile weapons.
+integrated|doctrine_proximity_fuze_calibration|CRUISER|2	0	<builtIn>15%</builtIn> increased missile weapon damage.
+integrated|doctrine_proximity_fuze_calibration|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_proximity_fuze_calibration|CAPITAL_SHIP|1	0	<builtIn>+12%</builtIn> to critical strike chance with missile weapons.
+integrated|doctrine_proximity_fuze_calibration|CAPITAL_SHIP|2	0	<builtIn>15%</builtIn> increased missile weapon damage.
 type|doctrine_quarterly_targets|null|0	0	<good>10%</good> increased damage to cruisers.
 type|doctrine_quarterly_targets|null|1	0	<good>10%</good> increased damage to capital ships and stations.
 type|doctrine_quarterly_targets|FRIGATE|0	0	<good>10%</good> increased damage to cruisers.
@@ -8827,6 +9010,61 @@ integrated|doctrine_righteous_fury|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_righteous_fury|CRUISER|1	0	<builtIn>20%</builtIn> increased ballistic and missile weapon damage.
 integrated|doctrine_righteous_fury|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|doctrine_righteous_fury|CAPITAL_SHIP|1	0	<builtIn>20%</builtIn> increased ballistic and missile weapon damage.
+type|doctrine_spall_liners|null|0	0	<good>30%</good> reduced extra damage taken from critical strikes on shields.
+type|doctrine_spall_liners|null|1	0	<good>10%</good> increased armor.
+type|doctrine_spall_liners|FRIGATE|0	0	<good>30%</good> reduced extra damage taken from critical strikes on shields.
+type|doctrine_spall_liners|FRIGATE|1	0	<good>10%</good> increased armor.
+type|doctrine_spall_liners|DESTROYER|0	0	<good>30%</good> reduced extra damage taken from critical strikes on shields.
+type|doctrine_spall_liners|DESTROYER|1	0	<good>10%</good> increased armor.
+type|doctrine_spall_liners|CRUISER|0	0	<good>30%</good> reduced extra damage taken from critical strikes on shields.
+type|doctrine_spall_liners|CRUISER|1	0	<good>10%</good> increased armor.
+type|doctrine_spall_liners|CAPITAL_SHIP|0	0	<good>30%</good> reduced extra damage taken from critical strikes on shields.
+type|doctrine_spall_liners|CAPITAL_SHIP|1	0	<good>10%</good> increased armor.
+integrable|doctrine_spall_liners|null|0	0	<good>30%</good> reduced extra damage taken from critical strikes on shields.
+integrable|doctrine_spall_liners|null|1	0	<good>10%</good> increased armor.
+integrable|doctrine_spall_liners|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_spall_liners|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_spall_liners|null|4	0	Instead grants <builtIn>45%</builtIn> reduced extra damage taken from critical strikes on shields.
+integrable|doctrine_spall_liners|null|5	0	Instead grants <builtIn>15%</builtIn> increased armor.
+integrable|doctrine_spall_liners|FRIGATE|0	0	<good>30%</good> reduced extra damage taken from critical strikes on shields.
+integrable|doctrine_spall_liners|FRIGATE|1	0	<good>10%</good> increased armor.
+integrable|doctrine_spall_liners|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_spall_liners|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_spall_liners|FRIGATE|4	0	Instead grants <builtIn>45%</builtIn> reduced extra damage taken from critical strikes on shields.
+integrable|doctrine_spall_liners|FRIGATE|5	0	Instead grants <builtIn>15%</builtIn> increased armor.
+integrable|doctrine_spall_liners|DESTROYER|0	0	<good>30%</good> reduced extra damage taken from critical strikes on shields.
+integrable|doctrine_spall_liners|DESTROYER|1	0	<good>10%</good> increased armor.
+integrable|doctrine_spall_liners|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_spall_liners|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_spall_liners|DESTROYER|4	0	Instead grants <builtIn>45%</builtIn> reduced extra damage taken from critical strikes on shields.
+integrable|doctrine_spall_liners|DESTROYER|5	0	Instead grants <builtIn>15%</builtIn> increased armor.
+integrable|doctrine_spall_liners|CRUISER|0	0	<good>30%</good> reduced extra damage taken from critical strikes on shields.
+integrable|doctrine_spall_liners|CRUISER|1	0	<good>10%</good> increased armor.
+integrable|doctrine_spall_liners|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_spall_liners|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_spall_liners|CRUISER|4	0	Instead grants <builtIn>45%</builtIn> reduced extra damage taken from critical strikes on shields.
+integrable|doctrine_spall_liners|CRUISER|5	0	Instead grants <builtIn>15%</builtIn> increased armor.
+integrable|doctrine_spall_liners|CAPITAL_SHIP|0	0	<good>30%</good> reduced extra damage taken from critical strikes on shields.
+integrable|doctrine_spall_liners|CAPITAL_SHIP|1	0	<good>10%</good> increased armor.
+integrable|doctrine_spall_liners|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|doctrine_spall_liners|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|doctrine_spall_liners|CAPITAL_SHIP|4	0	Instead grants <builtIn>45%</builtIn> reduced extra damage taken from critical strikes on shields.
+integrable|doctrine_spall_liners|CAPITAL_SHIP|5	0	Instead grants <builtIn>15%</builtIn> increased armor.
+integrated|doctrine_spall_liners|null|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_spall_liners|null|1	0	<builtIn>45%</builtIn> reduced extra damage taken from critical strikes on shields.
+integrated|doctrine_spall_liners|null|2	0	<builtIn>15%</builtIn> increased armor.
+integrated|doctrine_spall_liners|FRIGATE|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_spall_liners|FRIGATE|1	0	<builtIn>45%</builtIn> reduced extra damage taken from critical strikes on shields.
+integrated|doctrine_spall_liners|FRIGATE|2	0	<builtIn>15%</builtIn> increased armor.
+integrated|doctrine_spall_liners|DESTROYER|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_spall_liners|DESTROYER|1	0	<builtIn>45%</builtIn> reduced extra damage taken from critical strikes on shields.
+integrated|doctrine_spall_liners|DESTROYER|2	0	<builtIn>15%</builtIn> increased armor.
+integrated|doctrine_spall_liners|CRUISER|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_spall_liners|CRUISER|1	0	<builtIn>45%</builtIn> reduced extra damage taken from critical strikes on shields.
+integrated|doctrine_spall_liners|CRUISER|2	0	<builtIn>15%</builtIn> increased armor.
+integrated|doctrine_spall_liners|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
+integrated|doctrine_spall_liners|CAPITAL_SHIP|1	0	<builtIn>45%</builtIn> reduced extra damage taken from critical strikes on shields.
+integrated|doctrine_spall_liners|CAPITAL_SHIP|2	0	<builtIn>15%</builtIn> increased armor.
 flavour|doctrine_swarm_logic	0	Remnant carriers launch their drones like a single thought spread across many bodies. Rebuilding this ship's flight control around their coordination routines lets its wings regroup faster and strike harder.
 type|doctrine_swarm_logic|null|0	0	<good>25%</good> increased rate at which the strikecraft replacement rate recovers.
 type|doctrine_swarm_logic|null|1	0	Strikecraft launched from this ship have <good>15%</good> increased weapon damage.

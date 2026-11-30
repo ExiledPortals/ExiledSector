@@ -23,7 +23,8 @@ public final class CriticalHits {
         DAMAGE_BONUS(BASE_DAMAGE_BONUS_PERCENT, true),
         CHANCE_AGAINST_HELPLESS(0f, true),
         EMP_SHARE(0f, true),
-        EXTRA_DAMAGE_TAKEN(0f, false);
+        EXTRA_DAMAGE_TAKEN(0f, false),
+        EXTRA_DAMAGE_TAKEN_ON_SHIELDS(0f, false);
 
         private final float basePercent;
         private final boolean dealerSide;
@@ -71,13 +72,20 @@ public final class CriticalHits {
         return Math.max(0f, pooledPercent(stats, weapon, Stat.EMP_SHARE));
     }
 
-    public static float extraDamageTakenMult(CombatEntityAPI target) {
+    public static float extraDamageTakenMult(CombatEntityAPI target, boolean shieldHit) {
         MutableShipStatsAPI targetStats = target instanceof ShipAPI ship ? ship.getMutableStats() : null;
         if (targetStats == null) {
             return 1f;
         }
         StatBonus taken = Stat.EXTRA_DAMAGE_TAKEN.bonus(targetStats, WeaponScope.ALL);
-        return Math.max(0f, 1f + taken.getPercentMod() / 100f) * taken.getMult();
+        float increasedPercent = taken.getPercentMod();
+        float more = taken.getMult();
+        if (shieldHit) {
+            StatBonus takenOnShields = Stat.EXTRA_DAMAGE_TAKEN_ON_SHIELDS.bonus(targetStats, WeaponScope.ALL);
+            increasedPercent += takenOnShields.getPercentMod();
+            more *= takenOnShields.getMult();
+        }
+        return Math.max(0f, 1f + increasedPercent / 100f) * more;
     }
 
     public static float damageMult(MutableShipStatsAPI stats, WeaponAPI weapon) {

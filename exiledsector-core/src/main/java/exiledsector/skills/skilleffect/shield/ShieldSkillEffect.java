@@ -16,6 +16,8 @@ import exiledsector.skills.skilleffect.GatedStatEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.StatTarget;
 import exiledsector.skills.skilleffect.TopSpeedShare;
+import exiledsector.skills.skilleffect.weapon.CriticalHitStatEffect;
+import exiledsector.skills.skilleffect.weapon.CriticalHits;
 
 import java.util.List;
 import java.util.Set;
@@ -227,6 +229,7 @@ public enum ShieldSkillEffect implements BackedSkillEffect {
             ShieldPhaseThroughListener.class, ShieldPhaseThroughListener::new)),
     BALLISTIC_SHIELD_PHASE_THROUGH_CHANCE_PERCENT(listener(ShieldPhaseThroughListener.BALLISTIC_CHANCE_PERCENT_KEY,
             ShieldPhaseThroughListener.class, ShieldPhaseThroughListener::new)),
+    SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT(CriticalHitStatEffect.criticalTaken(PERCENT, CriticalHits.Stat.EXTRA_DAMAGE_TAKEN_ON_SHIELDS)),
     SHIELD_DAMAGE_TAKEN_FROM_AUTOMATED_MULT(listener(AutomatedShieldDamageListener.REDUCTION_PERCENT_KEY,
             AutomatedShieldDamageListener.class, AutomatedShieldDamageListener::new)),
     SHIELD_ABSORB_RATE_OF_FIRE_PERCENT(listener(AbsorbReserveListener.RATE_OF_FIRE_PERCENT_KEY,
