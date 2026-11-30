@@ -1393,7 +1393,7 @@
     "effect.STARDUST_MOTES_ON_NEARBY_DESTRUCTION_FLAT": "每当<hl>{range}</hl> su内有敌方舰船被摧毁，本舰获得<good>{value}</good>枚星尘微粒。",
     "effect.STARDUST_MOTE_MAX_IN_FLIGHT_FLAT.more": "星尘微粒同时存在上限<good>+{value}</good>。",
     "effect.STARDUST_MOTE_MAX_IN_FLIGHT_FLAT.less": "星尘微粒同时存在上限<bad>-{value}</bad>。",
-    "effect.CREW_STEAL_SKELETON_CREW_PERCENT": "强征每具此类残骸<good>{value}%</good>的最低船员。他们可立即供活体弹药使用；战斗结束后，剩余的人会在舱位允许时加入你的舰队。",
+    "effect.CREW_STEAL_SKELETON_CREW_PERCENT": "强征每具此类残骸<good>{value}%</good>的最低船员。",
     "effect.TOP_SPEED_WHILE_SWARM_FULL_PERCENT": "本舰碎片集群的碎片数量不低于满额的<hl>{full}%</hl>时，最高速度提高<good>{value}%</good>。",
     "effect.NEARBY_DESTRUCTION_REPLACEMENT_RATE_PERCENT": "每当有敌舰在<hl>{range}</hl> su内被摧毁，战机补充率<good>+{value}%</good>。",
     "effect.NEARBY_DESTRUCTION_ARMOR_REPAIR_CAP_PERCENT": "每当有敌舰在<hl>{range}</hl> su内被摧毁，每个装甲格修复其最大装甲的<hl>{percent}%</hl>，每次出击最多修复本舰总装甲的<good>{value}%</good>。",

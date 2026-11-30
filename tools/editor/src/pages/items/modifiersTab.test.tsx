@@ -42,6 +42,48 @@ describe('hull item modifiers', () => {
     expect(readProjectFile(HULL_ITEMS_FILE)).toBe(hullItemsBefore);
   }, 90000);
 
+  it('splits the catalogue into implicit, prefix and suffix columns and narrows it to what a section can roll', async () => {
+    const modifiers = await openItems('Modifiers');
+    const column = (label: string) => within(modifiers).getByRole('region', { name: `${label} modifiers` });
+    await findLabelled('Select FUEL_USE_MULT_ENGINE_ROOM', modifiers);
+    expect(within(column('Implicit')).getByLabelText('Select TOP_SPEED_PERCENT_IMPLICIT')).toBeTruthy();
+    expect(within(column('Prefix')).getByLabelText('Select TOP_SPEED_PERCENT_ENGINE_ROOM')).toBeTruthy();
+    expect(within(column('Suffix')).getByLabelText('Select FUEL_USE_MULT_ENGINE_ROOM')).toBeTruthy();
+    expect(within(column('Prefix')).queryByLabelText('Select FUEL_USE_MULT_ENGINE_ROOM')).toBeNull();
+    const group = (name: string) => within(modifiers).getByRole('group', { name });
+    expect(within(group('Prefix biome drops')).getByLabelText('Select TIMEFLOW_PERCENT_ABYSSAL_RIFT')).toBeTruthy();
+    expect(within(group('Prefix base pools')).queryByLabelText('Select TIMEFLOW_PERCENT_ABYSSAL_RIFT')).toBeNull();
+    expect(within(group('Implicit prototype implicits')).getByLabelText('Select SYSTEM_CHARGES_FLAT_PROTOTYPE_IMPLICIT')).toBeTruthy();
+    expect(within(group('Implicit corruption')).getByLabelText('Select SUPPLIES_PER_MONTH_MULT_CORRUPTION_IMPLICIT')).toBeTruthy();
+
+    const sourceChip = (label: string) => within(group('Source filter')).getByLabelText(label);
+    fireEvent.click(sourceChip('Biome drops'));
+    await waitFor(() => expect(within(modifiers).queryByLabelText('Select TOP_SPEED_PERCENT_ENGINE_ROOM')).toBeNull());
+    expect(within(group('Prefix biome drops')).getByLabelText('Select TIMEFLOW_PERCENT_ABYSSAL_RIFT')).toBeTruthy();
+    expect(within(modifiers).queryByLabelText('Select SUPPLIES_PER_MONTH_MULT_CORRUPTION_IMPLICIT')).toBeNull();
+    fireEvent.click(sourceChip('Corruption'));
+    expect(await findLabelled('Select SUPPLIES_PER_MONTH_MULT_CORRUPTION_IMPLICIT', modifiers)).toBeTruthy();
+    fireEvent.click(sourceChip('Biome drops'));
+    fireEvent.click(sourceChip('Corruption'));
+    expect(await findLabelled('Select TOP_SPEED_PERCENT_ENGINE_ROOM', modifiers)).toBeTruthy();
+
+    fireEvent.click(await findLabelled('Section filter', modifiers));
+    fireEvent.click(await screen.findByRole('option', { name: /^engine_room/ }));
+    await waitFor(() => expect(within(modifiers).queryByLabelText('Select PEAK_CR_DURATION_PERCENT_BRIDGE')).toBeNull());
+    expect(within(modifiers).queryByLabelText('Select CR_RECOVERY_RATE_PERCENT_IMPLICIT')).toBeNull();
+    expect(within(group('Implicit base pools')).getByLabelText('Select TOP_SPEED_PERCENT_IMPLICIT')).toBeTruthy();
+    expect(within(group('Prefix base pools')).getByLabelText('Select TOP_SPEED_PERCENT_ENGINE_ROOM')).toBeTruthy();
+    expect(within(group('Suffix base pools')).getByLabelText('Select FUEL_USE_MULT_ENGINE_ROOM')).toBeTruthy();
+    expect(within(group('Implicit corruption')).getByLabelText('Select SUPPLIES_PER_MONTH_MULT_CORRUPTION_IMPLICIT')).toBeTruthy();
+    expect(within(group('Implicit prototype implicits')).getByLabelText('Select RAM_PROW_COLLISION_DAMAGE_MULT_PROTOTYPE_IMPLICIT')).toBeTruthy();
+    expect(within(modifiers).queryByLabelText('Select SYSTEM_CHARGES_FLAT_PROTOTYPE_IMPLICIT')).toBeNull();
+    const biomeDrop = within(group('Suffix biome drops')).getByLabelText('Select MOVE_SLOW_BURN_LEVEL_FLAT_ABYSSAL_RIFT');
+    expect(within(modifiers).queryByLabelText('Select TIMEFLOW_PERCENT_ABYSSAL_RIFT')).toBeNull();
+
+    fireEvent.click(biomeDrop);
+    expect(await within(modifiers).findByText(/Biome drops: abyssal_rift engine_room drops/)).toBeTruthy();
+  }, 90000);
+
   it('edits the tags of a modifier and saves them in a new tags column', async () => {
     const modifiersBefore = readProjectFile(MODIFIERS_FILE);
     const modifiers = await openItems('Modifiers');

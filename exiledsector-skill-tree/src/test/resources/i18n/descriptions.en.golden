@@ -850,12 +850,12 @@ effect|CREW_STEAL_RANGE_FLAT|12.5	0	Enemy ships destroyed within <good>12.5</goo
 effect|CREW_STEAL_RANGE_FLAT|100.0	0	Enemy ships destroyed within <good>100</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
 effect|CREW_STEAL_RANGE_FLAT|-10.0	0	Enemy ships destroyed within <good>-10</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
 effect|CREW_STEAL_RANGE_FLAT|-12.5	0	Enemy ships destroyed within <good>-12.5</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-effect|CREW_STEAL_SKELETON_CREW_PERCENT|1.0	0	Takes <good>1%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
-effect|CREW_STEAL_SKELETON_CREW_PERCENT|10.0	0	Takes <good>10%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
-effect|CREW_STEAL_SKELETON_CREW_PERCENT|12.5	0	Takes <good>12.5%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
-effect|CREW_STEAL_SKELETON_CREW_PERCENT|100.0	0	Takes <good>100%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
-effect|CREW_STEAL_SKELETON_CREW_PERCENT|-10.0	0	Takes <good>-10%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
-effect|CREW_STEAL_SKELETON_CREW_PERCENT|-12.5	0	Takes <good>-12.5%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+effect|CREW_STEAL_SKELETON_CREW_PERCENT|1.0	0	Takes <good>1%</good> of each such wreck's skeleton crew.
+effect|CREW_STEAL_SKELETON_CREW_PERCENT|10.0	0	Takes <good>10%</good> of each such wreck's skeleton crew.
+effect|CREW_STEAL_SKELETON_CREW_PERCENT|12.5	0	Takes <good>12.5%</good> of each such wreck's skeleton crew.
+effect|CREW_STEAL_SKELETON_CREW_PERCENT|100.0	0	Takes <good>100%</good> of each such wreck's skeleton crew.
+effect|CREW_STEAL_SKELETON_CREW_PERCENT|-10.0	0	Takes <good>-10%</good> of each such wreck's skeleton crew.
+effect|CREW_STEAL_SKELETON_CREW_PERCENT|-12.5	0	Takes <good>-12.5%</good> of each such wreck's skeleton crew.
 effect|CR_LOSS_PER_SECOND_MULT|1.0	1	<good>1%</good> more rate of combat readiness loss from extended deployment.
 effect|CR_LOSS_PER_SECOND_MULT|10.0	1	<good>10%</good> more rate of combat readiness loss from extended deployment.
 effect|CR_LOSS_PER_SECOND_MULT|12.5	1	<good>12.5%</good> more rate of combat readiness loss from extended deployment.
@@ -5387,55 +5387,55 @@ integrated|ai_subsystem_integration|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtI
 integrated|ai_subsystem_integration|CAPITAL_SHIP|1	1	<bad>100%</bad> less minimum crew required.
 integrated|ai_subsystem_integration|CAPITAL_SHIP|2	1	Strikecraft launched from this ship have <bad>100%</bad> less pilot casualties.
 type|all_must_serve|null|0	0	Enemy ships destroyed within <good>1500</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-type|all_must_serve|null|1	0	Takes <good>5%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+type|all_must_serve|null|1	0	Takes <good>5%</good> of each such wreck's skeleton crew.
 type|all_must_serve|FRIGATE|0	0	Enemy ships destroyed within <good>1500</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-type|all_must_serve|FRIGATE|1	0	Takes <good>5%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+type|all_must_serve|FRIGATE|1	0	Takes <good>5%</good> of each such wreck's skeleton crew.
 type|all_must_serve|DESTROYER|0	0	Enemy ships destroyed within <good>1500</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-type|all_must_serve|DESTROYER|1	0	Takes <good>5%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+type|all_must_serve|DESTROYER|1	0	Takes <good>5%</good> of each such wreck's skeleton crew.
 type|all_must_serve|CRUISER|0	0	Enemy ships destroyed within <good>1500</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-type|all_must_serve|CRUISER|1	0	Takes <good>5%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+type|all_must_serve|CRUISER|1	0	Takes <good>5%</good> of each such wreck's skeleton crew.
 type|all_must_serve|CAPITAL_SHIP|0	0	Enemy ships destroyed within <good>1500</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-type|all_must_serve|CAPITAL_SHIP|1	0	Takes <good>5%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+type|all_must_serve|CAPITAL_SHIP|1	0	Takes <good>5%</good> of each such wreck's skeleton crew.
 integrable|all_must_serve|null|0	0	Enemy ships destroyed within <good>1500</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-integrable|all_must_serve|null|1	0	Takes <good>5%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+integrable|all_must_serve|null|1	0	Takes <good>5%</good> of each such wreck's skeleton crew.
 integrable|all_must_serve|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|all_must_serve|null|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|all_must_serve|null|4	0	Instead grants: Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+integrable|all_must_serve|null|4	0	Instead grants: Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew.
 integrable|all_must_serve|FRIGATE|0	0	Enemy ships destroyed within <good>1500</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-integrable|all_must_serve|FRIGATE|1	0	Takes <good>5%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+integrable|all_must_serve|FRIGATE|1	0	Takes <good>5%</good> of each such wreck's skeleton crew.
 integrable|all_must_serve|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|all_must_serve|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|all_must_serve|FRIGATE|4	0	Instead grants: Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+integrable|all_must_serve|FRIGATE|4	0	Instead grants: Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew.
 integrable|all_must_serve|DESTROYER|0	0	Enemy ships destroyed within <good>1500</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-integrable|all_must_serve|DESTROYER|1	0	Takes <good>5%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+integrable|all_must_serve|DESTROYER|1	0	Takes <good>5%</good> of each such wreck's skeleton crew.
 integrable|all_must_serve|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|all_must_serve|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|all_must_serve|DESTROYER|4	0	Instead grants: Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+integrable|all_must_serve|DESTROYER|4	0	Instead grants: Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew.
 integrable|all_must_serve|CRUISER|0	0	Enemy ships destroyed within <good>1500</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-integrable|all_must_serve|CRUISER|1	0	Takes <good>5%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+integrable|all_must_serve|CRUISER|1	0	Takes <good>5%</good> of each such wreck's skeleton crew.
 integrable|all_must_serve|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|all_must_serve|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|all_must_serve|CRUISER|4	0	Instead grants: Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+integrable|all_must_serve|CRUISER|4	0	Instead grants: Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew.
 integrable|all_must_serve|CAPITAL_SHIP|0	0	Enemy ships destroyed within <good>1500</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-integrable|all_must_serve|CAPITAL_SHIP|1	0	Takes <good>5%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+integrable|all_must_serve|CAPITAL_SHIP|1	0	Takes <good>5%</good> of each such wreck's skeleton crew.
 integrable|all_must_serve|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|all_must_serve|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
-integrable|all_must_serve|CAPITAL_SHIP|4	0	Instead grants: Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+integrable|all_must_serve|CAPITAL_SHIP|4	0	Instead grants: Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew.
 integrated|all_must_serve|null|0	0	<builtIn>Integrated</builtIn>
 integrated|all_must_serve|null|1	0	Enemy ships destroyed within <good>1500</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-integrated|all_must_serve|null|2	0	Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+integrated|all_must_serve|null|2	0	Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew.
 integrated|all_must_serve|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|all_must_serve|FRIGATE|1	0	Enemy ships destroyed within <good>1500</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-integrated|all_must_serve|FRIGATE|2	0	Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+integrated|all_must_serve|FRIGATE|2	0	Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew.
 integrated|all_must_serve|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|all_must_serve|DESTROYER|1	0	Enemy ships destroyed within <good>1500</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-integrated|all_must_serve|DESTROYER|2	0	Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+integrated|all_must_serve|DESTROYER|2	0	Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew.
 integrated|all_must_serve|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|all_must_serve|CRUISER|1	0	Enemy ships destroyed within <good>1500</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-integrated|all_must_serve|CRUISER|2	0	Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+integrated|all_must_serve|CRUISER|2	0	Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew.
 integrated|all_must_serve|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|all_must_serve|CAPITAL_SHIP|1	0	Enemy ships destroyed within <good>1500</good> su of this ship have their survivors pressed into service. Each wreck is only claimed once.
-integrated|all_must_serve|CAPITAL_SHIP|2	0	Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.
+integrated|all_must_serve|CAPITAL_SHIP|2	0	Takes <builtIn>10%</builtIn> of each such wreck's skeleton crew.
 type|all_weapon_damage|null|0	0	<good>2%</good> increased weapon damage.
 type|all_weapon_damage|FRIGATE|0	0	<good>2%</good> increased weapon damage.
 type|all_weapon_damage|DESTROYER|0	0	<good>2%</good> increased weapon damage.

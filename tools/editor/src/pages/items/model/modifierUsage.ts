@@ -1,7 +1,10 @@
 import { HULL_ITEM_TYPE, isTrueText, poolEntries, referenceGroups, type ItemDefinition } from './definitions.ts';
 import { DOCTRINE_TYPE, doctrineModifierReferences, doctrineReferenceIssues, renameDoctrineModifier, type DoctrineArchive } from './doctrines.ts';
+import { biomeDropText, dropSourceIssues, NO_DROP_SOURCES, prototypeReferences, prototypeText, renameDropSourceModifier, type DropSourcesModel } from './dropSources.ts';
 import type { CorruptionPoolModel, ImplicitRow } from './implicits.ts';
 import type { ItemModifier, ModifierUsage } from './modifiers.ts';
+
+export type RollSource = 'base' | 'prototype' | 'biome' | 'corruption';
 
 function addOnce(values: string[], value: string): void {
   if (!values.includes(value)) {
@@ -15,6 +18,7 @@ export function modifierUsage(
   implicitItemType: string = HULL_ITEM_TYPE,
   doctrineArchives: readonly DoctrineArchive[] = [],
   corruptionPools: readonly CorruptionPoolModel[] = [],
+  dropSources: DropSourcesModel = NO_DROP_SOURCES,
 ): Map<string, ModifierUsage> {
   const usage = new Map<string, ModifierUsage>();
   const usageOf = (modifierId: string) => {
@@ -67,13 +71,44 @@ export function modifierUsage(
       }
     }
   }
+  for (const row of dropSources.biomeModifiers) {
+    const referenceUsage = usageOf(row.modifierId);
+    referenceUsage.biomeDrops = referenceUsage.biomeDrops ?? [];
+    addOnce(referenceUsage.biomeDrops, biomeDropText(row));
+    addOnce(referenceUsage.itemTypes, HULL_ITEM_TYPE);
+  }
+  for (const { row, reference } of prototypeReferences(dropSources)) {
+    const referenceUsage = usageOf(reference.modifierId);
+    referenceUsage.prototypes = referenceUsage.prototypes ?? [];
+    addOnce(referenceUsage.prototypes, prototypeText(row));
+    addOnce(referenceUsage.itemTypes, HULL_ITEM_TYPE);
+  }
   return usage;
 }
 
 export function isUsed(usage: ModifierUsage | undefined): boolean {
   return Boolean(
-    usage && (usage.items.length > 0 || usage.implicitSections.length > 0 || (usage.doctrineArchives?.length ?? 0) > 0 || (usage.corruptionPools?.length ?? 0) > 0),
+    usage &&
+      (usage.items.length > 0 ||
+        usage.implicitSections.length > 0 ||
+        (usage.doctrineArchives?.length ?? 0) > 0 ||
+        (usage.corruptionPools?.length ?? 0) > 0 ||
+        (usage.biomeDrops?.length ?? 0) > 0 ||
+        (usage.prototypes?.length ?? 0) > 0),
   );
+}
+
+export function usageRollSource(usage: ModifierUsage | undefined): RollSource {
+  if (!usage || usage.items.length > 0 || usage.implicitSections.length > 0 || (usage.doctrineArchives?.length ?? 0) > 0) {
+    return 'base';
+  }
+  if ((usage.prototypes?.length ?? 0) > 0) {
+    return 'prototype';
+  }
+  if ((usage.biomeDrops?.length ?? 0) > 0) {
+    return 'biome';
+  }
+  return (usage.corruptionPools?.length ?? 0) > 0 ? 'corruption' : 'base';
 }
 
 export function usedByText(usage: ModifierUsage | undefined): string {
@@ -82,6 +117,8 @@ export function usedByText(usage: ModifierUsage | undefined): string {
     ...(usage?.implicitSections ?? []),
     ...(usage?.doctrineArchives ?? []),
     ...(usage?.corruptionPools ?? []),
+    ...(usage?.biomeDrops ?? []),
+    ...(usage?.prototypes ?? []),
   ].join(', ');
 }
 
@@ -92,8 +129,9 @@ export function renameModifierReferences(
   toId: string,
   doctrineArchives: DoctrineArchive[] = [],
   corruptionPools: CorruptionPoolModel[] = [],
+  dropSources: DropSourcesModel = NO_DROP_SOURCES,
 ): number {
-  let renamed = renameDoctrineModifier(doctrineArchives, fromId, toId);
+  let renamed = renameDoctrineModifier(doctrineArchives, fromId, toId) + renameDropSourceModifier(dropSources, fromId, toId);
   for (const { implicit } of corruptionPools.flatMap((pool) => pool.entries)) {
     if (implicit.inlineText === undefined && implicit.modifierId === fromId) {
       implicit.modifierId = toId;
@@ -127,8 +165,9 @@ export function referenceIssues(
   catalogue: Map<string, ItemModifier>,
   doctrineArchives: readonly DoctrineArchive[] = [],
   corruptionPools: readonly CorruptionPoolModel[] = [],
+  dropSources: DropSourcesModel = NO_DROP_SOURCES,
 ): string[] {
-  const issues: string[] = doctrineReferenceIssues(doctrineArchives, catalogue);
+  const issues: string[] = [...doctrineReferenceIssues(doctrineArchives, catalogue), ...dropSourceIssues(dropSources, catalogue)];
   for (const definition of definitions) {
     for (const group of referenceGroups(definition)) {
       for (const entry of poolEntries(definition, group.key)) {

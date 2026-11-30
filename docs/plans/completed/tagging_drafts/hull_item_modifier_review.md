@@ -111,7 +111,7 @@ Implicit: 5 to 10% reduced minimum crew required. (<code>crew</code>)
 <tr><td>5 to 10% increased peak performance time.</td><td><code>combat_readiness</code></td></tr>
 <tr><td>5 to 10% less negative effects from d-mods.</td><td><code>d_mods</code></td></tr>
 <tr><td>5 to 8% increased crew capacity. 5 to 8% reduced crew casualties.</td><td><code>crew</code></td></tr>
-<tr><td>Enemy ships destroyed within 1000 to 1500 su of this ship have their survivors pressed into service. Each wreck is only claimed once. Takes 5 to 10% of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.</td><td><code>crew</code> <code>on_kill</code> <code>nearby_ships</code></td></tr>
+<tr><td>Enemy ships destroyed within 1000 to 1500 su of this ship have their survivors pressed into service. Each wreck is only claimed once. Takes 5 to 10% of each such wreck's skeleton crew.</td><td><code>crew</code> <code>on_kill</code> <code>nearby_ships</code></td></tr>
 <tr><td>+30 to +40 to Low Tech Affinity.<br><i>Pirate Badlands drop only</i></td><td><code>low_tech</code></td></tr>
 <tr><td>+30 to +40 to Low Tech Affinity.<br><i>Furnace drop only</i></td><td><code>low_tech</code></td></tr>
 <tr><td>Your fleet has 3 to 5% less supply use for maintenance while moving slowly. Only the strongest applies.<br><i>Frozen Fringe drop only</i></td><td><code>supplies</code></td></tr>

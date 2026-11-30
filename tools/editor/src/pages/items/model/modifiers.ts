@@ -70,6 +70,8 @@ export interface ModifierUsage {
   implicitSections: string[];
   doctrineArchives?: string[];
   corruptionPools?: string[];
+  biomeDrops?: string[];
+  prototypes?: string[];
 }
 
 export function isTierGroupText(text: string | undefined): boolean {

@@ -16,7 +16,9 @@ import {
 } from './anchors.ts';
 import {
   definitionWarnings,
+  AFFIX_GROUPS,
   HULL_ITEM_TYPE,
+  isTrueText,
   itemTypeOfKind,
   parseFamilyDefinitions,
   serializeFamilyDefinitions,
@@ -38,6 +40,7 @@ import {
 } from './doctrines.ts';
 import {
   CORRUPTION_POOLS,
+  HULL_ITEM_CORRUPTION_POOL,
   parseCorruptionPoolCsv,
   parseImplicitsCsv,
   parseStarChartImplicitsCsv,
@@ -47,8 +50,19 @@ import {
   type CorruptionPoolModel,
   type ImplicitsModel,
 } from './implicits.ts';
+import {
+  BIOME_MODIFIERS_FILE_NAME,
+  BIOME_MODIFIERS_RESOURCE,
+  parseDropSources,
+  PROTOTYPE_IMPLICITS_FILE_NAME,
+  PROTOTYPE_IMPLICITS_RESOURCE,
+  prototypeReferences,
+  serializeBiomeModifiersCsv,
+  serializePrototypeImplicitsCsv,
+  type DropSourcesModel,
+} from './dropSources.ts';
 import type { ItemFamily } from './itemFamily.ts';
-import { modifierUsage, referenceIssues } from './modifierUsage.ts';
+import { modifierUsage, referenceIssues, type RollSource } from './modifierUsage.ts';
 import {
   modifierById,
   parseModifiersCsv,
@@ -82,6 +96,8 @@ export const RESOURCE_FILE_NAMES: Record<string, string> = {
   [DOCTRINE_ARCHIVE_RESOURCE]: 'doctrine_archives.csv',
   [WORMHOLE_ANCHOR_RESOURCE]: 'wormhole_anchors.csv',
   ...Object.fromEntries(CORRUPTION_POOLS.map((pool) => [pool.resource, pool.fileName])),
+  [BIOME_MODIFIERS_RESOURCE]: BIOME_MODIFIERS_FILE_NAME,
+  [PROTOTYPE_IMPLICITS_RESOURCE]: PROTOTYPE_IMPLICITS_FILE_NAME,
 };
 
 export const ITEMS_RESOURCES: string[] = [...Object.keys(RESOURCE_FILE_NAMES), TREE_RESOURCE];
@@ -94,6 +110,7 @@ export interface ItemsModel {
   hullImplicits: ImplicitsModel;
   chartImplicits: ImplicitsModel;
   corruptionPools: CorruptionPoolModel[];
+  dropSources: DropSourcesModel;
   doctrines: DoctrineArchivesModel;
   anchors: WormholeAnchorsModel;
   skillTypes: SkillType[];
@@ -117,6 +134,7 @@ export function parseItemsModel(files: DataFiles, vocabulary: Vocabulary): Items
     hullImplicits: parseImplicitsCsv(files[HULL_IMPLICITS_RESOURCE].content, vocabulary),
     chartImplicits: parseStarChartImplicitsCsv(files[CHART_IMPLICITS_RESOURCE].content, vocabulary),
     corruptionPools: CORRUPTION_POOLS.map((pool) => parseCorruptionPoolCsv(files[pool.resource].content, pool)),
+    dropSources: parseDropSources(files[BIOME_MODIFIERS_RESOURCE].content, files[PROTOTYPE_IMPLICITS_RESOURCE].content),
     doctrines: parseDoctrineArchivesCsv(files[DOCTRINE_ARCHIVE_RESOURCE].content),
     anchors: parseWormholeAnchorsCsv(files[WORMHOLE_ANCHOR_RESOURCE].content),
     skillTypes: parseSkillTypes(typesText, RESOURCE_FILE_NAMES[TYPES_RESOURCE]),
@@ -141,6 +159,8 @@ export function serializeItemsModel(model: ItemsModel): Record<string, string> {
     [HULL_IMPLICITS_RESOURCE]: serializeImplicitsCsv(model.hullImplicits),
     [CHART_IMPLICITS_RESOURCE]: serializeStarChartImplicitsCsv(model.chartImplicits),
     ...Object.fromEntries(model.corruptionPools.map((pool) => [pool.pool.resource, serializeCorruptionPoolCsv(pool)])),
+    [BIOME_MODIFIERS_RESOURCE]: serializeBiomeModifiersCsv(model.dropSources),
+    [PROTOTYPE_IMPLICITS_RESOURCE]: serializePrototypeImplicitsCsv(model.dropSources),
     [DOCTRINE_ARCHIVE_RESOURCE]: serializeDoctrineArchivesCsv(model.doctrines),
     [WORMHOLE_ANCHOR_RESOURCE]: serializeWormholeAnchorsCsv(model.anchors),
     [TYPES_RESOURCE]: serializeSkillTypesText(model.skillTypes, model.typesLineEnding),
@@ -160,7 +180,7 @@ export function savedItemsMessage(changed: readonly string[]): string {
 }
 
 export function shipModifierUsage(model: ItemsModel): Map<string, ModifierUsage> {
-  return modifierUsage(model.ship.definitions, model.hullImplicits.rows, HULL_ITEM_TYPE, model.doctrines.archives, model.corruptionPools);
+  return modifierUsage(model.ship.definitions, model.hullImplicits.rows, HULL_ITEM_TYPE, model.doctrines.archives, model.corruptionPools, model.dropSources);
 }
 
 export function chartModifierUsage(model: ItemsModel): Map<string, ModifierUsage> {
@@ -184,7 +204,7 @@ function changedAny(changed: ReadonlySet<string>, resources: readonly string[]):
 }
 
 const SHIP_DEFINITION_RESOURCES = [SUBROUTINES_RESOURCE, HULL_ITEMS_RESOURCE];
-const SHIP_REFERENCE_RESOURCES = [SHIP_MODIFIERS_RESOURCE, ...SHIP_DEFINITION_RESOURCES, HULL_IMPLICITS_RESOURCE, DOCTRINE_ARCHIVE_RESOURCE, ...CORRUPTION_POOLS.map((pool) => pool.resource)];
+const SHIP_REFERENCE_RESOURCES = [SHIP_MODIFIERS_RESOURCE, ...SHIP_DEFINITION_RESOURCES, HULL_IMPLICITS_RESOURCE, DOCTRINE_ARCHIVE_RESOURCE, ...CORRUPTION_POOLS.map((pool) => pool.resource), BIOME_MODIFIERS_RESOURCE, PROTOTYPE_IMPLICITS_RESOURCE];
 const CHART_REFERENCE_RESOURCES = [CHART_MODIFIERS_RESOURCE, STAR_CHARTS_RESOURCE, CHART_IMPLICITS_RESOURCE];
 
 export function validateItemsModel(model: ItemsModel, vocabulary: Vocabulary): string[] {
@@ -207,7 +227,7 @@ export function validateItemsModel(model: ItemsModel, vocabulary: Vocabulary): s
     issues.push(...validateModifiers(model.chartModifiers.modifiers, vocabulary, chartModifierUsage(model), 'chart', new Set(idsOf(model.shipModifiers.modifiers))));
   }
   if (changedAny(changed, SHIP_REFERENCE_RESOURCES)) {
-    issues.push(...referenceIssues(model.ship.definitions, model.hullImplicits.rows, shipCatalogue, model.doctrines.archives, model.corruptionPools));
+    issues.push(...referenceIssues(model.ship.definitions, model.hullImplicits.rows, shipCatalogue, model.doctrines.archives, model.corruptionPools, model.dropSources));
   }
   if (changedAny(changed, CHART_REFERENCE_RESOURCES)) {
     issues.push(...referenceIssues(model.charts.definitions, model.chartImplicits.rows, chartCatalogue));
@@ -268,4 +288,36 @@ export function shipDefinitionRows(model: ItemsModel): ItemDefinition[] {
 
 export function modifiersOf(model: ItemsModel, family: ItemFamily): ItemModifier[] {
   return familyCatalogue(model, family).modifiers;
+}
+
+export function sectionRollableModifiers(model: ItemsModel, section: string): Map<string, RollSource> {
+  const rollable = new Map<string, RollSource>();
+  for (const definition of model.ship.definitions) {
+    if (definition.kind !== section || isTrueText(definition.unique)) {
+      continue;
+    }
+    for (const group of AFFIX_GROUPS) {
+      definition[group.key].filter((entry) => entry.inlineText === undefined).forEach((entry) => rollable.set(entry.modifierId, 'base'));
+    }
+  }
+  for (const row of model.hullImplicits.rows.filter((implicitRow) => implicitRow.section === section)) {
+    row.implicits.filter((reference) => reference.inlineText === undefined).forEach((reference) => rollable.set(reference.modifierId, 'base'));
+  }
+  const sectionBases = new Set(model.ship.definitions.filter((definition) => definition.kind === section && !isTrueText(definition.unique)).map((definition) => definition.id));
+  for (const { row, reference } of prototypeReferences(model.dropSources)) {
+    if (sectionBases.has(row.base) && !rollable.has(reference.modifierId)) {
+      rollable.set(reference.modifierId, 'prototype');
+    }
+  }
+  for (const row of model.dropSources.biomeModifiers) {
+    if (row.section === section && !rollable.has(row.modifierId)) {
+      rollable.set(row.modifierId, 'biome');
+    }
+  }
+  for (const { implicit } of model.corruptionPools.find((pool) => pool.pool === HULL_ITEM_CORRUPTION_POOL)?.entries ?? []) {
+    if (implicit.inlineText === undefined && !rollable.has(implicit.modifierId)) {
+      rollable.set(implicit.modifierId, 'corruption');
+    }
+  }
+  return rollable;
 }

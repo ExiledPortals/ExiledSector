@@ -3,6 +3,7 @@ import { readRepositoryFile } from '../../../test/testServer.ts';
 import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
 import { parseWormholeAnchorsCsv, serializeWormholeAnchorsCsv } from './anchors.ts';
 import { parseDoctrineArchivesCsv, serializeDoctrineArchivesCsv } from './doctrines.ts';
+import { parseDropSources, renameDropSourceModifier, serializeBiomeModifiersCsv, serializePrototypeImplicitsCsv } from './dropSources.ts';
 import {
   parseFamilyDefinitions,
   parseItemDefinitions,
@@ -103,5 +104,23 @@ describe('saving unchanged item data reproduces the files byte for byte', () => 
   it('star_chart_implicits.csv', () => {
     const text = readConfigFile('star_chart_implicits.csv');
     expect(serializeStarChartImplicitsCsv(parseStarChartImplicitsCsv(text, vocabulary))).toBe(text);
+  });
+
+  it('biome_modifiers.csv and prototype_implicits.csv', () => {
+    const biomeText = readConfigFile('biome_modifiers.csv');
+    const prototypeText = readConfigFile('prototype_implicits.csv');
+    const model = parseDropSources(biomeText, prototypeText);
+    expect(serializeBiomeModifiersCsv(model)).toBe(biomeText);
+    expect(serializePrototypeImplicitsCsv(model)).toBe(prototypeText);
+  });
+
+  it('renames a modifier inside biome_modifiers.csv and prototype_implicits.csv without touching other rows', () => {
+    const biomeText = readConfigFile('biome_modifiers.csv');
+    const prototypeText = readConfigFile('prototype_implicits.csv');
+    const model = parseDropSources(biomeText, prototypeText);
+    expect(renameDropSourceModifier(model, 'TIMEFLOW_PERCENT_ABYSSAL_RIFT', 'TIMEFLOW_PERCENT_RIFT')).toBe(1);
+    expect(renameDropSourceModifier(model, 'SYSTEM_CHARGES_FLAT_PROTOTYPE_IMPLICIT', 'SYSTEM_CHARGES_PROTOTYPE')).toBe(1);
+    expect(serializeBiomeModifiersCsv(model)).toBe(biomeText.replace('TIMEFLOW_PERCENT_ABYSSAL_RIFT,', 'TIMEFLOW_PERCENT_RIFT,'));
+    expect(serializePrototypeImplicitsCsv(model)).toBe(prototypeText.replace('@SYSTEM_CHARGES_FLAT_PROTOTYPE_IMPLICIT;', '@SYSTEM_CHARGES_PROTOTYPE;'));
   });
 });

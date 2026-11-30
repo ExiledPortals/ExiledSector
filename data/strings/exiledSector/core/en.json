@@ -918,7 +918,7 @@
     "effect.STARDUST_MOTES_ON_NEARBY_DESTRUCTION_FLAT": "Whenever an enemy ship is destroyed within <hl>{range}</hl> su, this ship gains <good>{value}</good> stardust motes.",
     "effect.STARDUST_MOTE_MAX_IN_FLIGHT_FLAT.more": "<good>+{value}</good> to maximum stardust motes in flight at once.",
     "effect.STARDUST_MOTE_MAX_IN_FLIGHT_FLAT.less": "<bad>-{value}</bad> to maximum stardust motes in flight at once.",
-    "effect.CREW_STEAL_SKELETON_CREW_PERCENT": "Takes <good>{value}%</good> of each such wreck's skeleton crew. They can feed Live Munitions straight away; after combat, the rest join your fleet if there is room.",
+    "effect.CREW_STEAL_SKELETON_CREW_PERCENT": "Takes <good>{value}%</good> of each such wreck's skeleton crew.",
     "effect.TOP_SPEED_WHILE_SWARM_FULL_PERCENT": "<good>{value}%</good> increased top speed while this ship's fragment swarm is at least <hl>{full}%</hl> full.",
     "effect.NEARBY_DESTRUCTION_REPLACEMENT_RATE_PERCENT": "<good>+{value}%</good> to strikecraft replacement rate whenever an enemy ship is destroyed within <hl>{range}</hl> su.",
     "effect.NEARBY_DESTRUCTION_ARMOR_REPAIR_CAP_PERCENT": "Whenever an enemy ship is destroyed within <hl>{range}</hl> su, every armor cell repairs <hl>{percent}%</hl> of its maximum armor, up to <good>{value}%</good> of this ship's total armor per deployment.",

@@ -35,6 +35,8 @@ const PROJECT_FILES = [
     'hull_item_corruption_implicits.csv',
     'doctrine_archives.csv',
     'wormhole_anchors.csv',
+    'biome_modifiers.csv',
+    'prototype_implicits.csv',
   ].map(config),
 ];
 

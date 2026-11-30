@@ -107,6 +107,8 @@ const CSV_RESOURCES: ReadonlyMap<string, CsvResource> = new Map([
   ['phased-planet-traits', csvResource('phased_planet_traits.csv', 'id')],
   ['star-chart-modifiers', csvResource('star_chart_modifiers.csv', 'id')],
   ['star-chart-implicits', csvResource('star_chart_implicits.csv', 'system_type')],
+  ['biome-modifiers', csvResource('biome_modifiers.csv', 'modifier')],
+  ['prototype-implicits', csvResource('prototype_implicits.csv', 'base')],
 ]);
 
 function checkCsvHeader(text: string, resource: CsvResource): string | null {

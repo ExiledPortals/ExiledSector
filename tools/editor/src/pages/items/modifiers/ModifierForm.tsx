@@ -43,7 +43,7 @@ function draftCatalogue(draft: Draft<ItemsModel>, family: ItemFamily): ItemModif
 function referenceFiles(family: ItemFamily): string {
   return family === 'chart'
     ? 'star_charts.csv and star_chart_implicits.csv'
-    : 'subroutines.csv, hull_items.csv, hull_item_implicits.csv, doctrine_archives.csv and the corruption pools';
+    : 'subroutines.csv, hull_items.csv, hull_item_implicits.csv, doctrine_archives.csv, the corruption pools, biome_modifiers.csv and prototype_implicits.csv';
 }
 
 export function ModifierForm({ document, model, vocabulary, family, modifier, index, usage, descriptions, onSelect }: ModifierFormProps) {
@@ -63,7 +63,7 @@ export function ModifierForm({ document, model, vocabulary, family, modifier, in
       if (isChart) {
         renameModifierReferences(draft.charts.definitions, draft.chartImplicits.rows, oldId, newId);
       } else {
-        renameModifierReferences(draft.ship.definitions, draft.hullImplicits.rows, oldId, newId, draft.doctrines.archives, draft.corruptionPools);
+        renameModifierReferences(draft.ship.definitions, draft.hullImplicits.rows, oldId, newId, draft.doctrines.archives, draft.corruptionPools, draft.dropSources);
       }
     });
 
@@ -215,6 +215,8 @@ export function ModifierForm({ document, model, vocabulary, family, modifier, in
               {label}
             </Text>
           ))}
+          {usage?.biomeDrops && usage.biomeDrops.length > 0 && <Text size="sm">Biome drops: {usage.biomeDrops.join(', ')}</Text>}
+          {usage?.prototypes && usage.prototypes.length > 0 && <Text size="sm">Prototype implicits: {usage.prototypes.join(', ')}</Text>}
         </Stack>
       ) : (
         <Text size="sm" c="dimmed">
