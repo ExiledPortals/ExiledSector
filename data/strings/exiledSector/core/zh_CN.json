@@ -1046,6 +1046,7 @@
 
     "effect.PD_IGNORES_DECOY_FLARES": "点防御武器能够识别并忽略诱饵照明弹。",
     "effect.AUTO_FLARES_PER_BURST_FLAT": "当<hl>{range}</hl> su内有敌方导弹追踪本舰时，本舰发射<good>{value}</good>枚诱饵照明弹，每<hl>{seconds}</hl>秒最多一次。",
+    "effect.AUTO_SEEKER_FLARES_PER_BURST_FLAT": "当<hl>{range}</hl> su内有敌方导弹追踪本舰时，本舰发射<good>{value}</good>枚追踪照明弹，每<hl>{seconds}</hl>秒最多一次。",
     "effect.PD_BEST_TARGET_LEADING": "无论战备值如何，点防御武器都具有最佳的目标预判。",
     "effect.PD_RECLASSIFY_SMALL_WEAPONS": "所有小型的非导弹、非打击型武器都会被视为点防御武器，自动瞄准导弹，并受点防御属性修正的影响。",
     "effect.BALLISTIC_COUNTS_AS_ENERGY": "实弹武器同样受本舰能量武器属性修正的影响。",

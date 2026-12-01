@@ -553,6 +553,7 @@
 
     "effect.PD_IGNORES_DECOY_FLARES": "Point-defense weapons can identify and ignore decoy flares.",
     "effect.AUTO_FLARES_PER_BURST_FLAT": "When an enemy missile within <hl>{range}</hl> su homes in on this ship, this ship fires <good>{value}</good> decoy flares, at most once every <hl>{seconds}</hl> seconds.",
+    "effect.AUTO_SEEKER_FLARES_PER_BURST_FLAT": "When an enemy missile within <hl>{range}</hl> su homes in on this ship, this ship fires <good>{value}</good> seeker flares, at most once every <hl>{seconds}</hl> seconds.",
     "effect.PD_BEST_TARGET_LEADING": "Point-defense weapons get the best possible target leading, regardless of combat readiness.",
     "effect.PD_RECLASSIFY_SMALL_WEAPONS": "All small non-missile, non-strike weapons are classified as point-defense, automatically target missiles and are affected by point-defense stat modifiers.",
     "effect.BALLISTIC_COUNTS_AS_ENERGY": "Ballistic weapons also gain this ship's energy weapon modifiers.",

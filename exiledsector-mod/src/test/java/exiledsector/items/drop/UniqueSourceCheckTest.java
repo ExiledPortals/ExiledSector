@@ -77,7 +77,7 @@ class UniqueSourceCheckTest {
         SalvageSiteDrops.register(HullItemRows.shippedRows(SalvageSiteDrops.DATA_PATH));
 
         assertEquals(List.of(), UniqueSourceCheck.unreachableSources(ItemDefinitions.all(), Set.of("hegemony", "tritachyon", "sindrian_diktat", "persean", "luddic_church", "luddic_path", "pirates", "independent",
-                        "navarchy_of_tania", "nightcross", "stargazer", "remnant", "omega", "derelict"),
+                        "navarchy_of_tania", "nightcross", "stargazer", "remnant", "omega", "derelict", "ix_marzanna"),
                 SalvageSiteDrops::hasUniqueRoll));
     }
 

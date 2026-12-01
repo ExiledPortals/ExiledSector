@@ -82,18 +82,18 @@ class FlareBaysListenerTest {
         MissileAPI hostileFlare = missileHoming(ship, 1);
         when(hostileFlare.isFlare()).thenReturn(true);
 
-        assertTrue(FlareBaysListener.homesOn(missileHoming(ship, 1), ship));
-        assertFalse(FlareBaysListener.homesOn(missileHoming(ally, 1), ship));
-        assertFalse(FlareBaysListener.homesOn(missileHoming(ship, 0), ship));
-        assertFalse(FlareBaysListener.homesOn(hostileFlare, ship));
-        assertFalse(FlareBaysListener.homesOn(ship, ship));
+        assertTrue(AutoFlareListener.homesOn(missileHoming(ship, 1), ship));
+        assertFalse(AutoFlareListener.homesOn(missileHoming(ally, 1), ship));
+        assertFalse(AutoFlareListener.homesOn(missileHoming(ship, 0), ship));
+        assertFalse(AutoFlareListener.homesOn(hostileFlare, ship));
+        assertFalse(AutoFlareListener.homesOn(ship, ship));
     }
 
     @Test
     void theBurstSizeIsRoundedAndCapped() {
-        assertEquals(6, FlareBaysListener.flaresPerBurst(6.2f));
-        assertEquals(0, FlareBaysListener.flaresPerBurst(-3f));
-        assertEquals(20, FlareBaysListener.flaresPerBurst(500f));
+        assertEquals(6, AutoFlareListener.flaresPerBurst(6.2f));
+        assertEquals(0, AutoFlareListener.flaresPerBurst(-3f));
+        assertEquals(20, AutoFlareListener.flaresPerBurst(500f));
     }
 
     @Test
@@ -113,6 +113,24 @@ class FlareBaysListenerTest {
 
         verify(engine, times(3)).spawnProjectile(eq(ship), isNull(), eq(FlareBaysListener.FLARE_WEAPON_ID), any(Vector2f.class), anyFloat(),
                 any(Vector2f.class));
+    }
+
+    @Test
+    void seekerFlaresUseTheirOwnBurstSizeAndLauncher() {
+        ShipAPI ship = ship(0, 5f);
+        when(ship.getMutableStats().getDynamic().getValue(SeekerFlareListener.FLARES_PER_BURST_KEY, 0f)).thenReturn(2f);
+        MissileAPI missile = missileHoming(ship, 1);
+        when(missileGrid.getCheckIterator(any(Vector2f.class), anyFloat(), anyFloat()))
+                .thenAnswer(call -> List.<Object>of(missile).iterator());
+        SeekerFlareListener listener = new SeekerFlareListener(ship, new Random(1));
+
+        listener.advance(0.3f);
+        listener.advance(0.1f);
+        listener.advance(0.1f);
+
+        verify(engine, times(2)).spawnProjectile(eq(ship), isNull(), eq(SeekerFlareListener.FLARE_WEAPON_ID), any(Vector2f.class), anyFloat(),
+                any(Vector2f.class));
+        verify(engine, never()).spawnProjectile(any(), any(), eq(FlareBaysListener.FLARE_WEAPON_ID), any(), anyFloat(), any());
     }
 
     @Test

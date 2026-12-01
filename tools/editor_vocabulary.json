@@ -55,6 +55,7 @@
     {"name": "AURA_TOP_SPEED_PERCENT", "statMode": null, "lowerIsBetter": false},
     {"name": "AUTOFORGE_ESCORT_DRONES_FLAT", "statMode": null, "lowerIsBetter": false},
     {"name": "AUTO_FLARES_PER_BURST_FLAT", "statMode": null, "lowerIsBetter": false},
+    {"name": "AUTO_SEEKER_FLARES_PER_BURST_FLAT", "statMode": null, "lowerIsBetter": false},
     {"name": "BALLISTIC_AND_ENERGY_WEAPON_AMMO_SAVE_CHANCE_PERCENT", "statMode": null, "lowerIsBetter": false},
     {"name": "BALLISTIC_AND_MISSILE_WEAPON_DAMAGE_PERCENT_PER_MISSING_HULL", "statMode": null, "lowerIsBetter": false},
     {"name": "BALLISTIC_COUNTS_AS_ENERGY", "statMode": null, "lowerIsBetter": false},

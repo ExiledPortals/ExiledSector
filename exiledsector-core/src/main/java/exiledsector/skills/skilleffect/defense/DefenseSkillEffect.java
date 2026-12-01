@@ -218,8 +218,13 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
     AUTO_FLARES_PER_BURST_FLAT(listener(FlareBaysListener.FLARES_PER_BURST_KEY, FlareBaysListener.class, FlareBaysListener::new)) {
         @Override
         public StyledText description(float magnitude) {
-            return EffectText.msg(this).arg("value", FlareBaysListener.flaresPerBurst(magnitude)).arg("range", FlareBaysListener.DETECTION_RANGE)
-                    .arg("seconds", FlareBaysListener.COOLDOWN_SECONDS).styled();
+            return autoFlareDescription(this, magnitude);
+        }
+    },
+    AUTO_SEEKER_FLARES_PER_BURST_FLAT(listener(SeekerFlareListener.FLARES_PER_BURST_KEY, SeekerFlareListener.class, SeekerFlareListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return autoFlareDescription(this, magnitude);
         }
     },
     NANOFORGE_HULL_REGEN_PERCENT(listener(NanoforgeMendingListener.REGEN_PERCENT_KEY, NanoforgeMendingListener.class,
@@ -464,6 +469,11 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
         return EffectText.msg(UNHIT_ARMOR_REGEN_PERCENT).arg("seconds", UnhitArmorRegenListener.UNHIT_SECONDS).arg("value", magnitude)
                 .arg("range", UnhitArmorRegenListener.ENEMY_SHIP_RANGE).arg("flux", UnhitArmorRegenListener.HARD_FLUX_PER_ARMOR)
                 .arg("cap", deploymentCapPercent).styled();
+    }
+
+    private static StyledText autoFlareDescription(DefenseSkillEffect effect, float magnitude) {
+        return EffectText.msg(effect).arg("value", AutoFlareListener.flaresPerBurst(magnitude)).arg("range", AutoFlareListener.DETECTION_RANGE)
+                .arg("seconds", AutoFlareListener.COOLDOWN_SECONDS).styled();
     }
 
     private static final class StatNames {

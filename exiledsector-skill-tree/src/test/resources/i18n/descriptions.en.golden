@@ -322,6 +322,12 @@ effect|AUTO_FLARES_PER_BURST_FLAT|12.5	0	When an enemy missile within <hl>1000</
 effect|AUTO_FLARES_PER_BURST_FLAT|100.0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>20</good> decoy flares, at most once every <hl>10</hl> seconds.
 effect|AUTO_FLARES_PER_BURST_FLAT|-10.0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>0</good> decoy flares, at most once every <hl>10</hl> seconds.
 effect|AUTO_FLARES_PER_BURST_FLAT|-12.5	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>0</good> decoy flares, at most once every <hl>10</hl> seconds.
+effect|AUTO_SEEKER_FLARES_PER_BURST_FLAT|1.0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>1</good> seeker flares, at most once every <hl>10</hl> seconds.
+effect|AUTO_SEEKER_FLARES_PER_BURST_FLAT|10.0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>10</good> seeker flares, at most once every <hl>10</hl> seconds.
+effect|AUTO_SEEKER_FLARES_PER_BURST_FLAT|12.5	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>13</good> seeker flares, at most once every <hl>10</hl> seconds.
+effect|AUTO_SEEKER_FLARES_PER_BURST_FLAT|100.0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>20</good> seeker flares, at most once every <hl>10</hl> seconds.
+effect|AUTO_SEEKER_FLARES_PER_BURST_FLAT|-10.0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>0</good> seeker flares, at most once every <hl>10</hl> seconds.
+effect|AUTO_SEEKER_FLARES_PER_BURST_FLAT|-12.5	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>0</good> seeker flares, at most once every <hl>10</hl> seconds.
 effect|BALLISTIC_AND_ENERGY_WEAPON_AMMO_SAVE_CHANCE_PERCENT|1.0	0	Ballistic and energy weapons have a <good>1%</good> chance not to consume ammo when firing.
 effect|BALLISTIC_AND_ENERGY_WEAPON_AMMO_SAVE_CHANCE_PERCENT|10.0	0	Ballistic and energy weapons have a <good>10%</good> chance not to consume ammo when firing.
 effect|BALLISTIC_AND_ENERGY_WEAPON_AMMO_SAVE_CHANCE_PERCENT|12.5	0	Ballistic and energy weapons have a <good>12.5%</good> chance not to consume ammo when firing.
