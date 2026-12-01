@@ -18663,6 +18663,10 @@
 			"radius": 400,
 			"starType": "star_yellow",
 			"color": "#5f62cd",
+			"overlayPath": "graphics/exiledSector/scenery/logos/na_nightcross_logo.png",
+			"overlaySize": 1,
+			"overlayAlpha": 0.5,
+			"overlayColor": "#ffffff",
 			"tags": [
 				"nightcross"
 			]
@@ -18727,8 +18731,8 @@
 			"starType": "star_white",
 			"color": "#3cc83c",
 			"overlayPath": "graphics/exiledSector/scenery/logos/ix_battlegroup_logo.png",
-			"overlaySize": 0.95,
-			"overlayAlpha": 0.7,
+			"overlaySize": 1.21,
+			"overlayAlpha": 0.5,
 			"overlayColor": "#ffffff",
 			"tags": [
 				"ix_battlegroup"
@@ -18742,6 +18746,10 @@
 			"radius": 400,
 			"starType": "star_white",
 			"color": "#a066ff",
+			"overlayPath": "graphics/exiledSector/scenery/logos/sotf_symphony_logo.png",
+			"overlaySize": 1,
+			"overlayAlpha": 0.5,
+			"overlayColor": "#ffffff",
 			"tags": [
 				"melodic"
 			]
@@ -18754,6 +18762,10 @@
 			"radius": 400,
 			"starType": "star_white",
 			"color": "#00ff9e",
+			"overlayPath": "graphics/exiledSector/scenery/logos/sotf_dustkeepers_logo.png",
+			"overlaySize": 1,
+			"overlayAlpha": 0.5,
+			"overlayColor": "#ffffff",
 			"tags": [
 				"dustkeeper"
 			]
