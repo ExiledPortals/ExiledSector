@@ -123,7 +123,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         TreeAllocationSession session = ScreenPerformance.phase("tree session",
                 () -> new TreeAllocationSession(member, variant, refitButton, shipNodeSearch));
         this.treeSession = session;
-        this.volumeCompass = new VolumeCompass(session::isHidden);
+        this.volumeCompass = new VolumeCompass(session);
         this.decorations = ScreenPerformance.phase("decorations",
                 () -> ShipTreeDecorations.forActiveTree(session::isLocked, session::isConcealed, stationOrbit));
         this.nodeDrawer = ScreenPerformance.phase("node drawer", () -> SkillTreeNodeDrawer.attachedTo(session, member, panelStyle, shipNodeSearch));

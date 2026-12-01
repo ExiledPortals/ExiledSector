@@ -10,7 +10,7 @@ final class VolumeCompassLayout {
         boolean blocks(float centreX, float centreY, float iconRadius);
     }
 
-    record Heading<T>(T target, float screenX, float screenY) {
+    record Heading<T>(T target, float screenX, float screenY, boolean pinned) {
     }
 
     record Pointer<T>(T target, float x, float y, float angleDegrees) {
@@ -34,12 +34,21 @@ final class VolumeCompassLayout {
         List<Pointer<T>> placed = new ArrayList<>();
         float minimumSpacing = iconRadius * 2f + iconGap;
         float minimumReach = iconRadius * MIN_REACH_IN_ICONS;
+        IconBlocker blockedOrTaken = (x, y, radius) -> blocker.blocks(x, y, radius) || !clearOf(placed, x, y, minimumSpacing);
         for (Heading<T> heading : nearestFirst) {
-            if (onScreen(heading, ring, iconRadius, blocker)) {
+            if (heading.pinned() && !onScreen(heading, ring, iconRadius, blocker)) {
+                Pointer<T> pointer = edgePointer(heading, ring, iconRadius, minimumReach, blockedOrTaken);
+                if (pointer != null) {
+                    placed.add(pointer);
+                }
+            }
+        }
+        for (Heading<T> heading : nearestFirst) {
+            if (heading.pinned() || onScreen(heading, ring, iconRadius, blocker)) {
                 continue;
             }
             Pointer<T> pointer = edgePointer(heading, ring, iconRadius, minimumReach, blocker);
-            if (pointer != null && clearOf(placed, pointer, minimumSpacing) && aimsElsewhere(placed, pointer)) {
+            if (pointer != null && clearOf(placed, pointer.x(), pointer.y(), minimumSpacing) && aimsElsewhere(placed, pointer)) {
                 placed.add(pointer);
             }
         }
@@ -78,9 +87,9 @@ final class VolumeCompassLayout {
         return Math.min(reachX, reachY);
     }
 
-    private static boolean clearOf(List<? extends Pointer<?>> placed, Pointer<?> candidate, float minimumSpacing) {
+    private static boolean clearOf(List<? extends Pointer<?>> placed, float x, float y, float minimumSpacing) {
         for (Pointer<?> other : placed) {
-            if (squaredDistance(other.x() - candidate.x(), other.y() - candidate.y()) < minimumSpacing * minimumSpacing) {
+            if (squaredDistance(other.x() - x, other.y() - y) < minimumSpacing * minimumSpacing) {
                 return false;
             }
         }

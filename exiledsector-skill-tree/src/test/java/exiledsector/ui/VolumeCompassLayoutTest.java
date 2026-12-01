@@ -64,6 +64,22 @@ class VolumeCompassLayoutTest {
     }
 
     @Test
+    void pinnedVolumesAlwaysGetAPointerWithoutOverlapping() {
+        List<VolumeCompassLayout.Pointer<String>> pointers = place(NOTHING_BLOCKS, heading("near east", 3000f, 300f),
+                pinned("allocated far east", 9000f, 310f), pinned("wormhole exit far east", 9500f, 290f));
+
+        assertEquals(List.of("allocated far east", "wormhole exit far east"), pointers.stream().map(VolumeCompassLayout.Pointer::target).toList());
+        float dx = pointers.get(0).x() - pointers.get(1).x();
+        float dy = pointers.get(0).y() - pointers.get(1).y();
+        assertTrue(Math.sqrt(dx * dx + dy * dy) >= ICON_RADIUS * 2f + ICON_GAP);
+    }
+
+    @Test
+    void pinnedVolumesOnScreenStillGetNoPointer() {
+        assertTrue(place(NOTHING_BLOCKS, pinned("visible", 700f, 400f)).isEmpty());
+    }
+
+    @Test
     void pointersStepInwardOffPanelsAlongTheirHeading() {
         VolumeCompassLayout.IconBlocker rightPanel = (x, y, radius) -> x + radius > 800f;
 
@@ -87,7 +103,11 @@ class VolumeCompassLayoutTest {
     }
 
     private static VolumeCompassLayout.Heading<String> heading(String volume, float screenX, float screenY) {
-        return new VolumeCompassLayout.Heading<>(volume, screenX, screenY);
+        return new VolumeCompassLayout.Heading<>(volume, screenX, screenY, false);
+    }
+
+    private static VolumeCompassLayout.Heading<String> pinned(String volume, float screenX, float screenY) {
+        return new VolumeCompassLayout.Heading<>(volume, screenX, screenY, true);
     }
 
     private static VolumeCompassLayout.Pointer<String> pointer(List<VolumeCompassLayout.Pointer<String>> pointers, String volume) {

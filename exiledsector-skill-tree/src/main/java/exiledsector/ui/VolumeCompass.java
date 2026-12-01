@@ -8,6 +8,7 @@ import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.decoration.TreeFactionColours;
 import exiledsector.ui.hyperspace.HyperspaceAnchor;
+import exiledsector.ui.node.TreeAllocationSession;
 import exiledsector.ui.util.SpriteDraw;
 import exiledsector.ui.util.TextLabel;
 import org.lwjgl.input.Keyboard;
@@ -19,11 +20,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Predicate;
 
 final class VolumeCompass {
 
-    record Destination(String volume, float treeX, float treeY, Color colour, String label) {
+    record Destination(String volume, float treeX, float treeY, Color colour, String label, boolean pinned) {
     }
 
     static final String ARROW_PATH = "graphics/icons/fleet0.png";
@@ -43,7 +43,7 @@ final class VolumeCompass {
     private static final Color OUTLINE_COLOUR = Color.BLACK;
 
     private final SpriteCache sprites = new SpriteCache(VolumeCompass.class);
-    private final Predicate<SkillNode> hidden;
+    private final TreeAllocationSession treeSession;
     private final TooltipText tooltipText = SkillTreePanelStyle.tooltipText();
     private final TextLabel tooltipLabel = new TextLabel(tooltipText.body(), SkillTreePanelStyle.TOOLTIP_BODY_COLOR);
     private final Map<String, Color> colourByVolume = new HashMap<>();
@@ -53,8 +53,8 @@ final class VolumeCompass {
     private float growth;
     private float visibility;
 
-    VolumeCompass(Predicate<SkillNode> hidden) {
-        this.hidden = hidden;
+    VolumeCompass(TreeAllocationSession treeSession) {
+        this.treeSession = treeSession;
     }
 
     static boolean altHeld() {
@@ -145,7 +145,8 @@ final class VolumeCompass {
     private List<VolumeCompassLayout.Heading<Destination>> headings(TreeViewport viewport) {
         List<VolumeCompassLayout.Heading<Destination>> headings = new ArrayList<>(destinations.size());
         for (Destination destination : destinations) {
-            headings.add(new VolumeCompassLayout.Heading<>(destination, viewport.screenX(destination.treeX()), viewport.screenY(destination.treeY())));
+            headings.add(new VolumeCompassLayout.Heading<>(destination, viewport.screenX(destination.treeX()), viewport.screenY(destination.treeY()),
+                    destination.pinned()));
         }
         return headings;
     }
@@ -156,12 +157,14 @@ final class VolumeCompass {
 
     private List<Destination> discoveredDestinations() {
         Set<String> discovered = discoveredVolumes();
+        Set<String> pinned = pinnedVolumes();
         List<Destination> found = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (HyperspaceAnchor anchor : HyperspaceAnchor.collect(SkillTree.getDecorations())) {
             String volume = anchor.volume();
             if (discovered.contains(volume) && seen.add(volume)) {
-                found.add(new Destination(volume, anchor.x(), anchor.y(), colour(volume), Translation.text("hyperspace.volume." + volume)));
+                found.add(new Destination(volume, anchor.x(), anchor.y(), colour(volume), Translation.text("hyperspace.volume." + volume),
+                        pinned.contains(volume)));
             }
         }
         return found;
@@ -171,11 +174,26 @@ final class VolumeCompass {
         Set<String> discovered = new HashSet<>();
         for (SkillNode node : SkillTree.getAllNodes().values()) {
             String volume = node.getVolume();
-            if (volume != null && !discovered.contains(volume) && !hidden.test(node)) {
+            if (volume != null && !discovered.contains(volume) && !treeSession.isHidden(node)) {
                 discovered.add(volume);
             }
         }
         return discovered;
+    }
+
+    private Set<String> pinnedVolumes() {
+        Set<String> pinned = new HashSet<>();
+        for (SkillNode node : SkillTree.getAllNodes().values()) {
+            if (node.getVolume() != null && treeSession.isAllocated(node)) {
+                pinned.add(node.getVolume());
+            }
+        }
+        for (SkillNode exit : treeSession.activeWormholeExits()) {
+            if (exit.getVolume() != null) {
+                pinned.add(exit.getVolume());
+            }
+        }
+        return pinned;
     }
 
     private Color colour(String volume) {

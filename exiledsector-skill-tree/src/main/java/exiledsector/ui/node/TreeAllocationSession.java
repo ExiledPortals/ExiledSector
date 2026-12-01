@@ -277,6 +277,18 @@ public final class TreeAllocationSession {
         return ShipTreeLinks.wormholePairs(viewSnapshot().skillData(), SkillTree.topology());
     }
 
+    public List<SkillNode> activeWormholeExits() {
+        ShipSkillData liveData = allocator.data();
+        List<SkillNode> exits = new ArrayList<>();
+        ShipTreeLinks.anchorExitsBySocket(liveData).forEach((socketId, exitId) -> {
+            SkillNode exit = SkillTree.get(exitId);
+            if (exit != null && liveData.isAllocated(socketId)) {
+                exits.add(exit);
+            }
+        });
+        return exits;
+    }
+
     public Item socketedItem(SkillNode node) {
         return node == null ? null : ItemStore.lookup(allocator.data().getSocketedItem(node.getId()));
     }
