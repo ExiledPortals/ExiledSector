@@ -41,4 +41,13 @@ class TreeFactionColoursTest {
         assertEquals(Color.WHITE, TreeFactionColours.volumeColour("core", factions::get, factionColours::get, stars, type -> null));
         assertNull(TreeFactionColours.volumeColour("threat", volume -> List.of(), factionColours::get, stars, type -> null));
     }
+
+    @Test
+    void theAbyssKeepsItsRedStarOverItsFactionsColour() {
+        List<Star> stars = List.of(new Star("abyss_star", 0f, 0f, 400f, "star_yellow", "#ff0032", SkillTags.treeTags(List.of("abyss"))));
+        Map<String, Color> factionColours = Map.of("rat_abyssals", new Color(16, 154, 100));
+
+        assertEquals(new Color(0xff, 0x00, 0x32),
+                TreeFactionColours.volumeColour("abyss", volume -> List.of("rat_abyssals"), factionColours::get, stars, type -> null));
+    }
 }

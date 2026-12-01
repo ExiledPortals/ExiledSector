@@ -19,6 +19,7 @@ final class VolumeCompassLayout {
     private static final float STEP_IN = 12f;
     private static final float MIN_REACH_IN_ICONS = 2f;
     private static final float SPRITE_POINTS_UP_DEGREES = 90f;
+    static final float MIN_SEPARATION_DEGREES = 45f;
 
     private VolumeCompassLayout() {
     }
@@ -38,7 +39,7 @@ final class VolumeCompassLayout {
                 continue;
             }
             Pointer<T> pointer = edgePointer(heading, ring, iconRadius, minimumReach, blocker);
-            if (pointer != null && clearOf(placed, pointer, minimumSpacing)) {
+            if (pointer != null && clearOf(placed, pointer, minimumSpacing) && aimsElsewhere(placed, pointer)) {
                 placed.add(pointer);
             }
         }
@@ -80,6 +81,16 @@ final class VolumeCompassLayout {
     private static boolean clearOf(List<? extends Pointer<?>> placed, Pointer<?> candidate, float minimumSpacing) {
         for (Pointer<?> other : placed) {
             if (squaredDistance(other.x() - candidate.x(), other.y() - candidate.y()) < minimumSpacing * minimumSpacing) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean aimsElsewhere(List<? extends Pointer<?>> placed, Pointer<?> candidate) {
+        for (Pointer<?> other : placed) {
+            float difference = Math.abs(other.angleDegrees() - candidate.angleDegrees()) % 360f;
+            if (Math.min(difference, 360f - difference) < MIN_SEPARATION_DEGREES) {
                 return false;
             }
         }

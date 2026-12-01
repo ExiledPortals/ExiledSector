@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.PlanetSpecAPI;
 import exiledsector.PlanetSpecs;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.decoration.Star;
+import exiledsector.skills.tags.SkillTags;
 import exiledsector.ui.node.DoctrineColors;
 import exiledsector.ui.util.ColorUtil;
 
@@ -30,13 +31,17 @@ public final class TreeFactionColours {
 
     static Color volumeColour(String volume, Function<String, List<String>> factionsIn, Function<String, Color> factionColour, List<Star> stars,
                               Function<String, Color> starTypeColour) {
+        Color star = starColour(stars, volume, starTypeColour);
+        if (star != null && SkillTags.ABYSSAL_VOLUMES.contains(volume)) {
+            return star;
+        }
         for (String factionId : factionsIn.apply(volume)) {
             Color colour = factionColour.apply(factionId);
             if (colour != null) {
                 return opaque(colour);
             }
         }
-        return starColour(stars, volume, starTypeColour);
+        return star;
     }
 
     private static Color coronaColour(String starType) {

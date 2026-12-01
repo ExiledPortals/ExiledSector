@@ -27,7 +27,6 @@ final class VolumeCompass {
     }
 
     static final String ARROW_PATH = "graphics/icons/fleet0.png";
-    static final String GLOW_PATH = "graphics/fx/hit_glow.png";
     private static final float GROW_SECONDS = 1f;
     private static final float FADE_OUT_SECONDS = 0.15f;
     private static final float ARROW_WIDTH = 50f;
@@ -35,11 +34,6 @@ final class VolumeCompass {
     private static final float ICON_RADIUS = 30f;
     private static final float ICON_GAP = 10f;
     private static final float OUTLINE_SCALE = 1.22f;
-    private static final float HALO_SCALE = 3.2f;
-    private static final float HALO_ALPHA = 0.7f;
-    private static final float BLOOM_ALPHA = 0.45f;
-    private static final float PULSE_SECONDS = 1.6f;
-    private static final float PULSE_DEPTH = 0.3f;
     private static final float HOVER_SCALE = 1.18f;
     private static final float HOVERABLE_GROWTH = 0.5f;
     private static final float POP_OVERSHOOT = 1.70158f;
@@ -47,7 +41,6 @@ final class VolumeCompass {
     private static final float TOOLTIP_WIDTH_SAFETY_MARGIN = 8f;
     private static final float TOOLTIP_MAX_HEIGHT = 200f;
     private static final Color OUTLINE_COLOUR = Color.BLACK;
-    private static final Color HOVER_BLOOM_COLOUR = Color.WHITE;
 
     private final SpriteCache sprites = new SpriteCache(VolumeCompass.class);
     private final Predicate<SkillNode> hidden;
@@ -59,7 +52,6 @@ final class VolumeCompass {
     private boolean held;
     private float growth;
     private float visibility;
-    private float elapsedSeconds;
 
     VolumeCompass(Predicate<SkillNode> hidden) {
         this.hidden = hidden;
@@ -70,7 +62,6 @@ final class VolumeCompass {
     }
 
     void advance(float amount, boolean wanted, PositionAPI canvasPosition, TreeViewport viewport, VolumeCompassLayout.IconBlocker blocker) {
-        elapsedSeconds += amount;
         if (wanted && !held) {
             destinations = discoveredDestinations();
             growth = 0f;
@@ -113,10 +104,9 @@ final class VolumeCompass {
         }
         float scale = pop(growth);
         float alpha = alphaMult * visibility;
-        float pulse = 1f - PULSE_DEPTH + PULSE_DEPTH * Fade.pulse(Fade.cycle(elapsedSeconds, PULSE_SECONDS) * (float) Math.PI * 2f);
         for (VolumeCompassLayout.Pointer<Destination> pointer : pointers) {
             boolean isHovered = pointer.target().equals(hovered);
-            drawPointer(pointer, scale * (isHovered ? HOVER_SCALE : 1f), alpha, isHovered ? 1f : pulse, isHovered);
+            drawPointer(pointer, scale * (isHovered ? HOVER_SCALE : 1f), alpha);
         }
     }
 
@@ -134,21 +124,17 @@ final class VolumeCompass {
         tooltipLabel.setAlpha(alphaMult).draw(boxLeft + TOOLTIP_PADDING, boxBottom + boxHeight - TOOLTIP_PADDING);
     }
 
-    private void drawPointer(VolumeCompassLayout.Pointer<Destination> pointer, float scale, float alpha, float glow, boolean hovered) {
+    private void drawPointer(VolumeCompassLayout.Pointer<Destination> pointer, float scale, float alpha) {
         if (scale <= 0f) {
             return;
         }
         Color colour = pointer.target().colour();
         float width = ARROW_WIDTH * scale;
         float height = ARROW_HEIGHT * scale;
-        float halo = ARROW_WIDTH * HALO_SCALE * scale;
         float angle = pointer.angleDegrees();
-        SpriteDraw.drawAdditiveAtCenter(sprites, GLOW_PATH, pointer.x(), pointer.y(), halo, halo, colour, Math.min(1f, alpha * HALO_ALPHA * glow));
         SpriteDraw.drawAtCenter(sprites, ARROW_PATH, pointer.x(), pointer.y(), width * OUTLINE_SCALE, height * OUTLINE_SCALE, OUTLINE_COLOUR, alpha,
                 angle);
         SpriteDraw.drawAtCenter(sprites, ARROW_PATH, pointer.x(), pointer.y(), width, height, colour, alpha, angle);
-        SpriteDraw.drawAdditiveAtCenter(sprites, ARROW_PATH, pointer.x(), pointer.y(), width, height, hovered ? HOVER_BLOOM_COLOUR : colour,
-                Math.min(1f, alpha * BLOOM_ALPHA * glow), angle);
     }
 
     static float pop(float progress) {

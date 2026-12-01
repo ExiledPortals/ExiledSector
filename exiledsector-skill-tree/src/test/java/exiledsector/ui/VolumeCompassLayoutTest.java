@@ -52,7 +52,15 @@ class VolumeCompassLayoutTest {
                 assertTrue(Math.sqrt(dx * dx + dy * dy) >= ICON_RADIUS * 2f + ICON_GAP);
             }
         }
-        assertTrue(pointers.size() >= 4);
+        assertTrue(pointers.size() >= 3);
+    }
+
+    @Test
+    void onlyTheNearestVolumeInEachDirectionGetsAPointer() {
+        List<VolumeCompassLayout.Pointer<String>> pointers = place(NOTHING_BLOCKS, heading("near east", 3000f, 300f),
+                heading("farther east-north-east", 6000f, 2000f), heading("west", -3000f, 300f));
+
+        assertEquals(List.of("near east", "west"), pointers.stream().map(VolumeCompassLayout.Pointer::target).toList());
     }
 
     @Test
