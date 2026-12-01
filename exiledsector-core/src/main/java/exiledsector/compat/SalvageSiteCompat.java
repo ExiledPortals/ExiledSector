@@ -39,7 +39,7 @@ public final class SalvageSiteCompat {
             new Source("Ship Mastery System", "shipmasterysystem", List.of("2.0.8")),
             new Source("Unthemed Weapons Collection", "unthemedweapons", List.of("0.7.4")),
             new Source("DIY Planets", "diyplanets", List.of("1.0.30")),
-            new Source("Ashes of the Domain: Vaults of Knowledge", "aotd_vok", List.of("5.0.7")));
+            new Source("Ashes of the Domain: Vaults of Knowledge", "aotd_vok", List.of("5.0.7", "6.0.0")));
 
     private SalvageSiteCompat() {
     }

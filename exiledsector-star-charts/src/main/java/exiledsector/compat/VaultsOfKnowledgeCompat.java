@@ -25,7 +25,7 @@ public final class VaultsOfKnowledgeCompat {
     static final String DEFENCE_MAX_SETTING = "aotd_defence_max_val";
     static final int DEFAULT_DEFENCE_MIN = 140;
     static final int DEFAULT_DEFENCE_MAX = 180;
-    public static final List<String> TESTED_VERSIONS = List.of("5.0.7");
+    public static final List<String> TESTED_VERSIONS = List.of("5.0.7", "6.0.0");
     public static final CompatTarget TARGET = new CompatTarget("Ashes of the Domain: Vaults of Knowledge", List.of(MOD_ID), TESTED_VERSIONS,
             VaultsOfKnowledgeCompat::missingFeatures);
 
