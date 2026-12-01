@@ -15,6 +15,7 @@ import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.items.crafting.material.ArachnophobiaMode;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.ui.cargo.ItemAnimationSetting;
+import exiledsector.ui.combat.AutopilotByDefaultPlugin;
 import exiledsector.ui.refit.RefitButtonConfig;
 import exiledsector.ui.tutorial.TutorialsSeen;
 import lunalib.lunaSettings.LunaSettings.SettingsCreator;
@@ -64,6 +65,8 @@ public final class ExiledSectorSettings {
         ModSounds.reloadSettings();
         ModSettingsListener.onReload(TooltipTextSize.class, TooltipTextSize::reloadSettings);
         TooltipTextSize.reloadSettings();
+        ModSettingsListener.onReload(AutopilotByDefaultPlugin.class, AutopilotByDefaultPlugin::reloadSettings);
+        AutopilotByDefaultPlugin.reloadSettings();
         ModSettingsListener.onReload(ExiledSectorDomain.class, () -> ExiledSector.domains().forEach(ExiledSectorDomain::reloadSettings));
         domains.forEach(ExiledSectorDomain::reloadSettings);
     }
@@ -95,6 +98,9 @@ public final class ExiledSectorSettings {
 
     private static void registerCombat() {
         SettingsPage combatPage = new SettingsPage(combatTab());
+        combatPage.header("exiledSector_pilotingHeader", "settings.piloting.header");
+        combatPage.booleanSetting(AutopilotByDefaultPlugin.FIELD_ID, "settings.piloting.autopilotByDefault", AutopilotByDefaultPlugin.DEFAULT_ENABLED);
+
         combatPage.header("exiledSector_combatEffectsHeader", "settings.combatEffects.header");
         combatPage.booleanSetting(CombatGlow.enabledFieldId(), "settings.combatEffects.graphicsLib", CombatGlow.DEFAULT_ENABLED);
         combatPage.intSetting(MaxRefractionCountConfig.fieldId(), "settings.energyChain.maxChainCount", MaxRefractionCountConfig.DEFAULT, 1, 20);

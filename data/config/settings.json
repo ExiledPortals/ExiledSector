@@ -3,6 +3,7 @@
 		"exiledSector_harnessCombatPlugin":"exiledsector.harness.HarnessCombatPlugin",
 		"exiledSector_chartBattlePlugin":"exiledsector.charts.effect.ChartBattlePlugin",
 		"exiledSector_chartAutopilotPlugin":"exiledsector.charts.effect.ChartAutopilotPlugin",
+		"exiledSector_autopilotByDefaultPlugin":"exiledsector.ui.combat.AutopilotByDefaultPlugin",
 		"exiledSector_chartArcStrikePlugin":"exiledsector.charts.effect.ChartArcStrikePlugin",
 		"exiledSector_chartMisfirePlugin":"exiledsector.charts.effect.ChartMisfirePlugin",
 		"exiledSector_stormFrontBattlePlugin":"exiledsector.charts.anomaly.stormfront.StormBattlePlugin",
