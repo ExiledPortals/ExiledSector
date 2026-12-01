@@ -14,6 +14,7 @@ public record AffinityScaling(Filter filter, int stepSize, SkillEffect target) i
     public static final int SMALL_STEP = 5;
     public static final int LARGE_STEP = 10;
     public static final int LARGEST_STEP = 15;
+    public static final int VERY_LARGE_STEP = 25;
     public static final int NAV_RATING_STEP = 50;
     private static final int NO_STEP = 0;
 

@@ -13,8 +13,10 @@ import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
 import exiledsector.skills.skilleffect.battle.BattleSkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
+import exiledsector.skills.skilleffect.movement.MovementSkillEffect;
 import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
 import exiledsector.skills.skilleffect.phase.PhaseSkillEffect;
+import exiledsector.skills.skilleffect.readiness.ReadinessSkillEffect;
 import exiledsector.skills.skilleffect.shipsystem.ShipSystemSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
@@ -164,6 +166,10 @@ public enum SpecialSkillEffect implements BackedSkillEffect {
             BattleSkillEffect.NAV_RATING)),
     ADAPTIVE_DAMAGE_TYPE_CHANCE_PERCENT_PER_HIGH_TECH_AFFINITY(new AffinityScaling(AffinityScaling.Filter.HIGH_TECH, AffinityScaling.SMALL_STEP,
             OnHitSkillEffect.ADAPTIVE_DAMAGE_TYPE_CHANCE_PERCENT)),
+    TIMEFLOW_PERCENT_PER_HIGH_TECH_AFFINITY(new AffinityScaling(AffinityScaling.Filter.HIGH_TECH, AffinityScaling.VERY_LARGE_STEP,
+            MovementSkillEffect.TIMEFLOW_PERCENT)),
+    PEAK_CR_DURATION_PERCENT_PER_HIGH_TECH_AFFINITY(new AffinityScaling(AffinityScaling.Filter.HIGH_TECH, AffinityScaling.VERY_LARGE_STEP,
+            ReadinessSkillEffect.PEAK_CR_DURATION_PERCENT)),
     WEAPON_DAMAGE_PERCENT_WHILE_AFFINITIES_EQUAL(AffinityScaling.whileAllEqual(
             ScopedWeaponEffect.find(WeaponStatFamily.DAMAGE, WeaponScope.ALL, StatMode.PERCENT))),
     AFFINITY_EQUALITY_TOLERANCE_FLAT(new AffinityTally()) {

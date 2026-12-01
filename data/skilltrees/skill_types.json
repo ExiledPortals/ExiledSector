@@ -8337,7 +8337,6 @@
 					}
 				]
 			},
-			"flavour": "Remnant carriers launch their drones like a single thought spread across many bodies. Rebuilding this ship's flight control around their coordination routines lets its wings regroup faster and strike harder.",
 			"tags": [
 				"strikecraft",
 				"damage",
@@ -8371,7 +8370,6 @@
 					}
 				]
 			},
-			"flavour": "Remnant point defense never tires and never flinches. Its tracking routines, recovered from a gutted drone, carry none of the hesitation a human gunner would add.",
 			"tags": [
 				"point_defense"
 			],
@@ -8404,8 +8402,6 @@
 					}
 				]
 			},
-			"flavour": "Machines do not tire. The duty cycles Remnant cores run on their own systems were never meant for a human crew, but they work.",
-			"flavourAutomated": "Machines do not tire. The duty cycles Remnant cores run on their own systems load into this ship's core without modification.",
 			"tags": [
 				"combat_readiness"
 			]
@@ -8445,8 +8441,6 @@
 					}
 				]
 			},
-			"flavour": "Remnant warships throw their shields up and around faster than any human crew can react. Copying the projector timings from a wrecked one teaches the crew to snap this ship's shield into place and harden the emitters against ion fire.",
-			"flavourAutomated": "Remnant warships throw their shields up and around faster than any human crew can react. The projector timings, copied from a wrecked one, run in this ship's core at the same speed and harden its emitters against ion fire.",
 			"tags": [
 				"shield",
 				"emp",
@@ -8482,7 +8476,6 @@
 					}
 				]
 			},
-			"flavour": "Energy mounts pulled from Remnant wrecks cycle on patterns no human foundry ever wrote. Reworking this ship's firing cycles to match lets its energy weapons fire faster and run cooler.",
 			"tags": [
 				"energy",
 				"rate_of_fire",
@@ -8527,53 +8520,88 @@
 					}
 				]
 			},
-			"flavour": "A Remnant ordo moves as one mind, its ships murmuring to each other across a constant web of signals. One of the crew's aspiring scientists swears they can decode that chatter, tune this ship's sensors to it and turn it against enemy targeting.",
-			"flavourAutomated": "A Remnant ordo moves as one mind, its ships murmuring to each other across a constant web of signals. The ship's core listens long enough to parse the chatter, tunes its sensors to it and turns it against enemy targeting.",
 			"tags": [
 				"electronic_warfare",
 				"sensors"
 			]
 		},
 		{
-			"id": "doctrine_tireless_cadence",
-			"name": "Tireless Cadence",
-			"icon": "graphics/exiledSector/tree/doctrine/doctrine_tireless_cadence.png",
+			"id": "doctrine_overclocked_cadence",
+			"name": "Overclocked Cadence",
+			"icon": "graphics/exiledSector/tree/doctrine/doctrine_overclocked_cadence.png",
 			"tier": "KEYSTONE",
 			"effects": [
 				{
-					"effect": "TIMEFLOW_PERCENT",
-					"magnitude": 10
+					"effect": "TIMEFLOW_PERCENT_PER_HIGH_TECH_AFFINITY",
+					"magnitude": 3
 				},
 				{
-					"effect": "FLUX_DISSIPATION_PERCENT",
-					"magnitude": 15
-				},
-				{
-					"effect": "CR_RECOVERY_RATE_PERCENT",
-					"magnitude": -50
+					"effect": "PEAK_CR_DURATION_PERCENT_PER_HIGH_TECH_AFFINITY",
+					"magnitude": -5
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
-						"effect": "TIMEFLOW_PERCENT",
-						"magnitude": 10
+						"effect": "TIMEFLOW_PERCENT_PER_HIGH_TECH_AFFINITY",
+						"magnitude": 4
 					},
 					{
-						"effect": "FLUX_DISSIPATION_PERCENT",
-						"magnitude": 15
-					},
-					{
-						"effect": "CR_RECOVERY_RATE_PERCENT",
-						"magnitude": -25
+						"effect": "PEAK_CR_DURATION_PERCENT_PER_HIGH_TECH_AFFINITY",
+						"magnitude": -5
 					}
 				]
 			},
-			"flavour": "Remnant warships never stand down, their systems cycling at a tempo built for machines that never tire. Copied into this ship's reactor and fire control, that tempo is easy to keep in battle and hard to recover from afterwards.",
 			"tags": [
 				"mobility",
-				"flux",
-				"combat_readiness"
+				"combat_readiness",
+				"high_tech"
+			]
+		},
+		{
+			"id": "doctrine_recursive_refinement",
+			"name": "Recursive Refinement",
+			"icon": "graphics/exiledSector/tree/doctrine/doctrine_recursive_refinement.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "HIGH_TECH_AFFINITY_PERCENT",
+					"magnitude": 10
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "HIGH_TECH_AFFINITY_PERCENT",
+						"magnitude": 15
+					}
+				]
+			},
+			"tags": [
+				"high_tech"
+			]
+		},
+		{
+			"id": "doctrine_nexus_handshake",
+			"name": "Nexus Handshake",
+			"icon": "graphics/exiledSector/tree/doctrine/doctrine_nexus_handshake.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "HIGH_TECH_AFFINITY_FLAT",
+					"magnitude": 30
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "HIGH_TECH_AFFINITY_FLAT",
+						"magnitude": 45
+					}
+				]
+			},
+			"tags": [
+				"high_tech"
 			]
 		},
 		{
