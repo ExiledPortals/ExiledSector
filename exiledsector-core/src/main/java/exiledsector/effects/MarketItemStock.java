@@ -71,20 +71,21 @@ public class MarketItemStock implements SubmarketUpdateListener, ColonyInteracti
         }
     }
 
-    static boolean justRestocked(SubmarketAPI submarket) {
+    public static boolean justRestocked(SubmarketAPI submarket) {
         return submarket != null && submarket.getMarket() != null && submarket.getCargo() != null
                 && submarket.getPlugin() instanceof BaseSubmarketPlugin plugin && plugin.getSinceSWUpdate() == 0f;
     }
 
     private static boolean claimRestock(SubmarketAPI submarket) {
-        if (RandomAssortmentCompat.EXOSHIP_SUBMARKET.equals(submarket.getSpecId())) {
-            return true;
-        }
+        return RandomAssortmentCompat.EXOSHIP_SUBMARKET.equals(submarket.getSpecId()) || claimRestock(submarket, ROLLED_RESTOCK_KEY_PREFIX);
+    }
+
+    public static boolean claimRestock(SubmarketAPI submarket, String rolledKeyPrefix) {
         MemoryAPI marketMemory = submarket.getMarket().getMemoryWithoutUpdate();
         if (marketMemory == null) {
             return false;
         }
-        String rolledKey = ROLLED_RESTOCK_KEY_PREFIX + submarket.getSpecId();
+        String rolledKey = rolledKeyPrefix + submarket.getSpecId();
         long restockTimestamp = Global.getSector().getClock().getTimestamp();
         if (marketMemory.contains(rolledKey) && marketMemory.getLong(rolledKey) == restockTimestamp) {
             return false;

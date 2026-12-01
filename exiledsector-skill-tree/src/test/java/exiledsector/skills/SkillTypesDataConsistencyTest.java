@@ -242,6 +242,22 @@ class SkillTypesDataConsistencyTest {
     }
 
     @Test
+    void everyNodeBlueprintNamesItsOwnNode() throws Exception {
+        List<String> mismatched = new ArrayList<>();
+        for (JSONObject type : loadTypes().values()) {
+            JSONArray unlocks = type.optJSONArray("unlockConditions");
+            for (int i = 0; unlocks != null && i < unlocks.length(); i++) {
+                JSONObject unlock = unlocks.getJSONObject(i);
+                if ("blueprint".equals(unlock.optString("type")) && "node".equals(unlock.optString("category"))
+                        && !type.getString("id").equals(unlock.getString("id"))) {
+                    mismatched.add(type.getString("id") + " -> " + unlock.getString("id"));
+                }
+            }
+        }
+        assertTrue(mismatched.isEmpty(), "A node blueprint shows and teaches the node its id names, so it must be the node's own id: " + mismatched);
+    }
+
+    @Test
     void everySkillTypeAndNodeTagIsInTheTagVocabulary() throws Exception {
         List<String> unknown = new ArrayList<>();
         List<String> vocabulary = SkillTags.all();

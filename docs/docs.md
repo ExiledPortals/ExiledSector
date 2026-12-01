@@ -67,6 +67,15 @@ the node can't work: it is refunded along with any nodes that depended on it, as
 
 The conflict is remembered for every save, so from then on the node can't be taken on any ship with that hull mod.
 
+### Unidentified nodes
+
+Some nodes stay unidentified until you learn their blueprint. Most nodes that copy a vanilla hull mod need that hull mod's
+blueprint. A few others, such as Rationing and the three tech Masteries, need a node blueprint, which turns up wherever
+hull mod blueprints do: salvage, and military and black markets. Right-click either kind to learn it for every ship.
+
+A node allocated before its blueprint became required keeps working, but once removed it can't be taken again until
+the blueprint is learned.
+
 ## Weapons
 
 ### Ballistic counts as energy

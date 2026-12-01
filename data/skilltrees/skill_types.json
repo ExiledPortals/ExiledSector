@@ -4656,6 +4656,13 @@
 					}
 				]
 			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "low_tech_mastery"
+				}
+			],
 			"flavour": "Domain-era hulls reward crews who learn them rivet by rivet. Hegemony yard hands pass the tricks down along with the tools.",
 			"flavourAutomated": "The core has logged every weld and rivet on the old hull, and stopped flagging the ones that hold.",
 			"tags": [
@@ -4689,6 +4696,13 @@
 					}
 				]
 			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "midline_mastery"
+				}
+			],
 			"flavour": "Midline hulls were built for any crew to patch. The best crews learn from League yard manuals and freelancers' notebooks alike.",
 			"flavourAutomated": "The core has catalogued every standard part the hull will take, and which of them it takes best.",
 			"tags": [
@@ -4722,6 +4736,13 @@
 					}
 				]
 			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "high_tech_mastery"
+				}
+			],
 			"flavour": "Tri-Tachyon trains its technicians on simulators for years. A crew that spends as long aboard a real high tech hull learns what the simulators leave out.",
 			"flavourAutomated": "The core has mapped the flux lattice down to its last junction and routes around the weak ones before they fail.",
 			"tags": [
@@ -5800,6 +5821,13 @@
 					}
 				]
 			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "rationing"
+				}
+			],
 			"tags": [
 				"supplies",
 				"fuel",
@@ -12660,6 +12688,13 @@
 					}
 				]
 			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "thermal_dispersal_field"
+				}
+			],
 			"tags": [
 				"fleet_support",
 				"energy_damage",
@@ -12694,6 +12729,13 @@
 					}
 				]
 			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "telemetry_uplink"
+				}
+			],
 			"tags": [
 				"fleet_support",
 				"missile",
@@ -12727,6 +12769,13 @@
 					}
 				]
 			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "field_coil_array"
+				}
+			],
 			"tags": [
 				"fleet_support",
 				"flux",
@@ -12793,6 +12842,13 @@
 					}
 				]
 			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "reactor_signal_tuning"
+				}
+			],
 			"tags": [
 				"fleet_support",
 				"flux",
@@ -12826,6 +12882,13 @@
 					}
 				]
 			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "tuned_projector_housings"
+				}
+			],
 			"tags": [
 				"fleet_support",
 				"flux",

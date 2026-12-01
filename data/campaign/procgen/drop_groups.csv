@@ -1,0 +1,5 @@
+commodity,group,freq
+item_exiledSector_node_blueprint:{},any_hullmod_low,2
+item_exiledSector_node_blueprint:{},any_hullmod_medium,15
+item_exiledSector_node_blueprint:{},any_hullmod_high,45
+item_exiledSector_node_blueprint:{},techmining_first_find,2
