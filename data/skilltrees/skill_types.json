@@ -9542,6 +9542,14 @@
 				{
 					"effect": "AUTO_FLARES_PER_BURST_FLAT",
 					"magnitude": 6
+				},
+				{
+					"effect": "DAMAGE_TO_MISSILES_PERCENT",
+					"magnitude": 20
+				},
+				{
+					"effect": "DAMAGE_TO_FIGHTERS_PERCENT",
+					"magnitude": 20
 				}
 			],
 			"integrated": {
@@ -9549,6 +9557,14 @@
 					{
 						"effect": "AUTO_FLARES_PER_BURST_FLAT",
 						"magnitude": 8
+					},
+					{
+						"effect": "DAMAGE_TO_MISSILES_PERCENT",
+						"magnitude": 20
+					},
+					{
+						"effect": "DAMAGE_TO_FIGHTERS_PERCENT",
+						"magnitude": 20
 					}
 				]
 			},

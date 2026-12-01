@@ -7887,40 +7887,70 @@ integrated|dedicated_targeting_core|CAPITAL_SHIP|1	0	<builtIn>65%</builtIn> incr
 flavour|defender_flare_bays	0	A Defender drone fires its flares without waiting for an order: its sensors spot an incoming missile and the bays answer. The crew rebuilds the trigger circuit from a wreck and learns to wire it to a ship's own launchers.
 flavourAutomated|defender_flare_bays	0	The ship's core records how a Defender drone's sensors trigger its flare bays the moment a missile locks on, with no order in between. It indexes the circuit for its own launchers.
 type|defender_flare_bays|null|0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>6</good> decoy flares, at most once every <hl>10</hl> seconds.
+type|defender_flare_bays|null|1	0	<good>20%</good> increased damage to missiles.
+type|defender_flare_bays|null|2	0	<good>20%</good> increased damage to fighters.
 type|defender_flare_bays|FRIGATE|0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>6</good> decoy flares, at most once every <hl>10</hl> seconds.
+type|defender_flare_bays|FRIGATE|1	0	<good>20%</good> increased damage to missiles.
+type|defender_flare_bays|FRIGATE|2	0	<good>20%</good> increased damage to fighters.
 type|defender_flare_bays|DESTROYER|0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>6</good> decoy flares, at most once every <hl>10</hl> seconds.
+type|defender_flare_bays|DESTROYER|1	0	<good>20%</good> increased damage to missiles.
+type|defender_flare_bays|DESTROYER|2	0	<good>20%</good> increased damage to fighters.
 type|defender_flare_bays|CRUISER|0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>6</good> decoy flares, at most once every <hl>10</hl> seconds.
+type|defender_flare_bays|CRUISER|1	0	<good>20%</good> increased damage to missiles.
+type|defender_flare_bays|CRUISER|2	0	<good>20%</good> increased damage to fighters.
 type|defender_flare_bays|CAPITAL_SHIP|0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>6</good> decoy flares, at most once every <hl>10</hl> seconds.
+type|defender_flare_bays|CAPITAL_SHIP|1	0	<good>20%</good> increased damage to missiles.
+type|defender_flare_bays|CAPITAL_SHIP|2	0	<good>20%</good> increased damage to fighters.
 integrable|defender_flare_bays|null|0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>6</good> decoy flares, at most once every <hl>10</hl> seconds.
-integrable|defender_flare_bays|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|defender_flare_bays|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|defender_flare_bays|null|3	0	Instead grants: When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <builtIn>8</builtIn> decoy flares, at most once every <hl>10</hl> seconds.
+integrable|defender_flare_bays|null|1	0	<good>20%</good> increased damage to missiles.
+integrable|defender_flare_bays|null|2	0	<good>20%</good> increased damage to fighters.
+integrable|defender_flare_bays|null|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|defender_flare_bays|null|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|defender_flare_bays|null|5	0	Instead grants: When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <builtIn>8</builtIn> decoy flares, at most once every <hl>10</hl> seconds.
 integrable|defender_flare_bays|FRIGATE|0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>6</good> decoy flares, at most once every <hl>10</hl> seconds.
-integrable|defender_flare_bays|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|defender_flare_bays|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|defender_flare_bays|FRIGATE|3	0	Instead grants: When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <builtIn>8</builtIn> decoy flares, at most once every <hl>10</hl> seconds.
+integrable|defender_flare_bays|FRIGATE|1	0	<good>20%</good> increased damage to missiles.
+integrable|defender_flare_bays|FRIGATE|2	0	<good>20%</good> increased damage to fighters.
+integrable|defender_flare_bays|FRIGATE|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|defender_flare_bays|FRIGATE|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|defender_flare_bays|FRIGATE|5	0	Instead grants: When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <builtIn>8</builtIn> decoy flares, at most once every <hl>10</hl> seconds.
 integrable|defender_flare_bays|DESTROYER|0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>6</good> decoy flares, at most once every <hl>10</hl> seconds.
-integrable|defender_flare_bays|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|defender_flare_bays|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|defender_flare_bays|DESTROYER|3	0	Instead grants: When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <builtIn>8</builtIn> decoy flares, at most once every <hl>10</hl> seconds.
+integrable|defender_flare_bays|DESTROYER|1	0	<good>20%</good> increased damage to missiles.
+integrable|defender_flare_bays|DESTROYER|2	0	<good>20%</good> increased damage to fighters.
+integrable|defender_flare_bays|DESTROYER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|defender_flare_bays|DESTROYER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|defender_flare_bays|DESTROYER|5	0	Instead grants: When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <builtIn>8</builtIn> decoy flares, at most once every <hl>10</hl> seconds.
 integrable|defender_flare_bays|CRUISER|0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>6</good> decoy flares, at most once every <hl>10</hl> seconds.
-integrable|defender_flare_bays|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|defender_flare_bays|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|defender_flare_bays|CRUISER|3	0	Instead grants: When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <builtIn>8</builtIn> decoy flares, at most once every <hl>10</hl> seconds.
+integrable|defender_flare_bays|CRUISER|1	0	<good>20%</good> increased damage to missiles.
+integrable|defender_flare_bays|CRUISER|2	0	<good>20%</good> increased damage to fighters.
+integrable|defender_flare_bays|CRUISER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|defender_flare_bays|CRUISER|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|defender_flare_bays|CRUISER|5	0	Instead grants: When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <builtIn>8</builtIn> decoy flares, at most once every <hl>10</hl> seconds.
 integrable|defender_flare_bays|CAPITAL_SHIP|0	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <good>6</good> decoy flares, at most once every <hl>10</hl> seconds.
-integrable|defender_flare_bays|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|defender_flare_bays|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|defender_flare_bays|CAPITAL_SHIP|3	0	Instead grants: When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <builtIn>8</builtIn> decoy flares, at most once every <hl>10</hl> seconds.
+integrable|defender_flare_bays|CAPITAL_SHIP|1	0	<good>20%</good> increased damage to missiles.
+integrable|defender_flare_bays|CAPITAL_SHIP|2	0	<good>20%</good> increased damage to fighters.
+integrable|defender_flare_bays|CAPITAL_SHIP|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|defender_flare_bays|CAPITAL_SHIP|4	0	<muted>When integrated, for 2 story points:</muted>
+integrable|defender_flare_bays|CAPITAL_SHIP|5	0	Instead grants: When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <builtIn>8</builtIn> decoy flares, at most once every <hl>10</hl> seconds.
 integrated|defender_flare_bays|null|0	0	<builtIn>Integrated</builtIn>
 integrated|defender_flare_bays|null|1	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <builtIn>8</builtIn> decoy flares, at most once every <hl>10</hl> seconds.
+integrated|defender_flare_bays|null|2	0	<good>20%</good> increased damage to missiles.
+integrated|defender_flare_bays|null|3	0	<good>20%</good> increased damage to fighters.
 integrated|defender_flare_bays|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|defender_flare_bays|FRIGATE|1	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <builtIn>8</builtIn> decoy flares, at most once every <hl>10</hl> seconds.
+integrated|defender_flare_bays|FRIGATE|2	0	<good>20%</good> increased damage to missiles.
+integrated|defender_flare_bays|FRIGATE|3	0	<good>20%</good> increased damage to fighters.
 integrated|defender_flare_bays|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|defender_flare_bays|DESTROYER|1	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <builtIn>8</builtIn> decoy flares, at most once every <hl>10</hl> seconds.
+integrated|defender_flare_bays|DESTROYER|2	0	<good>20%</good> increased damage to missiles.
+integrated|defender_flare_bays|DESTROYER|3	0	<good>20%</good> increased damage to fighters.
 integrated|defender_flare_bays|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|defender_flare_bays|CRUISER|1	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <builtIn>8</builtIn> decoy flares, at most once every <hl>10</hl> seconds.
+integrated|defender_flare_bays|CRUISER|2	0	<good>20%</good> increased damage to missiles.
+integrated|defender_flare_bays|CRUISER|3	0	<good>20%</good> increased damage to fighters.
 integrated|defender_flare_bays|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|defender_flare_bays|CAPITAL_SHIP|1	0	When an enemy missile within <hl>1000</hl> su homes in on this ship, this ship fires <builtIn>8</builtIn> decoy flares, at most once every <hl>10</hl> seconds.
+integrated|defender_flare_bays|CAPITAL_SHIP|2	0	<good>20%</good> increased damage to missiles.
+integrated|defender_flare_bays|CAPITAL_SHIP|3	0	<good>20%</good> increased damage to fighters.
 flavour|defensive_compact	0	Under the League's founding compact, every member world must defend whatever the League holds.
 type|defensive_compact|null|0	0	<good>20%</good> reduced damage taken while within <hl>1500</hl> su of a combat objective your side holds.
 type|defensive_compact|FRIGATE|0	0	<good>20%</good> reduced damage taken while within <hl>1500</hl> su of a combat objective your side holds.
