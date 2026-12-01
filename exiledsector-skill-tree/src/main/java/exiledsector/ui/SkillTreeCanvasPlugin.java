@@ -81,6 +81,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     private final TreeCamera camera = new TreeCamera();
     private final HyperspaceMode hyperspaceMode;
     private final SocketPlacement socketPlacement;
+    private final VolumeCompass volumeCompass;
     private final SchematicButtons schematicButtons;
     private final SkillTreeChrome chrome;
     private final CanvasDrag<CanvasMode> drag = new CanvasDrag<>(camera);
@@ -122,6 +123,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         TreeAllocationSession session = ScreenPerformance.phase("tree session",
                 () -> new TreeAllocationSession(member, variant, refitButton, shipNodeSearch));
         this.treeSession = session;
+        this.volumeCompass = new VolumeCompass(session::isHidden);
         this.decorations = ScreenPerformance.phase("decorations",
                 () -> ShipTreeDecorations.forActiveTree(session::isLocked, session::isConcealed, stationOrbit));
         this.nodeDrawer = ScreenPerformance.phase("node drawer", () -> SkillTreeNodeDrawer.attachedTo(session, member, panelStyle, shipNodeSearch));
@@ -271,6 +273,8 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         camera.applyStartingRootFollow(treeSession, followingStartingRoot);
         CanvasMode mode = mode();
         dropStaleGesture(mode);
+        volumeCompass.advance(amount, volumeCompassWanted(mode), canvasPosition, viewport(),
+                (centreX, centreY, iconRadius) -> blocksVolumeCompassIcon(mode, centreX, centreY, iconRadius));
         if (keyboardPans(mode) && !tutorial.isRunning()) {
             KeyboardPan.advance(camera, amount);
         }
@@ -336,6 +340,22 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
 
     private boolean pointerLive() {
         return mouseKnown && tutorial.pointerReaches(mouseX, mouseY);
+    }
+
+    private boolean volumeCompassWanted(CanvasMode mode) {
+        return mode == CanvasMode.TREE && !tutorial.isRunning() && !treeSession.isChoicePickerOpen() && socketPlacement.placingItem() == null
+                && VolumeCompass.altHeld();
+    }
+
+    private boolean blocksVolumeCompassIcon(CanvasMode mode, float centreX, float centreY, float iconRadius) {
+        for (int corner = 0; corner < 4; corner++) {
+            float x = centreX + (corner % 2 == 0 ? -iconRadius : iconRadius);
+            float y = centreY + (corner < 2 ? -iconRadius : iconRadius);
+            if (chrome.contains(canvasPosition, mode, x, y) || shipList.contains(x, y)) {
+                return true;
+            }
+        }
+        return chrome.contains(canvasPosition, mode, centreX, centreY) || shipList.contains(centreX, centreY);
     }
 
     private boolean keyboardPans(CanvasMode mode) {
@@ -580,7 +600,9 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     }
 
     private void handleTreeEvent(InputEventAPI event, CanvasMode mode) {
-        if (event.isRMBDownEvent() && canvasPosition.containsEvent(event) && travelledThroughWormholeAt(mode, event.getX(), event.getY())) {
+        if (event.isLMBDownEvent() && canvasPosition.containsEvent(event) && travelledToVolumeAt(event.getX(), event.getY())) {
+            event.consume();
+        } else if (event.isRMBDownEvent() && canvasPosition.containsEvent(event) && travelledThroughWormholeAt(mode, event.getX(), event.getY())) {
             event.consume();
         } else if (event.isRMBDownEvent() && canvasPosition.containsEvent(event) && emptySocketAt(mode, event.getX(), event.getY())) {
             event.consume();
@@ -602,6 +624,20 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
             return false;
         }
         return treeTargetAt(x, y) instanceof SkillNode node && travelThroughWormhole(node);
+    }
+
+    private boolean travelledToVolumeAt(float x, float y) {
+        VolumeCompass.Destination destination = volumeCompass.destinationAt(x, y);
+        if (destination == null) {
+            return false;
+        }
+        treeSession.cancelIntegrationHold();
+        drag.release();
+        gesture.clear();
+        stopFollowing();
+        camera.panTo(destination.treeX(), destination.treeY());
+        SkillTreeSounds.wormholeJumped();
+        return true;
     }
 
     private boolean emptySocketAt(CanvasMode mode, float x, float y) {
@@ -775,7 +811,8 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         decorations.renderBehindTree(decorationScene);
         boolean pointerOverTree = pointerLive && !chrome.contains(canvasPosition, mode, mouseX, mouseY) && !shipList.contains(mouseX, mouseY);
         boolean shipHovered = pointerOverTree && mode.hoversTree() && exoshipView.shipContains(viewport, mouseX, mouseY);
-        boolean treeHovered = pointerOverTree && mode.hoversTree() && !shipHovered;
+        VolumeCompass.Destination hoveredVolume = pointerOverTree ? volumeCompass.destinationAt(mouseX, mouseY) : null;
+        boolean treeHovered = pointerOverTree && mode.hoversTree() && !shipHovered && hoveredVolume == null;
         exoshipView.setHovered(shipHovered);
         TreeLayers layers = exoshipView.layers(viewport, alphaMult * treeAlpha).withStation(stationView.layer());
         stationView.setHovered(treeHovered && layers.station().isStation(nodeDrawer.hoveredNode()));
@@ -798,6 +835,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         if (hyperspaceMode.isActive()) {
             hyperspaceMode.render(viewport, alphaMult, pointerOverTree, mouseX, mouseY);
         }
+        volumeCompass.render(alphaMult, hoveredVolume);
         chrome.render(canvasPosition, mode, pointerX, pointerY, alphaMult, craftingBenchDimProgress);
         tutorial.render(canvasPosition, mouseX, mouseY, alphaMult);
         boolean nodeTooltipShown = !camera.isDragging() && pointerLive && treeHovered;
@@ -808,6 +846,9 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         }
         if (!camera.isDragging() && pointerLive) {
             chrome.renderTooltips(canvasPosition, mode, mouseX, mouseY, alphaMult);
+        }
+        if (!camera.isDragging()) {
+            volumeCompass.renderTooltip(hoveredVolume, mouseX, mouseY, alphaMult);
         }
         templateUi.renderModals(canvasPosition, mouseX, mouseY, alphaMult);
         schematicButtons.renderDialogs(canvasPosition, mouseX, mouseY, alphaMult);

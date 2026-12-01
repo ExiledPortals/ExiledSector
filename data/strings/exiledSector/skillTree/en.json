@@ -225,6 +225,7 @@
     "ui.levelBar.levelWithUnused.other": "Level {level}  ({free} unused points)",
     "ui.search.placeholder": "Search nodes...",
     "ui.tutorial.replayBody": "Replays the skill tree tutorial.",
+    "ui.volumeCompass.travel": "Click to travel to the {volume}",
     "ui.tutorial.skillTree.welcome.title": "Welcome",
     "ui.tutorial.skillTree.welcome.body": "Every ship in your fleet has its own skill tree. Nodes allocated here affect only this ship.",
     "ui.tutorial.skillTree.root.title": "Your Root",

@@ -1,0 +1,88 @@
+package exiledsector.ui;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class VolumeCompassLayoutTest {
+
+    private static final ScreenRect CANVAS = new ScreenRect(0f, 0f, 1000f, 600f);
+    private static final float ICON_RADIUS = 30f;
+    private static final float ICON_GAP = 10f;
+    private static final VolumeCompassLayout.IconBlocker NOTHING_BLOCKS = (x, y, radius) -> false;
+
+    @Test
+    void pointersSitOnTheScreenEdgeFacingTheirVolume() {
+        List<VolumeCompassLayout.Pointer<String>> pointers = place(NOTHING_BLOCKS, heading("east", 5000f, 300f), heading("north", 500f, 4000f));
+
+        VolumeCompassLayout.Pointer<String> east = pointer(pointers, "east");
+        assertEquals(1000f - ICON_RADIUS - ICON_GAP, east.x(), 0.01f);
+        assertEquals(300f, east.y(), 0.01f);
+        assertEquals(-90f, east.angleDegrees(), 0.01f);
+        VolumeCompassLayout.Pointer<String> north = pointer(pointers, "north");
+        assertEquals(600f - ICON_RADIUS - ICON_GAP, north.y(), 0.01f);
+        assertEquals(0f, north.angleDegrees(), 0.01f);
+    }
+
+    @Test
+    void volumesAlreadyOnScreenGetNoPointer() {
+        assertTrue(place(NOTHING_BLOCKS, heading("visible", 700f, 400f)).isEmpty());
+    }
+
+    @Test
+    void theNearerOfTwoVolumesInOneDirectionKeepsThePointer() {
+        List<VolumeCompassLayout.Pointer<String>> pointers = place(NOTHING_BLOCKS, heading("far", 9000f, 310f), heading("near", 3000f, 300f));
+
+        assertEquals(1, pointers.size());
+        assertEquals("near", pointers.get(0).target());
+    }
+
+    @Test
+    void pointersNeverOverlap() {
+        List<VolumeCompassLayout.Pointer<String>> pointers = place(NOTHING_BLOCKS, heading("a", 5000f, 300f), heading("b", 5000f, 900f),
+                heading("c", 5000f, 1500f), heading("d", 5000f, -400f), heading("e", -3000f, 300f), heading("f", 500f, -5000f));
+
+        for (int first = 0; first < pointers.size(); first++) {
+            for (int second = first + 1; second < pointers.size(); second++) {
+                float dx = pointers.get(first).x() - pointers.get(second).x();
+                float dy = pointers.get(first).y() - pointers.get(second).y();
+                assertTrue(Math.sqrt(dx * dx + dy * dy) >= ICON_RADIUS * 2f + ICON_GAP);
+            }
+        }
+        assertTrue(pointers.size() >= 4);
+    }
+
+    @Test
+    void pointersStepInwardOffPanelsAlongTheirHeading() {
+        VolumeCompassLayout.IconBlocker rightPanel = (x, y, radius) -> x + radius > 800f;
+
+        VolumeCompassLayout.Pointer<String> east = place(rightPanel, heading("east", 5000f, 300f)).get(0);
+
+        assertTrue(east.x() + ICON_RADIUS <= 800f);
+        assertEquals(300f, east.y(), 0.01f);
+    }
+
+    @Test
+    void popGrowsFromNothingAndOvershootsBeforeSettling() {
+        assertEquals(0f, VolumeCompass.pop(0f), 0.0001f);
+        assertEquals(1f, VolumeCompass.pop(1f), 0.0001f);
+        assertTrue(VolumeCompass.pop(0.8f) > 1f);
+    }
+
+    @SafeVarargs
+    private static List<VolumeCompassLayout.Pointer<String>> place(VolumeCompassLayout.IconBlocker blocker,
+                                                                   VolumeCompassLayout.Heading<String>... headings) {
+        return VolumeCompassLayout.place(List.of(headings), CANVAS, ICON_RADIUS, ICON_GAP, blocker);
+    }
+
+    private static VolumeCompassLayout.Heading<String> heading(String volume, float screenX, float screenY) {
+        return new VolumeCompassLayout.Heading<>(volume, screenX, screenY);
+    }
+
+    private static VolumeCompassLayout.Pointer<String> pointer(List<VolumeCompassLayout.Pointer<String>> pointers, String volume) {
+        return pointers.stream().filter(pointer -> pointer.target().equals(volume)).findFirst().orElseThrow();
+    }
+}

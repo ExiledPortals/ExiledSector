@@ -275,6 +275,7 @@
     "ui.levelBar.levelWithUnused.other": "等级{level}  （{free}点未使用）",
     "ui.search.placeholder": "搜索节点...",
     "ui.tutorial.replayBody": "重新播放技能树教程。",
+    "ui.volumeCompass.travel": "点击前往{volume}",
     "ui.tutorial.skillTree.welcome.title": "欢迎",
     "ui.tutorial.skillTree.welcome.body": "舰队中的每艘舰船都有自己的技能树。在这里分配的节点只影响这艘舰船。",
     "ui.tutorial.skillTree.root.title": "你的起点",

@@ -10,6 +10,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class TreeFactionColoursTest {
 
@@ -27,5 +28,17 @@ class TreeFactionColoursTest {
         assertEquals(colours.get("pirates"), colours.get("pirate_raiders"));
         assertEquals(255, colours.get("pirates").getAlpha());
         assertFalse(colours.containsKey("hegemony"));
+    }
+
+    @Test
+    void aVolumeTakesItsFirstKnownFactionsColourBeforeItsStars() {
+        List<Star> stars = List.of(new Star("luddic_star", 0f, 0f, 400f, "star_yellow", "#ffcc00", SkillTags.treeTags(List.of("luddic"))),
+                new Star("core_star", 0f, 0f, 400f, "star_white", "#ffffff", SkillTags.treeTags(List.of("core"))));
+        Map<String, List<String>> factions = Map.of("luddic", List.of("luddic_church", "luddic_path"), "core", List.of());
+        Map<String, Color> factionColours = Map.of("luddic_path", new Color(10, 200, 20, 100));
+
+        assertEquals(new Color(10, 200, 20), TreeFactionColours.volumeColour("luddic", factions::get, factionColours::get, stars, type -> null));
+        assertEquals(Color.WHITE, TreeFactionColours.volumeColour("core", factions::get, factionColours::get, stars, type -> null));
+        assertNull(TreeFactionColours.volumeColour("threat", volume -> List.of(), factionColours::get, stars, type -> null));
     }
 }
