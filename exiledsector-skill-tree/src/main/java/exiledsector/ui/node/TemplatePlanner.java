@@ -3,6 +3,7 @@ package exiledsector.ui.node;
 import exiledsector.skills.AllocationPath;
 import exiledsector.skills.IntegratedNodes;
 import exiledsector.skills.ResearchStationNodes;
+import exiledsector.skills.RespecPlan;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;
@@ -168,6 +169,23 @@ final class TemplatePlanner {
         ShipTrees.deallocate(planData, node);
         integrationMarks.remove(node.getId());
         return true;
+    }
+
+    boolean removeWithDependents(SkillNode node) {
+        if (!isPlannedOnly(node)) {
+            return false;
+        }
+        boolean removedAny = false;
+        for (SkillNode step : RespecPlan.of(planData, SkillTree.topology(), allocator.satisfiedRootId(), node)) {
+            if (!planData.isAllocated(step.getId())) {
+                continue;
+            }
+            if (!remove(step)) {
+                break;
+            }
+            removedAny = true;
+        }
+        return removedAny;
     }
 
     boolean canToggleIntegrationMark(SkillNode node) {

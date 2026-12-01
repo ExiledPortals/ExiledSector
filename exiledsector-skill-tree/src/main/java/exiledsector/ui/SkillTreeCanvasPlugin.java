@@ -727,7 +727,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         if (socketPlacement.placeInto(node)) {
             return;
         }
-        if (ctrlDown && shiftDown && treeSession.isAllocated(node)) {
+        if (ctrlDown && shiftDown && treeSession.isAllocatedOrPlanned(node)) {
             treeSession.respec(node);
             return;
         }

@@ -252,6 +252,10 @@ public final class TreeAllocationSession {
         return allocator.data().isAllocated(node.getId());
     }
 
+    public boolean isAllocatedOrPlanned(SkillNode node) {
+        return planner.isActive() ? planner.snapshot().skillData().isAllocated(node.getId()) : isAllocated(node);
+    }
+
     public boolean isHidden(SkillNode node) {
         return node != null && viewSnapshot().isHidden(node);
     }
@@ -641,8 +645,12 @@ public final class TreeAllocationSession {
     }
 
     public boolean respec(SkillNode node) {
-        if (isBusy() || planner.isActive()) {
+        if (isBusy()) {
             return false;
+        }
+        if (planner.isActive()) {
+            respecPlanned(node);
+            return true;
         }
         List<SkillNode> respecPlan = allocator.respecPlan(node);
         if (respecPlan.isEmpty()) {
@@ -657,6 +665,15 @@ public final class TreeAllocationSession {
         }
         afterAllocationChange(allocatedBefore, node);
         return true;
+    }
+
+    private void respecPlanned(SkillNode node) {
+        choicePickerNode = null;
+        if (planner.removeWithDependents(node)) {
+            planChanged(node, false);
+        } else {
+            SkillTreeSounds.refused();
+        }
     }
 
     private boolean removeForRespec(SkillNode node) {
