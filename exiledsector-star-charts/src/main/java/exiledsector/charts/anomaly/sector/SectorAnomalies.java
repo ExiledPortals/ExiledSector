@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class SectorAnomalies {
 
-    public static final boolean DEFAULT_ON = true;
+    public static final boolean DEFAULT_ON = false;
     static final String HEADER_ID = "exiledSector_sectorAnomaliesHeader";
     static final String HEADER_KEY = "settings.starCharts.sectorAnomaly.header";
     static final List<SectorAnomaly> BUILT_IN = List.of(ExcavationSectorSites.INSTANCE, AnomalousDebrisSectorFields.INSTANCE,
@@ -136,6 +136,11 @@ public final class SectorAnomalies {
     public static void useForTests(List<SectorAnomaly> testAnomalies) {
         anomalies = List.copyOf(testAnomalies);
         TOGGLES.clear();
+        enableAllForTests();
+    }
+
+    public static void enableAllForTests() {
+        anomalies.forEach(anomaly -> TOGGLES.put(anomaly.anomalyId(), true));
     }
 
     public static void setEnabledForTests(String anomalyId, boolean on) {

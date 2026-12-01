@@ -55,6 +55,7 @@ class SpatialBreachSectorBreachesTest {
     void setUp() {
         mockSector = new MockSector();
         when(mockSector.sector.getSeedString()).thenReturn("seed");
+        SectorAnomalies.enableAllForTests();
     }
 
     @AfterEach
