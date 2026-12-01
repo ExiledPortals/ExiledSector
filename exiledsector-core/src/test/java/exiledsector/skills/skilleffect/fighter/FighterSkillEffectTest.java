@@ -9,6 +9,8 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.loading.WingRole;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
+import exiledsector.skills.skilleffect.weapon.CriticalHits;
+import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,10 +19,13 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class FighterSkillEffectTest {
@@ -184,5 +189,22 @@ class FighterSkillEffectTest {
 
         assertEquals(0f, armor.getPercentMod(), EPSILON);
         assertEquals(10f, cells[0][0], EPSILON);
+    }
+
+    @Test
+    void strikecraftCriticalEffectsGoOnTheLaunchedFighterAndGiveItTheCriticalStrikeListener() {
+        StatBonus chance = realDynamicMod(CriticalHits.Stat.CHANCE.key(WeaponScope.ALL));
+        StatBonus multiplier = realDynamicMod(CriticalHits.Stat.DAMAGE_BONUS.key(WeaponScope.ALL));
+        ShipAPI fighter = mock(ShipAPI.class);
+        when(fighter.getMutableStats()).thenReturn(stats);
+
+        FighterSkillEffect.FIGHTER_CRITICAL_STRIKE_CHANCE_FLAT.applyToFighterSpawnedByShip(fighter, mock(ShipAPI.class), "flat", 1f);
+        FighterSkillEffect.FIGHTER_CRITICAL_STRIKE_CHANCE_PERCENT.applyToFighterSpawnedByShip(fighter, mock(ShipAPI.class), "percent", 3f);
+        FighterSkillEffect.FIGHTER_CRITICAL_STRIKE_MULTIPLIER_FLAT.applyToFighterSpawnedByShip(fighter, mock(ShipAPI.class), "multiplier", 6f);
+
+        assertEquals(1f, chance.getFlatBonus(), EPSILON);
+        assertEquals(3f, chance.getPercentMod(), EPSILON);
+        assertEquals(6f, multiplier.getFlatBonus(), EPSILON);
+        verify(fighter, atLeastOnce()).addListener(any());
     }
 }

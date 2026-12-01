@@ -586,6 +586,12 @@ effect|BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|12.5	0	<good>+12.5%</good> to cri
 effect|BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|100.0	0	<good>+100%</good> to critical strike chance with beam weapons.
 effect|BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|-10.0	0	<bad>-10%</bad> to critical strike chance with beam weapons.
 effect|BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|-12.5	0	<bad>-12.5%</bad> to critical strike chance with beam weapons.
+effect|BEAM_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT|1.0	0	<good>+1%</good> to critical strike multiplier with beam weapons.
+effect|BEAM_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT|10.0	0	<good>+10%</good> to critical strike multiplier with beam weapons.
+effect|BEAM_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT|12.5	0	<good>+12.5%</good> to critical strike multiplier with beam weapons.
+effect|BEAM_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT|100.0	0	<good>+100%</good> to critical strike multiplier with beam weapons.
+effect|BEAM_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT|-10.0	0	<bad>-10%</bad> to critical strike multiplier with beam weapons.
+effect|BEAM_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT|-12.5	0	<bad>-12.5%</bad> to critical strike multiplier with beam weapons.
 effect|BEAM_WEAPON_DAMAGE_FLAT|1.0	0	<good>+1</good> to beam weapon damage.
 effect|BEAM_WEAPON_DAMAGE_FLAT|10.0	0	<good>+10</good> to beam weapon damage.
 effect|BEAM_WEAPON_DAMAGE_FLAT|12.5	0	<good>+12.5</good> to beam weapon damage.
@@ -1612,6 +1618,24 @@ effect|FIGHTER_CREW_LOSS_PERCENT|12.5	1	Strikecraft launched from this ship have
 effect|FIGHTER_CREW_LOSS_PERCENT|100.0	1	Strikecraft launched from this ship have <good>100%</good> increased pilot casualties.
 effect|FIGHTER_CREW_LOSS_PERCENT|-10.0	1	Strikecraft launched from this ship have <bad>10%</bad> reduced pilot casualties.
 effect|FIGHTER_CREW_LOSS_PERCENT|-12.5	1	Strikecraft launched from this ship have <bad>12.5%</bad> reduced pilot casualties.
+effect|FIGHTER_CRITICAL_STRIKE_CHANCE_FLAT|1.0	0	Strikecraft launched from this ship have <good>+1%</good> to critical strike chance.
+effect|FIGHTER_CRITICAL_STRIKE_CHANCE_FLAT|10.0	0	Strikecraft launched from this ship have <good>+10%</good> to critical strike chance.
+effect|FIGHTER_CRITICAL_STRIKE_CHANCE_FLAT|12.5	0	Strikecraft launched from this ship have <good>+12.5%</good> to critical strike chance.
+effect|FIGHTER_CRITICAL_STRIKE_CHANCE_FLAT|100.0	0	Strikecraft launched from this ship have <good>+100%</good> to critical strike chance.
+effect|FIGHTER_CRITICAL_STRIKE_CHANCE_FLAT|-10.0	0	Strikecraft launched from this ship have <bad>-10%</bad> to critical strike chance.
+effect|FIGHTER_CRITICAL_STRIKE_CHANCE_FLAT|-12.5	0	Strikecraft launched from this ship have <bad>-12.5%</bad> to critical strike chance.
+effect|FIGHTER_CRITICAL_STRIKE_CHANCE_PERCENT|1.0	0	Strikecraft launched from this ship have <good>1%</good> increased critical strike chance.
+effect|FIGHTER_CRITICAL_STRIKE_CHANCE_PERCENT|10.0	0	Strikecraft launched from this ship have <good>10%</good> increased critical strike chance.
+effect|FIGHTER_CRITICAL_STRIKE_CHANCE_PERCENT|12.5	0	Strikecraft launched from this ship have <good>12.5%</good> increased critical strike chance.
+effect|FIGHTER_CRITICAL_STRIKE_CHANCE_PERCENT|100.0	0	Strikecraft launched from this ship have <good>100%</good> increased critical strike chance.
+effect|FIGHTER_CRITICAL_STRIKE_CHANCE_PERCENT|-10.0	0	Strikecraft launched from this ship have <bad>10%</bad> reduced critical strike chance.
+effect|FIGHTER_CRITICAL_STRIKE_CHANCE_PERCENT|-12.5	0	Strikecraft launched from this ship have <bad>12.5%</bad> reduced critical strike chance.
+effect|FIGHTER_CRITICAL_STRIKE_MULTIPLIER_FLAT|1.0	0	Strikecraft launched from this ship have <good>+1%</good> to critical strike multiplier.
+effect|FIGHTER_CRITICAL_STRIKE_MULTIPLIER_FLAT|10.0	0	Strikecraft launched from this ship have <good>+10%</good> to critical strike multiplier.
+effect|FIGHTER_CRITICAL_STRIKE_MULTIPLIER_FLAT|12.5	0	Strikecraft launched from this ship have <good>+12.5%</good> to critical strike multiplier.
+effect|FIGHTER_CRITICAL_STRIKE_MULTIPLIER_FLAT|100.0	0	Strikecraft launched from this ship have <good>+100%</good> to critical strike multiplier.
+effect|FIGHTER_CRITICAL_STRIKE_MULTIPLIER_FLAT|-10.0	0	Strikecraft launched from this ship have <bad>-10%</bad> to critical strike multiplier.
+effect|FIGHTER_CRITICAL_STRIKE_MULTIPLIER_FLAT|-12.5	0	Strikecraft launched from this ship have <bad>-12.5%</bad> to critical strike multiplier.
 effect|FIGHTER_DAMAGE_TAKEN_MULT|1.0	1	Strikecraft launched from this ship have <good>1%</good> more damage taken.
 effect|FIGHTER_DAMAGE_TAKEN_MULT|10.0	1	Strikecraft launched from this ship have <good>10%</good> more damage taken.
 effect|FIGHTER_DAMAGE_TAKEN_MULT|12.5	1	Strikecraft launched from this ship have <good>12.5%</good> more damage taken.
@@ -2992,6 +3016,12 @@ effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|12.5	0	<good>+12.5%</g
 effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|100.0	0	<good>+100%</good> to critical strike chance with non-beam energy weapons.
 effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|-10.0	0	<bad>-10%</bad> to critical strike chance with non-beam energy weapons.
 effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT|-12.5	0	<bad>-12.5%</bad> to critical strike chance with non-beam energy weapons.
+effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT|1.0	0	<good>+1%</good> to critical strike multiplier with non-beam energy weapons.
+effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT|10.0	0	<good>+10%</good> to critical strike multiplier with non-beam energy weapons.
+effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT|12.5	0	<good>+12.5%</good> to critical strike multiplier with non-beam energy weapons.
+effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT|100.0	0	<good>+100%</good> to critical strike multiplier with non-beam energy weapons.
+effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT|-10.0	0	<bad>-10%</bad> to critical strike multiplier with non-beam energy weapons.
+effect|NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT|-12.5	0	<bad>-12.5%</bad> to critical strike multiplier with non-beam energy weapons.
 effect|NON_BEAM_ENERGY_WEAPON_DAMAGE_FLAT|1.0	0	<good>+1</good> to non-beam energy weapon damage.
 effect|NON_BEAM_ENERGY_WEAPON_DAMAGE_FLAT|10.0	0	<good>+10</good> to non-beam energy weapon damage.
 effect|NON_BEAM_ENERGY_WEAPON_DAMAGE_FLAT|12.5	0	<good>+12.5</good> to non-beam energy weapon damage.

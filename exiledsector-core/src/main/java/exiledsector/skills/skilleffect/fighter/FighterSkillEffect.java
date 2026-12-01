@@ -29,6 +29,7 @@ import exiledsector.skills.skilleffect.defense.ArmorCells;
 import exiledsector.skills.skilleffect.logistics.LogisticsSkillEffect;
 import exiledsector.skills.skilleffect.onhit.RiftStrike;
 import exiledsector.skills.skilleffect.onhit.RiftStrikeListener;
+import exiledsector.skills.skilleffect.weapon.CriticalHits;
 import exiledsector.skills.skilleffect.weapon.RiftExplosionDamageListener;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
@@ -147,6 +148,9 @@ public enum FighterSkillEffect implements BackedSkillEffect {
     },
     FIGHTER_ARMOR_PERCENT(RoleStat.ARMOR),
     FIGHTER_SHIELD_DAMAGE_TAKEN_PERCENT(RoleStat.SHIELD_DAMAGE_TAKEN),
+    FIGHTER_CRITICAL_STRIKE_CHANCE_FLAT(new StrikecraftCritical(StatMode.FLAT, CriticalHits.Stat.CHANCE)),
+    FIGHTER_CRITICAL_STRIKE_CHANCE_PERCENT(new StrikecraftCritical(StatMode.PERCENT, CriticalHits.Stat.CHANCE)),
+    FIGHTER_CRITICAL_STRIKE_MULTIPLIER_FLAT(new StrikecraftCritical(StatMode.FLAT, CriticalHits.Stat.DAMAGE_BONUS)),
     FIGHTER_DAMAGE_TAKEN_MULT(RoleStat.DAMAGE_TAKEN),
     STRIKECRAFT_GAIN_AFFINITY_BONUSES {
         @Override

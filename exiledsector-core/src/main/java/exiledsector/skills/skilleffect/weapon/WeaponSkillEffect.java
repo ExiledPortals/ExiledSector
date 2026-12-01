@@ -142,6 +142,8 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
     BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.BEAM, CriticalHits.Stat.CHANCE)),
     MISSILE_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.MISSILE, CriticalHits.Stat.CHANCE)),
     CRITICAL_STRIKE_MULTIPLIER_FLAT(critical(FLAT, WeaponScope.ALL, CriticalHits.Stat.DAMAGE_BONUS)),
+    NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT(critical(FLAT, WeaponScope.NON_BEAM_ENERGY, CriticalHits.Stat.DAMAGE_BONUS)),
+    BEAM_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT(critical(FLAT, WeaponScope.BEAM, CriticalHits.Stat.DAMAGE_BONUS)),
     CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT(critical(FLAT, WeaponScope.ALL, CriticalHits.Stat.CHANCE_AGAINST_HELPLESS)),
     CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT(listener(CriticalHitListener.HARD_FLUX_VENT_PERCENT_KEY, CriticalHitListener.class,
             CriticalHitListener::new)),
