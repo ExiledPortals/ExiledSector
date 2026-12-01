@@ -18665,7 +18665,7 @@
 			"color": "#5f62cd",
 			"overlayPath": "graphics/exiledSector/scenery/logos/na_nightcross_logo.png",
 			"overlaySize": 1,
-			"overlayAlpha": 0.5,
+			"overlayAlpha": 0.12,
 			"overlayColor": "#ffffff",
 			"tags": [
 				"nightcross"
