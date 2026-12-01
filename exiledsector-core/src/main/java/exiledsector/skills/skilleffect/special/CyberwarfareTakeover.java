@@ -17,7 +17,9 @@ final class CyberwarfareTakeover {
 
     static final String CYBERWARFARE_SKILL = "sotf_cyberwarfare";
     static final String JUBILANT_TECH_SIREN_SKILL = "sotf_jubilantsiren";
-    static final String COOLDOWN_AND_PENETRATION_STAT = "sotf_cyberwarfarecdmult";
+    static final String COOLDOWN_STAT = "sotf_cyberwarfarecdmult";
+    static final String PENETRATION_STAT = "sotf_cyberwarfarepenmult";
+    static final String COOLDOWN_REFRESH_KEY = "sotf_cyberwarfare_refresh";
     static final String RANGE_VISUAL_KEY = "sotf_cyberwarfare_auravisual";
     static final List<CyberwarfareAttack> SOTF_ATTACKS = List.of(CyberwarfareAttack.SHIP_INTRUSION, CyberwarfareAttack.FIGHTER_OVERRIDE);
     static final float RANGE_BASE_ALPHA = 0.25f;
@@ -106,7 +108,15 @@ final class CyberwarfareTakeover {
     }
 
     static float cooldownMult(ShipAPI ship) {
-        return ship.getMutableStats().getDynamic().getValue(COOLDOWN_AND_PENETRATION_STAT, 1f);
+        return ship.getMutableStats().getDynamic().getValue(COOLDOWN_STAT, 1f);
+    }
+
+    static float penetrationMult(ShipAPI ship) {
+        return ship.getMutableStats().getDynamic().getValue(PENETRATION_STAT, 1f);
+    }
+
+    static boolean consumeCooldownRefresh(ShipAPI ship) {
+        return ship.getCustomData().remove(COOLDOWN_REFRESH_KEY) != null;
     }
 
     static void updateRangeCircle(ShipAPI ship, float hackRange) {

@@ -21,7 +21,7 @@ import java.util.function.Predicate;
 public final class SecretsOfTheFrontierCompat {
 
     public static final String MOD_ID = "secretsofthefrontier";
-    public static final List<String> TESTED_VERSIONS = List.of("0.15.1");
+    public static final List<String> TESTED_VERSIONS = List.of("0.15.1", "0.15.3a");
     public static final CompatTarget TARGET = new CompatTarget("Secrets of the Frontier", List.of(MOD_ID), TESTED_VERSIONS,
             SecretsOfTheFrontierCompat::missingFeatures);
     static final String FLASHBACK_ENCOUNTER_CLASS = "data.scripts.campaign.plugins.amemory.SotfAMemoryFEContext";

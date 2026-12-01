@@ -4,6 +4,9 @@ import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -44,6 +47,17 @@ class CyberwarfareTakeoverTest {
                 captainedBy(CyberwarfareTakeover.CYBERWARFARE_SKILL, CyberwarfareTakeover.JUBILANT_TECH_SIREN_SKILL));
 
         assertTrue(takeover.handsBack(CyberwarfareAttack.SHIP_INTRUSION));
+    }
+
+    @Test
+    void aBreachingWarpRefreshIsConsumedOnce() {
+        ShipAPI ship = captainedBy(CyberwarfareTakeover.CYBERWARFARE_SKILL);
+        Map<String, Object> customData = new HashMap<>();
+        customData.put(CyberwarfareTakeover.COOLDOWN_REFRESH_KEY, true);
+        when(ship.getCustomData()).thenReturn(customData);
+
+        assertTrue(CyberwarfareTakeover.consumeCooldownRefresh(ship));
+        assertFalse(CyberwarfareTakeover.consumeCooldownRefresh(ship));
     }
 
     @Test

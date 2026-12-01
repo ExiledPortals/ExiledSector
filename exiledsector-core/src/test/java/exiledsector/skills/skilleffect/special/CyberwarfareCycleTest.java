@@ -16,9 +16,15 @@ import static org.mockito.Mockito.when;
 class CyberwarfareCycleTest {
 
     private static ShipAPI ship(float sotfCooldownMult) {
+        return ship(sotfCooldownMult, 1f);
+    }
+
+    private static ShipAPI ship(float sotfCooldownMult, float sotfPenetrationMult) {
         ShipAPI ship = mock(ShipAPI.class);
         MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS);
-        when(stats.getDynamic().getValue(anyString(), anyFloat())).thenReturn(sotfCooldownMult);
+        when(stats.getDynamic().getValue(anyString(), anyFloat())).thenReturn(1f);
+        when(stats.getDynamic().getValue(CyberwarfareTakeover.COOLDOWN_STAT, 1f)).thenReturn(sotfCooldownMult);
+        when(stats.getDynamic().getValue(CyberwarfareTakeover.PENETRATION_STAT, 1f)).thenReturn(sotfPenetrationMult);
         when(ship.getMutableStats()).thenReturn(stats);
         when(ship.getId()).thenReturn("ship");
         return ship;
@@ -36,13 +42,13 @@ class CyberwarfareCycleTest {
     }
 
     @Test
-    void onlyTheTakenOverSotfAttacksReadSotfsCooldownStat() {
-        ShipAPI ship = ship(0.5f);
+    void onlyTheTakenOverSotfAttacksReadSotfsCooldownAndPenetrationStats() {
+        ShipAPI ship = ship(0.5f, 1.3f);
 
         assertEquals(35f, new CyberwarfareCycle(CyberwarfareAttack.MAKESHIFT_SUITE, ship, 0f).cooldown(ship, 0f), 1e-6f);
         assertEquals(17.5f, new CyberwarfareCycle(CyberwarfareAttack.SHIP_INTRUSION, ship, 0f).cooldown(ship, 0f), 1e-6f);
         assertEquals(1f, new CyberwarfareCycle(CyberwarfareAttack.MAKESHIFT_SUITE, ship, 0f).penetration(ship), 1e-6f);
-        assertEquals(0.5f, new CyberwarfareCycle(CyberwarfareAttack.SHIP_INTRUSION, ship, 0f).penetration(ship), 1e-6f);
+        assertEquals(1.3f, new CyberwarfareCycle(CyberwarfareAttack.SHIP_INTRUSION, ship, 0f).penetration(ship), 1e-6f);
     }
 
     @Test

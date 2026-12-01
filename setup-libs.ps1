@@ -3,8 +3,7 @@ $ErrorActionPreference = "Stop"
 $starsectorCore       = "E:\Dev\Starsector-0.98.5a-RC9\starsector-core"
 $oldestStarsectorCore = "E:\Dev\Starsector\starsector-core"
 $oldestGameVersion    = "0.98a-RC8"
-$devMods              = "E:\Dev\Starsector\mods"
-$sourceMods           = "C:\Games\Starsector\mods"
+$sourceMods           = "E:\Dev\Starsector\mods"
 $libs                 = Join-Path $PSScriptRoot "libs"
 $oldestGameLibs       = Join-Path $libs $oldestGameVersion
 
@@ -58,16 +57,4 @@ foreach ($modName in $libJars.Keys) {
 }
 
 Write-Host "Copied compile-time jars into $libs"
-
-foreach ($modName in @("LazyLib", "MagicLib", "LunaLib")) {
-    $src = Join-Path $sourceMods $modName
-    $dst = Join-Path $devMods $modName
-    if (Test-Path $dst) {
-        Write-Host "$modName already present in dev mods folder, skipping."
-    } else {
-        Copy-Item -Path $src -Destination $dst -Recurse -Force
-        Write-Host "Copied $modName into $devMods"
-    }
-}
-
 Write-Host "Done."

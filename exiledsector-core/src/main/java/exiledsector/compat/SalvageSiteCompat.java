@@ -30,14 +30,14 @@ public final class SalvageSiteCompat {
     }
 
     public static final List<Source> SOURCES = List.of(
-            new Source("Random Assortment of Things", RandomAssortmentCompat.MOD_ID, List.of("3.3.1")),
+            new Source("Random Assortment of Things", RandomAssortmentCompat.MOD_ID, List.of("3.3.1", "3.4.1")),
             new Source("Industrial Evolution", IndustrialEvolutionCompat.MOD_ID, List.of("4.1.b")),
             new Source("Knights of Ludd", "knights_of_ludd", List.of("1.4.0")),
-            new Source("Secrets of the Frontier", "secretsofthefrontier", List.of("0.15.1")),
+            new Source("Secrets of the Frontier", "secretsofthefrontier", List.of("0.15.1", "0.15.3a")),
             new Source("Arthr's Ships n Shit", "arthrships", List.of("0.100-dev")),
             new Source("What We Left Behind", "niko_morePlanetaryConditions", List.of("4.5.3")),
             new Source("Ship Mastery System", "shipmasterysystem", List.of("2.0.8")),
-            new Source("Unthemed Weapons Collection", "unthemedweapons", List.of("0.7.4")),
+            new Source("Unthemed Weapons Collection", "unthemedweapons", List.of("0.7.4", "0.7.6")),
             new Source("DIY Planets", "diyplanets", List.of("1.0.30")),
             new Source("Ashes of the Domain: Vaults of Knowledge", "aotd_vok", List.of("5.0.7", "6.0.0")));
 

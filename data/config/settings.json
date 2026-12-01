@@ -9,6 +9,7 @@
 		"exiledSector_breachLightningPlugin":"exiledsector.charts.anomaly.breach.BreachLightningPlugin",
 		"exiledSector_shaftBattlePlugin":"exiledsector.charts.anomaly.excavation.ExcavationBattlePlugin",
 		"exiledSector_scarCombatPlugin":"exiledsector.charts.officer.scar.ScarCombatPlugin",
+		"exiledSector_absoluteMovementCompatPlugin":"exiledsector.compat.AbsoluteMovementCompat",
 	},
 	"ruleCommandPackages":[
 		"exiledsector.charts.run",

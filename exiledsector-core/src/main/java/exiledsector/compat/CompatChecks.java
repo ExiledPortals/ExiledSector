@@ -28,7 +28,7 @@ public final class CompatChecks {
 
     public static List<CompatTarget> coreTargets() {
         List<CompatTarget> targets = new ArrayList<>(List.of(SecondInCommandCompat.TARGET, RandomAssortmentCompat.TARGET, GraphicsLibCompat.TARGET,
-                ExoticaCompat.TARGET, SecretsOfTheFrontierCompat.TARGET, IndustrialEvolutionHeldShips.TARGET));
+                ExoticaCompat.TARGET, SecretsOfTheFrontierCompat.TARGET, IndustrialEvolutionHeldShips.TARGET, AbsoluteMovementCompat.TARGET));
         targets.addAll(SalvageSiteCompat.targets());
         return targets;
     }

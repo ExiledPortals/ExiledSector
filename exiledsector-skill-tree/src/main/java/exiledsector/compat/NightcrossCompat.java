@@ -8,7 +8,7 @@ import java.util.List;
 public final class NightcrossCompat {
 
     public static final String MOD_ID = "Nightcross";
-    public static final List<String> TESTED_VERSIONS = List.of("2.1.5", "2.1.6", "2.1.7");
+    public static final List<String> TESTED_VERSIONS = List.of("2.1.5", "2.1.6", "2.1.7", "2.2.2");
     public static final List<String> REQUIRED_HULL_MOD_IDS = List.of("nightcrosstargeting", "na_tidalgrid",
             "na_hardlightmatrix", "na_hardlightmatrix2", "na_energizedarmor", "na_stargazerstars", "na_stargazerhullmod",
             "na_plasmaaggregator", "na_superconductingconduits", "na_stargazerdiss", "na_stargazerheal", "na_stargazerrage",

@@ -46,6 +46,7 @@ vice_missile_microforge,missleracks; missile_autoloader,Emergent Threats
 vice_modular_bolt_coherer,coherer; vice_adaptive_pulse_resonator,Emergent Threats
 vice_modular_fleet_override,vice_fleet_override,Emergent Threats
 vice_onslaught_hull,hbi,Emergent Threats
+vice_political_officer,vice_ai_subsystem_integration,Emergent Threats
 vice_unified_targeting_core,dedicated_targeting_core; targetingunit; advancedcore; distributed_fire_control; tw_optimized_targeting_core,Emergent Threats
 ix_aquilon_microforge,missleracks; missile_autoloader,Emergent Threats: IX Revival
 ix_carrier_gunships,dedicated_targeting_core,Emergent Threats: IX Revival
@@ -94,6 +95,7 @@ na_hardlightmatrix,extendedshieldemitter; adaptiveshields,Nightcross Armory
 na_hardlightmatrix2,extendedshieldemitter; adaptiveshields,Nightcross Armory
 na_stargazerstars,fragment_swarm; secondary_fabricator; fragment_coordinator; shrouded_lens; shrouded_mantle; shrouded_thunderhead; na_stargazerhullmod,Nightcross Armory
 na_tidalgrid,adaptive_coils,Nightcross Armory
+singletoncarrier,converted_hangar,Postmodern Carriers
 rat_abyssal_threat,fragment_swarm; secondary_fabricator; fragment_coordinator; shrouded_lens; shrouded_mantle; shrouded_thunderhead,Random Assortment of Things
 rat_apheidas_hullmod,fragment_swarm; secondary_fabricator; fragment_coordinator; shrouded_lens; shrouded_mantle; shrouded_thunderhead,Random Assortment of Things
 rat_exogrid_overload,safetyoverrides,Random Assortment of Things

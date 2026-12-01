@@ -78,6 +78,7 @@ public final class IntrusionListener extends ShipCombatListener implements Advan
         if (takeoverCheck.advance(amount)) {
             checkTakeover();
         }
+        refreshOnSotfRequest();
         float scaledAmount = amount * engine.getTimeMult().getModifiedValue();
         for (CyberwarfareCycle cycle : cycles) {
             cycle.tickTargetSearch(amount);
@@ -89,6 +90,21 @@ public final class IntrusionListener extends ShipCombatListener implements Advan
         cycles.removeIf(cycle -> takeover.handsBack(cycle.attack()));
         for (CyberwarfareAttack attack : takeover.takeOver(this::wantsToRun)) {
             cycles.add(new CyberwarfareCycle(attack, ownerShip, magnitude(COOLDOWN_PERCENT_KEY)));
+        }
+    }
+
+    void refreshOnSotfRequest() {
+        boolean runsSotfAttack = false;
+        for (CyberwarfareCycle cycle : cycles) {
+            runsSotfAttack |= CyberwarfareTakeover.SOTF_ATTACKS.contains(cycle.attack());
+        }
+        if (!runsSotfAttack || !CyberwarfareTakeover.consumeCooldownRefresh(ownerShip)) {
+            return;
+        }
+        for (CyberwarfareCycle cycle : cycles) {
+            if (CyberwarfareTakeover.SOTF_ATTACKS.contains(cycle.attack())) {
+                cycle.makeReady();
+            }
         }
     }
 
