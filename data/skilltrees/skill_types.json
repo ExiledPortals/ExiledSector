@@ -11009,6 +11009,44 @@
 			]
 		},
 		{
+			"id": "adaptive_drone_bay",
+			"name": "Adaptive Drone Bay",
+			"icon": "graphics/exiledSector/tree/emergent_threats/vice_adaptive_drone_bay.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "CONVERTED_HANGAR_FIGHTER_BAYS_FLAT",
+					"magnitude": 1
+				},
+				{
+					"effect": "MAX_COMBAT_READINESS_WITH_CREWED_WINGS_FLAT",
+					"magnitude": -100
+				}
+			],
+			"requiredHullSizes": [
+				"DESTROYER",
+				"CRUISER",
+				"CAPITAL_SHIP"
+			],
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "hullmod",
+					"id": "vice_adaptive_drone_bay"
+				}
+			],
+			"phantomHullMods": [
+				"vice_adaptive_drone_bay"
+			],
+			"flavour": "This AI-designed adaptive subsystem converts the ship's shuttle bay into a combat drone bay with its own high-capacity microforge. It can only operate unpiloted drones.",
+			"tags": [
+				"strikecraft",
+				"req_no_strikecraft_bays",
+				"req_non_phase_hull",
+				"station_subsystem"
+			]
+		},
+		{
 			"id": "adaptive_emitter_diodes",
 			"name": "Adaptive Emitter Diodes",
 			"icon": "graphics/exiledSector/tree/emergent_threats/vice_adaptive_emitter_diodes.png",
@@ -11078,6 +11116,35 @@
 			"tags": [
 				"strikecraft",
 				"req_strikecraft_bays",
+				"station_subsystem"
+			]
+		},
+		{
+			"id": "adaptive_gravity_drive",
+			"name": "Adaptive Gravity Drive",
+			"icon": "graphics/exiledSector/tree/emergent_threats/vice_adaptive_gravity_drive.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "REPLACE_SYSTEM_WITH_FLEET_JUMP",
+					"magnitude": 1
+				}
+			],
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "hullmod",
+					"id": "vice_adaptive_gravity_drive"
+				}
+			],
+			"phantomHullMods": [
+				"vice_adaptive_gravity_drive"
+			],
+			"flavour": "This AI-designed adaptive subsystem converts a short-range phase skimmer into a gravity drive, able to carry the ship and all of its strike craft a significant distance after a long activation sequence.",
+			"tags": [
+				"mobility",
+				"ship_system",
+				"req_phase_skimmer",
 				"station_subsystem"
 			]
 		},

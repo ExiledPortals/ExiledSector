@@ -9,6 +9,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.impl.hullmods.ConvertedHangar;
 import com.fs.starfarer.api.loading.WingRole;
+import exiledsector.compat.EmergentThreatsSubsystems;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.CombatGate;
@@ -250,6 +251,21 @@ public enum FighterSkillEffect implements BackedSkillEffect {
         @Override
         public StyledText deallocationWarning(float magnitude) {
             return FIGHTER_BAYS_FLAT.deallocationWarning(magnitude);
+        }
+    },
+    MAX_COMBAT_READINESS_WITH_CREWED_WINGS_FLAT {
+        @Override
+        public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
+            if (EmergentThreatsSubsystems.hasCrewedWing(stats.getVariant())) {
+                stats.getMaxCombatReadiness().modifyFlat(modId, magnitude / 100f, Translation.gameText("modifier.shipSkillTree"));
+            } else {
+                stats.getMaxCombatReadiness().unmodifyFlat(modId);
+            }
+        }
+
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.signed(this, magnitude).styled();
         }
     },
     STRIKECRAFT_OP_DEPLOYMENT_COST_FLAT {

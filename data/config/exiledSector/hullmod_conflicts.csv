@@ -33,6 +33,7 @@ asm_amorphous_alloy,armoredweapons; frontshield; heavyarmor,Emergent Threats
 asm_munitions_regulator,magazines,Emergent Threats
 orr_damper_field,frontshield,Emergent Threats
 vice_adaptive_drive_field,augmentedengines,Emergent Threats
+vice_adaptive_drone_bay,converted_hangar; converted_fighterbay; roider_fighterClamps,Emergent Threats
 vice_adaptive_emitter_diodes,advancedoptics; high_scatter_amp; vice_laser_collimator,Emergent Threats
 vice_adaptive_entropy_arrester,autorepair,Emergent Threats
 vice_adaptive_pulse_resonator,coherer,Emergent Threats

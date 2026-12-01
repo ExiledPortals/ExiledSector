@@ -1448,9 +1448,12 @@
     "effect.AUGMENTED_INERTIAL_PROJECTILE_SPEED_PERCENT": "装有增强系统的舰体，射弹速度还会提高，幅度为基于航速的伤害加成的<good>{value}%</good>。",
     "effect.AUGMENTED_SYSTEM_REGEN_PERCENT": "装有增强系统的舰体，舰船系统充能恢复速度提高<good>{value}%</good>。",
     "effect.REPLACE_SYSTEM_WITH_CONCORD_SHIFT": "将本舰的舰船系统替换为<hl>协和相移</hl>。",
+    "effect.REPLACE_SYSTEM_WITH_FLEET_JUMP": "将本舰的舰船系统替换为<hl>舰队跃迁</hl>。",
 
     "effect.FIGHTER_BAYS_FLAT.warning": "取消分配后，其提供的机库中的战机联队将退回你的货舱。",
     "effect.CONVERTED_HANGAR_FIGHTER_BAYS_FLAT": "机库数量<good>+{value}</good>，另加巨型机库提供的额外机库。",
+    "effect.MAX_COMBAT_READINESS_WITH_CREWED_WINGS_FLAT.more": "装配有人驾驶的战机联队时，最大战备值<good>+{value}%</good>。",
+    "effect.MAX_COMBAT_READINESS_WITH_CREWED_WINGS_FLAT.less": "装配有人驾驶的战机联队时，最大战备值<bad>-{value}%</bad>。",
     "effect.STRIKECRAFT_OP_DEPLOYMENT_COST_FLAT.more": "战机联队每占用<hl>{op}</hl>点装配点，部署点与恢复所需补给<good>+{value}</good>，至少<good>+{value}</good>。每次部署损失的战备值随之增加。",
     "effect.STRIKECRAFT_OP_DEPLOYMENT_COST_FLAT.less": "战机联队每占用<hl>{op}</hl>点装配点，部署点与恢复所需补给<bad>-{value}</bad>，至少<bad>-{value}</bad>。每次部署损失的战备值随之减少。",
     "effect.FIGHTER_REPLACEMENT_RATE_MULT.slower": "战机补充率的衰减与恢复速度减慢<bad>{value}%</bad>。",

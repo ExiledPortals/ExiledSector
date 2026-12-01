@@ -963,9 +963,12 @@
     "effect.AUGMENTED_INERTIAL_PROJECTILE_SPEED_PERCENT": "On hulls with Augmented Systems, also grants increased projectile speed equal to <good>{value}%</good> of the speed-based damage bonus.",
     "effect.AUGMENTED_SYSTEM_REGEN_PERCENT": "On hulls with Augmented Systems, <good>{value}%</good> increased ship system charge regeneration.",
     "effect.REPLACE_SYSTEM_WITH_CONCORD_SHIFT": "Replaces the ship's system with <hl>Concord Shift</hl>.",
+    "effect.REPLACE_SYSTEM_WITH_FLEET_JUMP": "Replaces the ship's system with <hl>Fleet Jump</hl>.",
 
     "effect.FIGHTER_BAYS_FLAT.warning": "Unallocating it returns any strikecraft wing in the bay it adds to your cargo.",
     "effect.CONVERTED_HANGAR_FIGHTER_BAYS_FLAT": "<good>+{value}</good> to number of strikecraft bays, plus any extra bays from Vast Hangar.",
+    "effect.MAX_COMBAT_READINESS_WITH_CREWED_WINGS_FLAT.more": "<good>+{value}%</good> to maximum combat readiness while a crewed strikecraft wing is fitted.",
+    "effect.MAX_COMBAT_READINESS_WITH_CREWED_WINGS_FLAT.less": "<bad>-{value}%</bad> to maximum combat readiness while a crewed strikecraft wing is fitted.",
     "effect.STRIKECRAFT_OP_DEPLOYMENT_COST_FLAT.more": "<good>+{value}</good> to deployment points and supplies to recover for every <hl>{op}</hl> ordnance points of strikecraft wings, at least <good>+{value}</good>. Combat readiness lost per deployment rises with it.",
     "effect.STRIKECRAFT_OP_DEPLOYMENT_COST_FLAT.less": "<bad>-{value}</bad> to deployment points and supplies to recover for every <hl>{op}</hl> ordnance points of strikecraft wings, at least <bad>-{value}</bad>. Combat readiness lost per deployment falls with it.",
     "effect.FIGHTER_REPLACEMENT_RATE_MULT.slower": "The strikecraft replacement rate both decays and recovers <bad>{value}%</bad> more slowly.",

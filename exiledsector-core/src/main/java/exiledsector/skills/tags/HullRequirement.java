@@ -1,6 +1,7 @@
 package exiledsector.skills.tags;
 
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
+import exiledsector.compat.EmergentThreatsSubsystems;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.data.EnumKeys;
 import exiledsector.skills.ShipFacts;
@@ -15,7 +16,8 @@ public enum HullRequirement {
     NON_PHASE_HULL("req_non_phase_hull", shipFacts -> !shipFacts.phaseHull()),
     SYSTEM_CHARGES("req_system_charges", ShipFacts::limitedSystemCharges),
     MODULES("req_modules", ShipFacts::hasModules),
-    PHASE_CONCORD("req_phase_concord", shipFacts -> SecretsOfTheFrontierCompat.hasPhaseConcord(shipFacts.hasFixedHullMod()));
+    PHASE_CONCORD("req_phase_concord", shipFacts -> SecretsOfTheFrontierCompat.hasPhaseConcord(shipFacts.hasFixedHullMod())),
+    PHASE_SKIMMER("req_phase_skimmer", shipFacts -> EmergentThreatsSubsystems.takesGravityDrive(shipFacts.hullId(), shipFacts.hasFixedHullMod()));
 
     private static final Map<String, HullRequirement> BY_TAG = EnumKeys.index(values(), HullRequirement::tag);
 

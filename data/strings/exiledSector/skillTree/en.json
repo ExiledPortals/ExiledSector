@@ -47,6 +47,7 @@
     "node.requires.req_system_charges": "Can only be allocated on ships whose ship system or defense system uses charges.",
     "node.requires.req_modules": "Can only be allocated on ships with modules.",
     "node.requires.req_phase_concord": "Can only be allocated on ships with a Phase Concord.",
+    "node.requires.req_phase_skimmer": "Can only be allocated on ships with a Phase Skimmer, or on select Emergent Threats ships.",
     "node.requires.req_front_shield": "Can only be allocated on ships with a front shield.",
     "node.requires.req_omni_shield": "Can only be allocated on ships with an omni shield.",
     "node.block.wrongHullSize": "This node can't be allocated on this hull size.",
