@@ -70,6 +70,7 @@ class AnomalousDebrisSectorFieldsTest {
                 .put("scopes", "hull_item").put("lines", "HULL_PERCENT:15:15").put("name", "Revenant")));
         Engrams.register(new JSONArray().put(new JSONObject().put("id", ENGRAM).put("name", "Engram")
                 .put("modifier", "HULL_PERCENT_ANOMALOUS_DEBRIS").put("item_types", "hull_item").put("min_tier", "1").put("weight", "1")));
+        SectorAnomalies.enableAllForTests();
     }
 
     @AfterEach
