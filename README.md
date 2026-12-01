@@ -400,7 +400,18 @@ You can find me on various Starsector Discords or by direct message @portals_
 
 ## Credits
 
-A big thank you to Spectros for his help and permission to create the Navarchy of Tania volume, to Lukas04 for letting me build the Exo-Tech and Abyss volumes from Random Assortment of Things, to YukiM for the same in Nightcross Armory, to Kissa Mies and SirHartley for LOST_SECTOR, to PureTilt for letting me turn More HullMods' hull mods into nodes, to vicegrip for the same with Emergent Threats and to vicegrip and Inventor Raccoon for Emergent Threats: IX Revival, the mod behind the IX Battlegroup volume. The loot alert sounds are from Path of Exile and are copyright Grinding Gear Games. [CREDITS.md](CREDITS.md) lists every borrowed file, who made it and the terms it's used under.
+A big thank you to:
+
+- Spectros, for his help and permission to create the Navarchy of Tania volume.
+- Lukas04, for letting me build the Exo-Tech and Abyss volumes from Random Assortment of Things.
+- YukiM, for the same in Nightcross Armory.
+- Kissa Mies and SirHartley, for LOST_SECTOR.
+- PureTilt, for letting me turn More HullMods' hull mods into nodes.
+- vicegrip, for the same with Emergent Threats.
+- vicegrip and Inventor Raccoon, for Emergent Threats: IX Revival, the mod behind the IX Battlegroup volume.
+- Inventor Raccoon, for letting me build the Melodic and Dustkeeper volumes from Secrets of the Frontier.
+
+The loot alert sounds are from Path of Exile and are copyright Grinding Gear Games. [CREDITS.md](CREDITS.md) lists every borrowed file, who made it and the terms it's used under.
 
 ## License
 
