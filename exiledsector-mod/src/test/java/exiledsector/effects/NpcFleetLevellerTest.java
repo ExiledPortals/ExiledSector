@@ -558,7 +558,7 @@ class NpcFleetLevellerTest {
         FleetMemberAPI near = member("near", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(near), location, new Vector2f(100f, 0f));
         when(location.getFleets()).thenReturn(List.of(nearFleet));
-        NpcFleetSweepScript script = new NpcFleetSweepScript();
+        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> 0L);
         script.advance(0f);
         Mockito.clearInvocations(nearFleet.getMemoryWithoutUpdate());
 
@@ -573,7 +573,7 @@ class NpcFleetLevellerTest {
         List<FleetMemberAPI> members = new ArrayList<>(List.of(first));
         CampaignFleetAPI nearFleet = fleet("near-fleet", members, location, new Vector2f(100f, 0f));
         when(location.getFleets()).thenReturn(List.of(nearFleet));
-        NpcFleetSweepScript script = new NpcFleetSweepScript();
+        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> 0L);
         script.advance(0f);
         FleetMemberAPI joined = member("joined", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         members.add(joined);
@@ -588,7 +588,7 @@ class NpcFleetLevellerTest {
         FleetMemberAPI near = member("near", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(near), location, new Vector2f(100f, 0f));
         when(location.getFleets()).thenReturn(List.of(nearFleet));
-        NpcFleetSweepScript script = new NpcFleetSweepScript();
+        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> 0L);
         script.advance(0f);
         String treeTag = NpcTreeTag.find(near.getVariant());
         ShipVariantAPI swappedVariant = statefulVariant(new LinkedHashSet<>(), new ArrayList<>());
@@ -610,7 +610,7 @@ class NpcFleetLevellerTest {
         FleetMemberAPI near = member("near", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(near), location, new Vector2f(100f, 0f));
         when(location.getFleets()).thenReturn(List.of(nearFleet));
-        NpcFleetSweepScript script = new NpcFleetSweepScript();
+        NpcFleetSweepScript script = new NpcFleetSweepScript(() -> 0L);
         lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", NpcTreeConfig.ENABLED_FIELD_ID)).thenReturn(false);
         script.advance(0f);
         assertNull(NpcTreeTag.find(near.getVariant()));
