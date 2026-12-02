@@ -1,5 +1,6 @@
 package exiledsector.items.custody;
 
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemFixtures;
@@ -27,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 class SocketCustodyTest {
 
@@ -74,6 +76,21 @@ class SocketCustodyTest {
         Item item = install("ship-a");
 
         assertEquals(Map.of(item.id(), new SocketCustody.Installation("ship-a", "socket")), SocketCustody.installations(ships));
+    }
+
+    @Test
+    void heldItemsPairEachInstallationWithWhereItsShipIsAndLeaveMissingShipsLost() {
+        Item stored = install("ship-stored");
+        Item missing = install("ship-missing");
+        FleetMemberAPI storedShip = mock(FleetMemberAPI.class);
+        ShipPlace storage = ShipPlace.stored(storedShip, "Storage", "Jangala");
+
+        Map<String, HeldItem> held = SocketCustody.heldItems(ships, Map.of("ship-stored", storage));
+
+        assertEquals(new HeldItem(new SocketCustody.Installation("ship-stored", "socket"), storage), held.get(stored.id()));
+        assertTrue(held.get(stored.id()).transferable());
+        assertEquals(HeldItem.Reach.LOST, held.get(missing.id()).reach());
+        assertEquals("ship-missing", held.get(missing.id()).shipId());
     }
 
     @Test

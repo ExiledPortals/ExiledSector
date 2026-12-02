@@ -13,6 +13,8 @@
     "schematic.tooltip.chartMode": "LunaLib设置中已启用星图进度，因此无法使用此物品。",
     "schematic.tooltip.storage": "打开船体物品仓库或船体升级面板会把它从货舱移入仓库。",
     "framework.sectionNeeds": "{type}（需要{requirement}）",
+    "framework.transfer.locked": "需先解锁此舰的{type}舱段才能安装{name}。",
+    "framework.transfer.needs": "{name}需要此舰满足{requirement}。",
     "framework.panel.title": "船体升级",
     "framework.confirm.title": "使用{name}？",
     "framework.confirm.body.other": "这艘舰船将拥有{points}/{max}点船体升级点数。图纸将被消耗。你目前拥有{count}份图纸。",

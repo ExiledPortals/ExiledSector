@@ -13,6 +13,8 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemStore;
 import exiledsector.items.hull.ShipSection;
+import exiledsector.items.custody.HeldItem;
+import exiledsector.items.custody.HeldItemTransfer;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.skills.ShipSections;
 import exiledsector.ui.decoration.InspectedShip;
@@ -26,6 +28,7 @@ import exiledsector.ui.socket.HullUpgradePanel;
 import exiledsector.ui.socket.PatternShipPortraits;
 import exiledsector.ui.socket.ItemStoragePanel;
 import exiledsector.ui.socket.CraftingBench;
+import exiledsector.ui.socket.HeldItemText;
 import exiledsector.ui.socket.SocketPanelPlacement;
 import exiledsector.ui.socket.SocketPanelTab;
 import exiledsector.ui.socket.StoragePlacement;
@@ -124,6 +127,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
 
     private void startEditing() {
         sectionEditor = new SectionEditor(member, variant, refitButton);
+        storage.offerTransfersTo(sectionEditor.shipId(), heldItem -> null);
         sectionsDisplay = new SectionsDisplay(hostPanel, sectionEditor);
         patternEditor = new PatternEditor(member, sectionEditor);
         sectionsDisplay.refreshIfChanged();
@@ -442,12 +446,32 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             return;
         }
         if (storage.target() != null) {
-            if (!sectionEditor.installInSection(storage.target(), item)) {
+            if (storage.offered(item)) {
+                transferInto(storage.target(), item);
+            } else if (!sectionEditor.installInSection(storage.target(), item)) {
                 SkillTreeSounds.refused();
             }
             return;
         }
         storage.startPlacing(item);
+    }
+
+    private void transferInto(ShipSection section, Item item) {
+        HeldItem heldItem = storage.heldItem(item);
+        HeldItemTransfer.Outcome outcome = SectionTransfer.intoSection(sectionEditor, section, item, heldItem);
+        String text = HeldItemText.outcome(outcome, item, heldItem);
+        if (!outcome.result().moved()) {
+            SkillTreeSounds.refused();
+            if (text != null && storage.isOpen()) {
+                storage.panel().showRefusal(text);
+            }
+            return;
+        }
+        storage.stopPlacing();
+        storage.refresh(sectionEditor.revision());
+        if (text != null && storage.isOpen()) {
+            storage.panel().showNotice(text);
+        }
     }
 
     private String placingHint(Item item) {
@@ -514,6 +538,10 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
         }
         ShipSection section = sectionsDisplay.sections().get(sectionIndex).section();
         Item placingItem = storage.placingItem();
+        if (placingItem != null && storage.offered(placingItem)) {
+            transferInto(section, placingItem);
+            return;
+        }
         if (placingItem != null) {
             if (HullItem.fits(placingItem, section) && sectionEditor.installInSection(section, placingItem)) {
                 storage.stopPlacing();

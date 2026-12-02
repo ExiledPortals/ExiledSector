@@ -10,9 +10,13 @@ import exiledsector.items.ItemKind;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTypes;
+import exiledsector.items.custody.HeldItem;
+import exiledsector.items.custody.HeldItemTransfer;
 import exiledsector.items.subroutine.SubroutineRadius;
+import exiledsector.ui.node.HeldSocketEditor;
 import exiledsector.ui.node.NodeSearch;
 import exiledsector.ui.node.TreeAllocationSession;
+import exiledsector.ui.socket.HeldItemText;
 import exiledsector.ui.socket.SocketPanelPlacement;
 import exiledsector.ui.socket.ItemStoragePanel;
 import exiledsector.ui.socket.StoragePlacement;
@@ -166,7 +170,9 @@ final class SocketPlacement {
             return false;
         }
         clearRefusal();
-        if (treeSession.installInSocket(node, placingItem)) {
+        if (storage.offered(placingItem)) {
+            transferInto(node, placingItem);
+        } else if (treeSession.installInSocket(node, placingItem)) {
             stopPlacing();
             refresh();
         } else {
@@ -174,6 +180,26 @@ final class SocketPlacement {
             showRefusal(node, placingItem);
         }
         return true;
+    }
+
+    private void transferInto(SkillNode socket, Item item) {
+        HeldItem heldItem = storage.heldItem(item);
+        HeldItemTransfer.Outcome outcome = treeSession.transferIntoSocket(socket, item, heldItem);
+        String text = HeldItemText.outcome(outcome, item, heldItem);
+        if (!outcome.result().moved()) {
+            SkillTreeSounds.refused();
+            if (text != null && storage.isOpen()) {
+                storage.panel().showRefusal(text);
+            }
+            return;
+        }
+        if (storage.placingItem() != null) {
+            stopPlacing();
+        }
+        refresh();
+        if (text != null && storage.isOpen()) {
+            storage.panel().showNotice(text);
+        }
     }
 
     private void showRefusal(SkillNode node, Item item) {
@@ -232,6 +258,10 @@ final class SocketPlacement {
         treeSession.closeChoicePicker();
         searchBar.unfocus();
         storage.reconcileOwnedShips();
+        storage.offerTransfersTo(treeSession.shipId(), heldItem -> {
+            HeldSocketEditor holder = HeldSocketEditor.of(heldItem);
+            return holder == null ? null : holder.unequipWarning();
+        });
         SocketPanelPlacement placement = new SocketPanelPlacement(ChromeMetrics.EDGE_MARGIN, PANEL_TOP, ItemStoragePanel.WIDTH,
                 sidePanelHeight(canvasPosition, shipCard), false);
         ItemStoragePanel storagePanel = ItemStoragePanel.openSocketItems(hostPanel, placement, storage.shipNames(), new ItemStoragePanel.Listener() {
@@ -321,7 +351,9 @@ final class SocketPlacement {
             return false;
         }
         clearRefusal();
-        if (treeSession.installInSocket(targetSocket, item)) {
+        if (storage.offered(item)) {
+            transferInto(targetSocket, item);
+        } else if (treeSession.installInSocket(targetSocket, item)) {
             refresh();
         } else if (treeSession.socketRefusal(targetSocket, item) != null) {
             SkillTreeSounds.refused();

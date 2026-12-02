@@ -226,6 +226,14 @@ final class NodeAllocator {
         return root == null ? null : root.getId();
     }
 
+    String shipId() {
+        return fleetMember.getId();
+    }
+
+    int opCostPerNode() {
+        return SkillNodeOpCost.perNode(fleetMember.getHullSpec());
+    }
+
     private boolean isStartingRoot(SkillNode node) {
         SkillNode root = startingRootSupplier.get();
         return root != null && node.getId().equals(root.getId());

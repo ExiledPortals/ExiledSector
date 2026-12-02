@@ -1,20 +1,26 @@
 package exiledsector.ui.socket;
 
-import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.items.Item;
+import exiledsector.items.custody.HeldItem;
+import exiledsector.items.custody.HeldItemTransfer;
+import exiledsector.items.custody.ShipPlace;
 import exiledsector.items.custody.SocketCustody;
+import exiledsector.persistence.ShipSkillDataManager;
 
 import java.util.Map;
 import java.util.function.Function;
 
-public final class StoragePlacement<T> {
+public final class StoragePlacement<T> implements ItemStoragePanel.TransferOffer {
 
     private final Function<Item, String> placingHint;
     private ItemStoragePanel storagePanel;
     private Item placingItem;
     private T target;
     private int storageRevision = Integer.MIN_VALUE;
-    private Map<String, FleetMemberAPI> ownedShips = Map.of();
+    private Map<String, ShipPlace> shipPlaces = Map.of();
+    private Map<String, HeldItem> heldItems;
+    private String transferTargetShipId;
+    private Function<HeldItem, String> unequipWarning = heldItem -> null;
 
     public StoragePlacement(Function<Item, String> placingHint) {
         this.placingHint = placingHint;
@@ -37,16 +43,45 @@ public final class StoragePlacement<T> {
     }
 
     public void reconcileOwnedShips() {
-        ownedShips = SocketCustody.reconcile();
+        shipPlaces = SocketCustody.reconcilePlaces();
+        heldItems = null;
     }
 
     public Function<Item, String> shipNames() {
-        return SocketCustody.shipNames(ownedShips);
+        return SocketCustody.shipNames(SocketCustody.members(shipPlaces));
+    }
+
+    public void offerTransfersTo(String targetShipId, Function<HeldItem, String> warning) {
+        transferTargetShipId = targetShipId;
+        unequipWarning = warning;
+    }
+
+    @Override
+    public HeldItem heldItem(Item item) {
+        if (heldItems == null) {
+            heldItems = SocketCustody.heldItems(ShipSkillDataManager.all(), shipPlaces);
+        }
+        return item == null ? null : heldItems.get(item.id());
+    }
+
+    @Override
+    public boolean offered(Item item) {
+        return transferTargetShipId != null && HeldItemTransfer.offered(heldItem(item), transferTargetShipId);
+    }
+
+    @Override
+    public String unequipWarning(Item item) {
+        HeldItem heldItem = heldItem(item);
+        return heldItem == null ? null : unequipWarning.apply(heldItem);
     }
 
     public void opened(ItemStoragePanel panel, int revision) {
         storagePanel = panel;
         storageRevision = revision;
+        heldItems = null;
+        if (transferTargetShipId != null) {
+            panel.offerTransfers(this);
+        }
     }
 
     public boolean isStale(int revision) {
@@ -54,6 +89,7 @@ public final class StoragePlacement<T> {
     }
 
     public void refresh(int revision) {
+        heldItems = null;
         if (storagePanel == null) {
             return;
         }

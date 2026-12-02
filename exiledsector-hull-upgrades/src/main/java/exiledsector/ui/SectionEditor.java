@@ -3,6 +3,7 @@ package exiledsector.ui;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.items.hull.HullUpgradePoints;
@@ -15,6 +16,7 @@ import exiledsector.items.pattern.HullPatternActivity;
 import exiledsector.items.pattern.HullPatterns;
 import exiledsector.items.pattern.HullTypes;
 import exiledsector.items.schematic.RefitSchematic;
+import exiledsector.items.schematic.RefitSchematicTooltip;
 import exiledsector.items.hull.ShipSection;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSections;
@@ -121,6 +123,33 @@ final class SectionEditor {
 
     boolean removeFromSection(ShipSection section) {
         return apply(data().removeFromSection(section.id()) != null, false);
+    }
+
+    String shipId() {
+        return shipEdit.member().getId();
+    }
+
+    Item occupant(ShipSection section) {
+        return section == null ? null : ItemStore.lookup(data().getSectionItem(section.id()));
+    }
+
+    boolean accepts(ShipSection section, Item item) {
+        return isSectionUnlocked(section) && item instanceof HullItem hullItem && hullItem.canSocketInto(section, shipEdit.currentFit());
+    }
+
+    String transferRefusal(ShipSection section, Item item) {
+        if (!(item instanceof HullItem hullItem) || !hullItem.canSocketInto(section)) {
+            return Translation.msg("ui.socketStorage.transfer.noFit").arg("name", item.name()).text();
+        }
+        if (!isSectionUnlocked(section)) {
+            return Translation.msg("framework.transfer.locked").arg("name", item.name()).arg("type", section.displayName()).text();
+        }
+        String unmetRequirement = hullItem.unmetRequirement(shipEdit.currentFit());
+        if (unmetRequirement != null) {
+            return Translation.msg("framework.transfer.needs").arg("name", item.name())
+                    .arg("requirement", RefitSchematicTooltip.requirementText(unmetRequirement)).text();
+        }
+        return null;
     }
 
     String patternShipName() {
