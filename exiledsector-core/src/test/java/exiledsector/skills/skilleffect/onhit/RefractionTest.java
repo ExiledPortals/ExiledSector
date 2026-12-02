@@ -41,6 +41,15 @@ class RefractionTest {
     }
 
     @Test
+    void refractionStartsAtTheImpactPointWhenTheNextTargetIsInsideTheHitShipsShield() {
+        ShipAPI hitShip = shieldedShipAtOrigin(326f);
+
+        Vector2f origin = Refraction.origin(hitShip, new Vector2f(0f, -326f), new Vector2f(20f, -246f));
+
+        assertEquals(new Vector2f(0f, -326f), origin);
+    }
+
+    @Test
     void refractionUsesTheHullRadiusWhenTheShieldIsDown() {
         ShipAPI hitShip = mock(ShipAPI.class);
         when(hitShip.getShieldCenterEvenIfNoShield()).thenReturn(new Vector2f(0f, 0f));

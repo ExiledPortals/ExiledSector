@@ -640,6 +640,12 @@ effect|BEAM_WEAPON_HARD_FLUX_PERCENT|12.5	0	<good>12.5%</good> of beam weapon da
 effect|BEAM_WEAPON_HARD_FLUX_PERCENT|100.0	0	<good>100%</good> of beam weapon damage to shields is dealt as hard flux.
 effect|BEAM_WEAPON_HARD_FLUX_PERCENT|-10.0	0	<good>-10%</good> of beam weapon damage to shields is dealt as hard flux.
 effect|BEAM_WEAPON_HARD_FLUX_PERCENT|-12.5	0	<good>-12.5%</good> of beam weapon damage to shields is dealt as hard flux.
+effect|BEAM_WEAPON_INSTANT_TRAVEL|1.0	0	Beam weapons reach their target instantly.
+effect|BEAM_WEAPON_INSTANT_TRAVEL|10.0	0	Beam weapons reach their target instantly.
+effect|BEAM_WEAPON_INSTANT_TRAVEL|12.5	0	Beam weapons reach their target instantly.
+effect|BEAM_WEAPON_INSTANT_TRAVEL|100.0	0	Beam weapons reach their target instantly.
+effect|BEAM_WEAPON_INSTANT_TRAVEL|-10.0	0	Beam weapons reach their target instantly.
+effect|BEAM_WEAPON_INSTANT_TRAVEL|-12.5	0	Beam weapons reach their target instantly.
 effect|BEAM_WEAPON_PROJECTILE_SPEED_MULT|1.0	0	<good>1%</good> more beam weapon projectile speed.
 effect|BEAM_WEAPON_PROJECTILE_SPEED_MULT|10.0	0	<good>10%</good> more beam weapon projectile speed.
 effect|BEAM_WEAPON_PROJECTILE_SPEED_MULT|12.5	0	<good>12.5%</good> more beam weapon projectile speed.
@@ -13984,40 +13990,55 @@ type|lesser_energy_damage_resistance|CAPITAL_SHIP|0	1	<bad>3%</bad> reduced ener
 flavour|lions_gaze	0	Diktat propaganda insists that the Lion's gaze falls on every citizen at once, and the engineer-technicians of the Lion's Guard took the slogan literally. Studying the Executors they refit teaches the crew to split this ship's beams across the target and the enemy ships around it.
 flavourAutomated|lions_gaze	0	Diktat propaganda insists that the Lion's gaze falls on every citizen at once, and the engineer-technicians of the Lion's Guard took the slogan literally. The ship's core records how a Lion's Guard Executor divides its beams across a target and the ships around it, and splits its own the same way. It does not record the slogan.
 type|lions_gaze|null|0	0	Beam weapon hits split their damage evenly across the target and up to <good>1</good> additional nearby enemy ship. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+type|lions_gaze|null|1	0	Beam weapons reach their target instantly.
 type|lions_gaze|FRIGATE|0	0	Beam weapon hits split their damage evenly across the target and up to <good>1</good> additional nearby enemy ship. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+type|lions_gaze|FRIGATE|1	0	Beam weapons reach their target instantly.
 type|lions_gaze|DESTROYER|0	0	Beam weapon hits split their damage evenly across the target and up to <good>1</good> additional nearby enemy ship. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+type|lions_gaze|DESTROYER|1	0	Beam weapons reach their target instantly.
 type|lions_gaze|CRUISER|0	0	Beam weapon hits split their damage evenly across the target and up to <good>1</good> additional nearby enemy ship. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+type|lions_gaze|CRUISER|1	0	Beam weapons reach their target instantly.
 type|lions_gaze|CAPITAL_SHIP|0	0	Beam weapon hits split their damage evenly across the target and up to <good>1</good> additional nearby enemy ship. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+type|lions_gaze|CAPITAL_SHIP|1	0	Beam weapons reach their target instantly.
 integrable|lions_gaze|null|0	0	Beam weapon hits split their damage evenly across the target and up to <good>1</good> additional nearby enemy ship. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
-integrable|lions_gaze|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|lions_gaze|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|lions_gaze|null|3	0	Instead grants: Beam weapon hits split to up to <builtIn>1</builtIn> additional nearby enemy ship <builtIn>at full damage</builtIn>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+integrable|lions_gaze|null|1	0	Beam weapons reach their target instantly.
+integrable|lions_gaze|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|lions_gaze|null|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|lions_gaze|null|4	0	Instead grants: Beam weapon hits split to up to <builtIn>1</builtIn> additional nearby enemy ship <builtIn>at full damage</builtIn>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
 integrable|lions_gaze|FRIGATE|0	0	Beam weapon hits split their damage evenly across the target and up to <good>1</good> additional nearby enemy ship. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
-integrable|lions_gaze|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|lions_gaze|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|lions_gaze|FRIGATE|3	0	Instead grants: Beam weapon hits split to up to <builtIn>1</builtIn> additional nearby enemy ship <builtIn>at full damage</builtIn>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+integrable|lions_gaze|FRIGATE|1	0	Beam weapons reach their target instantly.
+integrable|lions_gaze|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|lions_gaze|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|lions_gaze|FRIGATE|4	0	Instead grants: Beam weapon hits split to up to <builtIn>1</builtIn> additional nearby enemy ship <builtIn>at full damage</builtIn>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
 integrable|lions_gaze|DESTROYER|0	0	Beam weapon hits split their damage evenly across the target and up to <good>1</good> additional nearby enemy ship. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
-integrable|lions_gaze|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|lions_gaze|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|lions_gaze|DESTROYER|3	0	Instead grants: Beam weapon hits split to up to <builtIn>1</builtIn> additional nearby enemy ship <builtIn>at full damage</builtIn>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+integrable|lions_gaze|DESTROYER|1	0	Beam weapons reach their target instantly.
+integrable|lions_gaze|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|lions_gaze|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|lions_gaze|DESTROYER|4	0	Instead grants: Beam weapon hits split to up to <builtIn>1</builtIn> additional nearby enemy ship <builtIn>at full damage</builtIn>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
 integrable|lions_gaze|CRUISER|0	0	Beam weapon hits split their damage evenly across the target and up to <good>1</good> additional nearby enemy ship. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
-integrable|lions_gaze|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|lions_gaze|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|lions_gaze|CRUISER|3	0	Instead grants: Beam weapon hits split to up to <builtIn>1</builtIn> additional nearby enemy ship <builtIn>at full damage</builtIn>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+integrable|lions_gaze|CRUISER|1	0	Beam weapons reach their target instantly.
+integrable|lions_gaze|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|lions_gaze|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|lions_gaze|CRUISER|4	0	Instead grants: Beam weapon hits split to up to <builtIn>1</builtIn> additional nearby enemy ship <builtIn>at full damage</builtIn>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
 integrable|lions_gaze|CAPITAL_SHIP|0	0	Beam weapon hits split their damage evenly across the target and up to <good>1</good> additional nearby enemy ship. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
-integrable|lions_gaze|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|lions_gaze|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|lions_gaze|CAPITAL_SHIP|3	0	Instead grants: Beam weapon hits split to up to <builtIn>1</builtIn> additional nearby enemy ship <builtIn>at full damage</builtIn>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+integrable|lions_gaze|CAPITAL_SHIP|1	0	Beam weapons reach their target instantly.
+integrable|lions_gaze|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
+integrable|lions_gaze|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
+integrable|lions_gaze|CAPITAL_SHIP|4	0	Instead grants: Beam weapon hits split to up to <builtIn>1</builtIn> additional nearby enemy ship <builtIn>at full damage</builtIn>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
 integrated|lions_gaze|null|0	0	<builtIn>Integrated</builtIn>
 integrated|lions_gaze|null|1	0	Beam weapon hits split to up to <builtIn>1</builtIn> additional nearby enemy ship <builtIn>at full damage</builtIn>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+integrated|lions_gaze|null|2	0	Beam weapons reach their target instantly.
 integrated|lions_gaze|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|lions_gaze|FRIGATE|1	0	Beam weapon hits split to up to <builtIn>1</builtIn> additional nearby enemy ship <builtIn>at full damage</builtIn>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+integrated|lions_gaze|FRIGATE|2	0	Beam weapons reach their target instantly.
 integrated|lions_gaze|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|lions_gaze|DESTROYER|1	0	Beam weapon hits split to up to <builtIn>1</builtIn> additional nearby enemy ship <builtIn>at full damage</builtIn>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+integrated|lions_gaze|DESTROYER|2	0	Beam weapons reach their target instantly.
 integrated|lions_gaze|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|lions_gaze|CRUISER|1	0	Beam weapon hits split to up to <builtIn>1</builtIn> additional nearby enemy ship <builtIn>at full damage</builtIn>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+integrated|lions_gaze|CRUISER|2	0	Beam weapons reach their target instantly.
 integrated|lions_gaze|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|lions_gaze|CAPITAL_SHIP|1	0	Beam weapon hits split to up to <builtIn>1</builtIn> additional nearby enemy ship <builtIn>at full damage</builtIn>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+integrated|lions_gaze|CAPITAL_SHIP|2	0	Beam weapons reach their target instantly.
 flavour|lions_guard_arsenal	0	Lion's Guard refits rebuild a hull around its energy mounts. Guard armorers regard missiles as an admission of poor aim.
 type|lions_guard_arsenal|null|0	0	<good>+100</good> to the base range of weapons in medium energy slots.
 type|lions_guard_arsenal|null|1	0	<bad>15%</bad> less missile weapon damage.

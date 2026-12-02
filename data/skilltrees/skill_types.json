@@ -753,12 +753,20 @@
 				{
 					"effect": "BEAM_WEAPON_SPLIT_TARGETS_FLAT",
 					"magnitude": 1
+				},
+				{
+					"effect": "BEAM_WEAPON_INSTANT_TRAVEL",
+					"magnitude": 1
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT",
+						"magnitude": 1
+					},
+					{
+						"effect": "BEAM_WEAPON_INSTANT_TRAVEL",
 						"magnitude": 1
 					}
 				]

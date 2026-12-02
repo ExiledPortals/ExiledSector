@@ -26,6 +26,7 @@ import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import exiledsector.ExiledSector;
 import exiledsector.skills.skilleffect.CsvIdList;
 import exiledsector.skills.skilleffect.DealtDamage;
+import exiledsector.skills.skilleffect.weapon.InstantBeams;
 import org.apache.log4j.Logger;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -157,6 +158,9 @@ final class WeaponDroneFactory {
         drone.getMutableStats().getHullDamageTakenMult().modifyMult(INVULNERABLE_MOD_ID, 0f);
         assignCaptain(drone, firingShip.getCaptain());
         WeaponDroneStats.mirror(firingShip.getMutableStats(), drone.getMutableStats());
+        if (InstantBeams.active(firingShip.getMutableStats())) {
+            InstantBeams.apply(drone);
+        }
     }
 
     static void assignCaptain(ShipAPI drone, PersonAPI captain) {

@@ -226,6 +226,38 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
         return resolved == null ? modifiers : resolved;
     }
 
+    public List<RolledModifier> withAddedFixedLines(List<RolledModifier> modifiers) {
+        List<RolledModifier> completed = null;
+        for (int index = 0; index < modifiers.size(); index++) {
+            RolledModifier modifier = modifiers.get(index);
+            RolledModifier withAddedLines = withAddedFixedLines(modifier);
+            if (withAddedLines != modifier) {
+                if (completed == null) {
+                    completed = new ArrayList<>(modifiers);
+                }
+                completed.set(index, withAddedLines);
+            }
+        }
+        return completed == null ? modifiers : completed;
+    }
+
+    private RolledModifier withAddedFixedLines(RolledModifier modifier) {
+        PoolEntry entry = poolEntryFor(modifier.modifierId());
+        if (entry == null || modifier.warped() || modifier.grafted()) {
+            return modifier;
+        }
+        List<RolledLine> lines = null;
+        for (ModifierLine line : entry.modifier().lines()) {
+            if (!line.canVary() && !modifier.effectNames().contains(line.effectName())) {
+                if (lines == null) {
+                    lines = new ArrayList<>(modifier.lines());
+                }
+                lines.add(new RolledLine(line.effectName(), line.roll(new Random(0L))));
+            }
+        }
+        return lines == null ? modifier : modifier.withLines(lines);
+    }
+
     public List<RolledModifier> withCurrentUniquePool(List<RolledModifier> modifiers, long seed) {
         if (!unique || keepsOneModifier()) {
             return modifiers;

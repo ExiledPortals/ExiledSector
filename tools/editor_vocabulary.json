@@ -108,6 +108,7 @@
     {"name": "BEAM_WEAPON_FLUX_COST_PERCENT", "statMode": "PERCENT", "lowerIsBetter": true},
     {"name": "BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT", "statMode": null, "lowerIsBetter": false},
     {"name": "BEAM_WEAPON_HARD_FLUX_PERCENT", "statMode": null, "lowerIsBetter": false},
+    {"name": "BEAM_WEAPON_INSTANT_TRAVEL", "statMode": null, "lowerIsBetter": false},
     {"name": "BEAM_WEAPON_PROJECTILE_SPEED_MULT", "statMode": "MULT", "lowerIsBetter": false},
     {"name": "BEAM_WEAPON_PROJECTILE_SPEED_PERCENT", "statMode": "PERCENT", "lowerIsBetter": false},
     {"name": "BEAM_WEAPON_RANGE_FLAT", "statMode": "FLAT", "lowerIsBetter": false},

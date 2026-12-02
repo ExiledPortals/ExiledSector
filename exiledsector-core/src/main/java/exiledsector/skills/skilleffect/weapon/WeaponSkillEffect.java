@@ -227,6 +227,12 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
             "stat.weaponMalfunctionChance", true)),
     PD_IGNORES_DECOY_FLARES(flag(Stats.PD_IGNORES_FLARES)),
     PD_BEST_TARGET_LEADING(flag(Stats.PD_BEST_TARGET_LEADING)),
+    BEAM_WEAPON_INSTANT_TRAVEL(flag(InstantBeams.KEY)) {
+        @Override
+        public void applyAfterShipCreation(ShipAPI ship, String modId, float magnitude) {
+            InstantBeams.apply(ship);
+        }
+    },
     PD_DAMAGE_TO_MISSILES_PERCENT(statEffect(PERCENT, stat(MutableShipStatsAPI::getDamageToMissiles),
             "stat.pointDefenseDamageToMissiles", false)),
     PD_RECLASSIFY_SMALL_WEAPONS {

@@ -122,7 +122,7 @@ class SplitBeamDronesTest {
     }
 
     @Test
-    void keepsFiringForAtLeastOneSecondAfterTheSplitStartsEvenWithoutFurtherHits() {
+    void stopsFiringAndRemovesItselfSoonAfterTheSplitStopsRefreshing() {
         CombatEngineAPI engine = mock(CombatEngineAPI.class);
         ShipAPI firingShip = liveFiringShip(1f);
         WeaponAPI droneWeapon = mock(WeaponAPI.class);
@@ -137,11 +137,11 @@ class SplitBeamDronesTest {
                     new Vector2f(100f, 0f), 0.5f);
             AdvanceableListener split = selfTickingListenerOn(drone);
 
-            split.advance(0.8f);
-            verify(droneWeapon, Mockito.atLeastOnce()).setForceFireOneFrame(true);
+            split.advance(0.2f);
+            verify(droneWeapon).setForceFireOneFrame(true);
             verify(engine, never()).removeEntity(drone);
 
-            split.advance(0.3f);
+            split.advance(0.2f);
             verify(engine).removeEntity(drone);
         }
     }
@@ -163,7 +163,7 @@ class SplitBeamDronesTest {
     }
 
     @Test
-    void aDroneKeptFiringOnlyForItsMinimumWindowDealsNoDamageOnceTheSplitStopsRefreshing() {
+    void aDroneDealsNoDamageOnceTheSplitStopsRefreshing() {
         CombatEngineAPI engine = mock(CombatEngineAPI.class);
         ShipAPI firingShip = liveFiringShip(1f);
         WeaponAPI droneWeapon = mock(WeaponAPI.class);
@@ -183,7 +183,7 @@ class SplitBeamDronesTest {
             assertEquals(0.5f, shareDealtBy(shareListener), 1e-6f);
 
             split.advance(0.2f);
-            verify(droneWeapon, Mockito.times(2)).setForceFireOneFrame(true);
+            verify(droneWeapon, Mockito.times(1)).setForceFireOneFrame(true);
             assertEquals(0f, shareDealtBy(shareListener), 1e-6f);
         }
     }
@@ -370,7 +370,7 @@ class SplitBeamDronesTest {
         withDrones(firingShip, primaryWeapon, (drones, engine) -> {
             split(drones, primaryWeapon, liveTarget(new Vector2f(500f, 0f)));
 
-            selfTickingListenerOn(drone).advance(0.75f);
+            selfTickingListenerOn(drone).advance(0.2f);
 
             verify(engine, never()).removeEntity(drone);
             verify(droneWeapon).setForceFireOneFrame(true);
