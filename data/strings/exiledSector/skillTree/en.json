@@ -163,7 +163,6 @@
     "logisticsSchematic.tooltip.body": "Raises one ship's logistics node limit by <hl>1</hl>. Ships start with a limit of {cap}. Use it from the skill tree, beside Socket Items. It is consumed.",
     "logisticsSchematic.tooltip.flavour": "Dockyard regulations ration logistics refits one hull at a time. These plans come with the exemption already stamped.",
     "nodeBlueprint.name": "{node} - Node Blueprint",
-    "nodeBlueprint.tooltip.flavour": "Work orders, salvaged schematics and margin notes from crews who have made this modification before. With them, any crew can try it on their own hull.",
     "nodeBlueprint.tooltip.effects": "Node effects",
     "nodeBlueprint.tooltip.known": "Already known",
     "nodeBlueprint.tooltip.learn": "Right-click to learn. Every ship's skill tree can then allocate this node.",

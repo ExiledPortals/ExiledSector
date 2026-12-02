@@ -191,7 +191,6 @@
     "logisticsSchematic.tooltip.body": "使一艘舰船的后勤节点上限提高<hl>1</hl>。舰船初始上限为{cap}。在技能树中插槽物品旁使用。使用后消耗。",
     "logisticsSchematic.tooltip.flavour": "船坞条例规定后勤改装一次只批一艘船体。这份图纸上的豁免章早已盖好。",
     "nodeBlueprint.name": "{node} - 节点蓝图",
-    "nodeBlueprint.tooltip.flavour": "工单、打捞来的图纸和页边笔记，出自曾做过这项改装的船员之手。有了它们，任何船员都能在自己的船体上一试。",
     "nodeBlueprint.tooltip.effects": "节点效果",
     "nodeBlueprint.tooltip.known": "已掌握",
     "nodeBlueprint.tooltip.learn": "右键点击学习。之后每艘船的技能树都能分配此节点。",

@@ -101,7 +101,6 @@ public class NodeBlueprintItemPlugin extends BaseSpecialItemPlugin {
 
     private void writeTooltip(TooltipMakerAPI tooltip, CargoTransferHandlerAPI transferHandler, Object stackSource) {
         tooltip.addTitle(getName());
-        VanillaText.addPara(tooltip, Translation.styled("nodeBlueprint.tooltip.flavour"), ItemTooltip.PAD, Misc.getGrayColor());
         SkillType nodeType = nodeType();
         if (nodeType != null) {
             ItemTooltip.addSection(tooltip, Translation.text("nodeBlueprint.tooltip.effects"), effectLines(nodeType));
