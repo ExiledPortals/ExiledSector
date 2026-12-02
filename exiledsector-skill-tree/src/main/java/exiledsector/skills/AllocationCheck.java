@@ -237,9 +237,7 @@ public final class AllocationCheck {
         if (!isConnected(node)) {
             return Verdict.refused(Refusal.NOT_CONNECTED);
         }
-        String pairedId = ShipTreeLinks.wormholePartner(data, node);
-        int slotsNeeded = pairedId != null && !data.isAllocated(pairedId) ? 2 : 1;
-        if (data.usedNodeSlots() + slotsNeeded > budget.maxAllocatedNodes()) {
+        if (ShipTrees.usedNodeSlots(data) >= budget.maxAllocatedNodes()) {
             return Verdict.refused(Refusal.NODE_CAP);
         }
         int opCost = opCostFor(node);

@@ -59,8 +59,7 @@ public final class DormantNodes {
                 continue;
             }
             String partnerId = ShipTreeLinks.wormholePartner(data, node);
-            boolean freePartnerOfAllocatedEnd = data.pairGrantedNodeIds().contains(nodeId) && data.allocatedNodeIds.contains(partnerId)
-                    && ShipTreeLinks.anchorPartner(data, nodeId) == null;
+            boolean freePartnerOfAllocatedEnd = ShipTreeLinks.isFreeWormholePartner(data, nodeId) && data.allocatedNodeIds.contains(partnerId);
             data.dormantNodeIds.remove(nodeId);
             data.release(nodeId);
             released.add(nodeId);
@@ -78,7 +77,7 @@ public final class DormantNodes {
     }
 
     private static boolean wake(ShipSkillData data, SkillNode node, String satisfiedRootId, int maxAllocatedNodes, WakeCheck wakeCheck) {
-        if (!data.isGrantFree(node.getId()) && data.usedNodeSlots() >= maxAllocatedNodes || !wakeCheck.allows(node)) {
+        if (ShipTrees.takesNodeSlot(data, node.getId()) && ShipTrees.usedNodeSlots(data) >= maxAllocatedNodes || !wakeCheck.allows(node)) {
             return false;
         }
         String nodeId = node.getId();

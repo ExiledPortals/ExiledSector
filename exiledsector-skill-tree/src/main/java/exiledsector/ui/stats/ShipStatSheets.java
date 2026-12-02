@@ -19,6 +19,7 @@ import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
 import exiledsector.effects.ResolvedTree;
 import exiledsector.skills.AllocatedSkillEffects;
 import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillTreeBonusSummary;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.ShipOpBudget;
@@ -115,7 +116,7 @@ public final class ShipStatSheets {
         List<ValueRow> rows = valueRows.computeIfAbsent(StatGroup.PROGRESSION, group -> new ArrayList<>());
         rows.add(textRow("ui.stats.level", Translation.msg("ui.stats.levelValue").arg("level", skillData.getLevel())
                 .arg("xp", Math.round(skillData.getXp())).text()));
-        rows.add(textRow("ui.stats.nodes", skillData.usedNodeSlots() + "/" + ShipLevelConfig.maxAllocatedNodes()));
+        rows.add(textRow("ui.stats.nodes", ShipTrees.usedNodeSlots(skillData) + "/" + ShipLevelConfig.maxAllocatedNodes()));
         rows.add(textRow("ui.stats.ordnancePoints", budget.usedOp + "/" + budget.totalOp));
         if (skillData.getBankedFreeAllocations() > 0) {
             rows.add(textRow("ui.stats.freeAllocationsBanked", String.valueOf(skillData.getBankedFreeAllocations())));

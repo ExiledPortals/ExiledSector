@@ -119,10 +119,11 @@ class WormholePartnersTest {
     }
 
     @Test
-    void theGateCountsTheShipsPartnerAgainstTheNodeCap() {
+    void theGateNeedsNoSlotForTheShipsPartner() {
         ShipSkillData data = linkedSocketToExit();
 
-        assertEquals(AllocationCheck.Refusal.NODE_CAP, gate(data, topology, 2).allocation(socket).refusal());
+        assertEquals(AllocationCheck.Refusal.NODE_CAP, gate(data, topology, 1).allocation(socket).refusal());
+        assertTrue(gate(data, topology, 2).allocation(socket).allowed());
     }
 
     @Test

@@ -76,7 +76,7 @@ class NpcFleetGrantTest {
         assertTrue(shipData.isFleetGranted("granted"));
         assertTrue(shipData.isAllocated("a1") && shipData.isAllocated("a2"));
         assertFalse(shipData.isAllocated("beyond"));
-        assertEquals(3, shipData.usedNodeSlots());
+        assertEquals(3, ShipTrees.usedNodeSlots(shipData));
     }
 
     @Test
@@ -89,7 +89,7 @@ class NpcFleetGrantTest {
         ShipSkillData shipData = generate(2, "granted").shipData();
 
         assertEquals(List.of(ROOT, "granted", "a1", "a2"), List.copyOf(shipData.getAllocatedNodeIds()));
-        assertEquals(3, shipData.usedNodeSlots());
+        assertEquals(3, ShipTrees.usedNodeSlots(shipData));
     }
 
     @Test

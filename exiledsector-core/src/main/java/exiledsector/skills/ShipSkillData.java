@@ -255,19 +255,6 @@ public class ShipSkillData {
         return subroutineGrantedNodeIds != null && subroutineGrantedNodeIds.contains(nodeId);
     }
 
-    public int usedNodeSlots() {
-        if (subroutineGrantedNodeIds == null || subroutineGrantedNodeIds.isEmpty()) {
-            return allocatedNodeIds.size();
-        }
-        int used = 0;
-        for (String nodeId : allocatedNodeIds) {
-            if (!subroutineGrantedNodeIds.contains(nodeId)) {
-                used++;
-            }
-        }
-        return used;
-    }
-
     public Set<String> getAllocatedNodeIds() {
         return allocatedNodeIds;
     }

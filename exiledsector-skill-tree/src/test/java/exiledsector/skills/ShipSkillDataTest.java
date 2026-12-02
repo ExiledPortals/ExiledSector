@@ -1052,12 +1052,24 @@ class ShipSkillDataTest {
     }
 
     @Test
-    void canAllocateRequiresRoomForBothEndsOfAnUnallocatedPair() {
+    void canAllocateNeedsOnlyOneSlotForAnUnallocatedPair() {
         ShipSkillData data = new ShipSkillData();
         SkillNode a = wormholeNode("wormhole_a", List.of(), "wormhole_b");
 
-        assertFalse(canAllocate(data, a, null, AMPLE_BUDGET, 1, 1));
-        assertTrue(canAllocate(data, a, null, AMPLE_BUDGET, 1, 2));
+        assertFalse(canAllocate(data, a, null, AMPLE_BUDGET, 1, 0));
+        assertTrue(canAllocate(data, a, null, AMPLE_BUDGET, 1, 1));
+    }
+
+    @Test
+    void anAllocatedWormholePairTakesOneNodeSlot() {
+        ShipSkillData data = new ShipSkillData();
+        SkillNode a = wormholeNode("wormhole_a", List.of(), "wormhole_b");
+
+        ShipTrees.allocate(data, a, 3);
+
+        assertEquals(1, ShipTrees.usedNodeSlots(data));
+        assertFalse(canAllocate(data, node("c", List.of()), null, AMPLE_BUDGET, 1, 1));
+        assertTrue(canAllocate(data, node("c", List.of()), null, AMPLE_BUDGET, 1, 2));
     }
 
     @Test
@@ -1323,7 +1335,7 @@ class ShipSkillDataTest {
     }
 
     @Test
-    void aWormholePairWhoseFreeEndCannotReturnIsReleasedWholeInsteadOfGoingOverTheCap() {
+    void theFreeEndOfAWormholePairWakesAtTheNodeCapSinceItTakesNoSlot() {
         SkillNode root = rootNode("root", List.of());
         SkillNode entrance = wormholeNode("entrance", List.of("root"), "exit");
         SkillNode exit = wormholeNode("exit", List.of("entrance"), "entrance");
@@ -1335,9 +1347,10 @@ class ShipSkillDataTest {
         ShipTrees.forgetUnknownNodes(data, Map.of("root", root, "entrance", entrance, "filler", filler), declared, Map.of());
         ShipTrees.allocate(data, filler, 3);
 
-        assertEquals(List.of("exit", "entrance"), DormantNodes.wakeDormantNodes(data, declared, 3, dormantNode -> true));
-        assertEquals(List.of("root", "filler"), List.copyOf(data.getAllocatedNodeIds()));
-        assertEquals(3, ShipTrees.getSpentOp(data, 3));
+        assertEquals(List.of(), DormantNodes.wakeDormantNodes(data, declared, 3, dormantNode -> true));
+        assertEquals(List.of("root", "entrance", "filler", "exit"), List.copyOf(data.getAllocatedNodeIds()));
+        assertEquals(3, ShipTrees.usedNodeSlots(data));
+        assertEquals(6, ShipTrees.getSpentOp(data, 3));
     }
 
     @Test

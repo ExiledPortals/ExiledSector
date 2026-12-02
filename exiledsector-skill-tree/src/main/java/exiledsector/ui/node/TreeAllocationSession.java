@@ -349,12 +349,12 @@ public final class TreeAllocationSession {
     }
 
     public int allocatedNodeCount() {
-        return snapshot().skillData().usedNodeSlots();
+        return ShipTrees.usedNodeSlots(snapshot().skillData());
     }
 
     public int plannedNodeSlots() {
         ShipSkillData data = snapshot().skillData();
-        int planned = data.usedNodeSlots();
+        int planned = ShipTrees.usedNodeSlots(data);
         for (String nodeId : templateNodeIds()) {
             if (!data.isAllocated(nodeId) && SkillTree.get(nodeId) != null) {
                 planned++;

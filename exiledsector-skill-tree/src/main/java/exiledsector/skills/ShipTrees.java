@@ -19,6 +19,20 @@ public final class ShipTrees {
     private ShipTrees() {
     }
 
+    public static int usedNodeSlots(ShipSkillData data) {
+        int used = 0;
+        for (String nodeId : data.allocatedNodeIds) {
+            if (takesNodeSlot(data, nodeId)) {
+                used++;
+            }
+        }
+        return used;
+    }
+
+    public static boolean takesNodeSlot(ShipSkillData data, String nodeId) {
+        return !data.isGrantFree(nodeId) && !ShipTreeLinks.isFreeWormholePartner(data, nodeId);
+    }
+
     public static void selectOption(ShipSkillData data, SkillNode node, SkillType chosenOption, int opCost) {
         data.revision++;
         if (!data.isAllocated(node.getId())) {
@@ -171,7 +185,7 @@ public final class ShipTrees {
         AnchorLinks.ExitLookup lookup = AnchorLinks.lookup();
         for (Map.Entry<String, String> link : List.copyOf(ShipTreeLinks.anchorExitsBySocket(data).entrySet())) {
             String exitId = link.getValue();
-            if (!data.isAllocated(exitId) && data.usedNodeSlots() < maxAllocatedNodes && canOpen(data, link.getKey(), lookup)) {
+            if (!data.isAllocated(exitId) && usedNodeSlots(data) < maxAllocatedNodes && canOpen(data, link.getKey(), lookup)) {
                 data.revision++;
                 ItemCostLedger.discard(data, exitId);
                 data.dormantNodeIds().remove(exitId);

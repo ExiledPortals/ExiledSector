@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.build;
 
+import exiledsector.skills.ShipTrees;
 import exiledsector.skills.npc.scoring.NpcMomentum;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 
@@ -36,7 +37,7 @@ final class NpcNodeBudget {
     }
 
     int slotsLeft() {
-        return maxNodes - (context.shipData().usedNodeSlots() - 1);
+        return maxNodes - (ShipTrees.usedNodeSlots(context.shipData()) - 1);
     }
 
     boolean canGrow() {

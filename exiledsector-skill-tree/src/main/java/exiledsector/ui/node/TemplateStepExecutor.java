@@ -2,6 +2,7 @@ package exiledsector.ui.node;
 
 import exiledsector.skills.AllocationCheck;
 import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.template.StepVerdict;
@@ -56,7 +57,7 @@ final class TemplateStepExecutor {
             pointsLeftSnapshot = currentSnapshot;
             pointsLeftFreeAllocationsOnly = freeAllocationsOnly;
             ShipSkillData skillData = currentSnapshot.skillData();
-            cachedPointsLeft = TemplateBudget.hasPointsLeft(skillData.usedNodeSlots(), currentSnapshot.maxAllocatedNodes(),
+            cachedPointsLeft = TemplateBudget.hasPointsLeft(ShipTrees.usedNodeSlots(skillData), currentSnapshot.maxAllocatedNodes(),
                     skillData.getBankedFreeAllocations(), currentSnapshot.gate().spentOp(), currentSnapshot.opCostPerNode(),
                     currentSnapshot.totalOpBudget(), freeAllocationsOnly);
         }
