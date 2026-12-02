@@ -22,6 +22,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.WormholePartners;
 import exiledsector.skills.layout.TreeTopology;
 import exiledsector.skills.progression.ShipOpBudget;
 import exiledsector.skills.template.AutoAllocateRun;
@@ -53,6 +54,7 @@ import exiledsector.ui.SkillTreeSounds;
 import lunalib.lunaRefit.BaseRefitButton;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -354,13 +356,15 @@ public final class TreeAllocationSession {
 
     public int plannedNodeSlots() {
         ShipSkillData data = snapshot().skillData();
-        int planned = ShipTrees.usedNodeSlots(data);
+        Set<String> plannedNodeIds = new HashSet<>();
         for (String nodeId : templateNodeIds()) {
-            if (!data.isAllocated(nodeId) && SkillTree.get(nodeId) != null) {
-                planned++;
+            SkillNode node = SkillTree.get(nodeId);
+            if (node != null && !data.isAllocated(nodeId) && !ResearchStationNodes.isStationNode(node)
+                    && !plannedNodeIds.contains(WormholePartners.pairedWith(node))) {
+                plannedNodeIds.add(nodeId);
             }
         }
-        return planned;
+        return ShipTrees.usedNodeSlots(data) + plannedNodeIds.size();
     }
 
     public List<TemplateStep> captureTemplateSteps() {
