@@ -23,8 +23,12 @@ public record HeldItem(SocketCustody.Installation installation, ShipPlace place)
         return reach() != Reach.IN_FLEET;
     }
 
-    public boolean transferable() {
-        return reach() == Reach.STORED;
+    public boolean transferableWhileDockedAt(String dockedMarketId) {
+        return reach() == Reach.STORED && dockedMarketId != null && dockedMarketId.equals(place.marketId());
+    }
+
+    public boolean awaitsDockingWhileDockedAt(String dockedMarketId) {
+        return reach() == Reach.STORED && !transferableWhileDockedAt(dockedMarketId);
     }
 
     public String shipId() {

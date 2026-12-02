@@ -65,6 +65,7 @@
     "ui.socketStorage.held.docked": "Equipped by a ship docked on {ship}, a {hull} class {size}. Undock it to use this item.",
     "ui.socketStorage.held.lost": "Equipped by a ship you no longer have. It returns to storage once that ship is accounted for.",
     "ui.socketStorage.held.use": "Click it to unequip it and use it on the selected ship.",
+    "ui.socketStorage.held.dockFirst": "Dock at {market} to unequip it and use it on the selected ship.",
     "ui.socketStorage.transfer.question": "Unequip and use it on the selected ship?",
     "ui.socketStorage.transfer.confirm": "Unequip and use",
     "ui.socketStorage.transfer.slotFull": "That slot already holds {occupant}, which {ship} can't use, so nothing was moved.",

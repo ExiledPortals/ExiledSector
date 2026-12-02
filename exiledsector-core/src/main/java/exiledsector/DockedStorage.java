@@ -38,7 +38,7 @@ public final class DockedStorage {
         return storageCargo == PlayerFleet.cargoOrNull() ? null : storageCargo;
     }
 
-    private static MarketAPI dockedMarketOrNull() {
+    public static MarketAPI dockedMarketOrNull() {
         SectorAPI sector = Global.getSector();
         CampaignUIAPI campaignUI = sector == null ? null : sector.getCampaignUI();
         InteractionDialogAPI dialog = campaignUI == null ? null : campaignUI.getCurrentInteractionDialog();

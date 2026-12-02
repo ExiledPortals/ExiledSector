@@ -352,6 +352,7 @@
     "ui.socketStorage.held.docked": "由停靠在{ship}上的舰船装备，{ship}为{hull}级{size}。解除停靠后才能使用此物品。",
     "ui.socketStorage.held.lost": "由一艘已不在你手中的舰船装备。该舰的去向确定后，物品会回到仓库。",
     "ui.socketStorage.held.use": "点击即可将其卸下并用于当前选中的舰船。",
+    "ui.socketStorage.held.dockFirst": "停靠在{market}后才能将其卸下并用于当前选中的舰船。",
     "ui.socketStorage.transfer.question": "卸下并用于当前选中的舰船？",
     "ui.socketStorage.transfer.confirm": "卸下并使用",
     "ui.socketStorage.transfer.slotFull": "该位置已装有{occupant}，而{ship}无法使用它，因此未移动任何物品。",

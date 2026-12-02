@@ -37,6 +37,18 @@ public final class HeldItemText {
         return message.text();
     }
 
+    public static String dockFirst(HeldItem heldItem) {
+        String marketName = heldItem.place() == null ? null : heldItem.place().marketName();
+        return Translation.msg("ui.socketStorage.held.dockFirst").arg("market", marketName == null ? "" : marketName).text();
+    }
+
+    private static String unreachable(HeldItem heldItem) {
+        if (heldItem == null) {
+            return null;
+        }
+        return heldItem.reach() == HeldItem.Reach.STORED ? dockFirst(heldItem) : whereabouts(heldItem);
+    }
+
     public static String outcome(HeldItemTransfer.Outcome outcome, Item item, HeldItem heldItem) {
         String shipName = heldItem == null || heldItem.member() == null ? "" : heldItem.member().getShipName();
         String occupantName = outcome.occupant() == null ? "" : outcome.occupant().name();
@@ -44,7 +56,7 @@ public final class HeldItemText {
             case MOVED -> null;
             case SWAPPED -> Translation.msg("ui.socketStorage.transfer.swapped").arg("occupant", occupantName).arg("ship", shipName).text();
             case OCCUPANT_STORED -> Translation.msg("ui.socketStorage.transfer.occupantStored").arg("occupant", occupantName).text();
-            case UNREACHABLE -> heldItem == null ? null : whereabouts(heldItem);
+            case UNREACHABLE -> unreachable(heldItem);
             case TARGET_REFUSED -> outcome.refusal();
             case SLOT_FULL -> Translation.msg("ui.socketStorage.transfer.slotFull").arg("occupant", occupantName).arg("ship", shipName).text();
             case FAILED -> Translation.msg("ui.socketStorage.transfer.failed").arg("name", item.name()).text();

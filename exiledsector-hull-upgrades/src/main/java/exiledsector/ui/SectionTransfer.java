@@ -10,13 +10,13 @@ final class SectionTransfer {
     private SectionTransfer() {
     }
 
-    static HeldItemTransfer.Outcome intoSection(SectionEditor target, ShipSection section, Item item, HeldItem heldItem) {
+    static HeldItemTransfer.Outcome intoSection(SectionEditor target, ShipSection section, Item item, HeldItem heldItem, String dockedMarketId) {
         ShipSection heldSection = heldItem == null || !heldItem.installation().isSection() ? null : ShipSection.byIdOrNull(heldItem.installation().sectionType());
         if (target == null || section == null || item == null || heldSection == null || heldItem.member() == null) {
             return HeldItemTransfer.Outcome.of(HeldItemTransfer.Result.FAILED);
         }
         SectionEditor holder = new SectionEditor(heldItem.member(), heldItem.member().getVariant(), null);
-        return HeldItemTransfer.move(heldItem, item, target.shipId(), new HeldItemTransfer.Slots() {
+        return HeldItemTransfer.move(heldItem, item, new HeldItemTransfer.Destination(target.shipId(), dockedMarketId), new HeldItemTransfer.Slots() {
             @Override
             public String targetRefusal(Item incoming) {
                 return target.transferRefusal(section, incoming);

@@ -18,13 +18,15 @@ class HeldItemTransferTest {
 
     private static final String HOLDER_ID = "holder";
     private static final String TARGET_ID = "target";
+    private static final String MARKET_ID = "jangala";
+    private static final HeldItemTransfer.Destination DOCKED_THERE = new HeldItemTransfer.Destination(TARGET_ID, MARKET_ID);
 
     private final Item item = mock(Item.class);
     private final Item occupant = mock(Item.class);
 
     private static HeldItem heldIn(ShipPlace.Kind kind) {
         FleetMemberAPI holder = mock(FleetMemberAPI.class);
-        ShipPlace place = kind == ShipPlace.Kind.STORAGE ? ShipPlace.stored(holder, "Storage", "Jangala") : ShipPlace.of(holder, kind);
+        ShipPlace place = kind == ShipPlace.Kind.STORAGE ? ShipPlace.stored(holder, "Storage", "Jangala", MARKET_ID) : ShipPlace.of(holder, kind);
         return new HeldItem(new SocketCustody.Installation(HOLDER_ID, "socket"), place);
     }
 
@@ -34,12 +36,12 @@ class HeldItemTransferTest {
 
     @Test
     void onlyItemsOnAStoredShipOtherThanTheTargetAreOffered() {
-        assertTrue(HeldItemTransfer.offered(stored(), TARGET_ID));
-        assertFalse(HeldItemTransfer.offered(stored(), HOLDER_ID));
-        assertFalse(HeldItemTransfer.offered(null, TARGET_ID));
-        assertFalse(HeldItemTransfer.offered(new HeldItem(new SocketCustody.Installation(HOLDER_ID, "socket"), null), TARGET_ID));
+        assertTrue(HeldItemTransfer.offered(stored(), DOCKED_THERE));
+        assertFalse(HeldItemTransfer.offered(stored(), new HeldItemTransfer.Destination(HOLDER_ID, MARKET_ID)));
+        assertFalse(HeldItemTransfer.offered(null, DOCKED_THERE));
+        assertFalse(HeldItemTransfer.offered(new HeldItem(new SocketCustody.Installation(HOLDER_ID, "socket"), null), DOCKED_THERE));
         for (ShipPlace.Kind kind : List.of(ShipPlace.Kind.PLAYER_FLEET, ShipPlace.Kind.OTHER_FLEET, ShipPlace.Kind.INDUSTRIAL_EVOLUTION, ShipPlace.Kind.DOCKED)) {
-            assertFalse(HeldItemTransfer.offered(heldIn(kind), TARGET_ID), kind.name());
+            assertFalse(HeldItemTransfer.offered(heldIn(kind), DOCKED_THERE), kind.name());
         }
     }
 
@@ -48,18 +50,35 @@ class HeldItemTransferTest {
         FakeSlots slots = new FakeSlots();
 
         for (ShipPlace.Kind kind : List.of(ShipPlace.Kind.OTHER_FLEET, ShipPlace.Kind.INDUSTRIAL_EVOLUTION, ShipPlace.Kind.DOCKED)) {
-            assertEquals(HeldItemTransfer.Result.UNREACHABLE, HeldItemTransfer.move(heldIn(kind), item, TARGET_ID, slots).result());
+            assertEquals(HeldItemTransfer.Result.UNREACHABLE, HeldItemTransfer.move(heldIn(kind), item, DOCKED_THERE, slots).result());
         }
         HeldItem lost = new HeldItem(new SocketCustody.Installation(HOLDER_ID, "socket"), null);
-        assertEquals(HeldItemTransfer.Result.UNREACHABLE, HeldItemTransfer.move(lost, item, TARGET_ID, slots).result());
+        assertEquals(HeldItemTransfer.Result.UNREACHABLE, HeldItemTransfer.move(lost, item, DOCKED_THERE, slots).result());
         assertEquals(List.of(), slots.calls);
+    }
+
+    @Test
+    void aStoredHolderIsOnlyReachableWhileDockedAtItsMarket() {
+        FakeSlots slots = new FakeSlots();
+        HeldItemTransfer.Destination elsewhere = new HeldItemTransfer.Destination(TARGET_ID, "chicomoztoc");
+        HeldItemTransfer.Destination inSpace = new HeldItemTransfer.Destination(TARGET_ID, null);
+
+        assertFalse(HeldItemTransfer.offered(stored(), elsewhere));
+        assertFalse(HeldItemTransfer.offered(stored(), inSpace));
+        assertTrue(stored().awaitsDockingWhileDockedAt("chicomoztoc"));
+        assertTrue(stored().awaitsDockingWhileDockedAt(null));
+        assertFalse(stored().awaitsDockingWhileDockedAt(MARKET_ID));
+        assertEquals(HeldItemTransfer.Result.UNREACHABLE, HeldItemTransfer.move(stored(), item, elsewhere, slots).result());
+        assertEquals(HeldItemTransfer.Result.UNREACHABLE, HeldItemTransfer.move(stored(), item, inSpace, slots).result());
+        assertEquals(List.of(), slots.calls);
+        assertSame(item, slots.holderHolds);
     }
 
     @Test
     void movingOntoTheShipThatAlreadyHoldsItDoesNothing() {
         FakeSlots slots = new FakeSlots();
 
-        assertEquals(HeldItemTransfer.Result.UNREACHABLE, HeldItemTransfer.move(stored(), item, HOLDER_ID, slots).result());
+        assertEquals(HeldItemTransfer.Result.UNREACHABLE, HeldItemTransfer.move(stored(), item, new HeldItemTransfer.Destination(HOLDER_ID, MARKET_ID), slots).result());
         assertEquals(List.of(), slots.calls);
     }
 
@@ -68,7 +87,7 @@ class HeldItemTransferTest {
         FakeSlots slots = new FakeSlots();
         slots.refusal = "needs a crewed ship";
 
-        HeldItemTransfer.Outcome outcome = HeldItemTransfer.move(stored(), item, TARGET_ID, slots);
+        HeldItemTransfer.Outcome outcome = HeldItemTransfer.move(stored(), item, DOCKED_THERE, slots);
 
         assertEquals(HeldItemTransfer.Result.TARGET_REFUSED, outcome.result());
         assertEquals("needs a crewed ship", outcome.refusal());
@@ -79,7 +98,7 @@ class HeldItemTransferTest {
     void anEmptyTargetSlotTakesTheItemFromTheHolder() {
         FakeSlots slots = new FakeSlots();
 
-        HeldItemTransfer.Outcome outcome = HeldItemTransfer.move(stored(), item, TARGET_ID, slots);
+        HeldItemTransfer.Outcome outcome = HeldItemTransfer.move(stored(), item, DOCKED_THERE, slots);
 
         assertEquals(HeldItemTransfer.Result.MOVED, outcome.result());
         assertTrue(outcome.result().moved());
@@ -94,7 +113,7 @@ class HeldItemTransferTest {
         FakeSlots slots = new FakeSlots();
         slots.targetHolds = occupant;
 
-        HeldItemTransfer.Outcome outcome = HeldItemTransfer.move(stored(), item, TARGET_ID, slots);
+        HeldItemTransfer.Outcome outcome = HeldItemTransfer.move(stored(), item, DOCKED_THERE, slots);
 
         assertEquals(HeldItemTransfer.Result.SWAPPED, outcome.result());
         assertSame(occupant, outcome.occupant());
@@ -108,7 +127,7 @@ class HeldItemTransferTest {
         slots.targetHolds = occupant;
         slots.holderAccepts = false;
 
-        HeldItemTransfer.Outcome outcome = HeldItemTransfer.move(stored(), item, TARGET_ID, slots);
+        HeldItemTransfer.Outcome outcome = HeldItemTransfer.move(stored(), item, DOCKED_THERE, slots);
 
         assertEquals(HeldItemTransfer.Result.SLOT_FULL, outcome.result());
         assertFalse(outcome.result().moved());
@@ -124,7 +143,7 @@ class HeldItemTransferTest {
         slots.targetHolds = occupant;
         slots.holderEquips = false;
 
-        HeldItemTransfer.Outcome outcome = HeldItemTransfer.move(stored(), item, TARGET_ID, slots);
+        HeldItemTransfer.Outcome outcome = HeldItemTransfer.move(stored(), item, DOCKED_THERE, slots);
 
         assertEquals(HeldItemTransfer.Result.OCCUPANT_STORED, outcome.result());
         assertTrue(outcome.result().moved());
@@ -138,7 +157,7 @@ class HeldItemTransferTest {
         FakeSlots slots = new FakeSlots();
         slots.holderUnequips = false;
 
-        HeldItemTransfer.Outcome outcome = HeldItemTransfer.move(stored(), item, TARGET_ID, slots);
+        HeldItemTransfer.Outcome outcome = HeldItemTransfer.move(stored(), item, DOCKED_THERE, slots);
 
         assertEquals(HeldItemTransfer.Result.FAILED, outcome.result());
         assertFalse(slots.calls.contains("equipTarget"));
@@ -151,7 +170,7 @@ class HeldItemTransferTest {
         FakeSlots slots = new FakeSlots();
         slots.targetEquips = false;
 
-        HeldItemTransfer.Outcome outcome = HeldItemTransfer.move(stored(), item, TARGET_ID, slots);
+        HeldItemTransfer.Outcome outcome = HeldItemTransfer.move(stored(), item, DOCKED_THERE, slots);
 
         assertEquals(HeldItemTransfer.Result.FAILED, outcome.result());
         assertEquals(List.of("refusal", "occupant", "unequipHolder", "equipTarget", "equipHolder"), slots.calls);

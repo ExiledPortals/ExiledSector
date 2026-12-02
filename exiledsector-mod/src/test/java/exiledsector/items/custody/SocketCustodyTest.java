@@ -83,12 +83,12 @@ class SocketCustodyTest {
         Item stored = install("ship-stored");
         Item missing = install("ship-missing");
         FleetMemberAPI storedShip = mock(FleetMemberAPI.class);
-        ShipPlace storage = ShipPlace.stored(storedShip, "Storage", "Jangala");
+        ShipPlace storage = ShipPlace.stored(storedShip, "Storage", "Jangala", "jangala");
 
         Map<String, HeldItem> held = SocketCustody.heldItems(ships, Map.of("ship-stored", storage));
 
         assertEquals(new HeldItem(new SocketCustody.Installation("ship-stored", "socket"), storage), held.get(stored.id()));
-        assertTrue(held.get(stored.id()).transferable());
+        assertTrue(held.get(stored.id()).transferableWhileDockedAt("jangala"));
         assertEquals(HeldItem.Reach.LOST, held.get(missing.id()).reach());
         assertEquals("ship-missing", held.get(missing.id()).shipId());
     }

@@ -1,5 +1,7 @@
 package exiledsector.ui.socket;
 
+import com.fs.starfarer.api.campaign.econ.MarketAPI;
+import exiledsector.DockedStorage;
 import exiledsector.items.Item;
 import exiledsector.items.custody.HeldItem;
 import exiledsector.items.custody.HeldItemTransfer;
@@ -19,6 +21,7 @@ public final class StoragePlacement<T> implements ItemStoragePanel.TransferOffer
     private int storageRevision = Integer.MIN_VALUE;
     private Map<String, ShipPlace> shipPlaces = Map.of();
     private Map<String, HeldItem> heldItems;
+    private String dockedMarketId;
     private String transferTargetShipId;
     private Function<HeldItem, String> unequipWarning = heldItem -> null;
 
@@ -60,13 +63,27 @@ public final class StoragePlacement<T> implements ItemStoragePanel.TransferOffer
     public HeldItem heldItem(Item item) {
         if (heldItems == null) {
             heldItems = SocketCustody.heldItems(ShipSkillDataManager.all(), shipPlaces);
+            MarketAPI dockedMarket = DockedStorage.dockedMarketOrNull();
+            dockedMarketId = dockedMarket == null ? null : dockedMarket.getId();
         }
         return item == null ? null : heldItems.get(item.id());
     }
 
+    public HeldItemTransfer.Destination destination() {
+        heldItem(null);
+        return transferTargetShipId == null ? null : new HeldItemTransfer.Destination(transferTargetShipId, dockedMarketId);
+    }
+
     @Override
     public boolean offered(Item item) {
-        return transferTargetShipId != null && HeldItemTransfer.offered(heldItem(item), transferTargetShipId);
+        HeldItem heldItem = heldItem(item);
+        return HeldItemTransfer.offered(heldItem, destination());
+    }
+
+    @Override
+    public boolean awaitsDocking(Item item) {
+        HeldItem heldItem = heldItem(item);
+        return transferTargetShipId != null && heldItem != null && heldItem.awaitsDockingWhileDockedAt(dockedMarketId);
     }
 
     @Override

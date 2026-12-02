@@ -27,6 +27,9 @@ public final class HeldItemTransfer {
         }
     }
 
+    public record Destination(String shipId, String dockedMarketId) {
+    }
+
     public record Outcome(Result result, Item occupant, String refusal) {
 
         public static Outcome of(Result result) {
@@ -37,12 +40,13 @@ public final class HeldItemTransfer {
     private HeldItemTransfer() {
     }
 
-    public static boolean offered(HeldItem heldItem, String targetShipId) {
-        return heldItem != null && heldItem.transferable() && !heldItem.shipId().equals(targetShipId);
+    public static boolean offered(HeldItem heldItem, Destination destination) {
+        return heldItem != null && destination != null && heldItem.transferableWhileDockedAt(destination.dockedMarketId())
+                && !heldItem.shipId().equals(destination.shipId());
     }
 
-    public static Outcome move(HeldItem heldItem, Item item, String targetShipId, Slots slots) {
-        if (!offered(heldItem, targetShipId)) {
+    public static Outcome move(HeldItem heldItem, Item item, Destination destination, Slots slots) {
+        if (!offered(heldItem, destination)) {
             return Outcome.of(Result.UNREACHABLE);
         }
         String targetRefusal = slots.targetRefusal(item);

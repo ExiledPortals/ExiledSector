@@ -269,7 +269,7 @@ public final class SocketCustody {
             CargoAPI storageCargo = isStorage ? submarket.getCargoNullOk() : null;
             if (storageCargo != null && storageCargo.getMothballedShips() != null) {
                 storageCargo.getMothballedShips().getMembersListCopy().forEach(member ->
-                        placesById.put(member.getId(), ShipPlace.stored(member, submarket.getNameOneLine(), market.getName())));
+                        placesById.put(member.getId(), ShipPlace.stored(member, submarket.getNameOneLine(), market.getName(), market.getId())));
             }
         }
     }

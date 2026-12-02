@@ -66,6 +66,10 @@ public final class ItemStoragePanel extends HoloPanel {
 
         boolean offered(Item item);
 
+        default boolean awaitsDocking(Item item) {
+            return false;
+        }
+
         default String unequipWarning(Item item) {
             return null;
         }
@@ -1166,6 +1170,8 @@ public final class ItemStoragePanel extends HoloPanel {
             heldLines.add(StyledText.of(HeldItemText.whereabouts(heldOutsideFleet)));
             if (offersTransfer(row)) {
                 heldLines.add(Translation.styled("ui.socketStorage.held.use"));
+            } else if (transferOffer.awaitsDocking(row.item())) {
+                heldLines.add(StyledText.of(HeldItemText.dockFirst(heldOutsideFleet)));
             }
             return heldLines;
         }

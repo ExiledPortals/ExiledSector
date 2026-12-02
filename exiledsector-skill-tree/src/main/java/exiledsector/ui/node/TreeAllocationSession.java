@@ -901,12 +901,12 @@ public final class TreeAllocationSession {
         return allocator.shipId();
     }
 
-    public HeldItemTransfer.Outcome transferIntoSocket(SkillNode node, Item item, HeldItem heldItem) {
+    public HeldItemTransfer.Outcome transferIntoSocket(SkillNode node, Item item, HeldItem heldItem, String dockedMarketId) {
         HeldSocketEditor holder = HeldSocketEditor.of(heldItem);
         if (isBusy() || node == null || item == null || holder == null) {
             return HeldItemTransfer.Outcome.of(HeldItemTransfer.Result.FAILED);
         }
-        return HeldItemTransfer.move(heldItem, item, shipId(), new HeldItemTransfer.Slots() {
+        return HeldItemTransfer.move(heldItem, item, new HeldItemTransfer.Destination(shipId(), dockedMarketId), new HeldItemTransfer.Slots() {
             @Override
             public String targetRefusal(Item incoming) {
                 return transferRefusal(node, incoming);
