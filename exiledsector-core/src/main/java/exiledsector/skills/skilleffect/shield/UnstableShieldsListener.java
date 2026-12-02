@@ -3,6 +3,7 @@ package exiledsector.skills.skilleffect.shield;
 import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
+import exiledsector.LiveCombat;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.PlayerStatus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
@@ -18,15 +19,15 @@ final class UnstableShieldsListener extends ShipCombatListener implements Advanc
     static final Timings STEADY = new Timings(4f, 12f, 2f, 4f);
     private static final String MOD_ID_PREFIX = "exiledSector_unstableShields_";
     private static final String STATUS_ICON = "graphics/icons/hullsys/fortress_shield.png";
+    private static final Color CHARGED_COLOR = new Color(153, 18, 213, 200);
     private static final Color UNSTABLE_COLOR = new Color(254, 30, 30, 200);
 
     record Timings(float holdSeconds, float destabiliseSeconds, float recoveryDelaySeconds, float recoverySeconds) {
     }
 
     private final PlayerStatus status;
-    private Color chargedColor;
     private float instability;
-    private float raisedSeconds;
+    private float lastLoweredAt;
     private float recoveryDelayLeft;
     private float appliedMult = Float.NaN;
 
@@ -46,19 +47,16 @@ final class UnstableShieldsListener extends ShipCombatListener implements Advanc
             return;
         }
         if (!ownerIsAliveNotHulk()) {
-            ownerShip.getMutableStats().getShieldDamageTakenMult().unmodify(modId);
+            ownerShip.getMutableStats().getShieldAbsorptionMult().unmodify(modId);
             return;
         }
-        if (chargedColor == null) {
-            chargedColor = shield.getInnerColor();
-        }
-        updateInstability(shield, amount, magnitude(STEADY_FLAG_KEY) > 0f ? STEADY : UNSTEADY);
+        updateInstability(shield, amount, LiveCombat.elapsedSeconds(), magnitude(STEADY_FLAG_KEY) > 0f ? STEADY : UNSTEADY);
         float damageTakenMult = damageTakenMult(magnitude(DAMAGE_TAKEN_PERCENT_KEY), instability);
         if (damageTakenMult != appliedMult) {
             appliedMult = damageTakenMult;
-            ownerShip.getMutableStats().getShieldDamageTakenMult().modifyMult(modId, damageTakenMult);
-            shield.setInnerColor(blend(chargedColor, UNSTABLE_COLOR, instability));
+            ownerShip.getMutableStats().getShieldAbsorptionMult().modifyMult(modId, damageTakenMult);
         }
+        shield.setInnerColor(blend(CHARGED_COLOR, UNSTABLE_COLOR, instability));
         showStatus(damageTakenMult);
     }
 
@@ -66,27 +64,24 @@ final class UnstableShieldsListener extends ShipCombatListener implements Advanc
         return Math.max(0f, 1f + (chargedPercent + INSTABILITY_SWING_PERCENT * instability) / 100f);
     }
 
-    private void updateInstability(ShieldAPI shield, float amount, Timings timings) {
-        if (shield.isOn()) {
-            raisedSeconds += amount;
-            recoveryDelayLeft = timings.recoveryDelaySeconds();
-            if (raisedSeconds > timings.holdSeconds()) {
-                instability = Math.min(1f, instability + amount / timings.destabiliseSeconds());
-            }
-        } else if (shield.isOff()) {
-            raisedSeconds = 0f;
+    private void updateInstability(ShieldAPI shield, float amount, float elapsedSeconds, Timings timings) {
+        if (shield.isOff()) {
+            lastLoweredAt = elapsedSeconds;
             if (recoveryDelayLeft > 0f) {
                 recoveryDelayLeft -= amount;
             } else {
                 instability = Math.max(0f, instability - amount / timings.recoverySeconds());
             }
         }
+        if (shield.isOn()) {
+            if (elapsedSeconds - lastLoweredAt > timings.holdSeconds()) {
+                instability = Math.min(1f, instability + amount / timings.destabiliseSeconds());
+            }
+            recoveryDelayLeft = timings.recoveryDelaySeconds();
+        }
     }
 
     private static Color blend(Color from, Color to, float share) {
-        if (from == null) {
-            return to;
-        }
         return new Color(mix(from.getRed(), to.getRed(), share), mix(from.getGreen(), to.getGreen(), share),
                 mix(from.getBlue(), to.getBlue(), share), mix(from.getAlpha(), to.getAlpha(), share));
     }

@@ -2,7 +2,6 @@ package exiledsector.skills.skilleffect.movement;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.StatMods;
@@ -28,13 +27,10 @@ final class HyperEngineListener extends ShipCombatListener implements Advanceabl
     public void advance(float amount) {
         MutableShipStatsAPI stats = ownerShip.getMutableStats();
         if (Float.isNaN(speedBonus)) {
-            if (travelDriveIsOn()) {
-                return;
-            }
             speedBonus = speedBonus(magnitude(SPEED_FLAT_KEY), stats.getZeroFluxSpeedBoost().getModifiedValue(),
                     stats.getMaxSpeed().getModifiedValue());
         }
-        boolean boost = speedBonus > 0f && ownerIsAliveNotHulk() && ownerShip.getFluxTracker().isEngineBoostActive()
+        boolean boost = ownerIsAliveNotHulk() && ownerShip.getFluxTracker().isEngineBoostActive()
                 && ownerShip.getFluxTracker().getFluxLevel() * 100f <= FLUX_LEVEL_PERCENT;
         if (boost != boosted) {
             boosted = boost;
@@ -46,12 +42,7 @@ final class HyperEngineListener extends ShipCombatListener implements Advanceabl
         }
     }
 
-    private boolean travelDriveIsOn() {
-        ShipSystemAPI travelDrive = ownerShip.getTravelDrive();
-        return travelDrive != null && travelDrive.isOn();
-    }
-
     static float speedBonus(float baseBonus, float zeroFluxSpeedBoost, float topSpeed) {
-        return Math.max(0f, baseBonus + zeroFluxSpeedBoost - topSpeed * TOP_SPEED_SHARE);
+        return baseBonus + zeroFluxSpeedBoost - topSpeed * TOP_SPEED_SHARE;
     }
 }

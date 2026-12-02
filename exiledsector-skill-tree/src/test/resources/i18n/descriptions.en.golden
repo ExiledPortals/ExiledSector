@@ -1024,6 +1024,12 @@ effect|CR_LOSS_PER_SECOND_PERCENT_PER_MESHED_ALLY|12.5	0	<bad>12.5%</bad> increa
 effect|CR_LOSS_PER_SECOND_PERCENT_PER_MESHED_ALLY|100.0	0	<bad>100%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
 effect|CR_LOSS_PER_SECOND_PERCENT_PER_MESHED_ALLY|-10.0	0	<bad>-10%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
 effect|CR_LOSS_PER_SECOND_PERCENT_PER_MESHED_ALLY|-12.5	0	<bad>-12.5%</bad> increased rate of combat readiness loss from extended deployment for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
+effect|CR_RECOVERY_RATE_MULT|1.0	0	<good>1%</good> more combat readiness recovery rate.
+effect|CR_RECOVERY_RATE_MULT|10.0	0	<good>10%</good> more combat readiness recovery rate.
+effect|CR_RECOVERY_RATE_MULT|12.5	0	<good>12.5%</good> more combat readiness recovery rate.
+effect|CR_RECOVERY_RATE_MULT|100.0	0	<good>100%</good> more combat readiness recovery rate.
+effect|CR_RECOVERY_RATE_MULT|-10.0	0	<bad>10%</bad> less combat readiness recovery rate.
+effect|CR_RECOVERY_RATE_MULT|-12.5	0	<bad>12.5%</bad> less combat readiness recovery rate.
 effect|CR_RECOVERY_RATE_PERCENT|1.0	0	<good>1%</good> increased combat readiness recovery rate.
 effect|CR_RECOVERY_RATE_PERCENT|10.0	0	<good>10%</good> increased combat readiness recovery rate.
 effect|CR_RECOVERY_RATE_PERCENT|12.5	0	<good>12.5%</good> increased combat readiness recovery rate.
@@ -1270,12 +1276,6 @@ effect|EMERGENCY_VENTING_OVERLOAD_SECONDS_FLAT|12.5	0	Overloads longer than <goo
 effect|EMERGENCY_VENTING_OVERLOAD_SECONDS_FLAT|100.0	0	Overloads longer than <good>100</good> seconds are cut to <good>100</good> seconds, then the ship starts venting. No effect on ships that cannot vent.
 effect|EMERGENCY_VENTING_OVERLOAD_SECONDS_FLAT|-10.0	0	Overloads longer than <good>-10</good> seconds are cut to <good>-10</good> seconds, then the ship starts venting. No effect on ships that cannot vent.
 effect|EMERGENCY_VENTING_OVERLOAD_SECONDS_FLAT|-12.5	0	Overloads longer than <good>-12.5</good> seconds are cut to <good>-12.5</good> seconds, then the ship starts venting. No effect on ships that cannot vent.
-effect|EMERGENCY_VENT_RATE_PERCENT|1.0	0	<good>1%</good> increased venting speed while venting after a cut overload.
-effect|EMERGENCY_VENT_RATE_PERCENT|10.0	0	<good>10%</good> increased venting speed while venting after a cut overload.
-effect|EMERGENCY_VENT_RATE_PERCENT|12.5	0	<good>12.5%</good> increased venting speed while venting after a cut overload.
-effect|EMERGENCY_VENT_RATE_PERCENT|100.0	0	<good>100%</good> increased venting speed while venting after a cut overload.
-effect|EMERGENCY_VENT_RATE_PERCENT|-10.0	0	<good>-10%</good> increased venting speed while venting after a cut overload.
-effect|EMERGENCY_VENT_RATE_PERCENT|-12.5	0	<good>-12.5%</good> increased venting speed while venting after a cut overload.
 effect|EMP_ARC_STRIKE_SPEED_PERCENT|1.0	0	<good>1%</good> increased top speed and maneuverability for <hl>3</hl> seconds after an EMP arc strikes this ship.
 effect|EMP_ARC_STRIKE_SPEED_PERCENT|10.0	0	<good>10%</good> increased top speed and maneuverability for <hl>3</hl> seconds after an EMP arc strikes this ship.
 effect|EMP_ARC_STRIKE_SPEED_PERCENT|12.5	0	<good>12.5%</good> increased top speed and maneuverability for <hl>3</hl> seconds after an EMP arc strikes this ship.
@@ -2656,6 +2656,12 @@ effect|MISSILE_KILL_FLAK_RADIUS_FLAT|12.5	0	<good>+12.5</good> to flak burst rad
 effect|MISSILE_KILL_FLAK_RADIUS_FLAT|100.0	0	<good>+100</good> to flak burst radius.
 effect|MISSILE_KILL_FLAK_RADIUS_FLAT|-10.0	0	<good>+-10</good> to flak burst radius.
 effect|MISSILE_KILL_FLAK_RADIUS_FLAT|-12.5	0	<good>+-12.5</good> to flak burst radius.
+effect|MISSILE_PREFABRICATED_AMMO_REGEN_KEPT_PERCENT|1.0	0	Prefabricated missile weapons keep <good>1%</good> of their ammo regeneration.
+effect|MISSILE_PREFABRICATED_AMMO_REGEN_KEPT_PERCENT|10.0	0	Prefabricated missile weapons keep <good>10%</good> of their ammo regeneration.
+effect|MISSILE_PREFABRICATED_AMMO_REGEN_KEPT_PERCENT|12.5	0	Prefabricated missile weapons keep <good>12.5%</good> of their ammo regeneration.
+effect|MISSILE_PREFABRICATED_AMMO_REGEN_KEPT_PERCENT|100.0	0	Prefabricated missile weapons keep <good>100%</good> of their ammo regeneration.
+effect|MISSILE_PREFABRICATED_AMMO_REGEN_KEPT_PERCENT|-10.0	0	Prefabricated missile weapons keep <good>-10%</good> of their ammo regeneration.
+effect|MISSILE_PREFABRICATED_AMMO_REGEN_KEPT_PERCENT|-12.5	0	Prefabricated missile weapons keep <good>-12.5%</good> of their ammo regeneration.
 effect|MISSILE_PREFABRICATED_AMMO_SECONDS_FLAT|1.0	0	Missile weapons that regenerate ammo gain <good>1</good> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
 effect|MISSILE_PREFABRICATED_AMMO_SECONDS_FLAT|10.0	0	Missile weapons that regenerate ammo gain <good>10</good> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
 effect|MISSILE_PREFABRICATED_AMMO_SECONDS_FLAT|12.5	0	Missile weapons that regenerate ammo gain <good>12.5</good> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
@@ -3064,6 +3070,12 @@ effect|NON_BEAM_WEAPON_DAMAGE_PER_SPEED_PERCENT|12.5	0	<good>12.5%</good> increa
 effect|NON_BEAM_WEAPON_DAMAGE_PER_SPEED_PERCENT|100.0	0	<good>100%</good> increased ballistic and non-beam energy weapon damage for every su/s of the ship's current speed.
 effect|NON_BEAM_WEAPON_DAMAGE_PER_SPEED_PERCENT|-10.0	0	<good>-10%</good> increased ballistic and non-beam energy weapon damage for every su/s of the ship's current speed.
 effect|NON_BEAM_WEAPON_DAMAGE_PER_SPEED_PERCENT|-12.5	0	<good>-12.5%</good> increased ballistic and non-beam energy weapon damage for every su/s of the ship's current speed.
+effect|NON_BEAM_WEAPON_TURN_RATE_MULT|1.0	0	<good>1%</good> more non-beam weapon turn rate.
+effect|NON_BEAM_WEAPON_TURN_RATE_MULT|10.0	0	<good>10%</good> more non-beam weapon turn rate.
+effect|NON_BEAM_WEAPON_TURN_RATE_MULT|12.5	0	<good>12.5%</good> more non-beam weapon turn rate.
+effect|NON_BEAM_WEAPON_TURN_RATE_MULT|100.0	0	<good>100%</good> more non-beam weapon turn rate.
+effect|NON_BEAM_WEAPON_TURN_RATE_MULT|-10.0	0	<bad>10%</bad> less non-beam weapon turn rate.
+effect|NON_BEAM_WEAPON_TURN_RATE_MULT|-12.5	0	<bad>12.5%</bad> less non-beam weapon turn rate.
 effect|NON_MISSILE_PROJECTILE_ECHO_CHANCE_PERCENT|1.0	0	Non-missile projectiles that hit an enemy ship have a <good>1%</good> chance to be fired again from the same weapon.
 effect|NON_MISSILE_PROJECTILE_ECHO_CHANCE_PERCENT|10.0	0	Non-missile projectiles that hit an enemy ship have a <good>10%</good> chance to be fired again from the same weapon.
 effect|NON_MISSILE_PROJECTILE_ECHO_CHANCE_PERCENT|12.5	0	Non-missile projectiles that hit an enemy ship have a <good>12.5%</good> chance to be fired again from the same weapon.
@@ -4906,6 +4918,12 @@ effect|ZERO_FLUX_ALWAYS_ON|12.5	0	The zero-flux speed boost is active at any flu
 effect|ZERO_FLUX_ALWAYS_ON|100.0	0	The zero-flux speed boost is active at any flux level.
 effect|ZERO_FLUX_ALWAYS_ON|-10.0	0	The zero-flux speed boost is active at any flux level.
 effect|ZERO_FLUX_ALWAYS_ON|-12.5	0	The zero-flux speed boost is active at any flux level.
+effect|ZERO_FLUX_AT_ANY_LEVEL|1.0	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
+effect|ZERO_FLUX_AT_ANY_LEVEL|10.0	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
+effect|ZERO_FLUX_AT_ANY_LEVEL|12.5	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
+effect|ZERO_FLUX_AT_ANY_LEVEL|100.0	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
+effect|ZERO_FLUX_AT_ANY_LEVEL|-10.0	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
+effect|ZERO_FLUX_AT_ANY_LEVEL|-12.5	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 effect|ZERO_FLUX_BOOST_FLUX_LEVEL_PERCENT|1.0	0	The zero-flux speed boost also works while flux is at or below <good>1%</good>.
 effect|ZERO_FLUX_BOOST_FLUX_LEVEL_PERCENT|10.0	0	The zero-flux speed boost also works while flux is at or below <good>10%</good>.
 effect|ZERO_FLUX_BOOST_FLUX_LEVEL_PERCENT|12.5	0	The zero-flux speed boost also works while flux is at or below <good>12.5%</good>.
@@ -10088,41 +10106,6 @@ type|emergency_venting_system|CRUISER|0	0	Overloads longer than <good>2</good> s
 type-detail|emergency_venting_system|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Emergency Venting System</hullmod>
 type|emergency_venting_system|CAPITAL_SHIP|0	0	Overloads longer than <good>2</good> seconds are cut to <good>2</good> seconds, then the ship starts venting. No effect on ships that cannot vent.
 type-detail|emergency_venting_system|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Emergency Venting System</hullmod>
-integrable|emergency_venting_system|null|0	0	Overloads longer than <good>2</good> seconds are cut to <good>2</good> seconds, then the ship starts venting. No effect on ships that cannot vent.
-integrable|emergency_venting_system|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|emergency_venting_system|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|emergency_venting_system|null|3	0	In addition, grants <builtIn>40%</builtIn> increased venting speed while venting after a cut overload.
-integrable|emergency_venting_system|FRIGATE|0	0	Overloads longer than <good>2</good> seconds are cut to <good>2</good> seconds, then the ship starts venting. No effect on ships that cannot vent.
-integrable|emergency_venting_system|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|emergency_venting_system|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|emergency_venting_system|FRIGATE|3	0	In addition, grants <builtIn>40%</builtIn> increased venting speed while venting after a cut overload.
-integrable|emergency_venting_system|DESTROYER|0	0	Overloads longer than <good>2</good> seconds are cut to <good>2</good> seconds, then the ship starts venting. No effect on ships that cannot vent.
-integrable|emergency_venting_system|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|emergency_venting_system|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|emergency_venting_system|DESTROYER|3	0	In addition, grants <builtIn>40%</builtIn> increased venting speed while venting after a cut overload.
-integrable|emergency_venting_system|CRUISER|0	0	Overloads longer than <good>2</good> seconds are cut to <good>2</good> seconds, then the ship starts venting. No effect on ships that cannot vent.
-integrable|emergency_venting_system|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|emergency_venting_system|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|emergency_venting_system|CRUISER|3	0	In addition, grants <builtIn>40%</builtIn> increased venting speed while venting after a cut overload.
-integrable|emergency_venting_system|CAPITAL_SHIP|0	0	Overloads longer than <good>2</good> seconds are cut to <good>2</good> seconds, then the ship starts venting. No effect on ships that cannot vent.
-integrable|emergency_venting_system|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
-integrable|emergency_venting_system|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|emergency_venting_system|CAPITAL_SHIP|3	0	In addition, grants <builtIn>40%</builtIn> increased venting speed while venting after a cut overload.
-integrated|emergency_venting_system|null|0	0	<builtIn>Integrated</builtIn>
-integrated|emergency_venting_system|null|1	0	Overloads longer than <good>2</good> seconds are cut to <good>2</good> seconds, then the ship starts venting. No effect on ships that cannot vent.
-integrated|emergency_venting_system|null|2	0	<builtIn>40%</builtIn> increased venting speed while venting after a cut overload.
-integrated|emergency_venting_system|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|emergency_venting_system|FRIGATE|1	0	Overloads longer than <good>2</good> seconds are cut to <good>2</good> seconds, then the ship starts venting. No effect on ships that cannot vent.
-integrated|emergency_venting_system|FRIGATE|2	0	<builtIn>40%</builtIn> increased venting speed while venting after a cut overload.
-integrated|emergency_venting_system|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|emergency_venting_system|DESTROYER|1	0	Overloads longer than <good>2</good> seconds are cut to <good>2</good> seconds, then the ship starts venting. No effect on ships that cannot vent.
-integrated|emergency_venting_system|DESTROYER|2	0	<builtIn>40%</builtIn> increased venting speed while venting after a cut overload.
-integrated|emergency_venting_system|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|emergency_venting_system|CRUISER|1	0	Overloads longer than <good>2</good> seconds are cut to <good>2</good> seconds, then the ship starts venting. No effect on ships that cannot vent.
-integrated|emergency_venting_system|CRUISER|2	0	<builtIn>40%</builtIn> increased venting speed while venting after a cut overload.
-integrated|emergency_venting_system|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|emergency_venting_system|CAPITAL_SHIP|1	0	Overloads longer than <good>2</good> seconds are cut to <good>2</good> seconds, then the ship starts venting. No effect on ships that cannot vent.
-integrated|emergency_venting_system|CAPITAL_SHIP|2	0	<builtIn>40%</builtIn> increased venting speed while venting after a cut overload.
 flavour|emp_damage	0	Capacitor banks rewound to Tri-Tachyon specifications put more charge behind every hit. The specifications were not for sale, strictly speaking.
 type|emp_damage|null|0	0	<good>5%</good> increased EMP damage.
 type|emp_damage|FRIGATE|0	0	<good>5%</good> increased EMP damage.
@@ -10820,7 +10803,7 @@ type|exploration_refit|null|0	1	<bad>25%</bad> less fuel consumption rate.
 type|exploration_refit|null|1	1	<bad>25%</bad> less supply use for maintenance.
 type|exploration_refit|null|2	0	<good>50%</good> increased this ship's sensor strength.
 type|exploration_refit|null|3	0	<bad>30%</bad> reduced maximum combat readiness.
-type|exploration_refit|null|4	0	<bad>25%</bad> reduced combat readiness recovery rate.
+type|exploration_refit|null|4	0	<bad>25%</bad> less combat readiness recovery rate.
 type|exploration_refit|null|5	0	<bad>15%</bad> less cargo capacity.
 type|exploration_refit|null|6	0	<bad>15%</bad> less fuel capacity.
 type-detail|exploration_refit|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Exploration Refit</hullmod>
@@ -10828,7 +10811,7 @@ type|exploration_refit|FRIGATE|0	1	<bad>25%</bad> less fuel consumption rate.
 type|exploration_refit|FRIGATE|1	1	<bad>25%</bad> less supply use for maintenance.
 type|exploration_refit|FRIGATE|2	0	<good>50%</good> increased this ship's sensor strength.
 type|exploration_refit|FRIGATE|3	0	<bad>30%</bad> reduced maximum combat readiness.
-type|exploration_refit|FRIGATE|4	0	<bad>25%</bad> reduced combat readiness recovery rate.
+type|exploration_refit|FRIGATE|4	0	<bad>25%</bad> less combat readiness recovery rate.
 type|exploration_refit|FRIGATE|5	0	<bad>15%</bad> less cargo capacity.
 type|exploration_refit|FRIGATE|6	0	<bad>15%</bad> less fuel capacity.
 type-detail|exploration_refit|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Exploration Refit</hullmod>
@@ -10836,7 +10819,7 @@ type|exploration_refit|DESTROYER|0	1	<bad>25%</bad> less fuel consumption rate.
 type|exploration_refit|DESTROYER|1	1	<bad>25%</bad> less supply use for maintenance.
 type|exploration_refit|DESTROYER|2	0	<good>50%</good> increased this ship's sensor strength.
 type|exploration_refit|DESTROYER|3	0	<bad>30%</bad> reduced maximum combat readiness.
-type|exploration_refit|DESTROYER|4	0	<bad>25%</bad> reduced combat readiness recovery rate.
+type|exploration_refit|DESTROYER|4	0	<bad>25%</bad> less combat readiness recovery rate.
 type|exploration_refit|DESTROYER|5	0	<bad>15%</bad> less cargo capacity.
 type|exploration_refit|DESTROYER|6	0	<bad>15%</bad> less fuel capacity.
 type-detail|exploration_refit|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Exploration Refit</hullmod>
@@ -10844,7 +10827,7 @@ type|exploration_refit|CRUISER|0	1	<bad>25%</bad> less fuel consumption rate.
 type|exploration_refit|CRUISER|1	1	<bad>25%</bad> less supply use for maintenance.
 type|exploration_refit|CRUISER|2	0	<good>50%</good> increased this ship's sensor strength.
 type|exploration_refit|CRUISER|3	0	<bad>30%</bad> reduced maximum combat readiness.
-type|exploration_refit|CRUISER|4	0	<bad>25%</bad> reduced combat readiness recovery rate.
+type|exploration_refit|CRUISER|4	0	<bad>25%</bad> less combat readiness recovery rate.
 type|exploration_refit|CRUISER|5	0	<bad>15%</bad> less cargo capacity.
 type|exploration_refit|CRUISER|6	0	<bad>15%</bad> less fuel capacity.
 type-detail|exploration_refit|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Exploration Refit</hullmod>
@@ -10852,7 +10835,7 @@ type|exploration_refit|CAPITAL_SHIP|0	1	<bad>25%</bad> less fuel consumption rat
 type|exploration_refit|CAPITAL_SHIP|1	1	<bad>25%</bad> less supply use for maintenance.
 type|exploration_refit|CAPITAL_SHIP|2	0	<good>50%</good> increased this ship's sensor strength.
 type|exploration_refit|CAPITAL_SHIP|3	0	<bad>30%</bad> reduced maximum combat readiness.
-type|exploration_refit|CAPITAL_SHIP|4	0	<bad>25%</bad> reduced combat readiness recovery rate.
+type|exploration_refit|CAPITAL_SHIP|4	0	<bad>25%</bad> less combat readiness recovery rate.
 type|exploration_refit|CAPITAL_SHIP|5	0	<bad>15%</bad> less cargo capacity.
 type|exploration_refit|CAPITAL_SHIP|6	0	<bad>15%</bad> less fuel capacity.
 type-detail|exploration_refit|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Exploration Refit</hullmod>
@@ -10860,7 +10843,7 @@ integrable|exploration_refit|null|0	1	<bad>25%</bad> less fuel consumption rate.
 integrable|exploration_refit|null|1	1	<bad>25%</bad> less supply use for maintenance.
 integrable|exploration_refit|null|2	0	<good>50%</good> increased this ship's sensor strength.
 integrable|exploration_refit|null|3	0	<bad>30%</bad> reduced maximum combat readiness.
-integrable|exploration_refit|null|4	0	<bad>25%</bad> reduced combat readiness recovery rate.
+integrable|exploration_refit|null|4	0	<bad>25%</bad> less combat readiness recovery rate.
 integrable|exploration_refit|null|5	0	<bad>15%</bad> less cargo capacity.
 integrable|exploration_refit|null|6	0	<bad>15%</bad> less fuel capacity.
 integrable|exploration_refit|null|7	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
@@ -10870,7 +10853,7 @@ integrable|exploration_refit|FRIGATE|0	1	<bad>25%</bad> less fuel consumption ra
 integrable|exploration_refit|FRIGATE|1	1	<bad>25%</bad> less supply use for maintenance.
 integrable|exploration_refit|FRIGATE|2	0	<good>50%</good> increased this ship's sensor strength.
 integrable|exploration_refit|FRIGATE|3	0	<bad>30%</bad> reduced maximum combat readiness.
-integrable|exploration_refit|FRIGATE|4	0	<bad>25%</bad> reduced combat readiness recovery rate.
+integrable|exploration_refit|FRIGATE|4	0	<bad>25%</bad> less combat readiness recovery rate.
 integrable|exploration_refit|FRIGATE|5	0	<bad>15%</bad> less cargo capacity.
 integrable|exploration_refit|FRIGATE|6	0	<bad>15%</bad> less fuel capacity.
 integrable|exploration_refit|FRIGATE|7	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
@@ -10880,7 +10863,7 @@ integrable|exploration_refit|DESTROYER|0	1	<bad>25%</bad> less fuel consumption 
 integrable|exploration_refit|DESTROYER|1	1	<bad>25%</bad> less supply use for maintenance.
 integrable|exploration_refit|DESTROYER|2	0	<good>50%</good> increased this ship's sensor strength.
 integrable|exploration_refit|DESTROYER|3	0	<bad>30%</bad> reduced maximum combat readiness.
-integrable|exploration_refit|DESTROYER|4	0	<bad>25%</bad> reduced combat readiness recovery rate.
+integrable|exploration_refit|DESTROYER|4	0	<bad>25%</bad> less combat readiness recovery rate.
 integrable|exploration_refit|DESTROYER|5	0	<bad>15%</bad> less cargo capacity.
 integrable|exploration_refit|DESTROYER|6	0	<bad>15%</bad> less fuel capacity.
 integrable|exploration_refit|DESTROYER|7	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
@@ -10890,7 +10873,7 @@ integrable|exploration_refit|CRUISER|0	1	<bad>25%</bad> less fuel consumption ra
 integrable|exploration_refit|CRUISER|1	1	<bad>25%</bad> less supply use for maintenance.
 integrable|exploration_refit|CRUISER|2	0	<good>50%</good> increased this ship's sensor strength.
 integrable|exploration_refit|CRUISER|3	0	<bad>30%</bad> reduced maximum combat readiness.
-integrable|exploration_refit|CRUISER|4	0	<bad>25%</bad> reduced combat readiness recovery rate.
+integrable|exploration_refit|CRUISER|4	0	<bad>25%</bad> less combat readiness recovery rate.
 integrable|exploration_refit|CRUISER|5	0	<bad>15%</bad> less cargo capacity.
 integrable|exploration_refit|CRUISER|6	0	<bad>15%</bad> less fuel capacity.
 integrable|exploration_refit|CRUISER|7	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
@@ -10900,7 +10883,7 @@ integrable|exploration_refit|CAPITAL_SHIP|0	1	<bad>25%</bad> less fuel consumpti
 integrable|exploration_refit|CAPITAL_SHIP|1	1	<bad>25%</bad> less supply use for maintenance.
 integrable|exploration_refit|CAPITAL_SHIP|2	0	<good>50%</good> increased this ship's sensor strength.
 integrable|exploration_refit|CAPITAL_SHIP|3	0	<bad>30%</bad> reduced maximum combat readiness.
-integrable|exploration_refit|CAPITAL_SHIP|4	0	<bad>25%</bad> reduced combat readiness recovery rate.
+integrable|exploration_refit|CAPITAL_SHIP|4	0	<bad>25%</bad> less combat readiness recovery rate.
 integrable|exploration_refit|CAPITAL_SHIP|5	0	<bad>15%</bad> less cargo capacity.
 integrable|exploration_refit|CAPITAL_SHIP|6	0	<bad>15%</bad> less fuel capacity.
 integrable|exploration_refit|CAPITAL_SHIP|7	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
@@ -10911,7 +10894,7 @@ integrated|exploration_refit|null|1	1	<bad>25%</bad> less fuel consumption rate.
 integrated|exploration_refit|null|2	1	<bad>25%</bad> less supply use for maintenance.
 integrated|exploration_refit|null|3	0	<good>50%</good> increased this ship's sensor strength.
 integrated|exploration_refit|null|4	0	<bad>30%</bad> reduced maximum combat readiness.
-integrated|exploration_refit|null|5	0	<bad>25%</bad> reduced combat readiness recovery rate.
+integrated|exploration_refit|null|5	0	<bad>25%</bad> less combat readiness recovery rate.
 integrated|exploration_refit|null|6	0	<bad>15%</bad> less cargo capacity.
 integrated|exploration_refit|null|7	0	<bad>15%</bad> less fuel capacity.
 integrated|exploration_refit|null|8	0	<builtIn>50%</builtIn> less combat readiness loss from being in a solar corona or a deep hyperspace storm.
@@ -10920,7 +10903,7 @@ integrated|exploration_refit|FRIGATE|1	1	<bad>25%</bad> less fuel consumption ra
 integrated|exploration_refit|FRIGATE|2	1	<bad>25%</bad> less supply use for maintenance.
 integrated|exploration_refit|FRIGATE|3	0	<good>50%</good> increased this ship's sensor strength.
 integrated|exploration_refit|FRIGATE|4	0	<bad>30%</bad> reduced maximum combat readiness.
-integrated|exploration_refit|FRIGATE|5	0	<bad>25%</bad> reduced combat readiness recovery rate.
+integrated|exploration_refit|FRIGATE|5	0	<bad>25%</bad> less combat readiness recovery rate.
 integrated|exploration_refit|FRIGATE|6	0	<bad>15%</bad> less cargo capacity.
 integrated|exploration_refit|FRIGATE|7	0	<bad>15%</bad> less fuel capacity.
 integrated|exploration_refit|FRIGATE|8	0	<builtIn>50%</builtIn> less combat readiness loss from being in a solar corona or a deep hyperspace storm.
@@ -10929,7 +10912,7 @@ integrated|exploration_refit|DESTROYER|1	1	<bad>25%</bad> less fuel consumption 
 integrated|exploration_refit|DESTROYER|2	1	<bad>25%</bad> less supply use for maintenance.
 integrated|exploration_refit|DESTROYER|3	0	<good>50%</good> increased this ship's sensor strength.
 integrated|exploration_refit|DESTROYER|4	0	<bad>30%</bad> reduced maximum combat readiness.
-integrated|exploration_refit|DESTROYER|5	0	<bad>25%</bad> reduced combat readiness recovery rate.
+integrated|exploration_refit|DESTROYER|5	0	<bad>25%</bad> less combat readiness recovery rate.
 integrated|exploration_refit|DESTROYER|6	0	<bad>15%</bad> less cargo capacity.
 integrated|exploration_refit|DESTROYER|7	0	<bad>15%</bad> less fuel capacity.
 integrated|exploration_refit|DESTROYER|8	0	<builtIn>50%</builtIn> less combat readiness loss from being in a solar corona or a deep hyperspace storm.
@@ -10938,7 +10921,7 @@ integrated|exploration_refit|CRUISER|1	1	<bad>25%</bad> less fuel consumption ra
 integrated|exploration_refit|CRUISER|2	1	<bad>25%</bad> less supply use for maintenance.
 integrated|exploration_refit|CRUISER|3	0	<good>50%</good> increased this ship's sensor strength.
 integrated|exploration_refit|CRUISER|4	0	<bad>30%</bad> reduced maximum combat readiness.
-integrated|exploration_refit|CRUISER|5	0	<bad>25%</bad> reduced combat readiness recovery rate.
+integrated|exploration_refit|CRUISER|5	0	<bad>25%</bad> less combat readiness recovery rate.
 integrated|exploration_refit|CRUISER|6	0	<bad>15%</bad> less cargo capacity.
 integrated|exploration_refit|CRUISER|7	0	<bad>15%</bad> less fuel capacity.
 integrated|exploration_refit|CRUISER|8	0	<builtIn>50%</builtIn> less combat readiness loss from being in a solar corona or a deep hyperspace storm.
@@ -10947,7 +10930,7 @@ integrated|exploration_refit|CAPITAL_SHIP|1	1	<bad>25%</bad> less fuel consumpti
 integrated|exploration_refit|CAPITAL_SHIP|2	1	<bad>25%</bad> less supply use for maintenance.
 integrated|exploration_refit|CAPITAL_SHIP|3	0	<good>50%</good> increased this ship's sensor strength.
 integrated|exploration_refit|CAPITAL_SHIP|4	0	<bad>30%</bad> reduced maximum combat readiness.
-integrated|exploration_refit|CAPITAL_SHIP|5	0	<bad>25%</bad> reduced combat readiness recovery rate.
+integrated|exploration_refit|CAPITAL_SHIP|5	0	<bad>25%</bad> less combat readiness recovery rate.
 integrated|exploration_refit|CAPITAL_SHIP|6	0	<bad>15%</bad> less cargo capacity.
 integrated|exploration_refit|CAPITAL_SHIP|7	0	<bad>15%</bad> less fuel capacity.
 integrated|exploration_refit|CAPITAL_SHIP|8	0	<builtIn>50%</builtIn> less combat readiness loss from being in a solar corona or a deep hyperspace storm.
@@ -11350,60 +11333,60 @@ integrated|flux_distributor|CAPITAL_SHIP|2	0	<builtIn>+200</builtIn> to flux dis
 flavour|flux_generator	0	The crew wires a small generator straight into the flux grid to keep the capacitors charged, and tells the engines to ignore it.
 flavourAutomated|flux_generator	0	The ship's core feeds a generator into its own grid and logs that its engines run as if the grid were empty.
 type|flux_generator|null|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-type|flux_generator|null|1	0	The zero-flux speed boost is active at any flux level.
+type|flux_generator|null|1	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 type-detail|flux_generator|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Flux Generator</hullmod>
 type|flux_generator|FRIGATE|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-type|flux_generator|FRIGATE|1	0	The zero-flux speed boost is active at any flux level.
+type|flux_generator|FRIGATE|1	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 type-detail|flux_generator|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Flux Generator</hullmod>
 type|flux_generator|DESTROYER|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-type|flux_generator|DESTROYER|1	0	The zero-flux speed boost is active at any flux level.
+type|flux_generator|DESTROYER|1	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 type-detail|flux_generator|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Flux Generator</hullmod>
 type|flux_generator|CRUISER|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-type|flux_generator|CRUISER|1	0	The zero-flux speed boost is active at any flux level.
+type|flux_generator|CRUISER|1	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 type-detail|flux_generator|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Flux Generator</hullmod>
 type|flux_generator|CAPITAL_SHIP|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-type|flux_generator|CAPITAL_SHIP|1	0	The zero-flux speed boost is active at any flux level.
+type|flux_generator|CAPITAL_SHIP|1	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 type-detail|flux_generator|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Flux Generator</hullmod>
 integrable|flux_generator|null|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-integrable|flux_generator|null|1	0	The zero-flux speed boost is active at any flux level.
+integrable|flux_generator|null|1	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 integrable|flux_generator|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|flux_generator|null|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|flux_generator|null|4	0	Instead grants: Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
 integrable|flux_generator|FRIGATE|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-integrable|flux_generator|FRIGATE|1	0	The zero-flux speed boost is active at any flux level.
+integrable|flux_generator|FRIGATE|1	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 integrable|flux_generator|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|flux_generator|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|flux_generator|FRIGATE|4	0	Instead grants: Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
 integrable|flux_generator|DESTROYER|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-integrable|flux_generator|DESTROYER|1	0	The zero-flux speed boost is active at any flux level.
+integrable|flux_generator|DESTROYER|1	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 integrable|flux_generator|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|flux_generator|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|flux_generator|DESTROYER|4	0	Instead grants: Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
 integrable|flux_generator|CRUISER|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-integrable|flux_generator|CRUISER|1	0	The zero-flux speed boost is active at any flux level.
+integrable|flux_generator|CRUISER|1	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 integrable|flux_generator|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|flux_generator|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|flux_generator|CRUISER|4	0	Instead grants: Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
 integrable|flux_generator|CAPITAL_SHIP|0	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <good>50%</good> flux level, except while venting.
-integrable|flux_generator|CAPITAL_SHIP|1	0	The zero-flux speed boost is active at any flux level.
+integrable|flux_generator|CAPITAL_SHIP|1	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 integrable|flux_generator|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|flux_generator|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|flux_generator|CAPITAL_SHIP|4	0	Instead grants: Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
 integrated|flux_generator|null|0	0	<builtIn>Integrated</builtIn>
 integrated|flux_generator|null|1	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
-integrated|flux_generator|null|2	0	The zero-flux speed boost is active at any flux level.
+integrated|flux_generator|null|2	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 integrated|flux_generator|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|flux_generator|FRIGATE|1	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
-integrated|flux_generator|FRIGATE|2	0	The zero-flux speed boost is active at any flux level.
+integrated|flux_generator|FRIGATE|2	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 integrated|flux_generator|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|flux_generator|DESTROYER|1	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
-integrated|flux_generator|DESTROYER|2	0	The zero-flux speed boost is active at any flux level.
+integrated|flux_generator|DESTROYER|2	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 integrated|flux_generator|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|flux_generator|CRUISER|1	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
-integrated|flux_generator|CRUISER|2	0	The zero-flux speed boost is active at any flux level.
+integrated|flux_generator|CRUISER|2	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 integrated|flux_generator|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|flux_generator|CAPITAL_SHIP|1	0	Generates soft flux at <hl>2</hl> times flux dissipation while below <builtIn>75%</builtIn> flux level, except while venting.
-integrated|flux_generator|CAPITAL_SHIP|2	0	The zero-flux speed boost is active at any flux level.
+integrated|flux_generator|CAPITAL_SHIP|2	0	The zero-flux speed boost is active at any flux level while the ship isn't generating flux.
 flavour|flux_overdrive	0	The crew bypasses the regulators on the weapon capacitors. The hotter the flux grid runs, the harder the guns hit and the more each shot costs.
 flavourAutomated|flux_overdrive	0	The ship's core strips the regulators from its weapon capacitors and records how its guns hit harder as its grid heats.
 type|flux_overdrive|null|0	0	Up to <good>30%</good> more ballistic and energy weapon damage, scaling with flux level.
@@ -11816,51 +11799,51 @@ integrable|fuel_additive|null|1	1	<bad>25%</bad> less fuel consumption rate.
 integrable|fuel_additive|null|2	1	<good>15%</good> more supply use for maintenance.
 integrable|fuel_additive|null|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|fuel_additive|null|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|fuel_additive|null|5	0	Instead grants <builtIn>+2</builtIn> to max burn level.
+integrable|fuel_additive|null|5	1	No longer grants <good>15%</good> more supply use for maintenance.
 integrable|fuel_additive|FRIGATE|0	0	<good>+1</good> to max burn level.
 integrable|fuel_additive|FRIGATE|1	1	<bad>25%</bad> less fuel consumption rate.
 integrable|fuel_additive|FRIGATE|2	1	<good>15%</good> more supply use for maintenance.
 integrable|fuel_additive|FRIGATE|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|fuel_additive|FRIGATE|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|fuel_additive|FRIGATE|5	0	Instead grants <builtIn>+2</builtIn> to max burn level.
+integrable|fuel_additive|FRIGATE|5	1	No longer grants <good>15%</good> more supply use for maintenance.
 integrable|fuel_additive|DESTROYER|0	0	<good>+1</good> to max burn level.
 integrable|fuel_additive|DESTROYER|1	1	<bad>25%</bad> less fuel consumption rate.
 integrable|fuel_additive|DESTROYER|2	1	<good>15%</good> more supply use for maintenance.
 integrable|fuel_additive|DESTROYER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|fuel_additive|DESTROYER|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|fuel_additive|DESTROYER|5	0	Instead grants <builtIn>+2</builtIn> to max burn level.
+integrable|fuel_additive|DESTROYER|5	1	No longer grants <good>15%</good> more supply use for maintenance.
 integrable|fuel_additive|CRUISER|0	0	<good>+1</good> to max burn level.
 integrable|fuel_additive|CRUISER|1	1	<bad>25%</bad> less fuel consumption rate.
 integrable|fuel_additive|CRUISER|2	1	<good>15%</good> more supply use for maintenance.
 integrable|fuel_additive|CRUISER|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|fuel_additive|CRUISER|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|fuel_additive|CRUISER|5	0	Instead grants <builtIn>+2</builtIn> to max burn level.
+integrable|fuel_additive|CRUISER|5	1	No longer grants <good>15%</good> more supply use for maintenance.
 integrable|fuel_additive|CAPITAL_SHIP|0	0	<good>+1</good> to max burn level.
 integrable|fuel_additive|CAPITAL_SHIP|1	1	<bad>25%</bad> less fuel consumption rate.
 integrable|fuel_additive|CAPITAL_SHIP|2	1	<good>15%</good> more supply use for maintenance.
 integrable|fuel_additive|CAPITAL_SHIP|3	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|fuel_additive|CAPITAL_SHIP|4	0	<muted>When integrated, for 2 story points:</muted>
-integrable|fuel_additive|CAPITAL_SHIP|5	0	Instead grants <builtIn>+2</builtIn> to max burn level.
+integrable|fuel_additive|CAPITAL_SHIP|5	1	No longer grants <good>15%</good> more supply use for maintenance.
 integrated|fuel_additive|null|0	0	<builtIn>Integrated</builtIn>
-integrated|fuel_additive|null|1	0	<builtIn>+2</builtIn> to max burn level.
+integrated|fuel_additive|null|1	0	<good>+1</good> to max burn level.
 integrated|fuel_additive|null|2	1	<bad>25%</bad> less fuel consumption rate.
-integrated|fuel_additive|null|3	1	<good>15%</good> more supply use for maintenance.
+integrated|fuel_additive|null|3	1	No longer grants <good>15%</good> more supply use for maintenance.
 integrated|fuel_additive|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|fuel_additive|FRIGATE|1	0	<builtIn>+2</builtIn> to max burn level.
+integrated|fuel_additive|FRIGATE|1	0	<good>+1</good> to max burn level.
 integrated|fuel_additive|FRIGATE|2	1	<bad>25%</bad> less fuel consumption rate.
-integrated|fuel_additive|FRIGATE|3	1	<good>15%</good> more supply use for maintenance.
+integrated|fuel_additive|FRIGATE|3	1	No longer grants <good>15%</good> more supply use for maintenance.
 integrated|fuel_additive|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|fuel_additive|DESTROYER|1	0	<builtIn>+2</builtIn> to max burn level.
+integrated|fuel_additive|DESTROYER|1	0	<good>+1</good> to max burn level.
 integrated|fuel_additive|DESTROYER|2	1	<bad>25%</bad> less fuel consumption rate.
-integrated|fuel_additive|DESTROYER|3	1	<good>15%</good> more supply use for maintenance.
+integrated|fuel_additive|DESTROYER|3	1	No longer grants <good>15%</good> more supply use for maintenance.
 integrated|fuel_additive|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|fuel_additive|CRUISER|1	0	<builtIn>+2</builtIn> to max burn level.
+integrated|fuel_additive|CRUISER|1	0	<good>+1</good> to max burn level.
 integrated|fuel_additive|CRUISER|2	1	<bad>25%</bad> less fuel consumption rate.
-integrated|fuel_additive|CRUISER|3	1	<good>15%</good> more supply use for maintenance.
+integrated|fuel_additive|CRUISER|3	1	No longer grants <good>15%</good> more supply use for maintenance.
 integrated|fuel_additive|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|fuel_additive|CAPITAL_SHIP|1	0	<builtIn>+2</builtIn> to max burn level.
+integrated|fuel_additive|CAPITAL_SHIP|1	0	<good>+1</good> to max burn level.
 integrated|fuel_additive|CAPITAL_SHIP|2	1	<bad>25%</bad> less fuel consumption rate.
-integrated|fuel_additive|CAPITAL_SHIP|3	1	<good>15%</good> more supply use for maintenance.
+integrated|fuel_additive|CAPITAL_SHIP|3	1	No longer grants <good>15%</good> more supply use for maintenance.
 flavour|grand_entrance	0	"The stage is set, and so my dance begins."
 flavourAutomated|grand_entrance	0	"The stage is set, and so my dance begins."
 type|grand_entrance|null|0	0	When this ship deploys, it stays in phase for <good>6</good> seconds.
@@ -13027,38 +13010,38 @@ type-detail|hyper_engine_upgrade|CAPITAL_SHIP|0	0	Mutually exclusive with <hullm
 integrable|hyper_engine_upgrade|null|0	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
 integrable|hyper_engine_upgrade|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|hyper_engine_upgrade|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|hyper_engine_upgrade|null|3	0	In addition, grants: <builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
+integrable|hyper_engine_upgrade|null|3	0	In addition, grants: <builtIn>The zero-flux speed boost is active at any flux level while the ship isn't generating flux.</builtIn>
 integrable|hyper_engine_upgrade|FRIGATE|0	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
 integrable|hyper_engine_upgrade|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|hyper_engine_upgrade|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|hyper_engine_upgrade|FRIGATE|3	0	In addition, grants: <builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
+integrable|hyper_engine_upgrade|FRIGATE|3	0	In addition, grants: <builtIn>The zero-flux speed boost is active at any flux level while the ship isn't generating flux.</builtIn>
 integrable|hyper_engine_upgrade|DESTROYER|0	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
 integrable|hyper_engine_upgrade|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|hyper_engine_upgrade|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|hyper_engine_upgrade|DESTROYER|3	0	In addition, grants: <builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
+integrable|hyper_engine_upgrade|DESTROYER|3	0	In addition, grants: <builtIn>The zero-flux speed boost is active at any flux level while the ship isn't generating flux.</builtIn>
 integrable|hyper_engine_upgrade|CRUISER|0	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
 integrable|hyper_engine_upgrade|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|hyper_engine_upgrade|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|hyper_engine_upgrade|CRUISER|3	0	In addition, grants: <builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
+integrable|hyper_engine_upgrade|CRUISER|3	0	In addition, grants: <builtIn>The zero-flux speed boost is active at any flux level while the ship isn't generating flux.</builtIn>
 integrable|hyper_engine_upgrade|CAPITAL_SHIP|0	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
 integrable|hyper_engine_upgrade|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|hyper_engine_upgrade|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|hyper_engine_upgrade|CAPITAL_SHIP|3	0	In addition, grants: <builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
+integrable|hyper_engine_upgrade|CAPITAL_SHIP|3	0	In addition, grants: <builtIn>The zero-flux speed boost is active at any flux level while the ship isn't generating flux.</builtIn>
 integrated|hyper_engine_upgrade|null|0	0	<builtIn>Integrated</builtIn>
 integrated|hyper_engine_upgrade|null|1	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
-integrated|hyper_engine_upgrade|null|2	0	<builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
+integrated|hyper_engine_upgrade|null|2	0	<builtIn>The zero-flux speed boost is active at any flux level while the ship isn't generating flux.</builtIn>
 integrated|hyper_engine_upgrade|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|hyper_engine_upgrade|FRIGATE|1	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
-integrated|hyper_engine_upgrade|FRIGATE|2	0	<builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
+integrated|hyper_engine_upgrade|FRIGATE|2	0	<builtIn>The zero-flux speed boost is active at any flux level while the ship isn't generating flux.</builtIn>
 integrated|hyper_engine_upgrade|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|hyper_engine_upgrade|DESTROYER|1	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
-integrated|hyper_engine_upgrade|DESTROYER|2	0	<builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
+integrated|hyper_engine_upgrade|DESTROYER|2	0	<builtIn>The zero-flux speed boost is active at any flux level while the ship isn't generating flux.</builtIn>
 integrated|hyper_engine_upgrade|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|hyper_engine_upgrade|CRUISER|1	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
-integrated|hyper_engine_upgrade|CRUISER|2	0	<builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
+integrated|hyper_engine_upgrade|CRUISER|2	0	<builtIn>The zero-flux speed boost is active at any flux level while the ship isn't generating flux.</builtIn>
 integrated|hyper_engine_upgrade|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|hyper_engine_upgrade|CAPITAL_SHIP|1	0	At or below <hl>5%</hl> flux, the zero-flux speed bonus rises by <good>20</good> plus its own size, minus a third of top speed.
-integrated|hyper_engine_upgrade|CAPITAL_SHIP|2	0	<builtIn>The zero-flux speed boost is active at any flux level.</builtIn>
+integrated|hyper_engine_upgrade|CAPITAL_SHIP|2	0	<builtIn>The zero-flux speed boost is active at any flux level while the ship isn't generating flux.</builtIn>
 flavour|in_sacrifice_meaning	0	"In today's sacrifice we receive meaning, in meaning we are victorious."
 flavourAutomated|in_sacrifice_meaning	0	"In today's sacrifice we receive meaning, in meaning we are victorious."
 type|in_sacrifice_meaning|null|0	0	When this ship is destroyed:\n• Crewed allied ships within <hl>3000</hl> su restore <good>15%</good> of their hull and armor
@@ -14695,28 +14678,32 @@ integrable|missile_prefabricator|null|0	0	Click and hold to <builtIn>integrate</
 integrable|missile_prefabricator|FRIGATE|0	0	Missile weapons that regenerate ammo gain <good>155</good> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
 integrable|missile_prefabricator|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|missile_prefabricator|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|missile_prefabricator|FRIGATE|3	0	Instead grants: Missile weapons that regenerate ammo gain <builtIn>233</builtIn> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
+integrable|missile_prefabricator|FRIGATE|3	0	In addition, grants: Prefabricated missile weapons keep <builtIn>35%</builtIn> of their ammo regeneration.
 integrable|missile_prefabricator|DESTROYER|0	0	Missile weapons that regenerate ammo gain <good>255</good> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
 integrable|missile_prefabricator|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|missile_prefabricator|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|missile_prefabricator|DESTROYER|3	0	Instead grants: Missile weapons that regenerate ammo gain <builtIn>383</builtIn> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
+integrable|missile_prefabricator|DESTROYER|3	0	In addition, grants: Prefabricated missile weapons keep <builtIn>35%</builtIn> of their ammo regeneration.
 integrable|missile_prefabricator|CRUISER|0	0	Missile weapons that regenerate ammo gain <good>330</good> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
 integrable|missile_prefabricator|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|missile_prefabricator|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|missile_prefabricator|CRUISER|3	0	Instead grants: Missile weapons that regenerate ammo gain <builtIn>495</builtIn> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
+integrable|missile_prefabricator|CRUISER|3	0	In addition, grants: Prefabricated missile weapons keep <builtIn>35%</builtIn> of their ammo regeneration.
 integrable|missile_prefabricator|CAPITAL_SHIP|0	0	Missile weapons that regenerate ammo gain <good>510</good> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
 integrable|missile_prefabricator|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|missile_prefabricator|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|missile_prefabricator|CAPITAL_SHIP|3	0	Instead grants: Missile weapons that regenerate ammo gain <builtIn>765</builtIn> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
+integrable|missile_prefabricator|CAPITAL_SHIP|3	0	In addition, grants: Prefabricated missile weapons keep <builtIn>35%</builtIn> of their ammo regeneration.
 integrated|missile_prefabricator|null|0	0	<builtIn>Integrated</builtIn>
 integrated|missile_prefabricator|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|missile_prefabricator|FRIGATE|1	0	Missile weapons that regenerate ammo gain <builtIn>233</builtIn> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
+integrated|missile_prefabricator|FRIGATE|1	0	Missile weapons that regenerate ammo gain <good>155</good> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
+integrated|missile_prefabricator|FRIGATE|2	0	Prefabricated missile weapons keep <builtIn>35%</builtIn> of their ammo regeneration.
 integrated|missile_prefabricator|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|missile_prefabricator|DESTROYER|1	0	Missile weapons that regenerate ammo gain <builtIn>383</builtIn> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
+integrated|missile_prefabricator|DESTROYER|1	0	Missile weapons that regenerate ammo gain <good>255</good> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
+integrated|missile_prefabricator|DESTROYER|2	0	Prefabricated missile weapons keep <builtIn>35%</builtIn> of their ammo regeneration.
 integrated|missile_prefabricator|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|missile_prefabricator|CRUISER|1	0	Missile weapons that regenerate ammo gain <builtIn>495</builtIn> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
+integrated|missile_prefabricator|CRUISER|1	0	Missile weapons that regenerate ammo gain <good>330</good> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
+integrated|missile_prefabricator|CRUISER|2	0	Prefabricated missile weapons keep <builtIn>35%</builtIn> of their ammo regeneration.
 integrated|missile_prefabricator|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|missile_prefabricator|CAPITAL_SHIP|1	0	Missile weapons that regenerate ammo gain <builtIn>765</builtIn> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
+integrated|missile_prefabricator|CAPITAL_SHIP|1	0	Missile weapons that regenerate ammo gain <good>510</good> seconds' worth of reloads as extra ammo, but no longer regenerate. Built-in weapons are not affected.
+integrated|missile_prefabricator|CAPITAL_SHIP|2	0	Prefabricated missile weapons keep <builtIn>35%</builtIn> of their ammo regeneration.
 type|missile_top_speed|null|0	0	<good>5%</good> increased missile weapon projectile speed.
 type|missile_top_speed|FRIGATE|0	0	<good>5%</good> increased missile weapon projectile speed.
 type|missile_top_speed|DESTROYER|0	0	<good>5%</good> increased missile weapon projectile speed.
@@ -18452,60 +18439,60 @@ type|stardust_regeneration|CAPITAL_SHIP|0	0	<good>10%</good> increased stardust 
 flavour|stiff_mounts	0	The crew welds extra bracing onto every mount until the guns barely kick. They also turn slower, which the gunners mention often.
 flavourAutomated|stiff_mounts	0	The ship's core braces its mounts rigidly and measures the tighter groupings. It notes the slower traverse and keeps the bracing.
 type|stiff_mounts|null|0	1	<bad>35%</bad> less weapon recoil.
-type|stiff_mounts|null|1	0	<bad>10%</bad> less weapon turn rate.
+type|stiff_mounts|null|1	0	<bad>10%</bad> less non-beam weapon turn rate.
 type-detail|stiff_mounts|null|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Stiff Mounts</hullmod>
 type|stiff_mounts|FRIGATE|0	1	<bad>35%</bad> less weapon recoil.
-type|stiff_mounts|FRIGATE|1	0	<bad>10%</bad> less weapon turn rate.
+type|stiff_mounts|FRIGATE|1	0	<bad>10%</bad> less non-beam weapon turn rate.
 type-detail|stiff_mounts|FRIGATE|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Stiff Mounts</hullmod>
 type|stiff_mounts|DESTROYER|0	1	<bad>35%</bad> less weapon recoil.
-type|stiff_mounts|DESTROYER|1	0	<bad>10%</bad> less weapon turn rate.
+type|stiff_mounts|DESTROYER|1	0	<bad>10%</bad> less non-beam weapon turn rate.
 type-detail|stiff_mounts|DESTROYER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Stiff Mounts</hullmod>
 type|stiff_mounts|CRUISER|0	1	<bad>35%</bad> less weapon recoil.
-type|stiff_mounts|CRUISER|1	0	<bad>10%</bad> less weapon turn rate.
+type|stiff_mounts|CRUISER|1	0	<bad>10%</bad> less non-beam weapon turn rate.
 type-detail|stiff_mounts|CRUISER|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Stiff Mounts</hullmod>
 type|stiff_mounts|CAPITAL_SHIP|0	1	<bad>35%</bad> less weapon recoil.
-type|stiff_mounts|CAPITAL_SHIP|1	0	<bad>10%</bad> less weapon turn rate.
+type|stiff_mounts|CAPITAL_SHIP|1	0	<bad>10%</bad> less non-beam weapon turn rate.
 type-detail|stiff_mounts|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>hullmod</hullmod>:\n• <hullmod>Stiff Mounts</hullmod>
 integrable|stiff_mounts|null|0	1	<bad>35%</bad> less weapon recoil.
-integrable|stiff_mounts|null|1	0	<bad>10%</bad> less weapon turn rate.
+integrable|stiff_mounts|null|1	0	<bad>10%</bad> less non-beam weapon turn rate.
 integrable|stiff_mounts|null|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|stiff_mounts|null|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|stiff_mounts|null|4	1	Instead grants <builtIn>50%</builtIn> less weapon recoil.
 integrable|stiff_mounts|FRIGATE|0	1	<bad>35%</bad> less weapon recoil.
-integrable|stiff_mounts|FRIGATE|1	0	<bad>10%</bad> less weapon turn rate.
+integrable|stiff_mounts|FRIGATE|1	0	<bad>10%</bad> less non-beam weapon turn rate.
 integrable|stiff_mounts|FRIGATE|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|stiff_mounts|FRIGATE|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|stiff_mounts|FRIGATE|4	1	Instead grants <builtIn>50%</builtIn> less weapon recoil.
 integrable|stiff_mounts|DESTROYER|0	1	<bad>35%</bad> less weapon recoil.
-integrable|stiff_mounts|DESTROYER|1	0	<bad>10%</bad> less weapon turn rate.
+integrable|stiff_mounts|DESTROYER|1	0	<bad>10%</bad> less non-beam weapon turn rate.
 integrable|stiff_mounts|DESTROYER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|stiff_mounts|DESTROYER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|stiff_mounts|DESTROYER|4	1	Instead grants <builtIn>50%</builtIn> less weapon recoil.
 integrable|stiff_mounts|CRUISER|0	1	<bad>35%</bad> less weapon recoil.
-integrable|stiff_mounts|CRUISER|1	0	<bad>10%</bad> less weapon turn rate.
+integrable|stiff_mounts|CRUISER|1	0	<bad>10%</bad> less non-beam weapon turn rate.
 integrable|stiff_mounts|CRUISER|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|stiff_mounts|CRUISER|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|stiff_mounts|CRUISER|4	1	Instead grants <builtIn>50%</builtIn> less weapon recoil.
 integrable|stiff_mounts|CAPITAL_SHIP|0	1	<bad>35%</bad> less weapon recoil.
-integrable|stiff_mounts|CAPITAL_SHIP|1	0	<bad>10%</bad> less weapon turn rate.
+integrable|stiff_mounts|CAPITAL_SHIP|1	0	<bad>10%</bad> less non-beam weapon turn rate.
 integrable|stiff_mounts|CAPITAL_SHIP|2	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|stiff_mounts|CAPITAL_SHIP|3	0	<muted>When integrated, for 2 story points:</muted>
 integrable|stiff_mounts|CAPITAL_SHIP|4	1	Instead grants <builtIn>50%</builtIn> less weapon recoil.
 integrated|stiff_mounts|null|0	0	<builtIn>Integrated</builtIn>
 integrated|stiff_mounts|null|1	1	<builtIn>50%</builtIn> less weapon recoil.
-integrated|stiff_mounts|null|2	0	<bad>10%</bad> less weapon turn rate.
+integrated|stiff_mounts|null|2	0	<bad>10%</bad> less non-beam weapon turn rate.
 integrated|stiff_mounts|FRIGATE|0	0	<builtIn>Integrated</builtIn>
 integrated|stiff_mounts|FRIGATE|1	1	<builtIn>50%</builtIn> less weapon recoil.
-integrated|stiff_mounts|FRIGATE|2	0	<bad>10%</bad> less weapon turn rate.
+integrated|stiff_mounts|FRIGATE|2	0	<bad>10%</bad> less non-beam weapon turn rate.
 integrated|stiff_mounts|DESTROYER|0	0	<builtIn>Integrated</builtIn>
 integrated|stiff_mounts|DESTROYER|1	1	<builtIn>50%</builtIn> less weapon recoil.
-integrated|stiff_mounts|DESTROYER|2	0	<bad>10%</bad> less weapon turn rate.
+integrated|stiff_mounts|DESTROYER|2	0	<bad>10%</bad> less non-beam weapon turn rate.
 integrated|stiff_mounts|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|stiff_mounts|CRUISER|1	1	<builtIn>50%</builtIn> less weapon recoil.
-integrated|stiff_mounts|CRUISER|2	0	<bad>10%</bad> less weapon turn rate.
+integrated|stiff_mounts|CRUISER|2	0	<bad>10%</bad> less non-beam weapon turn rate.
 integrated|stiff_mounts|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|stiff_mounts|CAPITAL_SHIP|1	1	<builtIn>50%</builtIn> less weapon recoil.
-integrated|stiff_mounts|CAPITAL_SHIP|2	0	<bad>10%</bad> less weapon turn rate.
+integrated|stiff_mounts|CAPITAL_SHIP|2	0	<bad>10%</bad> less non-beam weapon turn rate.
 flavour|strategic_fuel_reserve	0	Diktat burn tables treat every unit of fuel aboard as state property on loan. Repayment is expected in full.
 type|strategic_fuel_reserve|null|0	0	<good>10%</good> reduced fuel use while your fleet carries at least half its fuel capacity.
 type|strategic_fuel_reserve|FRIGATE|0	0	<good>10%</good> reduced fuel use while your fleet carries at least half its fuel capacity.
@@ -19551,42 +19538,42 @@ type-detail|unstable_shields|CAPITAL_SHIP|0	0	Mutually exclusive with <hullmod>h
 integrable|unstable_shields|null|0	0	<good>30%</good> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>30%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
 integrable|unstable_shields|null|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|unstable_shields|null|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|unstable_shields|null|3	0	Instead grants <builtIn>40%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>20%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
+integrable|unstable_shields|null|3	0	Instead grants <builtIn>20%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>40%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
 integrable|unstable_shields|null|4	0	In addition, grants: Shields hold their charge for <builtIn>4</builtIn> seconds, lose it over <builtIn>12</builtIn> seconds, and recharge over <builtIn>4</builtIn> seconds after <builtIn>2</builtIn> seconds.
 integrable|unstable_shields|FRIGATE|0	0	<good>30%</good> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>30%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
 integrable|unstable_shields|FRIGATE|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|unstable_shields|FRIGATE|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|unstable_shields|FRIGATE|3	0	Instead grants <builtIn>40%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>20%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
+integrable|unstable_shields|FRIGATE|3	0	Instead grants <builtIn>20%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>40%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
 integrable|unstable_shields|FRIGATE|4	0	In addition, grants: Shields hold their charge for <builtIn>4</builtIn> seconds, lose it over <builtIn>12</builtIn> seconds, and recharge over <builtIn>4</builtIn> seconds after <builtIn>2</builtIn> seconds.
 integrable|unstable_shields|DESTROYER|0	0	<good>30%</good> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>30%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
 integrable|unstable_shields|DESTROYER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|unstable_shields|DESTROYER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|unstable_shields|DESTROYER|3	0	Instead grants <builtIn>40%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>20%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
+integrable|unstable_shields|DESTROYER|3	0	Instead grants <builtIn>20%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>40%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
 integrable|unstable_shields|DESTROYER|4	0	In addition, grants: Shields hold their charge for <builtIn>4</builtIn> seconds, lose it over <builtIn>12</builtIn> seconds, and recharge over <builtIn>4</builtIn> seconds after <builtIn>2</builtIn> seconds.
 integrable|unstable_shields|CRUISER|0	0	<good>30%</good> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>30%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
 integrable|unstable_shields|CRUISER|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|unstable_shields|CRUISER|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|unstable_shields|CRUISER|3	0	Instead grants <builtIn>40%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>20%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
+integrable|unstable_shields|CRUISER|3	0	Instead grants <builtIn>20%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>40%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
 integrable|unstable_shields|CRUISER|4	0	In addition, grants: Shields hold their charge for <builtIn>4</builtIn> seconds, lose it over <builtIn>12</builtIn> seconds, and recharge over <builtIn>4</builtIn> seconds after <builtIn>2</builtIn> seconds.
 integrable|unstable_shields|CAPITAL_SHIP|0	0	<good>30%</good> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>30%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
 integrable|unstable_shields|CAPITAL_SHIP|1	0	Click and hold to <builtIn>integrate</builtIn> for 2 story points.
 integrable|unstable_shields|CAPITAL_SHIP|2	0	<muted>When integrated, for 2 story points:</muted>
-integrable|unstable_shields|CAPITAL_SHIP|3	0	Instead grants <builtIn>40%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>20%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
+integrable|unstable_shields|CAPITAL_SHIP|3	0	Instead grants <builtIn>20%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>40%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
 integrable|unstable_shields|CAPITAL_SHIP|4	0	In addition, grants: Shields hold their charge for <builtIn>4</builtIn> seconds, lose it over <builtIn>12</builtIn> seconds, and recharge over <builtIn>4</builtIn> seconds after <builtIn>2</builtIn> seconds.
 integrated|unstable_shields|null|0	0	<builtIn>Integrated</builtIn>
-integrated|unstable_shields|null|1	0	<builtIn>40%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>20%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
+integrated|unstable_shields|null|1	0	<builtIn>20%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>40%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
 integrated|unstable_shields|null|2	0	Shields hold their charge for <builtIn>4</builtIn> seconds, lose it over <builtIn>12</builtIn> seconds, and recharge over <builtIn>4</builtIn> seconds after <builtIn>2</builtIn> seconds.
 integrated|unstable_shields|FRIGATE|0	0	<builtIn>Integrated</builtIn>
-integrated|unstable_shields|FRIGATE|1	0	<builtIn>40%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>20%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
+integrated|unstable_shields|FRIGATE|1	0	<builtIn>20%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>40%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
 integrated|unstable_shields|FRIGATE|2	0	Shields hold their charge for <builtIn>4</builtIn> seconds, lose it over <builtIn>12</builtIn> seconds, and recharge over <builtIn>4</builtIn> seconds after <builtIn>2</builtIn> seconds.
 integrated|unstable_shields|DESTROYER|0	0	<builtIn>Integrated</builtIn>
-integrated|unstable_shields|DESTROYER|1	0	<builtIn>40%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>20%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
+integrated|unstable_shields|DESTROYER|1	0	<builtIn>20%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>40%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
 integrated|unstable_shields|DESTROYER|2	0	Shields hold their charge for <builtIn>4</builtIn> seconds, lose it over <builtIn>12</builtIn> seconds, and recharge over <builtIn>4</builtIn> seconds after <builtIn>2</builtIn> seconds.
 integrated|unstable_shields|CRUISER|0	0	<builtIn>Integrated</builtIn>
-integrated|unstable_shields|CRUISER|1	0	<builtIn>40%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>20%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
+integrated|unstable_shields|CRUISER|1	0	<builtIn>20%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>40%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
 integrated|unstable_shields|CRUISER|2	0	Shields hold their charge for <builtIn>4</builtIn> seconds, lose it over <builtIn>12</builtIn> seconds, and recharge over <builtIn>4</builtIn> seconds after <builtIn>2</builtIn> seconds.
 integrated|unstable_shields|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
-integrated|unstable_shields|CAPITAL_SHIP|1	0	<builtIn>40%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>20%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
+integrated|unstable_shields|CAPITAL_SHIP|1	0	<builtIn>20%</builtIn> less damage taken by shields while charged. Shields up for over <hl>3</hl> seconds lose their charge over <hl>9</hl> seconds, rising to <bad>40%</bad> more damage taken. Lowered shields recharge over <hl>6</hl> seconds after <hl>3</hl> seconds.
 integrated|unstable_shields|CAPITAL_SHIP|2	0	Shields hold their charge for <builtIn>4</builtIn> seconds, lose it over <builtIn>12</builtIn> seconds, and recharge over <builtIn>4</builtIn> seconds after <builtIn>2</builtIn> seconds.
 type|vent_rate_and_emp_damage|null|0	0	<good>5%</good> increased venting speed.
 type|vent_rate_and_emp_damage|null|1	1	<bad>10%</bad> less EMP damage taken.

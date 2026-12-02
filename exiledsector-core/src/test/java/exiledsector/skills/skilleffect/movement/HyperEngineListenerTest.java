@@ -4,7 +4,6 @@ import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
-import com.fs.starfarer.api.combat.ShipSystemAPI;
 import exiledsector.skills.skilleffect.CombatTestShips;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
@@ -36,7 +35,7 @@ class HyperEngineListenerTest {
     @Test
     void slowerShipsGainMoreZeroFluxSpeed() {
         assertEquals(60f, HyperEngineListener.speedBonus(20f, 50f, 30f), 1e-4f);
-        assertEquals(0f, HyperEngineListener.speedBonus(20f, 50f, 300f));
+        assertEquals(-30f, HyperEngineListener.speedBonus(20f, 50f, 300f), 1e-4f);
     }
 
     @Test
@@ -61,30 +60,27 @@ class HyperEngineListenerTest {
     }
 
     @Test
-    void fastShipsGainNothing() {
+    void fastShipsLoseZeroFluxSpeed() {
         FluxTrackerAPI flux = mock(FluxTrackerAPI.class);
         ShipAPI ship = ship(flux, 300f);
         when(flux.isEngineBoostActive()).thenReturn(true);
         new HyperEngineListener(ship).advance(0.1f);
 
-        verify(ship.getMutableStats().getZeroFluxSpeedBoost(), never()).modifyFlat(anyString(), anyFloat());
+        verify(ship.getMutableStats().getZeroFluxSpeedBoost()).modifyFlat(org.mockito.ArgumentMatchers.eq("exiledSector_hyperEngine_courier"), eq(-30f, 1e-4f));
     }
 
     @Test
-    void theTopSpeedIsReadOnlyOnceTheTravelDriveIsOff() {
+    void theTopSpeedIsReadOnTheFirstFrameEvenDuringTheTravelDrive() {
         FluxTrackerAPI flux = mock(FluxTrackerAPI.class);
         ShipAPI ship = ship(flux, 690f);
-        ShipSystemAPI travelDrive = mock(ShipSystemAPI.class);
-        when(ship.getTravelDrive()).thenReturn(travelDrive);
-        when(travelDrive.isOn()).thenReturn(true);
         when(flux.isEngineBoostActive()).thenReturn(true);
         HyperEngineListener listener = new HyperEngineListener(ship);
         listener.advance(0.1f);
 
-        when(travelDrive.isOn()).thenReturn(false);
         when(ship.getMutableStats().getMaxSpeed().getModifiedValue()).thenReturn(90f);
         listener.advance(0.1f);
 
-        verify(ship.getMutableStats().getZeroFluxSpeedBoost()).modifyFlat(org.mockito.ArgumentMatchers.eq("exiledSector_hyperEngine_courier"), eq(40f, 1e-4f));
+        verify(ship.getMutableStats().getZeroFluxSpeedBoost()).modifyFlat(org.mockito.ArgumentMatchers.eq("exiledSector_hyperEngine_courier"), eq(-160f, 1e-4f));
+        verify(ship.getMutableStats().getZeroFluxSpeedBoost(), never()).modifyFlat(anyString(), eq(40f, 1e-4f));
     }
 }

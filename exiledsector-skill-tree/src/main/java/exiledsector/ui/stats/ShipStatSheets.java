@@ -368,6 +368,7 @@ public final class ShipStatSheets {
     private Breakdown effectBreakdown(SkillTreeBonusSummary.EffectLine line) {
         Map<SkillEffect, Map<String, Float>> amountsBySourceByEffect = new LinkedHashMap<>();
         amountsBySourceByEffect.put(line.effect(), new LinkedHashMap<>());
+        Map<SkillEffect, Map<String, Float>> separateAmountsBySourceByEffect = new LinkedHashMap<>();
         Set<String> nodeIds = new LinkedHashSet<>();
         for (EffectContribution contribution : totals.contributions()) {
             if (!Objects.equals(contribution.temporarySeconds(), line.temporarySeconds())) {
@@ -382,14 +383,16 @@ public final class ShipStatSheets {
             }
             if (!amountsByEffect.isEmpty()) {
                 String sourceName = sources.originName(contribution.origin());
-                amountsByEffect.forEach((effect, amount) -> amountsBySourceByEffect
+                Map<SkillEffect, Map<String, Float>> target = contribution.separateMultipliers() ? separateAmountsBySourceByEffect : amountsBySourceByEffect;
+                amountsByEffect.forEach((effect, amount) -> target
                         .computeIfAbsent(effect, shownEffect -> new LinkedHashMap<>()).merge(sourceName, amount, Float::sum));
                 nodeIds.addAll(StatSources.nodeIds(contribution.origin()));
             }
         }
         List<SourceLine> sourceLines = new ArrayList<>();
-        amountsBySourceByEffect.forEach((effect, amountsBySource) ->
-                sourceLines.addAll(effectLines(effect, line.temporarySeconds(), amountsBySource)));
+        separateAmountsBySourceByEffect.keySet().forEach(effect -> amountsBySourceByEffect.computeIfAbsent(effect, shownEffect -> new LinkedHashMap<>()));
+        amountsBySourceByEffect.forEach((effect, amountsBySource) -> sourceLines.addAll(effectLines(effect, line.temporarySeconds(), amountsBySource,
+                separateAmountsBySourceByEffect.getOrDefault(effect, Map.of()))));
         List<String> notes = new ArrayList<>();
         boolean permanent = line.temporarySeconds() == null;
         if (permanent && diminished(line.effect())) {
@@ -408,18 +411,28 @@ public final class ShipStatSheets {
         return contributed.refines().contains(lineEffect) ? contributed : null;
     }
 
-    private static List<SourceLine> effectLines(SkillEffect effect, Float temporarySeconds, Map<String, Float> amountsBySource) {
+    private static List<SourceLine> effectLines(SkillEffect effect, Float temporarySeconds, Map<String, Float> pooledAmountsBySource,
+                                                Map<String, Float> separateAmountsBySource) {
         Combine combine = effectCombine(effect);
-        if (combine == Combine.MULTI && temporarySeconds == null && amountsBySource.size() > 1) {
+        boolean pooledMultiplier = combine == Combine.MULTI && temporarySeconds == null;
+        List<SourceLine> lines = new ArrayList<>();
+        if (!pooledMultiplier) {
+            Map<String, Float> amountsBySource = new LinkedHashMap<>(pooledAmountsBySource);
+            separateAmountsBySource.forEach((source, amount) -> amountsBySource.merge(source, amount, Float::sum));
+            amountsBySource.forEach((source, amount) -> lines.add(new SourceLine(source, combine, effectAmount(combine, amount), true)));
+            return List.copyOf(lines);
+        }
+        if (pooledAmountsBySource.size() > 1) {
             float totalAmount = 0f;
-            for (float amount : amountsBySource.values()) {
+            for (float amount : pooledAmountsBySource.values()) {
                 totalAmount += amount;
             }
-            String names = String.join(Translation.text("ui.stats.sourceSeparator"), amountsBySource.keySet());
-            return List.of(new SourceLine(names, combine, StatFormat.signedPercent(totalAmount), true));
+            String names = String.join(Translation.text("ui.stats.sourceSeparator"), pooledAmountsBySource.keySet());
+            lines.add(new SourceLine(names, combine, StatFormat.signedPercent(totalAmount), true));
+        } else {
+            pooledAmountsBySource.forEach((source, amount) -> lines.add(new SourceLine(source, combine, effectAmount(combine, amount), true)));
         }
-        List<SourceLine> lines = new ArrayList<>();
-        amountsBySource.forEach((source, amount) -> lines.add(new SourceLine(source, combine, effectAmount(combine, amount), true)));
+        separateAmountsBySource.forEach((source, amount) -> lines.add(new SourceLine(source, combine, effectAmount(combine, amount), true)));
         return List.copyOf(lines);
     }
 

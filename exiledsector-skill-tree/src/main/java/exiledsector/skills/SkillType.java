@@ -1,6 +1,7 @@
 package exiledsector.skills;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.compat.MoreHullModsCompat;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.stationmodule.ModuleShare;
@@ -388,6 +389,10 @@ public class SkillType {
         return phantomHullModIds;
     }
 
+    public boolean replicatesMoreHullMods() {
+        return phantomHullModIds.stream().anyMatch(MoreHullModsCompat.HULL_MOD_IDS::contains);
+    }
+
     public List<String> getExclusiveSkillTypeIds() {
         return exclusiveSkillTypeIds;
     }
@@ -425,7 +430,8 @@ public class SkillType {
     }
 
     public boolean sharesWithModules(HullSize hullSize, boolean integrated) {
-        if (moduleShareOverride == ModuleShareOverride.NONE || vanillaHullModId != null || temporaryAfterDeploymentSeconds != null) {
+        if (moduleShareOverride == ModuleShareOverride.NONE || vanillaHullModId != null || temporaryAfterDeploymentSeconds != null
+                || replicatesMoreHullMods()) {
             return false;
         }
         return moduleShareOverride == ModuleShareOverride.ALL

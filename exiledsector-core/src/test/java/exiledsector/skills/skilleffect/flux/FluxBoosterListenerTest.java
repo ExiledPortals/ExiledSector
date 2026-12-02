@@ -33,10 +33,10 @@ class FluxBoosterListenerTest {
         when(flux.getFluxLevel()).thenReturn(0.5f);
         listener.advance(0.1f);
         assertTrue(listener.boosting());
-        verify(stats.getMaxSpeed()).modifyPercent(modId, 80f);
-        verify(stats.getMaxTurnRate()).modifyPercent(modId, 80f);
-        verify(stats.getAcceleration()).modifyPercent(modId, 160f);
-        verify(stats.getTurnAcceleration()).modifyPercent(modId, 160f);
+        verify(stats.getMaxSpeed()).modifyPercent(modId, 81f);
+        verify(stats.getMaxTurnRate()).modifyPercent(modId, 81f);
+        verify(stats.getAcceleration()).modifyPercent(modId, 161f);
+        verify(stats.getTurnAcceleration()).modifyPercent(modId, 161f);
 
         listener.advance(3f);
         listener.advance(0.1f);

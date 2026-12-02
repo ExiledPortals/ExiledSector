@@ -9837,7 +9837,7 @@
 					"magnitude": -35
 				},
 				{
-					"effect": "WEAPON_TURN_RATE_MULT",
+					"effect": "NON_BEAM_WEAPON_TURN_RATE_MULT",
 					"magnitude": -10
 				}
 			],
@@ -9848,7 +9848,7 @@
 						"magnitude": -50
 					},
 					{
-						"effect": "WEAPON_TURN_RATE_MULT",
+						"effect": "NON_BEAM_WEAPON_TURN_RATE_MULT",
 						"magnitude": -10
 					}
 				]
@@ -10133,10 +10133,17 @@
 				"hullSizeEffects": [
 					{
 						"effect": "MISSILE_PREFABRICATED_AMMO_SECONDS_FLAT",
-						"frigate": 233,
-						"destroyer": 383,
-						"cruiser": 495,
-						"capitalShip": 765
+						"frigate": 155,
+						"destroyer": 255,
+						"cruiser": 330,
+						"capitalShip": 510
+					},
+					{
+						"effect": "MISSILE_PREFABRICATED_AMMO_REGEN_KEPT_PERCENT",
+						"frigate": 35,
+						"destroyer": 35,
+						"cruiser": 35,
+						"capitalShip": 35
 					}
 				]
 			},
@@ -10169,7 +10176,7 @@
 					"magnitude": 50
 				},
 				{
-					"effect": "ZERO_FLUX_ALWAYS_ON",
+					"effect": "ZERO_FLUX_AT_ANY_LEVEL",
 					"magnitude": 0
 				}
 			],
@@ -10180,7 +10187,7 @@
 						"magnitude": 75
 					},
 					{
-						"effect": "ZERO_FLUX_ALWAYS_ON",
+						"effect": "ZERO_FLUX_AT_ANY_LEVEL",
 						"magnitude": 0
 					}
 				]
@@ -10275,18 +10282,6 @@
 					"magnitude": 2
 				}
 			],
-			"integrated": {
-				"effects": [
-					{
-						"effect": "EMERGENCY_VENTING_OVERLOAD_SECONDS_FLAT",
-						"magnitude": 2
-					},
-					{
-						"effect": "EMERGENCY_VENT_RATE_PERCENT",
-						"magnitude": 40
-					}
-				]
-			},
 			"unlockConditions": [
 				{
 					"type": "blueprint",
@@ -10321,7 +10316,7 @@
 						"magnitude": 20
 					},
 					{
-						"effect": "ZERO_FLUX_ALWAYS_ON",
+						"effect": "ZERO_FLUX_AT_ANY_LEVEL",
 						"magnitude": 0
 					}
 				]
@@ -10357,7 +10352,7 @@
 				"effects": [
 					{
 						"effect": "UNSTABLE_SHIELD_DAMAGE_TAKEN_MULT",
-						"magnitude": -40
+						"magnitude": -20
 					},
 					{
 						"effect": "UNSTABLE_SHIELD_STEADY",
@@ -10559,7 +10554,7 @@
 					"magnitude": -30
 				},
 				{
-					"effect": "CR_RECOVERY_RATE_PERCENT",
+					"effect": "CR_RECOVERY_RATE_MULT",
 					"magnitude": -25
 				},
 				{
@@ -10590,7 +10585,7 @@
 						"magnitude": -30
 					},
 					{
-						"effect": "CR_RECOVERY_RATE_PERCENT",
+						"effect": "CR_RECOVERY_RATE_MULT",
 						"magnitude": -25
 					},
 					{
@@ -10649,15 +10644,11 @@
 				"effects": [
 					{
 						"effect": "BURN_LEVEL_FLAT",
-						"magnitude": 2
+						"magnitude": 1
 					},
 					{
 						"effect": "FUEL_USE_MULT",
 						"magnitude": -25
-					},
-					{
-						"effect": "SUPPLIES_PER_MONTH_MULT",
-						"magnitude": 15
 					}
 				]
 			},

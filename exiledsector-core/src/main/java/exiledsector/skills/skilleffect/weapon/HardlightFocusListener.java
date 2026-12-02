@@ -47,13 +47,10 @@ final class HardlightFocusListener extends ShipCombatListener implements WeaponB
 
     @Override
     public String modifyDamageDealt(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
-        if (!(param instanceof BeamAPI beam) || beam.getSource() != ownerShip) {
+        if (!(param instanceof BeamAPI beam) || beam.getWeapon() == null) {
             return null;
         }
         WeaponAPI weapon = beam.getWeapon();
-        if (weapon == null || weapon.getSlot() == null) {
-            return null;
-        }
         float damagePercent = damagePercent(weapon, magnitude(DAMAGE_PERCENT_PER_RANGE_KEY));
         if (damagePercent <= 0f) {
             return null;

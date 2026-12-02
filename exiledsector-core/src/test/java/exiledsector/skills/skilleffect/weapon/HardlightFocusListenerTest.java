@@ -70,21 +70,17 @@ class HardlightFocusListenerTest {
     }
 
     @Test
-    void onlyTheOwnersBeamsDealTheExtraDamage() {
+    void everyBeamDealsTheExtraDamageEvenWithoutASlot() {
         ShipAPI ship = ship(15f);
         HardlightFocusListener listener = new HardlightFocusListener(ship);
-        WeaponAPI weapon = beam(WeaponSize.SMALL, 700f);
-        BeamAPI ownBeam = mock(BeamAPI.class);
-        when(ownBeam.getSource()).thenReturn(ship);
-        when(ownBeam.getWeapon()).thenReturn(weapon);
-        BeamAPI otherBeam = mock(BeamAPI.class);
-        when(otherBeam.getSource()).thenReturn(mock(ShipAPI.class));
-        when(otherBeam.getWeapon()).thenReturn(weapon);
+        WeaponAPI slotless = beam(WeaponSize.SMALL, 700f);
+        when(slotless.getSlot()).thenReturn(null);
+        BeamAPI beam = mock(BeamAPI.class);
+        when(beam.getWeapon()).thenReturn(slotless);
         DamageAPI damage = mock(DamageAPI.class, RETURNS_DEEP_STUBS);
 
-        assertNull(listener.modifyDamageDealt(otherBeam, null, damage, null, false));
         assertNull(listener.modifyDamageDealt(new Object(), null, damage, null, false));
-        assertEquals("exiledSector_hardlightFocus_lumen", listener.modifyDamageDealt(ownBeam, null, damage, null, false));
+        assertEquals("exiledSector_hardlightFocus_lumen", listener.modifyDamageDealt(beam, null, damage, null, false));
         verify(damage.getModifier()).modifyMult(org.mockito.ArgumentMatchers.eq("exiledSector_hardlightFocus_lumen"), eq(1.3f, 1e-5f));
     }
 }

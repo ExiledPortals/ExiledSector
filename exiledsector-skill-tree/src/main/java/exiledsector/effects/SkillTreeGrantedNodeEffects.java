@@ -100,6 +100,7 @@ public final class SkillTreeGrantedNodeEffects implements GrantedNodeEffects {
         if (AllocatedSkillEffects.isVanillaPassthrough(granted)) {
             return new EffectContribution(origin, modIdPrefix, effects, temporarySeconds, type.getVanillaHullModId(), false, false);
         }
-        return effects.isEmpty() ? null : new EffectContribution(origin, modIdPrefix, effects, temporarySeconds, null, false, false);
+        return effects.isEmpty() ? null
+                : new EffectContribution(origin, modIdPrefix, effects, temporarySeconds, null, false, false, type.replicatesMoreHullMods());
     }
 }

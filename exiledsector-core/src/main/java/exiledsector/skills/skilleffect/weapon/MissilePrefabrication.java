@@ -21,16 +21,24 @@ final class MissilePrefabrication {
         if (reloadSeconds <= 0f) {
             return;
         }
-        Set<WeaponAPI> stocked = stockedWeapons(ship);
+        StockedWeapons stocked = stockedWeapons(ship);
         float regenMult = ship.getMutableStats().getMissileAmmoRegenMult().getModifiedValue();
         for (WeaponAPI weapon : ship.getAllWeapons()) {
-            if (!qualifies(weapon) || !stocked.add(weapon)) {
+            if (!qualifies(weapon) || !stocked.weapons.add(weapon)) {
                 continue;
             }
             int extraAmmo = extraAmmo(weapon.getSpec(), reloadSeconds, regenMult);
             weapon.setMaxAmmo(weapon.getMaxAmmo() + extraAmmo);
             weapon.getAmmoTracker().setAmmo(weapon.getAmmo() + extraAmmo);
-            weapon.getAmmoTracker().setAmmoPerSecond(0f);
+            weapon.getAmmoTracker().setAmmoPerSecond(weapon.getSpec().getAmmoPerSecond() * stocked.keptRegenShare);
+        }
+    }
+
+    static void keepRegen(ShipAPI ship, float keptPercent) {
+        StockedWeapons stocked = stockedWeapons(ship);
+        stocked.keptRegenShare = Math.max(0f, keptPercent / 100f);
+        for (WeaponAPI weapon : stocked.weapons) {
+            weapon.getAmmoTracker().setAmmoPerSecond(weapon.getSpec().getAmmoPerSecond() * stocked.keptRegenShare);
         }
     }
 
@@ -45,11 +53,12 @@ final class MissilePrefabrication {
         return Math.round((float) Math.ceil(ammo / reloadSize) * reloadSize);
     }
 
-    private static Set<WeaponAPI> stockedWeapons(ShipAPI ship) {
-        return CombatData.getOrCreate(ship, STOCKED_WEAPONS_KEY, StockedWeapons.class, StockedWeapons::new).weapons;
+    private static StockedWeapons stockedWeapons(ShipAPI ship) {
+        return CombatData.getOrCreate(ship, STOCKED_WEAPONS_KEY, StockedWeapons.class, StockedWeapons::new);
     }
 
     private static final class StockedWeapons {
         private final Set<WeaponAPI> weapons = Collections.newSetFromMap(new IdentityHashMap<>());
+        private float keptRegenShare;
     }
 }

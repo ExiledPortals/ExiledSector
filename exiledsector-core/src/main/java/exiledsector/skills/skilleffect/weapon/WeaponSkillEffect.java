@@ -35,6 +35,7 @@ import static exiledsector.skills.skilleffect.Backings.statEffect;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
 import static exiledsector.skills.skilleffect.StatMode.MULT;
 import static exiledsector.skills.skilleffect.StatMode.PERCENT;
+import static exiledsector.skills.skilleffect.StatTarget.bonus;
 import static exiledsector.skills.skilleffect.StatTarget.dynamicMod;
 import static exiledsector.skills.skilleffect.StatTarget.liveBonus;
 import static exiledsector.skills.skilleffect.StatTarget.liveStat;
@@ -209,6 +210,16 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
             MissilePrefabrication.stock(ship, magnitude);
         }
     },
+    MISSILE_PREFABRICATED_AMMO_REGEN_KEPT_PERCENT {
+        @Override
+        public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
+        }
+
+        @Override
+        public void applyAfterShipCreation(ShipAPI ship, String modId, float magnitude) {
+            MissilePrefabrication.keepRegen(ship, magnitude);
+        }
+    },
     MISSILE_WEAPON_AMMO_PERCENT_PER_FIGHTER_BAY {
         @Override
         public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
@@ -221,6 +232,7 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
             return PERCENT.describeStat(magnitude, "stat.missileWeaponAmmoCapacityPerFighterBay");
         }
     },
+    NON_BEAM_WEAPON_TURN_RATE_MULT(statEffect(MULT, bonus(MutableShipStatsAPI::getWeaponTurnRateBonus), "stat.nonBeamWeaponTurnRate", false)),
     WEAPON_MALFUNCTION_PERCENT(statEffect(PERCENT, new StatTarget.PercentagePoints(MutableShipStatsAPI::getWeaponMalfunctionChance),
             "stat.weaponMalfunctionChance", true)),
     PD_IGNORES_DECOY_FLARES(flag(Stats.PD_IGNORES_FLARES)),

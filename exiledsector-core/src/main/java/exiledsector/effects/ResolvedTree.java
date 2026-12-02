@@ -143,7 +143,7 @@ public final class ResolvedTree {
     private static void addEffects(EffectContribution contribution, List<Entry> resolvedEntries) {
         EffectModIds modIds = new EffectModIds(contribution.modIdPrefix());
         for (SkillTypeEffect effect : contribution.effects()) {
-            if (!effect.effect().isMultiplicative()) {
+            if (!effect.effect().isMultiplicative() || contribution.separateMultipliers()) {
                 resolvedEntries.add(new EffectEntry(effect.effect(), modIds.next(effect.effect()), effect.magnitude()));
             }
         }
@@ -245,7 +245,7 @@ public final class ResolvedTree {
             boolean temporaryNode = contribution.vanillaHullModId() == null && !contribution.permanent();
             EffectModIds modIds = new EffectModIds(contribution.modIdPrefix());
             for (SkillTypeEffect effect : contribution.effects()) {
-                if (temporaryNode || !effect.effect().isMultiplicative()) {
+                if (temporaryNode || !effect.effect().isMultiplicative() || contribution.separateMultipliers()) {
                     String modId = modIds.next(effect.effect());
                     modifiers.put(modId, new AppliedModifier(modId, effect.effect(), List.of(contribution), false));
                 } else if (contribution.permanent()) {

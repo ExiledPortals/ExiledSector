@@ -74,4 +74,21 @@ class MissilePrefabricationTest {
         verify(builtIn, never()).setMaxAmmo(anyInt());
         verify(noReload, never()).setMaxAmmo(anyInt());
     }
+
+    @Test
+    void keptRegenerationAppliesWhicheverEffectRunsFirst() {
+        WeaponAPI stockedFirst = missile(false, 0.2f);
+        ShipAPI firstShip = ship(List.of(stockedFirst));
+        MissilePrefabrication.stock(firstShip, 155f);
+        MissilePrefabrication.keepRegen(firstShip, 35f);
+
+        WeaponAPI keptFirst = missile(false, 0.2f);
+        ShipAPI secondShip = ship(List.of(keptFirst));
+        MissilePrefabrication.keepRegen(secondShip, 35f);
+        MissilePrefabrication.stock(secondShip, 155f);
+
+        verify(stockedFirst.getAmmoTracker()).setAmmoPerSecond(0.2f * 0.35f);
+        verify(keptFirst.getAmmoTracker()).setAmmoPerSecond(0.2f * 0.35f);
+        verify(keptFirst.getAmmoTracker(), never()).setAmmoPerSecond(0f);
+    }
 }

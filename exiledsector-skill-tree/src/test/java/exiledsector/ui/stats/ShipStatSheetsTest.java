@@ -135,6 +135,30 @@ class ShipStatSheetsTest {
     }
 
     @Test
+    void moreHullModsMultipliersAreListedOnTheirOwnBesideThePool() {
+        SkillNode cells = new SkillNode("cells_1", new SkillType.Builder("cells", "Overcharged Cells", "a.png", SkillTier.SMALL)
+                .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 5f))).build(), List.of("root_1"), 0f, 0f);
+        SkillNode lattice = new SkillNode("lattice_1", new SkillType.Builder("lattice", "Hardened Lattice", "a.png", SkillTier.SMALL)
+                .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 5f))).build(), List.of("root_1"), 0f, 0f);
+        SkillNode generator = new SkillNode("generator_1", new SkillType.Builder("generator", "Flux Generator", "a.png", SkillTier.SMALL)
+                .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 10f))).phantomHullModIds(List.of("mhmods_fluxgenerator")).build(),
+                List.of("root_1"), 0f, 0f);
+        SkillTree.register(cells);
+        SkillTree.register(lattice);
+        SkillTree.register(generator);
+        ShipTrees.allocate(data, cells, 0);
+        ShipTrees.allocate(data, lattice, 0);
+        ShipTrees.allocate(data, generator, 0);
+
+        ValueRow maxFlux = row(sheetWithTree(Detail.STANDARD), StatGroup.FLUX, "Max Flux");
+
+        List<SourceLine> multi = maxFlux.breakdown().sources().stream().filter(line -> line.combine() == Combine.MULTI).toList();
+        assertEquals(List.of(new SourceLine("Overcharged Cells, Hardened Lattice", Combine.MULTI, "+10%", true),
+                new SourceLine("Flux Generator", Combine.MULTI, "+10%", true)), multi);
+        assertEquals("1452", maxFlux.value());
+    }
+
+    @Test
     void percentsOnASecondScaledStatGoInTheMultiColumn() {
         MutableStat absorption = new MutableStat(1f);
         MutableStat damageTaken = new MutableStat(1f);

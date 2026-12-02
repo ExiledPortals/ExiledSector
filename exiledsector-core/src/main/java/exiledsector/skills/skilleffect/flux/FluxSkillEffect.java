@@ -63,6 +63,12 @@ public enum FluxSkillEffect implements BackedSkillEffect {
             stats.getZeroFluxMinimumFluxLevel().modifyFlat(modId, 2f);
         }
     },
+    ZERO_FLUX_AT_ANY_LEVEL {
+        @Override
+        public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
+            stats.getAllowZeroFluxAtAnyLevel().modifyFlat(modId, 1f);
+        }
+    },
     ZERO_FLUX_BOOST_FLUX_LEVEL_PERCENT {
         @Override
         public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
@@ -210,8 +216,6 @@ public enum FluxSkillEffect implements BackedSkillEffect {
             return false;
         }
     },
-    EMERGENCY_VENT_RATE_PERCENT(listener(EmergencyVentingListener.VENT_RATE_PERCENT_KEY, EmergencyVentingListener.class,
-            EmergencyVentingListener::new)),
     AUGMENTED_FLUX_SCALED_PENALTY_REDUCTION_PERCENT(listener(VolatileFluxListener.AUGMENTED_PENALTY_REDUCTION_KEY,
             VolatileFluxListener.class, VolatileFluxListener::new)) {
         @Override

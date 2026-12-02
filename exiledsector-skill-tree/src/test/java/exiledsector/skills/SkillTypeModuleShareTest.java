@@ -2,6 +2,7 @@ package exiledsector.skills;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.ProjectFiles;
+import exiledsector.compat.MoreHullModsCompat;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.movement.MovementSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -130,5 +132,22 @@ class SkillTypeModuleShareTest {
         assertNull(builder(moduleHull).build().moduleShareExtent(HullSize.CRUISER));
         assertNull(builder().build().moduleShareExtent(HullSize.CRUISER));
         assertEquals(ModuleShareExtent.NONE, builder().vanillaHullModId("missile_autoloader").build().moduleShareExtent(HullSize.CRUISER));
+    }
+
+    @Test
+    void moreHullModsNodesNeverShareWithModules() {
+        int moreHullModsNodes = 0;
+        for (SkillType type : realTypes.values()) {
+            boolean namesMoreHullMods = type.getPhantomHullModIds().stream()
+                    .anyMatch(id -> MoreHullModsCompat.HULL_MOD_IDS.stream().anyMatch(id::equalsIgnoreCase));
+            assertEquals(namesMoreHullMods, type.replicatesMoreHullMods(), type.getId());
+            if (!namesMoreHullMods) continue;
+            moreHullModsNodes++;
+            for (HullSize hullSize : HULL_SIZES) {
+                assertFalse(type.sharesWithModules(hullSize, false), type.getId());
+                assertFalse(type.sharesWithModules(hullSize, true), type.getId());
+            }
+        }
+        assertTrue(moreHullModsNodes >= 20, "found " + moreHullModsNodes);
     }
 }

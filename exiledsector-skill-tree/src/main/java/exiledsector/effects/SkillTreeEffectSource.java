@@ -85,7 +85,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
             Float temporarySeconds = type.getTemporaryAfterDeploymentSeconds();
             boolean bonusScaled = scaled && !vanillaPassthrough;
             contributions.add(new EffectContribution(node, modIdPrefix, parts.own(), temporarySeconds,
-                    vanillaPassthrough ? type.getVanillaHullModId() : null, scaled, bonusScaled));
+                    vanillaPassthrough ? type.getVanillaHullModId() : null, scaled, bonusScaled, type.replicatesMoreHullMods()));
             if (!parts.subroutine().isEmpty()) {
                 contributions.add(new EffectContribution(new SubroutineOrigin(node), modIdPrefix + SUBROUTINE_MOD_ID_PART, parts.subroutine(),
                         temporarySeconds, null, scaled, bonusScaled));

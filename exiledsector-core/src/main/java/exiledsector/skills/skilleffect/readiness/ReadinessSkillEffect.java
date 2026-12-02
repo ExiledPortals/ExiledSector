@@ -44,6 +44,8 @@ public enum ReadinessSkillEffect implements BackedSkillEffect {
     },
     CR_RECOVERY_RATE_PERCENT(statEffect(PERCENT, stat(MutableShipStatsAPI::getBaseCRRecoveryRatePercentPerDay),
             "stat.combatReadinessRecoveryRate", false)),
+    CR_RECOVERY_RATE_MULT(statEffect(MULT, stat(MutableShipStatsAPI::getBaseCRRecoveryRatePercentPerDay),
+            "stat.combatReadinessRecoveryRate", false)),
     REPAIR_RATE_PER_DAY_PERCENT(statEffect(PERCENT, stat(MutableShipStatsAPI::getRepairRatePercentPerDay), "stat.repairRatePerDay", false)),
     CR_LOSS_PER_SECOND_PERCENT(statEffect(PERCENT, liveBonus(MutableShipStatsAPI::getCRLossPerSecondPercent),
             "stat.crDegradation", true)),
