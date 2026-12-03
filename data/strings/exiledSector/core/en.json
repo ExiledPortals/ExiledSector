@@ -1082,7 +1082,7 @@
     "stat.hardFluxDissipationWhileShieldsUp": "hard flux dissipation while shields are active",
     "effect.HARD_FLUX_DISSIPATION_PERCENT": "<good>{value}%</good> hard flux dissipation while shields are active.",
     "effect.SHIELD_DAMAGE_PASSED_TO_ALLY_PERCENT": "<good>{value}%</good> of damage taken by shields is passed to the nearest allied ship within <hl>{range}</hl> su as soft flux.",
-    "effect.SHIELD_UPKEEP_AT_LOW_SPEED_PERCENT": "<good>{value}%</good> reduced shield flux upkeep while moving slower than <hl>{speed}%</hl> of top speed.",
+    "effect.SHIELD_UPKEEP_AT_LOW_SPEED_PERCENT": "<good>{value}%</good> reduced shield <hl>flux upkeep</hl> while moving slower than <hl>{speed}%</hl> of top speed.",
     "effect.SHIELD_DEFLECT_CHANCE_PERCENT": "<good>{value}%</good> chance for non-missile projectiles hitting shields to be deflected for no flux.",
     "effect.SHIELD_DAMAGE_TAKEN_ARMOR_EFFECTIVENESS_PERCENT": "Shield damage taken modifiers also apply to armor damage taken at <good>{value}%</good> effectiveness.",
     "effect.ENERGY_SHIELD_PHASE_THROUGH_CHANCE_PERCENT": "<good>{value}%</good> chance for energy projectiles hitting shields to phase through them, dealing no damage.",
