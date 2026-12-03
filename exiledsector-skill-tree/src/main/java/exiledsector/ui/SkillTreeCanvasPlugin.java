@@ -36,6 +36,7 @@ import exiledsector.ui.decoration.TreeDecorations;
 import exiledsector.ui.hyperspace.HyperspaceCamera;
 import exiledsector.ui.hyperspace.HyperspaceMode;
 import exiledsector.ui.inspect.ItemCodex;
+import exiledsector.ui.node.AnchorFan;
 import exiledsector.ui.node.DoctrineColors;
 import exiledsector.ui.infestation.InfestationEffects;
 import exiledsector.ui.infestation.InfestedDoctrine;
@@ -145,7 +146,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         SkillTreeStatPanel shipStatPanel = ScreenPerformance.phase("stat panel", () -> new SkillTreeStatPanel(member, variant, panelStyle));
         this.statPanel = shipStatPanel;
         this.hyperspaceMode = ShipHyperspace.mode(camera, statPanel, treeSession);
-        this.socketPlacement = new SocketPlacement(hostPanel, treeSession, nodeSearch, searchBar);
+        this.socketPlacement = new SocketPlacement(hostPanel, treeSession, nodeSearch, searchBar, panelStyle);
         this.schematicButtons = new SchematicButtons(new LogisticsSlots(member.getId()),
                 new IntegrationResetButton(member.getId(), treeSession::refreshAfterIntegrationReset));
         this.chrome = ScreenPerformance.phase("chrome", () -> new SkillTreeChrome(member, panelStyle, shipStatPanel, searchBar, templateUi,
@@ -297,7 +298,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         }
         templateUi.advance(amount, canvasPosition, mode.enables(CanvasMode.Chrome.TEMPLATE_BAR));
         schematicButtons.advance(amount);
-        socketPlacement.advance(mode.closesStorage());
+        socketPlacement.advance(amount, mode.closesStorage());
         statPanel.refresh(treeSession.budget(), treeSession.statsRevision());
         refreshOverReservedBanner(amount);
         statPanel.advance(amount);
@@ -359,7 +360,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
 
     private boolean volumeCompassWanted(CanvasMode mode) {
         return mode == CanvasMode.TREE && !tutorial.isRunning() && !treeSession.isChoicePickerOpen() && socketPlacement.placingItem() == null
-                && VolumeCompass.altHeld();
+                && !socketPlacement.isFanOpen() && VolumeCompass.altHeld();
     }
 
     private boolean blocksVolumeCompassIcon(CanvasMode mode, float centreX, float centreY, float iconRadius) {
@@ -617,6 +618,10 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     private void handleTreeEvent(InputEventAPI event, CanvasMode mode) {
         if (event.isLMBDownEvent() && canvasPosition.containsEvent(event) && travelledToVolumeAt(event.getX(), event.getY())) {
             event.consume();
+        } else if (event.isRMBDownEvent() && canvasPosition.containsEvent(event) && socketPlacement.isFanOpen()
+                && !chrome.contains(canvasPosition, mode, event.getX(), event.getY())) {
+            socketPlacement.closeFan();
+            event.consume();
         } else if (event.isRMBDownEvent() && canvasPosition.containsEvent(event) && travelledThroughWormholeAt(mode, event.getX(), event.getY())) {
             event.consume();
         } else if (event.isRMBDownEvent() && canvasPosition.containsEvent(event) && emptySocketAt(mode, event.getX(), event.getY())) {
@@ -668,7 +673,14 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
             return;
         }
         camera.stopDrag();
-        if (treeSession.isChoicePickerOpen()) {
+        if (socketPlacement.isFanOpen()) {
+            AnchorFan.Slot slot = socketPlacement.fanSlotAt(layers(), x, y);
+            if (slot != null) {
+                gesture.pressTarget(mode, slot, x, y, false, false, true);
+            } else {
+                socketPlacement.closeFan();
+            }
+        } else if (treeSession.isChoicePickerOpen()) {
             SkillType option = nodeDrawer.findChoicePickerOptionAt(layers(), x, y);
             if (option != null) {
                 gesture.pressTarget(mode, option, x, y, false, false, true);
@@ -712,6 +724,11 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         }
         if (panning) {
             camera.stopDrag();
+        } else if (socketPlacement.isFanOpen()) {
+            AnchorFan.Slot releasedSlot = socketPlacement.fanSlotAt(layers(), event.getX(), event.getY());
+            if (gesture.releasedOn(releasedSlot)) {
+                socketPlacement.commitFanSlot(releasedSlot, canvasPosition, chrome.shipCardFrame(canvasPosition));
+            }
         } else if (treeSession.isChoicePickerOpen()) {
             SkillType releasedOption = nodeDrawer.findChoicePickerOptionAt(layers(), event.getX(), event.getY());
             if (gesture.releasedOn(releasedOption)) {
@@ -830,16 +847,19 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         VolumeCompass.Destination hoveredVolume = pointerOverTree ? volumeCompass.destinationAt(mouseX, mouseY) : null;
         boolean treeHovered = pointerOverTree && mode.hoversTree() && !shipHovered && hoveredVolume == null;
         exoshipView.setHovered(shipHovered);
-        TreeLayers layers = exoshipView.layers(viewport, alphaMult * treeAlpha).withStation(stationView.layer());
-        stationView.setHovered(treeHovered && layers.station().isStation(nodeDrawer.hoveredNode()));
+        TreeLayers layers = exoshipView.layers(viewport, alphaMult * treeAlpha).withStation(stationView.layer()).withFocus(socketPlacement.fanFocus());
+        AnchorFan.Slot hoveredFanSlot = treeHovered ? socketPlacement.fanSlotAt(layers, mouseX, mouseY) : null;
+        boolean nodesHovered = treeHovered && !socketPlacement.isFanOpen();
+        stationView.setHovered(nodesHovered && layers.station().isStation(nodeDrawer.hoveredNode()));
         if (treeAlpha > 0f) {
             stationView.render(viewport, alphaMult * treeAlpha * exoshipFade);
-            refreshRadiusRing(layers, treeHovered);
+            refreshRadiusRing(layers, nodesHovered);
             radiusRingRenderer.renderSocketed(layers);
             radiusRingRenderer.render(layers);
             infestationEffects.renderUnderNodes(layers);
-            nodeDrawer.render(layers, mouseX, mouseY, treeHovered);
+            nodeDrawer.render(layers, mouseX, mouseY, nodesHovered);
             infestationEffects.renderOverNodes(layers);
+            socketPlacement.renderFan(layers, hoveredFanSlot);
         }
         fleetRenderer.render(viewport, backgroundAlpha * treeAlpha * exoshipFade);
         float shipAlpha = backgroundAlpha + (alphaMult * treeSession.treeAlpha() - backgroundAlpha) * exoshipView.viewLevel();
@@ -856,7 +876,10 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         overReservedBanner.render(overReservedCentreX(), overReservedTop(), alphaMult);
         tutorial.render(canvasPosition, mouseX, mouseY, alphaMult);
         boolean nodeTooltipShown = !camera.isDragging() && pointerLive && treeHovered;
-        if (nodeTooltipShown) {
+        if (nodeTooltipShown && socketPlacement.isFanOpen()) {
+            nodeDrawer.endHover();
+            socketPlacement.renderFanTooltip(hoveredFanSlot, mouseX, mouseY, alphaMult);
+        } else if (nodeTooltipShown) {
             nodeDrawer.renderHoverTooltip(layers, mouseX, mouseY, alphaMult);
         } else {
             nodeDrawer.endHover();

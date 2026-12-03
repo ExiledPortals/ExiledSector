@@ -315,6 +315,7 @@
     "ui.socketStorage.menu.status": "状态",
     "ui.socketStorage.menu.rarity": "稀有度",
     "ui.socketStorage.menu.type": "类型",
+    "ui.socketStorage.type.wormholeAnchor": "虫洞锚点",
     "ui.socketStorage.menu.sort": "排序",
     "ui.socketStorage.menu.label": "{menu}：{choice}",
     "ui.socketStorage.menu.any": "任意",

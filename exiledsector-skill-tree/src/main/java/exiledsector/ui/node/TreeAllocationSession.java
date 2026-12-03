@@ -892,6 +892,10 @@ public final class TreeAllocationSession {
         return SubroutineSocketLimits.refusal(item, node.getId(), skillData.getSocketedItems());
     }
 
+    public boolean fitsSocket(SkillNode node, Item item) {
+        return node != null && item != null && NodeSocketable.fits(item, node) && blockingSocketRefusal(allocator.data(), node, item).allowed();
+    }
+
     public boolean installInSocket(SkillNode node, Item item) {
         if (isBusy() || node == null || item == null || !NodeSocketable.fits(item, node)
                 || SocketCustody.installations(ShipSkillDataManager.all()).containsKey(item.id())

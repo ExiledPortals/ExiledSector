@@ -70,7 +70,7 @@ final class SkillTreeNodeConnectorRenderer {
 
         for (TreeTopology.Connector<SkillNode> connector : SkillTree.topology().connectors()) {
             boolean carried = ExoshipNodes.isCarried(connector.from());
-            float alphaMult = carried ? layers.carriedAlpha() : layers.treeAlpha();
+            float alphaMult = carried ? layers.carriedAlpha() : layers.treeAlpha() * layers.focus().surroundingAlpha();
             if (alphaMult > 0f && carried == ExoshipNodes.isCarried(connector.to())) {
                 drawConnector(connector, carried ? layers.carriedViewport() : layers.treeViewport(), allocation, templateHighlight,
                         allocationAnimation, alphaMult);

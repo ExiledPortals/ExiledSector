@@ -156,7 +156,7 @@ public final class SkillTreeNodeDrawer {
 
         boolean choosing = rootChoice.phase() == StartingRootChoice.Phase.CHOOSING;
         for (SkillNode node : SkillTree.topology().roots()) {
-            renderRootNode(node, viewport, alphaMult, allocation, rootChoice, choosing);
+            renderRootNode(node, viewport, alphaMult * layers.focus().alphaFor(node), allocation, rootChoice, choosing);
         }
         beams.flush();
 

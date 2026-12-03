@@ -25,6 +25,7 @@
     "ui.socketStorage.menu.status": "Status",
     "ui.socketStorage.menu.rarity": "Rarity",
     "ui.socketStorage.menu.type": "Type",
+    "ui.socketStorage.type.wormholeAnchor": "Wormhole Anchor",
     "ui.socketStorage.menu.sort": "Sort",
     "ui.socketStorage.menu.label": "{menu}: {choice}",
     "ui.socketStorage.menu.any": "Any",
