@@ -26,6 +26,7 @@ import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.effects.ItemLootListener;
 import exiledsector.effects.ItemSalvageListener;
 import exiledsector.effects.MarketItemStock;
+import exiledsector.effects.ModuleHullMod;
 import exiledsector.effects.PlayerEngagementPipeline;
 import exiledsector.effects.ResolvedTree;
 import exiledsector.effects.SkillTreeHullMod;
@@ -75,7 +76,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
 
     public static final String LIGHT_DATA_PATH = "data/lights/exiledsector_lights.csv";
     static final String SHIP_SKILL_DATA_ALIAS = "exiledSector.ShipSkillData";
-    public static final List<String> LOCALISED_HULLMODS = List.of(SkillTreeHullMod.ID);
+    public static final List<String> LOCALISED_HULLMODS = List.of(SkillTreeHullMod.ID, ModuleHullMod.ID);
     public static final List<ExiledSectorDomain> DOMAINS;
 
     static {

@@ -94,7 +94,9 @@ class SkillTreeNodeTooltipRendererTest {
     @Test
     void theModuleShareLineNamesTheShareOrSaysNothingIsShared() {
         assertEquals("Modules get 50% of these effects.", SkillTreeNodeTooltipRenderer.moduleShareLine(ModuleShareExtent.ALL, 50).plain());
-        assertEquals("Modules get 100% of some of these effects.", SkillTreeNodeTooltipRenderer.moduleShareLine(ModuleShareExtent.SOME, 100).plain());
+        assertEquals("Modules get 30% of some of these effects.", SkillTreeNodeTooltipRenderer.moduleShareLine(ModuleShareExtent.SOME, 30).plain());
+        assertEquals("Also applies to modules.", SkillTreeNodeTooltipRenderer.moduleShareLine(ModuleShareExtent.ALL, 100).plain());
+        assertEquals("Some of these effects also apply to modules.", SkillTreeNodeTooltipRenderer.moduleShareLine(ModuleShareExtent.SOME, 100).plain());
         assertEquals("Not shared with modules.", SkillTreeNodeTooltipRenderer.moduleShareLine(ModuleShareExtent.NONE, 50).plain());
         assertEquals("Not shared with modules.", SkillTreeNodeTooltipRenderer.moduleShareLine(ModuleShareExtent.ALL, 0).plain());
         assertNull(SkillTreeNodeTooltipRenderer.moduleShareLine(null, 50));

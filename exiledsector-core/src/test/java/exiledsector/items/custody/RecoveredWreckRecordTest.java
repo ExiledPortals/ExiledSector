@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.MockSector;
+import exiledsector.items.ItemStore;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
@@ -12,9 +13,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -48,6 +52,48 @@ class RecoveredWreckRecordTest {
         assertSame(lostShipTree, ShipSkillDataManager.find("wreck"));
         assertNull(ShipSkillDataManager.find("lost-ship"));
         assertFalse(lostInCombat.contains("lost-ship"));
+    }
+
+    @Test
+    void aRecoveredWreckAlsoTakesOverItsModulesTrees() {
+        ShipSkillDataManager.put("lost-ship", new ShipSkillData());
+        ShipSkillData moduleTree = new ShipSkillData();
+        ShipSkillDataManager.put(ShipRecords.moduleRecordId("lost-ship", "WS0001"), moduleTree);
+        ShipSkillData otherShipsModuleTree = new ShipSkillData();
+        ShipSkillDataManager.put(ShipRecords.moduleRecordId("other-ship", "WS0001"), otherShipsModuleTree);
+        lostInCombat().add("lost-ship");
+
+        SocketCustody.recordRecovered(List.of(member("wreck", "lost-ship")));
+
+        assertSame(moduleTree, ShipSkillDataManager.find(ShipRecords.moduleRecordId("wreck", "WS0001")));
+        assertNull(ShipSkillDataManager.find(ShipRecords.moduleRecordId("lost-ship", "WS0001")));
+        assertSame(otherShipsModuleTree, ShipSkillDataManager.find(ShipRecords.moduleRecordId("other-ship", "WS0001")));
+    }
+
+    @Test
+    void aShipLostForGoodTakesItsModulesTreesWithIt() {
+        String moduleRecordId = ShipRecords.moduleRecordId("lost-ship", "WS0001");
+        Map<String, ShipSkillData> shipDataById = Map.of("lost-ship", new ShipSkillData(), moduleRecordId, new ShipSkillData(),
+                "kept-ship", new ShipSkillData());
+        Set<String> lostInCombat = new HashSet<>(Set.of("lost-ship"));
+
+        Set<String> lostForGood = SocketCustody.reconcile(shipDataById, Set.of("kept-ship"), lostInCombat, mock(ItemStore.class));
+
+        assertEquals(Set.of("lost-ship", moduleRecordId), lostForGood);
+    }
+
+    @Test
+    void anOwnedShipsModuleTreesCountAsOwnedByIt() {
+        String moduleRecordId = ShipRecords.moduleRecordId("carrier", "WS0001");
+        ShipSkillDataManager.put(moduleRecordId, new ShipSkillData());
+        ShipSkillDataManager.put(ShipRecords.moduleRecordId("sold-ship", "WS0001"), new ShipSkillData());
+        FleetMemberAPI carrier = member("carrier", "carrier");
+        Map<String, FleetMemberAPI> owned = new LinkedHashMap<>(Map.of("carrier", carrier));
+
+        SocketCustody.addDockedShips(owned);
+
+        assertEquals(Set.of("carrier", moduleRecordId), owned.keySet());
+        assertSame(carrier, owned.get(moduleRecordId));
     }
 
     @Test

@@ -55,9 +55,15 @@ disabled enemies affect only ships.
 
 ### Modules
 
-Ships with modules, and stations, give their modules part of the parent's tree: half of its shared effects by default,
-or all of them for stations. Effects that name modules apply to them in full. A ship docked into another ship's module
-slot, such as Arma Armatura's core units, keeps its own tree instead.
+Ships with modules, and stations, share their tree with their modules in full: weapon, flux and defense effects apply
+to every module, while speed, logistics and auras stay with the parent. Effects that add a flat amount that grows with
+hull size, such as Heavy Armor's armor, use the module's own size, and a hullmod the parent's tree already provides is
+taken off a module that has it installed, refunding its OP. A ship docked into another ship's module slot, such as Arma
+Armatura's core units, keeps its own tree instead.
+
+With the Module Skill Trees setting on, each module of your ships has its own tree instead of a share of its parent's.
+A module always has its parent's level, and so the same free nodes, but pays for further nodes with its own ordnance
+points at its own hull size's cost. Other fleets' modules still share their parent's tree.
 
 ### Refunded nodes
 

@@ -2,12 +2,14 @@ package exiledsector.ui.inspect;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.effects.ModuleShareSetting;
+import exiledsector.effects.ModuleTrees;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Style;
@@ -59,17 +61,17 @@ public final class ShipTreeSummaryRenderer {
         FleetMemberAPI member = SkillTreeHullMod.memberOf(ship);
         ShipStatSheet sheet = I18n.forGameText(() -> ShipStatSheets.build(new ShipStatSheets.Input(ship.getMutableStats(), ship.getHullSpec(),
                 member, shipTree.skillData(), SkillTreeHullMod.resolvedTree(member, ship.getVariant()), null, ShipStatSheet.Detail.FULL)));
-        I18n.forGameText(() -> renderSummary(tooltip, shipTree, hullSize, moduleSharePercent(ship.getHullSpec(), ship.isStation()),
+        I18n.forGameText(() -> renderSummary(tooltip, shipTree, hullSize, moduleSharePercent(ship.getHullSpec(), ship.isStation(), ship.getVariant()),
                 HULL_MOD_TOOLTIP_PAD, MAX_HULL_MOD_BONUS_LINES, sheet));
     }
 
     public static void render(TooltipMakerAPI info, FleetMemberAPI member, ShipTreeLookup.ShipTree shipTree, float pad) {
-        render(info, shipTree, member.getHullSpec().getHullSize(), moduleSharePercent(member.getHullSpec(), member.isStation()), pad,
+        render(info, shipTree, member.getHullSpec().getHullSize(), moduleSharePercent(member.getHullSpec(), member.isStation(), member.getVariant()), pad,
                 Integer.MAX_VALUE);
     }
 
-    private static int moduleSharePercent(ShipHullSpecAPI hullSpec, boolean station) {
-        return hullSpec != null && ShipFacts.hasModuleSlots(hullSpec) ? ModuleShareSetting.percentFor(station) : 0;
+    private static int moduleSharePercent(ShipHullSpecAPI hullSpec, boolean station, ShipVariantAPI variant) {
+        return hullSpec != null && ShipFacts.hasModuleSlots(hullSpec) && !ModuleTrees.hasOwnTrees(variant) ? ModuleShareSetting.percentFor(station) : 0;
     }
 
     public static void render(TooltipMakerAPI info, ShipTreeLookup.ShipTree shipTree, HullSize hullSize, int moduleSharePercent, float pad,
@@ -151,7 +153,9 @@ public final class ShipTreeSummaryRenderer {
     }
 
     private static void renderModuleShare(TooltipMakerAPI info, int moduleSharePercent) {
-        if (moduleSharePercent > 0) {
+        if (moduleSharePercent >= ModuleShareSetting.MAX_PERCENT) {
+            VanillaText.addPara(info, Translation.styled("summary.moduleShareFull"), LINE_PAD, Misc.getTextColor());
+        } else if (moduleSharePercent > 0) {
             VanillaText.addPara(info, Translation.msg("summary.moduleShare").arg("percent", moduleSharePercent).styled(), LINE_PAD,
                     Misc.getTextColor());
         }

@@ -132,7 +132,7 @@ class ShipTreeSummaryRendererTest {
         }
 
         verify(info).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(),
-                eq("This ship's modules have 100% of its weapon, flux and defense bonuses."));
+                eq("This ship's modules share its weapon, flux and defense bonuses."));
     }
 
     @Test
@@ -140,7 +140,7 @@ class ShipTreeSummaryRendererTest {
         ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of()), 5f);
 
         verify(info, Mockito.never()).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(),
-                eq("This ship's modules have 50% of its weapon, flux and defense bonuses."));
+                eq("This ship's modules share its weapon, flux and defense bonuses."));
     }
 
     @Test

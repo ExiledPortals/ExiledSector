@@ -236,6 +236,10 @@ final class SkillTreeChrome {
         return shipCardFrame;
     }
 
+    ScreenRect bottomLeftBounds(PositionAPI canvasPosition) {
+        return shipCardFrame(canvasPosition).union(socketPlacement.buttonBounds()).union(schematicButtons.bounds());
+    }
+
     ScreenRect readoutBounds(PositionAPI canvasPosition) {
         return SkillTreeReadoutBar.stackBounds(canvasPosition, READOUT_ROWS);
     }

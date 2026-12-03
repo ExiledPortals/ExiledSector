@@ -31,15 +31,17 @@ final class FleetShipList extends BaseCustomUIPanelPlugin {
     private final CustomPanelAPI hostPanel;
     private final float cardHeight;
     private final Consumer<FleetMemberAPI> picked;
+    private final boolean shownShipPickable;
     private final List<ShipCardClickTarget> clickTargets = new ArrayList<>();
     private final List<UnusedPointsBadge> unusedPointsBadges = new ArrayList<>();
     private CustomPanelAPI listPanel;
     private PositionAPI listPosition;
 
-    FleetShipList(CustomPanelAPI hostPanel, float cardHeight, Consumer<FleetMemberAPI> picked) {
+    FleetShipList(CustomPanelAPI hostPanel, float cardHeight, Consumer<FleetMemberAPI> picked, boolean shownShipPickable) {
         this.hostPanel = hostPanel;
         this.cardHeight = cardHeight;
         this.picked = picked;
+        this.shownShipPickable = shownShipPickable;
     }
 
     static Layout layout(int shipCount, int selectedIndex, float cardHeight, float maxInnerHeight) {
@@ -79,7 +81,7 @@ final class FleetShipList extends BaseCustomUIPanelPlugin {
         for (int index = 0; index < members.size(); index++) {
             FleetMemberAPI member = members.get(index);
             boolean selected = index == roster.selectedIndex();
-            boolean alreadyShown = index == roster.shownIndex();
+            boolean alreadyShown = !shownShipPickable && index == roster.shownIndex();
             boolean treeOpen = SkillTreeRefitButton.treeOpen(member, member.getVariant());
             ShipCardClickTarget clickTarget = new ShipCardClickTarget(() -> pick(member, alreadyShown), () -> treeOpen, selected);
             clickTargets.add(clickTarget);

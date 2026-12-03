@@ -2,6 +2,8 @@ package exiledsector.ui;
 
 import exiledsector.ModSettingsListener;
 import exiledsector.effects.ModuleShareSetting;
+import exiledsector.effects.ModuleTrees;
+import exiledsector.effects.ShipTreeSync;
 import exiledsector.effects.NpcBonusScale;
 import exiledsector.i18n.Translation;
 import exiledsector.items.anchor.AnchorJanusGate;
@@ -40,6 +42,7 @@ public final class SkillTreeSettings {
         registerNpc();
         ModSettingsListener.onReload(NpcBonusScale.class, NpcBonusScale::reloadSettings);
         ModSettingsListener.onReload(AutoAllocateSetting.class, AutoAllocateSetting::reloadSettings);
+        ModSettingsListener.onReload(ModuleTrees.class, ShipTreeSync::treeSwitched);
         AutoAllocateSetting.reloadSettings();
     }
 
@@ -99,6 +102,7 @@ public final class SkillTreeSettings {
                 AutoAllocateSetting.DEFAULT_FREE_ALLOCATIONS_ONLY);
 
         treePage.header("exiledSector_modulesHeader", "settings.modules.header");
+        treePage.booleanSetting(ModuleTrees.FIELD_ID, "settings.modules.ownTrees", ModuleTrees.DEFAULT_ADVANCED);
         treePage.intSetting(ModuleShareSetting.FIELD_ID, "settings.modules.share",
                 ModuleShareSetting.DEFAULT_PERCENT, 0, ModuleShareSetting.MAX_PERCENT);
         treePage.intSetting(ModuleShareSetting.STATION_FIELD_ID, "settings.modules.stationShare",

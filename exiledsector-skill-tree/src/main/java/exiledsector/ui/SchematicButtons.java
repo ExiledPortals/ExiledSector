@@ -8,6 +8,7 @@ import java.util.List;
 final class SchematicButtons {
 
     private final List<SchematicButton> buttons;
+    private ScreenRect laidOutBounds = ScreenRect.NONE;
 
     SchematicButtons(SchematicButton... buttons) {
         this.buttons = List.of(buttons);
@@ -15,9 +16,16 @@ final class SchematicButtons {
 
     void layout(ScreenRect besideButton, boolean shown, float mouseX, float mouseY) {
         ScreenRect previous = besideButton;
+        ScreenRect laidOut = ScreenRect.NONE;
         for (SchematicButton button : buttons) {
             previous = button.layout(previous, shown, mouseX, mouseY);
+            laidOut = laidOut.union(previous);
         }
+        laidOutBounds = laidOut;
+    }
+
+    ScreenRect bounds() {
+        return laidOutBounds;
     }
 
     boolean contains(float x, float y) {

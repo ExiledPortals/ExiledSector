@@ -74,6 +74,7 @@ public final class SocketCustody {
     static Set<String> reconcile(Map<String, ShipSkillData> shipDataById, Set<String> ownedShipIds, Set<String> lostInCombat, ItemStore store,
                                  Consumer<CargoRefund> refund) {
         lostInCombat.removeIf(ownedShipIds::contains);
+        addModulesOfLostShips(shipDataById.keySet(), ownedShipIds, lostInCombat);
         Set<String> lostForGood = new HashSet<>(lostInCombat);
         lostForGood.retainAll(shipDataById.keySet());
         shipDataById.forEach((shipId, shipData) -> {
@@ -87,6 +88,14 @@ public final class SocketCustody {
         });
         lostInCombat.removeIf(shipId -> !shipDataById.containsKey(shipId) || !holdsSocketItems(shipId, shipDataById.get(shipId)));
         return lostForGood;
+    }
+
+    private static void addModulesOfLostShips(Set<String> shipIds, Set<String> ownedShipIds, Set<String> lostInCombat) {
+        for (String shipId : shipIds) {
+            if (ShipRecords.isModuleRecordId(shipId) && !ownedShipIds.contains(shipId) && lostInCombat.contains(ShipRecords.moduleParentId(shipId))) {
+                lostInCombat.add(shipId);
+            }
+        }
     }
 
     static boolean holdsSocketItems(String shipId, ShipSkillData shipData) {
@@ -202,6 +211,12 @@ public final class SocketCustody {
         custodies().forEach(custody -> custody.moveShip(formerShipId, recoveredShipId));
         lostShipIds.remove(formerShipId);
         LOG.info("[ExiledSector] Moved the skill tree of " + formerShipId + " onto its recovered wreck " + recoveredShipId);
+        for (String moduleRecordId : List.copyOf(ShipSkillDataManager.all().keySet())) {
+            String recoveredModuleId = ShipRecords.moduleRecordId(recoveredShipId, ShipRecords.moduleSlotId(moduleRecordId));
+            if (formerShipId.equals(ShipRecords.moduleParentId(moduleRecordId)) && ShipSkillDataManager.find(recoveredModuleId) == null) {
+                moveRecord(moduleRecordId, recoveredModuleId, lostShipIds);
+            }
+        }
     }
 
     public static Function<Item, String> shipNames(Map<String, FleetMemberAPI> ownedShipsById) {
@@ -255,6 +270,8 @@ public final class SocketCustody {
                 placesById.putIfAbsent(member.getId(), ShipPlace.of(member, ShipPlace.Kind.INDUSTRIAL_EVOLUTION)));
         forEachDockedShip(placesById.values().stream().map(ShipPlace::member).toList(), (dockedShipId, owner) ->
                 placesById.putIfAbsent(dockedShipId, ShipPlace.of(owner, ShipPlace.Kind.DOCKED)));
+        forEachModuleRecord(ShipSkillDataManager.all().keySet(), placesById.keySet(), (moduleRecordId, parentShipId) ->
+                placesById.putIfAbsent(moduleRecordId, ShipPlace.of(placesById.get(parentShipId).member(), ShipPlace.Kind.DOCKED)));
         return placesById;
     }
 
@@ -276,6 +293,17 @@ public final class SocketCustody {
 
     static void addDockedShips(Map<String, FleetMemberAPI> ownedShipsById) {
         forEachDockedShip(List.copyOf(ownedShipsById.values()), ownedShipsById::putIfAbsent);
+        forEachModuleRecord(ShipSkillDataManager.all().keySet(), Set.copyOf(ownedShipsById.keySet()), (moduleRecordId, parentShipId) ->
+                ownedShipsById.putIfAbsent(moduleRecordId, ownedShipsById.get(parentShipId)));
+    }
+
+    static void forEachModuleRecord(Set<String> recordIds, Set<String> ownedShipIds, BiConsumer<String, String> moduleRecordAction) {
+        for (String recordId : List.copyOf(recordIds)) {
+            String parentShipId = ShipRecords.moduleParentId(recordId);
+            if (parentShipId != null && ownedShipIds.contains(parentShipId)) {
+                moduleRecordAction.accept(recordId, parentShipId);
+            }
+        }
     }
 
     private static void forEachDockedShip(List<FleetMemberAPI> owners, BiConsumer<String, FleetMemberAPI> dockedShipAction) {

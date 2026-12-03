@@ -54,11 +54,16 @@ public final class SpriteDraw {
 
     public static void drawAtPivot(SpriteCache cache, String path, float pivotScreenX, float pivotScreenY, float width, float height,
                                    float pivotOffsetX, float pivotOffsetY, Color tint, float alphaMult, float angleDeg) {
+        drawAtPivot(cache, path, pivotScreenX, pivotScreenY, width, height, pivotOffsetX, pivotOffsetY, tint, alphaMult, angleDeg, false);
+    }
+
+    public static void drawAtPivot(SpriteCache cache, String path, float pivotScreenX, float pivotScreenY, float width, float height,
+                                   float pivotOffsetX, float pivotOffsetY, Color tint, float alphaMult, float angleDeg, boolean additive) {
         SpriteAPI sprite = cache.sprite(path);
         if (sprite == null) return;
         sprite.setSize(width, height);
         sprite.setCenter(pivotOffsetX, pivotOffsetY);
-        style(sprite, tint, alphaMult, angleDeg, false);
+        style(sprite, tint, alphaMult, angleDeg, additive);
         sprite.renderAtCenter(pivotScreenX, pivotScreenY);
     }
 

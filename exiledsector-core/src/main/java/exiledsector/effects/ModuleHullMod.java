@@ -8,11 +8,21 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.ui.TooltipMakerAPI;
+import com.fs.starfarer.api.util.Misc;
+import exiledsector.i18n.I18n;
+import exiledsector.i18n.StyledText;
+import exiledsector.i18n.Translation;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.skills.DamageTakenCaps;
+import exiledsector.skills.DescribedEffects;
+import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.EffectTotals;
+import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.ui.VanillaText;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +32,10 @@ public class ModuleHullMod extends BaseHullMod {
 
     public static final String ID = "exiledSector_module";
     static final String MOD_ID_PREFIX = "exiledSector_moduleShare_";
+    private static final float TOOLTIP_SECTION_PAD = 10f;
+    private static final float TOOLTIP_LINE_PAD = 3f;
+    private static final String TOOLTIP_BULLET = "    - ";
+    private static final int MAX_TOOLTIP_LINES = 25;
 
     @Override
     public void applyEffectsBeforeShipCreation(HullSize hullSize, MutableShipStatsAPI stats, String id) {
@@ -92,5 +106,44 @@ public class ModuleHullMod extends BaseHullMod {
     @Override
     public boolean canBeAddedOrRemovedNow(ShipAPI ship, MarketAPI marketOrNull, CoreUITradeMode mode) {
         return false;
+    }
+
+    @Override
+    public void addPostDescriptionSection(TooltipMakerAPI tooltip, HullSize hullSize, ShipAPI ship, float width, boolean isForModSpec) {
+        if (ship == null || isForModSpec) return;
+        ModuleParent parent = parentOf(SkillTreeHullMod.memberOf(ship), ship.getVariant());
+        if (parent == null) return;
+
+        List<ShipEffectSource> sources = ShipEffectSources.all();
+        Map<SkillEffect, Float> totals = moduleTotals(parent, ship.getVariant(), sources);
+        I18n.forGameText(() -> {
+            sources.forEach(source -> source.describeModule(tooltip, parent.context(), parent.resolvedTree(), ship.getVariant()));
+            renderBonuses(tooltip, totals, hullSize);
+        });
+    }
+
+    static void renderBonuses(TooltipMakerAPI tooltip, Map<SkillEffect, Float> totals, HullSize hullSize) {
+        List<SkillTypeEffect> shown = new ArrayList<>();
+        totals.forEach((effect, total) -> {
+            float shownTotal = Math.round(total * 100f) / 100f;
+            if (shownTotal != 0f) {
+                shown.add(new SkillTypeEffect(effect, shownTotal));
+            }
+        });
+        List<DescribedEffects.Line> lines = DescribedEffects.of(shown, hullSize);
+        if (lines.isEmpty()) {
+            VanillaText.addPara(tooltip, Translation.styled("hullmod.exiledSector_module.noBonuses"), TOOLTIP_SECTION_PAD, Misc.getGrayColor());
+            return;
+        }
+        VanillaText.addPara(tooltip, Translation.styled("hullmod.exiledSector_module.bonuses"), TOOLTIP_SECTION_PAD, Misc.getTextColor());
+        int shownCount = Math.min(lines.size(), MAX_TOOLTIP_LINES);
+        for (DescribedEffects.Line line : lines.subList(0, shownCount)) {
+            DescriptionLine described = new DescriptionLine(line.text(), line.effect().effect().invertsDescriptionColours());
+            VanillaText.addPara(tooltip, StyledText.of(TOOLTIP_BULLET).append(described.display()), TOOLTIP_LINE_PAD, Misc.getTextColor());
+        }
+        if (shownCount < lines.size()) {
+            VanillaText.addPara(tooltip, Translation.msg("hullmod.exiledSector_module.more").count(lines.size() - shownCount).styled(),
+                    TOOLTIP_LINE_PAD, Misc.getGrayColor());
+        }
     }
 }

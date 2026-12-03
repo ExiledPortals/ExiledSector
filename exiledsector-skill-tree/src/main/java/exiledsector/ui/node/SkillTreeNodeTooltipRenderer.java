@@ -13,6 +13,7 @@ import exiledsector.skills.IntegrationLines;
 import exiledsector.skills.ResearchStationAccess;
 import exiledsector.skills.ShipFacts;
 import exiledsector.effects.ModuleShareSetting;
+import exiledsector.effects.ModuleTrees;
 import exiledsector.effects.PlayerShipFacts;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.skills.AllocationCheck;
@@ -421,7 +422,7 @@ final class SkillTreeNodeTooltipRenderer {
 
     private StyledText moduleShareLine(SkillType type, boolean integrated) {
         ShipHullSpecAPI hullSpec = fleetMember.getHullSpec();
-        if (!ShipFacts.hasModuleSlots(hullSpec)) {
+        if (!ShipFacts.hasModuleSlots(hullSpec) || ModuleTrees.active()) {
             return null;
         }
         return moduleShareLine(type.moduleShareExtent(hullSpec.getHullSize(), integrated), ModuleShareSetting.percentFor(fleetMember.isStation()));
@@ -432,8 +433,10 @@ final class SkillTreeNodeTooltipRenderer {
             return null;
         }
         return switch (sharePercent == 0 ? ModuleShareExtent.NONE : extent) {
-            case ALL -> Translation.msg("node.moduleShare.all").arg("percent", sharePercent).styled();
-            case SOME -> Translation.msg("node.moduleShare.some").arg("percent", sharePercent).styled();
+            case ALL -> sharePercent >= ModuleShareSetting.MAX_PERCENT ? Translation.styled("node.moduleShare.allFull")
+                    : Translation.msg("node.moduleShare.all").arg("percent", sharePercent).styled();
+            case SOME -> sharePercent >= ModuleShareSetting.MAX_PERCENT ? Translation.styled("node.moduleShare.someFull")
+                    : Translation.msg("node.moduleShare.some").arg("percent", sharePercent).styled();
             case NONE -> Translation.styled("node.moduleShare.none");
         };
     }

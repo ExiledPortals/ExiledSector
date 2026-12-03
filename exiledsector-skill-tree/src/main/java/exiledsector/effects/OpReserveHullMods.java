@@ -63,6 +63,10 @@ public final class OpReserveHullMods {
         return changed;
     }
 
+    static boolean removeAll(ShipVariantAPI variant) {
+        return removeMatching(variant, OpReserveHullMods::isReserveHullMod);
+    }
+
     private static boolean removeMatching(ShipVariantAPI variant, Predicate<String> filter) {
         List<String> removedIds = null;
         for (String hullModId : variant.getHullMods()) {
