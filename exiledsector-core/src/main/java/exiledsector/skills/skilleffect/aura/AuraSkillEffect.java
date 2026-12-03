@@ -13,6 +13,7 @@ import exiledsector.skills.skilleffect.weapon.PirateFrenzy;
 
 import java.util.Set;
 
+import static exiledsector.skills.skilleffect.Backings.flag;
 import static exiledsector.skills.skilleffect.Backings.listener;
 import static exiledsector.skills.skilleffect.Backings.magnitudeOnly;
 
@@ -537,7 +538,8 @@ public enum AuraSkillEffect implements BackedSkillEffect {
         public StyledText description(float magnitude) {
             return EffectText.signed(this, magnitude).styled();
         }
-    };
+    },
+    AURAS_RESERVE_FRAGMENTS(flag(FluxReservation.FRAGMENTS_KEY));
 
     static final String FLUX_RESERVED_KEY = "aura.fluxReserved";
 

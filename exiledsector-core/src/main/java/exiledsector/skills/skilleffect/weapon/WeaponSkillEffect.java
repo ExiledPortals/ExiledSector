@@ -24,6 +24,7 @@ import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.StatTarget;
 import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
+import exiledsector.skills.skilleffect.shipsystem.FragmentSwarms;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -129,6 +130,20 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
             return EffectText.msg(this).arg("value", magnitude).arg("seconds", OpeningVolley.SECONDS).styled();
         }
     },
+    WEAPON_DAMAGE_WHILE_SWARM_FULL_PERCENT(new ConditionalStatEffect(PERCENT, WeaponStatFamily.DAMAGE.target(WeaponScope.ALL), null,
+            ship -> FragmentSwarms.isFull(FragmentSwarms.swarmOf(ship)))) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.signed(this, magnitude).styled();
+        }
+    },
+    WEAPON_DAMAGE_WHILE_SWARM_LOW_PERCENT(new ConditionalStatEffect(PERCENT, WeaponStatFamily.DAMAGE.target(WeaponScope.ALL), null,
+            ship -> FragmentSwarms.isBelow(FragmentSwarms.swarmOf(ship), FragmentSwarms.LOW_PERCENT / 100f))) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.signed(this, magnitude).arg("full", FragmentSwarms.LOW_PERCENT).styled();
+        }
+    },
     NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT(listener(NonPointDefenseDamageListener.DAMAGE_PERCENT_KEY, NonPointDefenseDamageListener.class,
             NonPointDefenseDamageListener::new)),
     CRITICAL_STRIKE_CHANCE_PERCENT(statEffect(PERCENT, new StatTarget.CriticalHit(WeaponScope.ALL, CriticalHits.Stat.CHANCE),
@@ -136,6 +151,7 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
     CRITICAL_STRIKE_MULTIPLIER_PERCENT(statEffect(PERCENT, new StatTarget.CriticalHit(WeaponScope.ALL, CriticalHits.Stat.DAMAGE_BONUS),
             "stat.criticalStrikeMultiplier", false)),
     CRITICAL_STRIKE_CHANCE_LUCKY(flag(CriticalHits.LUCKY_CHANCE_KEY)),
+    CRITICAL_STRIKE_UNSTABLE_FRAGMENT(flag(CriticalHits.UNSTABLE_FRAGMENT_KEY)),
     CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.ALL, CriticalHits.Stat.CHANCE)),
     BALLISTIC_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.BALLISTIC, CriticalHits.Stat.CHANCE)),
     NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.NON_BEAM_ENERGY, CriticalHits.Stat.CHANCE)),

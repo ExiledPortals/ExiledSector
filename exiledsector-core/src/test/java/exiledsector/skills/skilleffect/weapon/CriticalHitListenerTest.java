@@ -248,4 +248,59 @@ class CriticalHitListenerTest {
         broadcasting.modifyDamageDealt(shot(), null, damage(100f), new Vector2f(), false);
         verify(killChain).broadcast(ship, 10f);
     }
+
+    private ShipAPI splinterTarget(int owner) {
+        ShipAPI target = CriticalHitsTest.targetShip(CriticalHitsTest.statsWithDynamicBonuses(), false);
+        when(target.isAlive()).thenReturn(true);
+        when(target.getOwner()).thenReturn(owner);
+        return target;
+    }
+
+    private List<Float> splinterLaunches() {
+        stats.getDynamic().getMod(CriticalHits.UNSTABLE_FRAGMENT_KEY).modifyFlat("splinter", 1f);
+        DamageAPI weaponDamage = mock(DamageAPI.class);
+        when(weaponDamage.getBaseDamage()).thenReturn(200f);
+        when(weapon.getDamage()).thenReturn(weaponDamage);
+        List<Float> launched = new ArrayList<>();
+        listener.useSplinterLauncher((source, firingWeapon, target, splinterDamage) -> launched.add(splinterDamage));
+        return launched;
+    }
+
+    @Test
+    void aCritOnAnEnemyLaunchesASplinterDealingTheExtraDamageTheCritAddsToTheBaseDamage() {
+        List<Float> launched = splinterLaunches();
+        ShipAPI target = splinterTarget(1);
+        CriticalHits.Stat.EXTRA_DAMAGE_TAKEN.bonus(target.getMutableStats(), WeaponScope.ALL).modifyPercent("exposed", 100f);
+        critChance(100f);
+
+        listener.modifyDamageDealt(shot(), target, damage(100f), new Vector2f(), false);
+
+        assertEquals(List.of(200f * 2f * CriticalHits.BASE_DAMAGE_BONUS_PERCENT / 100f), launched);
+    }
+
+    @Test
+    void noSplinterLaunchesWithoutACritOrAgainstAnAlly() {
+        List<Float> launched = splinterLaunches();
+
+        critChance(0f);
+        listener.modifyDamageDealt(shot(), splinterTarget(1), damage(100f), new Vector2f(), false);
+        critChance(100f);
+        listener.modifyDamageDealt(shot(), splinterTarget(0), damage(100f), new Vector2f(), false);
+
+        assertTrue(launched.isEmpty());
+    }
+
+    @Test
+    void aContinuousBeamLaunchesOneSplinterPerCritRoll() {
+        List<Float> launched = splinterLaunches();
+        ShipAPI target = splinterTarget(1);
+        BeamAPI beam = mock(BeamAPI.class);
+        when(beam.getWeapon()).thenReturn(weapon);
+        critChance(100f);
+
+        listener.modifyDamageDealt(beam, target, damage(10f), new Vector2f(), false);
+        listener.modifyDamageDealt(beam, target, damage(10f), new Vector2f(), false);
+
+        assertEquals(1, launched.size());
+    }
 }

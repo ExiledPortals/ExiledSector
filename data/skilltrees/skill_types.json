@@ -7256,7 +7256,7 @@
 			"id": "fragment_swarm",
 			"name": "Fragment Swarm",
 			"icon": "graphics/exiledSector/tree/threat/fragment_swarm.png",
-			"tier": "NOTABLE",
+			"tier": "KEYSTONE",
 			"integrated": {
 				"effects": [
 					{
@@ -7388,6 +7388,62 @@
 			],
 			"tags": [
 				"weapon"
+			]
+		},
+		{
+			"id": "splinter_strikes",
+			"name": "Splinter Strikes",
+			"icon": "graphics/exiledSector/tree/threat/splinter_strikes.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "CRITICAL_STRIKE_CHANCE_FLAT",
+					"magnitude": 4
+				},
+				{
+					"effect": "CRITICAL_STRIKE_UNSTABLE_FRAGMENT",
+					"magnitude": 1
+				}
+			],
+			"tags": [
+				"damage",
+				"on_hit",
+				"fragmentation"
+			]
+		},
+		{
+			"id": "saturated_swarm",
+			"name": "Saturated Swarm",
+			"icon": "graphics/exiledSector/tree/threat/saturated_swarm.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "WEAPON_DAMAGE_WHILE_SWARM_FULL_PERCENT",
+					"magnitude": 15
+				},
+				{
+					"effect": "WEAPON_DAMAGE_WHILE_SWARM_LOW_PERCENT",
+					"magnitude": -15
+				}
+			],
+			"tags": [
+				"damage"
+			]
+		},
+		{
+			"id": "hive_covenant",
+			"name": "Hive Covenant",
+			"icon": "graphics/exiledSector/tree/threat/hive_covenant.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "AURAS_RESERVE_FRAGMENTS",
+					"magnitude": 1
+				}
+			],
+			"tags": [
+				"aura",
+				"flux"
 			]
 		},
 		{

@@ -38,6 +38,7 @@
     "summary.diminished": "受收益递减影响的加成：{stats}",
     "summary.moduleShare": "本舰模块获得本舰武器、幅能和防御加成的<hl>{percent}%</hl>。",
     "summary.fluxReserved": "幅能预留：<bad>{percent}%</bad>",
+    "summary.fragmentsReserved": "碎片预留：<bad>{percent}%</bad>",
     "summary.slotConflict": "多个效果会改变本舰的{types}槽位，只有其中一个生效。",
 
     "node.requires.req_civilian_hull": "只能在民用级船体上分配。",
@@ -910,6 +911,9 @@
     "skillType.fragment_swarm.name": "碎片集群",
     "skillType.secondary_fabricator.name": "辅助制造器",
     "skillType.fragment_coordinator.name": "碎片协调器",
+    "skillType.splinter_strikes.name": "裂片打击",
+    "skillType.saturated_swarm.name": "饱和集群",
+    "skillType.hive_covenant.name": "蜂巢盟约",
     "skillType.fragment_swarm_size.name": "碎片集群规模",
     "skillType.fragment_replacement_rate.name": "碎片补充速率",
     "skillType.shrouded_lens.name": "幽影透镜",

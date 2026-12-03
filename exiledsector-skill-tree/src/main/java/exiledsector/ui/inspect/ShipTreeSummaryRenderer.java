@@ -22,6 +22,7 @@ import exiledsector.skills.ShipFacts;
 import exiledsector.skills.SkillTreeBonusSummary;
 import exiledsector.skills.SkillTreeBonusSummary.Summary;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.skilleffect.aura.FluxReservation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.ui.VanillaText;
@@ -122,7 +123,8 @@ public final class ShipTreeSummaryRenderer {
         }
         renderPartLines(info, shipTree);
         renderModuleShare(info, moduleSharePercent);
-        renderFluxReserved(info, bonusSummary.fluxReservedPercent());
+        renderFluxReserved(info, bonusSummary.fluxReservedPercent(),
+                FluxReservation.reservesFragments(bonusSummary.permanentTotals(), shipTree.variant()));
         renderSlotConflicts(info, shipTree);
 
         boolean sheetShown = sheet != null && StatSheetPanelPlugin.addTo(info, sheet, HULL_MOD_SHEET_WIDTH, HULL_MOD_SHEET_COLUMNS, SECTION_PAD);
@@ -155,10 +157,10 @@ public final class ShipTreeSummaryRenderer {
         }
     }
 
-    private static void renderFluxReserved(TooltipMakerAPI info, float fluxReservedPercent) {
+    private static void renderFluxReserved(TooltipMakerAPI info, float fluxReservedPercent, boolean reservesFragments) {
         float shownPercent = Math.round(fluxReservedPercent * 10f) / 10f;
         if (shownPercent > 0f) {
-            VanillaText.addPara(info, Translation.msg("summary.fluxReserved").arg("percent", shownPercent).styled(), LINE_PAD,
+            VanillaText.addPara(info, Translation.msg(reservesFragments ? "summary.fragmentsReserved" : "summary.fluxReserved").arg("percent", shownPercent).styled(), LINE_PAD,
                     Misc.getTextColor());
         }
     }

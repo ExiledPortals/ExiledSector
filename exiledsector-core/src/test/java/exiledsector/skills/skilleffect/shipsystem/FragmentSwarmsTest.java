@@ -85,6 +85,14 @@ class FragmentSwarmsTest {
     }
 
     @Test
+    void onlyASwarmShortOfTheShareIsBelowIt() {
+        assertTrue(FragmentSwarms.isBelow(swarm(10, 4, 0), 0.5f));
+        assertFalse(FragmentSwarms.isBelow(swarm(10, 5, 0), 0.5f));
+        assertFalse(FragmentSwarms.isBelow(swarm(0, 0, 0), 0.5f));
+        assertFalse(FragmentSwarms.isBelow(null, 0.5f));
+    }
+
+    @Test
     void aShipHasASwarmWhenItsVariantCarriesTheFragmentSwarmHullMod() {
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(variant.hasHullMod(FragmentSwarms.HULL_MOD_ID)).thenReturn(true);

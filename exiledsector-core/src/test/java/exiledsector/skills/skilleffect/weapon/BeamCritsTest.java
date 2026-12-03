@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -106,5 +108,41 @@ class BeamCritsTest {
 
         now = BeamCrits.CONTINUOUS_ROLL_SECONDS + 5f;
         assertEquals(BeamCrits.CONTINUOUS_PEAK_SHARE, beamCrits.critShare(beam, weapon, CERTAIN, false), 1e-6f);
+    }
+
+    @Test
+    void aBurstCanSplinterOncePerBurst() {
+        List<BeamAPI> firingBeams = new ArrayList<>();
+        WeaponAPI weapon = burstBeam(firingBeams);
+        BeamAPI firstBurst = mock(BeamAPI.class);
+        firingBeams.add(firstBurst);
+        beamCrits.critShare(firstBurst, weapon, CERTAIN, false);
+
+        assertTrue(beamCrits.claimSplinter(weapon));
+        assertFalse(beamCrits.claimSplinter(weapon));
+
+        firingBeams.clear();
+        BeamAPI secondBurst = mock(BeamAPI.class);
+        firingBeams.add(secondBurst);
+        beamCrits.critShare(secondBurst, weapon, CERTAIN, false);
+
+        assertTrue(beamCrits.claimSplinter(weapon));
+    }
+
+    @Test
+    void aContinuousBeamCanSplinterOncePerRollWindow() {
+        WeaponAPI weapon = CriticalHitsTest.weapon(WeaponType.ENERGY, true);
+        BeamAPI beam = mock(BeamAPI.class);
+
+        assertFalse(beamCrits.claimSplinter(weapon));
+        beamCrits.critShare(beam, weapon, CERTAIN, false);
+        assertTrue(beamCrits.claimSplinter(weapon));
+        now = 1f;
+        beamCrits.critShare(beam, weapon, CERTAIN, false);
+        assertFalse(beamCrits.claimSplinter(weapon));
+
+        now = BeamCrits.CONTINUOUS_ROLL_SECONDS + 1f;
+        beamCrits.critShare(beam, weapon, CERTAIN, false);
+        assertTrue(beamCrits.claimSplinter(weapon));
     }
 }

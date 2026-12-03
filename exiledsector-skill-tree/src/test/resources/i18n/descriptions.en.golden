@@ -172,6 +172,12 @@ effect|AUGMENTED_SYSTEM_REGEN_PERCENT|12.5	0	On hulls with Augmented Systems, <g
 effect|AUGMENTED_SYSTEM_REGEN_PERCENT|100.0	0	On hulls with Augmented Systems, <good>100%</good> increased ship system charge regeneration.
 effect|AUGMENTED_SYSTEM_REGEN_PERCENT|-10.0	0	On hulls with Augmented Systems, <good>-10%</good> increased ship system charge regeneration.
 effect|AUGMENTED_SYSTEM_REGEN_PERCENT|-12.5	0	On hulls with Augmented Systems, <good>-12.5%</good> increased ship system charge regeneration.
+effect|AURAS_RESERVE_FRAGMENTS|1.0	0	This ship's auras reserve fragment swarm size instead of flux capacity while it has a Fragment Swarm.
+effect|AURAS_RESERVE_FRAGMENTS|10.0	0	This ship's auras reserve fragment swarm size instead of flux capacity while it has a Fragment Swarm.
+effect|AURAS_RESERVE_FRAGMENTS|12.5	0	This ship's auras reserve fragment swarm size instead of flux capacity while it has a Fragment Swarm.
+effect|AURAS_RESERVE_FRAGMENTS|100.0	0	This ship's auras reserve fragment swarm size instead of flux capacity while it has a Fragment Swarm.
+effect|AURAS_RESERVE_FRAGMENTS|-10.0	0	This ship's auras reserve fragment swarm size instead of flux capacity while it has a Fragment Swarm.
+effect|AURAS_RESERVE_FRAGMENTS|-12.5	0	This ship's auras reserve fragment swarm size instead of flux capacity while it has a Fragment Swarm.
 effect|AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT|1.0	0	Nearby allies' ballistic and energy weapons add <good>1/2/3/4</good> high explosive damage per second. This damage is scaled by the weapon's base DPS.
 effect|AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT|10.0	0	Nearby allies' ballistic and energy weapons add <good>10/20/30/40</good> high explosive damage per second. This damage is scaled by the weapon's base DPS.
 effect|AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT|12.5	0	Nearby allies' ballistic and energy weapons add <good>12.5/25/37.5/50</good> high explosive damage per second. This damage is scaled by the weapon's base DPS.
@@ -1018,6 +1024,12 @@ effect|CRITICAL_STRIKE_MULTIPLIER_PERCENT|12.5	0	<good>12.5%</good> increased cr
 effect|CRITICAL_STRIKE_MULTIPLIER_PERCENT|100.0	0	<good>100%</good> increased critical strike multiplier.
 effect|CRITICAL_STRIKE_MULTIPLIER_PERCENT|-10.0	0	<bad>10%</bad> reduced critical strike multiplier.
 effect|CRITICAL_STRIKE_MULTIPLIER_PERCENT|-12.5	0	<bad>12.5%</bad> reduced critical strike multiplier.
+effect|CRITICAL_STRIKE_UNSTABLE_FRAGMENT|1.0	0	Critical strikes launch an Unstable Fragment at the target, spending <hl>1</hl> fragment. It deals the extra damage the critical strike adds to the weapon's base damage.
+effect|CRITICAL_STRIKE_UNSTABLE_FRAGMENT|10.0	0	Critical strikes launch an Unstable Fragment at the target, spending <hl>1</hl> fragment. It deals the extra damage the critical strike adds to the weapon's base damage.
+effect|CRITICAL_STRIKE_UNSTABLE_FRAGMENT|12.5	0	Critical strikes launch an Unstable Fragment at the target, spending <hl>1</hl> fragment. It deals the extra damage the critical strike adds to the weapon's base damage.
+effect|CRITICAL_STRIKE_UNSTABLE_FRAGMENT|100.0	0	Critical strikes launch an Unstable Fragment at the target, spending <hl>1</hl> fragment. It deals the extra damage the critical strike adds to the weapon's base damage.
+effect|CRITICAL_STRIKE_UNSTABLE_FRAGMENT|-10.0	0	Critical strikes launch an Unstable Fragment at the target, spending <hl>1</hl> fragment. It deals the extra damage the critical strike adds to the weapon's base damage.
+effect|CRITICAL_STRIKE_UNSTABLE_FRAGMENT|-12.5	0	Critical strikes launch an Unstable Fragment at the target, spending <hl>1</hl> fragment. It deals the extra damage the critical strike adds to the weapon's base damage.
 effect|CR_LOSS_PER_SECOND_MULT|1.0	1	<good>1%</good> more rate of combat readiness loss from extended deployment.
 effect|CR_LOSS_PER_SECOND_MULT|10.0	1	<good>10%</good> more rate of combat readiness loss from extended deployment.
 effect|CR_LOSS_PER_SECOND_MULT|12.5	1	<good>12.5%</good> more rate of combat readiness loss from extended deployment.
@@ -4798,6 +4810,18 @@ effect|WEAPON_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased damage ta
 effect|WEAPON_DAMAGE_TAKEN_PERCENT|100.0	1	<good>100%</good> increased damage taken by weapons.
 effect|WEAPON_DAMAGE_TAKEN_PERCENT|-10.0	1	<bad>10%</bad> reduced damage taken by weapons.
 effect|WEAPON_DAMAGE_TAKEN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced damage taken by weapons.
+effect|WEAPON_DAMAGE_WHILE_SWARM_FULL_PERCENT|1.0	0	<good>1%</good> increased weapon damage while this ship's fragment swarm is full.
+effect|WEAPON_DAMAGE_WHILE_SWARM_FULL_PERCENT|10.0	0	<good>10%</good> increased weapon damage while this ship's fragment swarm is full.
+effect|WEAPON_DAMAGE_WHILE_SWARM_FULL_PERCENT|12.5	0	<good>12.5%</good> increased weapon damage while this ship's fragment swarm is full.
+effect|WEAPON_DAMAGE_WHILE_SWARM_FULL_PERCENT|100.0	0	<good>100%</good> increased weapon damage while this ship's fragment swarm is full.
+effect|WEAPON_DAMAGE_WHILE_SWARM_FULL_PERCENT|-10.0	0	<bad>10%</bad> reduced weapon damage while this ship's fragment swarm is full.
+effect|WEAPON_DAMAGE_WHILE_SWARM_FULL_PERCENT|-12.5	0	<bad>12.5%</bad> reduced weapon damage while this ship's fragment swarm is full.
+effect|WEAPON_DAMAGE_WHILE_SWARM_LOW_PERCENT|1.0	0	<good>1%</good> increased weapon damage while this ship's fragment swarm is less than <hl>50%</hl> full.
+effect|WEAPON_DAMAGE_WHILE_SWARM_LOW_PERCENT|10.0	0	<good>10%</good> increased weapon damage while this ship's fragment swarm is less than <hl>50%</hl> full.
+effect|WEAPON_DAMAGE_WHILE_SWARM_LOW_PERCENT|12.5	0	<good>12.5%</good> increased weapon damage while this ship's fragment swarm is less than <hl>50%</hl> full.
+effect|WEAPON_DAMAGE_WHILE_SWARM_LOW_PERCENT|100.0	0	<good>100%</good> increased weapon damage while this ship's fragment swarm is less than <hl>50%</hl> full.
+effect|WEAPON_DAMAGE_WHILE_SWARM_LOW_PERCENT|-10.0	0	<bad>10%</bad> reduced weapon damage while this ship's fragment swarm is less than <hl>50%</hl> full.
+effect|WEAPON_DAMAGE_WHILE_SWARM_LOW_PERCENT|-12.5	0	<bad>12.5%</bad> reduced weapon damage while this ship's fragment swarm is less than <hl>50%</hl> full.
 effect|WEAPON_DURABILITY_MULT|1.0	0	<good>1%</good> more weapon durability.
 effect|WEAPON_DURABILITY_MULT|10.0	0	<good>10%</good> more weapon durability.
 effect|WEAPON_DURABILITY_MULT|12.5	0	<good>12.5%</good> more weapon durability.
@@ -12749,6 +12773,11 @@ integrated|high_tech_mastery|CRUISER|2	0	<builtIn>12%</builtIn> increased High T
 integrated|high_tech_mastery|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|high_tech_mastery|CAPITAL_SHIP|1	0	<builtIn>+30</builtIn> to High Tech Affinity.
 integrated|high_tech_mastery|CAPITAL_SHIP|2	0	<builtIn>12%</builtIn> increased High Tech Affinity.
+type|hive_covenant|null|0	0	This ship's auras reserve fragment swarm size instead of flux capacity while it has a Fragment Swarm.
+type|hive_covenant|FRIGATE|0	0	This ship's auras reserve fragment swarm size instead of flux capacity while it has a Fragment Swarm.
+type|hive_covenant|DESTROYER|0	0	This ship's auras reserve fragment swarm size instead of flux capacity while it has a Fragment Swarm.
+type|hive_covenant|CRUISER|0	0	This ship's auras reserve fragment swarm size instead of flux capacity while it has a Fragment Swarm.
+type|hive_covenant|CAPITAL_SHIP|0	0	This ship's auras reserve fragment swarm size instead of flux capacity while it has a Fragment Swarm.
 flavour|hold_the_line	0	Hegemony line drill holds that a battle line which keeps station cannot be broken, only worn down. The crew posts damage-control teams behind the forward armor and learns to stop the ship when the shooting starts. Navy instructors call this courage. Navy accountants call it cheaper than engines.
 flavourAutomated|hold_the_line	0	Hegemony line drill holds that a battle line which keeps station cannot be broken, only worn down. The ship's core studies recordings of Navy lines under fire, and the refit crew braces the forward armor for a ship that stops when the shooting starts. Navy instructors call this courage. Navy accountants call it cheaper than engines.
 type|hold_the_line|null|0	0	<good>15%</good> reduced armor damage taken while moving slower than <hl>25%</hl> of top speed.
@@ -17458,6 +17487,16 @@ integrated|sanctified_scars|CRUISER|2	0	Allied ships within <hl>1000</hl> su hav
 integrated|sanctified_scars|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|sanctified_scars|CAPITAL_SHIP|1	0	Allied ships within <hl>1000</hl> su have <good>0.5/1/1.5/2%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
 integrated|sanctified_scars|CAPITAL_SHIP|2	0	Allied ships within <hl>1000</hl> su have <builtIn>1/2/3/4%</builtIn> increased top speed for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+type|saturated_swarm|null|0	0	<good>15%</good> increased weapon damage while this ship's fragment swarm is full.
+type|saturated_swarm|null|1	0	<bad>15%</bad> reduced weapon damage while this ship's fragment swarm is less than <hl>50%</hl> full.
+type|saturated_swarm|FRIGATE|0	0	<good>15%</good> increased weapon damage while this ship's fragment swarm is full.
+type|saturated_swarm|FRIGATE|1	0	<bad>15%</bad> reduced weapon damage while this ship's fragment swarm is less than <hl>50%</hl> full.
+type|saturated_swarm|DESTROYER|0	0	<good>15%</good> increased weapon damage while this ship's fragment swarm is full.
+type|saturated_swarm|DESTROYER|1	0	<bad>15%</bad> reduced weapon damage while this ship's fragment swarm is less than <hl>50%</hl> full.
+type|saturated_swarm|CRUISER|0	0	<good>15%</good> increased weapon damage while this ship's fragment swarm is full.
+type|saturated_swarm|CRUISER|1	0	<bad>15%</bad> reduced weapon damage while this ship's fragment swarm is less than <hl>50%</hl> full.
+type|saturated_swarm|CAPITAL_SHIP|0	0	<good>15%</good> increased weapon damage while this ship's fragment swarm is full.
+type|saturated_swarm|CAPITAL_SHIP|1	0	<bad>15%</bad> reduced weapon damage while this ship's fragment swarm is less than <hl>50%</hl> full.
 flavour|secondary_fabricator	0	A second Threat fabricator wired in beside the first replaces fragments as fast as the fighting destroys them.
 itemCost|secondary_fabricator	0	Costs 1 fragment_fabricator to allocate, returned when unallocated.
 type|secondary_fabricator|null|0	0	<good>30%</good> increased fragment replacement rate.
@@ -18347,6 +18386,16 @@ integrated|spark_rift|CRUISER|0	0	<builtIn>Integrated</builtIn>
 integrated|spark_rift|CRUISER|1	0	Strikecraft launched from this ship have a <builtIn>20%</builtIn> chance for energy projectile hits to trigger a rift explosion, dealing energy damage equal to <hl>50%</hl> of the weapon's base damage per shot, at least <hl>30</hl> and up to a maximum of <hl>500</hl>.
 integrated|spark_rift|CAPITAL_SHIP|0	0	<builtIn>Integrated</builtIn>
 integrated|spark_rift|CAPITAL_SHIP|1	0	Strikecraft launched from this ship have a <builtIn>20%</builtIn> chance for energy projectile hits to trigger a rift explosion, dealing energy damage equal to <hl>50%</hl> of the weapon's base damage per shot, at least <hl>30</hl> and up to a maximum of <hl>500</hl>.
+type|splinter_strikes|null|0	0	<good>+4%</good> to critical strike chance.
+type|splinter_strikes|null|1	0	Critical strikes launch an Unstable Fragment at the target, spending <hl>1</hl> fragment. It deals the extra damage the critical strike adds to the weapon's base damage.
+type|splinter_strikes|FRIGATE|0	0	<good>+4%</good> to critical strike chance.
+type|splinter_strikes|FRIGATE|1	0	Critical strikes launch an Unstable Fragment at the target, spending <hl>1</hl> fragment. It deals the extra damage the critical strike adds to the weapon's base damage.
+type|splinter_strikes|DESTROYER|0	0	<good>+4%</good> to critical strike chance.
+type|splinter_strikes|DESTROYER|1	0	Critical strikes launch an Unstable Fragment at the target, spending <hl>1</hl> fragment. It deals the extra damage the critical strike adds to the weapon's base damage.
+type|splinter_strikes|CRUISER|0	0	<good>+4%</good> to critical strike chance.
+type|splinter_strikes|CRUISER|1	0	Critical strikes launch an Unstable Fragment at the target, spending <hl>1</hl> fragment. It deals the extra damage the critical strike adds to the weapon's base damage.
+type|splinter_strikes|CAPITAL_SHIP|0	0	<good>+4%</good> to critical strike chance.
+type|splinter_strikes|CAPITAL_SHIP|1	0	Critical strikes launch an Unstable Fragment at the target, spending <hl>1</hl> fragment. It deals the extra damage the critical strike adds to the weapon's base damage.
 flavour|split_chamber	0	The crew splits every firing chamber in two, so the guns fire far more often with less behind each shot. The gunners say it sounds like rain on a hull.
 flavourAutomated|split_chamber	0	The ship's core divides its firing chambers and cycles them in turn. It records that each shot lands softer and that there are many more of them.
 type|split_chamber|null|0	0	<good>100%</good> more ballistic and energy weapon rate of fire. Burst beams instead recharge faster between bursts.
