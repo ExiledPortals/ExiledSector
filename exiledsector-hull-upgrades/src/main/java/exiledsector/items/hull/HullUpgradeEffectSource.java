@@ -1,11 +1,13 @@
 package exiledsector.items.hull;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.effects.AuraSwitchOff;
 import exiledsector.effects.ShipEffectContext;
 import exiledsector.effects.ShipEffectSource;
 import exiledsector.items.pattern.HullPatternClones;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.ShipSections;
+import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 
@@ -28,6 +30,16 @@ public final class HullUpgradeEffectSource implements ShipEffectSource {
         List<String> targets = sections.stream().map(unlocked -> String.valueOf(new HullItemOrigin(unlocked).targetSlotId())).toList();
         return Arrays.asList(sections, targets, context.variant() == null ? 0 : context.variant().getSMods().size(),
                 HullPatternClones.stampFor(context.shipData()));
+    }
+
+    @Override
+    public AuraSwitchOff auraSwitchOff() {
+        return AuraSwitchOff.SECOND;
+    }
+
+    @Override
+    public String originName(EffectContribution contribution, ShipSkillData shipData) {
+        return contribution.origin() instanceof HullItemOrigin origin && origin.unlocked().item() != null ? origin.unlocked().item().name() : null;
     }
 
     @Override

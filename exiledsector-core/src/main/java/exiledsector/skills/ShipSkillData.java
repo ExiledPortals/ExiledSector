@@ -42,6 +42,7 @@ public class ShipSkillData {
     transient int pendingTemplateFreeAllocations;
     transient LinkCache<AnchorLinkMaps> anchorLinks;
     transient LinkCache<Map<String, List<String>>> grantLinks;
+    transient ShipSkillData previewOf;
 
     record AnchorLinkMaps(Map<String, String> exitBySocketId, Map<String, String> socketByExitId) {
     }
@@ -292,6 +293,43 @@ public class ShipSkillData {
         int pending = pendingTemplateFreeAllocations;
         pendingTemplateFreeAllocations = 0;
         return pending;
+    }
+
+    public ShipSkillData previewCopy() {
+        ShipSkillData copy = new ShipSkillData();
+        copy.allocatedNodeIds.addAll(allocatedNodeIds);
+        copy.choiceSelections = choiceSelections == null ? null : new LinkedHashMap<>(choiceSelections);
+        copy.level = level;
+        copy.xp = xp;
+        copy.bankedFreeAllocations = bankedFreeAllocations;
+        copy.freeNodeIds = copyOf(freeNodeIds);
+        copy.pairGrantedNodeIds = copyOf(pairGrantedNodeIds);
+        copy.subroutineGrantedNodeIds = copyOf(subroutineGrantedNodeIds);
+        copy.fleetGrantNodeIds = copyOf(fleetGrantNodeIds);
+        copy.replacementAllocatedNodeIds = copyOf(replacementAllocatedNodeIds);
+        copy.startingRootId = startingRootId;
+        copy.npcBuild = npcBuild;
+        copy.integratedNodeIds = copyOf(integratedNodeIds);
+        copy.socketedItems = socketedItems == null ? null : new LinkedHashMap<>(socketedItems);
+        copy.paidItemCostIds = paidItemCostIds == null ? null : new LinkedHashMap<>(paidItemCostIds);
+        copy.paidItemCostQuantities = paidItemCostQuantities == null ? null : new LinkedHashMap<>(paidItemCostQuantities);
+        copy.dormantNodeIds = copyOf(dormantNodeIds);
+        copy.frameworkPoints = frameworkPoints;
+        copy.skillTreeUnlocked = skillTreeUnlocked;
+        copy.unlockedSections = unlockedSections == null ? null : new ArrayList<>(unlockedSections);
+        copy.hullItemsBySection = hullItemsBySection == null ? null : new LinkedHashMap<>(hullItemsBySection);
+        copy.autoAllocateTemplate = autoAllocateTemplate;
+        copy.extraLogisticsSlots = extraLogisticsSlots;
+        copy.previewOf = original();
+        return copy;
+    }
+
+    public ShipSkillData original() {
+        return previewOf != null ? previewOf : this;
+    }
+
+    private static Set<String> copyOf(Set<String> nodeIds) {
+        return nodeIds == null ? null : new LinkedHashSet<>(nodeIds);
     }
 
     public void mirrorSocketedItems(ShipSkillData source) {

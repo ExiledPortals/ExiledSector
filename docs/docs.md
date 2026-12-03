@@ -44,8 +44,8 @@ aren't reduced either. The thresholds and the kept share are LunaLib settings.
 ### Auras
 
 Auras, the effects that reach other ships in battle, reserve part of the ship's flux capacity. Each aura reserves its
-share once, however many nodes or items grant it, and the shares of different auras add up to at most 80%. The share
-comes off the ship's final flux capacity, after every bonus to it.
+share once, however many nodes or items grant it, and the share comes off the ship's final flux capacity, after every
+bonus to it.
 
 Flux reservation efficiency divides each share instead of subtracting from it: 100% increased efficiency halves every
 share, and 300% leaves a quarter. Reduced efficiency multiplies instead: 100% reduced efficiency doubles every share.

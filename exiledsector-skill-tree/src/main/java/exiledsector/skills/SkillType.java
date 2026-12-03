@@ -3,6 +3,7 @@ package exiledsector.skills;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.stationmodule.ModuleShare;
 import exiledsector.skills.skilleffect.stationmodule.StationModuleSkillEffect;
 import exiledsector.skills.unlock.UnlockCondition;
@@ -14,6 +15,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 public class SkillType {
 
@@ -302,6 +304,14 @@ public class SkillType {
 
     public List<SkillTypeEffect> getEffects() {
         return effects;
+    }
+
+    public boolean hasAnyEffect(Predicate<SkillEffect> test) {
+        if (effects.stream().anyMatch(effect -> test.test(effect.effect())) || hullSizeEffects.stream().anyMatch(effect -> test.test(effect.effect()))) {
+            return true;
+        }
+        return integratedEffects != null && (integratedEffects.effects().stream().anyMatch(effect -> test.test(effect.effect()))
+                || integratedEffects.hullSizeEffects().stream().anyMatch(effect -> test.test(effect.effect())));
     }
 
     public SkillTier getTier() {

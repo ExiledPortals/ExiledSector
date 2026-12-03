@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.skills.EffectContribution;
+import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.skilleffect.SkillEffect;
 
 import java.util.List;
@@ -21,6 +22,14 @@ public interface ShipEffectSource {
 
     default List<EffectContribution> contributions(ShipEffectContext context) {
         return List.of();
+    }
+
+    default AuraSwitchOff auraSwitchOff() {
+        return AuraSwitchOff.NEVER;
+    }
+
+    default String originName(EffectContribution contribution, ShipSkillData shipData) {
+        return null;
     }
 
     default void beforeStatsApplied(ShipEffectContext context) {

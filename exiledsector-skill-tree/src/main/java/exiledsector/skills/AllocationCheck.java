@@ -1,7 +1,9 @@
 package exiledsector.skills;
 
+import exiledsector.effects.FluxReservationPreview;
 import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
+import exiledsector.skills.skilleffect.aura.FluxReservation;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -9,18 +11,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.ToDoubleFunction;
 
 public final class AllocationCheck {
 
     public enum Refusal {
         ALREADY_ALLOCATED, NOT_ALLOCATED, NOT_CONNECTED, NODE_CAP, OUT_OF_OP, INELIGIBLE, STARTING_ROOT, STRANDS_NODES, SAME_OPTION,
-        HELD_BY_SUBROUTINE, LOGISTICS_UNDOCKED, STATION_SUBSYSTEM
+        HELD_BY_SUBROUTINE, LOGISTICS_UNDOCKED, STATION_SUBSYSTEM, OVER_RESERVED
     }
 
-    public record Verdict(Refusal refusal, NodeEligibility.Block block) {
+    public record Verdict(Refusal refusal, NodeEligibility.Block block, String reservationRefusal) {
 
         public static final Verdict GRANTED = new Verdict(null, null);
+
+        public Verdict(Refusal refusal, NodeEligibility.Block block) {
+            this(refusal, block, null);
+        }
 
         static Verdict refused(Refusal refusal) {
             return new Verdict(refusal, null);
@@ -35,7 +42,7 @@ public final class AllocationCheck {
         }
 
         public boolean worthExplaining() {
-            return refusal == Refusal.NODE_CAP || refusal == Refusal.OUT_OF_OP || refusal == Refusal.INELIGIBLE;
+            return refusal == Refusal.NODE_CAP || refusal == Refusal.OUT_OF_OP || refusal == Refusal.INELIGIBLE || refusal == Refusal.OVER_RESERVED;
         }
     }
 
@@ -61,6 +68,7 @@ public final class AllocationCheck {
     private final Map<List<SkillType>, Optional<AllocatedNode>> conflictsByCandidateTypes = new HashMap<>();
     private Set<String> grantOnlyNodeIds;
     private int allocatedLogisticsNodes = -1;
+    private FluxReservationPreview.Guard reservationGuard;
 
     public AllocationCheck(ShipSkillData data, SkillTreeTopology topology, String rootId, Budget budget, NodeEligibility.Context eligibility) {
         this.data = data;
@@ -80,6 +88,11 @@ public final class AllocationCheck {
         NodeEligibility.Context eligibility = NodeEligibility.Context.forShip(data, shipFacts, heldItems)
                 .withLogisticsChangesAllowed(logisticsChangesAllowed);
         return new AllocationCheck(data, SkillTree.topology(), rootId, budget, eligibility);
+    }
+
+    public AllocationCheck guardingReservation(FluxReservationPreview.Guard guard) {
+        this.reservationGuard = guard;
+        return this;
     }
 
     public NodeEligibility.LogisticsRule logisticsRule() {
@@ -135,7 +148,7 @@ public final class AllocationCheck {
         }
         return verdicts.optionAllocations.computeIfAbsent(optionKey(option), key -> {
             Verdict placement = placement(node);
-            return placement.allowed() ? eligibility(node, option) : placement;
+            return placement.allowed() ? allocationReservation(node, option, eligibility(node, option)) : placement;
         });
     }
 
@@ -212,7 +225,7 @@ public final class AllocationCheck {
     private Verdict computeAllocation(SkillNode node) {
         if (!offersOptions(node)) {
             Verdict placement = placement(node);
-            return placement.allowed() ? eligibility(node, null) : placement;
+            return placement.allowed() ? allocationReservation(node, null, eligibility(node, null)) : placement;
         }
         Verdict firstRefusal = null;
         for (SkillType option : options(node)) {
@@ -279,7 +292,10 @@ public final class AllocationCheck {
         if (logistics != null && !logistics.changesAllowed() && LogisticsNodes.isLogistics(node, data)) {
             return Verdict.refused(Refusal.LOGISTICS_UNDOCKED);
         }
-        return ShipTrees.canDeallocate(data, node, topology, rootId) ? Verdict.GRANTED : Verdict.refused(Refusal.STRANDS_NODES);
+        if (!ShipTrees.canDeallocate(data, node, topology, rootId)) {
+            return Verdict.refused(Refusal.STRANDS_NODES);
+        }
+        return Verdict.GRANTED;
     }
 
     private Verdict computeOptionSwitch(SkillNode node, SkillType option) {
@@ -289,7 +305,38 @@ public final class AllocationCheck {
         if (option != null && option.getId().equals(data.getChoiceSelection(node.getId()))) {
             return Verdict.refused(Refusal.SAME_OPTION);
         }
-        return Verdict.fromBlock(NodeEligibility.check(checkedNode(node), option, eligibility.excluding(node.getId(), data)));
+        Verdict verdict = Verdict.fromBlock(NodeEligibility.check(checkedNode(node), option, eligibility.excluding(node.getId(), data)));
+        boolean relevant = touchesReservation(selectedType(node)) || touchesReservation(option);
+        return reservation(verdict, relevant, FluxReservationPreview.Action.CHOOSE_OPTION, copy -> ShipTrees.selectOption(copy, node, option, opCostFor(node)));
+    }
+
+    private Verdict allocationReservation(SkillNode node, SkillType option, Verdict verdict) {
+        boolean relevant = touchesReservation(checkedNode(node).getType()) || touchesReservation(option) || doctrineTouchesReservation(node);
+        return reservation(verdict, relevant, FluxReservationPreview.Action.ALLOCATE_NODE, copy -> ShipTrees.allocate(copy, node, option, opCostFor(node)));
+    }
+
+    private Verdict reservation(Verdict verdict, boolean relevant, FluxReservationPreview.Action action, Consumer<ShipSkillData> change) {
+        if (!verdict.allowed() || reservationGuard == null || !relevant && !reservationGuard.reactsToAffinity()) {
+            return verdict;
+        }
+        FluxReservationPreview.Change preview = reservationGuard.preview(change);
+        return preview.pushesOverLimit() ? new Verdict(Refusal.OVER_RESERVED, null, preview.refusal(action)) : verdict;
+    }
+
+    private SkillType selectedType(SkillNode node) {
+        String selectedOptionId = data.getChoiceSelection(node.getId());
+        SkillType selected = selectedOptionId == null ? null : SkillTree.getType(selectedOptionId);
+        return selected != null ? selected : checkedNode(node).getType();
+    }
+
+    private boolean doctrineTouchesReservation(SkillNode node) {
+        ShipFacts shipFacts = eligibility.shipFacts();
+        return shipFacts != null && DoctrineOverrides.addedEffects(data, node, shipFacts.hullSize()).stream()
+                .anyMatch(effect -> FluxReservation.affectsReservedPercent(effect.effect()));
+    }
+
+    private static boolean touchesReservation(SkillType type) {
+        return type != null && type.hasAnyEffect(FluxReservation::affectsReservedPercent);
     }
 
     private SkillNode checkedNode(SkillNode node) {

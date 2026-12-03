@@ -8,6 +8,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.PlayerFleet;
 import exiledsector.effects.DoctrineRevertConflicts;
 import exiledsector.effects.DoctrineRevertRelease;
+import exiledsector.effects.FluxReservationPreview;
 import exiledsector.effects.LogisticsDocking;
 import exiledsector.effects.OpReserveParity;
 import exiledsector.effects.PhantomConflictWatch;
@@ -209,6 +210,7 @@ final class NodeAllocator {
     private final Supplier<SkillNode> startingRootSupplier;
     private final ShipEditSession shipEdit;
     private boolean variantHullModsRefreshed;
+    private String pendingRefusal;
 
     NodeAllocator(FleetMemberAPI fleetMember, ShipVariantAPI shipVariant, Supplier<SkillNode> startingRootSupplier) {
         this.fleetMember = fleetMember;
@@ -253,7 +255,8 @@ final class NodeAllocator {
         int totalOpBudget = OpReserveParity.availableOp(opBudget, reservedOp);
         AllocationCheck.Budget budget = new AllocationCheck.Budget(totalOpBudget, opCostPerNode, ShipLevelConfig.maxAllocatedNodes());
         AllocationCheck gate = AllocationCheck.forPlayerShip(skillData, PlayerShipFacts.of(fleetMember, shipVariant), satisfiedRootId(), budget,
-                NodeAllocator::heldInCargo, LogisticsDocking.canChangeNow());
+                NodeAllocator::heldInCargo, LogisticsDocking.canChangeNow())
+                .guardingReservation(FluxReservationPreview.guard(fleetMember, shipVariant, skillData));
         Set<String> hiddenNodeIds = new HashSet<>();
         Set<String> concealedNodeIds = new HashSet<>();
         collectUnseenNodeIds(skillData, hiddenNodeIds, concealedNodeIds);
@@ -286,7 +289,8 @@ final class NodeAllocator {
     boolean allocate(SkillNode node, SkillType option, Snapshot snapshot) {
         AllocationCheck gate = snapshot.gate();
         SkillItemCost itemCost = gate.itemCost(node, option);
-        if (!gate.allocation(node, option).allowed() || itemCost != null && heldInCargo(itemCost.itemId()) < itemCost.quantity()) {
+        if (refusedForReservation(gate.allocation(node, option))
+                || !gate.allocation(node, option).allowed() || itemCost != null && heldInCargo(itemCost.itemId()) < itemCost.quantity()) {
             return false;
         }
         ShipSkillData skillData = snapshot.skillData();
@@ -297,7 +301,7 @@ final class NodeAllocator {
 
     boolean switchOption(SkillNode node, SkillType option, Snapshot snapshot) {
         AllocationCheck gate = snapshot.gate();
-        if (!gate.optionSwitch(node, option).allowed()) {
+        if (refusedForReservation(gate.optionSwitch(node, option)) || !gate.optionSwitch(node, option).allowed()) {
             return false;
         }
         ShipSkillData skillData = snapshot.skillData();
@@ -444,6 +448,43 @@ final class NodeAllocator {
         NodeGrantStatus.rememberForShip(fleetMember.getId(), statusesByItemId);
     }
 
+    String takePendingRefusal() {
+        String refusal = pendingRefusal;
+        pendingRefusal = null;
+        return refusal;
+    }
+
+    String socketReservationRefusal(SkillNode socket, String itemId, FluxReservationPreview.Action action) {
+        return reservationRefusal(action, planned -> {
+            planned.socketItem(socket.getId(), itemId);
+            for (String grantedId : ShipTreeLinks.grantedNodesBySocket(planned).getOrDefault(socket.getId(), List.of())) {
+                SkillNode granted = SkillTree.get(grantedId);
+                if (granted != null && !planned.isAllocated(grantedId)) {
+                    ShipTrees.allocateGranted(planned, granted);
+                }
+            }
+        });
+    }
+
+
+    void rememberRefusal(String refusal) {
+        if (refusal != null) {
+            pendingRefusal = refusal;
+        }
+    }
+
+    private String reservationRefusal(FluxReservationPreview.Action action, Consumer<ShipSkillData> change) {
+        return FluxReservationPreview.of(fleetMember, shipVariant, data(), change).refusal(action);
+    }
+
+    private boolean refusedForReservation(AllocationCheck.Verdict verdict) {
+        if (verdict.refusal() != AllocationCheck.Refusal.OVER_RESERVED) {
+            return false;
+        }
+        pendingRefusal = verdict.reservationRefusal();
+        return true;
+    }
+
     Set<String> previewRelease(Consumer<ShipSkillData> change) {
         ShipFacts shipFacts = PlayerShipFacts.of(fleetMember, shipVariant);
         String rootId = satisfiedRootId();
@@ -529,6 +570,7 @@ final class NodeAllocator {
             case NODE_CAP -> Translation.msg("node.block.nodeCap").arg("maxNodes", gate.budget().maxAllocatedNodes()).text();
             case OUT_OF_OP -> Translation.msg("node.block.outOfOp").arg("cost", gate.budget().opCostPerNode()).arg("free", gate.freeOp()).text();
             case INELIGIBLE -> describe(verdict.block(), refund);
+            case OVER_RESERVED -> verdict.reservationRefusal();
             default -> null;
         };
     }

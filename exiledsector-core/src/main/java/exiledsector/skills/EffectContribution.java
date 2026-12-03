@@ -13,7 +13,7 @@ public record EffectContribution(Object origin, String modIdPrefix, List<SkillTy
         return temporarySeconds == null;
     }
 
-    EffectContribution withEffects(List<SkillTypeEffect> resolvedEffects) {
+    public EffectContribution withEffects(List<SkillTypeEffect> resolvedEffects) {
         return new EffectContribution(origin, modIdPrefix, resolvedEffects, temporarySeconds, vanillaHullModId, countsTowardBonusScale, bonusScaled);
     }
 }

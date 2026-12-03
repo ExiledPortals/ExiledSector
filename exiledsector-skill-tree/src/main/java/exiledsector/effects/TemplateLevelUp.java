@@ -103,7 +103,7 @@ final class TemplateLevelUp {
         });
         anchors.fill(shipData);
         Supplier<AllocationCheck> gateSupplier = () -> AllocationCheck.forPlayerShip(shipData, shipFacts, rootId, budget, itemId -> 0d,
-                logisticsChangesAllowed);
+                logisticsChangesAllowed).guardingReservation(FluxReservationPreview.guard(member, variant, shipData));
         AutoAllocateRun.Bridge bridge = TemplateBridge.crossesRoots(template, rootId)
                 ? rootBridge(shipData, gateSupplier, new TemplateBridge(template.steps()), opCostPerNode) : AutoAllocateRun.Bridge.NONE;
         int allocatedCount = AutoAllocateRun.run(template.steps(), anchors.fillingAfter(step -> {

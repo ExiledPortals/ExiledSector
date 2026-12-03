@@ -3,6 +3,7 @@ package exiledsector.ui;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.effects.FluxReservationPreview;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.effects.SkillTreeHullMod;
@@ -26,6 +27,7 @@ import lunalib.lunaRefit.BaseRefitButton;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 final class SectionEditor {
@@ -34,6 +36,7 @@ final class SectionEditor {
     private final BaseRefitButton refitButton;
     private int seenDataRevision;
     private int seenEditRevision;
+    private String lastRefusal;
 
     SectionEditor(FleetMemberAPI member, ShipVariantAPI variant, BaseRefitButton refitButton) {
         this.shipEdit = new ShipEditSession(member, variant);
@@ -114,15 +117,57 @@ final class SectionEditor {
     }
 
     boolean lockSection(ShipSection section) {
+
         return apply(HullUpgradeRules.lock(data(), section), false);
     }
 
     boolean installInSection(ShipSection section, Item item) {
+        if (HullUpgradeRules.canSocket(data(), section, item, shipEdit.currentFit(), ShipSkillDataManager.all())
+                && overReserves(FluxReservationPreview.Action.SOCKET_ITEM, copy -> copy.installInSection(section.id(), item.id()))) {
+            return false;
+        }
         return apply(HullUpgradeRules.socket(data(), section, item, shipEdit.currentFit(), ShipSkillDataManager.all()), true);
     }
 
     boolean removeFromSection(ShipSection section) {
         return apply(data().removeFromSection(section.id()) != null, false);
+    }
+
+    boolean restoreInSection(ShipSection section, Item item) {
+        return apply(HullUpgradeRules.socket(data(), section, item, shipEdit.currentFit(), ShipSkillDataManager.all()), false);
+    }
+
+    String installReservationRefusal(ShipSection section, Item item) {
+        overReserves(FluxReservationPreview.Action.SOCKET_ITEM, copy -> copy.installInSection(section.id(), item.id()));
+        return lastRefusal;
+    }
+
+    String swapOutReservationRefusal(ShipSection section, Item replacement) {
+        if (replacement == null || !accepts(section, replacement)) {
+            return null;
+        }
+        overReserves(FluxReservationPreview.Action.SWAP_ITEMS, copy -> {
+            copy.removeFromSection(section.id());
+            copy.installInSection(section.id(), replacement.id());
+        });
+        return lastRefusal;
+    }
+
+    void rememberRefusal(String refusal) {
+        if (refusal != null) {
+            lastRefusal = refusal;
+        }
+    }
+
+    String takeRefusal() {
+        String refusal = lastRefusal;
+        lastRefusal = null;
+        return refusal;
+    }
+
+    private boolean overReserves(FluxReservationPreview.Action action, Consumer<ShipSkillData> change) {
+        lastRefusal = FluxReservationPreview.of(shipEdit.member(), shipEdit.variant(), data(), change).refusal(action);
+        return lastRefusal != null;
     }
 
     String shipId() {

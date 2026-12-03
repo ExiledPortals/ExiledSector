@@ -50,6 +50,7 @@ import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.anchor.WormholeAnchorLinks;
 import exiledsector.items.anchor.WormholeAnchorSocketLimits;
 import exiledsector.items.UseVerdict;
+import exiledsector.effects.FluxReservationPreview;
 import exiledsector.ui.SkillTreeSounds;
 import lunalib.lunaRefit.BaseRefitButton;
 
@@ -405,6 +406,7 @@ public final class TreeAllocationSession {
         } else if (!allocation.canAllocate(node)) {
             if (!allocation.isHidden(node)) {
                 SkillTreeSounds.refused();
+                rememberReservationRefusal(allocation.gate().allocation(node));
             }
         } else if (allocation.gate().offersOptions(node)) {
             chooseOption(node, ctrlDown);
@@ -553,6 +555,9 @@ public final class TreeAllocationSession {
         NodeAllocator.Snapshot view = viewSnapshot();
         List<AllocationPath.Step> path = AllocationPath.to(target, view.gate(), SkillTree.topology(), view::isHidden, pathChoices(), pathRandom);
         if (path.isEmpty()) {
+            if (!planner.isActive()) {
+                rememberReservationRefusal(view.gate().allocation(target));
+            }
             return false;
         }
         choicePickerNode = null;
@@ -663,6 +668,7 @@ public final class TreeAllocationSession {
         if (respecPlan.isEmpty()) {
             return false;
         }
+
         choicePickerNode = null;
         Set<String> allocatedBefore = allocatedNodeIds();
         for (SkillNode step : respecPlan) {
@@ -866,7 +872,11 @@ public final class TreeAllocationSession {
             return null;
         }
         UseVerdict refusal = blockingSocketRefusal(allocator.data(), node, item);
-        return !refusal.allowed() ? refusal.text(item.name()) : releaseConfirmation.warningForAction(INSTALL_ACTION + node.getId());
+        if (!refusal.allowed()) {
+            return refusal.text(item.name());
+        }
+        String reservationRefusal = allocator.socketReservationRefusal(node, item.id(), FluxReservationPreview.Action.SOCKET_ITEM);
+        return reservationRefusal != null ? reservationRefusal : releaseConfirmation.warningForAction(INSTALL_ACTION + node.getId());
     }
 
     static UseVerdict blockingSocketRefusal(ShipSkillData skillData, SkillNode node, Item item) {
@@ -886,6 +896,7 @@ public final class TreeAllocationSession {
         if (isBusy() || node == null || item == null || !NodeSocketable.fits(item, node)
                 || SocketCustody.installations(ShipSkillDataManager.all()).containsKey(item.id())
                 || !blockingSocketRefusal(allocator.data(), node, item).allowed()
+                || refusedForReservation(allocator.socketReservationRefusal(node, item.id(), FluxReservationPreview.Action.SOCKET_ITEM))
                 || !confirmRelease(INSTALL_ACTION, node, planned -> planned.socketItem(node.getId(), item.id()))) {
             return false;
         }
@@ -913,7 +924,13 @@ public final class TreeAllocationSession {
         return HeldItemTransfer.move(heldItem, item, new HeldItemTransfer.Destination(shipId(), dockedMarketId), new HeldItemTransfer.Slots() {
             @Override
             public String targetRefusal(Item incoming) {
-                return transferRefusal(node, incoming);
+                String refusal = transferRefusal(node, incoming);
+                if (refusal != null) {
+                    return refusal;
+                }
+                String holderRefusal = holder.swapOutReservationRefusal(ItemStore.lookup(allocator.data().getSocketedItem(node.getId())));
+                refusedForReservation(holderRefusal);
+                return holderRefusal;
             }
 
             @Override
@@ -950,6 +967,10 @@ public final class TreeAllocationSession {
         UseVerdict refusal = blockingSocketRefusal(allocator.data(), node, item);
         if (!refusal.allowed()) {
             return refusal.text(item.name());
+        }
+        String reservationRefusal = allocator.socketReservationRefusal(node, item.id(), FluxReservationPreview.Action.SOCKET_ITEM);
+        if (refusedForReservation(reservationRefusal)) {
+            return reservationRefusal;
         }
         if (!confirmRelease(INSTALL_ACTION, node, planned -> planned.socketItem(node.getId(), item.id()))) {
             return releaseConfirmation.warningForAction(INSTALL_ACTION + node.getId());
@@ -1079,6 +1100,21 @@ public final class TreeAllocationSession {
         planner.clearIntegrations();
         allocator.applyIntegrationReset();
         refreshAfterAllocation();
+    }
+
+    public String takeReservationRefusal() {
+        return allocator.takePendingRefusal();
+    }
+
+    private void rememberReservationRefusal(AllocationCheck.Verdict verdict) {
+        if (verdict.refusal() == AllocationCheck.Refusal.OVER_RESERVED) {
+            allocator.rememberRefusal(verdict.reservationRefusal());
+        }
+    }
+
+    private boolean refusedForReservation(String refusal) {
+        allocator.rememberRefusal(refusal);
+        return refusal != null;
     }
 
     public String releaseWarning(SkillNode node) {

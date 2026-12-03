@@ -37,13 +37,14 @@ public final class HullPatternClones {
         if (followerData == null) {
             return null;
         }
+        ShipSkillData follower = followerData.original();
         HullPatterns patterns = HullPatterns.get();
         if (patterns.isEmpty()) {
             return null;
         }
         for (HullPattern pattern : patterns.all()) {
             for (String followerId : pattern.followerIds()) {
-                if (ShipSkillDataManager.find(followerId) == followerData) {
+                if (ShipSkillDataManager.find(followerId) == follower) {
                     return activeSource(pattern);
                 }
             }

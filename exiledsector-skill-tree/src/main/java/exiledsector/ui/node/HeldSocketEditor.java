@@ -1,6 +1,7 @@
 package exiledsector.ui.node;
 
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.effects.FluxReservationPreview;
 import exiledsector.items.Item;
 import exiledsector.items.NodeSocketable;
 import exiledsector.items.custody.HeldItem;
@@ -35,6 +36,11 @@ public final class HeldSocketEditor {
 
     public String unequipWarning() {
         return TreeAllocationSession.releaseWarning(allocator, socket, planned -> planned.unsocketItem(socket.getId()), allocator::opCostPerNode);
+    }
+
+    String swapOutReservationRefusal(Item replacement) {
+        return replacement != null && accepts(replacement)
+                ? allocator.socketReservationRefusal(socket, replacement.id(), FluxReservationPreview.Action.SWAP_ITEMS) : null;
     }
 
     boolean accepts(Item item) {

@@ -19,7 +19,16 @@ final class SectionTransfer {
         return HeldItemTransfer.move(heldItem, item, new HeldItemTransfer.Destination(target.shipId(), dockedMarketId), new HeldItemTransfer.Slots() {
             @Override
             public String targetRefusal(Item incoming) {
-                return target.transferRefusal(section, incoming);
+                String refusal = target.transferRefusal(section, incoming);
+                if (refusal != null) {
+                    return refusal;
+                }
+                String reservationRefusal = target.installReservationRefusal(section, incoming);
+                if (reservationRefusal == null) {
+                    reservationRefusal = holder.swapOutReservationRefusal(heldSection, target.occupant(section));
+                    target.rememberRefusal(reservationRefusal);
+                }
+                return reservationRefusal;
             }
 
             @Override
@@ -45,7 +54,7 @@ final class SectionTransfer {
 
             @Override
             public boolean equipOnHolder(Item returning) {
-                return holder.installInSection(heldSection, returning);
+                return holder.restoreInSection(heldSection, returning);
             }
         });
     }

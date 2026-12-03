@@ -4,6 +4,8 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.items.Item;
+import exiledsector.items.ItemStore;
 import exiledsector.items.subroutine.doctrine.DoctrineLayer;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 import exiledsector.items.schematic.MasterSchematic;
@@ -105,6 +107,23 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
 
     static boolean scalesNode(AllocatedNode node) {
         return Collections.disjoint(node.node().effectiveTags(node.effectiveType()), UNSCALED_NODE_TAGS);
+    }
+
+    @Override
+    public AuraSwitchOff auraSwitchOff() {
+        return AuraSwitchOff.FIRST;
+    }
+
+    @Override
+    public String originName(EffectContribution contribution, ShipSkillData shipData) {
+        Object origin = contribution.origin();
+        if (origin instanceof SubroutineOrigin subroutine) {
+            String itemId = shipData == null ? null : shipData.getSocketedItem(subroutine.socket().node().getId());
+            Item item = itemId == null ? null : ItemStore.lookup(itemId);
+            return item != null ? item.name() : subroutine.socket().effectiveType().getDisplayName();
+        }
+        AllocatedNode node = nodeOf(origin);
+        return node == null ? null : node.effectiveType().getDisplayName();
     }
 
     @Override

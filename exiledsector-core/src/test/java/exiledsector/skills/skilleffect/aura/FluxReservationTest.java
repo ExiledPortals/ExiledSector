@@ -17,6 +17,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -85,12 +86,37 @@ class FluxReservationTest {
         assertEquals(30f, FluxReservation.reservedPercent(fullyReduced), EPSILON);
     }
 
-    @Test
-    void theTotalIsClampedToTheMaximum() {
-        Map<SkillEffect, Float> totals = Map.of(AuraSkillEffect.SMALLER_ALLY_DAMAGE_TAKEN_MULT, 10f,
-                AuraSkillEffect.ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD, 2f);
+    private static Map<SkillEffect, Float> overReservingTotals() {
+        return Map.of(AuraSkillEffect.GRAVITY_DRAG_TIMEFLOW_MULT, 10f, AuraSkillEffect.ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD, 2f,
+                AuraSkillEffect.RATE_OF_FIRE_AURA_MULT, 10f, AuraSkillEffect.MALFUNCTION_AURA_PERCENT, 5f);
+    }
 
-        assertEquals(FluxReservation.MAX_RESERVED_PERCENT, FluxReservation.reservedPercent(totals), EPSILON);
+    @Test
+    void theTotalIsNotCapped() {
+        assertEquals(115f, FluxReservation.reservedPercent(overReservingTotals()), EPSILON);
+    }
+
+    @Test
+    void exactlyTheLimitIsAllowed() {
+        assertFalse(FluxReservation.exceedsLimit(100f));
+        assertTrue(FluxReservation.exceedsLimit(100.1f));
+    }
+
+    @Test
+    void onlyAChangeThatRaisesAnOverLimitTotalPushesOverTheLimit() {
+        assertTrue(FluxReservation.pushesOverLimit(90f, 110f));
+        assertTrue(FluxReservation.pushesOverLimit(110f, 120f));
+        assertFalse(FluxReservation.pushesOverLimit(120f, 110f));
+        assertFalse(FluxReservation.pushesOverLimit(90f, 100f));
+    }
+
+    @Test
+    void overReservingLeavesNoFluxCapacityRatherThanANegativeAmount() {
+        MutableShipStatsAPI stats = statsOf(false);
+
+        FluxReservation.apply(stats, overReservingTotals());
+
+        assertEquals(0f, stats.getFluxCapacity().getModifiedValue(), EPSILON);
     }
 
     @Test
