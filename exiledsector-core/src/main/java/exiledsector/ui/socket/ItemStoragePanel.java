@@ -534,6 +534,10 @@ public final class ItemStoragePanel extends HoloPanel {
         return advancedSearchRoom != null;
     }
 
+    public boolean isTyping() {
+        return (searchField != null && searchField.hasFocus()) || (advancedSearchPane != null && advancedSearchPane.isTyping());
+    }
+
     public boolean advancedSearchContains(float x, float y) {
         return advancedSearchPane != null && advancedSearchPane.contains(x, y);
     }

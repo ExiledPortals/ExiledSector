@@ -73,6 +73,10 @@ final class SocketPlacement {
         return storage.isOpen() || storage.placingItem() != null || anchorFan.isOpen();
     }
 
+    boolean isTyping() {
+        return storage.isOpen() && storage.panel().isTyping();
+    }
+
     boolean isFanOpen() {
         return anchorFan.isOpen();
     }

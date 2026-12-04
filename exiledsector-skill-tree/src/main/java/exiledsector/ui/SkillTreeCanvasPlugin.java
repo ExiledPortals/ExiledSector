@@ -469,7 +469,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     }
 
     private boolean keyboardPans(CanvasMode mode) {
-        if (searchBar.isFocused()) {
+        if (searchBar.isFocused() || socketPlacement.isTyping()) {
             return false;
         }
         return switch (mode) {
