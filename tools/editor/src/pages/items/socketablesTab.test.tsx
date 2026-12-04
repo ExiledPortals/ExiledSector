@@ -56,7 +56,7 @@ describe('skill tree socketables', () => {
     fireEvent.change(await findLabelled('Name', doctrines), { target: { value: 'Hegemony Battle Doctrine' } });
     await save('Saved subroutines.csv and doctrine_archives.csv');
 
-    expect(readProjectFile(DOCTRINES_FILE)).toBe(before[DOCTRINES_FILE].replace('@WEAPON_DURABILITY_PERCENT_HEGEMONY_DOCTRINE,1,2', '@WEAPON_DURABILITY_PERCENT_HEGEMONY_DOCTRINE,1,3'));
+    expect(readProjectFile(DOCTRINES_FILE)).toBe(before[DOCTRINES_FILE].replace(/^(doctrine_archive_hegemony,.*),1,2,/m, '$1,1,3,'));
     expect(readProjectFile(SUBROUTINES_FILE)).toBe(before[SUBROUTINES_FILE].replace('Hegemony Doctrine Archive,', 'Hegemony Battle Doctrine,'));
 
     fireEvent.change(await findLabelled('Min lines per node', doctrines), { target: { value: '5' } });

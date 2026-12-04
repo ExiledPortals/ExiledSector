@@ -258,7 +258,7 @@ final class SocketPlacement {
 
     private void transferInto(SkillNode socket, Item item) {
         HeldItem heldItem = storage.heldItem(item);
-        HeldItemTransfer.Outcome outcome = treeSession.transferIntoSocket(socket, item, heldItem, storage.destination().dockedMarketId());
+        HeldItemTransfer.Outcome outcome = treeSession.transferIntoSocket(socket, item, heldItem, storage.dockedMarketId());
         String text = HeldItemText.outcome(outcome, item, heldItem);
         if (!outcome.result().moved()) {
             SkillTreeSounds.refused();

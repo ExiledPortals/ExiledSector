@@ -165,7 +165,7 @@ class EntropyProjectorListenerTest {
     @Test
     void holdsTheChargeWhilePhasedOrWithNoEnemyInRange() {
         ShipAPI ship = projector(2f);
-        ShipAPI distant = enemyAt(EntropyProjectorListener.RANGE + 500f);
+        ShipAPI distant = enemyAt(EntropyProjectorListener.BASE_RANGE + 500f);
         EntropyProjectorListener listener = new EntropyProjectorListener(ship);
 
         listener.advance(12f);
@@ -220,7 +220,7 @@ class EntropyProjectorListenerTest {
         ShipAPI ship = projector(1f);
         when(ship.getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 0f)).thenReturn(50f);
         when(ship.getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY, 0f)).thenReturn(50f);
-        ShipAPI beyondBaseRange = enemyAt(EntropyProjectorListener.RANGE * 1.4f);
+        ShipAPI beyondBaseRange = enemyAt(EntropyProjectorListener.BASE_RANGE * 1.4f);
         EntropyProjectorListener listener = new EntropyProjectorListener(ship);
 
         listener.advance(EntropyProjectorListener.CHARGE_SECONDS);

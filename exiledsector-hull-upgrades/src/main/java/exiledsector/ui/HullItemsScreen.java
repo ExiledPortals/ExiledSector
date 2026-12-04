@@ -472,7 +472,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
 
     private void transferInto(ShipSection section, Item item) {
         HeldItem heldItem = storage.heldItem(item);
-        HeldItemTransfer.Outcome outcome = SectionTransfer.intoSection(sectionEditor, section, item, heldItem, storage.destination().dockedMarketId());
+        HeldItemTransfer.Outcome outcome = SectionTransfer.intoSection(sectionEditor, section, item, heldItem, storage.dockedMarketId());
         String text = HeldItemText.outcome(outcome, item, heldItem);
         if (!outcome.result().moved()) {
             SkillTreeSounds.refused();

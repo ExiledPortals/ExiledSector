@@ -69,7 +69,12 @@ public final class StoragePlacement<T> implements ItemStoragePanel.TransferOffer
         return item == null ? null : heldItems.get(item.id());
     }
 
-    public HeldItemTransfer.Destination destination() {
+    public String dockedMarketId() {
+        heldItem(null);
+        return dockedMarketId;
+    }
+
+    private HeldItemTransfer.Destination destination() {
         heldItem(null);
         return transferTargetShipId == null ? null : new HeldItemTransfer.Destination(transferTargetShipId, dockedMarketId);
     }

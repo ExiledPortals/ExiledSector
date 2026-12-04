@@ -14,7 +14,7 @@ final class EntropyProjectorListener extends AuraSourceListener implements Advan
     static final String ARC_COUNT_KEY = "exiledSector_entropyProjectorArcs";
     static final String CHAIN_CHANCE_KEY = "exiledSector_entropyProjectorChainChance";
     static final float CHARGE_SECONDS = 10f;
-    static final float RANGE = 1000f;
+    static final float BASE_RANGE = 1000f;
     static final float ENERGY_DAMAGE = 300f;
     static final float EMP_DAMAGE = 400f;
     static final float TARGET_SEARCH_SECONDS = 0.5f;
@@ -41,7 +41,7 @@ final class EntropyProjectorListener extends AuraSourceListener implements Advan
     }
 
     float range() {
-        return auraRange(RANGE);
+        return auraRange(BASE_RANGE);
     }
 
     @Override
@@ -75,7 +75,7 @@ final class EntropyProjectorListener extends AuraSourceListener implements Advan
 
     private void strike(ShipAPI target) {
         float damageMult = auraEffectMult();
-        ShipAPI chainTarget = Chance.roll(random, magnitude(CHAIN_CHANCE_KEY)) ? nearestEnemyTo(target, target, RANGE) : null;
+        ShipAPI chainTarget = Chance.roll(random, magnitude(CHAIN_CHANCE_KEY)) ? nearestEnemyTo(target, target, BASE_RANGE) : null;
         EntropyProjectorArcs.strike(ownerShip, target, chainTarget, ENERGY_DAMAGE * damageMult, EMP_DAMAGE * damageMult, range(), abyssal());
         if (strikesFired == 0) {
             EntropyProjectorArcs.flash(ownerShip, abyssal());

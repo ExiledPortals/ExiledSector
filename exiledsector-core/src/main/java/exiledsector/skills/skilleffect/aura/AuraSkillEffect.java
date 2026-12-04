@@ -28,7 +28,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
             return withReservation(this, EffectText.msg(this).count(Math.round(magnitude)).arg("value", magnitude)
-                    .arg("seconds", EntropyProjectorListener.CHARGE_SECONDS).arg("range", auraRange(EntropyProjectorListener.RANGE, context))
+                    .arg("seconds", EntropyProjectorListener.CHARGE_SECONDS).arg("range", auraRange(EntropyProjectorListener.BASE_RANGE, context))
                     .arg("energy", EntropyProjectorListener.ENERGY_DAMAGE).arg("emp", EntropyProjectorListener.EMP_DAMAGE).styled(), context);
         }
     },
@@ -36,7 +36,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
             EntropyProjectorListener::new)) {
         @Override
         public StyledText description(float magnitude) {
-            return EffectText.msg(this).arg("value", magnitude).arg("range", EntropyProjectorListener.RANGE).styled();
+            return EffectText.msg(this).arg("value", magnitude).arg("range", EntropyProjectorListener.BASE_RANGE).styled();
         }
     },
     ESCORT_MANEUVER_BONUS_PERCENT(listener(EscortListener.MANEUVER_BONUS_KEY, EscortListener.class, EscortListener::new)) {
