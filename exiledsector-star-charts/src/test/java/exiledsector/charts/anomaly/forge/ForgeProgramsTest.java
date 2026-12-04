@@ -42,7 +42,8 @@ class ForgeProgramsTest {
         Set<ForgeOperation> operations = new HashSet<>();
         ForgePrograms.all().forEach(program -> operations.add(program.operation()));
         assertEquals(Set.of(ForgeOperation.values()), operations);
-        ForgePrograms.all().forEach(program -> assertEquals(Set.of(ItemType.HULL_ITEM), program.itemTypes(), program.id()));
+        ForgePrograms.all().forEach(program -> assertEquals(program.operation() == ForgeOperation.TWICE_CORRUPT ? Set.of(ItemType.HULL_ITEM, ItemType.SUBROUTINE) : Set.of(ItemType.HULL_ITEM),
+                program.itemTypes(), program.id()));
     }
 
     @Test
@@ -84,6 +85,6 @@ class ForgeProgramsTest {
         assertNull(ForgeOperation.byIdOrNull("retemper"));
         assertNull(ForgePrograms.byId("anchor_reroll"));
         assertNull(ForgePrograms.byId("retemper"));
-        assertEquals(5, ForgePrograms.all().size());
+        assertEquals(6, ForgePrograms.all().size());
     }
 }

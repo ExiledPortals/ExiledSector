@@ -190,10 +190,6 @@ public final class SubroutineDataRules implements ItemDataRules {
                 }
                 return;
             }
-            String nodeCountProblem = ModspecCaches.nodeCountProblem(definitionId, ModCsv.text(row, ModspecCaches.NODE_COUNT_CHANCES_COLUMN));
-            if (nodeCountProblem != null) {
-                integrity.error(file, line, nodeCountProblem);
-            }
             checkCacheChances(integrity, file, line, definitionId, row);
             checkCachePool(integrity, file, line, definitionId, ModspecCaches.nodeIds(ModCsv.text(row, ModspecCaches.EXCLUDED_NODES_COLUMN)),
                     treeNodes);
@@ -205,8 +201,18 @@ public final class SubroutineDataRules implements ItemDataRules {
         String salvageChance = ModCsv.text(row, ModspecCaches.SALVAGE_CHANCE_COLUMN);
         integrity.checkChance(file, line, definitionId, "drop chance", dropChance);
         integrity.checkChance(file, line, definitionId, "salvage chance", salvageChance);
+        checkCorruptNodeChance(integrity, file, line, definitionId, "corrupt node chance", ModCsv.text(row, ModspecCaches.CORRUPT_NODE_CHANCE_COLUMN));
+        checkCorruptNodeChance(integrity, file, line, definitionId, "twice corrupt node chance",
+                ModCsv.text(row, ModspecCaches.TWICE_CORRUPT_NODE_CHANCE_COLUMN));
         if (isZeroChance(dropChance) && isZeroChance(salvageChance)) {
             integrity.warning(file, line, definitionId + " has no drop chance and no salvage chance, so it never drops");
+        }
+    }
+
+    private static void checkCorruptNodeChance(ItemDataIntegrity integrity, String file, int line, String definitionId, String label, String chanceText) {
+        integrity.checkChance(file, line, definitionId, label, chanceText);
+        if (!isZeroChance(chanceText) && Float.parseFloat(chanceText) > 1f) {
+            integrity.error(file, line, definitionId + " has a " + label + " of " + chanceText + "; it must be 1 or less");
         }
     }
 
@@ -231,7 +237,7 @@ public final class SubroutineDataRules implements ItemDataRules {
                 integrity.error(file, line, definitionId + " excludes " + excludedNodeId + ", which is not a notable");
             }
         }
-        ModspecCaches.CacheBase base = new ModspecCaches.CacheBase(definitionId, excludedNodeIds, List.of(), 0f, 0f);
+        ModspecCaches.CacheBase base = new ModspecCaches.CacheBase(definitionId, excludedNodeIds, 0f, 0f, 0f, 0f);
         if (ModspecCaches.candidateNodeIds(base, treeNodes.values()).isEmpty()) {
             integrity.error(file, line, definitionId + " has no notable left to roll");
         }

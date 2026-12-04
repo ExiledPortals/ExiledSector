@@ -49,9 +49,20 @@ export interface ImplicitsModel {
   rows: ImplicitRow[];
 }
 
+export const CORRUPTION_TIER_OVERRIDE_COLUMNS = ['tier_2', 'tier_3'] as const;
+export type CorruptionTierOverrideColumn = (typeof CORRUPTION_TIER_OVERRIDE_COLUMNS)[number];
+
+export const CORRUPTION_FIRST_TIER_COLUMN = 'first_tier';
+
 export interface CorruptionPoolEntry {
   cells: string[];
   implicit: ImplicitReference;
+  firstTier: string;
+  tierOverrides: Partial<Record<CorruptionTierOverrideColumn, ImplicitReference>>;
+}
+
+export function corruptionPoolReferences(entry: CorruptionPoolEntry): ImplicitReference[] {
+  return [entry.implicit, ...CORRUPTION_TIER_OVERRIDE_COLUMNS.flatMap((column) => entry.tierOverrides[column] ?? [])];
 }
 
 export interface CorruptionPoolModel {
@@ -127,9 +138,36 @@ function poolReference(text: string): ImplicitReference {
 
 export function parseCorruptionPoolCsv(text: string, pool: CorruptionPool = SUBROUTINE_CORRUPTION_POOL): CorruptionPoolModel {
   const table = parseCsvTable(text);
-  return { pool, table, entries: table.rows.map((cells) => ({ cells, implicit: poolReference(trimmedCsvCells(table, cells, ['implicit']).implicit) })) };
+  return {
+    pool,
+    table,
+    entries: table.rows.map((cells) => {
+      const columns = trimmedCsvCells(table, cells, ['implicit', CORRUPTION_FIRST_TIER_COLUMN, ...CORRUPTION_TIER_OVERRIDE_COLUMNS]);
+      const tierOverrides: CorruptionPoolEntry['tierOverrides'] = {};
+      for (const column of CORRUPTION_TIER_OVERRIDE_COLUMNS) {
+        if (columns[column] !== '') {
+          tierOverrides[column] = poolReference(columns[column]);
+        }
+      }
+      return { cells, implicit: poolReference(columns.implicit), firstTier: columns[CORRUPTION_FIRST_TIER_COLUMN], tierOverrides };
+    }),
+  };
 }
 
 export function serializeCorruptionPoolCsv(model: CorruptionPoolModel): string {
-  return serializeCsvTable(csvTableFromRows(model.table, model.entries, (entry) => ({ implicit: formatImplicitReferences([entry.implicit]) })));
+  return serializeCsvTable(
+    csvTableFromRows(model.table, model.entries, (entry) => {
+      const values: Record<string, string> = { implicit: formatImplicitReferences([entry.implicit]) };
+      if (entry.firstTier !== '' || model.table.header.includes(CORRUPTION_FIRST_TIER_COLUMN)) {
+        values[CORRUPTION_FIRST_TIER_COLUMN] = entry.firstTier;
+      }
+      for (const column of CORRUPTION_TIER_OVERRIDE_COLUMNS) {
+        const override = entry.tierOverrides[column];
+        if (override !== undefined || model.table.header.includes(column)) {
+          values[column] = override === undefined ? '' : formatImplicitReferences([override]);
+        }
+      }
+      return values;
+    }),
+  );
 }

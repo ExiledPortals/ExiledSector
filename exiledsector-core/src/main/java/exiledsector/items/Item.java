@@ -7,6 +7,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.modifier.AffixLayout;
+import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.CrossTypeModifiers;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.ItemModifiers;
@@ -53,6 +54,7 @@ public abstract class Item {
     private FrozenName frozenName;
     private boolean mirrored;
     private CorruptionOutcome corruption;
+    private CorruptionOutcome twiceCorruption;
     private transient boolean explicitIdsCurrent;
     private transient boolean implicitIdsCurrent;
 
@@ -72,6 +74,7 @@ public abstract class Item {
         this.frozenName = source.frozenName;
         this.mirrored = source.mirrored;
         this.corruption = source.corruption;
+        this.twiceCorruption = source.twiceCorruption;
     }
 
     public static Item create(String id, String definitionId, long seed, List<RolledModifier> explicitModifiers) {
@@ -92,6 +95,9 @@ public abstract class Item {
         if (traits.corruption() != null) {
             corruption = traits.corruption();
         }
+        if (traits.twiceCorruption() != null) {
+            twiceCorruption = traits.twiceCorruption();
+        }
         if (traits.mirrored()) {
             mirrored = true;
         }
@@ -105,7 +111,7 @@ public abstract class Item {
 
     public ItemTraits traits() {
         List<RolledModifier> currentImplicits = implicits();
-        return new ItemTraits(tier(), 0, corruption, currentImplicits.isEmpty() ? null : currentImplicits, mirrored);
+        return new ItemTraits(tier(), 0, corruption, currentImplicits.isEmpty() ? null : currentImplicits, mirrored, twiceCorruption);
     }
 
     public abstract ItemType type();
@@ -184,7 +190,7 @@ public abstract class Item {
             }
             return rolled;
         }
-        if (!implicitIdsCurrent && corruption != CorruptionOutcome.IMPLICIT_REPLACED && ItemImplicits.isLoaded() && kind() != null && !kind().implicits().isEmpty()) {
+        if (!implicitIdsCurrent && !implicitsReplacedByCorruption() && ItemImplicits.isLoaded() && kind() != null && !kind().implicits().isEmpty()) {
             implicitModifiers = new ArrayList<>(ItemImplicits.withCurrentIds(kind(), implicitModifiers, seed));
             implicitIdsCurrent = true;
         }
@@ -265,6 +271,7 @@ public abstract class Item {
         copy.frozenName = frozenName;
         copy.mirrored = true;
         copy.corruption = corruption;
+        copy.twiceCorruption = twiceCorruption;
         return copy;
     }
 
@@ -282,6 +289,22 @@ public abstract class Item {
 
     public void corrupt(CorruptionOutcome outcome) {
         corruption = outcome;
+    }
+
+    public boolean twiceCorrupted() {
+        return twiceCorruption != null;
+    }
+
+    public CorruptionOutcome twiceCorruption() {
+        return twiceCorruption;
+    }
+
+    public void twiceCorrupt(CorruptionOutcome outcome) {
+        twiceCorruption = outcome;
+    }
+
+    private boolean implicitsReplacedByCorruption() {
+        return corruption == CorruptionOutcome.IMPLICIT_REPLACED || twiceCorruption == CorruptionOutcome.TWO_IMPLICITS;
     }
 
     public boolean hasImmutableModifier() {
@@ -369,7 +392,9 @@ public abstract class Item {
         if (mirrored) {
             lines.add(Translation.styled("socketable.tooltip.mirrored"));
         }
-        if (corruption != null) {
+        if (twiceCorruption != null) {
+            lines.add(Translation.styled("socketable.tooltip.twiceCorrupted"));
+        } else if (corruption != null) {
             lines.add(Translation.styled("socketable.tooltip.corrupted"));
         }
         if (isWarped()) {
@@ -433,6 +458,10 @@ public abstract class Item {
 
     public List<Modifier> implicitCorruptionPool() {
         return ItemImplicits.corruptionPool();
+    }
+
+    public CorruptionTier implicitCorruptionTier(String modifierId) {
+        return ItemImplicits.corruptionTier(modifierId);
     }
 
     public boolean implicitCanVary(RolledModifier implicit) {

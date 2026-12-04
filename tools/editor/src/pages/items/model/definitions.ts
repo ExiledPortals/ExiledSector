@@ -97,7 +97,8 @@ export interface ItemDefinition {
   socketLimit?: string;
   radius?: string;
   excludedNodes?: string;
-  nodeCountChances?: string;
+  corruptNodeChance?: string;
+  twiceCorruptNodeChance?: string;
   dropChance?: string;
   salvageChance?: string;
   systemType?: string;
@@ -138,13 +139,12 @@ export function isModspecCacheSubroutine(definition: Pick<ItemDefinition, 'kind'
   return itemTypeOfKind(definition.kind) === SUBROUTINE_TYPE && definition.subroutineKind === MODSPEC_CACHE_SUBROUTINE_KIND;
 }
 
-export function hasModspecCacheFields(definition: Pick<ItemDefinition, 'excludedNodes' | 'nodeCountChances' | 'dropChance' | 'salvageChance'>): boolean {
-  return [definition.excludedNodes, definition.nodeCountChances, definition.dropChance, definition.salvageChance].some((value) => (value ?? '').trim() !== '');
-}
-
-function nodeCountChanceEntries(text: string | undefined): string[] {
-  const trimmed = String(text ?? '').trim();
-  return trimmed === '' ? [] : trimmed.split(';').map((entry) => entry.trim());
+export function hasModspecCacheFields(
+  definition: Pick<ItemDefinition, 'excludedNodes' | 'corruptNodeChance' | 'twiceCorruptNodeChance' | 'dropChance' | 'salvageChance'>,
+): boolean {
+  return [definition.excludedNodes, definition.corruptNodeChance, definition.twiceCorruptNodeChance, definition.dropChance, definition.salvageChance].some(
+    (value) => (value ?? '').trim() !== '',
+  );
 }
 
 export function poolEntries(definition: ItemDefinition, group: PoolGroup): PoolEntry[] {
@@ -234,7 +234,8 @@ const SUBROUTINE_COLUMNS: readonly DefinitionColumn[] = [
   { column: 'volume', field: 'volume', optional: true },
   { column: 'unlock', field: 'unlock' },
   { column: 'excluded_nodes', field: 'excludedNodes', optional: true },
-  { column: 'node_count_chances', field: 'nodeCountChances', optional: true },
+  { column: 'corrupt_node_chance', field: 'corruptNodeChance', optional: true },
+  { column: 'twice_corrupt_node_chance', field: 'twiceCorruptNodeChance', optional: true },
   { column: 'drop_chance', field: 'dropChance', optional: true },
   { column: 'salvage_chance', field: 'salvageChance', optional: true },
   { ...poolColumn('prefixes'), legacy: true },
@@ -583,27 +584,17 @@ function chanceIssue(label: string, name: string, text: string | undefined): str
   return trimmed === '' || (isNumberText(trimmed) && Number.parseFloat(trimmed) >= 0) ? [] : [`${label}: ${name} must be blank or a number of 0 or more`];
 }
 
-function nodeCountChanceIssues(label: string, text: string | undefined): string[] {
-  const entries = nodeCountChanceEntries(text);
-  if (entries.length === 0) {
-    return [`${label}: a ${MODSPEC_CACHE_SUBROUTINE_KIND} subroutine needs node count chances, such as 0.9;0.09;0.01`];
-  }
-  const issues: string[] = [];
-  for (const entry of entries) {
-    if (!isNumberText(entry) || !(Number.parseFloat(entry) >= 0)) {
-      issues.push(`${label}: node count chance "${entry}" must be a number of 0 or more`);
-    }
-  }
-  if (issues.length === 0 && !entries.some((entry) => Number.parseFloat(entry) > 0)) {
-    issues.push(`${label}: at least one node count chance must be above 0`);
-  }
-  return issues;
+function nodeChanceIssue(label: string, name: string, text: string | undefined): string[] {
+  const trimmed = (text ?? '').trim();
+  return trimmed === '' || (isNumberText(trimmed) && Number.parseFloat(trimmed) >= 0 && Number.parseFloat(trimmed) <= 1)
+    ? []
+    : [`${label}: ${name} must be blank or a number from 0 to 1`];
 }
 
 function modspecCacheIssues(label: string, definition: ItemDefinition): string[] {
   if (!isModspecCacheSubroutine(definition)) {
     return hasModspecCacheFields(definition)
-      ? [`${label}: only ${MODSPEC_CACHE_SUBROUTINE_KIND} subroutines have excluded nodes, node count chances or drop chances; clear them`]
+      ? [`${label}: only ${MODSPEC_CACHE_SUBROUTINE_KIND} subroutines have excluded nodes, node chances or drop chances; clear them`]
       : [];
   }
   const issues: string[] = [];
@@ -617,7 +608,8 @@ function modspecCacheIssues(label: string, definition: ItemDefinition): string[]
     seenNodeIds.add(nodeId);
   }
   issues.push(
-    ...nodeCountChanceIssues(label, definition.nodeCountChances),
+    ...nodeChanceIssue(label, 'corrupt node chance', definition.corruptNodeChance),
+    ...nodeChanceIssue(label, 'twice corrupt node chance', definition.twiceCorruptNodeChance),
     ...chanceIssue(label, 'drop chance', definition.dropChance),
     ...chanceIssue(label, 'salvage chance', definition.salvageChance),
   );

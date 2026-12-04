@@ -14,6 +14,7 @@ import exiledsector.items.ItemTraits;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.UnresolvedItem;
+import exiledsector.items.crafting.CorruptionOdds;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.crafting.StarChartCorruption;
 import exiledsector.items.modifier.AffixLayout;
@@ -80,8 +81,8 @@ public final class StarChart extends Item {
         }
 
         @Override
-        public List<CorruptionOutcome> corruptionOutcomes(Item item) {
-            return CorruptionOutcome.STAR_CHART_OUTCOMES;
+        public CorruptionOdds corruptionOdds(Item item) {
+            return CorruptionOdds.shared(CorruptionOutcome.STAR_CHART_OUTCOMES);
         }
 
         @Override
@@ -181,7 +182,8 @@ public final class StarChart extends Item {
     @Override
     public ItemTraits traits() {
         List<RolledModifier> currentImplicits = implicits();
-        return new ItemTraits(tier(), quantity(), corruption(), currentImplicits.isEmpty() ? null : currentImplicits, mirrored());
+        return new ItemTraits(tier(), quantity(), corruption(), currentImplicits.isEmpty() ? null : currentImplicits, mirrored(),
+                twiceCorruption());
     }
 
     @Override

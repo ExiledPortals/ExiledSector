@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.SplittableRandom;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 
@@ -37,36 +36,20 @@ public final class ModspecCaches {
     public static final String DROP_SOURCE_GROUP = "modspec_cache";
     static final String ID_COLUMN = "id";
     static final String EXCLUDED_NODES_COLUMN = "excluded_nodes";
-    static final String NODE_COUNT_CHANCES_COLUMN = "node_count_chances";
+    static final String CORRUPT_NODE_CHANCE_COLUMN = "corrupt_node_chance";
+    static final String TWICE_CORRUPT_NODE_CHANCE_COLUMN = "twice_corrupt_node_chance";
     static final String DROP_CHANCE_COLUMN = "drop_chance";
     static final String SALVAGE_CHANCE_COLUMN = "salvage_chance";
-    static final List<String> CACHE_ONLY_COLUMNS = List.of(EXCLUDED_NODES_COLUMN, NODE_COUNT_CHANCES_COLUMN, DROP_CHANCE_COLUMN,
-            SALVAGE_CHANCE_COLUMN);
-    static final long NODE_COUNT_SALT = 0x3C61_7A0E_D59B_2F48L;
+    static final List<String> CACHE_ONLY_COLUMNS = List.of(EXCLUDED_NODES_COLUMN, CORRUPT_NODE_CHANCE_COLUMN, TWICE_CORRUPT_NODE_CHANCE_COLUMN,
+            DROP_CHANCE_COLUMN, SALVAGE_CHANCE_COLUMN);
     private static final Logger LOG = Logger.getLogger(ModspecCaches.class);
     private static final AtomicReference<Map<String, CacheBase>> BASES_BY_ID = new AtomicReference<>(Map.of());
 
-    public record CacheBase(String definitionId, Set<String> excludedNodeIds, List<Float> nodeCountChances, float dropChance,
-                            float salvageChance) {
+    public record CacheBase(String definitionId, Set<String> excludedNodeIds, float corruptNodeChance, float twiceCorruptNodeChance,
+                            float dropChance, float salvageChance) {
 
         public CacheBase {
             excludedNodeIds = excludedNodeIds == null ? Set.of() : Collections.unmodifiableSet(new LinkedHashSet<>(excludedNodeIds));
-            nodeCountChances = nodeCountChances == null || nodeCountChances.isEmpty() ? List.of(1f) : List.copyOf(nodeCountChances);
-        }
-
-        public int nodeCount(long seed) {
-            float total = 0f;
-            for (float chance : nodeCountChances) {
-                total += chance;
-            }
-            double roll = new SplittableRandom(seed ^ NODE_COUNT_SALT).nextDouble() * total;
-            for (int index = 0; index < nodeCountChances.size(); index++) {
-                roll -= nodeCountChances.get(index);
-                if (roll < 0d) {
-                    return index + 1;
-                }
-            }
-            return nodeCountChances.size();
         }
     }
 
@@ -85,14 +68,10 @@ public final class ModspecCaches {
             if (!SubroutineKind.MODSPEC_CACHE.matches(definition)) {
                 return;
             }
-            try {
-                CacheBase base = parse(definition.id(), row);
-                bases.put(definition.id(), base);
-                if (base.dropChance() > 0f) {
-                    fleetSources.put(definition.id(), FactionFleetDrops.Source.anyFaction(base.dropChance()));
-                }
-            } catch (IllegalArgumentException e) {
-                LOG.error("Row " + (index + 1) + " of " + SubroutineDefinitions.dataPath() + " allocates nothing: " + e.getMessage());
+            CacheBase base = parse(definition.id(), row);
+            bases.put(definition.id(), base);
+            if (base.dropChance() > 0f) {
+                fleetSources.put(definition.id(), FactionFleetDrops.Source.anyFaction(base.dropChance()));
             }
         });
         for (ItemDefinition definition : SubroutineKind.MODSPEC_CACHE.definitions()) {
@@ -102,46 +81,15 @@ public final class ModspecCaches {
         }
         BASES_BY_ID.set(Collections.unmodifiableMap(bases));
         FactionFleetDrops.register(DROP_SOURCE_GROUP, fleetSources);
-        SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, ModspecCaches::rollableNodeIds, ModspecCaches::nodeCount);
+        SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, ModspecCaches::rollableNodeIds);
     }
 
     static CacheBase parse(String definitionId, JSONObject row) {
-        String nodeCountText = ModCsv.text(row, NODE_COUNT_CHANCES_COLUMN);
-        String nodeCountProblem = nodeCountProblem(definitionId, nodeCountText);
-        if (nodeCountProblem != null) {
-            throw new IllegalArgumentException(nodeCountProblem);
-        }
-        float dropChance = chance(definitionId, DROP_CHANCE_COLUMN, ModCsv.text(row, DROP_CHANCE_COLUMN));
-        float salvageChance = chance(definitionId, SALVAGE_CHANCE_COLUMN, ModCsv.text(row, SALVAGE_CHANCE_COLUMN));
-        return new CacheBase(definitionId, nodeIds(ModCsv.text(row, EXCLUDED_NODES_COLUMN)), nodeCountChances(nodeCountText), dropChance,
-                salvageChance);
-    }
-
-    static String nodeCountProblem(String definitionId, String chancesText) {
-        return isValidNodeCountChances(chancesText) ? null : definitionId + " has the node count chances \"" + chancesText
-                + "\"; expected numbers of 0 or more separated by " + CsvRows.LIST_SEPARATOR + ", at least one above 0";
-    }
-
-    static boolean isValidNodeCountChances(String chancesText) {
-        if (chancesText == null || chancesText.isBlank()) {
-            return false;
-        }
-        boolean anyAboveZero = false;
-        for (String chanceText : chancesText.split(CsvRows.LIST_SEPARATOR, -1)) {
-            if (!CsvRows.isValidChance(chanceText.trim()) || chanceText.isBlank()) {
-                return false;
-            }
-            anyAboveZero |= Float.parseFloat(chanceText.trim()) > 0f;
-        }
-        return anyAboveZero;
-    }
-
-    static List<Float> nodeCountChances(String chancesText) {
-        List<Float> chances = new ArrayList<>();
-        for (String chanceText : chancesText.split(CsvRows.LIST_SEPARATOR, -1)) {
-            chances.add(Float.parseFloat(chanceText.trim()));
-        }
-        return chances;
+        return new CacheBase(definitionId, nodeIds(ModCsv.text(row, EXCLUDED_NODES_COLUMN)),
+                chance(definitionId, CORRUPT_NODE_CHANCE_COLUMN, ModCsv.text(row, CORRUPT_NODE_CHANCE_COLUMN)),
+                chance(definitionId, TWICE_CORRUPT_NODE_CHANCE_COLUMN, ModCsv.text(row, TWICE_CORRUPT_NODE_CHANCE_COLUMN)),
+                chance(definitionId, DROP_CHANCE_COLUMN, ModCsv.text(row, DROP_CHANCE_COLUMN)),
+                chance(definitionId, SALVAGE_CHANCE_COLUMN, ModCsv.text(row, SALVAGE_CHANCE_COLUMN)));
     }
 
     static float chance(String definitionId, String column, String chanceText) {
@@ -158,11 +106,6 @@ public final class ModspecCaches {
 
     public static Collection<CacheBase> bases() {
         return BASES_BY_ID.get().values();
-    }
-
-    static int nodeCount(ItemDefinition definition, long seed) {
-        CacheBase base = definition == null ? null : base(definition.id());
-        return base == null ? 1 : base.nodeCount(seed);
     }
 
     public static List<String> rollableNodeIds(ItemDefinition definition) {

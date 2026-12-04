@@ -66,7 +66,8 @@ public final class DerelictForge implements ContentPlacer, RunParticipant {
 
     static List<ForgePrograms.Program> programs(boolean biomeSystem) {
         ForgeOperation adding = biomeSystem ? ForgeOperation.BIOME_INFUSE : ForgeOperation.GRAFT;
-        return Stream.of(adding, ForgeOperation.EXCISE, ForgeOperation.PERFECT).map(ForgePrograms::of).filter(Objects::nonNull).toList();
+        return Stream.of(adding, ForgeOperation.EXCISE, ForgeOperation.PERFECT, ForgeOperation.TWICE_CORRUPT).map(ForgePrograms::of).filter(Objects::nonNull)
+                .toList();
     }
 
     @Override

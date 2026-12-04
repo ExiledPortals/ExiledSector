@@ -2,6 +2,7 @@ package exiledsector.items.subroutine;
 
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.CorruptionImplicitPool;
+import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import org.apache.log4j.Logger;
@@ -30,6 +31,10 @@ public final class SubroutineImplicits {
 
     public static List<Modifier> corruptionPool() {
         return CORRUPTION_POOL.implicits();
+    }
+
+    static CorruptionTier tierOf(String modifierId) {
+        return CORRUPTION_POOL.tierOf(modifierId);
     }
 
     static Modifier byId(String modifierId) {

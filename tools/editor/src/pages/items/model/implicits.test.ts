@@ -88,6 +88,39 @@ describe('subroutine corruption pool', () => {
   });
 });
 
+describe('corruption pool tier overrides', () => {
+  it('reads hand-made tier rows, keeps a blank override blank and adds a column only once an override is set', () => {
+    const text = 'implicit,tier_2,tier_3\n@ARMOR_PERCENT_IMPLICIT,,@ARMOR_PERCENT_BIG_IMPLICIT\n@HULL_PERCENT_IMPLICIT,,\n';
+    const model = parseCorruptionPoolCsv(text, HULL_ITEM_CORRUPTION_POOL);
+    const older = parseCorruptionPoolCsv('implicit\n@ARMOR_PERCENT_IMPLICIT\n', HULL_ITEM_CORRUPTION_POOL);
+
+    expect(model.entries.map((entry) => entry.tierOverrides)).toEqual([{ tier_3: { modifierId: 'ARMOR_PERCENT_BIG_IMPLICIT' } }, {}]);
+    expect(serializeCorruptionPoolCsv(model)).toBe(text);
+    expect(serializeCorruptionPoolCsv(older)).toBe('implicit\n@ARMOR_PERCENT_IMPLICIT\n');
+    older.entries[0].tierOverrides.tier_2 = { modifierId: 'ARMOR_PERCENT_MID_IMPLICIT' };
+    expect(serializeCorruptionPoolCsv(older)).toBe('implicit,tier_2\n@ARMOR_PERCENT_IMPLICIT,@ARMOR_PERCENT_MID_IMPLICIT\n');
+  });
+
+  it('reads and keeps the tier a row starts at', () => {
+    const text = 'implicit,first_tier,tier_2,tier_3\n@ARMOR_PERCENT_IMPLICIT,,,\n@AURA_IMPLICIT,2,,@AURA_BIG_IMPLICIT\n';
+    const model = parseCorruptionPoolCsv(text, HULL_ITEM_CORRUPTION_POOL);
+
+    expect(model.entries.map((entry) => entry.firstTier)).toEqual(['', '2']);
+    expect(serializeCorruptionPoolCsv(model)).toBe(text);
+    model.entries[0].firstTier = '3';
+    expect(serializeCorruptionPoolCsv(model)).toBe('implicit,first_tier,tier_2,tier_3\n@ARMOR_PERCENT_IMPLICIT,3,,\n@AURA_IMPLICIT,2,,@AURA_BIG_IMPLICIT\n');
+  });
+
+  it('counts, renames and checks the hand-made tier rows like the base entry', () => {
+    const pool = parseCorruptionPoolCsv('implicit,tier_3\n@ARMOR_PERCENT_IMPLICIT,@ARMOR_PERCENT_BIG_IMPLICIT\n', HULL_ITEM_CORRUPTION_POOL);
+
+    expect(usedByText(modifierUsage([], [], 'hull_item', [], [pool]).get('ARMOR_PERCENT_BIG_IMPLICIT'))).toBe('Hull item corruption pool');
+    expect(renameModifierReferences([], [], 'ARMOR_PERCENT_BIG_IMPLICIT', 'ARMOR_PERCENT_HUGE_IMPLICIT', [], [pool])).toBe(1);
+    expect(serializeCorruptionPoolCsv(pool)).toBe('implicit,tier_3\n@ARMOR_PERCENT_IMPLICIT,@ARMOR_PERCENT_HUGE_IMPLICIT\n');
+    expect(referenceIssues([], [], catalogue, [], [pool])).toContain('The hull item corruption pool lists ARMOR_PERCENT_HUGE_IMPLICIT, which is not a modifier');
+  });
+});
+
 describe('hull item corruption pool', () => {
   it('saving the unchanged file reproduces it byte for byte', () => {
     const text = readConfigFile('hull_item_corruption_implicits.csv');

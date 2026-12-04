@@ -25,7 +25,6 @@ import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.name.ItemName;
 import exiledsector.items.ItemStore;
-import exiledsector.items.ItemVolumes;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.modifier.SlottedRows;
@@ -136,6 +135,8 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     private final Listener craftingBenchListener;
     private final CraftingBenchFlair socketFlair = new CraftingBenchFlair();
+    private final BenchItemBurst itemBurst = new BenchItemBurst();
+    private String burstMessage;
     private final StarfieldRenderer starfield = new StarfieldRenderer(new SkillTreePanelStyle());
     private final Random craftingRandom = new Random();
     private float sceneScale;
@@ -322,7 +323,7 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     public void load(Item item) {
         queue(() -> {
-            if (item == loadedItem || (item != null && !support().accepts(item))) {
+            if (item == loadedItem || (item != null && !support().accepts(item)) || itemBurst.started()) {
                 return;
             }
             closeConfirm();
@@ -467,6 +468,7 @@ public final class CraftingBenchPanel extends HoloPanel {
     protected void onClose() {
         hoverTooltip.hide();
         closeMaterials();
+        reportBurstMessage();
         craftingBenchListener.closed();
     }
 
@@ -537,6 +539,7 @@ public final class CraftingBenchPanel extends HoloPanel {
         Color subjectColor = loadedItem == null ? null : loadedItem.frameColor();
         socketFlair.render(socketScreenX(), socketScreenY(), slotRadius(), SkillTreePanelStyle.GLOW_COLOR, subjectColor,
                 loadedItem == null ? null : loadedItem.iconPath(), loadedLook, contentAlpha);
+        itemBurst.render(socketScreenX(), socketScreenY(), slotRadius(), contentAlpha);
         inhibitorOrbit.render(socketScreenX(), socketScreenY(), slotRadius(), appliedInhibitors(), contentAlpha);
     }
 
@@ -560,6 +563,7 @@ public final class CraftingBenchPanel extends HoloPanel {
         Color subjectColor = loadedItem == null ? null : loadedItem.frameColor();
         socketFlair.render(socketScreenX(), socketScreenY(), slotRadius(), SkillTreePanelStyle.GLOW_COLOR, subjectColor,
                 loadedItem == null ? null : loadedItem.iconPath(), loadedLook, alpha);
+        itemBurst.render(socketScreenX(), socketScreenY(), slotRadius(), alpha);
     }
 
     private void drawPlate(float contentLeft, float artTop, float artWidth, float artHeight, float alpha) {
@@ -626,6 +630,10 @@ public final class CraftingBenchPanel extends HoloPanel {
     @Override
     protected void advanceAlways(float amount) {
         socketFlair.advance(amount, loadedItem != null);
+        itemBurst.advance(amount);
+        if (itemBurst.finished()) {
+            reportBurstMessage();
+        }
         starfield.advance(amount);
         openFx.advance(amount);
         if (!activeInhibitors.isEmpty()) {
@@ -639,6 +647,10 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private void handleButton(Object id) {
+        if (id == Control.CLOSE && itemBurst.started()) {
+            close();
+            return;
+        }
         if (wormholeOpened || isConfirmOpen()) {
             return;
         }
@@ -828,7 +840,7 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private static Predicate<ItemDefinition> allowedUniques() {
-        return definition -> ItemVolumes.dropsNow(definition) && ItemUnlock.unlockConditionMet(definition, Global.getSector());
+        return ItemUnlock.craftableUniques(Global.getSector());
     }
 
     @Override
@@ -1050,9 +1062,31 @@ public final class CraftingBenchPanel extends HoloPanel {
             return;
         }
         wormholeOpened = true;
+        if (outcome.destroyedItem()) {
+            burstDestroyedItem(message);
+            return;
+        }
         support().playOpened();
         rebuildOpenButton();
         refreshOpacity();
+        craftingBenchListener.wormholeOpened(message);
+    }
+
+    private void burstDestroyedItem(String message) {
+        SkillTreeSounds.itemDestroyed();
+        burstMessage = message;
+        itemBurst.start(craftingRandom.nextLong());
+        loadedItem = null;
+        rebuildContent();
+        craftingBenchListener.changed(null);
+    }
+
+    private void reportBurstMessage() {
+        if (burstMessage == null) {
+            return;
+        }
+        String message = burstMessage;
+        burstMessage = null;
         craftingBenchListener.wormholeOpened(message);
     }
 

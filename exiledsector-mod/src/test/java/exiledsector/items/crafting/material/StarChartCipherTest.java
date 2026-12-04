@@ -11,6 +11,7 @@ import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.crafting.CorruptionOutcome;
+import exiledsector.items.crafting.ItemCorruption;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.crafting.ItemCraftingCosts;
 import exiledsector.items.drop.CraftingDrops;
@@ -243,7 +244,7 @@ class StarChartCipherTest {
             if (!has(chart, BOSS_SIZE)) {
                 continue;
             }
-            ItemCrafting.randomiseValues(chart, new Random(seed));
+            ItemCorruption.randomiseValues(chart, new Random(seed));
             ScaleContext context = chart.scaleContext(null);
             for (SlottedRoll roll : chart.rolls()) {
                 ModifierLine line = roll.line();
@@ -269,13 +270,13 @@ class StarChartCipherTest {
         ModifierLine perHullSize = ModifierLine.parse("ARMOR_FLAT:5/10/15/20").line();
         ModifierLine fixed = ModifierLine.range("HULL_MULT", 4f, 4f);
 
-        assertEquals(range.widened(ItemCrafting.CORRUPTION_RANGE_STRETCH), ItemCrafting.stretchedForCorruption(range));
-        assertNull(ItemCrafting.stretchedForCorruption(perHullSize));
-        assertNull(ItemCrafting.stretchedForCorruption(fixed));
-        assertNull(ItemCrafting.stretchedForCorruption(null));
+        assertEquals(range.widened(ItemCorruption.CORRUPTION_RANGE_STRETCH), ItemCorruption.stretchedForCorruption(range));
+        assertNull(ItemCorruption.stretchedForCorruption(perHullSize));
+        assertNull(ItemCorruption.stretchedForCorruption(fixed));
+        assertNull(ItemCorruption.stretchedForCorruption(null));
         ModifierLine tierGroup = ModifierLine.parse("FLEET_POWER:low=10-15/mid=10-15/high=10-15").line();
-        assertEquals(-35f, ItemCrafting.stretchedForCorruption(tierGroup).min());
-        assertEquals(135f, ItemCrafting.stretchedForCorruption(tierGroup).max());
+        assertEquals(-35f, ItemCorruption.stretchedForCorruption(tierGroup).min());
+        assertEquals(135f, ItemCorruption.stretchedForCorruption(tierGroup).max());
     }
 
     @Test

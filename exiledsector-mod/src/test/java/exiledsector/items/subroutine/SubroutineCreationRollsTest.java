@@ -78,8 +78,8 @@ class SubroutineCreationRollsTest {
     }
 
     @Test
-    void volumeAndBypassSubroutinesAreBornCorruptedOnEveryCreationPath() {
-        for (String definitionId : List.of(VOLUME, BYPASS)) {
+    void bypassSubroutinesAreBornCorruptedOnEveryCreationPath() {
+        for (String definitionId : List.of(BYPASS)) {
             List<Item> created = new ArrayList<>();
             created.add(stored(definitionId, 3L));
             created.add(Item.create("loose", definitionId, 4L, List.of()));
@@ -97,8 +97,8 @@ class SubroutineCreationRollsTest {
     }
 
     @Test
-    void doctrineAndUniqueSubroutinesAreNotBornCorrupted() {
-        for (String definitionId : List.of(DOCTRINE, UNIQUE)) {
+    void doctrineUniqueAndCacheSubroutinesAreNotBornCorrupted() {
+        for (String definitionId : List.of(DOCTRINE, UNIQUE, VOLUME)) {
             assertFalse(stored(definitionId, 3L).corrupted(), definitionId);
             assertFalse(NpcItems.resolve(NpcItems.id(definitionId, 7L)).corrupted(), definitionId);
             assertFalse(new Subroutine(new UnresolvedItem("converted", definitionId, 9L, List.of())).corrupted(), definitionId);
@@ -107,7 +107,7 @@ class SubroutineCreationRollsTest {
 
     @Test
     void kindPropertiesMatchThePlan() {
-        assertTrue(SubroutineKind.MODSPEC_CACHE.bornCorrupted() && SubroutineKind.MODSPEC_CACHE.rollsNode());
+        assertTrue(!SubroutineKind.MODSPEC_CACHE.bornCorrupted() && SubroutineKind.MODSPEC_CACHE.rollsNode());
         assertTrue(SubroutineKind.BYPASS.bornCorrupted() && SubroutineKind.BYPASS.rollsNode());
         assertFalse(SubroutineKind.DOCTRINE.bornCorrupted() || SubroutineKind.DOCTRINE.rollsNode());
         assertFalse(SubroutineKind.UNIQUE.bornCorrupted() || SubroutineKind.UNIQUE.rollsNode());
@@ -135,7 +135,7 @@ class SubroutineCreationRollsTest {
         assertTrue(ItemCrafting.canUse(Nanoswarm.CORRUPTION, doctrine, definition -> true));
         assertTrue(ItemCrafting.canUse(Nanoswarm.REPLICATION, doctrine, definition -> true));
 
-        for (String definitionId : List.of(VOLUME, BYPASS)) {
+        for (String definitionId : List.of(BYPASS)) {
             Item bornCorrupted = stored(definitionId, 3L);
             for (Nanoswarm craftingItem : Nanoswarm.values()) {
                 assertFalse(ItemCrafting.canUse(craftingItem, bornCorrupted, definition -> true), craftingItem + " on " + definitionId);
@@ -145,9 +145,10 @@ class SubroutineCreationRollsTest {
 
     @Test
     void theTooltipSaysCorrupted() {
-        List<String> lines = plainLines(stored(VOLUME, 3L));
+        List<String> lines = plainLines(stored(BYPASS, 3L));
 
         assertTrue(lines.contains("Corrupted"), lines.toString());
+        assertFalse(plainLines(stored(VOLUME, 3L)).contains("Corrupted"));
     }
 
     @Test
@@ -240,7 +241,7 @@ class SubroutineCreationRollsTest {
 
         assertEquals(Subroutine.class, restored.getClass());
         assertEquals(rolledNodeIds, ((Subroutine) restored).rolledNodeIds());
-        assertEquals(CorruptionOutcome.INNATE, restored.corruption());
+        assertNull(restored.corruption());
     }
 
     @Test

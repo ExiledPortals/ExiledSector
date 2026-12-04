@@ -14,6 +14,7 @@ import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.ItemVolumes;
 import exiledsector.items.UnresolvedItem;
+import exiledsector.items.crafting.CorruptionOdds;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.drop.HullItemDrops;
 import exiledsector.items.drop.UniqueSource;
@@ -68,9 +69,10 @@ public final class HullItem extends Item {
         }
 
         @Override
-        public List<CorruptionOutcome> corruptionOutcomes(Item item) {
+        public CorruptionOdds corruptionOdds(Item item) {
             ItemDefinition definition = item.definition();
-            return definition != null && definition.unique() ? CorruptionOutcome.UNIQUE_HULL_ITEM_OUTCOMES : CorruptionOutcome.NANOSWARM_OUTCOMES;
+            return CorruptionOdds.shared(definition != null && definition.unique() ? CorruptionOutcome.UNIQUE_HULL_ITEM_OUTCOMES
+                    : CorruptionOutcome.NANOSWARM_OUTCOMES);
         }
     };
 

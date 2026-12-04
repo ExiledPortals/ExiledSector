@@ -3,6 +3,8 @@ package exiledsector.modifiers;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.ShipHullSizes;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -123,6 +125,28 @@ public record ModifierLine(String effectName, float min, float max, ValueScaling
             widenedMax = -oneStep;
         }
         return new ModifierLine(effectName, widenedMin + 0f, widenedMax + 0f, scaling);
+    }
+
+    public ModifierLine scaledBy(float factor) {
+        ValueScaling scaledScaling = scaling;
+        if (scaling instanceof ValueScaling.PerHullSize perHullSize) {
+            scaledScaling = ValueScaling.perHullSize(scaledValues(perHullSize.values(), factor));
+        } else if (scaling instanceof ValueScaling.PerTierGroup tierGroups) {
+            scaledScaling = ValueScaling.perTierGroup(tierGroups.groups(), scaledValues(tierGroups.values(), factor), scaledValues(tierGroups.highValues(), factor));
+        }
+        if (scaledScaling.variesWithinAPoint()) {
+            return new ModifierLine(effectName, min, max, scaledScaling);
+        }
+        return new ModifierLine(effectName, scaledValue(min, factor), scaledValue(max, factor), scaledScaling);
+    }
+
+    private static List<Float> scaledValues(List<Float> values, float factor) {
+        return values.stream().map(value -> scaledValue(value, factor)).toList();
+    }
+
+    private static float scaledValue(float value, float factor) {
+        return new BigDecimal(Float.toString(value)).multiply(new BigDecimal(Float.toString(factor)))
+                .setScale(decimalPlaces(value), RoundingMode.HALF_UP).floatValue() + 0f;
     }
 
     public ModifierLine stretchedRollPositions(float fraction) {

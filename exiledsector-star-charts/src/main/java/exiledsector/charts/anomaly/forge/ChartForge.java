@@ -10,6 +10,7 @@ import exiledsector.items.UseVerdict;
 import exiledsector.items.crafting.BiomeCraft;
 import exiledsector.items.crafting.ForgeChoice;
 import exiledsector.items.crafting.ForgeInfusions;
+import exiledsector.items.crafting.ForgeResult;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.custody.SocketCustody;
@@ -99,19 +100,22 @@ public final class ChartForge {
         return canAfford(materials, costFor(run, site, program)) ? UseVerdict.ALLOW : COST;
     }
 
-    public static boolean run(ChartRun run, ForgeSite site, ForgePrograms.Program program, Item item, ForgeChoice choice, CraftingMaterials materials,
-                              Random random) {
+    public static ForgeResult run(ChartRun run, ForgeSite site, ForgePrograms.Program program, Item item, ForgeChoice choice, CraftingMaterials materials,
+                                  Random random) {
         if (!verdict(run, site, program, item, materials).allowed()) {
-            return false;
+            return null;
         }
         ForgeRules.Cost cost = costFor(run, site, program);
-        if (!program.operation().apply(item, choice, infusionFor(run, site), random)) {
-            return false;
+        ForgeResult result = program.operation().forge(item, choice, infusionFor(run, site), random);
+        if (result == null) {
+            return null;
         }
         materials.take(FEEDSTOCK_ITEM_ID, cost.feedstock());
         infusedFeedstockIds().forEach(feedstockId -> materials.take(feedstockId, cost.infusedFeedstockEach()));
         ForgeStates.spendRun(run, site);
-        SocketCustody.markHostsChanged(item);
-        return true;
+        if (!result.destroyed()) {
+            SocketCustody.markHostsChanged(result.item());
+        }
+        return result;
     }
 }

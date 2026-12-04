@@ -253,7 +253,7 @@ public final class CraftingBench {
             picker = BenchModes.of(benchMode).pickerSession();
         }
         if (picker == null) {
-            picker = new ItemStoragePicker(item -> installedShipLookup.apply(item), hullItemsOnly || benchMode != BenchMode.HULL_ITEMS);
+            picker = new ItemStoragePicker(item -> installedShipLookup.apply(item), hullItemsOnly || BenchModes.of(benchMode).pickerShowsSectionItemsOnly(openTarget));
         }
         picker.open(hostPanel, placement, benchPanel == null ? null : benchPanel.loaded(), new BenchModeSupport.PickerListener() {
             @Override

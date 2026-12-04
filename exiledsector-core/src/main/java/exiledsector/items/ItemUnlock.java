@@ -93,6 +93,10 @@ public enum ItemUnlock {
         return ItemTypes.supportOf(definition.type()).uniqueMinPlayerLevel();
     }
 
+    public static Predicate<ItemDefinition> craftableUniques(SectorAPI sector) {
+        return definition -> ItemVolumes.dropsNow(definition) && unlockConditionMet(definition, sector);
+    }
+
     public static boolean unlockConditionMet(ItemDefinition definition, SectorAPI sector) {
         return gameStateOverrideLifts(definition) || unlockConditionReached(definition, sector);
     }

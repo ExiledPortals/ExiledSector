@@ -3,6 +3,7 @@ package exiledsector.items;
 import exiledsector.items.ItemDataIntegrity.Severity;
 import exiledsector.items.ItemDataIntegrity.Violation;
 import exiledsector.items.hull.HullItem;
+import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.PrototypeImplicits;
@@ -130,6 +131,50 @@ class ItemDataIntegrityTest {
 
         assertEquals(1, errors.size(), errors.toString());
         assertTrue(errors.get(0).contains("ARMOR_PERCENT") && errors.get(0).contains("hull item corruption pool"), errors.toString());
+    }
+
+    @Test
+    void aCorruptionTierOverrideMustShareItsBaseEffectsAndAGeneratedIdMustBeFree() throws Exception {
+        JSONArray modifiers = validModifiers()
+                .put(HullItemRows.modifierRow("CARGO_CAPACITY_PERCENT_CORRUPTION", "implicit", "hull_item", "CARGO_CAPACITY_PERCENT:5:5", ""))
+                .put(HullItemRows.modifierRow("CARGO_CAPACITY_PERCENT_CORRUPTION_TIER_2", "implicit", "hull_item", "CARGO_CAPACITY_PERCENT:8:8", ""))
+                .put(HullItemRows.modifierRow("FLUX_CAPACITY_PERCENT_CORRUPTION", "implicit", "hull_item", "FLUX_CAPACITY_PERCENT:9:9", ""))
+                .put(HullItemRows.modifierRow("FUEL_CAPACITY_PERCENT_CORRUPTION", "implicit", "hull_item", "FUEL_CAPACITY_PERCENT:5:5", ""))
+                .put(HullItemRows.modifierRow("FUEL_CAPACITY_PERCENT_CORRUPTION_BIG", "implicit", "hull_item", "FUEL_CAPACITY_PERCENT:12:12", ""));
+        JSONArray pool = new JSONArray()
+                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@CARGO_CAPACITY_PERCENT_CORRUPTION").put(CorruptionTier.THIRD.overrideColumn(), "@FLUX_CAPACITY_PERCENT_CORRUPTION"))
+                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@FUEL_CAPACITY_PERCENT_CORRUPTION").put(CorruptionTier.THIRD.overrideColumn(), "@FUEL_CAPACITY_PERCENT_CORRUPTION_BIG"));
+
+        List<String> errors = ItemDataChecks.checkAll(modifiers, validSubroutines(), validHullItems(), validImplicits(),
+                new JSONArray(), new JSONArray(), new JSONArray(), new JSONArray(), pool).stream()
+                .filter(violation -> violation.severity() == Severity.ERROR).map(Violation::message).toList();
+
+        assertEquals(List.of("the hull item corruption pool generates CARGO_CAPACITY_PERCENT_CORRUPTION_TIER_2 for tier 2 of CARGO_CAPACITY_PERCENT_CORRUPTION, but a modifier row already has that id; "
+                        + "rename that row or list it in the tier_2 column",
+                "the hull item corruption pool uses FLUX_CAPACITY_PERCENT_CORRUPTION for tier 3 of CARGO_CAPACITY_PERCENT_CORRUPTION, but their effects differ"), errors);
+    }
+
+    @Test
+    void aRowStartingAboveTierOneTakesNoOverrideAtOrBelowItsFirstTier() throws Exception {
+        JSONArray modifiers = validModifiers()
+                .put(HullItemRows.modifierRow("AURA_EFFECT_PERCENT_CORRUPTION_TIER_2", "implicit", "hull_item", "AURA_EFFECT_PERCENT:5:5", ""))
+                .put(HullItemRows.modifierRow("AURA_EFFECT_PERCENT_CORRUPTION_TIER_3", "implicit", "hull_item", "AURA_EFFECT_PERCENT:10:10", ""))
+                .put(HullItemRows.modifierRow("CARGO_CAPACITY_PERCENT_CORRUPTION", "implicit", "hull_item", "CARGO_CAPACITY_PERCENT:5:5", ""))
+                .put(HullItemRows.modifierRow("CARGO_CAPACITY_PERCENT_CORRUPTION_BIG", "implicit", "hull_item", "CARGO_CAPACITY_PERCENT:12:12", ""))
+                .put(HullItemRows.modifierRow("FUEL_CAPACITY_PERCENT_CORRUPTION", "implicit", "hull_item", "FUEL_CAPACITY_PERCENT:5:5", ""));
+        JSONArray pool = new JSONArray()
+                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@AURA_EFFECT_PERCENT_CORRUPTION_TIER_2").put(CorruptionTier.FIRST_TIER_COLUMN, "2")
+                        .put(CorruptionTier.THIRD.overrideColumn(), "@AURA_EFFECT_PERCENT_CORRUPTION_TIER_3"))
+                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@CARGO_CAPACITY_PERCENT_CORRUPTION").put(CorruptionTier.FIRST_TIER_COLUMN, "3")
+                        .put(CorruptionTier.THIRD.overrideColumn(), "@CARGO_CAPACITY_PERCENT_CORRUPTION_BIG"))
+                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@FUEL_CAPACITY_PERCENT_CORRUPTION").put(CorruptionTier.FIRST_TIER_COLUMN, "4"));
+
+        List<String> errors = ItemDataChecks.checkAll(modifiers, validSubroutines(), validHullItems(), validImplicits(),
+                new JSONArray(), new JSONArray(), new JSONArray(), new JSONArray(), pool).stream()
+                .filter(violation -> violation.severity() == Severity.ERROR).map(Violation::message).toList();
+
+        assertEquals(List.of("the hull item corruption pool fills tier_3 for CARGO_CAPACITY_PERCENT_CORRUPTION, which starts at tier 3; leave it empty",
+                "the hull item corruption pool lists \"4\" as the first tier of FUEL_CAPACITY_PERCENT_CORRUPTION; use 1, 2 or 3"), errors);
     }
 
     @Test

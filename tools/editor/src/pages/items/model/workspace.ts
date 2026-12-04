@@ -40,6 +40,7 @@ import {
 } from './doctrines.ts';
 import {
   CORRUPTION_POOLS,
+  corruptionPoolReferences,
   HULL_ITEM_CORRUPTION_POOL,
   parseCorruptionPoolCsv,
   parseImplicitsCsv,
@@ -314,7 +315,7 @@ export function sectionRollableModifiers(model: ItemsModel, section: string): Ma
       rollable.set(row.modifierId, 'biome');
     }
   }
-  for (const { implicit } of model.corruptionPools.find((pool) => pool.pool === HULL_ITEM_CORRUPTION_POOL)?.entries ?? []) {
+  for (const implicit of (model.corruptionPools.find((pool) => pool.pool === HULL_ITEM_CORRUPTION_POOL)?.entries ?? []).flatMap(corruptionPoolReferences)) {
     if (implicit.inlineText === undefined && !rollable.has(implicit.modifierId)) {
       rollable.set(implicit.modifierId, 'corruption');
     }

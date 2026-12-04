@@ -6,6 +6,7 @@ import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.modifier.CorruptionImplicitPool;
+import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierReference;
 import exiledsector.items.modifier.ModifierScope;
@@ -474,9 +475,64 @@ public final class ItemDataIntegrity {
     }
 
     public void checkCorruptionPool(JSONArray rows, String file, String poolName, ItemType itemType) throws JSONException {
-        List<ModifierRow> implicits = new ArrayList<>();
-        ModCsv.forEach(rows, (index, row) -> checkImplicitEntry(file, index + FIRST_DATA_LINE, poolName,
-                ModCsv.text(row, CorruptionImplicitPool.IMPLICIT_COLUMN), implicits, itemType));
+        List<ModifierRow> baseImplicits = new ArrayList<>();
+        Set<String> listedIds = new HashSet<>();
+        ModCsv.forEach(rows, (index, row) -> {
+            int line = index + FIRST_DATA_LINE;
+            int implicitsBefore = baseImplicits.size();
+            checkImplicitEntry(file, line, poolName, ModCsv.text(row, CorruptionImplicitPool.IMPLICIT_COLUMN), baseImplicits, itemType);
+            if (baseImplicits.size() == implicitsBefore) {
+                return;
+            }
+            ModifierRow base = baseImplicits.get(baseImplicits.size() - 1);
+            if (!listedIds.add(base.id())) {
+                error(file, line, poolName + " lists " + base.id() + " more than once");
+            }
+            String firstTierText = ModCsv.text(row, CorruptionTier.FIRST_TIER_COLUMN);
+            CorruptionTier firstTier = CorruptionTier.byNumberOrNull(firstTierText);
+            if (firstTier == null) {
+                error(file, line, poolName + " lists \"" + firstTierText + "\" as the first tier of " + base.id() + "; use 1, 2 or 3");
+                return;
+            }
+            for (CorruptionTier tier : CorruptionTier.RAISED) {
+                String overrideText = ModCsv.text(row, tier.overrideColumn());
+                if (tier.number() <= firstTier.number()) {
+                    if (!overrideText.isEmpty()) {
+                        error(file, line, poolName + " fills " + tier.overrideColumn() + " for " + base.id() + ", which starts at tier " + firstTier.number()
+                                + "; leave it empty");
+                    }
+                    continue;
+                }
+                checkCorruptionTier(file, line, poolName, itemType, base, tier, overrideText, listedIds);
+            }
+        });
+    }
+
+    private void checkCorruptionTier(String file, int line, String poolName, ItemType itemType, ModifierRow base, CorruptionTier tier, String overrideText,
+                                     Set<String> listedIds) {
+        if (overrideText.isEmpty()) {
+            String generatedId = tier.generatedId(base.id());
+            if (modifiersById.containsKey(generatedId)) {
+                error(file, line, poolName + " generates " + generatedId + " for tier " + tier.number() + " of " + base.id()
+                        + ", but a modifier row already has that id; rename that row or list it in the " + tier.overrideColumn() + " column");
+            }
+            return;
+        }
+        if (!ItemModifiers.isReference(overrideText)) {
+            error(file, line, poolName + " lists \"" + overrideText + "\" for tier " + tier.number() + " of " + base.id() + "; reference a modifier as @ID");
+            return;
+        }
+        String overrideId = ModifierReference.parse(overrideText).id();
+        ModifierRow override = referencedModifier(file, line, poolName, overrideId, ModifierSlot.IMPLICIT, ModifierScope.of(itemType));
+        if (override == null) {
+            return;
+        }
+        if (!listedIds.add(override.id())) {
+            error(file, line, poolName + " lists " + override.id() + " more than once");
+        }
+        if (!new HashSet<>(override.effectNames()).equals(new HashSet<>(base.effectNames()))) {
+            error(file, line, poolName + " uses " + override.id() + " for tier " + tier.number() + " of " + base.id() + ", but their effects differ");
+        }
     }
 
     public void checkPrototypeImplicits(JSONArray rows, String file, JSONArray hullItemRows, JSONArray kindImplicitRows) throws JSONException {

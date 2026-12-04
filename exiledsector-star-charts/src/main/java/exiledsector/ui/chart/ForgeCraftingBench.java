@@ -5,12 +5,15 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.PlayerFleet;
 import exiledsector.i18n.StyledText;
 import exiledsector.charts.anomaly.forge.ChartForge;
+import exiledsector.charts.anomaly.forge.ForgePrograms;
 import exiledsector.charts.anomaly.forge.ForgeSite;
 import exiledsector.charts.anomaly.forge.ForgeTexts;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.ForgeChoice;
+import exiledsector.items.crafting.ForgeResult;
+import exiledsector.data.EnumKeys;
 import exiledsector.items.Item;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.ItemDefinition;
@@ -53,7 +56,12 @@ public final class ForgeCraftingBench implements BenchModeSupport {
 
     @Override
     public boolean accepts(Item item) {
-        return item != null && item.type() == ItemType.HULL_ITEM;
+        return item != null && (item.type() == ItemType.HULL_ITEM || item.type() == ItemType.SUBROUTINE);
+    }
+
+    @Override
+    public boolean pickerShowsSectionItemsOnly(OpenTarget target) {
+        return target == null || !(target.target() instanceof ChartForge.Order order) || !order.program().takes(ItemType.SUBROUTINE);
     }
 
     @Override
@@ -170,6 +178,11 @@ public final class ForgeCraftingBench implements BenchModeSupport {
         return cargo == null ? null : CraftingMaterials.forPlayer(cargo);
     }
 
+    static String ranMessageKey(ForgePrograms.Program program, ForgeResult result) {
+        String key = RAN_PREFIX + program.operation().id();
+        return result.twiceCorruption() == null ? key : key + "." + EnumKeys.key(result.twiceCorruption());
+    }
+
     @Override
     public void playOpened() {
         SkillTreeSounds.crafted();
@@ -195,8 +208,9 @@ public final class ForgeCraftingBench implements BenchModeSupport {
         ForgeSite site = pick.order().site();
         ChartRun run = ChartForge.liveRun(pick.order().runId(), site);
         CraftingMaterials materials = materials();
-        if (ChartForge.run(run, site, pick.order().program(), loaded, pick.choice(), materials, random)) {
-            return new OpenOutcome(true, RAN_PREFIX + pick.order().program().operation().id());
+        ForgeResult result = ChartForge.run(run, site, pick.order().program(), loaded, pick.choice(), materials, random);
+        if (result != null) {
+            return new OpenOutcome(true, ranMessageKey(pick.order().program(), result), result.destroyed());
         }
         UseVerdict verdict = ChartForge.verdict(run, site, pick.order().program(), loaded, materials);
         return new OpenOutcome(false, verdict.allowed() ? ChartForge.FAILED.refusalKey() : verdict.refusalKey());

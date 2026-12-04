@@ -25,7 +25,7 @@ class GrantModspecCacheCommandTest {
     void setUp() throws Exception {
         fixture = new ConsoleFixture();
         JSONArray rows = new JSONArray()
-                .put(subroutine("contraband_modspec_cache", SubroutineKind.MODSPEC_CACHE).put("node_count_chances", "0.9;0.09;0.01"))
+                .put(subroutine("contraband_modspec_cache", SubroutineKind.MODSPEC_CACHE))
                 .put(subroutine("doctrine_archive_hegemony", SubroutineKind.DOCTRINE));
         ItemDefinitions.register(rows);
         ModspecCaches.register(rows);
@@ -50,24 +50,8 @@ class GrantModspecCacheCommandTest {
     }
 
     @Test
-    void aNodeCountPicksASeedThatRollsThatManyNodes() {
-        assertEquals(CommandResult.SUCCESS, new GrantModspecCacheCommand(new Random(3L)).runCommand(" 3 ", CommandContext.CAMPAIGN_MAP));
-
-        ItemData cache = fixture.granted(1).get(0);
-        assertEquals(3, ModspecCaches.base(cache.definitionId()).nodeCount(cache.seed()));
-    }
-
-    @Test
-    void aNodeCountNoCacheCanRollAddsNothing() {
-        assertEquals(CommandResult.ERROR, new GrantModspecCacheCommand(new Random(3L)).runCommand("4", CommandContext.CAMPAIGN_MAP));
-
-        fixture.verifyNothingGranted();
-    }
-
-    @Test
-    void aBadNodeCountIsRejectedWithoutAddingAnything() {
-        assertEquals(CommandResult.BAD_SYNTAX, new GrantModspecCacheCommand(new Random(3L)).runCommand("lots", CommandContext.CAMPAIGN_MAP));
-        assertEquals(CommandResult.BAD_SYNTAX, new GrantModspecCacheCommand(new Random(3L)).runCommand("0", CommandContext.CAMPAIGN_MAP));
+    void anArgumentIsRejectedWithoutAddingAnything() {
+        assertEquals(CommandResult.BAD_SYNTAX, new GrantModspecCacheCommand(new Random(3L)).runCommand("3", CommandContext.CAMPAIGN_MAP));
 
         fixture.verifyNothingGranted();
     }

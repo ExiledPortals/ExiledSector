@@ -34,7 +34,7 @@ public final class ItemImplicits {
     private static final String SECTION_COLUMN = "section";
     private static final CsvTable<Map<ItemKind, List<Modifier>>> BY_TYPE = new CsvTable<>(dataPath(), SECTION_COLUMN, LOG, null,
             (csv, rows) -> parseTable(rows));
-    private static final AtomicReference<CorruptionPool> CORRUPTION_POOL = new AtomicReference<>();
+    private static final AtomicReference<SectionImplicits> SECTION_IMPLICITS = new AtomicReference<>();
     private static final CorruptionImplicitPool CORRUPTION_ONLY_IMPLICITS = new CorruptionImplicitPool(corruptionDataPath(),
             ItemType.HULL_ITEM, LOG);
 
@@ -180,36 +180,39 @@ public final class ItemImplicits {
     }
 
     public static List<Modifier> corruptionPool() {
+        return CORRUPTION_ONLY_IMPLICITS.implicits();
+    }
+
+    public static CorruptionTier corruptionTier(String modifierId) {
+        return CORRUPTION_ONLY_IMPLICITS.tierOf(modifierId);
+    }
+
+    public static Modifier anyById(String modifierId) {
+        Modifier corruptionImplicit = CORRUPTION_ONLY_IMPLICITS.byId(modifierId);
+        return corruptionImplicit != null ? corruptionImplicit : Modifier.byId(sectionImplicits(), modifierId);
+    }
+
+    private static List<Modifier> sectionImplicits() {
         Map<ItemKind, List<Modifier>> byType = BY_TYPE.get();
         if (byType == null) {
             return List.of();
         }
-        List<Modifier> corruptionOnly = CORRUPTION_ONLY_IMPLICITS.implicits();
-        CorruptionPool cached = CORRUPTION_POOL.get();
-        if (cached != null && cached.source() == byType && cached.corruptionOnly() == corruptionOnly) {
+        SectionImplicits cached = SECTION_IMPLICITS.get();
+        if (cached != null && cached.source() == byType) {
             return cached.implicits();
         }
-        List<Modifier> pool = buildCorruptionPool(byType, corruptionOnly);
-        CORRUPTION_POOL.set(new CorruptionPool(byType, corruptionOnly, pool));
-        return pool;
-    }
-
-    private record CorruptionPool(Map<ItemKind, List<Modifier>> source, List<Modifier> corruptionOnly, List<Modifier> implicits) {
-    }
-
-    private static List<Modifier> buildCorruptionPool(Map<ItemKind, List<Modifier>> byType, List<Modifier> corruptionOnly) {
         Map<String, Modifier> distinctById = new LinkedHashMap<>();
-        corruptionOnly.forEach(implicit -> distinctById.putIfAbsent(implicit.id(), implicit));
         for (ItemKind kind : ItemKind.values()) {
             if (kind.type() == ItemType.HULL_ITEM) {
                 byType.getOrDefault(kind, List.of()).forEach(implicit -> distinctById.putIfAbsent(implicit.id(), implicit));
             }
         }
-        return List.copyOf(distinctById.values());
+        List<Modifier> implicits = List.copyOf(distinctById.values());
+        SECTION_IMPLICITS.set(new SectionImplicits(byType, implicits));
+        return implicits;
     }
 
-    public static Modifier anyById(String modifierId) {
-        return Modifier.byId(corruptionPool(), modifierId);
+    private record SectionImplicits(Map<ItemKind, List<Modifier>> source, List<Modifier> implicits) {
     }
 
     public static ModifierLine line(ItemKind kind, String effectName) {

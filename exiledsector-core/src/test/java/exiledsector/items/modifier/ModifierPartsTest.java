@@ -79,12 +79,12 @@ class ModifierPartsTest {
     }
 
     @Test
-    void corruptionCanPutACorruptionOrPartImplicitOnEveryPart() throws Exception {
+    void corruptionCanPutACorruptionImplicitOnEveryPartButAPartImplicitStaysOnItsOwnPart() throws Exception {
         registerImplicits();
 
         assertEquals(EVERY_PART, ModifierParts.parts(CORRUPTION_IMPLICIT));
-        assertEquals(EVERY_PART, ModifierParts.parts(BRIDGE_IMPLICIT));
-        assertTrue(ModifierParts.modifiers(ItemKind.FLIGHT_DECK).stream().anyMatch(modifier -> modifier.id().equals(BRIDGE_IMPLICIT)));
+        assertEquals(Set.of(ItemKind.BRIDGE), ModifierParts.parts(BRIDGE_IMPLICIT));
+        assertTrue(ModifierParts.modifiers(ItemKind.FLIGHT_DECK).stream().noneMatch(modifier -> modifier.id().equals(BRIDGE_IMPLICIT)));
     }
 
     @Test

@@ -93,7 +93,6 @@ interface SubroutineFormProps extends ItemsPanelProps {
 }
 
 function ModspecCacheFields({ definition, edit }: { definition: ItemDefinition; edit: (recipe: (draft: ItemDefinition) => void) => void }) {
-  const nodeCountChances = definition.nodeCountChances ?? '';
   return (
     <>
       <Divider />
@@ -107,16 +106,21 @@ function ModspecCacheFields({ definition, edit }: { definition: ItemDefinition; 
             edit((draft) => void (draft.excludedNodes = text));
           }}
         />
-        <TextInput
-          label="Node count chances"
-          description="Relative chances of rolling 1, 2, 3... nodes, separated by ;"
-          placeholder="0.9;0.09;0.01"
-          value={nodeCountChances}
-          onChange={(event) => {
-            const text = event.currentTarget.value;
-            edit((draft) => void (draft.nodeCountChances = text));
-          }}
-          error={nodeCountChances.trim() === '' ? 'Enter at least one chance' : undefined}
+      </Group>
+      <Group grow align="flex-start">
+        <DecimalInput
+          label="Corrupt node chance"
+          description="Chance that corrupting the cache unlocks another node, from 0 to 1"
+          placeholder="never"
+          value={definition.corruptNodeChance ?? ''}
+          onChange={(text) => edit((draft) => void (draft.corruptNodeChance = text))}
+        />
+        <DecimalInput
+          label="Twice corrupt node chance"
+          description="Chance that twice corrupting the cache unlocks another node, from 0 to 1"
+          placeholder="never"
+          value={definition.twiceCorruptNodeChance ?? ''}
+          onChange={(text) => edit((draft) => void (draft.twiceCorruptNodeChance = text))}
         />
       </Group>
       <Group grow align="flex-start">

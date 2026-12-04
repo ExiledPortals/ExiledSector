@@ -49,7 +49,7 @@ describe('saving unchanged item data reproduces the files byte for byte', () => 
     }
   });
 
-  it('keeps every modspec cache exclusion, node count chance and drop chance through a save', () => {
+  it('keeps every modspec cache exclusion, node chance and drop chance through a save', () => {
     const model = parseItemDefinitions(readConfigFile('subroutines.csv'), readConfigFile('hull_items.csv'));
     const caches = model.definitions.filter((definition) => definition.subroutineKind === 'MODSPEC_CACHE');
     const resaved = parseItemDefinitions(serializeSubroutinesCsv(model), serializeHullItemsCsv(model)).definitions;
@@ -58,9 +58,10 @@ describe('saving unchanged item data reproduces the files byte for byte', () => 
     for (const cache of caches) {
       const saved = resaved.find((definition) => definition.id === cache.id);
       expect(Number.parseFloat(cache.dropChance || cache.salvageChance || '0'), cache.id).toBeGreaterThan(0);
-      expect(cache.nodeCountChances, cache.id).not.toBe('');
+      expect(cache.corruptNodeChance, cache.id).not.toBe('');
       expect(saved?.excludedNodes, cache.id).toBe(cache.excludedNodes);
-      expect(saved?.nodeCountChances, cache.id).toBe(cache.nodeCountChances);
+      expect(saved?.corruptNodeChance, cache.id).toBe(cache.corruptNodeChance);
+      expect(saved?.twiceCorruptNodeChance, cache.id).toBe(cache.twiceCorruptNodeChance);
       expect(saved?.dropChance, cache.id).toBe(cache.dropChance);
       expect(saved?.salvageChance, cache.id).toBe(cache.salvageChance);
     }

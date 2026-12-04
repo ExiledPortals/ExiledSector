@@ -15,34 +15,22 @@ import java.util.function.Function;
 
 public final class SubroutineNodePools {
 
-    public interface NodeCount {
-
-        int roll(ItemDefinition definition, long seed);
-    }
-
-    private record Pool(Function<ItemDefinition, Collection<String>> candidates, NodeCount nodeCount) {
-    }
 
     static final long NODE_ROLL_SALT = 0x5EB2_0C7A_9D41_E3B7L;
-    private static final NodeCount ONE_NODE = (definition, seed) -> 1;
     private static final Logger LOG = Logger.getLogger(SubroutineNodePools.class);
-    private static final Map<SubroutineKind, Pool> POOLS_BY_KIND = new ConcurrentHashMap<>();
+    private static final Map<SubroutineKind, Function<ItemDefinition, Collection<String>>> POOLS_BY_KIND = new ConcurrentHashMap<>();
 
     private SubroutineNodePools() {
     }
 
     public static void use(SubroutineKind kind, Function<ItemDefinition, Collection<String>> candidatePool) {
-        use(kind, candidatePool, ONE_NODE);
-    }
-
-    public static void use(SubroutineKind kind, Function<ItemDefinition, Collection<String>> candidatePool, NodeCount nodeCount) {
         if (kind == null) {
             throw new IllegalArgumentException("a node pool needs a subroutine kind");
         }
         if (candidatePool == null) {
             POOLS_BY_KIND.remove(kind);
         } else {
-            POOLS_BY_KIND.put(kind, new Pool(candidatePool, nodeCount == null ? ONE_NODE : nodeCount));
+            POOLS_BY_KIND.put(kind, candidatePool);
         }
     }
 
@@ -51,12 +39,12 @@ public final class SubroutineNodePools {
     }
 
     public static List<String> candidates(ItemDefinition definition) {
-        Pool pool = pool(definition);
+        Function<ItemDefinition, Collection<String>> pool = pool(definition);
         if (pool == null) {
             return List.of();
         }
         try {
-            return sortedCandidates(pool.candidates().apply(definition));
+            return sortedCandidates(pool.apply(definition));
         } catch (RuntimeException e) {
             LOG.error("Could not build the node pool for the subroutine " + definition.id() + "; it rolls no node", e);
             return List.of();
@@ -64,11 +52,7 @@ public final class SubroutineNodePools {
     }
 
     public static List<String> roll(ItemDefinition definition, long seed) {
-        Pool pool = pool(definition);
-        if (pool == null) {
-            return List.of();
-        }
-        return pick(candidates(definition), seed, pool.nodeCount().roll(definition, seed));
+        return pool(definition) == null ? List.of() : pick(candidates(definition), seed, 1);
     }
 
     public static String pick(Collection<String> candidateNodeIds, long seed) {
@@ -86,7 +70,7 @@ public final class SubroutineNodePools {
         return List.copyOf(shuffled.subList(0, pickedCount));
     }
 
-    private static Pool pool(ItemDefinition definition) {
+    private static Function<ItemDefinition, Collection<String>> pool(ItemDefinition definition) {
         SubroutineKind kind = SubroutineKind.of(definition);
         return kind == null || !kind.rollsNode() ? null : POOLS_BY_KIND.get(kind);
     }

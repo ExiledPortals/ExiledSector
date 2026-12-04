@@ -25,8 +25,7 @@ class CacheIconLookTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        JSONArray rows = new JSONArray().put(ItemFixtures.subroutineRow(CACHE, SubroutineKind.MODSPEC_CACHE)
-                .put(ModspecCaches.NODE_COUNT_CHANCES_COLUMN, "0;0;1"));
+        JSONArray rows = new JSONArray().put(ItemFixtures.subroutineRow(CACHE, SubroutineKind.MODSPEC_CACHE));
         ItemDefinitions.register(rows);
         ModspecCaches.register(rows);
     }
@@ -38,7 +37,7 @@ class CacheIconLookTest {
     }
 
     @Test
-    void aCacheShowsItsStillIconInTheCorruptedRarityLook() {
+    void aCacheShowsItsStillIcon() {
         CargoIconLook look = CargoIconLooks.forItem(new ItemStore().add(ItemDefinitions.get(CACHE), 11L));
 
         assertFalse(look.ownArt());

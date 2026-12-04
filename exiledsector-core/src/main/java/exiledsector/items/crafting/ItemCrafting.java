@@ -23,7 +23,6 @@ import exiledsector.items.modifier.ModifierExclusivity;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.tags.TagWeights;
 import java.util.ArrayList;
@@ -38,10 +37,7 @@ public final class ItemCrafting {
 
     static final int MAX_TUNING_ATTEMPTS = 64;
     static final int MIN_IMMUTABLE_MODIFIERS = 2;
-    public static final float CORRUPTION_RANGE_STRETCH = 0.35f;
     static final int CORRUPTION_REROLL_ATTEMPTS = 16;
-    static final int RARE_BASE_MIN_MODIFIERS = 3;
-    static final int RARE_BASE_MAX_MODIFIERS = 4;
 
     private ItemCrafting() {
     }
@@ -335,132 +331,6 @@ public final class ItemCrafting {
             }
         }
         return candidates;
-    }
-
-    public static Item corrupt(ItemStore store, Item item, Random random, Predicate<ItemDefinition> allowedUniques) {
-        if (item == null) {
-            return null;
-        }
-        List<CorruptionOutcome> outcomes = corruptionOutcomes(item);
-        CorruptionOutcome outcome = outcomes.get(random.nextInt(outcomes.size()));
-        Item corrupted = switch (outcome) {
-            case NOTHING, INNATE -> item;
-            case IMPLICIT_REPLACED -> replaceImplicit(item, random) ? item : null;
-            case IMPLICIT_ADDED -> addImplicit(item, random) ? item : null;
-            case VALUES_RANDOMISED -> randomiseValues(item, random);
-            case MODIFIERS_RANDOMISED -> randomiseModifiers(store, item, random, allowedUniques);
-            case BECAME_RARE -> reforgeAsRareBase(store, item, random);
-            case TIER_RAISED, MODIFIERS_EXPANDED -> ItemTypes.corrupt(outcome, item, random);
-        };
-        if (corrupted == null) {
-            corrupted = item;
-            outcome = CorruptionOutcome.NOTHING;
-        }
-        corrupted.corrupt(outcome);
-        return corrupted;
-    }
-
-    static List<CorruptionOutcome> corruptionOutcomes(Item item) {
-        return ItemTypes.supportOf(item.type()).corruptionOutcomes(item);
-    }
-
-    static boolean replaceImplicit(Item item, Random random) {
-        List<RolledModifier> implicits = new ArrayList<>(item.implicits());
-        RolledModifier replacement = rollCorruptionImplicit(item, random);
-        if (replacement == null) {
-            return false;
-        }
-        if (implicits.isEmpty()) {
-            implicits.add(replacement);
-        } else {
-            implicits.set(random.nextInt(implicits.size()), replacement);
-        }
-        item.replaceImplicits(implicits);
-        return true;
-    }
-
-    static boolean addImplicit(Item item, Random random) {
-        RolledModifier added = rollCorruptionImplicit(item, random);
-        if (added == null) {
-            return false;
-        }
-        List<RolledModifier> implicits = new ArrayList<>(item.implicits());
-        implicits.add(added);
-        item.replaceImplicits(implicits);
-        return true;
-    }
-
-    private static RolledModifier rollCorruptionImplicit(Item item, Random random) {
-        List<RolledModifier> implicits = item.implicits();
-        List<Modifier> candidates = item.implicitCorruptionPool().stream()
-                .filter(implicit -> implicits.stream().noneMatch(current -> current.modifierId().equals(implicit.id()))).toList();
-        if (candidates.isEmpty()) {
-            return null;
-        }
-        Modifier chosen = candidates.get(random.nextInt(candidates.size()));
-        return new RolledModifier(chosen.id(), ModifierSlot.IMPLICIT, RolledModifier.roll(chosen, random).lines());
-    }
-
-    static Item reforgeAsRareBase(ItemStore store, Item item, Random random) {
-        ItemDefinition uniqueDefinition = item.definition();
-        if (uniqueDefinition == null || !uniqueDefinition.unique()) {
-            return null;
-        }
-        List<ItemDefinition> bases = ItemDefinitions.ofType(item.type()).stream()
-                .filter(definition -> definition.kind() == uniqueDefinition.kind() && !definition.unique() && definition.rarity() > 0f).toList();
-        ItemDefinition base = WeightedPick.pick(bases, ItemDefinition::rarity, random);
-        List<Integer> modifierCounts = base == null ? List.of() : rareBaseModifierCounts(base);
-        if (modifierCounts.isEmpty()) {
-            return null;
-        }
-        long seed = random.nextLong();
-        int modifierCount = modifierCounts.get(random.nextInt(modifierCounts.size()));
-        Item replacement = Item.create(item.id(), base.id(), seed, ItemRoller.roll(base, seed, ItemRoll.withModifierCount(modifierCount)));
-        replacement.replaceImplicits(item.implicits());
-        replacement.copyTraitsFrom(item);
-        replacement.freezeName();
-        return store.replace(item, replacement) ? replacement : null;
-    }
-
-    private static List<Integer> rareBaseModifierCounts(ItemDefinition base) {
-        List<Integer> counts = new ArrayList<>();
-        for (int count = RARE_BASE_MIN_MODIFIERS; count <= RARE_BASE_MAX_MODIFIERS; count++) {
-            if (ItemRoller.canRollModifierCount(base, count)) {
-                counts.add(count);
-            }
-        }
-        return counts;
-    }
-
-    public static Item randomiseValues(Item item, Random random) {
-        if (item.explicits().isEmpty() && item.implicits().isEmpty()) {
-            return null;
-        }
-        List<RolledModifier> explicits = new ArrayList<>(item.explicits().size());
-        for (RolledModifier rolled : item.explicits()) {
-            explicits.add(stretchedReroll(rolled, rolled.immutable() ? null : item.explicitModifier(rolled.modifierId()), random));
-        }
-        List<RolledModifier> implicits = new ArrayList<>(item.implicits().size());
-        for (RolledModifier rolled : item.implicits()) {
-            implicits.add(stretchedReroll(rolled, item.implicitModifier(rolled.modifierId()), random));
-        }
-        item.replaceExplicits(explicits);
-        item.replaceImplicits(implicits);
-        return item;
-    }
-
-    private static RolledModifier stretchedReroll(RolledModifier rolled, Modifier modifier, Random random) {
-        return modifier == null ? rolled : rolled.rerolled(effectName -> stretchedForCorruption(modifier.line(effectName)), random);
-    }
-
-    public static ModifierLine stretchedForCorruption(ModifierLine lineDefinition) {
-        if (lineDefinition == null || !lineDefinition.canVary()) {
-            return null;
-        }
-        if (!lineDefinition.isScaled()) {
-            return lineDefinition.widened(CORRUPTION_RANGE_STRETCH);
-        }
-        return lineDefinition.scalesWithTier() ? lineDefinition.stretchedRollPositions(CORRUPTION_RANGE_STRETCH) : null;
     }
 
     public static Item randomiseModifiers(ItemStore store, Item item, Random random, Predicate<ItemDefinition> allowedUniques) {

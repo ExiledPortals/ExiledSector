@@ -36,7 +36,11 @@ public interface BenchModeSupport {
     record OpenCheck(boolean allowsOpening, String reasonKey) {
     }
 
-    record OpenOutcome(boolean opened, String messageKey) {
+    record OpenOutcome(boolean opened, String messageKey, boolean destroyedItem) {
+
+        public OpenOutcome(boolean opened, String messageKey) {
+            this(opened, messageKey, false);
+        }
     }
 
     record OpenTexts(String buttonKey, String tooltipKey, String confirmTitleKey, String confirmBodyKey, String confirmEntriesKey,
@@ -99,6 +103,10 @@ public interface BenchModeSupport {
     BenchMode mode();
 
     ItemType itemType();
+
+    default boolean pickerShowsSectionItemsOnly(OpenTarget target) {
+        return mode() != BenchMode.HULL_ITEMS;
+    }
 
     default boolean accepts(Item item) {
         return item != null && item.type() == itemType();

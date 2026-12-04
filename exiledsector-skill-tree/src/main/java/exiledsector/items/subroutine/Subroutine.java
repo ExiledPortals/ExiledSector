@@ -14,8 +14,10 @@ import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.NodeSocketable;
 import exiledsector.items.UnresolvedItem;
+import exiledsector.items.crafting.CorruptionOdds;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.drop.NpcItems;
+import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.subroutine.doctrine.DoctrineArchive;
 import exiledsector.items.subroutine.doctrine.DoctrineArchives;
@@ -93,10 +95,28 @@ public final class Subroutine extends Item implements NodeSocketable {
         }
 
         @Override
-        public List<CorruptionOutcome> corruptionOutcomes(Item item) {
-            return CorruptionOutcome.SUBROUTINE_OUTCOMES;
+        public CorruptionOdds corruptionOdds(Item item) {
+            ModspecCaches.CacheBase cache = cacheBaseOf(item);
+            CorruptionOdds odds = CorruptionOdds.shared(CorruptionOutcome.SUBROUTINE_OUTCOMES);
+            return cache == null ? odds : odds.withFixedChance(CorruptionOutcome.NODE_ADDED, cache.corruptNodeChance());
+        }
+
+        @Override
+        public CorruptionOdds twiceCorruptionOdds(Item item) {
+            ModspecCaches.CacheBase cache = cacheBaseOf(item);
+            CorruptionOdds odds = CorruptionOdds.shared(CorruptionOutcome.TWICE_CORRUPTION_OUTCOMES);
+            return cache == null ? odds : odds.withFixedChance(CorruptionOutcome.NODE_ADDED, cache.twiceCorruptNodeChance());
+        }
+
+        @Override
+        public Item corrupt(CorruptionOutcome outcome, Item item, Random random) {
+            return outcome == CorruptionOutcome.NODE_ADDED && item instanceof Subroutine subroutine && subroutine.addRolledNode(random) ? item : null;
         }
     };
+
+    private static ModspecCaches.CacheBase cacheBaseOf(Item item) {
+        return SubroutineKind.MODSPEC_CACHE.matches(item) ? ModspecCaches.base(item.definitionId()) : null;
+    }
 
     private List<String> rolledNodeIds;
 
@@ -186,6 +206,11 @@ public final class Subroutine extends Item implements NodeSocketable {
         return SubroutineImplicits.corruptionPool();
     }
 
+    @Override
+    public CorruptionTier implicitCorruptionTier(String modifierId) {
+        return SubroutineImplicits.tierOf(modifierId);
+    }
+
     public SubroutineKind subroutineKind() {
         ItemDefinition definition = definition();
         return SubroutineKind.of(definition);
@@ -193,6 +218,22 @@ public final class Subroutine extends Item implements NodeSocketable {
 
     public List<String> rolledNodeIds() {
         return rolledNodeIds == null ? List.of() : List.copyOf(rolledNodeIds);
+    }
+
+    boolean addRolledNode(Random random) {
+        if (subroutineKind() == null || !subroutineKind().rollsNode()) {
+            return false;
+        }
+        List<String> held = currentNodeIds();
+        List<String> candidates = SubroutineNodePools.candidates(definition()).stream()
+                .filter(nodeId -> !held.contains(NodeReplacements.current(nodeId))).toList();
+        if (candidates.isEmpty()) {
+            return false;
+        }
+        List<String> nodeIds = new ArrayList<>(rolledNodeIds());
+        nodeIds.add(candidates.get(random.nextInt(candidates.size())));
+        rolledNodeIds = nodeIds;
+        return true;
     }
 
     public List<String> currentNodeIds() {
