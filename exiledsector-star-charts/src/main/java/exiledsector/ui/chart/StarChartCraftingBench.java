@@ -113,9 +113,9 @@ public final class StarChartCraftingBench implements BenchModeSupport {
 
     @Override
     public Use use(CraftingMaterialFamily craftingItem, Item loaded, ItemStore store, CraftingMaterials materials, Random random,
-                   Predicate<ItemDefinition> allowedUniques, Set<CraftingInhibitor> inhibitors, String nameBefore) {
+                   Predicate<ItemDefinition> allowedUniques, Set<CraftingInhibitor> inhibitors) {
         StarChartCrafting.Used used = StarChartCrafting.use(craftingItem, loaded, store, materials, random, allowedUniques, inhibitors);
-        return used == null ? null : new Use(used.result(), used.selectedAfter(), StarChartCrafting.usedNotice(craftingItem, nameBefore, used));
+        return used == null ? null : new Use(used.result(), used.selectedAfter());
     }
 
     @Override

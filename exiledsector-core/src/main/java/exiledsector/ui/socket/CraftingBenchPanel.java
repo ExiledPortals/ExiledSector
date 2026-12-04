@@ -747,7 +747,7 @@ public final class CraftingBenchPanel extends HoloPanel {
         if (!ItemCrafting.grow(material, playerMaterials())) {
             return;
         }
-        noticeText = Translation.msg("ui.craftingBench.notice.grown").arg("name", recipeName(material)).text();
+        noticeText = null;
         SkillTreeSounds.crafted();
         socketFlair.flash(SkillTreePanelStyle.GLOW_COLOR);
         afterChange();
@@ -791,29 +791,19 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private void applyUse(CraftingMaterialFamily craftingItem) {
-        String nameBefore = loadedItem.name();
         Set<CraftingInhibitor> spentInhibitors = ItemCrafting.inhibitorsSpentBy(craftingItem, loadedItem, appliedInhibitors());
         BenchModeSupport.Use used = support().use(craftingItem, loadedItem, support().store(), playerMaterials(), craftingRandom,
-                allowedUniques(), appliedInhibitors(), nameBefore);
+                allowedUniques(), appliedInhibitors());
         if (used == null) {
             showNotice(refusalText(craftingItem, support().cannotUse()));
             return;
         }
         activeInhibitors.spend(spentInhibitors);
         loadedItem = used.selectedAfter();
-        noticeText = withSpentInhibitors(used.notice(), spentInhibitors);
+        noticeText = null;
         SkillTreeSounds.socketed();
         socketFlair.flash(used.result().frameColor());
         afterChange();
-    }
-
-    private static String withSpentInhibitors(String notice, Set<CraftingInhibitor> spentInhibitors) {
-        String combined = notice;
-        for (CraftingInhibitor inhibitor : spentInhibitors) {
-            String spentNotice = Translation.msg("ui.craftingBench.notice.inhibitorSpent").arg("name", MaterialItems.displayName(inhibitor.itemId())).text();
-            combined = Translation.msg("format.sentences").arg("a", combined).arg("b", spentNotice).text();
-        }
-        return combined;
     }
 
     private void showNotice(String text) {
@@ -1621,10 +1611,10 @@ public final class CraftingBenchPanel extends HoloPanel {
         }
 
         @Override
-        public void crafted(Item selectedAfter, Color flash, String notice, Set<CraftingInhibitor> spentInhibitors) {
+        public void crafted(Item selectedAfter, Color flash, Set<CraftingInhibitor> spentInhibitors) {
             activeInhibitors.spend(spentInhibitors);
             loadedItem = selectedAfter;
-            noticeText = withSpentInhibitors(notice, spentInhibitors);
+            noticeText = null;
             SkillTreeSounds.socketed();
             socketFlair.flash(flash == null ? SkillTreePanelStyle.GLOW_COLOR : flash);
             afterChange();

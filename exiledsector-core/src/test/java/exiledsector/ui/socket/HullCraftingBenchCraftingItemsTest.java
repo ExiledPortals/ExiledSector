@@ -1,6 +1,5 @@
 package exiledsector.ui.socket;
 
-import exiledsector.items.ItemNature;
 import exiledsector.items.ItemType;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.crafting.material.Nanoswarm;
@@ -21,7 +20,6 @@ class HullCraftingBenchCraftingItemsTest {
         when(craftingItem.itemId()).thenReturn(itemId);
         when(craftingItem.appliesTo(type)).thenReturn(true);
         when(craftingItem.appliesToShipItems()).thenCallRealMethod();
-        when(craftingItem.usedNoticeKey(ItemNature.HARDWARE)).thenReturn("notice." + itemId);
         return craftingItem;
     }
 
@@ -57,12 +55,5 @@ class HullCraftingBenchCraftingItemsTest {
         assertEquals(HullCraftingBench.INSTANCE, BenchModes.of(BenchMode.HULL_ITEMS));
         assertEquals(HullCraftingBench.INSTANCE, BenchModes.of(BenchMode.FORGE));
         assertEquals(BenchMode.HULL_ITEMS, BenchModes.modeFor(ItemType.STAR_CHART));
-    }
-
-    @Test
-    void theUsedNoticeComesFromTheCraftingItemUnlessACorruptionOutcomeNamesIt() {
-        assertEquals("ui.craftingBench.notice.used.augmentation.hardware",
-                HullCraftingBench.usedNoticeKey(Nanoswarm.AUGMENTATION, null, ItemNature.HARDWARE));
-        assertEquals("notice.engram", HullCraftingBench.usedNoticeKey(extra("engram", ItemType.HULL_ITEM), null, ItemNature.HARDWARE));
     }
 }

@@ -104,7 +104,7 @@ public final class ForgeCraftingBench implements BenchModeSupport {
 
     @Override
     public Use use(CraftingMaterialFamily craftingItem, Item loaded, ItemStore store, CraftingMaterials materials, Random random,
-                   Predicate<ItemDefinition> allowedUniques, Set<CraftingInhibitor> inhibitors, String nameBefore) {
+                   Predicate<ItemDefinition> allowedUniques, Set<CraftingInhibitor> inhibitors) {
         return null;
     }
 
