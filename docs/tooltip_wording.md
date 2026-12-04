@@ -20,15 +20,12 @@ A skill type's `flavour` (grey text under the title) and a hull item's `descript
 
 ## Flavour
 
-Flavour follows the voice of vanilla's codex: special items, commodities and ship descriptions. `docs/analysis/flavour_style_review.md` has the full comparison.
+For the voice of any flavour, description or dialog text, load the `starsector-prose` skill (`~/.claude/skills/starsector-prose/SKILL.md`). The rules below are what flavour must and mustn't contain.
 
 - Don't restate the effect. Cut any sentence that only sums up the stat, such as "This ship hits cruisers and capital ships harder." A cost or change told as part of the hardware's story is fine: "The shield emitters were never built for that load." No numbers or number words like "twice", and no UI instructions like Ctrl-click; those are effect lines.
 - The same text shows whether or not the node is allocated. Past tense is for how the crew learned something, never for the change itself.
-- Open on the object or where it came from. Nodes are the crew modifying their own ship, but vary how the crew comes in rather than repeating "X shows the crew how to Y".
-- One specific detail per sentence: a place, a hull class, a maker or a cycle, not three proper nouns at once. Check names against vanilla lore.
-- End on a short, flat line that undercuts the one before. Vanilla's humour is dry and institutional: regulations, Tri-Tachyon subscriptions, Hegemony bureaucracy.
-- Hedge what nobody knows ("dimly understood", "rumored"). Show strangeness through a reading, an absence or a crew reaction, not horror adjectives, and never explain the Threat, Omega or the Dwellers. Don't reuse one device across a set, such as "nobody aboard can explain".
-- Don't address the player: no "you", no instructions, no exclamation marks, no modern idiom or real-world references.
+- Nodes are the crew modifying their own ship. Never explain the Threat, Omega or the Dwellers.
+- Node and item flavour doesn't address the player: no "you" and no instructions. Dialog scenes do, as vanilla's do.
 - Terms: normal space or n-space, p-space, cycles, light-years, strike craft (not strikecraft), alpha, beta and gamma cores in lowercase, and the Remnant and Nexus by name. "The crew" is singular.
 - On automated hulls a type's `flavourAutomated` replaces its flavour when the text mentions people. The ship's core learns only by cold observation (logs, recordings, wreck data) and has no feelings; physical work is done by "the refit crew" in dock.
 - Text written by another mod's author, such as the Navarchy of Tania nodes, stays exactly as written. The deliberate jokes stay jokes: Crustacean Integration, Ludd's Light, At Any Cost and Back-Alley Cyber-Surgeon.
