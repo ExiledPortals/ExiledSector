@@ -105,7 +105,7 @@ class ShipTreeSummaryRendererTest {
         WeaponSlotAPI moduleSlot = mock(WeaponSlotAPI.class);
         when(moduleSlot.isStationModule()).thenReturn(true);
         when(member.getHullSpec().getAllWeaponSlotsCopy()).thenReturn(List.of(moduleSlot));
-        String shareLine = "This ship's modules have 30% of its weapon, flux and defense bonuses.";
+        String shareLine = "This ship's modules have 30% of its flux, hull, armor and weapon bonuses.";
 
         try (MockedStatic<LunaSettings> lunaSettings = Mockito.mockStatic(LunaSettings.class)) {
             lunaSettings.when(() -> LunaSettings.getInt("exiledSector", ModuleShareSetting.FIELD_ID)).thenReturn(30);
@@ -132,7 +132,7 @@ class ShipTreeSummaryRendererTest {
         }
 
         verify(info).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(),
-                eq("This ship's modules share its weapon, flux and defense bonuses."));
+                eq("This ship's modules share its flux, hull, armor and weapon bonuses."));
     }
 
     @Test

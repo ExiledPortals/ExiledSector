@@ -47,6 +47,11 @@ public class ModuleHullMod extends BaseHullMod {
         applyAfterCreation(module, ShipEffectSources.all());
     }
 
+    @Override
+    public void applyEffectsToFighterSpawnedByShip(ShipAPI fighter, ShipAPI module, String id) {
+        applyToFighter(fighter, module, ShipEffectSources.all());
+    }
+
     static void applyBeforeCreation(MutableShipStatsAPI stats, List<ShipEffectSource> sources) {
         ModuleParent parent = parentOf(stats.getFleetMember(), stats.getVariant());
         if (parent == null) return;
@@ -68,6 +73,15 @@ public class ModuleHullMod extends BaseHullMod {
         finishModule(module, totals, modIdPrefix, effect -> !effect.reshapesDealtDamage() && !effect.readsFinalDealtDamage());
         finishModule(module, totals, modIdPrefix, SkillEffect::readsFinalDealtDamage);
         sources.forEach(source -> source.afterModuleCreation(parent.context(), module));
+    }
+
+    static void applyToFighter(ShipAPI fighter, ShipAPI module, List<ShipEffectSource> sources) {
+        ModuleParent parent = parentOf(module.getMutableStats().getFleetMember(), module.getVariant());
+        if (parent == null) return;
+
+        String modIdPrefix = modIdPrefix(parent);
+        moduleTotals(parent, module.getVariant(), sources)
+                .forEach((effect, magnitude) -> effect.applyToFighterSpawnedByShip(fighter, module, modIdPrefix + effect.name(), magnitude));
     }
 
     private static void finishModule(ShipAPI module, Map<SkillEffect, Float> totals, String modIdPrefix, Predicate<SkillEffect> inThisPass) {

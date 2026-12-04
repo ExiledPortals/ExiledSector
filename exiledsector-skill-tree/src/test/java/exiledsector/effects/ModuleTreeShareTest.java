@@ -115,15 +115,19 @@ class ModuleTreeShareTest {
     @Test
     void multipliersPoolAcrossNodesAndAreFlooredBeforeTheShare() {
         assertEquals(25f, total(totals(node(effect("FLUX_CAPACITY_MULT", 20f)), node(effect("FLUX_CAPACITY_MULT", 30f))), "FLUX_CAPACITY_MULT"), 1e-4f);
-        assertEquals(-50f, total(totals(node(effect("SHIELD_UPKEEP_MULT", -80f)), node(effect("SHIELD_UPKEEP_MULT", -60f))), "SHIELD_UPKEEP_MULT"), 1e-4f);
+        assertEquals(-50f, total(totals(node(effect("HULL_PERCENT", 10f), effect("ENERGY_WEAPON_DAMAGE_MULT", -80f)),
+                node(effect("HULL_PERCENT", 10f), effect("ENERGY_WEAPON_DAMAGE_MULT", -60f))), "ENERGY_WEAPON_DAMAGE_MULT"), 1e-4f);
     }
 
     @Test
-    void aParentAtTheDamageTakenCapGivesTheModuleTheShareOfTheCap() {
-        Map<SkillEffect, Float> totals = totals(node(effect("EMP_DAMAGE_TAKEN_PERCENT", -60f)), node(effect("EMP_DAMAGE_TAKEN_MULT", -60f)));
+    void aNodeWhoseOnlySharedEffectsAreDrawbacksGivesNothing() {
+        assertTrue(totals(node(effect("TOP_SPEED_PERCENT", 20f), effect("ARMOR_PERCENT", -10f))).isEmpty());
+    }
 
-        assertEquals(-40f, total(totals, "EMP_DAMAGE_TAKEN_MULT"), 1e-4f);
-        assertFalse(totals.containsKey(SkillEffect.byName("EMP_DAMAGE_TAKEN_PERCENT")));
+    @Test
+    void aNodeWithADrawbackModulesWouldNotGetGivesNothing() {
+        assertTrue(totals(node(effect("ARMOR_PERCENT", 20f), effect("SHIELD_DAMAGE_TAKEN_MULT", 10f))).isEmpty());
+        assertEquals(Map.of(SkillEffect.byName("ARMOR_PERCENT"), 10f), totals(node(effect("ARMOR_PERCENT", 20f), effect("TOP_SPEED_PERCENT", -10f))));
     }
 
     @Test
@@ -148,12 +152,12 @@ class ModuleTreeShareTest {
         ShipVariantAPI fittedExclusive = mock(ShipVariantAPI.class);
         when(fittedExclusive.hasHullMod("targetingunit")).thenReturn(true);
         SkillTreeEffectSource.NodeEffects targetingCore = node(type("dtc").phantomHullModIds(List.of("dedicated_targeting_core"))
-                .exclusiveHullModIds(List.of("targetingunit")), effect("BALLISTIC_WEAPON_RANGE_PERCENT", 40f));
+                .exclusiveHullModIds(List.of("targetingunit")), effect("BALLISTIC_WEAPON_DAMAGE_PERCENT", 40f));
         SkillTreeEffectSource.NodeEffects flux = node(effect("FLUX_CAPACITY_PERCENT", 10f));
 
         assertEquals(Map.of(SkillEffect.byName("FLUX_CAPACITY_PERCENT"), 5f), totals(builtInTargetingCore, targetingCore, flux));
         assertEquals(Map.of(SkillEffect.byName("FLUX_CAPACITY_PERCENT"), 5f), totals(fittedExclusive, targetingCore, flux));
-        assertEquals(20f, total(totals(targetingCore, flux), "BALLISTIC_WEAPON_RANGE_PERCENT"), 1e-4f);
+        assertEquals(20f, total(totals(targetingCore, flux), "BALLISTIC_WEAPON_DAMAGE_PERCENT"), 1e-4f);
     }
 
     @Test
@@ -305,8 +309,7 @@ class ModuleTreeShareTest {
 
     @Test
     void onlyNodesWithAnEffectModulesShareReachThem() {
-        SkillTreeEffectSource.NodeEffects heavyArmor = node(type("heavy_armor").phantomHullModIds(List.of("heavyarmor")),
-                effect("ARMOR_FLAT", 400f), effect("MANEUVERABILITY_MULT", -20f));
+        SkillTreeEffectSource.NodeEffects heavyArmor = node(type("heavy_armor").phantomHullModIds(List.of("heavyarmor")), effect("ARMOR_FLAT", 400f));
         SkillTreeEffectSource.NodeEffects engines = node(type("engines").phantomHullModIds(List.of("augmentedengines")), effect("TOP_SPEED_PERCENT", 20f));
 
         assertTrue(ModuleTreeShare.reachesModules(heavyArmor.node(), HullSize.CRUISER, false));

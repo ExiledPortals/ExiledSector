@@ -54,7 +54,7 @@ class SkillTypeModuleShareTest {
 
     @Test
     void nodesWhoseUpsideIsExcludedNeverShareTheirDownside() {
-        for (String typeId : List.of("shared_fate", "safety_overrides", "shield_conversion_omni", "shield_conversion_front", "high_scatter_amplifier",
+        for (String typeId : List.of("shared_fate", "safety_overrides", "shield_conversion_omni", "shield_conversion_front",
                 "unstable_injector", "nskr_volatile", "makeshift_shield_generator", "shield_shunt", "dynamic_grid")) {
             for (HullSize hullSize : HULL_SIZES) {
                 assertEquals(List.of(), sharedNames(typeId, hullSize), typeId);
@@ -64,15 +64,24 @@ class SkillTypeModuleShareTest {
 
     @Test
     void penaltiesOnSharedEffectsTravelWithTheNode() {
-        assertEquals(List.of("MISSILE_WEAPON_AMMO_PERCENT", "MISSILE_WEAPON_RATE_OF_FIRE_PERCENT"), sharedNames("expanded_missile_racks", HullSize.CRUISER));
-        assertEquals(List.of("REPAIR_TIME_PERCENT", "SHIELD_DAMAGE_TAKEN_MULT"), sharedNames("borrowed_grace", HullSize.CRUISER));
-        assertTrue(sharedNames("freebooters_charge", HullSize.CRUISER).containsAll(List.of("WEAPON_DAMAGE_PERCENT", "ARMOR_PERCENT")));
+        assertEquals(List.of("BEAM_WEAPON_RANGE_MULT", "BEAM_WEAPON_DAMAGE_PERCENT"), sharedNames("high_scatter_amplifier", HullSize.CRUISER));
+    }
+
+    @Test
+    void aDrawbackModulesWouldNotGetStopsTheWholeNodeSharing() {
+        assertEquals(List.of(), sharedNames("freebooters_charge", HullSize.CRUISER));
+        assertEquals(List.of(), sharedNames("advanced_optics", HullSize.CRUISER));
+    }
+
+    @Test
+    void speedAndManeuverabilityDrawbacksNeverStopANodeSharing() {
+        assertEquals(List.of("ARMOR_FLAT"), sharedNames("heavy_armor", HullSize.CAPITAL_SHIP));
     }
 
     @Test
     void allSharesTheShareablePartAndLeavesTheRestOnTheParent() {
-        assertEquals(List.of("ARMOR_PERCENT", "WEAPON_RECOIL_MULT"), sharedNames("armored_weapon_mounts", HullSize.CRUISER));
-        assertEquals(List.of("ARMOR_FLAT"), sharedNames("heavy_armor", HullSize.CAPITAL_SHIP));
+        assertEquals(List.of("ARMOR_PERCENT"), sharedNames("armored_weapon_mounts", HullSize.CRUISER));
+        assertEquals(List.of("FLUX_CAPACITY_PERCENT", "FLUX_CAPACITY_FLAT"), sharedNames("flux_coil_adjunct", HullSize.CAPITAL_SHIP));
     }
 
     @Test

@@ -55,11 +55,14 @@ disabled enemies affect only ships.
 
 ### Modules
 
-Ships with modules, and stations, share their tree with their modules in full: weapon, flux and defense effects apply
-to every module, while speed, logistics and auras stay with the parent. Effects that add a flat amount that grows with
-hull size, such as Heavy Armor's armor, use the module's own size, and a hullmod the parent's tree already provides is
-taken off a module that has it installed, refunding its OP. A ship docked into another ship's module slot, such as Arma
-Armatura's core units, keeps its own tree instead.
+Ships with modules, and stations, pass their tree's flux capacity, flux dissipation, hull, armor, weapon damage, weapon
+range, damage type and critical strike bonuses, and the same bonuses for strikecraft, on to every module in full, while
+everything else stays with the parent. A node with a drawback that wouldn't pass on, such as Freebooter's
+Charge's shield damage taken, passes nothing at all, though drawbacks to the ship's speed and maneuverability don't
+count, since modules don't move on their own. Effects that add a flat amount that grows with hull size, such as Flux Coil
+Adjunct's flux capacity, use the module's own size, and a hullmod the parent's tree already provides is taken off a
+module that has it installed, refunding its OP. A ship docked into another ship's module slot, such as Arma Armatura's
+core units, keeps its own tree instead.
 
 With the Module Skill Trees setting on, each module of your ships has its own tree instead of a share of its parent's.
 A module always has its parent's level, and so the same free nodes, but pays for further nodes with its own ordnance

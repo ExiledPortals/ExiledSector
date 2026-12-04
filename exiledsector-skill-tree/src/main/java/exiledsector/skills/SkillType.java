@@ -5,6 +5,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.stationmodule.ModuleShare;
+import exiledsector.skills.skilleffect.stationmodule.ModuleShares;
 import exiledsector.skills.skilleffect.stationmodule.StationModuleSkillEffect;
 import exiledsector.skills.unlock.UnlockCondition;
 
@@ -438,8 +439,26 @@ public class SkillType {
         if (moduleShareOverride == ModuleShareOverride.NONE || vanillaHullModId != null || temporaryAfterDeploymentSeconds != null) {
             return false;
         }
-        return moduleShareOverride == ModuleShareOverride.ALL
-                || effectsFor(hullSize, integrated).stream().noneMatch(effect -> effect.effect().moduleShare() == ModuleShare.EXCLUDE);
+        if (moduleShareOverride == ModuleShareOverride.ALL) {
+            return true;
+        }
+        List<SkillTypeEffect> nodeEffects = effectsFor(hullSize, integrated);
+        return nodeEffects.stream().noneMatch(effect -> effect.effect().moduleShare() == ModuleShare.EXCLUDE)
+                && nodeEffects.stream().noneMatch(SkillType::keepsADrawbackOnTheParent)
+                && nodeEffects.stream().anyMatch(SkillType::sharesAnUpside);
+    }
+
+    private static boolean reachesModules(SkillTypeEffect effect) {
+        return effect.effect().moduleShare().isShared() || AffinitySteps.isAffinity(effect.effect());
+    }
+
+    private static boolean sharesAnUpside(SkillTypeEffect effect) {
+        return reachesModules(effect) && !effect.isDrawback();
+    }
+
+    private static boolean keepsADrawbackOnTheParent(SkillTypeEffect effect) {
+        return !reachesModules(effect) && !(effect.effect() instanceof StationModuleSkillEffect) && !ModuleShares.isShipMovement(effect.effect())
+                && effect.isDrawback();
     }
 
     public List<SkillTypeEffect> moduleSharedEffects(HullSize hullSize) {

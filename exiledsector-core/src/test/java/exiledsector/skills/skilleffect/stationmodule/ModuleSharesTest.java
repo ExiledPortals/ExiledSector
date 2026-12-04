@@ -76,7 +76,34 @@ class ModuleSharesTest {
     void statsFixedAtBuildAreSharedLikeAnyOtherBecauseTheShareLandsBeforeTheModuleIsBuilt() {
         assertEquals(ModuleShare.SHARE, SkillEffect.byName("HULL_PERCENT").moduleShare());
         assertEquals(ModuleShare.SHARE, SkillEffect.byName("ARMOR_FLAT_FOR_LOW_BASE_ARMOR").moduleShare());
-        assertEquals(ModuleShare.SHARE, SkillEffect.byName("SHIP_MASS_PERCENT").moduleShare());
+        assertEquals(ModuleShare.SHARE, SkillEffect.byName("FLUX_CAPACITY_FLAT").moduleShare());
+    }
+
+    @Test
+    void modulesOnlyShareFluxHullArmorWeaponDamageAndCriticalStrikes() {
+        assertEquals(ModuleShare.SHARE, SkillEffect.byName("MISSILE_WEAPON_DAMAGE_PERCENT").moduleShare());
+        assertEquals(ModuleShare.SHARE, SkillEffect.byName("KINETIC_DAMAGE_PERCENT").moduleShare());
+        assertEquals(ModuleShare.SHARE, SkillEffect.byName("CRITICAL_STRIKE_CHANCE_FLAT").moduleShare());
+        assertEquals(ModuleShare.SHARE, SkillEffect.byName("CRITICAL_STRIKE_MULTIPLIER_PERCENT").moduleShare());
+        assertEquals(ModuleShare.SHARE, SkillEffect.byName("FIGHTER_ROLE_ARMOR_PERCENT").moduleShare());
+        assertEquals(ModuleShare.SHARE, SkillEffect.byName("FIGHTER_CRITICAL_STRIKE_CHANCE_FLAT").moduleShare());
+        assertEquals(ModuleShare.SKIP, SkillEffect.byName("FIGHTER_ROLE_TOP_SPEED_PERCENT").moduleShare());
+        assertEquals(ModuleShare.SKIP, SkillEffect.byName("SHIELD_DAMAGE_TAKEN_MULT").moduleShare());
+        assertEquals(ModuleShare.SKIP, SkillEffect.byName("DAMAGE_TAKEN_PERCENT").moduleShare());
+        assertEquals(ModuleShare.SHARE, SkillEffect.byName("BALLISTIC_WEAPON_RANGE_PERCENT").moduleShare());
+        assertEquals(ModuleShare.SHARE, SkillEffect.byName("FIGHTER_WEAPON_RANGE_PERCENT").moduleShare());
+    }
+
+    @Test
+    void onlyEffectsListedByNameAreShared() {
+        Set<String> inherited = new TreeSet<>();
+        for (String name : SkillEffectNames.all()) {
+            if (SkillEffect.byName(name).moduleShare() == ModuleShare.SHARE && !ModuleShares.classifiedNames().contains(name)) {
+                inherited.add(name);
+            }
+        }
+
+        assertTrue(inherited.isEmpty(), "These effects are shared only through their listener, so list them in ModuleShares: " + inherited);
     }
 
     @Test
