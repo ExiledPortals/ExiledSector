@@ -143,4 +143,16 @@ class HoloPanelConfirmTest {
 
         assertEquals(1, shown.get());
     }
+
+    @Test
+    void actionsQueuedBehindOneThatClosesThePanelNeverRun() {
+        AtomicInteger ranAfterClose = new AtomicInteger();
+        panel.queue(panel::close);
+        panel.queue(ranAfterClose::incrementAndGet);
+
+        panel.advance(0f);
+
+        assertTrue(panel.isClosing());
+        assertEquals(0, ranAfterClose.get());
+    }
 }

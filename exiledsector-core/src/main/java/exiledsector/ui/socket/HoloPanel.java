@@ -347,7 +347,7 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
             List<Runnable> actions = List.copyOf(queuedActions);
             queuedActions.clear();
             for (Runnable action : actions) {
-                if (panelRoot != null) {
+                if (panelRoot != null && !closing) {
                     I18n.forGameText(action);
                 }
             }

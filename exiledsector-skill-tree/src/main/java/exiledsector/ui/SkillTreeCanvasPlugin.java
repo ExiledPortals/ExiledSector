@@ -243,6 +243,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         if (shipParts != null) {
             shipParts.dispose();
         }
+        overReservedBanner.dispose();
     }
 
     private void switchToShip(FleetMemberAPI target) {
