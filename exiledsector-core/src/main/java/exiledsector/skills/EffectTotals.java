@@ -62,8 +62,7 @@ public final class EffectTotals {
             List<SkillTypeEffect> effects = PERMANENT.equals(duration) ? diminished(scaled.effects(), diminishingRatios) : scaled.effects();
             resolvedContributions.add(scaled.withEffects(effects));
             for (SkillTypeEffect effect : effects) {
-                boolean compounds = !PERMANENT.equals(duration) && effect.effect().isMultiplicative();
-                durationTotals.merge(effect.effect(), effect.magnitude(), compounds ? EffectTotals::compounded : Float::sum);
+                durationTotals.merge(effect.effect(), effect.magnitude(), (total, magnitude) -> combined(effect.effect(), total, magnitude));
             }
         }
         Map<SkillEffect, Float> permanentTotals = permanentTotals(totalsByDuration.getOrDefault(PERMANENT, Map.of()));
@@ -122,6 +121,10 @@ public final class EffectTotals {
         Map<SkillEffect, Float> totals = new LinkedHashMap<>();
         sums.forEach((effect, sum) -> totals.put(effect, effect.isMultiplicative() ? SkillEffect.addedMultiplier(sum) : sum));
         return totals;
+    }
+
+    public static float combined(SkillEffect effect, float firstMagnitude, float secondMagnitude) {
+        return effect.isMultiplicative() ? compounded(firstMagnitude, secondMagnitude) : firstMagnitude + secondMagnitude;
     }
 
     static float compounded(float firstMultiplier, float secondMultiplier) {

@@ -54,7 +54,7 @@ final class ModuleTreeShare {
         MODULE_BONUS_TARGETS.forEach((moduleBonus, moduleStat) -> {
             float moduleBonusTotal = parentTotals.getOrDefault(moduleBonus, 0f);
             if (moduleBonusTotal != 0f) {
-                totals.merge(moduleStat, moduleBonusTotal, Float::sum);
+                totals.merge(moduleStat, moduleBonusTotal, (total, bonus) -> EffectTotals.combined(moduleStat, total, bonus));
             }
         });
         return totals;
@@ -173,7 +173,8 @@ final class ModuleTreeShare {
             Map<SkillEffect, Float> nodeFlatScales = flatScales.getOrDefault(nodeId, Map.of());
             for (SkillTypeEffect effect : node.effects()) {
                 if (effect.effect().moduleShare().isShared()) {
-                    sums.merge(effect.effect(), effect.magnitude() * nodeFlatScales.getOrDefault(effect.effect(), 1f), Float::sum);
+                    sums.merge(effect.effect(), effect.magnitude() * nodeFlatScales.getOrDefault(effect.effect(), 1f),
+                            (total, magnitude) -> EffectTotals.combined(effect.effect(), total, magnitude));
                 } else if (AffinitySteps.isAffinity(effect.effect())) {
                     affinityTotals.merge(effect.effect(), effect.magnitude(), Float::sum);
                 }
@@ -181,7 +182,8 @@ final class ModuleTreeShare {
         }
         for (SkillTypeEffect bonus : AffinitySteps.bonuses(affinityTotals)) {
             if (bonus.effect().moduleShare().isShared()) {
-                sums.merge(bonus.effect(), bonus.magnitude() * affinityBonusRatios.getOrDefault(bonus.effect(), 1f), Float::sum);
+                sums.merge(bonus.effect(), bonus.magnitude() * affinityBonusRatios.getOrDefault(bonus.effect(), 1f),
+                        (total, magnitude) -> EffectTotals.combined(bonus.effect(), total, magnitude));
             }
         }
         Map<SkillEffect, Float> totals = EffectTotals.permanentTotals(sums);

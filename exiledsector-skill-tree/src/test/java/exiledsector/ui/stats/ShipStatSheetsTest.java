@@ -124,7 +124,7 @@ class ShipStatSheetsTest {
         SkillNode cells = new SkillNode("cells_1", new SkillType.Builder("cells", "Overcharged Cells", "a.png", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 10f))).build(), List.of("root_1"), 0f, 0f);
         SkillNode lattice = new SkillNode("lattice_1", new SkillType.Builder("lattice", "Hardened Lattice", "a.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 5f))).build(), List.of("root_1"), 0f, 0f);
+                .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 10f))).build(), List.of("root_1"), 0f, 0f);
         SkillTree.register(cells);
         SkillTree.register(lattice);
         ShipTrees.allocate(data, cells, 0);
@@ -133,8 +133,8 @@ class ShipStatSheetsTest {
         ValueRow maxFlux = row(sheetWithTree(Detail.STANDARD), StatGroup.FLUX, "Max Flux");
 
         List<SourceLine> multi = maxFlux.breakdown().sources().stream().filter(line -> line.combine() == Combine.MULTI).toList();
-        assertEquals(List.of(new SourceLine("Overcharged Cells, Hardened Lattice", Combine.MULTI, "+15%", true)), multi);
-        assertEquals("1380", maxFlux.value());
+        assertEquals(List.of(new SourceLine("Overcharged Cells, Hardened Lattice", Combine.MULTI, "+21%", true)), multi);
+        assertEquals("1452", maxFlux.value());
     }
 
     @Test

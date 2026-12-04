@@ -99,7 +99,8 @@ public class ModuleHullMod extends BaseHullMod {
     private static Map<SkillEffect, Float> moduleTotals(ModuleParent parent, ShipVariantAPI moduleVariant, List<ShipEffectSource> sources) {
         Map<SkillEffect, Float> sums = new LinkedHashMap<>();
         for (ShipEffectSource source : sources) {
-            source.moduleContributions(parent.context(), parent.resolvedTree(), moduleVariant).forEach((effect, total) -> sums.merge(effect, total, Float::sum));
+            source.moduleContributions(parent.context(), parent.resolvedTree(), moduleVariant).forEach((effect, total) ->
+                    sums.merge(effect, total, (sum, sourceTotal) -> EffectTotals.combined(effect, sum, sourceTotal)));
         }
         Map<SkillEffect, Float> totals = EffectTotals.permanentTotals(sums);
         return DamageTakenCaps.capped(totals, DamageTakenCaps.reachedBy(totals));

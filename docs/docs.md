@@ -14,8 +14,8 @@ and describe only what is built.
 
 Percent bonuses come in two kinds, and the wording tells you which. Increased and reduced bonuses to the same stat add
 together before they apply, so 20% increased damage from one node and 20% from another give 40%. More and less bonuses
-multiply with that total and with each other, except that copies of the same "more" effect from the tree add together
-first, so two nodes with 20% more damage give 40% more.
+multiply with that total and with each other, so two nodes with 20% more damage give 44% more, and two nodes with 30%
+less damage taken give 51% less.
 
 Weapon bonuses add up across every group a weapon belongs to: an all weapons bonus, an energy weapons bonus and a beam
 weapons bonus all add together on a beam. Beam flux cost is the exception, as it multiplies with energy flux cost, so

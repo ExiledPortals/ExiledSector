@@ -71,12 +71,12 @@ class NpcBonusScalingTest {
     }
 
     @Test
-    void multiplierEffectsScaleTheirCombinedTotal() {
+    void multiplierEffectsScaleEachNodeBeforeTheyCompound() {
         ShipSkillData shipData = shipWith(List.of(),
                 new SkillTypeEffect(DefenseSkillEffect.HULL_MULT, 5f),
                 new SkillTypeEffect(DefenseSkillEffect.HULL_MULT, 5f));
 
-        assertEquals(30f, magnitude(ResolvedTrees.of(shipData, HullSize.CRUISER, 3f), DefenseSkillEffect.HULL_MULT), TOLERANCE);
+        assertEquals((1.15f * 1.15f - 1f) * 100f, magnitude(ResolvedTrees.of(shipData, HullSize.CRUISER, 3f), DefenseSkillEffect.HULL_MULT), TOLERANCE);
     }
 
     @Test
@@ -92,6 +92,16 @@ class NpcBonusScalingTest {
     }
 
     @Test
+    void multiplierReductionsScaleEachNodeTowardItsLimit() {
+        ShipSkillData shipData = shipWith(List.of(),
+                new SkillTypeEffect(DefenseSkillEffect.REPAIR_TIME_MULT, -20f),
+                new SkillTypeEffect(DefenseSkillEffect.REPAIR_TIME_MULT, -20f));
+
+        assertEquals(-100f * (1f - (float) Math.pow(0.8f, 6)), magnitude(ResolvedTrees.of(shipData, HullSize.CRUISER, 3f), DefenseSkillEffect.REPAIR_TIME_MULT),
+                TOLERANCE);
+    }
+
+    @Test
     void shorterRepairTimeIsScaledAsABonusWhileLongerRepairTimeStaysAsWritten() {
         ShipSkillData shipData = shipWith(List.of(),
                 new SkillTypeEffect(DefenseSkillEffect.REPAIR_TIME_MULT, -25f),
@@ -99,7 +109,7 @@ class NpcBonusScalingTest {
 
         float scaledReduction = -100f * (1f - (float) Math.pow(0.75f, 3));
 
-        assertEquals(scaledReduction + 15f, magnitude(ResolvedTrees.of(shipData, HullSize.CRUISER, 3f), DefenseSkillEffect.REPAIR_TIME_MULT), TOLERANCE);
+        assertEquals(((1f + scaledReduction / 100f) * 1.15f - 1f) * 100f, magnitude(ResolvedTrees.of(shipData, HullSize.CRUISER, 3f), DefenseSkillEffect.REPAIR_TIME_MULT), TOLERANCE);
         assertTrue(DefenseSkillEffect.REPAIR_TIME_MULT.lowerIsBetter());
         assertFalse(DefenseSkillEffect.REPAIR_TIME_MULT.invertsDescriptionColours());
     }

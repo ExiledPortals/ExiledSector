@@ -39,7 +39,7 @@ Use "increased" and "reduced" when the value is summed with every other source o
 
 Use "more" and "less" when the value is applied as its own multiplier on top of the stat's other sources. Two sources of 10% more make 1.1 x 1.1, and each multiplies everything else.
 
-When several of our own sources of one effect are summed with each other first and the total is then applied as a single multiplier on top of the stat's outside sources (vanilla hull mods, skills, other mods), the line is still "more" or "less". Path of Exile does the same for its "more per X" modifiers. This covers the skill tree's MULT effects (`desc.mult.*`) and Star Chart sensor range.
+The skill tree's MULT effects (`desc.mult.*`) work this way: each node's magnitude multiplies with every other node's, as Starsector's own mult modifiers and Path of Exile's more/less modifiers do, even though one pooled modifier carries their product to the engine. One modifier whose value grows with a count ("more per X") is still a single multiplier. Star Chart sensor range sums its own sources first and applies the total as one multiplier on top of the stat's outside sources; that line is still "more" or "less".
 
 | Combined in code as | Positive | Negative |
 |---|---|---|

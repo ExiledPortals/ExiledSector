@@ -137,9 +137,9 @@ class ModuleTreeShareTest {
     }
 
     @Test
-    void multipliersPoolAcrossNodesAndAreFlooredBeforeTheShare() {
-        assertEquals(25f, total(totals(node(effect("FLUX_CAPACITY_MULT", 20f)), node(effect("FLUX_CAPACITY_MULT", 30f))), "FLUX_CAPACITY_MULT"), 1e-4f);
-        assertEquals(-50f, total(totals(node(effect("HULL_PERCENT", 10f), effect("ENERGY_WEAPON_DAMAGE_MULT", -80f)),
+    void multipliersCompoundAcrossNodesBeforeTheShare() {
+        assertEquals(28f, total(totals(node(effect("FLUX_CAPACITY_MULT", 20f)), node(effect("FLUX_CAPACITY_MULT", 30f))), "FLUX_CAPACITY_MULT"), 1e-4f);
+        assertEquals(-46f, total(totals(node(effect("HULL_PERCENT", 10f), effect("ENERGY_WEAPON_DAMAGE_MULT", -80f)),
                 node(effect("HULL_PERCENT", 10f), effect("ENERGY_WEAPON_DAMAGE_MULT", -60f))), "ENERGY_WEAPON_DAMAGE_MULT"), 1e-4f);
     }
 

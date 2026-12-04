@@ -86,17 +86,17 @@ class AppliedAndShownTotalsTest {
     }
 
     @Test
-    void addedMultipliersAreFlooredAtOneHundredPercentLessWhenAppliedAndShown() {
+    void lessMultipliersCompoundWhenAppliedAndShown() {
         allocate(FluxSkillEffect.FLUX_CAPACITY_MULT, -75f);
         allocate(FluxSkillEffect.FLUX_CAPACITY_MULT, -50f);
 
-        assertEquals(-100f, appliedPermanentTotals(ResolvedTrees.of(shipData, HullSize.CRUISER)).get(FluxSkillEffect.FLUX_CAPACITY_MULT),
+        assertEquals(-87.5f, appliedPermanentTotals(ResolvedTrees.of(shipData, HullSize.CRUISER)).get(FluxSkillEffect.FLUX_CAPACITY_MULT),
                 TOLERANCE);
         assertShownTotalsMatchApplied(HullSize.CRUISER, 1f);
     }
 
     @Test
-    void perDModMultipliersAddIntoOnePooledMultiplierWhenAppliedAndShown() {
+    void perDModMultipliersCompoundIntoOnePooledMultiplierWhenAppliedAndShown() {
         allocate(DefenseSkillEffect.ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD, -5f);
         allocate(DefenseSkillEffect.ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD, -5f);
         allocate(WeaponSkillEffect.WEAPON_DAMAGE_MULT_PER_DMOD, 4f);
@@ -104,8 +104,8 @@ class AppliedAndShownTotalsTest {
 
         Map<String, Float> pooled = magnitudesByModId(ResolvedTrees.of(shipData, HullSize.CRUISER));
 
-        assertEquals(-10f, pooled.get(ResolvedTree.MULTIPLIER_MOD_ID_PREFIX + "ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD"), TOLERANCE);
-        assertEquals(10f, pooled.get(ResolvedTree.MULTIPLIER_MOD_ID_PREFIX + "WEAPON_DAMAGE_MULT_PER_DMOD"), TOLERANCE);
+        assertEquals(-9.75f, pooled.get(ResolvedTree.MULTIPLIER_MOD_ID_PREFIX + "ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD"), TOLERANCE);
+        assertEquals(10.24f, pooled.get(ResolvedTree.MULTIPLIER_MOD_ID_PREFIX + "WEAPON_DAMAGE_MULT_PER_DMOD"), TOLERANCE);
         assertShownTotalsMatchApplied(HullSize.CRUISER, 1f);
     }
 

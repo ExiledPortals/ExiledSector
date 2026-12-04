@@ -56,20 +56,20 @@ class SkillTreeBonusSummaryTest {
     }
 
     @Test
-    void multipliersFromSeveralNodesAddTogetherLikeTheyApply() {
+    void multipliersFromSeveralNodesCompoundLikeTheyApply() {
         SkillType flux = small("flux", new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 2f));
         allocate("flux_1", flux);
         allocate("flux_2", flux);
 
         Summary summary = SkillTreeBonusSummary.of(data, HullSize.CRUISER);
 
-        assertTrue(texts(summary).contains(FluxSkillEffect.FLUX_CAPACITY_MULT.description(4f).plain()), texts(summary).toString());
+        assertTrue(texts(summary).contains(FluxSkillEffect.FLUX_CAPACITY_MULT.description(4.04f).plain()), texts(summary).toString());
     }
 
     @Test
     void multipliersThatCancelOutLeaveNoLine() {
-        allocate("more_1", small("more", new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 15f)));
-        allocate("less_1", small("less", new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, -15f)));
+        allocate("more_1", small("more", new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 25f)));
+        allocate("less_1", small("less", new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, -20f)));
 
         Summary summary = SkillTreeBonusSummary.of(data, HullSize.CRUISER);
 
@@ -77,14 +77,14 @@ class SkillTreeBonusSummaryTest {
     }
 
     @Test
-    void addedMultipliersStopAtOneHundredPercentLess() {
+    void lessMultipliersCompoundInsteadOfReachingOneHundredPercentLess() {
         SkillType flux = small("flux", new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, -60f));
         allocate("flux_1", flux);
         allocate("flux_2", flux);
 
         Summary summary = SkillTreeBonusSummary.of(data, HullSize.CRUISER);
 
-        assertTrue(texts(summary).contains(FluxSkillEffect.FLUX_CAPACITY_MULT.description(-100f).plain()), texts(summary).toString());
+        assertTrue(texts(summary).contains(FluxSkillEffect.FLUX_CAPACITY_MULT.description(-84f).plain()), texts(summary).toString());
     }
 
     @Test

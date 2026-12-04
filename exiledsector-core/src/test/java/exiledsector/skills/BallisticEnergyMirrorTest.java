@@ -77,14 +77,15 @@ class BallisticEnergyMirrorTest {
     }
 
     @Test
-    void mirroredMultipliersPoolWithTheBallisticOnes() {
+    void mirroredMultipliersCompoundWithTheBallisticOnes() {
         SkillEffect energyMult = weapon(WeaponStatFamily.DAMAGE, WeaponScope.ENERGY, StatMode.MULT);
         SkillEffect ballisticMult = weapon(WeaponStatFamily.DAMAGE, WeaponScope.BALLISTIC, StatMode.MULT);
 
         EffectTotals totals = EffectTotals.of(List.of(node("fafnir", FLAG), node("energy", new SkillTypeEffect(energyMult, 10f)),
                 node("ballistic", new SkillTypeEffect(ballisticMult, 10f))), 1f);
 
-        assertEquals(totals.pooledMultipliers().get(energyMult) * 2f, totals.pooledMultipliers().get(ballisticMult), 0.001f);
+        assertEquals(10f, totals.pooledMultipliers().get(energyMult), 0.001f);
+        assertEquals(21f, totals.pooledMultipliers().get(ballisticMult), 0.001f);
     }
 
     @Test

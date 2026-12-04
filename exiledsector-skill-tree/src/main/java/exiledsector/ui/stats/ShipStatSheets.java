@@ -395,13 +395,14 @@ public final class ShipStatSheets {
             for (SkillTypeEffect effect : contribution.effects()) {
                 SkillEffect breakdownEffect = breakdownEffect(line.effect(), effect.effect());
                 if (breakdownEffect != null) {
-                    amountsByEffect.merge(breakdownEffect, effect.magnitude(), Float::sum);
+                    amountsByEffect.merge(breakdownEffect, effect.magnitude(), (total, magnitude) -> EffectTotals.combined(breakdownEffect, total, magnitude));
                 }
             }
             if (!amountsByEffect.isEmpty()) {
                 String sourceName = sources.originName(contribution.origin());
                 amountsByEffect.forEach((effect, amount) -> amountsBySourceByEffect
-                        .computeIfAbsent(effect, shownEffect -> new LinkedHashMap<>()).merge(sourceName, amount, Float::sum));
+                        .computeIfAbsent(effect, shownEffect -> new LinkedHashMap<>())
+                        .merge(sourceName, amount, (total, sourceAmount) -> EffectTotals.combined(effect, total, sourceAmount)));
                 nodeIds.addAll(StatSources.nodeIds(contribution.origin()));
             }
         }
@@ -431,7 +432,7 @@ public final class ShipStatSheets {
         if (combine == Combine.MULTI && temporarySeconds == null && amountsBySource.size() > 1) {
             float totalAmount = 0f;
             for (float amount : amountsBySource.values()) {
-                totalAmount += amount;
+                totalAmount = EffectTotals.combined(effect, totalAmount, amount);
             }
             String names = String.join(Translation.text("ui.stats.sourceSeparator"), amountsBySource.keySet());
             return List.of(new SourceLine(names, combine, StatFormat.signedPercent(totalAmount), true));
