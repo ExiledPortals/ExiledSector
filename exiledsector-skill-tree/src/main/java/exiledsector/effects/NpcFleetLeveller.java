@@ -155,6 +155,20 @@ public final class NpcFleetLeveller {
         }
     }
 
+    public static int unassessedCount(CampaignFleetAPI npcFleet) {
+        if (!appliesTo(npcFleet)) {
+            return 0;
+        }
+        Map<String, String> recordsByMemberId = NpcTreeRecords.peek(npcFleet.getMemoryWithoutUpdate());
+        int unassessed = 0;
+        for (FleetMemberAPI member : npcFleet.getFleetData().getMembersListCopy()) {
+            if (!isPlayerShip(member) && !recordsByMemberId.containsKey(member.getId())) {
+                unassessed++;
+            }
+        }
+        return unassessed;
+    }
+
     static boolean appliesTo(CampaignFleetAPI fleet) {
         return isLevellable(fleet) && NpcTreeConfig.isEnabled();
     }

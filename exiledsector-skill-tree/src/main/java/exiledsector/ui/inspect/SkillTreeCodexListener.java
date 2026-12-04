@@ -60,16 +60,20 @@ public class SkillTreeCodexListener implements CodexEventListener {
         if (shipTree == null) {
             return;
         }
-        List<CodexEntryPlugin> moduleEntries = moduleEntriesOf(memberEntry);
-        SkillTreeCodexEntry treeEntry = new SkillTreeCodexEntry(SkillTreeCodexEntry.ID_PREFIX + memberEntry.getId(), treeOwner, shipTree);
+        SkillTreeCodexEntry treeEntry = linkedTreeEntry(memberEntry, treeOwner, shipTree);
         CodexDataV2.ENTRIES.put(treeEntry.getId(), treeEntry);
-        link(memberEntry, treeEntry);
-        moduleEntries.forEach(moduleEntry -> link(moduleEntry, treeEntry));
-        linkInstalledItems(treeEntry, shipTree);
         addedEntries.add(treeEntry);
     }
 
-    private static ShipTreeLookup.ShipTree treeOf(FleetMemberAPI member) {
+    static SkillTreeCodexEntry linkedTreeEntry(CodexEntryPlugin memberEntry, FleetMemberAPI treeOwner, ShipTreeLookup.ShipTree shipTree) {
+        SkillTreeCodexEntry treeEntry = new SkillTreeCodexEntry(SkillTreeCodexEntry.ID_PREFIX + memberEntry.getId(), treeOwner, shipTree);
+        link(memberEntry, treeEntry);
+        moduleEntriesOf(memberEntry).forEach(moduleEntry -> link(moduleEntry, treeEntry));
+        linkInstalledItems(treeEntry, shipTree);
+        return treeEntry;
+    }
+
+    static ShipTreeLookup.ShipTree treeOf(FleetMemberAPI member) {
         return member == null ? null : I18n.forGameText(() -> ShipTreeLookup.find(member));
     }
 
