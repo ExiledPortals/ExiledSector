@@ -1,9 +1,13 @@
 package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
+import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import org.junit.jupiter.api.Test;
+import org.lwjgl.util.vector.Vector2f;
 
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -94,5 +98,34 @@ class ShipAnchorsTest {
         when(hullSpec.getShieldSpec()).thenReturn(shieldSpec);
         when(hullSpec.getShieldType()).thenReturn(shieldType);
         return hullSpec;
+    }
+
+    @Test
+    void theEngineLinePointsAtTheWidestFlameNotBetweenFlames() {
+        List<FleetHullVisuals.EngineFlame> twinPods = List.of(flame(-50f, 20f, 10f), flame(-50f, -20f, 10f), flame(-40f, 0f, 4f));
+        List<FleetHullVisuals.EngineFlame> mainAndJets = List.of(flame(-30f, 12f, 6f), flame(-60f, 0f, 16f), flame(-30f, -12f, 6f));
+
+        assertEquals(new HullPoint(-50f * 0.9f, 20f), ShipAnchors.engineAnchor(twinPods, 80f));
+        assertEquals(new HullPoint(-60f * 0.9f, 0f), ShipAnchors.engineAnchor(mainAndJets, 80f));
+    }
+
+    @Test
+    void theFlightDeckLinePointsAtTheBayNearestTheCentre() {
+        List<WeaponSlotAPI> sideBays = List.of(bay(10f, -30f), bay(10f, 30f), bay(-60f, 0f));
+        List<WeaponSlotAPI> nearBay = List.of(bay(40f, 0f), bay(5f, -8f));
+
+        assertEquals(new HullPoint(10f, 30f), ShipAnchors.launchBayAnchor(sideBays, 40f));
+        assertEquals(new HullPoint(5f, -8f), ShipAnchors.launchBayAnchor(nearBay, 40f));
+    }
+
+    private static FleetHullVisuals.EngineFlame flame(float forward, float left, float width) {
+        return new FleetHullVisuals.EngineFlame(forward, left, 180f, width, 20f, Color.ORANGE);
+    }
+
+    private static WeaponSlotAPI bay(float forward, float left) {
+        WeaponSlotAPI slot = mock(WeaponSlotAPI.class);
+        when(slot.getWeaponType()).thenReturn(WeaponType.LAUNCH_BAY);
+        when(slot.getLocation()).thenReturn(new Vector2f(forward, left));
+        return slot;
     }
 }
