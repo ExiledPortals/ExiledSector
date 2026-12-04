@@ -1,6 +1,6 @@
 package exiledsector.ui.atlas;
 
-import com.fs.starfarer.api.Global;
+import exiledsector.CurrentDialog;
 import exiledsector.ui.BaseDialogPlugin;
 
 final class AtlasAbilityDialog extends BaseDialogPlugin {
@@ -29,7 +29,7 @@ final class AtlasAbilityDialog extends BaseDialogPlugin {
             return;
         }
         dismissed = true;
-        if (Global.getSector().getCampaignUI().getCurrentInteractionDialog() == dialog()) {
+        if (CurrentDialog.orNull() == dialog()) {
             dialog().dismiss();
         }
     }

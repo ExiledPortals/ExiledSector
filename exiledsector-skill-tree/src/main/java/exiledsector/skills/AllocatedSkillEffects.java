@@ -100,13 +100,6 @@ public final class AllocatedSkillEffects {
         return allocated.effectiveType().getVanillaHullModId() != null;
     }
 
-    public static List<SkillTypeEffect> appliedEffects(ShipSkillData data, AllocatedNode allocated, HullSize hullSize) {
-        List<SkillTypeEffect> applied = ownEffects(data, allocated, hullSize);
-        applied.addAll(subroutineEffects(data, allocated, hullSize));
-        applied.addAll(doctrineEffects(data, allocated, hullSize));
-        return applied;
-    }
-
     private static List<SkillTypeEffect> subroutineEffects(ShipSkillData data, AllocatedNode allocated, HullSize hullSize) {
         List<SkillTypeEffect> applied = new ArrayList<>();
         Item socketed = ItemStore.lookup(data.getSocketedItem(allocated.node().getId()));

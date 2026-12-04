@@ -2,6 +2,7 @@ package exiledsector.items.hull;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.ExiledSector;
+import exiledsector.ModCsv;
 import exiledsector.i18n.StyledText;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.i18n.Translation;
@@ -101,12 +102,12 @@ public final class HullItem extends Item {
     }
 
     static ItemDefinition parseDefinition(JSONObject row) {
-        String sectionId = row.optString("section", "").trim();
+        String sectionId = ModCsv.text(row, "section");
         ItemKind kind = ItemKind.byIdOrNull(sectionId);
         if (kind == null || kind.type() != ItemType.HULL_ITEM) {
             throw new IllegalArgumentException("section \"" + sectionId + "\" is not a ship section");
         }
-        String crew = row.optString(CREW_COLUMN, "").trim();
+        String crew = ModCsv.text(row, CREW_COLUMN);
         if (!crew.isEmpty() && !CREW_VALUES.contains(crew)) {
             throw new IllegalArgumentException("crew \"" + crew + "\" is not one of " + String.join(", ", CREW_VALUES));
         }

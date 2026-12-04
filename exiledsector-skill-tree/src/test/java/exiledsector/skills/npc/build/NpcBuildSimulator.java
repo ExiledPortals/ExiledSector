@@ -54,8 +54,9 @@ public final class NpcBuildSimulator {
         }
         NpcHullMods hullMods = new NpcHullMods(costs.keySet(), args.length > 7 ? csv(args[7]) : Set.of());
         NpcFreedOp freedOp = new NpcFreedOp(opCostPerNode, costs, NpcSkillTreeBuilder.MAX_NODE_COUNT);
-        NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(new NpcBuildRequest(archetype.profile(), designType, faction, hullMods,
-                freedOp, Integer.parseInt(args[3]), NpcTestAnchors.idFor(faction))), new Random(Long.parseLong(args[4])));
+        NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(NpcBuildRequestFixture.of(archetype.profile(), Integer.parseInt(args[3]))
+                .designType(designType).factionVolume(faction).hullMods(hullMods).freedOp(freedOp).factionAnchorItemId(NpcTestAnchors.idFor(faction))
+                .build()), new Random(Long.parseLong(args[4])));
         out.println(archetype.name() + ", " + designType + ", faction " + faction + ", " + args[3] + " nodes, seed " + args[4]);
         int count = 0;
         for (NpcBuildStep step : build.steps()) {

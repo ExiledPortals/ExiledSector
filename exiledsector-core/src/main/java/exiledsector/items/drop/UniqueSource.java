@@ -1,5 +1,7 @@
 package exiledsector.items.drop;
 
+import exiledsector.data.CsvRows;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -31,7 +33,6 @@ public record UniqueSource(Kind kind, String sourceId) {
         }
     }
 
-    static final String SOURCE_SEPARATOR = ";";
     static final String KIND_SEPARATOR = ":";
     private static final Pattern SOURCE_ID = Pattern.compile("[A-Za-z0-9_.-]+");
 
@@ -48,14 +49,12 @@ public record UniqueSource(Kind kind, String sourceId) {
 
     public static List<UniqueSource> parseList(String sourcesText) {
         List<UniqueSource> sources = new ArrayList<>();
-        for (String sourceText : (sourcesText == null ? "" : sourcesText).split(SOURCE_SEPARATOR)) {
-            if (!sourceText.isBlank()) {
-                UniqueSource source = parse(sourceText);
-                if (sources.contains(source)) {
-                    throw new IllegalArgumentException("source \"" + sourceText.trim() + "\" is listed more than once");
-                }
-                sources.add(source);
+        for (String sourceText : CsvRows.entries(sourcesText == null ? "" : sourcesText)) {
+            UniqueSource source = parse(sourceText);
+            if (sources.contains(source)) {
+                throw new IllegalArgumentException("source \"" + sourceText + "\" is listed more than once");
             }
+            sources.add(source);
         }
         return List.copyOf(sources);
     }

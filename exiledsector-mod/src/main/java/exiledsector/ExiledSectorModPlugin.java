@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.thoughtworks.xstream.XStream;
 import exiledsector.compat.CompatTarget;
+import exiledsector.compat.OptionalApi;
 import exiledsector.compat.GraphicsLibCompat;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.LanguageSetting;
@@ -160,6 +161,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
     public void onGameLoad(boolean newGame) {
         SectorAPI sector = Global.getSector();
         ResolvedTree.clearCache();
+        OptionalApi.resetAll();
         DamageTypeMults.restoreDefaults();
         FleetCrewLedger.discardPending();
         List<CargoAPI> savedCargoes = SavedCargo.cargoes(sector);

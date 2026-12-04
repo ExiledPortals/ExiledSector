@@ -43,7 +43,6 @@ public final class ModspecCaches {
     static final List<String> CACHE_ONLY_COLUMNS = List.of(EXCLUDED_NODES_COLUMN, NODE_COUNT_CHANCES_COLUMN, DROP_CHANCE_COLUMN,
             SALVAGE_CHANCE_COLUMN);
     static final long NODE_COUNT_SALT = 0x3C61_7A0E_D59B_2F48L;
-    private static final String LIST_SEPARATOR = ";";
     private static final Logger LOG = Logger.getLogger(ModspecCaches.class);
     private static final AtomicReference<Map<String, CacheBase>> BASES_BY_ID = new AtomicReference<>(Map.of());
 
@@ -120,7 +119,7 @@ public final class ModspecCaches {
 
     static String nodeCountProblem(String definitionId, String chancesText) {
         return isValidNodeCountChances(chancesText) ? null : definitionId + " has the node count chances \"" + chancesText
-                + "\"; expected numbers of 0 or more separated by " + LIST_SEPARATOR + ", at least one above 0";
+                + "\"; expected numbers of 0 or more separated by " + CsvRows.LIST_SEPARATOR + ", at least one above 0";
     }
 
     static boolean isValidNodeCountChances(String chancesText) {
@@ -128,7 +127,7 @@ public final class ModspecCaches {
             return false;
         }
         boolean anyAboveZero = false;
-        for (String chanceText : chancesText.split(LIST_SEPARATOR, -1)) {
+        for (String chanceText : chancesText.split(CsvRows.LIST_SEPARATOR, -1)) {
             if (!CsvRows.isValidChance(chanceText.trim()) || chanceText.isBlank()) {
                 return false;
             }
@@ -139,7 +138,7 @@ public final class ModspecCaches {
 
     static List<Float> nodeCountChances(String chancesText) {
         List<Float> chances = new ArrayList<>();
-        for (String chanceText : chancesText.split(LIST_SEPARATOR, -1)) {
+        for (String chanceText : chancesText.split(CsvRows.LIST_SEPARATOR, -1)) {
             chances.add(Float.parseFloat(chanceText.trim()));
         }
         return chances;

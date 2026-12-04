@@ -92,7 +92,7 @@ public final class CoronalHypershunt implements StarRule, AtlasRule, ContentPlac
 
     @Override
     public InteractionDialogPlugin dialogFor(AnomalyRun run, SectorEntityToken target) {
-        return STATION.holds(target) && run.holds(target) ? new HypershuntDialog() : null;
+        return STATION.dialogFor(run, target, HypershuntDialog::new);
     }
 
     @Override

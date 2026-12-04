@@ -1,6 +1,7 @@
 package exiledsector.skills.skilleffect;
 
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import exiledsector.compat.FirstFailureLog;
 import org.apache.log4j.Logger;
 
 import java.lang.invoke.MethodHandle;
@@ -9,9 +10,8 @@ import java.lang.invoke.MethodType;
 public final class HullSpecCopies {
 
     static final String CLONE = "clone";
-    private static final Logger LOG = Logger.getLogger(HullSpecCopies.class);
+    private static final FirstFailureLog FAILURES = FirstFailureLog.warnings(Logger.getLogger(HullSpecCopies.class));
     private static final PublicMethodHandles CLONERS = new PublicMethodHandles(CLONE, MethodType.methodType(Object.class));
-    private static boolean failureReported;
 
     private HullSpecCopies() {
     }
@@ -36,10 +36,6 @@ public final class HullSpecCopies {
     }
 
     private static void reportFailure(String reason, Throwable cause) {
-        if (failureReported) {
-            return;
-        }
-        failureReported = true;
-        LOG.warn("Ship hulls can't be copied (" + reason + "); weapon slots and ship systems stay as the hull has them", cause);
+        FAILURES.report("Ship hulls can't be copied (" + reason + "); weapon slots and ship systems stay as the hull has them", cause);
     }
 }

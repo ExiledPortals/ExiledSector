@@ -2,9 +2,12 @@ package exiledsector.ui.chart;
 
 import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.anomaly.AnomalyState;
 import exiledsector.charts.atlas.AtlasNames;
 import exiledsector.charts.content.ChartBossType;
 import exiledsector.charts.content.ChartContent;
+import exiledsector.charts.effect.ChartModifier;
+import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.charts.loot.ChartLootTotals;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunEffects;
@@ -70,6 +73,18 @@ class ChartInfoTextTest {
         assertFalse(key.matches(run(List.of("black_hole"))));
         run.markObjectiveComplete();
         assertFalse(key.matches(run));
+    }
+
+    @Test
+    void theKeyChangesOnceSettlingDustGathersAndTheRewardsMove() {
+        ChartRun run = run(List.of("dense_nebula"));
+        run.recordAtlasTreeLines(List.of(new AppliedEffect(ChartModifier.CHART_SETTLING_DUST_QUANTITY_PERCENT, 5f)));
+        ChartInfoText.Key key = ChartInfoText.Key.of(run);
+
+        assertTrue(key.matches(run));
+        AnomalyState.of(run, "settling_dust").put("stacks", 1);
+        assertFalse(key.matches(run));
+        assertTrue(ChartInfoText.Key.of(run).matches(run));
     }
 
     @Test

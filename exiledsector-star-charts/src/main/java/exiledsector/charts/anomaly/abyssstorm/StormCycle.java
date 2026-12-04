@@ -1,5 +1,7 @@
 package exiledsector.charts.anomaly.abyssstorm;
 
+import exiledsector.Seeds;
+
 import java.util.Random;
 
 public final class StormCycle {
@@ -22,7 +24,7 @@ public final class StormCycle {
     private boolean peakFrame;
 
     StormCycle(Random random) {
-        calmLeft = between(MIN_CALM_SECONDS, MAX_CALM_SECONDS, random);
+        calmLeft = Seeds.between(random, MIN_CALM_SECONDS, MAX_CALM_SECONDS);
     }
 
     void advance(float seconds, Random random) {
@@ -32,8 +34,8 @@ public final class StormCycle {
         } else {
             calmLeft -= seconds;
             if (calmLeft <= 0f) {
-                stormLeft = between(MIN_STORM_SECONDS, MAX_STORM_SECONDS, random);
-                calmLeft = between(MIN_CALM_SECONDS, MAX_CALM_SECONDS, random);
+                stormLeft = Seeds.between(random, MIN_STORM_SECONDS, MAX_STORM_SECONDS);
+                calmLeft = Seeds.between(random, MIN_CALM_SECONDS, MAX_CALM_SECONDS);
                 burstWait = 0f;
             }
         }
@@ -54,7 +56,7 @@ public final class StormCycle {
         if (burstWait <= 0f) {
             rising = true;
             peakFrame = true;
-            burstPeak = MIN_BURST_PEAK + (1f - MIN_BURST_PEAK) * random.nextFloat();
+            burstPeak = Seeds.between(random, MIN_BURST_PEAK, 1f);
             burstWait = MAX_BURST_WAIT_SECONDS * random.nextFloat();
         }
     }
@@ -69,9 +71,5 @@ public final class StormCycle {
 
     boolean struckThisFrame() {
         return peakFrame;
-    }
-
-    private static float between(float min, float max, Random random) {
-        return min + (max - min) * random.nextFloat();
     }
 }

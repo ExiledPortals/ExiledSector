@@ -4,7 +4,6 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.GenericPluginManagerAPI;
 import com.fs.starfarer.api.campaign.GenericPluginManagerAPI.GenericPlugin;
-import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
@@ -90,8 +89,7 @@ public final class ChartDefenderTallies implements SalvageDefenderModificationPl
     }
 
     static boolean inChartSystem(SectorEntityToken entity) {
-        LocationAPI location = entity == null ? null : entity.getContainingLocation();
-        return location != null && location.hasTag(ChartIds.SYSTEM_TAG);
+        return entity != null && ChartIds.isChartSystem(entity.getContainingLocation());
     }
 
     static SalvageDefenderModificationPlugin delegate(SDMParams p) {

@@ -20,6 +20,7 @@ import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.tags.ShipProfileFixture;
 import org.json.JSONArray;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,11 +66,11 @@ class HullUpgradeTest {
     }
 
     private static ShipProfile fit(ShieldType shieldType) {
-        return new ShipProfile(HullSize.CRUISER, shieldType, 0, Set.of(), false, 1000f, shieldType == ShieldType.PHASE);
+        return ShipProfileFixture.of(HullSize.CRUISER, shieldType).baseArmor(1000f).phaseHull(shieldType == ShieldType.PHASE).build();
     }
 
     private static ShipProfile automatedFit() {
-        return new ShipProfile(HullSize.CRUISER, ShieldType.FRONT, 0, Set.of(), false, 1000f, false, false, false, false, true);
+        return ShipProfileFixture.of(HullSize.CRUISER, ShieldType.FRONT).baseArmor(1000f).automated(true).build();
     }
 
     private ShipSkillData shipWithPoints(String shipId, int points) {
@@ -157,6 +158,21 @@ class HullUpgradeTest {
         HullUpgradeRules.unlock(otherShip, ShipSection.BRIDGE, fit(ShieldType.FRONT));
         assertFalse(HullUpgradeRules.socket(otherShip, ShipSection.BRIDGE, officer, fit(ShieldType.FRONT), ships));
         assertEquals(SocketCustody.Installation.inSection("ship", "bridge"), SocketCustody.installations(ships).get(officer.id()));
+    }
+
+    @Test
+    void aSocketRefusalNamesTheFirstRuleTheItemBreaks() {
+        ShipSkillData shipData = shipWithPoints("ship", 1);
+        HullUpgradeRules.unlock(shipData, ShipSection.BRIDGE, fit(ShieldType.FRONT));
+        Item veteran = store.add(ItemDefinitions.get("veteran"), 1L);
+        Item chip = store.add(ItemDefinitions.get("chip"), 2L);
+
+        assertEquals(HullUpgradeRules.SocketBlock.WRONG_SECTION, HullUpgradeRules.socketBlock(shipData, ShipSection.REACTOR, veteran, automatedFit()));
+        assertEquals(HullUpgradeRules.SocketBlock.WRONG_SECTION, HullUpgradeRules.socketBlock(shipData, ShipSection.BRIDGE, chip, fit(ShieldType.FRONT)));
+        assertEquals(HullUpgradeRules.SocketBlock.SECTION_LOCKED, HullUpgradeRules.socketBlock(new ShipSkillData(), ShipSection.BRIDGE, veteran,
+                automatedFit()));
+        assertEquals(HullUpgradeRules.SocketBlock.UNMET_REQUIREMENT, HullUpgradeRules.socketBlock(shipData, ShipSection.BRIDGE, veteran, automatedFit()));
+        assertNull(HullUpgradeRules.socketBlock(shipData, ShipSection.BRIDGE, veteran, fit(ShieldType.FRONT)));
     }
 
     @Test

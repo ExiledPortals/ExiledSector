@@ -14,6 +14,7 @@ import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.tags.ThemeTagLine;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -120,10 +121,10 @@ class SkillTreeNodeTooltipRendererTest {
         SkillType untagged = new SkillType.Builder("plating", "Plating", "", SkillTier.SMALL).tags(List.of("req_shields")).build();
         NodeDescription description = new NodeDescription(List.of(), List.of());
 
-        List<DescriptionLine> details = SkillTreeNodeTooltipRenderer.withThemeTagLine(description, tagged).details();
+        List<DescriptionLine> details = description.withDetail(ThemeTagLine.of(tagged.getTags())).details();
 
         assertEquals(1, details.size());
         assertEquals("<muted>Armor, Front Shield</muted>", details.get(0).text().toMarkup());
-        assertSame(description, SkillTreeNodeTooltipRenderer.withThemeTagLine(description, untagged));
+        assertSame(description, description.withDetail(ThemeTagLine.of(untagged.getTags())));
     }
 }

@@ -1,6 +1,7 @@
 package exiledsector.ui.slipstream;
 
 import exiledsector.Seeds;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.util.LineBatch;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -96,7 +97,7 @@ final class StreamParticles {
         lateral[i] = (random.nextFloat() * 2f - 1f) * LATERAL_REACH;
         float calm = Math.abs(lateral[i]) <= CALM_LATERAL ? 1f : 1f - (Math.abs(lateral[i]) - CALM_LATERAL) / (1f - CALM_LATERAL);
         float speedRoll = random.nextFloat();
-        speed[i] = stream.baseWidth() * (MIN_SPEED_WIDTHS + (MAX_SPEED_WIDTHS - MIN_SPEED_WIDTHS) * speedRoll)
+        speed[i] = stream.baseWidth() * Fade.lerp(MIN_SPEED_WIDTHS, MAX_SPEED_WIDTHS, speedRoll)
                 * (EDGE_SPEED_SHARE + (1f - EDGE_SPEED_SHARE) * calm);
         age[i] = 0f;
         life[i] = Seeds.between(random, MIN_LIFE_SECONDS, MAX_LIFE_SECONDS);
@@ -114,10 +115,10 @@ final class StreamParticles {
     }
 
     private static int mixed(float share) {
-        int alpha = Math.round(SLOW_COLOR.getAlpha() + (FAST_COLOR.getAlpha() - SLOW_COLOR.getAlpha()) * share);
-        int red = Math.round(SLOW_COLOR.getRed() + (FAST_COLOR.getRed() - SLOW_COLOR.getRed()) * share);
-        int green = Math.round(SLOW_COLOR.getGreen() + (FAST_COLOR.getGreen() - SLOW_COLOR.getGreen()) * share);
-        int blue = Math.round(SLOW_COLOR.getBlue() + (FAST_COLOR.getBlue() - SLOW_COLOR.getBlue()) * share);
+        int alpha = Math.round(Fade.lerp(SLOW_COLOR.getAlpha(), FAST_COLOR.getAlpha(), share));
+        int red = Math.round(Fade.lerp(SLOW_COLOR.getRed(), FAST_COLOR.getRed(), share));
+        int green = Math.round(Fade.lerp(SLOW_COLOR.getGreen(), FAST_COLOR.getGreen(), share));
+        int blue = Math.round(Fade.lerp(SLOW_COLOR.getBlue(), FAST_COLOR.getBlue(), share));
         return alpha << 24 | red << 16 | green << 8 | blue;
     }
 }

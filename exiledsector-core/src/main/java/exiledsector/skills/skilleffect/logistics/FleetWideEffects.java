@@ -6,6 +6,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.impl.hullmods.PhaseField;
 import exiledsector.ExiledSector;
+import exiledsector.FleetMembers;
 import exiledsector.PlayerFleet;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.shipsystem.FragmentSwarms;
@@ -62,7 +63,7 @@ public final class FleetWideEffects {
         if (playerFleet == null) {
             return;
         }
-        List<FleetMemberAPI> stayingMembers = playerFleet.getFleetData().getMembersListCopy().stream()
+        List<FleetMemberAPI> stayingMembers = FleetMembers.of(playerFleet).stream()
                 .filter(member -> !departingMemberIds.contains(member.getId())).toList();
         float totalPercent = FleetContributions.sum(stayingMembers, POST_BATTLE_SALVAGE_CONTRIBUTION_KEY);
         playerFleet.getStats().getDynamic().getStat(Stats.BATTLE_SALVAGE_MULT_FLEET)

@@ -179,22 +179,24 @@ final class SectionEditor {
     }
 
     boolean accepts(ShipSection section, Item item) {
-        return isSectionUnlocked(section) && item instanceof HullItem hullItem && hullItem.canSocketInto(section, shipEdit.currentFit());
+        return socketBlock(section, item) == null;
     }
 
     String transferRefusal(ShipSection section, Item item) {
-        if (!(item instanceof HullItem hullItem) || !hullItem.canSocketInto(section)) {
-            return Translation.msg("ui.socketStorage.transfer.noFit").arg("name", item.name()).text();
+        HullUpgradeRules.SocketBlock block = socketBlock(section, item);
+        if (block == null) {
+            return null;
         }
-        if (!isSectionUnlocked(section)) {
-            return Translation.msg("framework.transfer.locked").arg("name", item.name()).arg("type", section.displayName()).text();
-        }
-        String unmetRequirement = hullItem.unmetRequirement(shipEdit.currentFit());
-        if (unmetRequirement != null) {
-            return Translation.msg("framework.transfer.needs").arg("name", item.name())
-                    .arg("requirement", RefitSchematicTooltip.requirementText(unmetRequirement)).text();
-        }
-        return null;
+        return switch (block) {
+            case WRONG_SECTION -> Translation.msg("ui.socketStorage.transfer.noFit").arg("name", item.name()).text();
+            case SECTION_LOCKED -> Translation.msg("framework.transfer.locked").arg("name", item.name()).arg("type", section.displayName()).text();
+            case UNMET_REQUIREMENT -> Translation.msg("framework.transfer.needs").arg("name", item.name())
+                    .arg("requirement", RefitSchematicTooltip.requirementText(((HullItem) item).unmetRequirement(shipEdit.currentFit()))).text();
+        };
+    }
+
+    private HullUpgradeRules.SocketBlock socketBlock(ShipSection section, Item item) {
+        return HullUpgradeRules.socketBlock(data(), section, item, shipEdit.currentFit());
     }
 
     String patternShipName() {

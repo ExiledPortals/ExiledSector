@@ -43,10 +43,7 @@ abstract class LaunchingStation implements ContentPlacer, RunParticipant {
 
     CampaignFleetAPI place(AnomalyContentSite site) {
         Random random = site.random(PLACEMENT_SALT);
-        ChartSites.Orbit orbit = orbit(site, random);
-        if (orbit == null) {
-            throw new IllegalStateException("no clear orbit for the " + id());
-        }
+        ChartSites.Orbit orbit = AnomalyContentSite.requireClearOrbit(orbit(site, random), id());
         ChartTier tier = ChartAnomalyFleets.tier(site.tier(), site.context());
         CampaignFleetAPI station = ChartAnomalyFleets.station(factionId(), variantFor(site.tier()), tier, random);
         if (station == null) {

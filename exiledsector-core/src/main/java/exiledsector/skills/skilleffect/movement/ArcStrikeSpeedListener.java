@@ -7,9 +7,9 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
-import exiledsector.skills.skilleffect.Countdown;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.TimedBonus;
 import org.lwjgl.util.vector.Vector2f;
 
 import static exiledsector.skills.skilleffect.ScaledBonus.percent;
@@ -24,26 +24,33 @@ final class ArcStrikeSpeedListener extends ShipCombatListener implements DamageT
             percent(liveStat(MutableShipStatsAPI::getMaxSpeed), SPEED_PERCENT_KEY),
             percent(Maneuverability.target(), SPEED_PERCENT_KEY));
 
-    private final ScaledBonus.Tracker speedBurst = SPEED_BURST.tracker();
-    private final Countdown burst = new Countdown();
+    private final TimedBonus speedBurst;
 
     ArcStrikeSpeedListener(ShipAPI ownerShip) {
         super(ownerShip, MOD_ID_PREFIX);
+        speedBurst = new TimedBonus(SPEED_BURST, ownerShip.getMutableStats(), modId);
     }
 
     boolean bursting() {
-        return burst.isRunning();
+        return speedBurst.isRunning();
     }
 
     // java:S3516: the engine reads a null return as "leave the damage unchanged"; the burst starts as a side effect instead
     @SuppressWarnings("java:S3516")
     @Override
     public String modifyDamageTaken(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
-        if (param instanceof EmpArcEntityAPI && target == ownerShip && ownerIsAliveNotHulk()) {
-            burst.start(BURST_SECONDS);
-            speedBurst.apply(ownerShip.getMutableStats(), modId, 1f);
+        if (param instanceof EmpArcEntityAPI && target == ownerShip && !dealtByOwner(damage) && !cosmetic(damage) && ownerIsAliveNotHulk()) {
+            speedBurst.start(BURST_SECONDS);
         }
         return null;
+    }
+
+    private boolean dealtByOwner(DamageAPI damage) {
+        return damage.getStats() != null && damage.getStats() == ownerShip.getMutableStats();
+    }
+
+    private static boolean cosmetic(DamageAPI damage) {
+        return damage.getDamage() <= 0f && damage.getFluxComponent() <= 0f;
     }
 
     @Override
@@ -52,12 +59,9 @@ final class ArcStrikeSpeedListener extends ShipCombatListener implements DamageT
             return;
         }
         if (ownerIsAliveNotHulk()) {
-            burst.advance(amount);
+            speedBurst.advance(amount);
         } else {
-            burst.stop();
-        }
-        if (!bursting()) {
-            speedBurst.apply(ownerShip.getMutableStats(), modId, 0f);
+            speedBurst.stop();
         }
     }
 }

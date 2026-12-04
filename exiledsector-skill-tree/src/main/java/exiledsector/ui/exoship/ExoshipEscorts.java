@@ -8,6 +8,7 @@ import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.decoration.HullEngines;
+import exiledsector.ui.util.HoloShapes;
 import exiledsector.ui.util.TexturedQuadBatch;
 import exiledsector.ui.util.WobblyOrbit;
 
@@ -151,7 +152,7 @@ final class ExoshipEscorts {
     }
 
     static Pose pose(Escort escort, float centerX, float centerY, float shipLength, float atSeconds) {
-        float angle = escort.startRad() + escort.direction() * (float) (Math.PI * 2) * atSeconds / escort.secondsPerLap();
+        float angle = escort.startRad() + escort.direction() * HoloShapes.TWO_PI * atSeconds / escort.secondsPerLap();
         float orbitRadius = escort.orbitShare() * shipLength;
         WobblyOrbit.Point point = escort.orbit().locate(centerX, centerY, orbitRadius, angle, ORBIT_POINT);
         float x = point.x();

@@ -5,6 +5,7 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.Seeds;
 import exiledsector.charts.anomaly.stormfront.StormFrontTerrainPlugin;
 import exiledsector.charts.tree.AtlasBodyArt;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.atlas.AtlasBodyPainter.Lighting;
 import exiledsector.ui.atlas.AtlasBodyPainter.Placement;
@@ -241,7 +242,7 @@ final class AtlasStormPainter {
                 float share = point / (float) (ROD_BOLT_POINTS - 1);
                 boolean end = point == 0 || point == ROD_BOLT_POINTS - 1;
                 float jitter = end ? 0f : StormWeather.signedUnit(seed, slot, 10 + point) * ROD_BOLT_JITTER / ROD_BOLT_REACH;
-                GL11.glVertex2f(fromX + (toX - fromX) * share + acrossX * jitter, fromY + (toY - fromY) * share + acrossY * jitter);
+                GL11.glVertex2f(Fade.lerp(fromX, toX, share) + acrossX * jitter, Fade.lerp(fromY, toY, share) + acrossY * jitter);
             }
             GL11.glEnd();
         }

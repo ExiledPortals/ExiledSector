@@ -1,7 +1,7 @@
 package exiledsector.ui.infestation;
 
 import static exiledsector.Seeds.unitHash;
-import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
 
 final class ThreatFragmentRim {
 

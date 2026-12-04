@@ -149,7 +149,7 @@ public final class PhantomHullModEffect extends BaseHullMod implements WrappingH
     @Override
     public String getCanNotBeInstalledNowReason(ShipAPI ship, MarketAPI marketOrNull, CoreUITradeMode mode) {
         if (isPhantom(ship)) {
-            return I18n.forGameText(() -> Translation.text("hullmod.phantom.locked"));
+            return Translation.gameText("hullmod.phantom.locked");
         }
         return originalEffect.getCanNotBeInstalledNowReason(ship, marketOrNull, mode);
     }

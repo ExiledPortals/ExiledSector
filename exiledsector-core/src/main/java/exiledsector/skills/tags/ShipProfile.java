@@ -33,41 +33,6 @@ public record ShipProfile(HullSize hullSize, ShieldAPI.ShieldType shieldType, in
         weaponKinds = weaponKinds == null ? Set.of() : Set.copyOf(weaponKinds);
     }
 
-    public ShipProfile(HullSize hullSize, ShieldAPI.ShieldType shieldType, int fighterBays, Set<WeaponKind> weaponKinds,
-                       boolean flagship, float baseArmor, boolean phaseHull, boolean limitedSystemCharges, boolean onlyBuiltInWings,
-                       boolean station, boolean automated, boolean scriptedHull) {
-        this(hullSize, shieldType, fighterBays, weaponKinds, flagship, baseArmor, phaseHull, limitedSystemCharges, onlyBuiltInWings, station,
-                automated, scriptedHull, false);
-    }
-
-    public ShipProfile(HullSize hullSize, ShieldAPI.ShieldType shieldType, int fighterBays, Set<WeaponKind> weaponKinds,
-                       boolean flagship, float baseArmor, boolean phaseHull) {
-        this(hullSize, shieldType, fighterBays, weaponKinds, flagship, baseArmor, phaseHull, false);
-    }
-
-    public ShipProfile(HullSize hullSize, ShieldAPI.ShieldType shieldType, int fighterBays, Set<WeaponKind> weaponKinds,
-                       boolean flagship, float baseArmor, boolean phaseHull, boolean limitedSystemCharges) {
-        this(hullSize, shieldType, fighterBays, weaponKinds, flagship, baseArmor, phaseHull, limitedSystemCharges, false);
-    }
-
-    public ShipProfile(HullSize hullSize, ShieldAPI.ShieldType shieldType, int fighterBays, Set<WeaponKind> weaponKinds,
-                       boolean flagship, float baseArmor, boolean phaseHull, boolean limitedSystemCharges, boolean onlyBuiltInWings) {
-        this(hullSize, shieldType, fighterBays, weaponKinds, flagship, baseArmor, phaseHull, limitedSystemCharges, onlyBuiltInWings, false);
-    }
-
-    public ShipProfile(HullSize hullSize, ShieldAPI.ShieldType shieldType, int fighterBays, Set<WeaponKind> weaponKinds,
-                       boolean flagship, float baseArmor, boolean phaseHull, boolean limitedSystemCharges, boolean onlyBuiltInWings,
-                       boolean station) {
-        this(hullSize, shieldType, fighterBays, weaponKinds, flagship, baseArmor, phaseHull, limitedSystemCharges, onlyBuiltInWings, station, false);
-    }
-
-    public ShipProfile(HullSize hullSize, ShieldAPI.ShieldType shieldType, int fighterBays, Set<WeaponKind> weaponKinds,
-                       boolean flagship, float baseArmor, boolean phaseHull, boolean limitedSystemCharges, boolean onlyBuiltInWings,
-                       boolean station, boolean automated) {
-        this(hullSize, shieldType, fighterBays, weaponKinds, flagship, baseArmor, phaseHull, limitedSystemCharges, onlyBuiltInWings, station,
-                automated, false);
-    }
-
     public static ShipProfile of(FleetMemberAPI member) {
         ShipHullSpecAPI hullSpec = member.getHullSpec();
         return new ShipProfile(hullSpec.getHullSize(), FittedShipProfile.fittedShieldType(hullSpec.getShieldType(), member.getVariant()),
@@ -75,6 +40,11 @@ public record ShipProfile(HullSize hullSize, ShieldAPI.ShieldType shieldType, in
                 fittedWeaponKinds(member.getVariant()), member.isFlagship(), hullSpec.getArmorRating(),
                 hullSpec.isPhase(), ShipSystemCharges.limited(hullSpec), ShipFacts.onlyBuiltInWings(hullSpec), member.isStation(),
                 automated(member.getVariant()), scriptedHull(hullSpec), SecretsOfTheFrontierCompat.hasConcordShift(hullSpec));
+    }
+
+    public ShipProfile withShieldTypeAndFighterBays(ShieldAPI.ShieldType fittedShieldType, int fittedFighterBays) {
+        return new ShipProfile(hullSize, fittedShieldType, fittedFighterBays, weaponKinds, flagship, baseArmor, phaseHull, limitedSystemCharges,
+                onlyBuiltInWings, station, automated, scriptedHull, concordShift);
     }
 
     public boolean allowsPhaseNodes() {

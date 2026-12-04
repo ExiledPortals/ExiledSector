@@ -431,10 +431,6 @@ public class SkillType {
         return moduleShareOverride;
     }
 
-    public boolean sharesWithModules(HullSize hullSize) {
-        return sharesWithModules(hullSize, false);
-    }
-
     public boolean sharesWithModules(HullSize hullSize, boolean integrated) {
         if (moduleShareOverride == ModuleShareOverride.NONE || vanillaHullModId != null || temporaryAfterDeploymentSeconds != null) {
             return false;
@@ -459,13 +455,6 @@ public class SkillType {
     private static boolean keepsADrawbackOnTheParent(SkillTypeEffect effect) {
         return !reachesModules(effect) && !(effect.effect() instanceof StationModuleSkillEffect) && !ModuleShares.isShipMovement(effect.effect())
                 && effect.isDrawback();
-    }
-
-    public List<SkillTypeEffect> moduleSharedEffects(HullSize hullSize) {
-        if (!sharesWithModules(hullSize)) {
-            return Collections.emptyList();
-        }
-        return effectsFor(hullSize).stream().filter(effect -> effect.effect().moduleShare().isShared()).toList();
     }
 
     public ModuleShareExtent moduleShareExtent(HullSize hullSize) {

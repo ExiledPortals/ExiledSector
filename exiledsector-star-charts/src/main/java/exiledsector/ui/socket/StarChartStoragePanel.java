@@ -15,6 +15,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.ui.SkillTreeSounds;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.chart.StarChartBrowser;
+import exiledsector.ui.util.ScrollMemory;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -44,7 +45,7 @@ public final class StarChartStoragePanel extends HoloPanel {
     private static final DisassemblySelection.Texts DISASSEMBLY_TEXTS = new DisassemblySelection.Texts("chart.ui.storage.disassemblyHint",
             "chart.ui.storage.confirm.batchTitle", "chart.ui.storage.disassembledMany", false);
 
-    private enum Control {CLOSE, COMBINE, DISASSEMBLY_MODE, CONFIRM_DISASSEMBLE, CANCEL_DISASSEMBLE}
+    private enum Control {CLOSE, COMBINE, DISASSEMBLY_MODE}
 
     private record TierChip(int tier) {
     }
@@ -53,10 +54,11 @@ public final class StarChartStoragePanel extends HoloPanel {
     private final Listener storageListener;
     private final String openNotice;
     private String actionNotice;
-    private final DisassemblySelection disassembly = new DisassemblySelection(DISASSEMBLY_TEXTS);
+    private final DisassemblySelection disassembly = new DisassemblySelection(this, DISASSEMBLY_TEXTS, new DisassemblyHost());
     private UIComponentAPI headerElement;
     private UIComponentAPI controlsElement;
     private TooltipMakerAPI gridElement;
+    private int gridTier;
     private UIComponentAPI noticeElement;
     private UIComponentAPI summaryElement;
     private float controlsBottom;
@@ -80,9 +82,7 @@ public final class StarChartStoragePanel extends HoloPanel {
     public void refresh() {
         queue(() -> {
             List<Item> owned = ItemStore.ownedStarCharts();
-            if (disassembly.pending().stream().anyMatch(chart -> !owned.contains(chart))) {
-                closeDisassemblyConfirm();
-            }
+            disassembly.closeConfirmIfGone(chart -> !owned.contains(chart));
             disassembly.forget(chart -> !owned.contains(chart));
             rebuildControls();
         });
@@ -90,7 +90,7 @@ public final class StarChartStoragePanel extends HoloPanel {
 
     public boolean escape() {
         if (isConfirmOpen()) {
-            queue(this::closeDisassemblyConfirm);
+            queue(this::closeConfirm);
             return true;
         }
         if (disassembly.active()) {
@@ -135,13 +135,6 @@ public final class StarChartStoragePanel extends HoloPanel {
 
     private void handleButton(Object id) {
         if (isConfirmOpen()) {
-            if (id == Control.CONFIRM_DISASSEMBLE) {
-                List<Item> targets = disassembly.pending();
-                closeDisassemblyConfirm();
-                disassembleNow(targets, true);
-            } else if (id == Control.CANCEL_DISASSEMBLE) {
-                closeDisassemblyConfirm();
-            }
             return;
         }
         if (id == Control.CLOSE) {
@@ -149,7 +142,7 @@ public final class StarChartStoragePanel extends HoloPanel {
         } else if (id == Control.COMBINE) {
             combineSelectedTier();
         } else if (id == Control.DISASSEMBLY_MODE) {
-            disassemblyModePressed();
+            disassembly.modePressed();
         } else if (id instanceof TierChip chip) {
             browser.selectTier(chip.tier());
             rebuildControls();
@@ -196,12 +189,15 @@ public final class StarChartStoragePanel extends HoloPanel {
     }
 
     private void rebuildGrid() {
+        float restoredScroll = browser.selectedTier() == gridTier ? ScrollMemory.offsetOf(gridElement) : 0f;
+        gridTier = browser.selectedTier();
         hoverTooltip.hide();
         List<Item> shown = browser.shownCharts();
         int columns = ItemGrid.columnsFor(panelWidth);
         float gridHeight = Math.max(ItemGrid.cellSize(innerWidth(), columns), panelHeight - PAD - FOOTER_HEIGHT - GAP - gridTop);
         TooltipMakerAPI element = ItemGrid.build(panelRoot, innerWidth(), gridHeight, columns, shown, this::cellFor, emptyText());
         gridElement = replaceElement(placedComponent(gridElement), element, PAD, gridTop);
+        ScrollMemory.restore(element, restoredScroll, gridHeight);
         rebuildFooter();
         refreshOpacity();
     }
@@ -228,76 +224,39 @@ public final class StarChartStoragePanel extends HoloPanel {
         rebuildControls();
     }
 
-    private void disassemblyModePressed() {
-        if (!disassembly.active()) {
-            disassembly.enter();
-            rebuildFooter();
-        } else if (disassembly.nothingMarked()) {
-            disassembly.leave();
-            rebuildFooter();
-        } else {
-            openDisassemblyConfirm(disassembly.marked());
-        }
-    }
-
     private void chartClicked(Item chart) {
         if (isConfirmOpen()) {
             return;
         }
-        if (disassembly.active() && ctrlHeld()) {
-            queue(() -> disassembleNow(List.of(chart), false));
-        } else if (disassembly.active()) {
-            queue(() -> {
-                disassembly.toggle(chart);
-                rebuildFooter();
-            });
-        } else {
+        if (!disassembly.clicked(chart)) {
             queue(() -> storageListener.chartClicked(chart));
         }
     }
 
-    private void chartRightClicked(Item chart) {
-        if (!isConfirmOpen() && !disassembly.active()) {
-            queue(() -> openDisassemblyConfirm(List.of(chart)));
-        }
-    }
+    private final class DisassemblyHost implements DisassemblySelection.Host {
 
-    private void openDisassemblyConfirm(List<Item> targets) {
-        if (targets.isEmpty() || isConfirmOpen()) {
-            return;
+        @Override
+        public void marksChanged() {
+            rebuildFooter();
         }
-        hoverTooltip.hide();
-        disassembly.confirming(targets);
-        openConfirm(disassembly.confirmHeight(targets), element -> disassembly.writeConfirm(element, targets), "ui.socketStorage.confirm.disassemble",
-                Control.CONFIRM_DISASSEMBLE, "ui.socketStorage.confirm.cancel", Control.CANCEL_DISASSEMBLE);
-    }
 
-    private void closeDisassemblyConfirm() {
-        if (!isConfirmOpen()) {
-            return;
+        @Override
+        public void disassemble(List<Item> requested, boolean leaveMode) {
+            ItemStore store = ItemStore.starChartsIfCreated();
+            List<Item> owned = ItemStore.ownedStarCharts();
+            List<Item> targets = requested.stream().filter(owned::contains).toList();
+            if (store == null || targets.isEmpty()) {
+                return;
+            }
+            CraftingMaterials materials = playerMaterials();
+            String notice = disassembly.disassemble(targets, chart -> ItemDisassembly.disassemble(chart, materials, store), leaveMode);
+            if (notice != null) {
+                actionNotice = notice;
+            }
+            browser.reload(store.owned());
+            storageListener.disassembled();
+            rebuildControls();
         }
-        closeConfirm();
-        disassembly.confirmClosed();
-    }
-
-    private void disassembleNow(List<Item> requested, boolean leaveMode) {
-        ItemStore store = ItemStore.starChartsIfCreated();
-        List<Item> owned = ItemStore.ownedStarCharts();
-        List<Item> targets = requested.stream().filter(owned::contains).toList();
-        if (store == null || targets.isEmpty()) {
-            return;
-        }
-        CraftingMaterials materials = playerMaterials();
-        String notice = disassembly.disassemble(targets, chart -> ItemDisassembly.disassemble(chart, materials, store));
-        if (notice != null) {
-            actionNotice = notice;
-        }
-        if (leaveMode) {
-            disassembly.leave();
-        }
-        browser.reload(store.owned());
-        storageListener.disassembled();
-        rebuildControls();
     }
 
     private String footerNotice() {
@@ -339,12 +298,12 @@ public final class StarChartStoragePanel extends HoloPanel {
         return new ItemCell(chart, CELL_LOOK, new ItemCell.Listener() {
             @Override
             public void hovered(PositionAPI cellPosition) {
-                queue(() -> hoverTooltip.show(chart, chart, expanded -> cellFooter(chart, expanded), cellPosition));
+                queueHoverTooltip(() -> hoverTooltip.show(chart, chart, expanded -> cellFooter(chart, expanded), cellPosition));
             }
 
             @Override
             public void left() {
-                queue(() -> hoverTooltip.hideIfShowing(chart));
+                queueHoverLeave(chart);
             }
 
             @Override
@@ -355,7 +314,7 @@ public final class StarChartStoragePanel extends HoloPanel {
 
             @Override
             public boolean rightClicked() {
-                chartRightClicked(chart);
+                disassembly.rightClicked(chart);
                 return true;
             }
 

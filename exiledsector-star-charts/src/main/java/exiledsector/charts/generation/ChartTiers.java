@@ -8,6 +8,7 @@ import exiledsector.ModCsv;
 import exiledsector.items.drop.CraftingDrops;
 import exiledsector.items.ItemTraits;
 import exiledsector.loot.FleetLevelRange;
+import exiledsector.skills.skilleffect.render.Fade;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -93,7 +94,7 @@ public final class ChartTiers {
                 csv.problem(label, CRAFTING_RARITY_COLUMN, craftingRarity + " is below 0");
             }
             loadedExtras.put(tier, new ChartTierExtras(Math.max(0f, Math.min(MAX_COLONY_ITEM_CHANCE, colonyItemChance)),
-                    Math.max(0f, Math.min(1f, treeShare)), Math.max(0f, craftingRarity)));
+                    Fade.unit(treeShare), Math.max(0f, craftingRarity)));
         });
         return new Tiers(Map.copyOf(loaded), Map.copyOf(loadedExtras));
     }

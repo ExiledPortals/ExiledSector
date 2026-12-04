@@ -280,7 +280,7 @@ public final class StarChartLootSource implements LootSource {
 
     public static List<ItemData> techMiningCharts(SectorAPI sector, String marketId, int minedMonths, float chanceMult) {
         try {
-            Random chartRandom = Seeds.random(sector.getSeedString() + "|" + marketId + "|" + minedMonths + TECH_MINING_SEED_SUFFIX);
+            Random chartRandom = Seeds.forSector(sector, marketId + "|" + minedMonths + TECH_MINING_SEED_SUFFIX);
             return ChartDrops.forTechMining(sector, minedMonths == 0, chanceMult, chartRandom).charts();
         } catch (RuntimeException e) {
             LOG.error("[ExiledSector] Rolling Star Chart tech mining finds failed", e);

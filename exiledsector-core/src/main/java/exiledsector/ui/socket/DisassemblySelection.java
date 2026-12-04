@@ -26,19 +26,30 @@ public final class DisassemblySelection {
     public record Texts(String hintKey, String batchTitleKey, String disassembledManyKey, boolean warnsAboutUniques) {
     }
 
+    public interface Host {
+
+        void marksChanged();
+
+        void disassemble(List<Item> requested, boolean leaveMode);
+    }
+
     static final Texts ITEM_TEXTS = new Texts("ui.socketStorage.disassemblyHint", "ui.socketStorage.confirm.batchTitle",
             "ui.socketStorage.disassembledMany", true);
     private static final float CONFIRM_HEIGHT = 130f;
     private static final float BATCH_CONFIRM_HEIGHT = 170f;
     private static final float BUTTON_TEXT_PADDING = 30f;
 
+    private final HoloPanel panel;
     private final Texts texts;
+    private final Host host;
     private final Set<Item> marked = new LinkedHashSet<>();
-    private List<Item> pending = List.of();
+    private List<Item> confirming = List.of();
     private boolean active;
 
-    public DisassemblySelection(Texts texts) {
+    DisassemblySelection(HoloPanel panel, Texts texts, Host host) {
+        this.panel = panel;
         this.texts = texts;
+        this.host = host;
     }
 
     public boolean active() {
@@ -80,23 +91,74 @@ public final class DisassemblySelection {
         marked.removeAll(gone);
     }
 
-    public List<Item> pending() {
-        return pending;
+    public void modePressed() {
+        if (!active) {
+            enter();
+            host.marksChanged();
+        } else if (marked.isEmpty()) {
+            leave();
+            host.marksChanged();
+        } else {
+            confirm(marked());
+        }
     }
 
-    public void confirming(List<Item> targets) {
-        pending = List.copyOf(targets);
+    public boolean clicked(Item item) {
+        if (!active) {
+            return false;
+        }
+        if (HoloPanel.ctrlHeld()) {
+            panel.queue(() -> host.disassemble(List.of(item), false));
+        } else {
+            panel.queue(() -> {
+                toggle(item);
+                host.marksChanged();
+            });
+        }
+        return true;
     }
 
-    public void confirmClosed() {
-        pending = List.of();
+    public void rightClicked(Item item) {
+        if (!panel.isConfirmOpen() && !active) {
+            panel.queue(() -> confirm(List.of(item)));
+        }
     }
 
-    public float confirmHeight(List<Item> targets) {
+    List<Item> confirming() {
+        return confirming;
+    }
+
+    void confirm(List<Item> targets) {
+        if (targets.isEmpty() || panel.isConfirmOpen()) {
+            return;
+        }
+        List<Item> confirmed = List.copyOf(targets);
+        confirming = confirmed;
+        panel.openConfirm(confirmHeight(confirmed), element -> writeConfirm(element, confirmed), "ui.socketStorage.confirm.disassemble",
+                "ui.socketStorage.confirm.cancel", () -> host.disassemble(confirmed, true), () -> confirming = List.of());
+    }
+
+    public void closeConfirmIfGone(Predicate<Item> gone) {
+        if (confirming.stream().anyMatch(gone)) {
+            panel.closeConfirm();
+        }
+    }
+
+    public void refreshConfirm(Predicate<Item> gone) {
+        if (confirming.stream().anyMatch(gone)) {
+            panel.closeConfirm();
+        } else if (!confirming.isEmpty()) {
+            List<Item> targets = confirming;
+            panel.closeConfirm();
+            confirm(targets);
+        }
+    }
+
+    private static float confirmHeight(List<Item> targets) {
         return targets.size() == 1 ? CONFIRM_HEIGHT : BATCH_CONFIRM_HEIGHT;
     }
 
-    public void writeConfirm(TooltipMakerAPI element, List<Item> targets) {
+    private void writeConfirm(TooltipMakerAPI element, List<Item> targets) {
         int totalFeedstock = feedstockOf(targets);
         if (targets.size() == 1) {
             Item item = targets.get(0);
@@ -161,7 +223,7 @@ public final class DisassemblySelection {
         return Translation.msg("ui.socketStorage.cell.disassemble").count(partCount).arg("count", partCount).styled();
     }
 
-    public String disassemble(List<Item> targets, ToIntFunction<Item> disassembler) {
+    public String disassemble(List<Item> targets, ToIntFunction<Item> disassembler, boolean leaveMode) {
         int totalFeedstock = 0;
         int disassembledCount = 0;
         Item lastDisassembled = null;
@@ -174,6 +236,9 @@ public final class DisassemblySelection {
             }
         }
         marked.removeAll(targets);
+        if (leaveMode) {
+            leave();
+        }
         if (disassembledCount == 1) {
             return Translation.msg("ui.socketStorage.disassembled").count(totalFeedstock).arg("name", lastDisassembled.name()).arg("count", totalFeedstock)
                     .text();

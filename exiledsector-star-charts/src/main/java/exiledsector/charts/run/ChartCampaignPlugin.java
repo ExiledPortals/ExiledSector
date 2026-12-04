@@ -1,15 +1,14 @@
 package exiledsector.charts.run;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.PluginPick;
 import com.fs.starfarer.api.campaign.BaseCampaignPlugin;
 import com.fs.starfarer.api.campaign.BattleCreationPlugin;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CampaignPlugin;
 import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
-import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.ReputationActionResponsePlugin;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
+import exiledsector.PlayerFleet;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.phasing.PhaseGateDialog;
@@ -57,8 +56,7 @@ public class ChartCampaignPlugin extends BaseCampaignPlugin {
     }
 
     static boolean playerInChart() {
-        CampaignFleetAPI playerFleet = Global.getSector() == null ? null : Global.getSector().getPlayerFleet();
-        LocationAPI location = playerFleet == null ? null : playerFleet.getContainingLocation();
-        return location != null && location.hasTag(ChartIds.SYSTEM_TAG);
+        CampaignFleetAPI playerFleet = PlayerFleet.orNull();
+        return playerFleet != null && ChartIds.isChartSystem(playerFleet.getContainingLocation());
     }
 }

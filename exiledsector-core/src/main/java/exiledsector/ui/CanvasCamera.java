@@ -66,7 +66,7 @@ public class CanvasCamera {
         followSeconds += amount;
         float progress = Math.min(1f, followSeconds / FOLLOW_SETTLE_SECONDS);
         float eased = Fade.smooth(progress);
-        centreOn(followStartX + (treeX - followStartX) * eased + followNudgeX, followStartY + (treeY - followStartY) * eased + followNudgeY);
+        centreOn(Fade.lerp(followStartX, treeX, eased) + followNudgeX, Fade.lerp(followStartY, treeY, eased) + followNudgeY);
     }
 
     public void advanceZoom(float amount) {

@@ -36,6 +36,10 @@ public final class CombatQueries {
         return ship.isAlive() && !ship.isHulk();
     }
 
+    public static boolean isWholeShip(ShipAPI ship) {
+        return !ship.isFighter() && ship.getParentStation() == null;
+    }
+
     public static float hardFluxShieldPierceChance(ShipAPI target) {
         return target.getHardFluxLevel() * target.getMutableStats().getDynamic().getValue(Stats.SHIELD_PIERCED_MULT);
     }

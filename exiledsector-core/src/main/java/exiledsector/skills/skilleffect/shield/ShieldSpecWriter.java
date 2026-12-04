@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.shield;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShieldSpecAPI;
+import exiledsector.compat.FirstFailureLog;
 import exiledsector.skills.skilleffect.PublicMethodHandles;
 import org.apache.log4j.Logger;
 
@@ -10,12 +11,11 @@ import java.lang.invoke.MethodType;
 
 final class ShieldSpecWriter {
 
-    private static final Logger LOG = Logger.getLogger(ShieldSpecWriter.class);
+    private static final FirstFailureLog FAILURES = FirstFailureLog.warnings(Logger.getLogger(ShieldSpecWriter.class));
     private static final PublicMethodHandles TYPE_SETTERS = new PublicMethodHandles("setType", MethodType.methodType(void.class, ShieldType.class));
     private static final PublicMethodHandles ARC_SETTERS = floatSetters("setArc");
     private static final PublicMethodHandles UPKEEP_SETTERS = floatSetters("setUpkeepCost");
     private static final PublicMethodHandles EFFICIENCY_SETTERS = floatSetters("setFluxPerDamageAbsorbed");
-    private static boolean failureReported;
 
     private ShieldSpecWriter() {
     }
@@ -56,10 +56,6 @@ final class ShieldSpecWriter {
     }
 
     private static void reportFailure(String reason, Throwable cause) {
-        if (failureReported) {
-            return;
-        }
-        failureReported = true;
-        LOG.warn("Ship shields can't be rewritten (" + reason + "); phase ships keep their phase cloak", cause);
+        FAILURES.report("Ship shields can't be rewritten (" + reason + "); phase ships keep their phase cloak", cause);
     }
 }

@@ -65,8 +65,9 @@ class NpcGenerationDataTest {
                 for (int count : NODE_COUNTS) {
                     String designType = DESIGN_TYPES.get(combination++ % DESIGN_TYPES.size());
                     String label = archetype.name() + " / " + designType + " / " + faction + " / " + count;
-                    NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(new NpcBuildRequest(archetype.profile(), designType, faction,
-                            NpcHullMods.NONE, NpcFreedOp.NONE, count, NpcTestAnchors.idFor(faction))), new Random(label.hashCode()));
+                    NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(NpcBuildRequestFixture.of(archetype.profile(), count)
+                            .designType(designType).factionVolume(faction).factionAnchorItemId(NpcTestAnchors.idFor(faction)).build()),
+                            new Random(label.hashCode()));
                     check(label, build, archetype, faction, problems);
                     long charged = build.steps().stream().filter(NpcBuildStep::isCharged).count();
                     if (charged != count) {
@@ -85,8 +86,8 @@ class NpcGenerationDataTest {
         for (Archetype archetype : NpcArchetypes.ALL) {
             for (String designType : DESIGN_TYPES) {
                 String label = archetype.name() + " / " + designType;
-                NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(new NpcBuildRequest(archetype.profile(), designType, null,
-                        NpcHullMods.NONE, NpcFreedOp.NONE, 30, null)), new Random(label.hashCode()));
+                NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(NpcBuildRequestFixture.of(archetype.profile(), 30)
+                        .designType(designType).build()), new Random(label.hashCode()));
                 ShipSkillData data = build.shipData();
                 SkillNode root = SkillTree.get(ShipTrees.resolveStartingRootId(data));
                 Set<String> rootEffects = new TreeSet<>();
@@ -125,8 +126,9 @@ class NpcGenerationDataTest {
         for (Archetype archetype : NpcArchetypes.ALL) {
             for (int count : NODE_COUNTS) {
                 String label = archetype.name() + " / hullmods " + removable + " / " + count;
-                NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(new NpcBuildRequest(archetype.profile(), "Midline", null,
-                        new NpcHullMods(removable, Set.of()), new NpcFreedOp(OP_PER_NODE, costs, NpcSkillTreeBuilder.MAX_NODE_COUNT), count)),
+                NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(NpcBuildRequestFixture.of(archetype.profile(), count)
+                        .designType("Midline").hullMods(new NpcHullMods(removable, Set.of()))
+                        .freedOp(new NpcFreedOp(OP_PER_NODE, costs, NpcSkillTreeBuilder.MAX_NODE_COUNT)).build()),
                         new Random(label.hashCode()));
                 check(label, build, archetype, null, problems);
                 long charged = build.steps().stream().filter(NpcBuildStep::isCharged).count();

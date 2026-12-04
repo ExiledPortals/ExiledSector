@@ -1,11 +1,10 @@
 package exiledsector.effects;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.CurrentDialog;
 import exiledsector.PlayerFleet;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Message;
@@ -80,11 +79,10 @@ public final class CombatXpAward {
     }
 
     private static void report(CombatXpReport report) {
-        InteractionDialogAPI dialog = Global.getSector().getCampaignUI().getCurrentInteractionDialog();
-        if (dialog == null || dialog.getTextPanel() == null) {
+        TextPanelAPI textPanel = CurrentDialog.textPanelOrNull();
+        if (textPanel == null) {
             return;
         }
-        TextPanelAPI textPanel = dialog.getTextPanel();
         textPanel.setFontSmallInsignia();
         VanillaText.addPara(textPanel, Translation.styled("combat.xp.header"), Misc.getBasePlayerColor());
         textPanel.setFontInsignia();

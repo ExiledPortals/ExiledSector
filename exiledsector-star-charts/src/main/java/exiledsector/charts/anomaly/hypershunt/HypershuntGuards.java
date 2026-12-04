@@ -8,7 +8,6 @@ import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropData;
-import exiledsector.i18n.Translation;
 import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
@@ -45,8 +44,7 @@ public final class HypershuntGuards {
         if (guards == null) {
             return null;
         }
-        guards.setName(Translation.gameText("chart.anomaly.coronal_hypershunt.guards.name"));
-        guards.setNoFactionInName(true);
+        ChartAnomalyFleets.named(guards, "chart.anomaly.coronal_hypershunt.guards.name");
         hideDetails(guards);
         omegaDrops().forEach(guards::addDropRandom);
         return guards;

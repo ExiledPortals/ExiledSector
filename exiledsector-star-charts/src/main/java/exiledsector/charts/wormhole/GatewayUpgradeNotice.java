@@ -5,6 +5,7 @@ import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.skills.skilleffect.TickTimer;
 
 import java.util.List;
 
@@ -12,7 +13,7 @@ final class GatewayUpgradeNotice implements EveryFrameScript {
 
     private static final float CHECK_SECONDS = 0.5f;
 
-    private float sinceCheck;
+    private final TickTimer checkTimer = new TickTimer(CHECK_SECONDS);
     private boolean done;
 
     @Override
@@ -27,11 +28,9 @@ final class GatewayUpgradeNotice implements EveryFrameScript {
 
     @Override
     public void advance(float amount) {
-        sinceCheck += amount;
-        if (done || sinceCheck < CHECK_SECONDS) {
+        if (done || !checkTimer.advance(amount)) {
             return;
         }
-        sinceCheck = 0f;
         SectorAPI sector = Global.getSector();
         if (sector == null || !canShow(sector)) {
             return;

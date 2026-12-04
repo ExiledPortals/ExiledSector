@@ -281,6 +281,7 @@ final class AtlasTreeView {
         Arrays.fill(wheelAllocated, 0);
         for (Body body : bodies.bodies()) {
             allocated[body.index()] = states.allocated(body.nodeId());
+            lightings[body.index()] = lightingOf(body, states);
             int centre = wheelCentreOf(body);
             if (allocated[body.index()] && centre != AtlasTreeBodies.NO_WHEEL) {
                 wheelAllocated[centre]++;
@@ -387,6 +388,13 @@ final class AtlasTreeView {
         return SPIN_DEGREES_PER_SECOND * share * body.art().spinRate() * (body.index() % 2 == 0 ? 1f : -1f);
     }
 
+    private AtlasBodyPainter.Lighting lightingOf(Body body, States states) {
+        if (allocated[body.index()]) {
+            return AtlasBodyPainter.Lighting.LIT;
+        }
+        return states.allocatable(body.nodeId()) ? AtlasBodyPainter.Lighting.AVAILABLE : AtlasBodyPainter.Lighting.DULL;
+    }
+
     private void renderBody(TreeViewport viewport, Body body, States states, float seconds, float sceneAlpha) {
         int index = body.index();
         float alpha = sceneAlpha * states.emphasis(body.nodeId());
@@ -397,10 +405,8 @@ final class AtlasTreeView {
             return;
         }
         boolean lit = allocated[index];
-        boolean available = !lit && states.allocatable(body.nodeId());
-        AtlasBodyPainter.Lighting lighting = lit ? AtlasBodyPainter.Lighting.LIT
-                : available ? AtlasBodyPainter.Lighting.AVAILABLE : AtlasBodyPainter.Lighting.DULL;
-        lightings[index] = lighting;
+        AtlasBodyPainter.Lighting lighting = lightings[index];
+        boolean available = lighting == AtlasBodyPainter.Lighting.AVAILABLE;
         float heading = body.art().heading();
         float spin = spinSeeds[index] + seconds * spinSpeed(body);
         AtlasBodyPainter.Placement placement = new AtlasBodyPainter.Placement(screenX, screenY, screenRadius * bodyShares[index], heading, spin,

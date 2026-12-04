@@ -61,6 +61,22 @@ public final class HullPatternRules {
         return HullPatterns.get().delete(pattern);
     }
 
+    public static boolean moveShip(String fromShipId, String toShipId) {
+        HullPatterns patterns = HullPatterns.get();
+        HullPattern owned = patterns.ofPatternShip(fromShipId);
+        HullPattern followed = patterns.ofFollower(fromShipId);
+        if (!patterns.moveShip(fromShipId, toShipId)) {
+            return false;
+        }
+        if (owned != null) {
+            HullPatternActivity.markFollowersForStatUpdate(owned);
+        }
+        if (followed != null) {
+            HullPatternActivity.markFollowersForStatUpdate(followed);
+        }
+        return true;
+    }
+
     public static ShipSections.UnlockedSection patternSection(List<ShipSections.UnlockedSection> patternSections, ShipSection section) {
         for (ShipSections.UnlockedSection unlocked : patternSections) {
             if (unlocked.section() == section) {

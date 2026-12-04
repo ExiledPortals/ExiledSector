@@ -37,6 +37,7 @@ import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.table.BuiltInTable;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
+import exiledsector.skills.skilleffect.render.Fade;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -83,7 +84,7 @@ public final class ChartAnomalies {
             biomes = biomes == null ? Set.of() : Set.copyOf(biomes);
             insertable = insertable && !replacesStar && biomes.isEmpty();
             effects = effects == null ? List.of() : List.copyOf(effects);
-            openingChance = Float.isFinite(openingChance) && !replacesStar && biomes.isEmpty() ? Math.max(0f, Math.min(1f, openingChance)) : 0f;
+            openingChance = Float.isFinite(openingChance) && !replacesStar && biomes.isEmpty() ? Fade.unit(openingChance) : 0f;
         }
 
         public Definition(String id, float weight, int minTier, int maxTier, String requiredMod, String icon, boolean insertable,

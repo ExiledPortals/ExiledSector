@@ -1,5 +1,8 @@
 package exiledsector.charts.atlas;
 
+import static exiledsector.skills.skilleffect.render.Fade.lerp;
+import static exiledsector.skills.skilleffect.render.Fade.smooth;
+
 public final class AtlasNoise {
 
     private AtlasNoise() {
@@ -21,13 +24,5 @@ public final class AtlasNoise {
 
     private static float corner(long seed, long salt, int x, int y) {
         return (float) AtlasHash.unit(AtlasHash.of(seed, salt, x, y));
-    }
-
-    private static float smooth(float fraction) {
-        return fraction * fraction * (3f - 2f * fraction);
-    }
-
-    private static float lerp(float from, float to, float fraction) {
-        return from + (to - from) * fraction;
     }
 }

@@ -15,7 +15,8 @@ record StatReading(float base, float value, float flat, float factor, List<Modif
     enum Kind {
         FLAT,
         PERCENT,
-        MULT
+        MULT,
+        FIXED
     }
 
     record Modifier(String modId, Kind kind, float value, String desc, int pool) {
@@ -33,6 +34,10 @@ record StatReading(float base, float value, float flat, float factor, List<Modif
     static StatReading of(StatBonus bonus, float base) {
         return new StatReading(base, bonus.computeEffective(base), bonus.getFlatBonus(), bonus.getBonusMult(),
                 modifiers(bonus.getFlatBonuses(), bonus.getPercentBonuses(), bonus.getMultBonuses(), 0));
+    }
+
+    static StatReading fixed(float base, float fixedValue, String modId) {
+        return new StatReading(base, fixedValue, fixedValue - base, 1f, List.of(new Modifier(modId, Kind.FIXED, fixedValue, null, 0)));
     }
 
     static StatReading scaled(float base, List<MutableStat> factors) {

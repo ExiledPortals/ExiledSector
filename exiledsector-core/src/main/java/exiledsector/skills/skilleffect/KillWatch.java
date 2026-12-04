@@ -27,7 +27,7 @@ public final class KillWatch implements DamageListener {
     }
 
     public static boolean countsAsKill(ShipAPI killer, ShipAPI victim) {
-        return !victim.isHulk() && !victim.isFighter() && victim.getParentStation() == null && CombatQueries.isHostile(killer, victim);
+        return !victim.isHulk() && CombatQueries.isWholeShip(victim) && CombatQueries.isHostile(killer, victim);
     }
 
     @Override

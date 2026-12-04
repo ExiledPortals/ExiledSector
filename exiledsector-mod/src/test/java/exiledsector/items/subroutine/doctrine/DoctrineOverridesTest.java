@@ -16,6 +16,7 @@ import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.items.subroutine.SubroutineRadius;
 import exiledsector.items.subroutine.UniqueSubroutineRadii;
 import exiledsector.skills.ShipFacts;
+import exiledsector.skills.ShipFactsFixture;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.effects.DoctrineRevertConflicts;
@@ -248,13 +249,13 @@ class DoctrineOverridesTest {
         SkillType capitalOnly = type(firstChoice, SkillTier.NOTABLE, "ARMOR_PERCENT", 10f).requiredHullSizes(EnumSet.of(HullSize.CAPITAL_SHIP)).build();
         SkillTree.registerType(capitalOnly);
         ShipSkillData data = shipWith(REWRITE, seed, nearNotable);
-        DoctrineOverrides.bindShipFacts(data, () -> new ShipFacts(HullSize.FRIGATE, ShieldType.FRONT, false, 100f, hullModId -> false));
+        DoctrineOverrides.bindShipFacts(data, () -> ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build());
 
         String replacement = nearNotable.resolveEffectiveType(data).getId();
         assertNotEquals(firstChoice, replacement);
         assertTrue(NOTABLE_POOL.contains(replacement));
 
-        DoctrineOverrides.bindShipFacts(data, () -> new ShipFacts(HullSize.CAPITAL_SHIP, ShieldType.FRONT, false, 100f, hullModId -> false));
+        DoctrineOverrides.bindShipFacts(data, () -> ShipFactsFixture.of(HullSize.CAPITAL_SHIP, ShieldType.FRONT).baseArmor(100f).build());
         assertEquals(firstChoice, nearNotable.resolveEffectiveType(data).getId());
     }
 
@@ -315,7 +316,7 @@ class DoctrineOverridesTest {
     }
 
     private AllocationCheck frigateGate(ShipSkillData data) {
-        ShipFacts frigate = new ShipFacts(HullSize.FRIGATE, ShieldType.FRONT, false, 100f, hullModId -> false);
+        ShipFacts frigate = ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build();
         DoctrineOverrides.bindShipFacts(data, () -> frigate);
         return new AllocationCheck(data, SkillTree.topology(), socket.getId(), new AllocationCheck.Budget(100, 1, 100),
                 NodeEligibility.Context.of(data, frigate, null));
@@ -366,7 +367,7 @@ class DoctrineOverridesTest {
         ShipSkillData data = shipWith(REWRITE, 14L);
         frigateGate(data);
         ShipTrees.allocate(data, capitalOnly, null, 0);
-        ShipFacts frigate = new ShipFacts(HullSize.FRIGATE, ShieldType.FRONT, false, 100f, hullModId -> false);
+        ShipFacts frigate = ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build();
 
         assertTrue(DoctrineRevertRelease.release(data, frigate, SkillTree.topology(), socket.getId()).nodeIds().isEmpty());
         assertTrue(data.isAllocated(capitalOnly.getId()));
@@ -388,7 +389,7 @@ class DoctrineOverridesTest {
         ShipTrees.allocate(data, first, null, 0);
         ShipTrees.allocate(data, second, null, 0);
         assertEquals(Set.of(first.getId(), second.getId()), data.getReplacementAllocatedNodeIds());
-        ShipFacts frigate = new ShipFacts(HullSize.FRIGATE, ShieldType.FRONT, false, 100f, hullModId -> false);
+        ShipFacts frigate = ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build();
 
         data.unsocketItem(socket.getId());
 
@@ -401,7 +402,7 @@ class DoctrineOverridesTest {
         ShipSkillData data = shipWith(REWRITE, 14L);
         frigateGate(data);
         ShipTrees.allocate(data, nearNotable, null, 0);
-        ShipFacts frigate = new ShipFacts(HullSize.FRIGATE, ShieldType.FRONT, false, 100f, hullModId -> false);
+        ShipFacts frigate = ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build();
 
         data.unsocketItem(socket.getId());
 
@@ -425,7 +426,7 @@ class DoctrineOverridesTest {
         assertNull(DoctrineOverrides.rewrite(data, farNotable.getId()));
 
         List<SkillTypeEffect> added = DoctrineOverrides.addedEffects(data, nearNotable, HullSize.CRUISER);
-        List<SkillTypeEffect> applied = AllocatedSkillEffects.appliedEffects(data, new AllocatedNode(nearNotable, nearNotable.resolveEffectiveType(data)),
+        List<SkillTypeEffect> applied = AllocatedSkillEffects.treeEffects(data, new AllocatedNode(nearNotable, nearNotable.resolveEffectiveType(data)),
                 HullSize.CRUISER);
         assertTrue(applied.containsAll(added));
         for (SkillTypeEffect effect : added) {

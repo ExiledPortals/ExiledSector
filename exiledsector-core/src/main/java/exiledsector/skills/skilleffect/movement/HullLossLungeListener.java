@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.skills.skilleffect.Countdown;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.TimedBonus;
 
 import java.util.function.Predicate;
 
@@ -23,10 +24,9 @@ final class HullLossLungeListener extends ShipCombatListener implements Advancea
             percent(liveStat(MutableShipStatsAPI::getMaxSpeed), SPEED_PERCENT_KEY),
             percent(Maneuverability.target(), SPEED_PERCENT_KEY));
 
-    private final ScaledBonus.Tracker speedBurst = SPEED_BURST.tracker();
+    private final TimedBonus speedBurst;
     private final Predicate<ShipAPI> mantleLunging;
     private float highestHullLevel = Float.NaN;
-    private final Countdown burst = new Countdown();
     private final Countdown cooldown = new Countdown();
 
     HullLossLungeListener(ShipAPI ownerShip) {
@@ -36,19 +36,20 @@ final class HullLossLungeListener extends ShipCombatListener implements Advancea
     HullLossLungeListener(ShipAPI ownerShip, Predicate<ShipAPI> mantleLunging) {
         super(ownerShip, MOD_ID_PREFIX);
         this.mantleLunging = mantleLunging;
+        speedBurst = new TimedBonus(SPEED_BURST, ownerShip.getMutableStats(), modId);
     }
 
     boolean bursting() {
-        return burst.isRunning();
+        return speedBurst.isRunning();
     }
 
     @Override
     public void advance(float amount) {
         if (!ownerIsAliveNotHulk()) {
-            endBurst();
+            speedBurst.stop();
             return;
         }
-        advanceBurst(amount);
+        speedBurst.advance(amount);
         if (cooldown.isRunning()) {
             cooldown.advance(amount);
             return;
@@ -62,23 +63,7 @@ final class HullLossLungeListener extends ShipCombatListener implements Advancea
 
     private void startBurst(float hullLevel) {
         highestHullLevel = hullLevel;
-        burst.start(BURST_SECONDS);
+        speedBurst.start(BURST_SECONDS);
         cooldown.start(COOLDOWN_SECONDS);
-        speedBurst.apply(ownerShip.getMutableStats(), modId, 1f);
-    }
-
-    private void advanceBurst(float amount) {
-        if (!bursting()) {
-            return;
-        }
-        burst.advance(amount);
-        if (!bursting()) {
-            endBurst();
-        }
-    }
-
-    private void endBurst() {
-        burst.stop();
-        speedBurst.apply(ownerShip.getMutableStats(), modId, 0f);
     }
 }

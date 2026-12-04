@@ -89,6 +89,26 @@ public final class HullPatterns {
         return pattern;
     }
 
+    boolean moveShip(String fromShipId, String toShipId) {
+        if (fromShipId == null || toShipId == null || fromShipId.equals(toShipId)) {
+            return false;
+        }
+        boolean moved = false;
+        HullPattern owned = ofPatternShip(fromShipId);
+        if (owned != null && ofPatternShip(toShipId) == null) {
+            owned.movePatternShip(toShipId);
+            moved = true;
+        }
+        HullPattern followed = ofFollower(fromShipId);
+        if (followed != null && ofFollower(toShipId) == null) {
+            moved |= followed.moveFollower(fromShipId, toShipId);
+        }
+        if (moved) {
+            markChanged();
+        }
+        return moved;
+    }
+
     public boolean delete(HullPattern pattern) {
         if (pattern == null || patternsByHullType.get(pattern.hullType()) != pattern) {
             return false;

@@ -9,13 +9,9 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.effects.OpReserveParity;
-import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.effects.PhantomConflictWatch;
-import exiledsector.effects.FluxReservationWarning;
 import exiledsector.effects.ModuleTrees;
-import exiledsector.effects.SkillTreeHullMod;
-import exiledsector.persistence.ShipRecords;
 import exiledsector.effects.ShipTreeSync;
 import exiledsector.items.Item;
 import exiledsector.items.custody.SocketCustody;
@@ -82,11 +78,9 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     private final InfestationEffects infestationEffects = new InfestationEffects();
     private DoctrineLayer shownInfestationLayer;
     private InfestedDoctrine shownInfestation;
-    private final OverReservedBanner overReservedBanner = new OverReservedBanner();
+    private final OverReservedBanner overReservedBanner = new OverReservedBanner(new OverReservedPlacement());
     private final FleetMemberAPI member;
     private final ShipVariantAPI variant;
-    private int overReservedRevision = -1;
-    private StyledText overReservedWarning;
     private final TreeAllocationSession treeSession;
     private final SkillTreeNodeDrawer nodeDrawer;
     private final SkillTreeStatPanel statPanel;
@@ -344,7 +338,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         schematicButtons.advance(amount);
         socketPlacement.advance(amount, mode.closesStorage());
         statPanel.refresh(treeSession.budget(), treeSession.statsRevision());
-        refreshOverReservedBanner(amount);
+        overReservedBanner.update(amount, treeSession.takeReservationRefusal(), treeSession.statsRevision(), member, variant);
         statPanel.advance(amount);
         nodeSearch.setStatFocus(statPanel.hoveredNodeIds());
         chrome.advanceVisibility(amount, mode, hyperspaceMode.chromeAlpha(), hyperspaceMode.treeAlpha());
@@ -523,6 +517,8 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
             event.consume();
         } else if (mode != CanvasMode.MODAL && TooltipExpansion.isToggle(event)) {
             TooltipExpansion.toggle();
+            event.consume();
+        } else if (pressesOverReservedBanner(event, mode)) {
             event.consume();
         } else {
             switch (mode) {
@@ -953,7 +949,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
                 new DecorationScene.StarMap(hyperspaceMode.starRadius(), hyperspaceMode.mapAmount(), hyperspaceMode.hiddenStarIds()));
         decorations.renderBehindTree(decorationScene);
         boolean pointerOverTree = pointerLive && !chrome.contains(canvasPosition, mode, mouseX, mouseY) && !shipList.contains(mouseX, mouseY)
-                && !overReservedBanner.contains(overReservedCentreX(), overReservedTop(), mouseX, mouseY) && !shipPartsBlock(mouseX, mouseY);
+                && !overReservedBanner.contains(mouseX, mouseY) && !shipPartsBlock(mouseX, mouseY);
         boolean shipHovered = pointerOverTree && mode.hoversTree() && exoshipView.shipContains(viewport, mouseX, mouseY);
         VolumeCompass.Destination hoveredVolume = pointerOverTree ? volumeCompass.destinationAt(mouseX, mouseY) : null;
         boolean treeHovered = pointerOverTree && mode.hoversTree() && !shipHovered && hoveredVolume == null;
@@ -987,7 +983,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
             shipParts.render(alphaMult);
         }
         chrome.render(canvasPosition, mode, pointerX, pointerY, alphaMult, craftingBenchDimProgress);
-        overReservedBanner.render(overReservedCentreX(), overReservedTop(), alphaMult);
+        overReservedBanner.render(alphaMult);
         tutorial.render(canvasPosition, mouseX, mouseY, alphaMult);
         boolean nodeTooltipShown = !camera.isDragging() && pointerLive && treeHovered;
         if (nodeTooltipShown && socketPlacement.isFanOpen()) {
@@ -1008,24 +1004,27 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         schematicButtons.renderDialogs(canvasPosition, mouseX, mouseY, alphaMult);
     }
 
-    private void refreshOverReservedBanner(float amount) {
-        overReservedBanner.refuse(treeSession.takeReservationRefusal());
-        overReservedBanner.advance(amount);
-        int revision = treeSession.statsRevision();
-        if (revision != overReservedRevision) {
-            overReservedRevision = revision;
-            overReservedWarning = FluxReservationWarning.of(SkillTreeHullMod.resolvedTree(member, variant), ShipRecords.resolve(member, variant), variant);
+    private final class OverReservedPlacement implements OverReservedBanner.Placement {
+
+        @Override
+        public float centreX() {
+            return canvasPosition.getX() + canvasPosition.getWidth() / 2f;
         }
-        float maxTextWidth = Math.min(OVER_RESERVED_MAX_TEXT_WIDTH, canvasPosition.getWidth() * OVER_RESERVED_WIDTH_SHARE);
-        overReservedBanner.show(overReservedWarning, maxTextWidth);
+
+        @Override
+        public float top() {
+            return canvasPosition.getY() + canvasPosition.getHeight() - ChromeMetrics.EDGE_MARGIN - ChromeMetrics.CONTROL_HEIGHT - OVER_RESERVED_GAP;
+        }
+
+        @Override
+        public float maxTextWidth() {
+            return Math.min(OVER_RESERVED_MAX_TEXT_WIDTH, canvasPosition.getWidth() * OVER_RESERVED_WIDTH_SHARE);
+        }
     }
 
-    private float overReservedCentreX() {
-        return canvasPosition.getX() + canvasPosition.getWidth() / 2f;
-    }
-
-    private float overReservedTop() {
-        return canvasPosition.getY() + canvasPosition.getHeight() - ChromeMetrics.EDGE_MARGIN - ChromeMetrics.CONTROL_HEIGHT - OVER_RESERVED_GAP;
+    private boolean pressesOverReservedBanner(InputEventAPI event, CanvasMode mode) {
+        return mode != CanvasMode.MODAL && mode != CanvasMode.CRAFTING_BENCH && event.isMouseDownEvent()
+                && overReservedBanner.contains(event.getX(), event.getY());
     }
 
     private void refreshRadiusRing(TreeLayers layers, boolean treeHovered) {

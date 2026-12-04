@@ -1,10 +1,10 @@
 package exiledsector.skills.skilleffect.onhit;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
+import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.Chance;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.HitSideEffectListener;
@@ -60,7 +60,7 @@ public final class RiftStrikeListener extends HitSideEffectListener {
     }
 
     private boolean beamRollIsDue(WeaponAPI beamWeapon) {
-        float nowSeconds = Global.getCombatEngine().getTotalElapsedTime(false);
+        float nowSeconds = LiveCombat.elapsedSeconds();
         Float nextRollSeconds = nextBeamRollSeconds.get(beamWeapon);
         if (nextRollSeconds != null && nowSeconds < nextRollSeconds) {
             return false;

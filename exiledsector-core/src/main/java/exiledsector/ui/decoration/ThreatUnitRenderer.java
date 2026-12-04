@@ -9,6 +9,8 @@ import exiledsector.ui.util.TexturedQuadBatch;
 import java.awt.Color;
 import java.util.List;
 
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
+
 public final class ThreatUnitRenderer extends UnitDecorationRenderer<ThreatUnit> {
 
     static final String FABRICATOR_SPRITE_PATH = "graphics/ships/threat/fabricator.png";
@@ -31,7 +33,6 @@ public final class ThreatUnitRenderer extends UnitDecorationRenderer<ThreatUnit>
     private static final float EXTRA_ORBIT_SECONDS = 14f;
     private static final float WOBBLE_LENGTHS = 0.06f;
     private static final float GOLDEN_FRACTION = 0.618034f;
-    private static final float TWO_PI = (float) (Math.PI * 2);
 
     private final TexturedQuadBatch fragmentQuads = new TexturedQuadBatch();
 

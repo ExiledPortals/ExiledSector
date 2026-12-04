@@ -1,5 +1,7 @@
 package exiledsector.skills.skilleffect;
 
+import exiledsector.skills.skilleffect.render.Fade;
+
 public final class Countdown {
 
     private float durationSeconds;
@@ -29,6 +31,6 @@ public final class Countdown {
     }
 
     public float share() {
-        return durationSeconds <= 0f ? 0f : Math.max(0f, Math.min(1f, secondsLeft / durationSeconds));
+        return durationSeconds <= 0f ? 0f : Fade.unit(secondsLeft / durationSeconds);
     }
 }

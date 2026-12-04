@@ -7,8 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static exiledsector.Seeds.unitHash;
-import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
-import static exiledsector.ui.infestation.InfestationHash.between;
+import static exiledsector.skills.skilleffect.render.Fade.lerp;
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
 
 final class ShroudBlobShells {
 
@@ -84,11 +84,11 @@ final class ShroudBlobShells {
         float distanceShare;
         float sizeShare;
         if (puff.overRim()) {
-            distanceShare = between(MIN_RIM_DISTANCE_SHARE, MAX_RIM_DISTANCE_SHARE, unitHash(key, life, SALT));
-            sizeShare = between(MIN_RIM_SIZE_SHARE, MAX_RIM_SIZE_SHARE, unitHash(key, life, SALT + 1));
+            distanceShare = lerp(MIN_RIM_DISTANCE_SHARE, MAX_RIM_DISTANCE_SHARE, unitHash(key, life, SALT));
+            sizeShare = lerp(MIN_RIM_SIZE_SHARE, MAX_RIM_SIZE_SHARE, unitHash(key, life, SALT + 1));
         } else {
-            distanceShare = between(MIN_DISTANCE_SHARE, MAX_DISTANCE_SHARE, unitHash(key, life, SALT)) * (0.95f + 0.1f * age);
-            sizeShare = between(MIN_SIZE_SHARE, MAX_SIZE_SHARE, unitHash(key, life, SALT + 1)) * (0.85f + 0.3f * age);
+            distanceShare = lerp(MIN_DISTANCE_SHARE, MAX_DISTANCE_SHARE, unitHash(key, life, SALT)) * (0.95f + 0.1f * age);
+            sizeShare = lerp(MIN_SIZE_SHARE, MAX_SIZE_SHARE, unitHash(key, life, SALT + 1)) * (0.85f + 0.3f * age);
         }
         float angle = TWO_PI * unitHash(key, life, SALT + 2) + puff.swirlDirection() * SWIRL_RAD_PER_SECOND * atSeconds;
         float puffX = puff.node().worldX() + (float) Math.cos(angle) * distanceShare * visualRadius;

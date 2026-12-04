@@ -59,7 +59,7 @@ public final class AbyssalResearchComplex implements ContentPlacer, RunParticipa
 
     @Override
     public InteractionDialogPlugin dialogFor(AnomalyRun run, SectorEntityToken target) {
-        return ForgeSite.ABYSSAL_RESEARCH_COMPLEX.holds(target) && run.holds(target) ? new ForgeDialog(ForgeSite.ABYSSAL_RESEARCH_COMPLEX) : null;
+        return STATION.dialogFor(run, target, () -> new ForgeDialog(ForgeSite.ABYSSAL_RESEARCH_COMPLEX));
     }
 
     @Override

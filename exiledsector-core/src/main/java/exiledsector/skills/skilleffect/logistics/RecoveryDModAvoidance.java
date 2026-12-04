@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.GenericPluginManagerAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.plugins.DModAdderPlugin;
+import exiledsector.FleetMembers;
 import exiledsector.PlayerFleet;
 import exiledsector.skills.skilleffect.Chance;
 
@@ -34,10 +35,10 @@ public final class RecoveryDModAvoidance implements DModAdderPlugin {
     }
 
     static boolean avoidsDMods(DModAdderParams params, CampaignFleetAPI playerFleet) {
-        if (playerFleet == null || params.recoverer != playerFleet || params.random == null || playerFleet.getFleetData() == null) {
+        if (playerFleet == null || params.recoverer != playerFleet || params.random == null) {
             return false;
         }
-        return Chance.roll(params.random, chancePercent(playerFleet.getFleetData().getMembersListCopy()));
+        return Chance.roll(params.random, chancePercent(FleetMembers.of(playerFleet)));
     }
 
     static float chancePercent(List<FleetMemberAPI> members) {

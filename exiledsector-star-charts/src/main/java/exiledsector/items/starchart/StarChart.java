@@ -256,7 +256,11 @@ public final class StarChart extends Item {
     @Override
     public List<StyledText> headerLines() {
         List<StyledText> lines = new ArrayList<>(chartLines());
-        lines.addAll(super.headerLines());
+        StyledText flavour = flavourLine();
+        if (flavour != null) {
+            lines.add(flavour);
+        }
+        lines.addAll(super.detailLines());
         return lines;
     }
 

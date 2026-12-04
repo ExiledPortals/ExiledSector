@@ -1,6 +1,7 @@
 package exiledsector.items.subroutine;
 
 import exiledsector.ModCsv;
+import exiledsector.data.CsvRows;
 import exiledsector.items.ItemDataIntegrity;
 import exiledsector.items.ItemDataRules;
 import exiledsector.items.ItemEffects;
@@ -30,7 +31,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static exiledsector.items.ItemDataIntegrity.ENTRY_SEPARATOR;
 import static exiledsector.items.ItemDataIntegrity.FIRST_DATA_LINE;
 
 public final class SubroutineDataRules implements ItemDataRules {
@@ -118,7 +118,7 @@ public final class SubroutineDataRules implements ItemDataRules {
             }
             return;
         }
-        if (!"true".equalsIgnoreCase(ModCsv.text(row, "unique"))) {
+        if (!ModCsv.isTrue(row, "unique")) {
             integrity.error(file, line, definitionId + " is a " + SubroutineKind.UNIQUE.id() + " subroutine, so unique must be true");
         }
         if (!radiusText.isEmpty() && RadiusSize.byDataKeyOrNull(radiusText) == null) {
@@ -131,14 +131,10 @@ public final class SubroutineDataRules implements ItemDataRules {
 
     private static int checkUniqueLines(ItemDataIntegrity integrity, String file, int line, String definitionId, String linesText) {
         List<ItemDataIntegrity.ModifierRow> listed = new ArrayList<>();
-        for (String entryText : linesText.split(ENTRY_SEPARATOR)) {
-            String trimmed = entryText.trim();
-            if (trimmed.isEmpty()) {
-                continue;
-            }
-            ItemDataIntegrity.ModifierRow lineRow = ItemModifiers.isReference(trimmed)
-                    ? referencedUniqueLine(integrity, file, line, definitionId, trimmed)
-                    : inlineUniqueLine(integrity, file, line, definitionId, trimmed);
+        for (String entryText : CsvRows.entries(linesText)) {
+            ItemDataIntegrity.ModifierRow lineRow = ItemModifiers.isReference(entryText)
+                    ? referencedUniqueLine(integrity, file, line, definitionId, entryText)
+                    : inlineUniqueLine(integrity, file, line, definitionId, entryText);
             if (lineRow != null) {
                 integrity.checkRepeats(file, line, definitionId, lineRow, listed);
                 listed.add(lineRow);
@@ -303,22 +299,18 @@ public final class SubroutineDataRules implements ItemDataRules {
 
     private static int checkDoctrineModifiers(ItemDataIntegrity integrity, String file, int line, String definitionId, String modifiersText) {
         List<ItemDataIntegrity.ModifierRow> pool = new ArrayList<>();
-        for (String entryText : modifiersText.split(ENTRY_SEPARATOR)) {
-            String trimmed = entryText.trim();
-            if (trimmed.isEmpty()) {
+        for (String entryText : CsvRows.entries(modifiersText)) {
+            if (!ItemModifiers.isReference(entryText)) {
+                integrity.error(file, line, definitionId + " lists \"" + entryText + "\" inline; reference a modifier as @ID or @ID:weight");
                 continue;
             }
-            if (!ItemModifiers.isReference(trimmed)) {
-                integrity.error(file, line, definitionId + " lists \"" + trimmed + "\" inline; reference a modifier as @ID or @ID:weight");
-                continue;
-            }
-            ModifierReference reference = ModifierReference.parse(trimmed);
+            ModifierReference reference = ModifierReference.parse(entryText);
             if (!reference.hasShape(true, false)) {
-                integrity.error(file, line, definitionId + " entry \"" + trimmed + "\" is not @ID or @ID:weight");
+                integrity.error(file, line, definitionId + " entry \"" + entryText + "\" is not @ID or @ID:weight");
                 continue;
             }
             if (reference.weightText() != null) {
-                integrity.checkWeight(file, line, definitionId, trimmed, reference.weightText());
+                integrity.checkWeight(file, line, definitionId, entryText, reference.weightText());
             }
             ItemDataIntegrity.ModifierRow modifier = integrity.referencedModifier(file, line, definitionId, reference.id(), ModifierSlot.PREFIX,
                     ModifierScope.DOCTRINE);

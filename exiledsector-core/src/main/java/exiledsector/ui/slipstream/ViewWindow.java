@@ -9,9 +9,8 @@ public record ViewWindow(float minX, float minY, float maxX, float maxY) {
                 || Float.isInfinite(viewport.bottom()) || Float.isInfinite(viewport.top())) {
             return null;
         }
-        float zoom = viewport.zoom();
-        return new ViewWindow((viewport.left() - viewport.centerX()) / zoom, (viewport.centerY() - viewport.top()) / zoom,
-                (viewport.right() - viewport.centerX()) / zoom, (viewport.centerY() - viewport.bottom()) / zoom);
+        return new ViewWindow(viewport.worldX(viewport.left()), viewport.worldY(viewport.top()),
+                viewport.worldX(viewport.right()), viewport.worldY(viewport.bottom()));
     }
 
     public float width() {

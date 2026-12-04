@@ -10,13 +10,15 @@ import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.FaderUtil;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.ModSounds;
+import exiledsector.PlayerFleet;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
+import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.GlScope;
 import org.lwjgl.opengl.GL11;
 
 import java.awt.Color;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,6 +52,7 @@ final class ChartWormholeVisual {
     private static final float GLOW_EXTRA_RADIUS = 70f;
     private static final float BAND_ANGULAR_VELOCITY = 5f;
     private static final Color GLOW_COLOUR = Color.WHITE;
+    private static final SpriteCache SPRITES = new SpriteCache(ChartWormholeVisual.class);
 
     private final SpriteAPI ring;
     private final SpriteAPI secondRing;
@@ -88,17 +91,15 @@ final class ChartWormholeVisual {
         }
     }
 
-    static ChartWormholeVisual create(SectorEntityToken wormhole, boolean newlyCreated) throws IOException {
-        Global.getSettings().loadTexture(MASK_TEXTURE);
-        Global.getSettings().loadTexture(GLOW_TEXTURE);
+    static ChartWormholeVisual create(SectorEntityToken wormhole, boolean newlyCreated) {
         SpriteAPI[] sprites = {
-                Global.getSettings().getSprite(SPRITE_CATEGORY, BANDS_SPRITE),
-                Global.getSettings().getSprite(SPRITE_CATEGORY, RING_SPRITE),
-                Global.getSettings().getSprite(SPRITE_CATEGORY, SECOND_RING_SPRITE),
-                Global.getSettings().getSprite(SPRITE_CATEGORY, CORONA_SPRITE),
-                Global.getSettings().getSprite(MASK_TEXTURE),
-                Global.getSettings().getSprite(GLOW_TEXTURE),
-                Global.getSettings().getSprite(SPRITE_CATEGORY, backdropFor(Global.getSector(), wormhole))};
+                SPRITES.sprite(SPRITE_CATEGORY, BANDS_SPRITE),
+                SPRITES.sprite(SPRITE_CATEGORY, RING_SPRITE),
+                SPRITES.sprite(SPRITE_CATEGORY, SECOND_RING_SPRITE),
+                SPRITES.sprite(SPRITE_CATEGORY, CORONA_SPRITE),
+                SPRITES.sprite(MASK_TEXTURE),
+                SPRITES.sprite(GLOW_TEXTURE),
+                SPRITES.sprite(SPRITE_CATEGORY, backdropFor(Global.getSector(), wormhole))};
         for (SpriteAPI sprite : sprites) {
             if (sprite == null) {
                 return null;
@@ -180,7 +181,7 @@ final class ChartWormholeVisual {
         if (location == null || location.isHyperspace()) {
             return;
         }
-        CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
+        CampaignFleetAPI playerFleet = PlayerFleet.orNull();
         if (playerFleet != null && playerFleet.getContainingLocation() == location && isApproaching(playerFleet, wormhole)) {
             open(wormhole);
             return;
@@ -283,31 +284,30 @@ final class ChartWormholeVisual {
     private void renderBackdrop(float radius, float alphaMult) {
         float maskSize = radius * 1.2f;
         mask.setSize(maskSize, maskSize);
-        GL11.glColorMask(false, false, false, true);
         float clearSize = Math.max(backdrop.getWidth(), backdrop.getHeight());
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ZERO);
-        GL11.glColor4ub((byte) 0, (byte) 0, (byte) 0, (byte) 0);
-        GL11.glBegin(GL11.GL_QUADS);
-        GL11.glVertex2f(-clearSize, -clearSize);
-        GL11.glVertex2f(-clearSize, clearSize);
-        GL11.glVertex2f(clearSize, clearSize);
-        GL11.glVertex2f(clearSize, -clearSize);
-        GL11.glEnd();
-        mask.setAlphaMult(alphaMult);
-        mask.setBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ZERO);
-        mask.renderAtCenter(0f, 0f);
-        GL11.glColorMask(true, true, true, false);
-        float backdropWidth = backdrop.getWidth();
-        float backdropHeight = backdrop.getHeight();
-        float drift = (float) Math.sqrt(Math.sqrt(backdropDrift.xScale));
-        backdrop.setAlphaMult(alphaMult);
-        backdrop.setSize(backdropWidth * drift, backdropHeight * drift);
-        backdrop.setAngle(backdropDrift.angle);
-        backdrop.setBlendFunc(GL11.GL_DST_ALPHA, GL11.GL_ONE_MINUS_DST_ALPHA);
-        backdrop.renderAtCenter(backdropDrift.xOffset, backdropDrift.yOffset);
-        backdrop.setSize(backdropWidth, backdropHeight);
+        try (GlScope scope = GlScope.save(GlScope.DRAW_ATTRIBS).untextured().blend(GL11.GL_SRC_ALPHA, GL11.GL_ZERO)) {
+            GL11.glColorMask(false, false, false, true);
+            GL11.glColor4ub((byte) 0, (byte) 0, (byte) 0, (byte) 0);
+            GL11.glBegin(GL11.GL_QUADS);
+            GL11.glVertex2f(-clearSize, -clearSize);
+            GL11.glVertex2f(-clearSize, clearSize);
+            GL11.glVertex2f(clearSize, clearSize);
+            GL11.glVertex2f(clearSize, -clearSize);
+            GL11.glEnd();
+            mask.setAlphaMult(alphaMult);
+            mask.setBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ZERO);
+            mask.renderAtCenter(0f, 0f);
+            GL11.glColorMask(true, true, true, false);
+            float backdropWidth = backdrop.getWidth();
+            float backdropHeight = backdrop.getHeight();
+            float drift = (float) Math.sqrt(Math.sqrt(backdropDrift.xScale));
+            backdrop.setAlphaMult(alphaMult);
+            backdrop.setSize(backdropWidth * drift, backdropHeight * drift);
+            backdrop.setAngle(backdropDrift.angle);
+            backdrop.setBlendFunc(GL11.GL_DST_ALPHA, GL11.GL_ONE_MINUS_DST_ALPHA);
+            backdrop.renderAtCenter(backdropDrift.xOffset, backdropDrift.yOffset);
+            backdrop.setSize(backdropWidth, backdropHeight);
+        }
     }
 
     private void renderCoronas(float coronaSize, float alphaMult) {

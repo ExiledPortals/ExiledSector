@@ -19,6 +19,8 @@ public final class HullUpgradeRules {
 
     public enum MasterSchematicBlock {NOT_REQUIRED, ALREADY_UNLOCKED, NONE_IN_STORAGE}
 
+    public enum SocketBlock {WRONG_SECTION, SECTION_LOCKED, UNMET_REQUIREMENT}
+
     private HullUpgradeRules() {
     }
 
@@ -88,10 +90,19 @@ public final class HullUpgradeRules {
         return true;
     }
 
+    public static SocketBlock socketBlock(ShipSkillData shipData, ShipSection section, Item item, ShipProfile currentFit) {
+        if (!(item instanceof HullItem hullItem) || !hullItem.canSocketInto(section)) {
+            return SocketBlock.WRONG_SECTION;
+        }
+        if (!shipData.isSectionUnlocked(section.id())) {
+            return SocketBlock.SECTION_LOCKED;
+        }
+        return hullItem.unmetRequirement(currentFit) != null ? SocketBlock.UNMET_REQUIREMENT : null;
+    }
+
     public static boolean canSocket(ShipSkillData shipData, ShipSection section, Item item, ShipProfile currentFit,
                                     Map<String, ShipSkillData> shipDataById) {
-        return shipData.isSectionUnlocked(section.id()) && item instanceof HullItem hullItem && hullItem.canSocketInto(section, currentFit)
-                && !SocketCustody.isInstalled(shipDataById, item);
+        return socketBlock(shipData, section, item, currentFit) == null && !SocketCustody.isInstalled(shipDataById, item);
     }
 
     public static boolean socket(ShipSkillData shipData, ShipSection section, Item item, ShipProfile currentFit,

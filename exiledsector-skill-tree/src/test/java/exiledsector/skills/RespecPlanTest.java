@@ -115,7 +115,7 @@ class RespecPlanTest {
 
         assertEquals(List.of("b", "a", "e", "root"), ids(plan));
         assertEachStepIsAllowed(data, topology, plan);
-        assertTrue(data.canUnchooseStartingRoot());
+        assertTrue(ShipTrees.canUnchooseStartingRoot(data));
     }
 
     @Test

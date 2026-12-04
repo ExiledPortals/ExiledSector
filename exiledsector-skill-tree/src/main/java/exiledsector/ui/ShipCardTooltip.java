@@ -5,6 +5,7 @@ import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
+import exiledsector.compat.FirstFailureLog;
 import exiledsector.ui.refit.UiReflection;
 import org.apache.log4j.Logger;
 
@@ -15,9 +16,7 @@ class ShipCardTooltip {
     static final float GAP = 8f;
     static final float SHIP_NAME_GAP = 0f;
     static final ShipCardTooltip NONE = new ShipCardTooltip(null, null, null);
-    private static final Logger LOG = Logger.getLogger(ShipCardTooltip.class);
-    private static boolean failureLogged;
-    private static boolean shipNameFailureLogged;
+    private static final FirstFailureLog FAILURES = FirstFailureLog.warnings(Logger.getLogger(ShipCardTooltip.class));
 
     record Placement(float left, float bottom) {
     }
@@ -74,8 +73,8 @@ class ShipCardTooltip {
             UiReflection.call(tooltip, "beforeShown");
             addShipName(tooltip, shipName);
             PositionAPI tooltipPosition = tooltip.getPosition();
-            Placement placement = place(rect(cardPosition), tooltipPosition.getWidth(), tooltipPosition.getHeight(),
-                    rect(hostPanel.getPosition()));
+            Placement placement = place(ScreenRect.of(cardPosition), tooltipPosition.getWidth(), tooltipPosition.getHeight(),
+                    ScreenRect.of(hostPanel.getPosition()));
             hostPanel.addComponent(tooltip).inBL(placement.left(), placement.bottom());
             shown = true;
             UiReflection.call(UiReflection.call(tooltip, "getFader"), "forceIn");
@@ -131,25 +130,15 @@ class ShipCardTooltip {
         }
     }
 
-    private static ScreenRect rect(PositionAPI position) {
-        return new ScreenRect(position.getX(), position.getY(), position.getWidth(), position.getHeight());
-    }
-
     private static float clamp(float value, float min, float max) {
         return Math.max(min, Math.min(value, max));
     }
 
     private static void logFailure(Throwable e) {
-        if (!failureLogged) {
-            failureLogged = true;
-            LOG.warn("[ExiledSector] Couldn't reuse the vanilla ship tooltip; skill tree ship cards show none", e);
-        }
+        FAILURES.report("tooltip", "[ExiledSector] Couldn't reuse the vanilla ship tooltip; skill tree ship cards show none", e);
     }
 
     private static void logShipNameFailure(Throwable e) {
-        if (!shipNameFailureLogged) {
-            shipNameFailureLogged = true;
-            LOG.warn("[ExiledSector] Couldn't add the ship name to the vanilla ship tooltip; skill tree ship cards show it without", e);
-        }
+        FAILURES.report("ship name", "[ExiledSector] Couldn't add the ship name to the vanilla ship tooltip; skill tree ship cards show it without", e);
     }
 }

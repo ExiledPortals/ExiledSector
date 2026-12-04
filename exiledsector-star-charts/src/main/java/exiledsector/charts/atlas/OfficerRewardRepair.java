@@ -17,12 +17,16 @@ public final class OfficerRewardRepair {
         boolean changed = false;
         for (AtlasOfficer officer : state.officers()) {
             if (officer.carried().isEmpty()) {
-                Random random = Seeds.derived(state.seed(), REFILL_SALT ^ officer.recordId());
+                Random random = Seeds.derived(state.seed(), refillSalt(state, officer));
                 AtlasOfficer dealt = OfficerStartingItems.dealt(officer, context.rolls().startingItems(), random);
                 state.putOfficer(dealt);
                 changed |= dealt != officer;
             }
         }
         return changed;
+    }
+
+    static long refillSalt(AtlasState state, AtlasOfficer officer) {
+        return (REFILL_SALT ^ officer.recordId()) + state.officerTurn() * Seeds.GOLDEN_GAMMA + ((long) officer.defeats() << 32);
     }
 }

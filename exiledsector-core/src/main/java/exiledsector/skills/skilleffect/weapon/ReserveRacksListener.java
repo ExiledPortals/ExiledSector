@@ -6,7 +6,6 @@ import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.util.IntervalUtil;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -25,8 +24,7 @@ final class ReserveRacksListener extends ShipCombatListener implements Advanceab
     }
 
     static boolean holdsReserve(WeaponAPI weapon) {
-        return weapon.getType() == WeaponAPI.WeaponType.MISSILE && weapon.usesAmmo() && !weapon.isDecorative()
-                && !weapon.getSlot().isSystemSlot() && !weapon.getSlot().isDecorative() && weapon.getMaxAmmo() > 0;
+        return WeaponQueries.isAmmoLauncher(weapon) && weapon.getMaxAmmo() > 0;
     }
 
     static int reloadedAmmo(int maxAmmo, float reloadPercent) {
@@ -47,7 +45,7 @@ final class ReserveRacksListener extends ShipCombatListener implements Advanceab
             return;
         }
         if (launchers == null) {
-            launchers = launchersOf(ownerShip);
+            launchers = WeaponQueries.matching(ownerShip, ReserveRacksListener::holdsReserve);
         }
         for (int i = 0; i < launchers.size(); i++) {
             WeaponAPI launcher = launchers.get(i);
@@ -55,15 +53,5 @@ final class ReserveRacksListener extends ShipCombatListener implements Advanceab
                 launcher.setAmmo(reloadedAmmo(launcher.getMaxAmmo(), reloadPercent));
             }
         }
-    }
-
-    private static List<WeaponAPI> launchersOf(ShipAPI ship) {
-        List<WeaponAPI> found = new ArrayList<>();
-        for (WeaponAPI weapon : ship.getAllWeapons()) {
-            if (holdsReserve(weapon)) {
-                found.add(weapon);
-            }
-        }
-        return found;
     }
 }

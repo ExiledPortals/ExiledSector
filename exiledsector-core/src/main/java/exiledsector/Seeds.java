@@ -1,5 +1,7 @@
 package exiledsector;
 
+import com.fs.starfarer.api.campaign.SectorAPI;
+
 import java.util.Random;
 
 public final class Seeds {
@@ -11,6 +13,10 @@ public final class Seeds {
 
     public static Random random(String seedText) {
         return new Random(scramble(seedText.hashCode()));
+    }
+
+    public static Random forSector(SectorAPI sector, String key) {
+        return random(sector.getSeedString() + "|" + key);
     }
 
     public static Random random(long seed) {

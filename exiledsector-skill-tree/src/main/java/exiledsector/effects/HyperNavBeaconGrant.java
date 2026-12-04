@@ -48,7 +48,7 @@ public class HyperNavBeaconGrant implements EconomyTickListener {
         if (beacon == null || !WormholeAnchorDefinitions.volumeActive(beacon.id()) || !ItemUnlock.unlockConditionReached(beacon, sector)) {
             return false;
         }
-        ItemData beaconData = ItemData.rolled(beacon, Seeds.random(sector.getSeedString() + "|" + GRANTED_KEY).nextLong());
+        ItemData beaconData = ItemData.rolled(beacon, Seeds.forSector(sector, GRANTED_KEY).nextLong());
         playerFleet.getCargo().addSpecial(beaconData.toSpecialItem(), 1f);
         sectorMemory.set(GRANTED_KEY, true);
         LOG.info("[ExiledSector] Gave the player a " + beacon.id() + " for recovering the Exoship");

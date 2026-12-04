@@ -144,7 +144,7 @@ public final class CatalystIconFx {
 
     static float strainRadius(float cycle) {
         if (cycle <= STRAIN_PEAK) {
-            return STRAIN_MIN_RADIUS + (STRAIN_MAX_RADIUS - STRAIN_MIN_RADIUS) * Fade.window(STRAIN_START, STRAIN_PEAK, cycle);
+            return Fade.lerp(STRAIN_MIN_RADIUS, STRAIN_MAX_RADIUS, Fade.window(STRAIN_START, STRAIN_PEAK, cycle));
         }
         return STRAIN_MAX_RADIUS - (STRAIN_MAX_RADIUS - STRAIN_SNAP_RADIUS) * Fade.window(STRAIN_PEAK, SNAP_END, cycle);
     }

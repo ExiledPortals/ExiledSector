@@ -140,12 +140,12 @@ public final class SectionFlair {
             float pulseY;
             if (travel < firstLength) {
                 float share = firstLength <= 0f ? 1f : travel / firstLength;
-                pulseX = edgeX + (elbowX - edgeX) * share;
-                pulseY = edgeY + (elbowY - edgeY) * share;
+                pulseX = Fade.lerp(edgeX, elbowX, share);
+                pulseY = Fade.lerp(edgeY, elbowY, share);
             } else {
                 float share = secondLength <= 0f ? 1f : (travel - firstLength) / secondLength;
-                pulseX = elbowX + (anchorX - elbowX) * share;
-                pulseY = elbowY + (anchorY - elbowY) * share;
+                pulseX = Fade.lerp(elbowX, anchorX, share);
+                pulseY = Fade.lerp(elbowY, anchorY, share);
             }
             HoloShapes.diamond(pulseX, pulseY, 2.5f, Color.WHITE, 0.8f * alpha);
             float markerPulse = Fade.pulse(elapsedSeconds * 3f);

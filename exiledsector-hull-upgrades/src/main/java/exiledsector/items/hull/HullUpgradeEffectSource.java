@@ -38,8 +38,8 @@ public final class HullUpgradeEffectSource implements ShipEffectSource {
     }
 
     @Override
-    public String originName(EffectContribution contribution, ShipSkillData shipData) {
-        return contribution.origin() instanceof HullItemOrigin origin && origin.unlocked().item() != null ? origin.unlocked().item().name() : null;
+    public String originName(Object origin, ShipSkillData shipData) {
+        return origin instanceof HullItemOrigin hullItem && hullItem.unlocked().item() != null ? hullItem.unlocked().item().name() : null;
     }
 
     @Override

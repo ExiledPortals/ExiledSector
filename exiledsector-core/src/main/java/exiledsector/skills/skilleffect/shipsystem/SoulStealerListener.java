@@ -11,6 +11,7 @@ import exiledsector.compat.NightcrossStardust;
 import exiledsector.compat.StardustSwarm;
 import exiledsector.compat.StardustSwarms;
 import exiledsector.i18n.Translation;
+import exiledsector.skills.HullSizeTable;
 import exiledsector.skills.skilleffect.KillWatch;
 import exiledsector.skills.skilleffect.PlayerStatus;
 import exiledsector.skills.skilleffect.StatMods;
@@ -22,6 +23,7 @@ final class SoulStealerListener extends StardustListener implements AdvanceableL
     static final String MOTES_PER_KILL_KEY = "exiledSector_soulStealerMotesPerKill";
     static final float MAX_DAMAGE_PERCENT = 30f;
     private static final String MOD_ID_PREFIX = "exiledSector_soulStealer_";
+    private static final HullSizeTable KILL_MULTIPLES = new HullSizeTable(0f, 1f, 2f, 3f, 4f, 0f);
 
     private final PlayerStatus status;
 
@@ -34,14 +36,8 @@ final class SoulStealerListener extends StardustListener implements AdvanceableL
         status = new PlayerStatus(modId, STATUS_ICON, "combat.soulStealer");
     }
 
-    static int killMultiple(HullSize hullSize) {
-        return switch (hullSize) {
-            case FRIGATE -> 1;
-            case DESTROYER -> 2;
-            case CRUISER -> 3;
-            case CAPITAL_SHIP -> 4;
-            default -> 0;
-        };
+    static float killMultiple(HullSize hullSize) {
+        return KILL_MULTIPLES.of(hullSize);
     }
 
     @Override

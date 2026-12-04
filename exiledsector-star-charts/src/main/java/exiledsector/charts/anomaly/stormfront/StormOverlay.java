@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEngineLayers;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.Seeds;
 import exiledsector.ui.util.SpriteDraw;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -77,7 +78,7 @@ final class StormOverlay extends BaseCombatLayeredRenderingPlugin {
         driftY = (float) Math.sin(angle) * CLOUD_SPEED;
         for (int index = 0; index < CLOUD_COUNT; index++) {
             clouds.add(new Cloud((random.nextFloat() - 0.5f) * this.mapWidth, (random.nextFloat() - 0.5f) * this.mapHeight,
-                    MIN_CLOUD_SIZE + random.nextFloat() * (MAX_CLOUD_SIZE - MIN_CLOUD_SIZE),
+                    Seeds.between(random, MIN_CLOUD_SIZE, MAX_CLOUD_SIZE),
                     random.nextInt(StormFrontTerrainPlugin.SHEET_COLUMNS * StormFrontTerrainPlugin.SHEET_ROWS), random.nextFloat() * 360f));
         }
     }
@@ -178,16 +179,8 @@ final class StormOverlay extends BaseCombatLayeredRenderingPlugin {
                 continue;
             }
             float strength = 1f - flash.age / FLASH_SECONDS;
-            flashSprite.setSize(FLASH_SIZE, FLASH_SIZE);
-            flashSprite.setColor(palette.flash());
-            flashSprite.setAdditiveBlend();
-            flashSprite.setAlphaMult(alpha * strength);
-            flashSprite.renderAtCenter(flash.point.x, flash.point.y);
-            glowSprite.setSize(GLOW_SIZE, GLOW_SIZE);
-            glowSprite.setColor(palette.flash());
-            glowSprite.setAdditiveBlend();
-            glowSprite.setAlphaMult(alpha * strength);
-            glowSprite.renderAtCenter(flash.point.x, flash.point.y);
+            SpriteDraw.drawAdditiveAtCenter(flashSprite, flash.point.x, flash.point.y, FLASH_SIZE, FLASH_SIZE, palette.flash(), alpha * strength);
+            SpriteDraw.drawAdditiveAtCenter(glowSprite, flash.point.x, flash.point.y, GLOW_SIZE, GLOW_SIZE, palette.flash(), alpha * strength);
         }
     }
 }

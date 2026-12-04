@@ -20,6 +20,26 @@ class TreeViewportTest {
     }
 
     @Test
+    void screenPointsMapBackToTheWorldPointsTheyShow() {
+        TreeViewport viewport = new TreeViewport(400f, 300f, 2f);
+
+        assertEquals(10f, viewport.worldX(420f));
+        assertEquals(10f, viewport.worldY(280f));
+        assertEquals(-5f, viewport.worldX(390f));
+    }
+
+    @Test
+    void aShiftedViewportDrawsTheWorldMovedByTheShiftAndKeepsItsBounds() {
+        TreeViewport viewport = new TreeViewport(400f, 300f, 2f, 0f, 0f, 800f, 600f);
+
+        TreeViewport shifted = viewport.shiftedBy(10f, 5f);
+
+        assertEquals(viewport.screenX(10f), shifted.screenX(0f));
+        assertEquals(viewport.screenY(5f), shifted.screenY(0f));
+        assertEquals(new TreeViewport(420f, 290f, 2f, 0f, 0f, 800f, 600f), shifted);
+    }
+
+    @Test
     void somethingIsVisibleWhenItsExtentTouchesThePanel() {
         TreeViewport viewport = new TreeViewport(400f, 300f, 1f, 0f, 0f, 800f, 600f);
 

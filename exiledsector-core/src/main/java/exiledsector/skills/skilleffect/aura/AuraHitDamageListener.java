@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
+import exiledsector.Seeds;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.HitMix;
 import exiledsector.skills.skilleffect.HitMixListener;
@@ -76,6 +77,6 @@ final class AuraHitDamageListener extends HitMixListener {
             return 0f;
         }
         float lowPerSecond = Math.min(KINETIC_LOW_PER_SECOND, highPerSecond);
-        return lowPerSecond + random.nextFloat() * (highPerSecond - lowPerSecond);
+        return Seeds.between(random, lowPerSecond, highPerSecond);
     }
 }

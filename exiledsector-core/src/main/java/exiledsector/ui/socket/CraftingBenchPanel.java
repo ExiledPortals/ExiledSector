@@ -127,10 +127,7 @@ public final class CraftingBenchPanel extends HoloPanel {
     private static final Color PLATE_COLOR = Color.BLACK;
     private static final String FALLBACK_ICON = ItemDefinition.FALLBACK_ICON;
 
-    private enum Control {CLOSE, PICK, CONFIRM_USE, CONFIRM_GROW, CONFIRM_TRAY, CANCEL_CONFIRM, OPEN_WORMHOLE, CONFIRM_OPEN, DEBUG_ACTION, TUTORIAL}
-
-    private record OpenChoiceButton(Object target) {
-    }
+    private enum Control {CLOSE, PICK, OPEN_WORMHOLE, DEBUG_ACTION, TUTORIAL}
 
     private static final float CONFIRM_WIDTH = 460f;
     private static final float USE_CONFIRM_HEIGHT = 180f;
@@ -144,16 +141,12 @@ public final class CraftingBenchPanel extends HoloPanel {
     private float sceneScale;
     private UIComponentAPI headerElement;
     private BenchMode benchMode = BenchMode.HULL_ITEMS;
-    private CraftingMaterialFamily pendingCraftingItem;
-    private GrowableMaterial pendingGrowth;
     private boolean detailsShowRollRanges;
     private UIComponentAPI recipesElement;
     private UIComponentAPI detailsElement;
     private UIComponentAPI noticeElement;
     private UIComponentAPI openElement;
     private ButtonAPI embeddedOpenButton;
-    private Item pendingOpenItem;
-    private Object pendingOpenTarget;
     private boolean wormholeOpened;
     private Item loadedItem;
     private CargoIconLook loadedLook;
@@ -166,7 +159,6 @@ public final class CraftingBenchPanel extends HoloPanel {
     private float trayFromWidth;
     private float trayToWidth;
     private float trayResizeProgress = 1f;
-    private Runnable pendingTrayConfirm;
     private BenchTrayList.FilterBar trayFilterBar;
     private String trayFilterText = "";
     private String typedTrayFilter = "";
@@ -333,7 +325,7 @@ public final class CraftingBenchPanel extends HoloPanel {
             if (item == loadedItem || (item != null && !support().accepts(item))) {
                 return;
             }
-            cancelConfirm();
+            closeConfirm();
             loadedItem = item;
             noticeText = null;
             socketFlair.restartLoad();
@@ -343,7 +335,7 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     void contract(boolean wanted, Runnable settled) {
         queue(() -> {
-            cancelConfirm();
+            closeConfirm();
             hoverTooltip.hide();
             if (wanted) {
                 closeTray();
@@ -464,7 +456,7 @@ public final class CraftingBenchPanel extends HoloPanel {
             ItemStore store = support().store();
             if (loadedItem != null && (store == null || !store.owned().contains(loadedItem))) {
                 loadedItem = null;
-                cancelConfirm();
+                closeConfirm();
             }
             buildHeader();
             rebuildContent();
@@ -647,37 +639,10 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private void handleButton(Object id) {
-        if (wormholeOpened) {
+        if (wormholeOpened || isConfirmOpen()) {
             return;
         }
-        if (id == Control.CONFIRM_OPEN) {
-            confirmOpen();
-        } else if (id instanceof OpenChoiceButton choice) {
-            pendingOpenTarget = choice.target();
-            confirmOpen();
-        } else if (id == Control.CONFIRM_USE) {
-            CraftingMaterialFamily craftingItem = pendingCraftingItem;
-            cancelConfirm();
-            if (craftingItem != null && usable(craftingItem)) {
-                applyUse(craftingItem);
-            }
-        } else if (id == Control.CONFIRM_GROW) {
-            GrowableMaterial material = pendingGrowth;
-            cancelConfirm();
-            if (material != null && growable(material)) {
-                applyGrowth(material);
-            }
-        } else if (id == Control.CONFIRM_TRAY) {
-            Runnable confirmed = pendingTrayConfirm;
-            cancelConfirm();
-            if (confirmed != null && loadedItem != null) {
-                confirmed.run();
-            }
-        } else if (id == Control.CANCEL_CONFIRM) {
-            cancelConfirm();
-        } else if (isConfirmOpen()) {
-            return;
-        } else if (id == Control.CLOSE) {
+        if (id == Control.CLOSE) {
             close();
         } else if (id == Control.TUTORIAL && !reshaping()) {
             hoverTooltip.hide();
@@ -695,16 +660,8 @@ public final class CraftingBenchPanel extends HoloPanel {
         if (!isConfirmOpen()) {
             return false;
         }
-        queue(this::cancelConfirm);
+        queue(this::closeConfirm);
         return true;
-    }
-
-    private void cancelConfirm() {
-        pendingCraftingItem = null;
-        pendingGrowth = null;
-        pendingOpenItem = null;
-        pendingTrayConfirm = null;
-        closeConfirm();
     }
 
     @Override
@@ -737,22 +694,28 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private void openUseConfirm(CraftingMaterialFamily craftingItem) {
-        pendingCraftingItem = craftingItem;
         Set<CraftingInhibitor> spentInhibitors = ItemCrafting.inhibitorsSpentBy(craftingItem, loadedItem, appliedInhibitors());
         String name = recipeName(craftingItem);
         openConfirm(USE_CONFIRM_HEIGHT + spentInhibitors.size() * INHIBITOR_LINE_HEIGHT,
                 element -> writeCraftConfirm(element, Translation.msg("ui.craftingBench.confirm.useTitle").arg("name", name).arg("target", loadedItem.name()).text(),
                         support().craftingItemDescription(craftingItem), spentInhibitors),
-                "ui.craftingBench.confirm.use", Control.CONFIRM_USE, "ui.craftingBench.confirm.cancel", Control.CANCEL_CONFIRM);
+                "ui.craftingBench.confirm.use", "ui.craftingBench.confirm.cancel", () -> {
+                    if (usable(craftingItem)) {
+                        applyUse(craftingItem);
+                    }
+                });
     }
 
     private void openGrowConfirm(GrowableMaterial material) {
-        pendingGrowth = material;
         openConfirm(GROW_CONFIRM_HEIGHT,
                 element -> writeCraftConfirm(element, Translation.msg("ui.craftingBench.confirm.growTitle").arg("name", recipeName(material)).text(),
                         StyledText.of(Translation.msg("ui.craftingBench.confirm.growBody").arg("cost", material.feedstockCost()).arg("feedstock", ItemCrafting.feedstock(playerMaterials())).text()),
                         Set.of()),
-                "ui.craftingBench.confirm.grow", Control.CONFIRM_GROW, "ui.craftingBench.confirm.cancel", Control.CANCEL_CONFIRM);
+                "ui.craftingBench.confirm.grow", "ui.craftingBench.confirm.cancel", () -> {
+                    if (growable(material)) {
+                        applyGrowth(material);
+                    }
+                });
     }
 
     private void writeCraftConfirm(TooltipMakerAPI element, String title, StyledText body, Set<CraftingInhibitor> spentInhibitors) {
@@ -963,8 +926,7 @@ public final class CraftingBenchPanel extends HoloPanel {
         openButton.setEnabled(blocker.allowsOpening() && !wormholeOpened);
         openButton.setShowTooltipWhileInactive(true);
         String tooltipText = Translation.text(blocker.allowsOpening() ? openTexts.tooltipKey() : blocker.reasonKey());
-        element.addTooltipToPrevious(new GameTextTooltip(TOOLTIP_WIDTH, tooltip -> VanillaText.plainPara(tooltip, tooltipText, 0f,
-                Misc.getTextColor())), TooltipMakerAPI.TooltipLocation.BELOW);
+        element.addTooltipToPrevious(GameTextTooltip.plain(TOOLTIP_WIDTH, tooltipText), TooltipMakerAPI.TooltipLocation.BELOW);
         element.setButtonFontDefault();
         if (debugAction != null) {
             addDebugButton(element, debugAction, openWidth + DEBUG_BUTTON_GAP, debugWidth, buttonHeight);
@@ -990,8 +952,7 @@ public final class CraftingBenchPanel extends HoloPanel {
         openButton.setEnabled(openAllowed);
         openButton.setShowTooltipWhileInactive(true);
         String tooltipText = Translation.text(blocker.allowsOpening() ? openTexts.tooltipKey() : blocker.reasonKey());
-        element.addTooltipToPrevious(new GameTextTooltip(TOOLTIP_WIDTH, tooltip -> VanillaText.plainPara(tooltip, tooltipText, 0f,
-                Misc.getTextColor())), TooltipMakerAPI.TooltipLocation.ABOVE);
+        element.addTooltipToPrevious(GameTextTooltip.plain(TOOLTIP_WIDTH, tooltipText), TooltipMakerAPI.TooltipLocation.ABOVE);
         element.setButtonFontDefault();
         openElement = replaceElement(openElement, element, open.left(), open.top());
     }
@@ -1001,9 +962,8 @@ public final class CraftingBenchPanel extends HoloPanel {
                 Misc.getDarkPlayerColor(), Alignment.MID, CutStyle.ALL, width, height, 0f);
         debugButton.setEnabled(!wormholeOpened);
         debugButton.getPosition().inTL(left, 0f);
-        String tooltipText = Translation.text(debugAction.tooltipKey());
-        element.addTooltipToPrevious(new GameTextTooltip(TOOLTIP_WIDTH, tooltip -> VanillaText.plainPara(tooltip, tooltipText, 0f,
-                Misc.getTextColor())), TooltipMakerAPI.TooltipLocation.BELOW);
+        element.addTooltipToPrevious(GameTextTooltip.plain(TOOLTIP_WIDTH, Translation.text(debugAction.tooltipKey())),
+                TooltipMakerAPI.TooltipLocation.BELOW);
     }
 
     private void debugPressed() {
@@ -1031,44 +991,42 @@ public final class CraftingBenchPanel extends HoloPanel {
             return;
         }
         BenchModeSupport.OpenTarget openTarget = craftingBenchListener.openTarget();
-        pendingOpenItem = loadedItem;
-        pendingOpenTarget = openTarget == null ? null : openTarget.target();
+        Item openedItem = loadedItem;
+        Object openedTarget = openTarget == null ? null : openTarget.target();
         List<String> confirmLines = support().confirmLines(loadedItem, openTarget);
         List<BenchModeSupport.OpenChoice> choices = support().openChoices(loadedItem, openTarget);
         if (choices.isEmpty() && embeddedLayout != null) {
-            confirmOpen();
+            confirmOpen(openedItem, openedTarget);
         } else if (choices.isEmpty()) {
-            showOpenConfirm(confirmLines);
+            showOpenConfirm(openedItem, openedTarget, confirmLines);
         } else {
-            showChoiceConfirm(confirmLines, choices);
+            showChoiceConfirm(openedItem, confirmLines, choices);
         }
     }
 
-    private void showChoiceConfirm(List<String> confirmLines, List<BenchModeSupport.OpenChoice> choices) {
-        Item confirmedItem = pendingOpenItem;
+    private void showChoiceConfirm(Item confirmedItem, List<String> confirmLines, List<BenchModeSupport.OpenChoice> choices) {
         int entries = support().openEntries(confirmedItem);
         BenchModeSupport.OpenTexts openTexts = support().openTexts();
         List<String> lines = new ArrayList<>(confirmLines);
         List<String> labels = new ArrayList<>();
-        List<Object> ids = new ArrayList<>();
+        List<Runnable> choiceActions = new ArrayList<>();
         for (BenchModeSupport.OpenChoice choice : choices) {
             if (choice.description() != null && !choice.description().isEmpty()) {
                 lines.add(choice.description());
             }
             labels.add(choice.label());
-            ids.add(new OpenChoiceButton(choice.target()));
+            choiceActions.add(() -> confirmOpen(confirmedItem, choice.target()));
         }
-        openChoiceConfirm(element -> writeOpenConfirm(element, openTexts, confirmedItem, entries, lines), labels, ids, openTexts.confirmNoKey(),
-                Control.CANCEL_CONFIRM);
+        openChoiceConfirm(element -> writeOpenConfirm(element, openTexts, confirmedItem, entries, lines), labels, choiceActions,
+                openTexts.confirmNoKey());
     }
 
-    private void showOpenConfirm(List<String> confirmLines) {
-        Item confirmedItem = pendingOpenItem;
+    private void showOpenConfirm(Item confirmedItem, Object openedTarget, List<String> confirmLines) {
         int entries = support().openEntries(confirmedItem);
         BenchModeSupport.OpenTexts openTexts = support().openTexts();
         openConfirm(OPEN_CONFIRM_HEIGHT + confirmLines.size() * INHIBITOR_LINE_HEIGHT,
                 element -> writeOpenConfirm(element, openTexts, confirmedItem, entries, confirmLines), openTexts.confirmYesKey(),
-                Control.CONFIRM_OPEN, openTexts.confirmNoKey(), Control.CANCEL_CONFIRM);
+                openTexts.confirmNoKey(), () -> confirmOpen(confirmedItem, openedTarget));
     }
 
     private static void writeOpenConfirm(TooltipMakerAPI element, BenchModeSupport.OpenTexts openTexts, Item openedItem, int entries,
@@ -1087,11 +1045,7 @@ public final class CraftingBenchPanel extends HoloPanel {
         }
     }
 
-    private void confirmOpen() {
-        Item openedItem = pendingOpenItem;
-        Object openedTarget = pendingOpenTarget;
-        cancelConfirm();
-        pendingOpenTarget = null;
+    private void confirmOpen(Item openedItem, Object openedTarget) {
         if (openedItem == null || openedItem != loadedItem) {
             return;
         }
@@ -1289,15 +1243,11 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     private TileInput.Handler trayMaterialHandler(String materialId) {
         Object tooltipKey = new Object();
-        return TileInput.Handler.of(anchor -> queue(() -> showMaterialTooltip(tooltipKey, materialId, anchor)),
-                () -> queue(() -> hoverTooltip.hideIfShowing(tooltipKey)), () -> false, () -> false);
+        return TileInput.Handler.of(anchor -> queueHoverTooltip(() -> showMaterialTooltip(tooltipKey, materialId, anchor)),
+                () -> queueHoverLeave(tooltipKey), () -> false, () -> false);
     }
 
     private void showMaterialTooltip(Object tooltipKey, String materialId, PositionAPI anchor) {
-        if (isClosing()) {
-            hoverTooltip.hide();
-            return;
-        }
         hoverTooltip.show(tooltipKey, itemTooltipWidth(), (element, expanded) -> MaterialItemPlugin.writeTooltip(element, materialId), anchor,
                 ItemHoverTooltip.Placement.BELOW, PAD);
     }
@@ -1315,10 +1265,6 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private void showTrayEntryTooltip(BenchTrayEntry entry, PositionAPI anchor) {
-        if (isClosing()) {
-            hoverTooltip.hide();
-            return;
-        }
         if (!entry.hasTooltip()) {
             return;
         }
@@ -1327,10 +1273,6 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private void showTrayControlTooltip(BenchTray tray, PositionAPI anchor) {
-        if (isClosing()) {
-            hoverTooltip.hide();
-            return;
-        }
         hoverTooltip.show(tray, TOOLTIP_WIDTH, (element, expanded) -> {
             TooltipTextSize.applyNameFont(element);
             VanillaText.plainPara(element, Translation.text(tray.titleKey()), 0f, Misc.getBasePlayerColor());
@@ -1414,8 +1356,8 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     private TileInput.Handler tileHandler(Object tooltipKey, Consumer<PositionAPI> showTooltip, Consumer<Boolean> clicked,
                                           Consumer<Boolean> rightClicked) {
-        return TileInput.Handler.of(tilePosition -> queue(() -> showTooltip.accept(tilePosition)),
-                () -> queue(() -> hoverTooltip.hideIfShowing(tooltipKey)), () -> {
+        return TileInput.Handler.of(tilePosition -> queueHoverTooltip(() -> showTooltip.accept(tilePosition)),
+                () -> queueHoverLeave(tooltipKey), () -> {
             boolean skipConfirm = ctrlHeld();
             queue(() -> clicked.accept(skipConfirm));
             return true;
@@ -1448,10 +1390,6 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private void showTooltip(CraftingMaterialFamily craftingItem, PositionAPI anchor) {
-        if (isClosing()) {
-            hoverTooltip.hide();
-            return;
-        }
         hoverTooltip.show(craftingItem, itemTooltipWidth(), (element, expanded) -> writeTooltip(element, craftingItem), anchor,
                 ItemHoverTooltip.Placement.BELOW, PAD);
     }
@@ -1673,10 +1611,13 @@ public final class CraftingBenchPanel extends HoloPanel {
 
         @Override
         public void confirmCraft(String title, StyledText body, Set<CraftingInhibitor> spentInhibitors, Runnable confirmed) {
-            pendingTrayConfirm = confirmed;
             openConfirm(USE_CONFIRM_HEIGHT + spentInhibitors.size() * INHIBITOR_LINE_HEIGHT,
                     element -> writeCraftConfirm(element, title, body, spentInhibitors),
-                    "ui.craftingBench.confirm.use", Control.CONFIRM_TRAY, "ui.craftingBench.confirm.cancel", Control.CANCEL_CONFIRM);
+                    "ui.craftingBench.confirm.use", "ui.craftingBench.confirm.cancel", () -> {
+                        if (loadedItem != null) {
+                            confirmed.run();
+                        }
+                    });
         }
 
         @Override

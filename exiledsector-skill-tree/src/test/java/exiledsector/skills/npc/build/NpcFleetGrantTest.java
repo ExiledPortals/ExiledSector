@@ -8,9 +8,8 @@ import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.npc.record.NpcTreeTag;
-import exiledsector.skills.npc.ship.NpcFreedOp;
-import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.skills.tags.WeaponKind;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class NpcFleetGrantTest {
 
     private static final ShipProfile BALLISTIC_FRIGATE =
-            new ShipProfile(HullSize.FRIGATE, ShieldType.FRONT, 0, Set.of(WeaponKind.BALLISTIC), false, 0f, false);
+            ShipProfileFixture.of(HullSize.FRIGATE, ShieldType.FRONT).weaponKinds(Set.of(WeaponKind.BALLISTIC)).build();
     private static final String ROOT = "root";
 
     @BeforeEach
@@ -58,8 +57,8 @@ class NpcFleetGrantTest {
     }
 
     private static NpcTreeBuild generate(int nodeCount, String... grantedNodeIds) {
-        return NpcSkillTreeBuilder.generate(new NpcBuildRequest(BALLISTIC_FRIGATE, null, null, NpcHullMods.NONE, NpcFreedOp.NONE, nodeCount,
-                null, null, null, null, List.of(grantedNodeIds)), new Random(1L));
+        return NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, nodeCount).grantedNodeIds(List.of(grantedNodeIds)).build(),
+                new Random(1L));
     }
 
     @Test

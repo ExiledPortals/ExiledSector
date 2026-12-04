@@ -1,6 +1,7 @@
 package exiledsector.charts.anomaly.debris;
 
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
+import exiledsector.Seeds;
 import exiledsector.charts.content.ChartContentPlanner;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.data.WeightedPick;
@@ -46,7 +47,7 @@ public final class DebrisRules {
     }
 
     public static float fieldRadius(Random random) {
-        return MIN_FIELD_RADIUS + random.nextFloat() * (MAX_FIELD_RADIUS - MIN_FIELD_RADIUS);
+        return Seeds.between(random, MIN_FIELD_RADIUS, MAX_FIELD_RADIUS);
     }
 
     public static float revealRange(float fieldRadius) {

@@ -5,7 +5,6 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.loading.VariantSource;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.generation.ChartGenContext;
@@ -21,6 +20,7 @@ import exiledsector.skills.EffectContribution;
 import exiledsector.skills.EffectTotals;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.SkillEffectSupport;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
@@ -65,25 +65,9 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
     }
 
     static void reinstall(CampaignFleetAPI fleet) {
-        if (fleet == null || fleet.getFleetData() == null || fleet.getMemoryWithoutUpdate().getString(ChartIds.ENEMY_EFFECTS_MEMORY_KEY) == null) {
-            return;
+        if (fleet != null && fleet.getMemoryWithoutUpdate().getString(ChartIds.ENEMY_EFFECTS_MEMORY_KEY) != null) {
+            ChartFleetMembers.installSkillTreeHullMod(fleet);
         }
-        for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
-            installHullMod(member);
-        }
-    }
-
-    private static void installHullMod(FleetMemberAPI member) {
-        ShipVariantAPI variant = member.getVariant();
-        if (variant == null || variant.hasHullMod(SkillTreeHullMod.ID)) {
-            return;
-        }
-        if (variant.getSource() != VariantSource.REFIT) {
-            variant = variant.clone();
-            variant.setSource(VariantSource.REFIT);
-            member.setVariant(variant, false, true);
-        }
-        variant.addMod(SkillTreeHullMod.ID);
     }
 
     static String encode(ChartGenContext context) {
@@ -129,7 +113,7 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
     }
 
     static Granted grantedTo(FleetMemberAPI member) {
-        CampaignFleetAPI fleet = ChartPlayerModifiers.sourceFleetOf(member);
+        CampaignFleetAPI fleet = ChartFleetMembers.sourceFleetOf(member);
         return fleet == null ? Granted.NONE : decode(fleet.getMemoryWithoutUpdate().getString(ChartIds.ENEMY_EFFECTS_MEMORY_KEY));
     }
 
@@ -212,8 +196,8 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
     }
 
     private static void addDamageListener(ShipAPI ship, Granted granted) {
-        if (granted.damageListener() != null && !ship.hasListenerOfClass(ChartEnemyDamageListener.class)) {
-            ship.addListener(granted.damageListener().forShip(ship));
+        if (granted.damageListener() != null) {
+            SkillEffectSupport.ensureListener(ship, ChartEnemyDamageListener.class, granted.damageListener()::forShip);
         }
     }
 }

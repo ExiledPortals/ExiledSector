@@ -29,14 +29,14 @@ public final class HullItemDataRules implements ItemDataRules {
     public void checkDefinitionRow(ItemDataIntegrity integrity, String file, int line, String definitionId, JSONObject row) {
         String sourcesText = ModCsv.text(row, HullItem.UNIQUE_SOURCE_COLUMN);
         integrity.checkUniqueSources(file, line, definitionId, sourcesText);
-        if (!sourcesText.isEmpty() && !"true".equalsIgnoreCase(ModCsv.text(row, "unique"))) {
+        if (!sourcesText.isEmpty() && !ModCsv.isTrue(row, "unique")) {
             integrity.warning(file, line, definitionId + " names a source, but sources only apply to unique hull items");
         }
         integrity.checkVolume(file, line, definitionId, ModCsv.text(row, ItemVolumes.VOLUME_COLUMN));
         String mechanic = ModCsv.text(row, HullItem.MECHANIC_COLUMN);
         if (!mechanic.isEmpty() && !HullItem.MECHANICS.contains(mechanic)) {
             integrity.error(file, line, definitionId + " has an unknown mechanic \"" + mechanic + "\"; the mechanics are " + String.join(", ", HullItem.MECHANICS));
-        } else if (!mechanic.isEmpty() && !"true".equalsIgnoreCase(ModCsv.text(row, "unique"))) {
+        } else if (!mechanic.isEmpty() && !ModCsv.isTrue(row, "unique")) {
             integrity.warning(file, line, definitionId + " names a mechanic, but mechanics are meant for unique hull items");
         }
         String crew = ModCsv.text(row, HullItem.CREW_COLUMN);

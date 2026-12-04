@@ -4,7 +4,6 @@ import exiledsector.ModCsv;
 import exiledsector.Seeds;
 import exiledsector.data.CsvRows;
 import exiledsector.data.WeightedPick;
-import exiledsector.items.ItemDataIntegrity;
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.RolledModifier;
@@ -65,12 +64,8 @@ public final class StarChartImplicits {
 
     private static List<Modifier> parseImplicits(String implicitsText) {
         List<Modifier> implicits = new ArrayList<>();
-        for (String entryText : implicitsText.split(ItemDataIntegrity.ENTRY_SEPARATOR)) {
-            String trimmed = entryText.trim();
-            if (trimmed.isEmpty()) {
-                continue;
-            }
-            Modifier implicit = ItemImplicits.referencedImplicit(trimmed, ItemType.STAR_CHART);
+        for (String entryText : CsvRows.entries(implicitsText)) {
+            Modifier implicit = ItemImplicits.referencedImplicit(entryText, ItemType.STAR_CHART);
             for (Modifier existing : implicits) {
                 if (existing.id().equals(implicit.id())) {
                     throw new IllegalArgumentException(implicit.id() + " is listed more than once");

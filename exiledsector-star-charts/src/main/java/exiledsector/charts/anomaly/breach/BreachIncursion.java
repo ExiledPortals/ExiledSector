@@ -20,7 +20,6 @@ import exiledsector.charts.content.ChartPois;
 import exiledsector.charts.content.ChartSites;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
-import exiledsector.i18n.Translation;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
@@ -114,8 +113,7 @@ final class BreachIncursion {
         if (guard == null) {
             return null;
         }
-        guard.setName(Translation.gameText("chart.anomaly.spatial_breach.incursion.guard.name"));
-        guard.setNoFactionInName(true);
+        ChartAnomalyFleets.named(guard, "chart.anomaly.spatial_breach.incursion.guard.name");
         ChartAnomalyFleets.prepare(guard, runId, tier, random.nextLong(), true, context);
         ChartFleetMarks.setStrengthBonus(guard.getMemoryWithoutUpdate(), ChartContentPlanner.overflowStrength(size, ChartContentPlanner.BOSS_SIZE_CAP));
         guard.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_NO_REP_IMPACT, true);

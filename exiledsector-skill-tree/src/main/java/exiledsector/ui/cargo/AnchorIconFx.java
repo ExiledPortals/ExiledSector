@@ -162,8 +162,8 @@ public final class AnchorIconFx {
     }
 
     static float tunnelReach(float inset) {
-        float fromLeft = DESIGN_CENTRE + (GEM_X - DESIGN_CENTRE) * inset;
-        float fromTop = DESIGN_CENTRE + (GEM_Y_FROM_TOP - DESIGN_CENTRE) * inset;
+        float fromLeft = Fade.lerp(DESIGN_CENTRE, GEM_X, inset);
+        float fromTop = Fade.lerp(DESIGN_CENTRE, GEM_Y_FROM_TOP, inset);
         return Math.min(Math.min(fromLeft, fromTop), Math.min(DESIGN_SIZE - fromLeft, DESIGN_SIZE - fromTop));
     }
 
@@ -274,7 +274,7 @@ public final class AnchorIconFx {
     static float plateGap(float cycle, float startDistance) {
         float closing = 1f - lockTravel(cycle);
         float parting = Fade.window(OPEN_START, LOCK_FADE_END, cycle);
-        return PLATE_CLOSED_GAP + (startDistance - PLATE_CLOSED_GAP) * Math.min(1f, closing + parting);
+        return Fade.lerp(PLATE_CLOSED_GAP, startDistance, Math.min(1f, closing + parting));
     }
 
     static float plateAlpha(float cycle) {

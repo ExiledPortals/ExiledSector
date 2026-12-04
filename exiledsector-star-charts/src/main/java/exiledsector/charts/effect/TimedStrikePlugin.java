@@ -87,7 +87,7 @@ public abstract class TimedStrikePlugin extends BaseEveryFrameCombatPlugin {
     protected abstract void strike(CombatEngineAPI engine, ShipAPI target);
 
     public static boolean isStrikable(ShipAPI ship) {
-        return ship != null && ship.isAlive() && !ship.isHulk() && !ship.isFighter() && !ship.isPhased() && ship.getParentStation() == null
+        return ship != null && CombatQueries.isAliveNotHulk(ship) && CombatQueries.isWholeShip(ship) && !ship.isPhased()
                 && !CombatQueries.isAfterimage(ship);
     }
 

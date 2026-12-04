@@ -5,6 +5,7 @@ import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.plugins.LevelupPlugin;
+import exiledsector.skills.skilleffect.render.Fade;
 
 public final class OutsideChartShare {
 
@@ -22,7 +23,7 @@ public final class OutsideChartShare {
         if (levelCap <= 1) {
             return 1f;
         }
-        float levelProgress = Math.max(0f, Math.min(1f, (playerLevel - 1f) / (levelCap - 1f)));
+        float levelProgress = Fade.unit((playerLevel - 1f) / (levelCap - 1f));
         return SHARE_AT_LEVEL_ONE + (1f - SHARE_AT_LEVEL_ONE) * levelProgress;
     }
 

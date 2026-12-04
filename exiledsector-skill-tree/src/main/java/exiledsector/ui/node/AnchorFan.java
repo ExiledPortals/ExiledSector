@@ -256,7 +256,7 @@ public final class AnchorFan {
     private void placeSlots(TreeViewport viewport) {
         float socketX = viewport.screenX(socket.getOffsetX());
         float socketY = viewport.screenY(socket.getOffsetY());
-        float socketHalf = NODE_SIZE * viewport.zoom() * SkillTier.SOCKET.getSizeMultiplier() / 2f;
+        float socketHalf = NodeMetrics.footprintSize(SkillTier.SOCKET, viewport.zoom()) / 2f;
         float radius = AnchorFanLayout.radius(slots.size(), SLOT_SIZE, SLOT_GAP, socketHalf + SOCKET_CLEARANCE + SLOT_SIZE / 2f);
         float shown = Fade.smooth(expansion);
         double turn = SPIRAL_TURN_RADIANS * (1f - shown);

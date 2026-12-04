@@ -812,6 +812,24 @@ class ChartContentGeneratorTest {
     }
 
     @Test
+    void theTwinOfAStationGuardIsMarkedAsTheTwinBossSoItDropsTheTwinsCharts() {
+        useStationBosses();
+        engine.fleetsHaveFlagships = true;
+        try {
+            ChartGenContext twinned = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_TWINNED_BOSS, 1f)));
+            ChartContentGenerator.generate(sector, system, RUN_ID, 11L, 8, WORMHOLE, twinned, null, List.of());
+
+            List<CampaignFleetAPI> twins = engine.fleets.stream().filter(fleet -> ChartFleetMarks.twinBossFlagshipId(fleet) != null).toList();
+            assertEquals(1, twins.size());
+            CampaignFleetAPI twin = twins.get(0);
+            assertEquals(twin.getId() + "-flagship", ChartFleetMarks.twinBossFlagshipId(twin));
+            assertSame(engine.stations.get(0), engine.assignments.get(twin).get(0).target());
+        } finally {
+            ChartBosses.resetForTests();
+        }
+    }
+
+    @Test
     void aTwinnedBossTwinsOnlyTheStationGuardAndNeverAnOfficerFleet() {
         useStationBosses();
         try {

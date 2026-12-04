@@ -28,11 +28,11 @@ public final class CameraPanAnimation {
     }
 
     public float x() {
-        return startX + (targetX - startX) * eased();
+        return Fade.lerp(startX, targetX, eased());
     }
 
     public float y() {
-        return startY + (targetY - startY) * eased();
+        return Fade.lerp(startY, targetY, eased());
     }
 
     private float eased() {

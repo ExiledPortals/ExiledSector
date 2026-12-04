@@ -115,11 +115,9 @@ public final class RelayNetwork implements ContentPlacer, RunParticipant, LootSh
             if (orbit == null && centre != null) {
                 orbit = bandOrbit(site, centre, RelayRules.FIRST_HOME_BAND + slotIndex, usedBands, placedAt, random);
             }
-            if (orbit == null) {
-                throw new IllegalStateException("no clear orbit for the " + slot.key());
-            }
-            addRelay(site, slot, orbit);
-            placedAt.add(orbit.position());
+            ChartSites.Orbit placed = AnomalyContentSite.requireClearOrbit(orbit, slot.key());
+            addRelay(site, slot, placed);
+            placedAt.add(placed.position());
         }
     }
 

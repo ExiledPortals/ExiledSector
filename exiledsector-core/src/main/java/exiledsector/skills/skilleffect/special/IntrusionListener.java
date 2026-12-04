@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.PartDisableWatch;
 import exiledsector.skills.skilleffect.ShipCombatListener;
@@ -247,7 +248,7 @@ public final class IntrusionListener extends ShipCombatListener implements Advan
     }
 
     private void recordHack(ShipAPI target) {
-        float now = Global.getCombatEngine().getTotalElapsedTime(false);
+        float now = LiveCombat.elapsedSeconds();
         hackedAt.values().removeIf(hackTime -> now - hackTime > KILL_RESET_WINDOW_SECONDS);
         hackedAt.put(target, now);
     }
@@ -257,7 +258,7 @@ public final class IntrusionListener extends ShipCombatListener implements Advan
         if (magnitude(KILL_RESET_KEY) <= 0f || hackedAt.isEmpty()) {
             return;
         }
-        float now = Global.getCombatEngine().getTotalElapsedTime(false);
+        float now = LiveCombat.elapsedSeconds();
         for (DestroyedShip destroyed : destroyedShips) {
             Float hackTime = hackedAt.remove(destroyed.wreck());
             if (hackTime != null && now - hackTime <= KILL_RESET_WINDOW_SECONDS) {

@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.skills.skilleffect.SkillEffectSupport;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -66,9 +67,7 @@ final class ScarFlagshipTracker {
         PersonAPI captain = ship.getCaptain();
         int officerLevel = captain == null || captain.isDefault() ? 0 : captain.getStats().getLevel();
         evidence.fleet().flagship(ScarFleetSnapshot.longestRange(ship), ship.getMaxSpeedWithoutBoost(), officerLevel);
-        if (!ship.hasListenerOfClass(ScarDamageTally.class)) {
-            ship.addListener(new ScarDamageTally(this));
-        }
+        SkillEffectSupport.ensureListener(ship, ScarDamageTally.class, tallied -> new ScarDamageTally(this));
         ScarBattleResults.publish(flagshipMemberId, evidence);
     }
 

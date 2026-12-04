@@ -4,6 +4,7 @@ import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.SkillTreePanelStyle;
+import exiledsector.ui.util.HoloShapes;
 import exiledsector.ui.util.TexturedQuadBatch;
 
 import java.awt.Color;
@@ -144,7 +145,7 @@ public class StarfieldRenderer {
                 star.spriteSize = layerSpec.baseSize * (0.75f + random.nextFloat() * 0.5f);
                 star.baseAlpha = layerSpec.baseAlpha * (0.8f + random.nextFloat() * 0.2f);
                 star.twinkleSpeed = 0.5f + random.nextFloat();
-                star.twinklePhase = random.nextFloat() * (float) (Math.PI * 2);
+                star.twinklePhase = random.nextFloat() * HoloShapes.TWO_PI;
                 star.useAccentColor = random.nextBoolean();
                 starsBySprite.get(spriteIndex).add(star);
             }

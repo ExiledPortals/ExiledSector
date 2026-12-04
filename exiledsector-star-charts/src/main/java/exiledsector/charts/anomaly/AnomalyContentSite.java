@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import exiledsector.Seeds;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.ChartPoi;
@@ -251,11 +252,18 @@ public final class AnomalyContentSite {
         return farthest;
     }
 
+    public static ChartSites.Orbit requireClearOrbit(ChartSites.Orbit orbit, String placedThing) {
+        if (orbit == null) {
+            throw new IllegalStateException("no clear orbit for the " + placedThing);
+        }
+        return orbit;
+    }
+
     public Vector2f findSpot(PoiDistance nearPoi, Predicate<Vector2f> fits, Random random) {
         for (int attempt = 0; attempt < SPOT_ATTEMPTS; attempt++) {
             Vector2f candidate = attempt < SPOT_ATTEMPTS / 2 && !pois.isEmpty()
                     ? nearPoi(pois.get(random.nextInt(pois.size())), nearPoi, random)
-                    : offset(new Vector2f(), MIN_OPEN_DISTANCE + random.nextFloat() * (MAX_OPEN_DISTANCE - MIN_OPEN_DISTANCE), random);
+                    : offset(new Vector2f(), Seeds.between(random, MIN_OPEN_DISTANCE, MAX_OPEN_DISTANCE), random);
             if (candidate != null && isClear(candidate) && fits.test(candidate)) {
                 return candidate;
             }

@@ -6,6 +6,7 @@ import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.campaign.BaseCustomEntityPlugin;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.SierraLines;
+import exiledsector.ui.util.SpriteDraw;
 
 import java.awt.Color;
 
@@ -63,11 +64,8 @@ public class ConcordForgePlugin extends BaseCustomEntityPlugin {
             return;
         }
         float pulse = 1f - PULSE_DEPTH + PULSE_DEPTH * (float) Math.sin(elapsedSeconds / PULSE_SECONDS * Math.PI * 2d);
-        haloSprite.setSize(HALO_SIZE * pulse, HALO_SIZE * pulse);
-        haloSprite.setColor(haloColour);
-        haloSprite.setAlphaMult(alpha);
-        haloSprite.setAdditiveBlend();
-        haloSprite.renderAtCenter(entity.getLocation().x, entity.getLocation().y);
+        float haloSize = HALO_SIZE * pulse;
+        SpriteDraw.drawAdditiveAtCenter(haloSprite, entity.getLocation().x, entity.getLocation().y, haloSize, haloSize, haloColour, alpha);
     }
 
     private boolean loadSprite() {

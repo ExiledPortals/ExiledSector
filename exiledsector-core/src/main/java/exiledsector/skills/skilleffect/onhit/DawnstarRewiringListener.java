@@ -9,10 +9,10 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import exiledsector.ModSounds;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.HitDamageRestorer;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.SideArcs;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
@@ -30,11 +30,7 @@ final class DawnstarRewiringListener extends ShipCombatListener implements Advan
     static final float ELECTRON_EMP = 150f;
     static final Set<String> IX_PARTICLE_BEAM_IDS = Set.of("dawnstar_lcpb_ix", "dawnstar_hcpb_ix", "daythorn_mapb_ix", "daythorn_tapb_ix");
     private static final float ELECTRON_ARC_DAMAGE = 1f;
-    private static final float ELECTRON_ARC_RANGE = 100000f;
-    private static final float ELECTRON_ARC_THICKNESS = 20f;
-    private static final String ELECTRON_ARC_SOUND = "tachyon_lance_emp_impact";
-    private static final Color ELECTRON_FRINGE = Color.BLUE;
-    private static final Color ELECTRON_CORE = Color.WHITE;
+    private static final SideArcs.Style ELECTRON_ARC = new SideArcs.Style(100000f, "tachyon_lance_emp_impact", 20f, Color.BLUE, Color.WHITE);
 
     enum Mode {
         PROTON("ix_dawnstar_proton"),
@@ -137,7 +133,8 @@ final class DawnstarRewiringListener extends ShipCombatListener implements Advan
             }
             case ELECTRON -> {
                 if (!shieldHit || random.nextFloat() < CombatQueries.hardFluxShieldPierceChance(target)) {
-                    arc(engine, target, point, scaled(ELECTRON_EMP, bonusPercent));
+                    SideArcs.strikeThroughShields(ownerShip, point, target, target, ELECTRON_ARC_DAMAGE, scaled(ELECTRON_EMP, bonusPercent),
+                            ELECTRON_ARC);
                 }
             }
         }
@@ -153,11 +150,5 @@ final class DawnstarRewiringListener extends ShipCombatListener implements Advan
             engine.applyDamage(target, point, damage, type, 0f, false, false, ownerShip);
             return null;
         });
-    }
-
-    private void arc(CombatEngineAPI engine, ShipAPI target, Vector2f point, float emp) {
-        HitDamageRestorer.whileDealingSideDamage(() -> engine.spawnEmpArcPierceShields(ownerShip, point, target, target, DamageType.ENERGY,
-                ELECTRON_ARC_DAMAGE, emp, ELECTRON_ARC_RANGE, ModSounds.orSilent(ELECTRON_ARC_SOUND), ELECTRON_ARC_THICKNESS, ELECTRON_FRINGE,
-                ELECTRON_CORE));
     }
 }

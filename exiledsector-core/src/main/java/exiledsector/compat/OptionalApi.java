@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public final class OptionalApi {
 
@@ -22,6 +23,8 @@ public final class OptionalApi {
 
     public record Feature(OptionalApi api, String description) {
     }
+
+    private static final List<OptionalApi> EVERY_API = new CopyOnWriteArrayList<>();
 
     private final List<ApiMember> members;
     private final Logger log;
@@ -38,6 +41,11 @@ public final class OptionalApi {
         this.failureLevel = failureLevel;
         this.failureMessage = failureMessage;
         this.runtimeFailure = runtimeFailure;
+        EVERY_API.add(this);
+    }
+
+    public static void resetAll() {
+        EVERY_API.forEach(OptionalApi::reset);
     }
 
     // java:S1181: MethodHandle.invoke declares Throwable, and nothing an choice mod throws may reach the game

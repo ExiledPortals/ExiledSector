@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 @ExtendWith(ClearedSkillTreeExtension.class)
 class AnchorRouteTest {
 
-    private static final ShipFacts FRIGATE = new ShipFacts(HullSize.FRIGATE, ShieldType.FRONT, false, 100f, hullModId -> false);
+    private static final ShipFacts FRIGATE = ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build();
     private static final BiPredicate<SkillNode, AnchorRoute.Anchor> ANY_SOCKET = (socket, anchor) -> true;
 
     private ShipSkillData data;

@@ -3,8 +3,8 @@ package exiledsector.ui.infestation;
 import java.awt.Color;
 
 import static exiledsector.Seeds.unitHash;
-import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
-import static exiledsector.ui.infestation.InfestationHash.between;
+import static exiledsector.skills.skilleffect.render.Fade.lerp;
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
 
 final class ShroudBlobRim {
 
@@ -84,7 +84,7 @@ final class ShroudBlobRim {
                     + BREATH_SHARE * (float) Math.sin(TWO_PI * atSeconds / BREATH_SECONDS + BREATH_LOBES * angle);
             float puffX = geometry.socketX() + (float) Math.cos(angle) * worldRadius * ragged;
             float puffY = geometry.socketY() + (float) Math.sin(angle) * worldRadius * ragged;
-            float size = worldRadius * between(MIN_SIZE_SHARE, MAX_SIZE_SHARE, unitHash(puffKey, life, SALT + 5)) * sizeBreath;
+            float size = worldRadius * lerp(MIN_SIZE_SHARE, MAX_SIZE_SHARE, unitHash(puffKey, life, SALT + 5)) * sizeBreath;
             Color tint;
             float alpha;
             if (flashesOnly) {

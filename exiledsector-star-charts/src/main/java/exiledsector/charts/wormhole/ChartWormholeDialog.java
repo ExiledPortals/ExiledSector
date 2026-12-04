@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.PlayerFleet;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
@@ -67,7 +68,7 @@ public class ChartWormholeDialog extends BaseDialogPlugin {
         VanillaText.plainPara(text(), entriesLeft > 0
                 ? I18n.forGameText(() -> Translation.msg("chart.wormhole.dialog.outer.entriesLeft").count(entriesLeft).text())
                 : Translation.gameText("chart.wormhole.dialog.outer.noEntries"));
-        CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
+        CampaignFleetAPI playerFleet = PlayerFleet.orNull();
         Set<HullSize> barred = ChartEntryBans.breached(run, playerFleet);
         for (HullSize hullSize : barred) {
             VanillaText.plainPara(text(), Translation.gameText("chart.wormhole.dialog.outer.barred." + hullSize.name()));

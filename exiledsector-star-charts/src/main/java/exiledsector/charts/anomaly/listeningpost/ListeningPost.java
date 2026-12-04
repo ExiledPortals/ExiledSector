@@ -70,10 +70,7 @@ public final class ListeningPost implements AtlasRule, ContentPlacer, RunPartici
 
     static PostScript place(AnomalyContentSite site) {
         Random random = site.random(PLACEMENT_SALT);
-        ChartSites.Orbit orbit = postOrbit(site, random);
-        if (orbit == null) {
-            throw new IllegalStateException("no clear orbit for the listening post");
-        }
+        ChartSites.Orbit orbit = AnomalyContentSite.requireClearOrbit(postOrbit(site, random), "listening post");
         SectorEntityToken post = site.addEntity(postId(site.runId()), Translation.gameText("chart.anomaly.listening_post.name"), ENTITY_TYPE, site.factionId(), orbit);
         post.addTag(POST_TAG);
         PostScript script = new PostScript(site.runId(), site.tier(), site.system(), post.getId());

@@ -2,6 +2,7 @@ package exiledsector.ui.atlas;
 
 import exiledsector.Seeds;
 import exiledsector.charts.tree.AtlasBodyArt.Field;
+import exiledsector.skills.skilleffect.render.Fade;
 
 final class MagneticWeather {
 
@@ -65,7 +66,7 @@ final class MagneticWeather {
 
     static float flowGlow(float along, float flowSeconds, float fieldSeconds, int loopSeed) {
         float position = fieldSeconds / Math.max(flowSeconds, 0.01f) + Seeds.unitHash(loopSeed, 0, 7) + PULSE_SALT_OFFSET;
-        float pulse = position - (float) Math.floor(position);
+        float pulse = Fade.cycle(position, 1f);
         float gap = Math.abs(along - pulse) / PULSE_WIDTH;
         if (gap >= 1f) {
             return 0f;

@@ -15,7 +15,6 @@ public record ShipStatSheet(List<Section> sections) {
     }
 
     public enum Detail {
-        CHANGED,
         STANDARD,
         FULL
     }

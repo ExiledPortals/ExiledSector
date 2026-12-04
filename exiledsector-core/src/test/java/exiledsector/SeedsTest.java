@@ -1,10 +1,13 @@
 package exiledsector;
 
+import com.fs.starfarer.api.campaign.SectorAPI;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class SeedsTest {
 
@@ -13,6 +16,14 @@ class SeedsTest {
         Random expected = new Random(7L);
         float draw = expected.nextFloat();
         assertEquals(2f + draw * 3f, Seeds.between(new Random(7L), 2f, 5f));
+    }
+
+    @Test
+    void forSectorSeedsFromTheSectorSeedAndTheKey() {
+        SectorAPI sector = mock(SectorAPI.class);
+        when(sector.getSeedString()).thenReturn("CORE-123");
+
+        assertEquals(Seeds.random("CORE-123|market|4").nextLong(), Seeds.forSector(sector, "market|4").nextLong());
     }
 
     @Test

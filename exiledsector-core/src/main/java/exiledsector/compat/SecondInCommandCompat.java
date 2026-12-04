@@ -42,7 +42,7 @@ public final class SecondInCommandCompat {
     static final ApiMember IS_SKILL_ACTIVE = ApiMember.instanceMethod(SC_DATA_CLASS, "isSkillActive", ApiMember.BOOLEAN, "java.lang.String");
     private static final OptionalApi SKILL_API = new OptionalApi(List.of(IS_SKILL_ACTIVE, GET_FLEET_DATA),
             Logger.getLogger(SecondInCommandCompat.class), Level.ERROR,
-            "Second-in-Command skill lookup failed; disabling compatibility checks", OptionalApi.RuntimeFailure.DISABLE);
+            "Second-in-Command skill lookup failed; it will be tried again on the next check", OptionalApi.RuntimeFailure.RETRY_NEXT_CALL);
 
     private static WeakReference<FleetDataAPI> cachedPlayerFleetData = new WeakReference<>(null);
     private static long cachedPlayerFleetAt;

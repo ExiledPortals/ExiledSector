@@ -32,7 +32,8 @@ class NodeEligibilityTest {
     }
 
     private static ShipFacts facts(ShieldType shieldType, Set<String> installed) {
-        return new ShipFacts(HullSize.FRIGATE, shieldType, shieldType == ShieldType.PHASE, 100f, installed::contains);
+        return ShipFactsFixture.of(HullSize.FRIGATE, shieldType).phaseHull(shieldType == ShieldType.PHASE).baseArmor(100f)
+                .hullMods(installed::contains).build();
     }
 
     private static SkillNode node(String id, SkillType type) {
@@ -160,7 +161,7 @@ class NodeEligibilityTest {
     @Test
     void hullFactBlocksApplyToEveryCallerIncludingNpcProfiles() {
         SkillNode citadel = node("citadel", effectType("citadel_type", DefenseSkillEffect.ARMOR_FLAT_FOR_LOW_BASE_ARMOR));
-        ShipFacts heavilyArmoured = new ShipFacts(HullSize.FRIGATE, ShieldType.FRONT, false, 2000f, id -> false);
+        ShipFacts heavilyArmoured = ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(2000f).build();
 
         assertNull(check(citadel, null, FRONT_SHIELDED_FRIGATE));
         assertEquals(NodeEligibility.Kind.EFFECT_BLOCK, check(citadel, null, heavilyArmoured).kind());

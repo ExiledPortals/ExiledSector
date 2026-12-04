@@ -1,12 +1,11 @@
 package exiledsector.charts.layout;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignEngineLayers;
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.campaign.terrain.BaseTerrain;
+import exiledsector.PlayerFleet;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
@@ -24,21 +23,16 @@ public abstract class SystemOverlayTerrain extends BaseTerrain {
     @Override
     public final void advance(float amount) {
         LocationAPI location = entity == null ? null : entity.getContainingLocation();
-        if (location != null && playerIsIn(location)) {
+        if (PlayerFleet.isIn(location)) {
             advanceWhilePlayerInside(amount, location);
         }
     }
 
     @Override
     public final void render(CampaignEngineLayers layer, ViewportAPI viewport) {
-        if (layer == CampaignEngineLayers.ABOVE && playerIsIn(entity.getContainingLocation())) {
+        if (layer == CampaignEngineLayers.ABOVE && PlayerFleet.isIn(entity.getContainingLocation())) {
             renderOverlay(viewport);
         }
-    }
-
-    protected static boolean playerIsIn(LocationAPI location) {
-        CampaignFleetAPI player = Global.getSector().getPlayerFleet();
-        return player != null && player.getContainingLocation() == location;
     }
 
     protected static void coverViewport(SpriteAPI sprite, ViewportAPI viewport, float overhang, Color colour, float alpha) {

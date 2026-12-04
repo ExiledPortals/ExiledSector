@@ -381,7 +381,7 @@ public final class ChartSystemSketcher {
     }
 
     private static float between(float min, float max, Random random) {
-        return max > min ? min + (max - min) * random.nextFloat() : min;
+        return max > min ? Seeds.between(random, min, max) : min;
     }
 
     static float normalBetween(float min, float max, Random random) {

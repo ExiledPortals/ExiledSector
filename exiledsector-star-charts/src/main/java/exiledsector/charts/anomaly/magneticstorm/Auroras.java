@@ -13,6 +13,8 @@ import java.awt.Color;
 import java.util.List;
 import java.util.Random;
 
+import static exiledsector.Seeds.between;
+
 public final class Auroras {
 
     static final float FULL_TURN = 360f;
@@ -77,9 +79,5 @@ public final class Auroras {
     static float normalised(float degrees) {
         float turned = degrees % FULL_TURN;
         return turned < 0f ? turned + FULL_TURN : turned;
-    }
-
-    private static float between(Random random, float min, float max) {
-        return min + (max - min) * random.nextFloat();
     }
 }

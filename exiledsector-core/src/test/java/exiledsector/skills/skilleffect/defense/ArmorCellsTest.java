@@ -83,4 +83,25 @@ class ArmorCellsTest {
         assertEquals(30f, ArmorCells.repairWithinCap(ship, new DeploymentRepairTally(), 20f, 15f), 0.001f);
         assertArrayEquals(new float[]{30f, 30f}, cells[0], 0.001f);
     }
+
+    @Test
+    void withoutABudgetEveryCellRepairsItsFullShare() {
+        float[][] cells = {{0f, 95f, 120f}};
+
+        float restored = ArmorCells.restore(grid(100f, cells), 10f);
+
+        assertEquals(15f, restored, 0.001f);
+        assertArrayEquals(new float[]{10f, 100f, 120f}, cells[0], 0.001f);
+    }
+
+    @Test
+    void cellsTheFilterLeavesOutAreNeitherRepairedNorCountedTowardTheBudget() {
+        float[][] cells = {{0f, 0f}, {0f, 0f}};
+
+        float restored = ArmorCells.restore(grid(100f, cells), 10f, 15f, (x, y) -> x == 0);
+
+        assertEquals(15f, restored, 0.001f);
+        assertArrayEquals(new float[]{7.5f, 7.5f}, cells[0], 0.001f);
+        assertArrayEquals(new float[]{0f, 0f}, cells[1], 0.001f);
+    }
 }

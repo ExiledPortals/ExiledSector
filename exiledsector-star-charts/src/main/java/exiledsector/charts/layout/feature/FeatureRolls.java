@@ -1,12 +1,14 @@
 package exiledsector.charts.layout.feature;
 
+import exiledsector.Seeds;
+
 import java.util.List;
 import java.util.Random;
 
 public record FeatureRolls(Random random, float outerRadius) {
 
     public float between(float min, float max) {
-        return min + random.nextFloat() * (max - min);
+        return Seeds.between(random, min, max);
     }
 
     public float orbitBeyond(float gap, float spread) {

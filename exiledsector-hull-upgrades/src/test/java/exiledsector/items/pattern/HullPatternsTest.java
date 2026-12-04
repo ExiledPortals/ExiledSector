@@ -287,6 +287,49 @@ class HullPatternsTest {
     }
 
     @Test
+    void aRecoveredPatternShipKeepsItsPatternUnderItsNewId() {
+        HullPattern pattern = patternWithBridgeSelected();
+        HullPatternRules.link(pattern, firstFollower, true, wallet);
+        ShipSkillData patternData = ShipSkillDataManager.find("pattern");
+        ShipSkillDataManager.remove("pattern");
+        ShipSkillDataManager.put("recovered", patternData);
+        fleetMembers.remove(patternShip);
+        ship("recovered", HULL_TYPE);
+
+        HullPatternCustody.INSTANCE.moveShip("pattern", "recovered");
+        HullPatternActivity.playerFleetSynced();
+
+        assertSame(pattern, HullPatterns.get().ofPatternShip("recovered"));
+        assertNull(HullPatterns.get().ofPatternShip("pattern"));
+        assertTrue(pattern.isSelected(ShipSection.BRIDGE));
+        assertTrue(pattern.isFollower("first"));
+        assertSame(bridgeItem, section("first", ShipSection.BRIDGE).item());
+    }
+
+    @Test
+    void aRecoveredFollowerStaysLinkedUnderItsNewIdWithNothingLost() {
+        HullPattern pattern = patternWithBridgeSelected();
+        HullPatternRules.link(pattern, firstFollower, true, wallet);
+        HullPatternRules.link(pattern, secondFollower, true, wallet);
+        ShipSkillData followerData = ShipSkillDataManager.find("first");
+        ShipSkillDataManager.remove("first");
+        ShipSkillDataManager.put("recovered", followerData);
+        fleetMembers.remove(firstFollower);
+        ship("recovered", HULL_TYPE);
+
+        HullPatternCustody.INSTANCE.moveShip("first", "recovered");
+        HullPatternActivity.playerFleetSynced();
+
+        assertSame(pattern, HullPatterns.get().ofFollower("recovered"));
+        assertFalse(pattern.isFollower("first"));
+        assertEquals(List.of("recovered", "second"), pattern.followerIds());
+        assertEquals("ISS first", pattern.followerName("recovered"));
+        assertTrue(ItemStore.get().owned().contains(bridgeItem));
+        assertSame(bridgeItem, ItemStore.lookup(ShipSkillDataManager.find("pattern").getSectionItem("bridge")));
+        assertSame(bridgeItem, section("recovered", ShipSection.BRIDGE).item());
+    }
+
+    @Test
     void aDestroyedFollowerCostsThePatternShipOneOfTheItemsItWasCloning() {
         HullPattern pattern = patternWithBridgeSelected();
         HullPatternRules.link(pattern, firstFollower, true, wallet);

@@ -1,5 +1,6 @@
 package exiledsector.ui.decoration;
 
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.TreeViewport;
 
 public final class DepthLens {
@@ -41,8 +42,8 @@ public final class DepthLens {
         this.eyeX = (view.left() + view.right()) / 2f;
         this.eyeY = (view.bottom() + view.top()) / 2f;
         this.bounded = Float.isFinite(eyeX) && Float.isFinite(eyeY) && view.zoom() > 0f;
-        cameraX = bounded ? (eyeX - view.centerX()) / view.zoom() : 0f;
-        cameraY = bounded ? (view.centerY() - eyeY) / view.zoom() : 0f;
+        cameraX = bounded ? view.worldX(eyeX) : 0f;
+        cameraY = bounded ? view.worldY(eyeY) : 0f;
     }
 
     public static DepthLens flat(TreeViewport view) {
@@ -80,8 +81,8 @@ public final class DepthLens {
             return;
         }
         float speed = speed(depth);
-        out[X] = eyeX + (flatX - eyeX) * speed;
-        out[Y] = eyeY + (flatY - eyeY) * speed;
+        out[X] = Fade.lerp(eyeX, flatX, speed);
+        out[Y] = Fade.lerp(eyeY, flatY, speed);
     }
 
     public float speed(float depth) {
@@ -89,19 +90,19 @@ public final class DepthLens {
     }
 
     public float worldMinX(float deepestDepth) {
-        return reach(cameraX, (view.left() - view.centerX()) / view.zoom(), deepestDepth);
+        return reach(cameraX, view.worldX(view.left()), deepestDepth);
     }
 
     public float worldMaxX(float deepestDepth) {
-        return reach(cameraX, (view.right() - view.centerX()) / view.zoom(), deepestDepth);
+        return reach(cameraX, view.worldX(view.right()), deepestDepth);
     }
 
     public float worldMinY(float deepestDepth) {
-        return reach(cameraY, (view.centerY() - view.top()) / view.zoom(), deepestDepth);
+        return reach(cameraY, view.worldY(view.top()), deepestDepth);
     }
 
     public float worldMaxY(float deepestDepth) {
-        return reach(cameraY, (view.centerY() - view.bottom()) / view.zoom(), deepestDepth);
+        return reach(cameraY, view.worldY(view.bottom()), deepestDepth);
     }
 
     private float reach(float camera, float flatEdge, float deepestDepth) {

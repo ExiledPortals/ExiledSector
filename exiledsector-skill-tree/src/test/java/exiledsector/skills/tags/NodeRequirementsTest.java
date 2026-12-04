@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import exiledsector.skills.ShipFacts;
+import exiledsector.skills.ShipFactsFixture;
 import exiledsector.skills.ShipHullSizes;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +23,8 @@ class NodeRequirementsTest {
 
     private static ShipProfile profile(HullSize hullSize, ShieldType shieldType, int fighterBays,
                                        Set<WeaponKind> weaponKinds, boolean flagship) {
-        return new ShipProfile(hullSize, shieldType, fighterBays, weaponKinds, flagship, 0f, shieldType == ShieldType.PHASE);
+        return ShipProfileFixture.of(hullSize, shieldType).fighterBays(fighterBays).weaponKinds(weaponKinds).flagship(flagship)
+                .phaseHull(shieldType == ShieldType.PHASE).build();
     }
 
     private static ShipProfile hull(HullSize hullSize) {
@@ -48,11 +50,11 @@ class NodeRequirementsTest {
     }
 
     private static ShipProfile automated() {
-        return new ShipProfile(HullSize.DESTROYER, ShieldType.FRONT, 0, Set.of(), false, 0f, false, false, false, false, true);
+        return ShipProfileFixture.of(HullSize.DESTROYER, ShieldType.FRONT).automated(true).build();
     }
 
     private static ShipProfile scripted() {
-        return new ShipProfile(HullSize.CRUISER, ShieldType.OMNI, 0, Set.of(), false, 0f, false, false, false, false, false, true);
+        return ShipProfileFixture.of(HullSize.CRUISER, ShieldType.OMNI).scriptedHull(true).build();
     }
 
     private static ShipProfile everything() {
@@ -103,15 +105,14 @@ class NodeRequirementsTest {
 
     @Test
     void reqPhaseRejectsAPhaseDefenseSlotWithoutAPhaseCloak() {
-        ShipProfile phaseSlotWithoutCloak = new ShipProfile(HullSize.CAPITAL_SHIP, ShieldType.PHASE, 0, Set.of(), false, 0f, false);
+        ShipProfile phaseSlotWithoutCloak = ShipProfileFixture.of(HullSize.CAPITAL_SHIP, ShieldType.PHASE).build();
 
         assertFalse(met("req_phase", phaseSlotWithoutCloak));
     }
 
     @Test
     void concordShiftHullsMeetReqPhaseButStillCountAsNonPhaseHulls() {
-        ShipProfile concordShift = new ShipProfile(HullSize.DESTROYER, ShieldType.OMNI, 0, Set.of(), false, 0f, false, false, false, false,
-                false, false, true);
+        ShipProfile concordShift = ShipProfileFixture.of(HullSize.DESTROYER, ShieldType.OMNI).concordShift(true).build();
 
         assertTrue(met("req_phase", concordShift));
         assertTrue(met("req_omni_shield", concordShift));
@@ -296,7 +297,7 @@ class NodeRequirementsTest {
     }
 
     private static ShipFacts facts(boolean phaseHull, boolean limitedSystemCharges, Predicate<String> hasHullMod, boolean hasModules) {
-        return new ShipFacts(HullSize.FRIGATE, phaseHull ? ShieldType.PHASE : ShieldType.FRONT, phaseHull, 100f, limitedSystemCharges, hasHullMod,
-                false, null, hasHullMod, hasModules);
+        return ShipFactsFixture.of(HullSize.FRIGATE, phaseHull ? ShieldType.PHASE : ShieldType.FRONT).phaseHull(phaseHull).baseArmor(100f)
+                .limitedSystemCharges(limitedSystemCharges).hullMods(hasHullMod).hasModules(hasModules).build();
     }
 }

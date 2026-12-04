@@ -4,11 +4,11 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.FleetEncounterContextPlugin.DataForEncounterSide;
-import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
 import com.fs.starfarer.api.fleet.CrewCompositionAPI;
 import com.fs.starfarer.api.impl.campaign.FleetEncounterContext;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.CurrentDialog;
 import exiledsector.PlayerFleet;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
@@ -51,8 +51,7 @@ public final class FleetCrewLedgerSettlement {
     }
 
     private static void report(CrewChange change, Outcome outcome) {
-        InteractionDialogAPI dialog = Global.getSector().getCampaignUI().getCurrentInteractionDialog();
-        TextPanelAPI textPanel = dialog == null ? null : dialog.getTextPanel();
+        TextPanelAPI textPanel = CurrentDialog.textPanelOrNull();
         if (textPanel == null) {
             return;
         }
@@ -68,10 +67,8 @@ public final class FleetCrewLedgerSettlement {
     }
 
     static int crewStillToBeRecovered(CampaignFleetAPI playerFleet) {
-        InteractionDialogAPI dialog = Global.getSector().getCampaignUI().getCurrentInteractionDialog();
-        if (dialog == null || dialog.getPlugin() == null
-                || !(dialog.getPlugin().getContext() instanceof FleetEncounterContext context)
-                || !context.didPlayerWinMostRecentBattleOfEncounter()) {
+        FleetEncounterContext context = CurrentDialog.encounterContextOrNull();
+        if (context == null || !context.didPlayerWinMostRecentBattleOfEncounter()) {
             return 0;
         }
         DataForEncounterSide playerSideData = context.getDataFor(playerFleet);

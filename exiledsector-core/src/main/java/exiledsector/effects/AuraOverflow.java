@@ -20,7 +20,7 @@ public record AuraOverflow(float requestedPercent, float reservedPercent, List<S
     public record SwitchedOffAura(Aura aura, ShipEffectSource source, EffectContribution addedBy) {
 
         public String sourceName(ShipSkillData shipData) {
-            return source.originName(addedBy, shipData);
+            return source.originName(addedBy.origin(), shipData);
         }
     }
 

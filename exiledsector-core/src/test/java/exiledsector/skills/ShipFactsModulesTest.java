@@ -7,12 +7,12 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.tags.ShipProfileFixture;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.List;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -38,7 +38,7 @@ class ShipFactsModulesTest {
 
     @Test
     void npcFactsLookUpTheHullToSeeModules() {
-        ShipProfile profile = new ShipProfile(HullSize.CRUISER, ShieldType.FRONT, 0, Set.of(), false, 500f, false);
+        ShipProfile profile = ShipProfileFixture.of(HullSize.CRUISER, ShieldType.FRONT).baseArmor(500f).build();
         SettingsAPI settings = mock(SettingsAPI.class);
         ShipHullSpecAPI plated = hull(true);
         ShipHullSpecAPI plain = hull(false);

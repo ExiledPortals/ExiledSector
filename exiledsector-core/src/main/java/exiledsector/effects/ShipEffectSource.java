@@ -29,7 +29,7 @@ public interface ShipEffectSource {
         return AuraSwitchOff.NEVER;
     }
 
-    default String originName(EffectContribution contribution, ShipSkillData shipData) {
+    default String originName(Object origin, ShipSkillData shipData) {
         return null;
     }
 

@@ -26,7 +26,7 @@ class ShipSkillDataTest {
     private static AllocationCheck gate(ShipSkillData data, Collection<SkillNode> allNodes, String rootId, int totalOp, int opCost,
                                        int maxAllocatedNodes) {
         NodeEligibility.Context eligibility = NodeEligibility.Context.of(data,
-                new ShipFacts(HullSize.CRUISER, ShieldType.FRONT, false, 0f, hullModId -> false), null);
+                ShipFactsFixture.of(HullSize.CRUISER, ShieldType.FRONT).build(), null);
         return new AllocationCheck(data, SkillTreeTopology.of(allNodes), rootId, new AllocationCheck.Budget(totalOp, opCost, maxAllocatedNodes),
                 eligibility);
     }
@@ -580,6 +580,18 @@ class ShipSkillDataTest {
         assertEquals(0, plan.getBankedFreeAllocations());
         assertFalse(data.isAllocated("armor_1"));
         assertEquals(1, data.getBankedFreeAllocations());
+    }
+
+    @Test
+    void aPlanningCopyKeepsTheFreeWormholePartnerOutOfTheNodeSlots() {
+        ShipSkillData data = new ShipSkillData();
+        SkillNode entrance = wormholeNode("wormhole_a", List.of(), "wormhole_b");
+        ShipTrees.allocate(data, entrance, 3);
+
+        ShipSkillData plan = ShipTrees.planningCopy(data);
+
+        assertEquals(1, ShipTrees.usedNodeSlots(plan));
+        assertTrue(canAllocate(plan, node("c", List.of()), null, AMPLE_BUDGET, 0, 2));
     }
 
     @Test
@@ -1137,7 +1149,7 @@ class ShipSkillDataTest {
         ShipSkillData data = new ShipSkillData();
         ShipTrees.chooseStartingRoot(data, first);
 
-        assertTrue(data.canUnchooseStartingRoot());
+        assertTrue(ShipTrees.canUnchooseStartingRoot(data));
         assertTrue(ShipTrees.unchooseStartingRoot(data));
 
         assertFalse(data.isAllocated("root_a"));
@@ -1154,7 +1166,7 @@ class ShipSkillDataTest {
         ShipTrees.chooseStartingRoot(data, root);
         ShipTrees.allocate(data, next, 3);
 
-        assertFalse(data.canUnchooseStartingRoot());
+        assertFalse(ShipTrees.canUnchooseStartingRoot(data));
         assertFalse(ShipTrees.unchooseStartingRoot(data));
 
         assertTrue(data.isAllocated("root_a"));
@@ -1165,7 +1177,7 @@ class ShipSkillDataTest {
     void thereIsNothingToUnchooseBeforeARootIsChosen() {
         ShipSkillData data = new ShipSkillData();
 
-        assertFalse(data.canUnchooseStartingRoot());
+        assertFalse(ShipTrees.canUnchooseStartingRoot(data));
         assertFalse(ShipTrees.unchooseStartingRoot(data));
     }
 

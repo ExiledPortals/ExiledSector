@@ -194,7 +194,7 @@ public final class ChartRunActions {
         if (playerFleet.isInHyperspaceTransition()) {
             return OpenResult.PLAYER_IN_TRANSITION;
         }
-        return playerFleet.getContainingLocation().hasTag(ChartIds.SYSTEM_TAG) ? OpenResult.PLAYER_IN_SYSTEM : null;
+        return ChartIds.isChartSystem(playerFleet.getContainingLocation()) ? OpenResult.PLAYER_IN_SYSTEM : null;
     }
 
     static String newRunId(Random random) {
@@ -207,7 +207,7 @@ public final class ChartRunActions {
                 || !ChartEntryFuel.canAfford(run, playerFleet)) {
             return false;
         }
-        StarSystemAPI system = sector.getStarSystem(run.systemId());
+        StarSystemAPI system = run.system(sector);
         if (system == null) {
             run.beginClosing();
             return false;
@@ -234,22 +234,22 @@ public final class ChartRunActions {
 
     static SectorEntityToken returnPoint(SectorAPI sector, ChartRun run) {
         SectorEntityToken outer = run.isOuterCollapsed() ? null : sector.getEntityById(run.outerWormholeId());
-        if (outer != null && outer.getContainingLocation() != null && !outer.getContainingLocation().hasTag(ChartIds.SYSTEM_TAG)) {
+        if (outer != null && outer.getContainingLocation() != null && !ChartIds.isChartSystem(outer.getContainingLocation())) {
             Vector2f outerLocation = outer.getLocation();
             return outer.getContainingLocation().createToken(outerLocation.x + ChartSystemFactory.ENTRY_OFFSET, outerLocation.y);
         }
         SectorEntityToken anchor = run.originEntityId() == null ? null : sector.getEntityById(run.originEntityId());
-        if (anchor != null && anchor.getContainingLocation() != null && !anchor.getContainingLocation().hasTag(ChartIds.SYSTEM_TAG)) {
+        if (anchor != null && anchor.getContainingLocation() != null && !ChartIds.isChartSystem(anchor.getContainingLocation())) {
             Vector2f anchorLocation = anchor.getLocation();
             return anchor.getContainingLocation().createToken(anchorLocation.x + anchor.getRadius() + ChartSystemFactory.ENTRY_OFFSET,
                     anchorLocation.y);
         }
         LocationAPI origin = ChartIds.resolveLocation(sector, run.originLocationId());
-        if (origin != null && !origin.hasTag(ChartIds.SYSTEM_TAG)) {
+        if (origin != null && !ChartIds.isChartSystem(origin)) {
             return origin.createToken(run.originX(), run.originY());
         }
         LocationAPI respawn = sector.getRespawnLocation();
-        if (respawn != null && !respawn.hasTag(ChartIds.SYSTEM_TAG) && sector.getRespawnCoordinates() != null) {
+        if (respawn != null && !ChartIds.isChartSystem(respawn) && sector.getRespawnCoordinates() != null) {
             return respawn.createToken(sector.getRespawnCoordinates());
         }
         LocationAPI hyperspace = sector.getHyperspace();

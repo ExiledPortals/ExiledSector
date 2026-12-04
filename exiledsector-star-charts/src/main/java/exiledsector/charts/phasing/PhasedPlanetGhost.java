@@ -1,11 +1,11 @@
 package exiledsector.charts.phasing;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.GlScope;
 import org.lwjgl.opengl.GL11;
 
 import java.awt.Color;
-import java.io.IOException;
 
 final class PhasedPlanetGhost {
 
@@ -15,6 +15,7 @@ final class PhasedPlanetGhost {
     static final float LIGHT_HEIGHT = 0.6f;
     static final float VISIBLE_TEXTURE_START = 0.25f;
     static final float VISIBLE_TEXTURE_SHARE = 0.5f;
+    private static final SpriteCache TEXTURES = new SpriteCache(PhasedPlanetGhost.class);
 
     private final SpriteAPI texture;
 
@@ -22,9 +23,9 @@ final class PhasedPlanetGhost {
         this.texture = texture;
     }
 
-    static PhasedPlanetGhost load(String texturePath) throws IOException {
-        Global.getSettings().loadTexture(texturePath);
-        return new PhasedPlanetGhost(Global.getSettings().getSprite(texturePath));
+    static PhasedPlanetGhost load(String texturePath) {
+        SpriteAPI texture = TEXTURES.texture(texturePath);
+        return texture == null ? null : new PhasedPlanetGhost(texture);
     }
 
     static float[] lightDirection(float towardsLightX, float towardsLightY) {
@@ -45,26 +46,24 @@ final class PhasedPlanetGhost {
         if (alpha <= 0f || radius <= 0f) {
             return;
         }
-        GL11.glEnable(GL11.GL_TEXTURE_2D);
-        texture.bindTexture();
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, additive ? GL11.GL_ONE : GL11.GL_ONE_MINUS_SRC_ALPHA);
         float red = tint.getRed() / 255f;
         float green = tint.getGreen() / 255f;
         float blue = tint.getBlue() / 255f;
-        for (int band = 0; band < LATITUDE_BANDS; band++) {
-            double lowerLatitude = Math.PI * band / LATITUDE_BANDS - Math.PI / 2;
-            double upperLatitude = Math.PI * (band + 1) / LATITUDE_BANDS - Math.PI / 2;
-            GL11.glBegin(GL11.GL_QUAD_STRIP);
-            for (int step = 0; step <= LONGITUDE_BANDS; step++) {
-                double longitude = Math.PI * step / LONGITUDE_BANDS - Math.PI / 2;
-                float textureX = texture.getTexX() + texture.getTexWidth() * (VISIBLE_TEXTURE_START + VISIBLE_TEXTURE_SHARE * step / LONGITUDE_BANDS);
-                vertex(centreX, centreY, radius, upperLatitude, longitude, textureX, (band + 1f) / LATITUDE_BANDS, light, red, green, blue, alpha);
-                vertex(centreX, centreY, radius, lowerLatitude, longitude, textureX, (float) band / LATITUDE_BANDS, light, red, green, blue, alpha);
+        try (GlScope scope = GlScope.textured(GL11.GL_SRC_ALPHA, additive ? GL11.GL_ONE : GL11.GL_ONE_MINUS_SRC_ALPHA)) {
+            texture.bindTexture();
+            for (int band = 0; band < LATITUDE_BANDS; band++) {
+                double lowerLatitude = Math.PI * band / LATITUDE_BANDS - Math.PI / 2;
+                double upperLatitude = Math.PI * (band + 1) / LATITUDE_BANDS - Math.PI / 2;
+                GL11.glBegin(GL11.GL_QUAD_STRIP);
+                for (int step = 0; step <= LONGITUDE_BANDS; step++) {
+                    double longitude = Math.PI * step / LONGITUDE_BANDS - Math.PI / 2;
+                    float textureX = texture.getTexX() + texture.getTexWidth() * (VISIBLE_TEXTURE_START + VISIBLE_TEXTURE_SHARE * step / LONGITUDE_BANDS);
+                    vertex(centreX, centreY, radius, upperLatitude, longitude, textureX, (band + 1f) / LATITUDE_BANDS, light, red, green, blue, alpha);
+                    vertex(centreX, centreY, radius, lowerLatitude, longitude, textureX, (float) band / LATITUDE_BANDS, light, red, green, blue, alpha);
+                }
+                GL11.glEnd();
             }
-            GL11.glEnd();
         }
-        GL11.glColor4f(1f, 1f, 1f, 1f);
     }
 
     private void vertex(float centreX, float centreY, float radius, double latitude, double longitude, float textureX, float latitudeShare,

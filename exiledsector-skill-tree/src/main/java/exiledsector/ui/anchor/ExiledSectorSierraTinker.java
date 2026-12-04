@@ -10,6 +10,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.rulecmd.AddRemoveCommodity;
 import com.fs.starfarer.api.impl.campaign.rulecmd.BaseCommandPlugin;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.FleetMembers;
 import exiledsector.PlayerFleet;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.i18n.Translation;
@@ -103,10 +104,7 @@ public final class ExiledSectorSierraTinker extends BaseCommandPlugin {
     }
 
     private static boolean hasBaseHull(CampaignFleetAPI playerFleet, String baseHullId) {
-        if (playerFleet.getFleetData() == null) {
-            return false;
-        }
-        for (FleetMemberAPI member : playerFleet.getFleetData().getMembersListCopy()) {
+        for (FleetMemberAPI member : FleetMembers.of(playerFleet)) {
             if (member.getHullSpec() != null && baseHullId.equals(member.getHullSpec().getBaseHullId())) {
                 return true;
             }

@@ -1,8 +1,8 @@
 package exiledsector.charts.officer.scar;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.charts.effect.ChartFleetMembers;
 import exiledsector.effects.ShipEffectContext;
 import exiledsector.effects.ShipEffectSource;
 import exiledsector.skills.EffectContribution;
@@ -22,16 +22,8 @@ public final class ScarEffectSource implements ShipEffectSource {
     }
 
     static Map<String, Integer> scarsOf(FleetMemberAPI member) {
-        CampaignFleetAPI fleet = sourceFleetOf(member);
+        CampaignFleetAPI fleet = ChartFleetMembers.sourceFleetOf(member);
         return fleet == null ? Map.of() : ScarMemory.fleetScars(fleet.getMemoryWithoutUpdate());
-    }
-
-    static CampaignFleetAPI sourceFleetOf(FleetMemberAPI member) {
-        if (member == null) {
-            return null;
-        }
-        FleetDataAPI fleetData = member.getFleetDataForStats() != null ? member.getFleetDataForStats() : member.getFleetData();
-        return fleetData == null ? null : fleetData.getFleet();
     }
 
     @Override

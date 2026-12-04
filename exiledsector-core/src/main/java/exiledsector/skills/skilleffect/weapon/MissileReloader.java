@@ -4,7 +4,6 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.persistence.CombatData;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,29 +33,17 @@ final class MissileReloader {
     }
 
     static boolean reloads(WeaponAPI weapon) {
-        return weapon.getType() == WeaponAPI.WeaponType.MISSILE && weapon.usesAmmo() && !weapon.isDecorative()
-                && !weapon.getSlot().isSystemSlot() && !weapon.getSlot().isDecorative()
-                && weapon.getSpec().getAmmoPerSecond() <= 0f && weapon.getSpec().getMaxAmmo() > 0;
+        return WeaponQueries.isAmmoLauncher(weapon) && weapon.getSpec().getAmmoPerSecond() <= 0f && weapon.getSpec().getMaxAmmo() > 0;
     }
 
     private static MissileReloader reloaderFor(ShipAPI ship, String modId) {
         Reloaders reloaders = CombatData.getOrCreate(ship, RELOADERS_KEY, Reloaders.class, Reloaders::new);
         MissileReloader reloader = reloaders.byModId.get(modId);
         if (reloader == null) {
-            reloader = new MissileReloader(launchersOf(ship));
+            reloader = new MissileReloader(WeaponQueries.matching(ship, MissileReloader::reloads));
             reloaders.byModId.put(modId, reloader);
         }
         return reloader;
-    }
-
-    private static List<WeaponAPI> launchersOf(ShipAPI ship) {
-        List<WeaponAPI> launchers = new ArrayList<>();
-        for (WeaponAPI weapon : ship.getAllWeapons()) {
-            if (reloads(weapon)) {
-                launchers.add(weapon);
-            }
-        }
-        return launchers;
     }
 
     private void reload(float fractionOfBaseAmmo) {

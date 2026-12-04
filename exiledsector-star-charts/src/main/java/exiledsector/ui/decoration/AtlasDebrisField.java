@@ -10,6 +10,8 @@ import org.lwjgl.opengl.GL11;
 
 import java.awt.Color;
 
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
+
 final class AtlasDebrisField {
 
     private static final String SHEET_PATH = "graphics/debris/debris_sheet0.png";
@@ -40,7 +42,6 @@ final class AtlasDebrisField {
     private static final Color LIGHT = new Color(255, 240, 225);
     private static final Color GLOW = new Color(255, 165, 100);
     private static final Color INDICATOR = new Color(160, 200, 220);
-    private static final float TWO_PI = (float) (Math.PI * 2.0);
 
     private final SpriteCache spriteCache;
     private final TexturedQuadBatch quadBatch = new TexturedQuadBatch();

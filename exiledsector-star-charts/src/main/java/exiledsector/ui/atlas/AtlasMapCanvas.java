@@ -373,7 +373,7 @@ final class AtlasMapCanvas {
     }
 
     static float displayed(int grid, float mapped) {
-        return (grid + (mapped - grid) * DISPLAY_JITTER_SHARE) * CELL_PIXELS;
+        return Fade.lerp(grid, mapped, DISPLAY_JITTER_SHARE) * CELL_PIXELS;
     }
 
     DepthLens lens(TreeViewport view) {
@@ -714,8 +714,7 @@ final class AtlasMapCanvas {
     }
 
     static float pingProgress(float elapsedSeconds, float seconds, int ping, int pings) {
-        float phase = elapsedSeconds / seconds + ping / (float) pings;
-        return phase - (float) Math.floor(phase);
+        return Fade.cycle(elapsedSeconds / seconds + ping / (float) pings, 1f);
     }
 
     private NodeRingArt.NotableLook notableLook(boolean lit, boolean open, Color tint, Color accent) {

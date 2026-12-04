@@ -38,6 +38,7 @@ public final class SkillTreeTemplateStore {
     private static final Set<String> REPORTED_UNREADABLE = new HashSet<>();
     private static TemplateFile file = new CommonFolderFile();
     private static String unreadableFileContents;
+    private static boolean everyTemplateLoaded;
 
     public interface TemplateFile {
         String read() throws IOException;
@@ -54,12 +55,14 @@ public final class SkillTreeTemplateStore {
             contents = file.read();
         } catch (IOException e) {
             LOG.warn("[ExiledSector] Could not read skill tree templates from " + COMMON_FILE + "; keeping the ones already loaded.", e);
+            everyTemplateLoaded = false;
             return;
         }
         if (contents == null || contents.isBlank()) {
             TEMPLATES_BY_ID.clear();
             UNREADABLE_ENTRIES.clear();
             unreadableFileContents = null;
+            everyTemplateLoaded = true;
             return;
         }
         JSONArray templateEntries = templateEntries(contents.strip());
@@ -69,6 +72,7 @@ public final class SkillTreeTemplateStore {
                         + " backs it up to " + UNREADABLE_BACKUP_FILE + " and rewrites it.");
             }
             unreadableFileContents = contents;
+            everyTemplateLoaded = false;
             return;
         }
         unreadableFileContents = null;
@@ -86,6 +90,7 @@ public final class SkillTreeTemplateStore {
                 }
             }
         }
+        everyTemplateLoaded = UNREADABLE_ENTRIES.isEmpty();
     }
 
     public static void moveSavedTemplatesToFile() {
@@ -211,7 +216,8 @@ public final class SkillTreeTemplateStore {
     public static void pruneAssignments(Predicate<String> shipStillNeeded) {
         Map<String, String> assignments = storedAssignments(false);
         if (assignments != null) {
-            assignments.entrySet().removeIf(entry -> !TEMPLATES_BY_ID.containsKey(entry.getValue()) || !shipStillNeeded.test(entry.getKey()));
+            assignments.entrySet().removeIf(entry -> (everyTemplateLoaded && !TEMPLATES_BY_ID.containsKey(entry.getValue()))
+                    || !shipStillNeeded.test(entry.getKey()));
         }
     }
 
@@ -220,6 +226,7 @@ public final class SkillTreeTemplateStore {
         TEMPLATES_BY_ID.clear();
         UNREADABLE_ENTRIES.clear();
         unreadableFileContents = null;
+        everyTemplateLoaded = false;
     }
 
     public static void useCommonFolder() {

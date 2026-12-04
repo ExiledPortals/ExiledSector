@@ -11,12 +11,14 @@ import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Seeds;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.anomaly.ChartAnomalyTerrain;
 import exiledsector.charts.anomaly.SlowsFleets;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.util.SpriteDraw;
@@ -255,7 +257,7 @@ public class StormFrontTerrainPlugin extends ChartAnomalyTerrain implements Slow
         for (int index = 0; index < count; index++) {
             float along = (random.nextFloat() - 0.5f) * path.bandWidth();
             float across = (random.nextFloat() - 0.5f) * path.bandLength();
-            float size = MIN_PUFF_SIZE + random.nextFloat() * (MAX_PUFF_SIZE - MIN_PUFF_SIZE);
+            float size = Seeds.between(random, MIN_PUFF_SIZE, MAX_PUFF_SIZE);
             float spin = (random.nextFloat() * 2f - 1f) * MAX_SPIN_DEGREES_PER_SECOND;
             made.add(new Puff(along, across, size, random.nextInt(SHEET_COLUMNS * SHEET_ROWS), random.nextFloat() * 360f, spin,
                     random.nextFloat() * (float) Math.PI * 2f));
@@ -268,7 +270,7 @@ public class StormFrontTerrainPlugin extends ChartAnomalyTerrain implements Slow
         if (!(fadeLength > 0f)) {
             return 1f;
         }
-        return Math.max(0f, Math.min(1f, (bandLength / 2f - Math.abs(across)) / fadeLength));
+        return Fade.unit((bandLength / 2f - Math.abs(across)) / fadeLength);
     }
 
     private boolean ensurePuffs() {
@@ -347,11 +349,7 @@ public class StormFrontTerrainPlugin extends ChartAnomalyTerrain implements Slow
             float flash = flashes[index];
             if (flash > 0f) {
                 float flashSize = puff.size() * FLASH_SIZE_MULT;
-                flashSprite.setSize(flashSize, flashSize);
-                flashSprite.setColor(palette.flash());
-                flashSprite.setAdditiveBlend();
-                flashSprite.setAlphaMult(alpha * flash * fade);
-                flashSprite.renderAtCenter(position.x, position.y);
+                SpriteDraw.drawAdditiveAtCenter(flashSprite, position.x, position.y, flashSize, flashSize, palette.flash(), alpha * flash * fade);
             }
         }
     }

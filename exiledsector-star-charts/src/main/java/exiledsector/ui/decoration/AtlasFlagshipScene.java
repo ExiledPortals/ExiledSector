@@ -2,6 +2,7 @@ package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.Seeds;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.HoloShapes;
@@ -340,7 +341,7 @@ public final class AtlasFlagshipScene implements AtlasShipScene {
     }
 
     private float between(float low, float high) {
-        return low + (high - low) * random.nextFloat();
+        return Seeds.between(random, low, high);
     }
 
     private FlagshipGroup addGroup(List<ShipHullSpecAPI> hulls, Look look, GroupPose pose, List<? extends EscortPath> paths, CommandPulse pulse) {

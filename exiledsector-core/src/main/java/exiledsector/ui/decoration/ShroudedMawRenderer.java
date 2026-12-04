@@ -3,11 +3,14 @@ package exiledsector.ui.decoration;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.Seeds;
 import exiledsector.skills.decoration.ShroudedMaw;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.util.TexturedQuadBatch;
 
 import java.awt.Color;
 import java.util.List;
+
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
 
 public final class ShroudedMawRenderer extends UnitDecorationRenderer<ShroudedMaw> {
 
@@ -83,7 +86,6 @@ public final class ShroudedMawRenderer extends UnitDecorationRenderer<ShroudedMa
     private static final Color SHROUD_FLASH = new Color(200, 10, 20);
     private static final Color PART_GLOW = new Color(255, 0, 50);
     private static final Color DARKNESS = new Color(6, 0, 3);
-    private static final float TWO_PI = (float) (Math.PI * 2);
 
     private final TexturedQuadBatch quadBatch = new TexturedQuadBatch();
 
@@ -190,7 +192,7 @@ public final class ShroudedMawRenderer extends UnitDecorationRenderer<ShroudedMa
         float aged = atSeconds / lifeSeconds + Seeds.unitHash(index, 0, 4);
         int life = (int) Math.floor(aged);
         float age = aged - life;
-        float spawnShare = MIN_SPAWN_SHARE + (MAX_SPAWN_SHARE - MIN_SPAWN_SHARE) * (float) Math.sqrt(Seeds.unitHash(index, life, 5));
+        float spawnShare = Fade.lerp(MIN_SPAWN_SHARE, MAX_SPAWN_SHARE, (float) Math.sqrt(Seeds.unitHash(index, life, 5)));
         float radiusShare = spawnShare + (1f - spawnShare) * OUTWARD_DRIFT * age;
         float swirl = (index % 2 == 0 ? 1f : -1f) * SWIRL_RAD_PER_SECOND * atSeconds;
         float angle = TWO_PI * Seeds.unitHash(index, life, 6) + swirl;

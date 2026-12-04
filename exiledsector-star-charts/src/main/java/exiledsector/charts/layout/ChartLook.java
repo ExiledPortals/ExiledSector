@@ -1,6 +1,7 @@
 package exiledsector.charts.layout;
 
 import exiledsector.charts.layout.abyss.AbyssPalette;
+import exiledsector.skills.skilleffect.render.Fade;
 
 import java.awt.Color;
 import java.util.Collections;
@@ -17,7 +18,7 @@ public record ChartLook(List<String> backgrounds, List<String> nebulaBackgrounds
     public ChartLook {
         backgrounds = List.copyOf(backgrounds);
         nebulaBackgrounds = List.copyOf(nebulaBackgrounds);
-        lightTintStrength = Math.max(0f, Math.min(1f, lightTintStrength));
+        lightTintStrength = Fade.unit(lightTintStrength);
         starWeights = Map.copyOf(starWeights);
         planetWeights = Map.copyOf(planetWeights);
         musicSetId = musicSetId == null ? "" : musicSetId;
@@ -47,6 +48,6 @@ public record ChartLook(List<String> backgrounds, List<String> nebulaBackgrounds
     }
 
     private int blend(int from, int to) {
-        return Math.round(from + (to - from) * lightTintStrength);
+        return Math.round(Fade.lerp(from, to, lightTintStrength));
     }
 }

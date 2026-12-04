@@ -1,7 +1,9 @@
 package exiledsector.charts.phasing;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.Seeds;
 import exiledsector.ui.util.GLDraw;
+import exiledsector.ui.util.GlScope;
 import org.lwjgl.opengl.GL11;
 
 import java.awt.Color;
@@ -48,8 +50,8 @@ final class PhaseArcs {
 
     void spawnAround(Random random, float radius) {
         float startDegrees = random.nextFloat() * 360f;
-        float spanDegrees = MIN_SPAN_DEGREES + random.nextFloat() * (MAX_SPAN_DEGREES - MIN_SPAN_DEGREES);
-        float bulge = MIN_BULGE + random.nextFloat() * (MAX_BULGE - MIN_BULGE);
+        float spanDegrees = Seeds.between(random, MIN_SPAN_DEGREES, MAX_SPAN_DEGREES);
+        float bulge = Seeds.between(random, MIN_BULGE, MAX_BULGE);
         float[] offsetsX = new float[ARC_POINTS];
         float[] offsetsY = new float[ARC_POINTS];
         for (int point = 0; point < ARC_POINTS; point++) {
@@ -79,18 +81,16 @@ final class PhaseArcs {
         if (arcs.isEmpty() || alpha <= 0f) {
             return;
         }
-        GL11.glEnable(GL11.GL_TEXTURE_2D);
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
-        fringe.bindTexture();
-        for (Arc arc : arcs) {
-            strip(fringe, arc, centreX, centreY, arc.width, colour, alpha * arc.fade());
+        try (GlScope scope = GlScope.textured(GL11.GL_SRC_ALPHA, GL11.GL_ONE)) {
+            fringe.bindTexture();
+            for (Arc arc : arcs) {
+                strip(fringe, arc, centreX, centreY, arc.width, colour, alpha * arc.fade());
+            }
+            core.bindTexture();
+            for (Arc arc : arcs) {
+                strip(core, arc, centreX, centreY, arc.width * CORE_WIDTH_SHARE, Color.WHITE, alpha * arc.fade());
+            }
         }
-        core.bindTexture();
-        for (Arc arc : arcs) {
-            strip(core, arc, centreX, centreY, arc.width * CORE_WIDTH_SHARE, Color.WHITE, alpha * arc.fade());
-        }
-        GL11.glColor4f(1f, 1f, 1f, 1f);
     }
 
     private static void strip(SpriteAPI texture, Arc arc, float centreX, float centreY, float width, Color colour, float alpha) {

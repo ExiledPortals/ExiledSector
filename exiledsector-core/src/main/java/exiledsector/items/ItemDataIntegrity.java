@@ -45,7 +45,6 @@ public final class ItemDataIntegrity {
     }
 
     static final String HYBRID_ID_PREFIX = "HYBRID_";
-    public static final String ENTRY_SEPARATOR = ";";
     public static final int FIRST_DATA_LINE = 2;
     static final String TAG_BESIDE_ANCESTOR = " beside its ancestor ";
     private static final Logger LOG = Logger.getLogger(ItemDataIntegrity.class);
@@ -219,21 +218,17 @@ public final class ItemDataIntegrity {
     private List<String> checkLines(String file, int line, String modifierId, ModifierSlot slot, ModifierEffects effects, String linesText,
                                     List<ModifierLine> parsedLines) {
         List<String> effectNames = new ArrayList<>();
-        for (String lineText : linesText.split(ENTRY_SEPARATOR)) {
-            String trimmed = lineText.trim();
-            if (trimmed.isEmpty()) {
-                continue;
-            }
+        for (String lineText : CsvRows.entries(linesText)) {
             ModifierLine.Parsed parsed;
             try {
-                parsed = ModifierLine.parse(trimmed);
+                parsed = ModifierLine.parse(lineText);
             } catch (IllegalArgumentException e) {
                 error(file, line, modifierId + ": " + e.getMessage());
                 continue;
             }
             String effectName = parsed.line().effectName();
             if (parsed.trailingField() != null) {
-                error(file, line, modifierId + " line \"" + trimmed + "\" has a weight; weights belong on the pool entry");
+                error(file, line, modifierId + " line \"" + lineText + "\" has a weight; weights belong on the pool entry");
             }
             if (slot == ModifierSlot.IMPLICIT && parsed.line().scalesWithHullSize()) {
                 error(file, line, modifierId + " is an implicit, so " + effectName + " must roll a min:max range");
@@ -347,7 +342,7 @@ public final class ItemDataIntegrity {
                     return;
                 }
             }
-            boolean unique = "true".equalsIgnoreCase(ModCsv.text(row, "unique"));
+            boolean unique = ModCsv.isTrue(row, "unique");
             List<ModifierRow> pool = new ArrayList<>();
             checkPool(file, line, definitionId, ModCsv.text(row, "prefixes"), ModifierSlot.PREFIX, itemType, unique, pool);
             checkPool(file, line, definitionId, ModCsv.text(row, "suffixes"), ModifierSlot.SUFFIX, itemType, unique, pool);
@@ -374,25 +369,21 @@ public final class ItemDataIntegrity {
 
     private void checkPool(String file, int line, String definitionId, String poolText, ModifierSlot slot, ItemType itemType, boolean unique,
                            List<ModifierRow> pool) {
-        for (String entryText : poolText.split(ENTRY_SEPARATOR)) {
-            String trimmed = entryText.trim();
-            if (trimmed.isEmpty()) {
+        for (String entryText : CsvRows.entries(poolText)) {
+            if (!ItemModifiers.isReference(entryText)) {
+                error(file, line, definitionId + " lists \"" + entryText + "\" inline; reference a modifier as @ID or @ID:weight");
                 continue;
             }
-            if (!ItemModifiers.isReference(trimmed)) {
-                error(file, line, definitionId + " lists \"" + trimmed + "\" inline; reference a modifier as @ID or @ID:weight");
-                continue;
-            }
-            ModifierReference reference = ModifierReference.parse(trimmed);
+            ModifierReference reference = ModifierReference.parse(entryText);
             if (!reference.hasShape(true, true)) {
-                error(file, line, definitionId + " entry \"" + trimmed + "\" is not @ID, @ID:weight, @ID:tMIN-MAX or @ID:weight:tMIN-MAX");
+                error(file, line, definitionId + " entry \"" + entryText + "\" is not @ID, @ID:weight, @ID:tMIN-MAX or @ID:weight:tMIN-MAX");
                 continue;
             }
             if (reference.weightText() != null) {
-                checkWeight(file, line, definitionId, trimmed, reference.weightText());
+                checkWeight(file, line, definitionId, entryText, reference.weightText());
             }
             if (reference.tierText() != null) {
-                checkTierGate(file, line, definitionId, trimmed, reference.tierText(), itemType);
+                checkTierGate(file, line, definitionId, entryText, reference.tierText(), itemType);
             }
             ModifierRow modifier = referencedModifier(file, line, definitionId, reference.id(), slot, ModifierScope.of(itemType));
             if (modifier == null) {
@@ -476,8 +467,8 @@ public final class ItemDataIntegrity {
                 error(file, line, typeId + " is already listed on line " + earlierLine);
             }
             List<ModifierRow> implicits = new ArrayList<>();
-            for (String entryText : ModCsv.text(row, "implicits").split(ENTRY_SEPARATOR)) {
-                checkImplicitEntry(file, line, typeId, entryText.trim(), implicits, ItemType.HULL_ITEM);
+            for (String entryText : CsvRows.entries(ModCsv.text(row, "implicits"))) {
+                checkImplicitEntry(file, line, typeId, entryText, implicits, ItemType.HULL_ITEM);
             }
         });
     }
@@ -491,11 +482,11 @@ public final class ItemDataIntegrity {
     public void checkPrototypeImplicits(JSONArray rows, String file, JSONArray hullItemRows, JSONArray kindImplicitRows) throws JSONException {
         Map<String, List<String>> kindImplicitIdsBySection = new HashMap<>();
         ModCsv.forEach(kindImplicitRows, (index, row) -> kindImplicitIdsBySection.put(ModCsv.text(row, "section"),
-                CsvRows.entries(ModCsv.text(row, "implicits")).stream().map(String::trim).filter(ItemModifiers::isReference)
+                CsvRows.entries(ModCsv.text(row, "implicits")).stream().filter(ItemModifiers::isReference)
                         .map(entry -> ModifierReference.parse(entry).id()).toList()));
         Map<String, String> sectionsByBase = new HashMap<>();
         ModCsv.forEach(hullItemRows, (index, row) -> {
-            if (!"true".equalsIgnoreCase(ModCsv.text(row, "unique"))) {
+            if (!ModCsv.isTrue(row, "unique")) {
                 sectionsByBase.put(ModCsv.text(row, "id"), ModCsv.text(row, "section"));
             }
         });

@@ -229,6 +229,16 @@ public final class ResolvedTree {
         return auraOverflow;
     }
 
+    public String originName(Object origin, ShipSkillData shipData) {
+        for (ShipEffectSource source : sources) {
+            String name = source.originName(origin, shipData);
+            if (name != null) {
+                return name;
+            }
+        }
+        return null;
+    }
+
     // each key is only ever stored with the one type its supplier returns
     @SuppressWarnings("unchecked")
     public <T> T derived(Object key, Supplier<T> derivation) {

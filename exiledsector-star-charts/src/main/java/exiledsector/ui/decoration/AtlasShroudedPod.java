@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
+
 final class AtlasShroudedPod {
 
     private static final String SHEET_PATH = ShroudedMawRenderer.SHROUD_SHEET_PATH;
@@ -54,7 +56,6 @@ final class AtlasShroudedPod {
     private static final Color FLASH = new Color(255, 0, 64);
     private static final Color HALO = new Color(150, 0, 30);
     private static final Color DARKNESS = new Color(6, 0, 3);
-    private static final float TWO_PI = (float) (Math.PI * 2.0);
 
     private final SpriteCache spriteCache;
     private final TexturedQuadBatch quadBatch = new TexturedQuadBatch();

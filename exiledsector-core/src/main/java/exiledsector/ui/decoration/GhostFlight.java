@@ -2,6 +2,7 @@ package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.FallbackSupport;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.util.TexturedQuadBatch;
@@ -76,7 +77,7 @@ public final class GhostFlight {
         for (int i = 0; i < GHOSTS_PER_FLIGHT; i++) {
             Vector2f wingOffset = formationOffset(i, heading, ghostSize / viewport.zoom());
             float flicker = (float) (0.5 + 0.5 * Math.sin(FLICKER_FREQUENCY * flightElapsed + animationPhase + i * 2.1));
-            float ghostAlpha = (MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * flicker) * fade * alphaMult;
+            float ghostAlpha = Fade.lerp(MIN_ALPHA, MAX_ALPHA, flicker) * fade * alphaMult;
             quads.quadAtCenter(viewport.screenX(leaderPosition.x + wingOffset.x), viewport.screenY(leaderPosition.y + wingOffset.y),
                     ghostSize, ghostSize, screenAngle - 90f, ghostColor, ghostAlpha);
         }

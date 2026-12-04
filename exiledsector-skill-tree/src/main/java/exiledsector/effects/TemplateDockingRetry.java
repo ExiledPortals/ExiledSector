@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.listeners.ColonyInteractionListener;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.FleetMembers;
 import exiledsector.PlayerFleet;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
@@ -17,12 +18,12 @@ public class TemplateDockingRetry implements ColonyInteractionListener {
     @Override
     public void reportPlayerOpenedMarket(MarketAPI market) {
         CampaignFleetAPI playerFleet = PlayerFleet.orNull();
-        if (market == null || playerFleet == null || playerFleet.getFleetData() == null || !SkillTreeSetting.enabled()) {
+        if (market == null || playerFleet == null || !SkillTreeSetting.enabled()) {
             return;
         }
         boolean logisticsChangesAllowed = LogisticsDocking.hasSpaceportOrStation(market);
         boolean allocatedAny = false;
-        for (FleetMemberAPI member : playerFleet.getFleetData().getMembersListCopy()) {
+        for (FleetMemberAPI member : FleetMembers.of(playerFleet)) {
             int allocatedCount = TemplateLevelUp.spendBankedWhileDocked(member, logisticsChangesAllowed);
             if (allocatedCount > 0) {
                 allocatedAny = true;

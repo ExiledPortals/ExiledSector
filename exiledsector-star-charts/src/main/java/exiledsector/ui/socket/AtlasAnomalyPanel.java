@@ -18,6 +18,7 @@ import exiledsector.ui.SkillTreeSounds;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.cargo.CargoIconLook;
 import exiledsector.ui.cargo.CatalystCargo;
+import exiledsector.ui.util.ScrollMemory;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -153,8 +154,8 @@ public final class AtlasAnomalyPanel extends HoloPanel {
     private CraftingBenchTile catalystTile(AtlasCatalysts.Catalyst catalyst) {
         String itemId = catalyst.itemId();
         int count = carried(catalyst);
-        TileInput.Handler handler = TileInput.Handler.of(tilePosition -> queue(() -> showCatalystTooltip(catalyst, tilePosition)),
-                () -> queue(() -> hoverTooltip.hideIfShowing(itemId)), () -> {
+        TileInput.Handler handler = TileInput.Handler.of(tilePosition -> queueHoverTooltip(() -> showCatalystTooltip(catalyst, tilePosition)),
+                () -> queueHoverLeave(itemId), () -> {
             queue(() -> toggle(catalyst));
             return true;
         }, () -> false);
@@ -174,10 +175,6 @@ public final class AtlasAnomalyPanel extends HoloPanel {
     }
 
     private void showCatalystTooltip(AtlasCatalysts.Catalyst catalyst, PositionAPI anchor) {
-        if (isClosing()) {
-            hoverTooltip.hide();
-            return;
-        }
         hoverTooltip.show(catalyst.itemId(), CATALYST_TOOLTIP_WIDTH, (element, expanded) -> writeCatalystTooltip(element, catalyst), anchor,
                 ItemHoverTooltip.Placement.BELOW, PAD);
     }
@@ -190,8 +187,10 @@ public final class AtlasAnomalyPanel extends HoloPanel {
     }
 
     private void rebuildList() {
+        float restoredScroll = ScrollMemory.offsetOf(listElement);
         float listTop = catalystsTop() + (catalystsHeight > 0f ? catalystsHeight + GAP : 0f);
-        TooltipMakerAPI element = panelRoot.createUIElement(innerWidth(), Math.max(0f, panelHeight - listTop - PAD), true);
+        float listHeight = Math.max(0f, panelHeight - listTop - PAD);
+        TooltipMakerAPI element = panelRoot.createUIElement(innerWidth(), listHeight, true);
         Listing shown = entries.get();
         if (shown.system().isEmpty()) {
             VanillaText.plainPara(element, Translation.text("chart.atlas.focus.empty"), 0f, Misc.getGrayColor());
@@ -202,6 +201,7 @@ public final class AtlasAnomalyPanel extends HoloPanel {
             shown.catalysts().forEach(entry -> addEntry(element, entry));
         }
         listElement = replaceElement(placedComponent(listElement), element, PAD, listTop);
+        ScrollMemory.restore(element, restoredScroll, listHeight);
         refreshOpacity();
     }
 

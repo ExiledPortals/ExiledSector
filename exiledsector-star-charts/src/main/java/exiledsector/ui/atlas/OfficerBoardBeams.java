@@ -1,5 +1,6 @@
 package exiledsector.ui.atlas;
 
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.node.BeamStroke;
 import exiledsector.ui.node.NodeBeams;
 import exiledsector.ui.node.NodeRingArt;
@@ -34,8 +35,8 @@ final class OfficerBoardBeams {
     void fadingLink(float fromX, float fromY, float toX, float toY, boolean fadesTowardEnd, boolean highlighted, float alpha) {
         float linkAlpha = linkAlpha(highlighted, alpha);
         float fadeEnd = fadesTowardEnd ? FADE_REACH : 1f - FADE_REACH;
-        float fadeX = fromX + (toX - fromX) * fadeEnd;
-        float fadeY = fromY + (toY - fromY) * fadeEnd;
+        float fadeX = Fade.lerp(fromX, toX, fadeEnd);
+        float fadeY = Fade.lerp(fromY, toY, fadeEnd);
         if (fadesTowardEnd) {
             beams.lane(fromX, fromY, fadeX, fadeY, 0f, beams.lit(LINK_COLOUR), linkAlpha, 0f, LINK_WIDTH_SCALE);
         } else {

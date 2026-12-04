@@ -17,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -233,6 +234,52 @@ class SkillTreeTemplateStoreTest {
         SkillTreeTemplateStore.pruneAssignments(Set.of("kept", "dangling")::contains);
 
         assertEquals(Map.of("kept", "t1"), persistentData.get("exiledSector_skillTreeTemplateAssignments"));
+    }
+
+    @Test
+    void aFileThatCannotBeReadOnTheFirstLoadKeepsEveryAssignment() {
+        SkillTreeTemplateStore.assign("ship-a", "t1");
+        SkillTreeTemplateStore.useFile(new SkillTreeTemplateStore.TemplateFile() {
+            @Override
+            public String read() throws IOException {
+                throw new IOException("locked by another program");
+            }
+
+            @Override
+            public void write(String fileName, String contents) {
+                file.write(fileName, contents);
+            }
+        });
+
+        SkillTreeTemplateStore.reload();
+        SkillTreeTemplateStore.pruneAssignments(id -> true);
+
+        assertEquals(Map.of("ship-a", "t1"), persistentData.get("exiledSector_skillTreeTemplateAssignments"));
+    }
+
+    @Test
+    void aFileThatIsNotJsonOnTheFirstLoadKeepsAssignmentsButStillDropsShipsNoLongerNeeded() {
+        file.setTemplates("{\"templates\": [ half written");
+        SkillTreeTemplateStore.assign("kept", "t1");
+        SkillTreeTemplateStore.assign("gone-ship", "t1");
+
+        SkillTreeTemplateStore.reload();
+        SkillTreeTemplateStore.pruneAssignments(Set.of("kept")::contains);
+
+        assertEquals(Map.of("kept", "t1"), persistentData.get("exiledSector_skillTreeTemplateAssignments"));
+    }
+
+    @Test
+    void anUnreadableEntryKeepsAssignmentsThatMightPointAtIt() throws Exception {
+        file.setTemplates(new JSONObject().put("templates", new JSONArray()
+                .put(new JSONObject(template("p1", "Planned", "root_low_tech_1", "armor_1")))
+                .put(new JSONObject().put("id", "t1"))).toString());
+        SkillTreeTemplateStore.assign("ship-a", "t1");
+
+        SkillTreeTemplateStore.reload();
+        SkillTreeTemplateStore.pruneAssignments(id -> true);
+
+        assertEquals(Map.of("ship-a", "t1"), persistentData.get("exiledSector_skillTreeTemplateAssignments"));
     }
 
     @Test

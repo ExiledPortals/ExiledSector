@@ -29,7 +29,6 @@ public final class ItemImplicits {
 
     static final String DATA_FILE = "hull_item_implicits.csv";
     static final String CORRUPTION_DATA_FILE = "hull_item_corruption_implicits.csv";
-    private static final String ENTRY_SEPARATOR = ";";
     private static final long IMPLICIT_SEED_SALT = 0x5DEECE66DL;
     private static final Logger LOG = Logger.getLogger(ItemImplicits.class);
     private static final String SECTION_COLUMN = "section";
@@ -81,18 +80,14 @@ public final class ItemImplicits {
             throw new IllegalArgumentException("implicits only belong to hull items, not subroutines");
         }
         List<Modifier> implicits = new ArrayList<>();
-        for (String entryText : implicitsText.split(ENTRY_SEPARATOR)) {
-            String trimmed = entryText.trim();
-            if (trimmed.isEmpty()) {
+        for (String entryText : CsvRows.entries(implicitsText)) {
+            if (ItemModifiers.isReference(entryText)) {
+                addImplicit(implicits, referencedImplicit(entryText, kind.type()));
                 continue;
             }
-            if (ItemModifiers.isReference(trimmed)) {
-                addImplicit(implicits, referencedImplicit(trimmed, kind.type()));
-                continue;
-            }
-            ModifierLine.Parsed parsed = ModifierLine.parse(trimmed);
+            ModifierLine.Parsed parsed = ModifierLine.parse(entryText);
             if (parsed.trailingField() != null) {
-                throw new IllegalArgumentException("implicit \"" + trimmed + "\" has a weight, but implicits always roll");
+                throw new IllegalArgumentException("implicit \"" + entryText + "\" has a weight, but implicits always roll");
             }
             if (parsed.line().scalesWithHullSize()) {
                 throw new IllegalArgumentException(parsed.line().effectName() + " must roll a min:max range, not per-hull-size values");

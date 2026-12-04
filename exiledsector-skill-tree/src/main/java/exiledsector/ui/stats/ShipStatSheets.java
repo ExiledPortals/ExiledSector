@@ -17,6 +17,7 @@ import exiledsector.skills.skilleffect.render.FallbackSupport;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
 import exiledsector.effects.ResolvedTree;
+import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.AllocatedSkillEffects;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
@@ -54,11 +55,13 @@ public final class ShipStatSheets {
     }
 
     private static final String MARKER = "*";
+    private static final String FIXED_SHIELD_ARC_MOD_ID = "exiledSector_" + ShieldSkillEffect.SHIELD_ARC_FIXED.name();
 
     private final Input input;
     private final StatRows.Context context;
     private final StatSources sources;
     private final EffectTotals totals;
+    private final List<SkillTypeEffect> appliedEffects;
     private final Set<SkillEffect> coveredEffects = new HashSet<>();
     private final Map<StatGroup, List<ValueRow>> valueRows = new EnumMap<>(StatGroup.class);
     private final Map<StatGroup, List<Grid>> gridsByGroup = new EnumMap<>(StatGroup.class);
@@ -69,6 +72,7 @@ public final class ShipStatSheets {
         this.context = new StatRows.Context(input.stats(), input.hullSpec(), input.member());
         this.sources = new StatSources(input.resolvedTree(), input.skillData());
         this.totals = input.resolvedTree() == null ? null : input.resolvedTree().totals();
+        this.appliedEffects = appliedEffectsInOrder();
     }
 
     public static ShipStatSheet build(Input input) {
@@ -123,12 +127,35 @@ public final class ShipStatSheets {
         }
     }
 
+    private List<SkillTypeEffect> appliedEffectsInOrder() {
+        ResolvedTree resolvedTree = input.resolvedTree();
+        if (resolvedTree == null) {
+            ShipSkillData skillData = input.skillData();
+            return skillData == null ? List.of()
+                    : AllocatedSkillEffects.treeEffects(skillData, AllocatedNode.of(skillData), input.hullSpec().getHullSize());
+        }
+        List<SkillTypeEffect> effects = new ArrayList<>();
+        resolvedTree.contributions().forEach(contribution -> effects.addAll(contribution.effects()));
+        return effects;
+    }
+
     private ShieldAPI.ShieldType displayShieldType() {
-        ShipHullSpecAPI hullSpec = input.hullSpec();
-        List<SkillEffect> allocatedEffects = input.skillData() == null ? List.of()
-                : AllocatedSkillEffects.forData(input.skillData(), hullSpec.getHullSize());
-        ShieldAPI.ShieldType shieldType = ShieldSkillEffect.resolveDisplayShieldType(hullSpec.getShieldType(), allocatedEffects);
+        List<SkillEffect> effects = new ArrayList<>(appliedEffects.size());
+        appliedEffects.forEach(applied -> effects.add(applied.effect()));
+        ShieldAPI.ShieldType shieldType = ShieldSkillEffect.resolveDisplayShieldType(input.hullSpec().getShieldType(), effects);
         return shieldType == null ? ShieldAPI.ShieldType.NONE : shieldType;
+    }
+
+    private String fixedShieldArcModId() {
+        String modId = null;
+        if (input.resolvedTree() != null) {
+            for (ResolvedTree.AppliedModifier applied : input.resolvedTree().appliedModifiers().values()) {
+                if (applied.effect() == ShieldSkillEffect.SHIELD_ARC_FIXED) {
+                    modId = applied.modId();
+                }
+            }
+        }
+        return modId != null ? modId : FIXED_SHIELD_ARC_MOD_ID;
     }
 
     private Set<StatGroup> shownStatGroups(ShieldAPI.ShieldType shieldType) {
@@ -149,16 +176,17 @@ public final class ShipStatSheets {
     private void addShieldRows(ShieldAPI.ShieldType shieldType) {
         MutableShipStatsAPI stats = input.stats();
         ShipHullSpecAPI hullSpec = input.hullSpec();
-        if (input.detail() != Detail.CHANGED) {
-            valueRows.computeIfAbsent(StatGroup.SHIELDS, group -> new ArrayList<>())
-                    .add(textRow("ui.stats.shieldType", Translation.text("shieldType." + shieldType.name())));
-        }
+        valueRows.computeIfAbsent(StatGroup.SHIELDS, group -> new ArrayList<>())
+                .add(textRow("ui.stats.shieldType", Translation.text("shieldType." + shieldType.name())));
         ShipHullSpecAPI.ShieldSpecAPI shieldSpec = hullSpec.getShieldType() == ShieldAPI.ShieldType.NONE ? null
                 : FallbackSupport.getOrFallback(hullSpec::getShieldSpec, null, Logger.getLogger(ShipStatSheets.class), "Failed to read shield spec");
         float arc = shieldSpec == null ? ShieldSkillEffect.MAKESHIFT_SHIELD_ARC : shieldSpec.getArc();
         float efficiency = shieldSpec == null ? ShieldSkillEffect.MAKESHIFT_SHIELD_EFFICIENCY : hullSpec.getBaseShieldFluxPerDamageAbsorbed();
         float upkeep = shieldSpec == null ? ShieldSkillEffect.MAKESHIFT_SHIELD_UPKEEP : shieldSpec.getUpkeepCost();
-        if (stats.getShieldArcBonus() != null) {
+        Float fixedArc = ShieldSkillEffect.resolveFixedShieldArc(hullSpec.getShieldType(), appliedEffects);
+        if (fixedArc != null) {
+            addReadingRow(StatGroup.SHIELDS, "ui.stats.shieldArc", StatReading.fixed(arc, fixedArc, fixedShieldArcModId()), Shape.AMOUNT, false, true);
+        } else if (stats.getShieldArcBonus() != null) {
             addReadingRow(StatGroup.SHIELDS, "ui.stats.shieldArc", StatReading.of(stats.getShieldArcBonus(), arc), Shape.AMOUNT, false, true);
         }
         if (stats.getShieldAbsorptionMult() != null && stats.getShieldDamageTakenMult() != null) {
@@ -180,11 +208,7 @@ public final class ShipStatSheets {
 
     private void addReadingRow(StatGroup group, String labelKey, StatReading reading, Shape shape, boolean lowerIsBetter, boolean core) {
         boolean changed = reading.changed();
-        boolean shown = switch (input.detail()) {
-            case FULL -> true;
-            case STANDARD -> changed || core;
-            case CHANGED -> counts(reading);
-        };
+        boolean shown = changed || core || input.detail() == Detail.FULL;
         if (!shown) {
             return;
         }
@@ -214,7 +238,7 @@ public final class ShipStatSheets {
         for (int rowIndex = 0; rowIndex < spec.rows().size(); rowIndex++) {
             StatRows.GridRowSpec rowSpec = spec.rows().get(rowIndex);
             List<StatReading> readings = readingRows.get(rowIndex);
-            boolean rowChanged = readings.stream().anyMatch(reading -> reading != null && counts(reading));
+            boolean rowChanged = readings.stream().anyMatch(reading -> reading != null && reading.changed());
             boolean shown = rowChanged || input.detail() == Detail.FULL && readings.stream().anyMatch(Objects::nonNull);
             if (!shown) {
                 continue;
@@ -232,18 +256,10 @@ public final class ShipStatSheets {
         }
     }
 
-    private boolean counts(StatReading reading) {
-        return reading.changed() && (input.detail() != Detail.CHANGED || touchedByTree(reading));
-    }
-
-    private boolean touchedByTree(StatReading reading) {
-        return reading.modifiers().stream().anyMatch(modifier -> sources.applied(modifier.modId()) != null);
-    }
-
     private boolean columnCounts(List<List<StatReading>> readingRows, int column) {
         for (List<StatReading> readings : readingRows) {
             StatReading reading = readings.get(column);
-            if (reading != null && counts(reading)) {
+            if (reading != null && reading.changed()) {
                 return true;
             }
         }
@@ -317,6 +333,7 @@ public final class ShipStatSheets {
             case FLAT -> Combine.FLAT;
             case PERCENT -> Combine.PERCENT;
             case MULT -> Combine.MULTI;
+            case FIXED -> Combine.OTHER;
         };
     }
 
@@ -462,6 +479,7 @@ public final class ShipStatSheets {
             case FLAT -> points ? StatFormat.signedPercent(modifier.value() * 100f) : StatFormat.signedNumber(modifier.value());
             case PERCENT -> StatFormat.signedPercent(modifier.value());
             case MULT -> StatFormat.signedPercent((modifier.value() - 1f) * 100f);
+            case FIXED -> StatFormat.number(modifier.value());
         };
     }
 

@@ -2,6 +2,7 @@ package exiledsector.ui.node;
 
 import exiledsector.items.subroutine.RootConduits;
 import exiledsector.skills.ExoshipNodes;
+import exiledsector.skills.ShipDataCache;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -9,6 +10,7 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
 import exiledsector.skills.layout.ConnectorCurve;
 import exiledsector.skills.layout.TreeTopology;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.TreeLayers;
 import exiledsector.ui.TreeViewport;
@@ -21,7 +23,6 @@ import java.awt.Color;
 import java.util.List;
 import java.util.Set;
 
-import static exiledsector.ui.node.NodeMetrics.NODE_SIZE;
 import static exiledsector.ui.node.SkillTreeNodeGeometry.connectorEndpointRadius;
 import static exiledsector.ui.node.SkillTreeNodeGeometry.laneWidthScale;
 
@@ -38,8 +39,7 @@ final class SkillTreeNodeConnectorRenderer {
     private final SocketWormholes socketWormholes;
     private float exoshipRadius;
     private List<String> conduitPath = List.of();
-    private ShipSkillData conduitData;
-    private int conduitRevision = -1;
+    private final ShipDataCache<RootConduits.Conduit> shownConduit = new ShipDataCache<>();
     private Set<String> conduitNodeIds = Set.of();
     private Set<String> conduitConnectorKeys = Set.of();
 
@@ -62,10 +62,8 @@ final class SkillTreeNodeConnectorRenderer {
         exoshipRadius = layers.exoshipRadius();
         flow.refresh(allocation, plannedOnlyNodeIds);
         ShipSkillData skillData = allocation.skillData();
-        if (skillData != conduitData || skillData.revision() != conduitRevision) {
-            conduitData = skillData;
-            conduitRevision = skillData.revision();
-            refreshConduit(RootConduits.of(skillData));
+        if (!shownConduit.isCurrent(skillData)) {
+            refreshConduit(shownConduit.store(skillData, RootConduits.of(skillData)));
         }
 
         for (TreeTopology.Connector<SkillNode> connector : SkillTree.topology().connectors()) {
@@ -196,7 +194,7 @@ final class SkillTreeNodeConnectorRenderer {
         if (ExoshipNodes.isExoship(node)) return exoshipRadius * zoom * EXOSHIP_ENDPOINT_SHARE;
         SkillTier tier = node.getTier();
         if (tier == SkillTier.SOCKET) {
-            return socketEndpointRadius(node.getId(), NODE_SIZE * zoom * tier.getSizeMultiplier(), zoom, towardX, towardY);
+            return socketEndpointRadius(node.getId(), NodeMetrics.footprintSize(tier, zoom), zoom, towardX, towardY);
         }
         return ConnectorPainter.nodeEndpointRadius(tier, zoom, wormholeOpenness.of(node.getId()));
     }
@@ -205,9 +203,9 @@ final class SkillTreeNodeConnectorRenderer {
         float socketEdge = SkillTreeSocketRenderer.visibleEdgeDistance(footprintSize, towardX, towardY);
         float morph = socketWormholes.morph(socketId);
         if (morph <= 0f) return socketEdge;
-        float wormholeFootprint = NODE_SIZE * zoom * SkillTier.WORMHOLE_EXIT.getSizeMultiplier();
+        float wormholeFootprint = NodeMetrics.footprintSize(SkillTier.WORMHOLE_EXIT, zoom);
         float wormholeEdge = connectorEndpointRadius(SkillTier.WORMHOLE_EXIT, wormholeFootprint, zoom) * (1f - socketWormholes.openness(socketId));
-        return socketEdge + (wormholeEdge - socketEdge) * morph;
+        return Fade.lerp(socketEdge, wormholeEdge, morph);
     }
 
     private static boolean isOpenWormhole(SkillNode node, ShipSkillData skillData, String satisfiedRootId) {

@@ -1,6 +1,7 @@
 package exiledsector.items.subroutine;
 
 import exiledsector.ExiledSector;
+import exiledsector.ModCsv;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemType;
@@ -32,15 +33,15 @@ public final class SubroutineDefinitions {
 
     static ItemDefinition parse(JSONObject row) {
         String definitionId = ItemDefinition.definitionId(row);
-        String kindText = row.optString(SUBROUTINE_KIND_COLUMN, "").trim();
+        String kindText = ModCsv.text(row, SUBROUTINE_KIND_COLUMN);
         SubroutineKind subroutineKind = SubroutineKind.byIdOrNull(kindText);
         if (subroutineKind == null) {
             throw new IllegalArgumentException(definitionId + " has kind \"" + kindText + "\"; expected one of " + SubroutineKind.ids());
         }
-        String linesText = row.optString(UNIQUE_LINES_COLUMN, "").trim();
+        String linesText = ModCsv.text(row, UNIQUE_LINES_COLUMN);
         List<PoolEntry> uniqueLines = List.of();
         if (subroutineKind == SubroutineKind.UNIQUE) {
-            if (!"true".equalsIgnoreCase(row.optString("unique", "").trim())) {
+            if (!ModCsv.isTrue(row, "unique")) {
                 throw new IllegalArgumentException(definitionId + " is a " + SubroutineKind.UNIQUE.id() + " subroutine, so unique must be true");
             }
             uniqueLines = ItemDefinition.parsePool(definitionId, linesText, ModifierSlot.PREFIX, ModifierScope.UNIQUE_SUBROUTINE);

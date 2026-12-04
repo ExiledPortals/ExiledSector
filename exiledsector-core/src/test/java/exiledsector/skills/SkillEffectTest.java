@@ -827,7 +827,7 @@ class SkillEffectTest {
     @Test
     void convertedFighterBayCanOnlyBeAllocatedWhenEveryWingIsBuiltIn() {
         com.fs.starfarer.api.combat.ShieldAPI.ShieldType front = com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT;
-        ShipFacts builtInWingsOnly = new ShipFacts(ShipAPI.HullSize.CRUISER, front, false, 1000f, false, hullModId -> false, true);
+        ShipFacts builtInWingsOnly = ShipFactsFixture.of(ShipAPI.HullSize.CRUISER, front).baseArmor(1000f).onlyBuiltInWings(true).build();
 
         assertNull(FighterSkillEffect.REMOVE_ALL_FIGHTER_BAYS.blockAllocationReason(builtInWingsOnly, front));
         assertNotNull(FighterSkillEffect.REMOVE_ALL_FIGHTER_BAYS.blockAllocationReason(ANY_SHIP, front));
@@ -1054,8 +1054,8 @@ class SkillEffectTest {
         assertEquals(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT, result);
     }
 
-    private static final ShipFacts ANY_SHIP = new ShipFacts(ShipAPI.HullSize.CRUISER,
-            com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT, false, 1000f, hullModId -> false);
+    private static final ShipFacts ANY_SHIP = ShipFactsFixture.of(ShipAPI.HullSize.CRUISER, com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT)
+            .baseArmor(1000f).build();
 
     private static String shieldBlock(SkillEffect effect, com.fs.starfarer.api.combat.ShieldAPI.ShieldType currentShieldType) {
         return effect.blockAllocationReason(ANY_SHIP, currentShieldType);
@@ -1415,7 +1415,7 @@ class SkillEffectTest {
     @Test
     void phaseAnchorEmergencyDiveCanOnlyBeAllocatedOnPhaseHulls() {
         com.fs.starfarer.api.combat.ShieldAPI.ShieldType phaseCloak = com.fs.starfarer.api.combat.ShieldAPI.ShieldType.PHASE;
-        ShipFacts phase = new ShipFacts(ShipAPI.HullSize.CRUISER, phaseCloak, true, 500f, hullModId -> false);
+        ShipFacts phase = ShipFactsFixture.of(ShipAPI.HullSize.CRUISER, phaseCloak).phaseHull(true).baseArmor(500f).build();
 
         assertNull(PhaseSkillEffect.PHASE_ANCHOR_EMERGENCY_DIVE.blockAllocationReason(phase, phaseCloak));
         assertNotNull(PhaseSkillEffect.PHASE_ANCHOR_EMERGENCY_DIVE.blockAllocationReason(ANY_SHIP,
@@ -2108,7 +2108,7 @@ class SkillEffectTest {
     @Test
     void shieldConversionsAndMakeshiftShieldsAreRefusedOnPhaseHulls() {
         com.fs.starfarer.api.combat.ShieldAPI.ShieldType phaseCloak = com.fs.starfarer.api.combat.ShieldAPI.ShieldType.PHASE;
-        ShipFacts phase = new ShipFacts(ShipAPI.HullSize.CRUISER, phaseCloak, true, 500f, hullModId -> false);
+        ShipFacts phase = ShipFactsFixture.of(ShipAPI.HullSize.CRUISER, phaseCloak).phaseHull(true).baseArmor(500f).build();
 
         for (SkillEffect effect : List.of(ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE, ShieldSkillEffect.CONVERT_SHIELD_TO_FRONT,
                 ShieldSkillEffect.CONVERT_SHIELD_TO_OMNI)) {

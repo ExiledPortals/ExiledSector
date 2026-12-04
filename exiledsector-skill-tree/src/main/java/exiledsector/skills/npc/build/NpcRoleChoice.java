@@ -8,6 +8,7 @@ import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcGoalTier;
 import exiledsector.skills.npc.scoring.NpcMomentum;
 import exiledsector.skills.npc.scoring.NpcRelevance;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.tags.ThemeTags;
 
 import java.util.HashSet;
@@ -92,6 +93,6 @@ final class NpcRoleChoice {
                 servingNodes++;
             }
         }
-        return UNBIASED + (FACTION_ROLE_LEAN - UNBIASED) * Math.min(1f, servingNodes / (float) FACTION_NODES_FOR_FULL_LEAN);
+        return Fade.lerp(UNBIASED, FACTION_ROLE_LEAN, Math.min(1f, servingNodes / (float) FACTION_NODES_FOR_FULL_LEAN));
     }
 }

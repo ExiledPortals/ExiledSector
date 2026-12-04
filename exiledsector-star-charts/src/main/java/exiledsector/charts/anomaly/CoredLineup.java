@@ -1,7 +1,6 @@
 package exiledsector.charts.anomaly;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import exiledsector.i18n.Translation;
 import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.generation.ChartTiers;
 
@@ -35,8 +34,7 @@ public record CoredLineup(String factionId, String fleetType, CoredShip flagship
         for (CoredShip escort : escorts.subList(0, escortCount(tier))) {
             ChartAnomalyFleets.addCoreShip(fleet, escort.variantId(), escort.aiCoreId(), random);
         }
-        fleet.setName(Translation.gameText(nameKey));
-        fleet.setNoFactionInName(true);
+        ChartAnomalyFleets.named(fleet, nameKey);
         return fleet;
     }
 }

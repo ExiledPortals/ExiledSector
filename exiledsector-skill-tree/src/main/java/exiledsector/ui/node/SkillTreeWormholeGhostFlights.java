@@ -1,6 +1,7 @@
 package exiledsector.ui.node;
 
 import exiledsector.skills.ExoshipNodes;
+import exiledsector.skills.ShipDataCache;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.SkillNode;
@@ -26,10 +27,7 @@ final class SkillTreeWormholeGhostFlights {
     private final Random random;
     private final Map<String, GhostFlightPool.LaunchTimer> launchTimers = new HashMap<>();
     private final GhostFlightPool flights = new GhostFlightPool();
-    private List<TreeTopology.WormholePair<SkillNode>> pairs = List.of();
-    private ShipSkillData pairsShip;
-    private SkillTreeTopology pairsTopology;
-    private int pairsRevision = -1;
+    private final ShipDataCache<List<TreeTopology.WormholePair<SkillNode>>> pairs = new ShipDataCache<>();
 
     SkillTreeWormholeGhostFlights(Random random) {
         this.random = random;
@@ -47,13 +45,10 @@ final class SkillTreeWormholeGhostFlights {
 
     private List<TreeTopology.WormholePair<SkillNode>> pairsFor(ShipSkillData skillData) {
         SkillTreeTopology topology = SkillTree.topology();
-        if (skillData != pairsShip || skillData.revision() != pairsRevision || topology != pairsTopology) {
-            pairs = ShipTreeLinks.wormholePairs(skillData, topology);
-            pairsShip = skillData;
-            pairsRevision = skillData.revision();
-            pairsTopology = topology;
+        if (!pairs.isCurrent(skillData, topology)) {
+            pairs.store(skillData, topology, ShipTreeLinks.wormholePairs(skillData, topology));
         }
-        return pairs;
+        return pairs.value();
     }
 
     int activeFlightCount() {

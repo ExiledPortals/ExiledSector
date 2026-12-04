@@ -7,6 +7,10 @@ public record ScreenRect(float left, float bottom, float width, float height) {
 
     public static final ScreenRect NONE = new ScreenRect(0f, 0f, 0f, 0f);
 
+    public static ScreenRect of(PositionAPI position) {
+        return new ScreenRect(position.getX(), position.getY(), position.getWidth(), position.getHeight());
+    }
+
     public static ScreenRect centeredIn(PositionAPI hostPosition, float boxWidth, float boxHeight) {
         return centeredIn(hostPosition.getX(), hostPosition.getY(), hostPosition.getWidth(), hostPosition.getHeight(), boxWidth, boxHeight);
     }

@@ -8,7 +8,6 @@ import java.awt.Color;
 
 import static exiledsector.ui.node.NodeBeams.DULL_ALPHA;
 import static exiledsector.ui.node.NodeBeams.DULL_LOOK;
-import static exiledsector.ui.node.NodeMetrics.NODE_SIZE;
 import static exiledsector.ui.node.SkillTreeNodeGeometry.connectorEndpointRadius;
 import static exiledsector.ui.node.SkillTreeNodeGeometry.laneWidthScale;
 
@@ -53,8 +52,7 @@ public final class ConnectorPainter {
     }
 
     public static float nodeEndpointRadius(SkillTier tier, float zoom, float wormholeOpenness) {
-        float footprintSize = NODE_SIZE * zoom * tier.getSizeMultiplier();
-        float fullRadius = connectorEndpointRadius(tier, footprintSize, zoom);
+        float fullRadius = connectorEndpointRadius(tier, NodeMetrics.footprintSize(tier, zoom), zoom);
         return tier.isWormhole() ? fullRadius * (1f - wormholeOpenness) : fullRadius;
     }
 
@@ -100,8 +98,8 @@ public final class ConnectorPainter {
             float from = breakpoints[i - 1];
             float to = breakpoints[i];
             if (to > from) {
-                scratchSegment.set(startX + (endX - startX) * from, startY + (endY - startY) * from,
-                        startX + (endX - startX) * to, startY + (endY - startY) * to, from, to);
+                scratchSegment.set(Fade.lerp(startX, endX, from), Fade.lerp(startY, endY, from),
+                        Fade.lerp(startX, endX, to), Fade.lerp(startY, endY, to), from, to);
                 drawFadedSegment(scratchSegment, segmentFade);
             }
         }
@@ -422,8 +420,8 @@ public final class ConnectorPainter {
         Segment setPart(Segment whole, float from, float to) {
             float f0 = (from - whole.progress1) / (whole.progress2 - whole.progress1);
             float f1 = (to - whole.progress1) / (whole.progress2 - whole.progress1);
-            return set(whole.x1 + (whole.x2 - whole.x1) * f0, whole.y1 + (whole.y2 - whole.y1) * f0,
-                    whole.x1 + (whole.x2 - whole.x1) * f1, whole.y1 + (whole.y2 - whole.y1) * f1, from, to);
+            return set(Fade.lerp(whole.x1, whole.x2, f0), Fade.lerp(whole.y1, whole.y2, f0),
+                    Fade.lerp(whole.x1, whole.x2, f1), Fade.lerp(whole.y1, whole.y2, f1), from, to);
         }
     }
 

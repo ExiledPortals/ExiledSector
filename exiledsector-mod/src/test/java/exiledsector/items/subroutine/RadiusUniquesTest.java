@@ -13,6 +13,7 @@ import exiledsector.skills.AllocatedSkillEffects;
 import exiledsector.skills.AllocationCheck;
 import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.ShipFacts;
+import exiledsector.skills.ShipFactsFixture;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
@@ -108,7 +109,7 @@ class RadiusUniquesTest {
     }
 
     private AllocationCheck gate(ShipSkillData data) {
-        ShipFacts frigate = new ShipFacts(HullSize.FRIGATE, ShieldType.FRONT, false, 100f, hullModId -> false);
+        ShipFacts frigate = ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build();
         DoctrineOverrides.bindShipFacts(data, () -> frigate);
         return new AllocationCheck(data, SkillTree.topology(), socket.getId(), new AllocationCheck.Budget(100, 1, 100),
                 NodeEligibility.Context.of(data, frigate, null));

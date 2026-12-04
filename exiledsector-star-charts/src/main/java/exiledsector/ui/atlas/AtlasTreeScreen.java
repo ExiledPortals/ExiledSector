@@ -128,7 +128,7 @@ public final class AtlasTreeScreen extends BaseCustomUIPanelPlugin implements Ca
         this.state = AtlasState.get(Global.getSector());
         this.decorations = ScreenPerformance.phase("decorations", () -> TreeDecorations.of(data.decorations()));
         this.effectsPanel = new AtlasTreeEffectsPanel(() -> AtlasTree.effectGroups(state));
-        this.searchBar = new CanvasSearchBar(search, I18n.forGameText(() -> Translation.text("atlasTree.search.placeholder")), this::jumpToNextSearchMatch);
+        this.searchBar = new CanvasSearchBar(search, Translation.gameText("atlasTree.search.placeholder"), this::jumpToNextSearchMatch);
         ScreenPerformance.phase("allocation", this::refreshAllocation);
     }
 

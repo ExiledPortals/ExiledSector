@@ -15,6 +15,7 @@ import exiledsector.items.modifier.ItemRoll;
 import exiledsector.loot.DropType;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootMultipliers;
+import exiledsector.skills.skilleffect.render.Fade;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -87,10 +88,8 @@ public final class SalvageSiteDrops {
         CsvRows.forEachIdRow(rows, "site", (siteId, row) -> {
             try {
                 List<Float> chances = new ArrayList<>();
-                for (String chanceText : row.optString("chances", "").split(";")) {
-                    if (!chanceText.isBlank()) {
-                        chances.add(Float.parseFloat(chanceText.trim()));
-                    }
+                for (String chanceText : CsvRows.entries(ModCsv.text(row, "chances"))) {
+                    chances.add(Float.parseFloat(chanceText));
                 }
                 String feedstockMinText = ModCsv.text(row, "feedstockMin");
                 String feedstockMaxText = ModCsv.text(row, "feedstockMax");
@@ -205,7 +204,7 @@ public final class SalvageSiteDrops {
         float reachChance = 1f;
         float expectedCount = 0f;
         for (float chance : chances) {
-            reachChance *= Math.max(0f, Math.min(1f, chance));
+            reachChance *= Fade.unit(chance);
             expectedCount += reachChance;
         }
         return expectedCount;

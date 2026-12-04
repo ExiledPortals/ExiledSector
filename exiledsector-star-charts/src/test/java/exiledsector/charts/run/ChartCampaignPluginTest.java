@@ -3,7 +3,6 @@ package exiledsector.charts.run;
 import com.fs.starfarer.api.PluginPick;
 import com.fs.starfarer.api.campaign.CampaignPlugin;
 import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
-import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.ReputationActionResponsePlugin;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
@@ -108,7 +107,7 @@ class ChartCampaignPluginTest {
     }
 
     private static void placePlayer(MockSector mockSector, boolean inChart) {
-        LocationAPI location = mock(LocationAPI.class);
+        StarSystemAPI location = mock(StarSystemAPI.class);
         when(location.hasTag(ChartIds.SYSTEM_TAG)).thenReturn(inChart);
         when(mockSector.playerFleet().getContainingLocation()).thenReturn(location);
     }

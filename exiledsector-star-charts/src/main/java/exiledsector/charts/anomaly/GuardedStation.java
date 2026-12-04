@@ -1,6 +1,7 @@
 package exiledsector.charts.anomaly;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
@@ -10,6 +11,7 @@ import exiledsector.charts.run.ChartRuns;
 import exiledsector.i18n.Translation;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 public record GuardedStation(String anomalyId, String entityType, String tag, String idPrefix, String nameKey, long guardSalt,
                              VanillaDefenders.Factory guards) {
@@ -28,6 +30,10 @@ public record GuardedStation(String anomalyId, String entityType, String tag, St
 
     public boolean holds(SectorEntityToken entity) {
         return entity != null && entity.hasTag(tag);
+    }
+
+    public InteractionDialogPlugin dialogFor(AnomalyRun run, SectorEntityToken target, Supplier<? extends InteractionDialogPlugin> dialog) {
+        return holds(target) && run.holds(target) ? dialog.get() : null;
     }
 
     public SectorEntityToken in(LocationAPI location) {

@@ -1,15 +1,12 @@
 package exiledsector.effects;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CampaignUIAPI;
-import com.fs.starfarer.api.campaign.InteractionDialogAPI;
-import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
 import com.fs.starfarer.api.loading.IndustrySpecAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.DockedStorage;
 import exiledsector.PlayerFleet;
 
 import java.util.List;
@@ -20,11 +17,7 @@ public final class LogisticsDocking {
     }
 
     public static boolean canChangeNow() {
-        SectorAPI sector = Global.getSector();
-        CampaignUIAPI campaignUI = sector == null ? null : sector.getCampaignUI();
-        InteractionDialogAPI dialog = campaignUI == null ? null : campaignUI.getCurrentInteractionDialog();
-        SectorEntityToken target = dialog == null ? null : dialog.getInteractionTarget();
-        if (hasSpaceportOrStation(target == null ? null : target.getMarket())) {
+        if (hasSpaceportOrStation(DockedStorage.dockedMarketOrNull())) {
             return true;
         }
         SectorEntityToken playerFleet = PlayerFleet.orNull();

@@ -123,8 +123,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
     }
 
     @Override
-    public String originName(EffectContribution contribution, ShipSkillData shipData) {
-        Object origin = contribution.origin();
+    public String originName(Object origin, ShipSkillData shipData) {
         if (origin instanceof SubroutineOrigin subroutine) {
             String itemId = shipData == null ? null : shipData.getSocketedItem(subroutine.socket().node().getId());
             Item item = itemId == null ? null : ItemStore.lookup(itemId);

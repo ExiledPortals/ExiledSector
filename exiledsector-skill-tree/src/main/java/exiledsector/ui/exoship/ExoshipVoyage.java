@@ -1,5 +1,8 @@
 package exiledsector.ui.exoship;
 
+import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.ui.util.HoloShapes;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -67,7 +70,7 @@ public final class ExoshipVoyage {
             return;
         }
         anchorIndex = random.nextInt(this.anchors.size());
-        orbitAngleRad = random.nextFloat() * (float) (Math.PI * 2);
+        orbitAngleRad = random.nextFloat() * HoloShapes.TWO_PI;
         secondsUntilJump = JUMP_INTERVAL_SECONDS * random.nextFloat();
         placeOnOrbit();
         facingDeg = tangentDeg();
@@ -153,8 +156,8 @@ public final class ExoshipVoyage {
 
     private void warp() {
         float progress = Math.min(1f, phaseSeconds / warpSeconds);
-        shipX = legStartX + (legEndX - legStartX) * progress;
-        shipY = legStartY + (legEndY - legStartY) * progress;
+        shipX = Fade.lerp(legStartX, legEndX, progress);
+        shipY = Fade.lerp(legStartY, legEndY, progress);
         if (progress >= 1f) {
             legStartX = legEndX;
             legStartY = legEndY;

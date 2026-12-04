@@ -80,16 +80,6 @@ final class RepairCoordinatorField extends AuraField<RepairCoordinatorListener> 
     }
 
     static float restoreArmor(ArmorGridAPI grid, float armorPoints) {
-        if (grid == null || armorPoints <= 0f) {
-            return 0f;
-        }
-        float missing = ArmorCells.missing(grid);
-        if (missing <= 0f) {
-            return 0f;
-        }
-        float share = Math.min(1f, armorPoints / missing);
-        float maxArmorInCell = grid.getMaxArmorInCell();
-        ArmorCells.update(grid, current -> current < maxArmorInCell ? current + (maxArmorInCell - current) * share : current);
-        return missing * share;
+        return grid == null ? 0f : ArmorCells.restore(grid, grid.getMaxArmorInCell(), armorPoints);
     }
 }

@@ -123,34 +123,23 @@ public final class EditorDescriber {
         NodeDescription description = choiceHint
                 ? new NodeDescription(List.of(new DescriptionLine(Translation.styled("ui.node.choiceHint"), false)), List.of())
                 : SkillNode.describeMechanics(type, hullSize);
-        StyledText itemCostLine = SkillNode.describeItemCost(type.getItemCost(), null);
-        List<DescriptionLine> effects = new ArrayList<>(description.effects().size() + 1);
-        if (itemCostLine != null) {
-            effects.add(new DescriptionLine(itemCostLine, false));
-        }
-        effects.addAll(description.effects());
-        List<DescriptionLine> details = new ArrayList<>(description.details());
-        addLine(details, ThemeTagLine.of(type.getTags()));
         ModCredit credit = SkillTree.modCredit(type.getId());
-        addLine(details, credit == null ? null : credit.line());
+        NodeDescription shown = description
+                .withLeadingEffect(SkillNode.describeItemCost(type.getItemCost(), null))
+                .withDetail(ThemeTagLine.of(type.getTags()))
+                .withDetail(credit == null ? null : credit.line());
         List<DescriptionLine> integration = choiceHint ? List.of() : IntegrationLines.preview(type, hullSize, unintegratedState());
         return new JSONObject()
                 .put("title", type.getDisplayName())
                 .put("flavour", type.getFlavourText() == null ? JSONObject.NULL : type.getFlavourText())
-                .put("effects", markup(effects))
-                .put("details", markup(details))
+                .put("effects", markup(shown.effects()))
+                .put("details", markup(shown.details()))
                 .put("integration", markup(integration))
                 .put("expandHint", Translation.text("ui.tooltip.expandHint"));
     }
 
     private static IntegrationLines.State unintegratedState() {
         return new IntegrationLines.State(false, IntegratedNodes.nextCost(new ShipSkillData()), false, IntegrationLines.TemplateMark.NONE);
-    }
-
-    private static void addLine(List<DescriptionLine> lines, StyledText text) {
-        if (text != null) {
-            lines.add(new DescriptionLine(text, false));
-        }
     }
 
     private static JSONObject describeEveryAtlasType(JSONObject typesJson) throws JSONException {

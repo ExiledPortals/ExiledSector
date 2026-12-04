@@ -1,5 +1,7 @@
 package exiledsector.charts.atlas;
 
+import exiledsector.skills.skilleffect.render.Fade;
+
 import java.awt.Color;
 import java.util.List;
 
@@ -13,12 +15,12 @@ public record AtlasDecoration(String id, List<String> sprites, String glow, int 
         columns = Math.max(1, columns);
         rows = Math.max(1, rows);
         size = Math.max(0f, size);
-        sizeJitter = Math.max(0f, Math.min(1f, sizeJitter));
+        sizeJitter = Fade.unit(sizeJitter);
         count = Math.max(1, count);
         spread = Math.max(0f, spread);
         spin = Math.max(0f, spin);
         drift = Math.max(0f, drift);
-        alpha = Math.max(0f, Math.min(1f, alpha));
+        alpha = Fade.unit(alpha);
         pulse = Math.max(0f, pulse);
         ping = Math.max(0f, ping);
         scatter = scatter == null ? List.of() : List.copyOf(scatter);

@@ -17,6 +17,7 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.skills.tags.WeaponKind;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,10 +40,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class NpcSkillTreeBuilderTest {
 
     private static final ShipProfile BALLISTIC_FRIGATE =
-            new ShipProfile(HullSize.FRIGATE, ShieldType.FRONT, 0, Set.of(WeaponKind.BALLISTIC), false, 0f, false);
+            ShipProfileFixture.of(HullSize.FRIGATE, ShieldType.FRONT).weaponKinds(Set.of(WeaponKind.BALLISTIC)).build();
     private static final String ROOT = "root";
     private static final ShipProfile STATION =
-            new ShipProfile(HullSize.CAPITAL_SHIP, ShieldType.NONE, 0, Set.of(WeaponKind.BALLISTIC), true, 1600f, false, false, false, true);
+            ShipProfileFixture.of(HullSize.CAPITAL_SHIP, ShieldType.NONE).weaponKinds(Set.of(WeaponKind.BALLISTIC)).flagship(true).baseArmor(1600f)
+                    .station(true).build();
 
     @BeforeEach
     void setUp() {
@@ -113,8 +115,8 @@ class NpcSkillTreeBuilderTest {
 
     private static NpcTreeBuild generate(ShipProfile profile, String designType, int nodeCount, String factionVolume,
                                          NpcHullMods hullMods, NpcFreedOp freedOp, long seed) {
-        return NpcSkillTreeBuilder.generate(new NpcBuildRequest(profile, designType, factionVolume, hullMods, freedOp, nodeCount,
-                NpcTestAnchors.idFor(factionVolume)),
+        return NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(profile, nodeCount).designType(designType).factionVolume(factionVolume)
+                .hullMods(hullMods).freedOp(freedOp).factionAnchorItemId(NpcTestAnchors.idFor(factionVolume)).build(),
                 new Random(seed));
     }
 
@@ -127,8 +129,7 @@ class NpcSkillTreeBuilderTest {
         root();
         chain("a", 6, ROOT);
         chain("b", 6, ROOT);
-        NpcBuildRequest request = new NpcBuildRequest(BALLISTIC_FRIGATE, null, null, NpcHullMods.NONE, NpcFreedOp.NONE, 8,
-                NpcTestAnchors.idFor(null));
+        NpcBuildRequest request = NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, 8).factionAnchorItemId(NpcTestAnchors.idFor(null)).build();
 
         NpcSkillTreeBuilder.Growth growth = NpcSkillTreeBuilder.start(request, new Random(7L));
         int steps = 1;
@@ -371,8 +372,8 @@ class NpcSkillTreeBuilderTest {
     }
 
     private static NpcTreeBuild generateFocused(int nodeCount, Map<String, Float> focus, long seed) {
-        return NpcSkillTreeBuilder.generate(new NpcBuildRequest(BALLISTIC_FRIGATE, null, null, NpcHullMods.NONE, NpcFreedOp.NONE, nodeCount,
-                null, null, null, List.of(focus)), new Random(seed));
+        return NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, nodeCount).focusSources(List.of(focus)).build(),
+                new Random(seed));
     }
 
     private static int countSelections(String nodeId, String optionId, Map<String, Float> focus) {
@@ -457,7 +458,8 @@ class NpcSkillTreeBuilderTest {
         root();
         node("hangar", registered(type("hangar_type", SkillTier.KEYSTONE).tags(List.of("strikecraft", "req_no_strikecraft_bays"))
                 .exclusiveHullModIds(List.of("converted_hangar")).build()), ROOT);
-        ShipProfile hangarShip = new ShipProfile(HullSize.DESTROYER, ShieldType.FRONT, 1, Set.of(WeaponKind.BALLISTIC), false, 0f, false);
+        ShipProfile hangarShip = ShipProfileFixture.of(HullSize.DESTROYER, ShieldType.FRONT).fighterBays(1).weaponKinds(Set.of(WeaponKind.BALLISTIC))
+                .build();
         NpcHullMods hullMods = new NpcHullMods(Set.of("converted_hangar"), Set.of());
 
         NpcTreeBuild counted = generate(hangarShip, null, 1, null, hullMods,
@@ -513,9 +515,9 @@ class NpcSkillTreeBuilderTest {
     @Test
     void stationsWithHangarModulesCanTakeFighterNodesAndOtherShipsKeepTheFullChoice() {
         stationChoices();
-        ShipProfile carrierStation = new ShipProfile(HullSize.CAPITAL_SHIP, ShieldType.NONE, 4, Set.of(WeaponKind.BALLISTIC), true, 1600f,
-                false, false, false, true);
-        ShipProfile cruiser = new ShipProfile(HullSize.CRUISER, ShieldType.FRONT, 0, Set.of(WeaponKind.BALLISTIC), false, 0f, false);
+        ShipProfile carrierStation = ShipProfileFixture.of(HullSize.CAPITAL_SHIP, ShieldType.NONE).fighterBays(4)
+                .weaponKinds(Set.of(WeaponKind.BALLISTIC)).flagship(true).baseArmor(1600f).station(true).build();
+        ShipProfile cruiser = ShipProfileFixture.of(HullSize.CRUISER, ShieldType.FRONT).weaponKinds(Set.of(WeaponKind.BALLISTIC)).build();
         boolean stationTookWings = false;
         boolean cruiserTookMovement = false;
         for (long seed = 1; seed <= 40; seed++) {

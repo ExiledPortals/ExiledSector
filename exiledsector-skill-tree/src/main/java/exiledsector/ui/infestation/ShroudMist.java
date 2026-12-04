@@ -3,8 +3,8 @@ package exiledsector.ui.infestation;
 import java.awt.Color;
 
 import static exiledsector.Seeds.unitHash;
-import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
-import static exiledsector.ui.infestation.InfestationHash.between;
+import static exiledsector.skills.skilleffect.render.Fade.lerp;
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
 
 final class ShroudMist {
 
@@ -38,7 +38,7 @@ final class ShroudMist {
 
     static float alphaAt(float distanceShare) {
         float closeness = Math.max(0f, 1f - distanceShare);
-        return EDGE_ALPHA + (CORE_ALPHA - EDGE_ALPHA) * (float) Math.pow(closeness, 0.8);
+        return lerp(EDGE_ALPHA, CORE_ALPHA, (float) Math.pow(closeness, 0.8));
     }
 
     void emit(PuffSink sink, float atSeconds) {
@@ -54,7 +54,7 @@ final class ShroudMist {
             float distanceShare = Math.min(FARTHEST_CENTRE_SHARE, startShare + OUTWARD_DRIFT_SHARE * age);
             float swirl = InfestationHash.direction(unitHash(puffKey, 0, SALT + 3)) * SWIRL_RAD_PER_SECOND * atSeconds;
             float angle = TWO_PI * unitHash(puffKey, life, SALT + 4) + swirl;
-            float size = worldRadius * between(MIN_SIZE_SHARE, MAX_SIZE_SHARE, unitHash(puffKey, life, SALT + 5)) * (0.9f + 0.2f * age);
+            float size = worldRadius * lerp(MIN_SIZE_SHARE, MAX_SIZE_SHARE, unitHash(puffKey, life, SALT + 5)) * (0.9f + 0.2f * age);
             Color tint = unitHash(puffKey, life, SALT + 6) < DEEP_PURPLE_SHARE ? ShroudPuffs.DEEP_PURPLE : ShroudPuffs.DARKNESS;
             float puffX = geometry.socketX() + (float) Math.cos(angle) * distanceShare * worldRadius;
             float puffY = geometry.socketY() + (float) Math.sin(angle) * distanceShare * worldRadius;

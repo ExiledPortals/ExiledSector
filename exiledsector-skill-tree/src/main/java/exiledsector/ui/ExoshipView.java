@@ -135,7 +135,7 @@ final class ExoshipView {
     }
 
     float shipLength() {
-        return ROAMING_SHIP_LENGTH + (VIEWED_SHIP_LENGTH - ROAMING_SHIP_LENGTH) * viewLevel();
+        return Fade.lerp(ROAMING_SHIP_LENGTH, VIEWED_SHIP_LENGTH, viewLevel());
     }
 
     float fitZoom(PositionAPI canvasPosition) {
@@ -155,11 +155,7 @@ final class ExoshipView {
         if (exoshipNode == null || shown <= 0f) {
             return new TreeLayers(viewport, viewport, nodeAlpha, 0f, false, shipLength() / 2f);
         }
-        float zoom = viewport.zoom();
-        float shiftX = voyage.shipX() - exoshipNode.getX();
-        float shiftY = voyage.shipY() - exoshipNode.getY();
-        TreeViewport carriedViewport = new TreeViewport(viewport.centerX() + shiftX * zoom, viewport.centerY() - shiftY * zoom, zoom,
-                viewport.left(), viewport.bottom(), viewport.right(), viewport.top());
+        TreeViewport carriedViewport = viewport.shiftedBy(voyage.shipX() - exoshipNode.getX(), voyage.shipY() - exoshipNode.getY());
         return new TreeLayers(viewport, carriedViewport, nodeAlpha * (1f - shown), nodeAlpha * shown, viewLevel >= 0.5f,
                 shipLength() / 2f);
     }

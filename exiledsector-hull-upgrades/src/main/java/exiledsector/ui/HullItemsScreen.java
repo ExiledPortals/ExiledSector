@@ -6,11 +6,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
-import exiledsector.effects.FluxReservationWarning;
-import exiledsector.effects.SkillTreeHullMod;
-import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
-import exiledsector.persistence.ShipRecords;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.items.hull.HullItem;
 import exiledsector.items.Item;
@@ -98,9 +94,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
     private float mouseX;
     private float mouseY;
     private HullItemsLevelNotice levelNotice;
-    private final OverReservedBanner overReservedBanner = new OverReservedBanner();
-    private int overReservedRevision = -1;
-    private StyledText overReservedWarning;
+    private final OverReservedBanner overReservedBanner = new OverReservedBanner(new OverReservedPlacement());
     private final TutorialOverlay tutorial = new TutorialOverlay(TutorialsSeen.standard(), this::tutorialFocusHeld);
     private TutorialPanel tutorialPanel;
     private HullItemsTutorialButton tutorialButton;
@@ -137,7 +131,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
 
     private void startEditing() {
         sectionEditor = new SectionEditor(member, variant, refitButton);
-        overReservedRevision = -1;
+        overReservedBanner.forgetWarning();
         storage.offerTransfersTo(sectionEditor.shipId(), heldItem -> null);
         sectionsDisplay = new SectionsDisplay(hostPanel, sectionEditor);
         patternEditor = new PatternEditor(member, sectionEditor);
@@ -222,9 +216,9 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             storage.refresh(sectionEditor.revision());
         }
         bayDim = Fade.step(bayDim, bay != null, amount / OPEN_SECONDS);
-        refreshOverReservedBanner(amount);
+        overReservedBanner.update(amount, sectionEditor.takeRefusal(), sectionEditor.revision(), member, variant);
         sectionsDisplay.advance(amount, mouseX, mouseY, contentLevel >= 0.5f && !pointerOverPanel && bay == null && tutorial.pointerReaches(mouseX, mouseY)
-                && !overReservedBanner.contains(overReservedCentreX(), overReservedTop(), mouseX, mouseY));
+                && !overReservedBanner.contains(mouseX, mouseY));
         advanceTutorial();
         tutorialButton.advance(layout, contentLevel > 0f && bay == null && levelNotice == null && !fade.closing(), fade.fullyOpen() && !tutorial.isRunning(),
                 mouseX, mouseY);
@@ -538,6 +532,9 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             close();
             return;
         }
+        if (overReservedBanner.contains(x, y)) {
+            return;
+        }
         int sectionIndex = sectionIndexAt(x, y);
         if (patternsPanel != null) {
             if (sectionIndex >= 0) {
@@ -570,7 +567,8 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
     }
 
     private int sectionIndexAt(float x, float y) {
-        boolean sectionsLive = contentLevel >= 0.5f && bay == null && (!storage.isOpen() || !storage.panel().isCraftingBenchOpen());
+        boolean sectionsLive = contentLevel >= 0.5f && bay == null && (!storage.isOpen() || !storage.panel().isCraftingBenchOpen())
+                && !overReservedBanner.contains(x, y);
         return sectionsLive ? sectionsDisplay.sectionAt(x, y) : -1;
     }
 
@@ -705,32 +703,30 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             levelNotice.draw(layout, alphaMult * Fade.smooth(contentLevel));
         }
         if (hostPanel != null && bay == null) {
-            overReservedBanner.render(overReservedCentreX(), overReservedTop(), alphaMult * Fade.smooth(contentLevel));
+            overReservedBanner.render(alphaMult * Fade.smooth(contentLevel));
         }
-    }
-
-    private void refreshOverReservedBanner(float amount) {
-        overReservedBanner.refuse(sectionEditor.takeRefusal());
-        overReservedBanner.advance(amount);
-        int revision = sectionEditor.revision();
-        if (revision != overReservedRevision) {
-            overReservedRevision = revision;
-            overReservedWarning = FluxReservationWarning.of(SkillTreeHullMod.resolvedTree(member, variant), ShipRecords.resolve(member, variant), variant);
-        }
-        float maxTextWidth = Math.min(OVER_RESERVED_MAX_TEXT_WIDTH, (frameRight() - shipAreaLeft()) * OVER_RESERVED_WIDTH_SHARE);
-        overReservedBanner.show(overReservedWarning, maxTextWidth);
     }
 
     private float shipAreaLeft() {
         return screenLayout.panelLeft() + screenLayout.panelWidth() + HullItemsLayout.SECTION_BAND_MARGIN;
     }
 
-    private float overReservedCentreX() {
-        return (shipAreaLeft() + frameRight()) / 2f;
-    }
+    private final class OverReservedPlacement implements OverReservedBanner.Placement {
 
-    private float overReservedTop() {
-        return layout.frameY() + layout.frameHeight() - OVER_RESERVED_MARGIN;
+        @Override
+        public float centreX() {
+            return (shipAreaLeft() + frameRight()) / 2f;
+        }
+
+        @Override
+        public float top() {
+            return layout.frameY() + layout.frameHeight() - OVER_RESERVED_MARGIN;
+        }
+
+        @Override
+        public float maxTextWidth() {
+            return Math.min(OVER_RESERVED_MAX_TEXT_WIDTH, (frameRight() - shipAreaLeft()) * OVER_RESERVED_WIDTH_SHARE);
+        }
     }
 
     private final class TutorialScreen implements HullItemsTutorialScreen {

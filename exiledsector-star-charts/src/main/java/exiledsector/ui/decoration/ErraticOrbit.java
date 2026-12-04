@@ -2,6 +2,9 @@ package exiledsector.ui.decoration;
 
 import java.util.Random;
 
+import static exiledsector.Seeds.between;
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
+
 final class ErraticOrbit {
 
     static final float MIN_TRACK_SHARE = 1.3f;
@@ -12,7 +15,6 @@ final class ErraticOrbit {
     static final float MIN_RADIANS_PER_SECOND = 0.3f;
     static final float MAX_RADIANS_PER_SECOND = 0.55f;
     static final float MAX_SURGE_SHARE = 0.6f;
-    private static final float FULL_TURN = (float) (Math.PI * 2.0);
 
     private final float trackRadius;
     private final Wave wobble;
@@ -49,15 +51,11 @@ final class ErraticOrbit {
 
     static ErraticOrbit around(float planetRadius, Random random, boolean clockwise) {
         float trackRadius = planetRadius * between(random, MIN_TRACK_SHARE, MAX_TRACK_SHARE);
-        Wave wobble = new Wave(between(random, MIN_WOBBLE_SHARE, MAX_WOBBLE_SHARE), between(random, 0.3f, 0.7f), random.nextFloat() * FULL_TURN);
-        Wave ripple = new Wave(between(random, 0.03f, MAX_RIPPLE_SHARE), between(random, 1f, 1.8f), random.nextFloat() * FULL_TURN);
-        Wave surge = new Wave(between(random, 0.3f, MAX_SURGE_SHARE), between(random, 0.5f, 1.2f), random.nextFloat() * FULL_TURN);
+        Wave wobble = new Wave(between(random, MIN_WOBBLE_SHARE, MAX_WOBBLE_SHARE), between(random, 0.3f, 0.7f), random.nextFloat() * TWO_PI);
+        Wave ripple = new Wave(between(random, 0.03f, MAX_RIPPLE_SHARE), between(random, 1f, 1.8f), random.nextFloat() * TWO_PI);
+        Wave surge = new Wave(between(random, 0.3f, MAX_SURGE_SHARE), between(random, 0.5f, 1.2f), random.nextFloat() * TWO_PI);
         return new ErraticOrbit(trackRadius, wobble, ripple, between(random, MIN_RADIANS_PER_SECOND, MAX_RADIANS_PER_SECOND), surge,
-                random.nextFloat() * FULL_TURN, clockwise ? -1 : 1);
-    }
-
-    private static float between(Random random, float low, float high) {
-        return low + (high - low) * random.nextFloat();
+                random.nextFloat() * TWO_PI, clockwise ? -1 : 1);
     }
 
     float radiusAt(float seconds) {

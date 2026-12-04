@@ -18,6 +18,7 @@ import com.fs.starfarer.api.impl.campaign.terrain.StarCoronaTerrainPlugin.Corona
 import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.WeightedRandomPicker;
 import exiledsector.PlanetSpecs;
+import exiledsector.Seeds;
 import exiledsector.charts.wormhole.ChartWormholePlacement;
 import exiledsector.charts.layout.feature.ChartFeature;
 import exiledsector.charts.layout.feature.ChartFeatures;
@@ -469,7 +470,7 @@ final class ChartStarSystemGenerator extends StarSystemGenerator {
         StarGenDataSpec neutronData = (StarGenDataSpec) Global.getSettings().getSpec(StarGenDataSpec.class, NEUTRON_STAR, false);
         float corona = neutronStar.getRadius() * (neutronData.getCoronaMult() + neutronData.getCoronaVar() * (random.nextFloat() - 0.5f));
         corona = Math.max(corona, neutronData.getCoronaMin());
-        float flareProbability = neutronData.getMinFlare() + (neutronData.getMaxFlare() - neutronData.getMinFlare()) * random.nextFloat();
+        float flareProbability = Seeds.between(random, neutronData.getMinFlare(), neutronData.getMaxFlare());
         SectorEntityToken beam = system.addTerrain(ChartPulsarBeamTerrainPlugin.TERRAIN_ID, new CoronaParams(neutronStar.getRadius() + corona,
                 (neutronStar.getRadius() + corona) / 2f, neutronStar, neutronData.getSolarWind(), flareProbability, neutronData.getCrLossMult()));
         beam.setCircularOrbit(neutronStar, 0f, 0f, 100f);

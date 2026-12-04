@@ -25,7 +25,7 @@ class AllocationCheckTest {
     private static final int AMPLE_OP = 100;
     private static final int OP_PER_NODE = 2;
     private static final int AMPLE_NODE_CAP = 50;
-    private static final ShipFacts FRIGATE = new ShipFacts(HullSize.FRIGATE, ShieldType.FRONT, false, 100f, hullModId -> false);
+    private static final ShipFacts FRIGATE = ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build();
 
     private ShipSkillData data;
     private SkillNode root;
@@ -172,7 +172,7 @@ class AllocationCheckTest {
         SkillNode choice = choice("choice", frontConversion, otherFrontConversion);
         ShipTrees.selectOption(data, choice, frontConversion, OP_PER_NODE);
         NodeEligibility.Context eligibility = NodeEligibility.Context.of(data,
-                new ShipFacts(HullSize.FRIGATE, ShieldType.OMNI, false, 100f, hullModId -> false), null, itemId -> 0);
+                ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.OMNI).baseArmor(100f).build(), null, itemId -> 0);
         AllocationCheck gate = new AllocationCheck(data, SkillTree.topology(), "root", new AllocationCheck.Budget(AMPLE_OP, OP_PER_NODE,
                 AMPLE_NODE_CAP), eligibility);
 

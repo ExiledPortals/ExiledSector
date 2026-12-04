@@ -77,7 +77,7 @@ public final class ChartObjectives {
         if (run == null) {
             return false;
         }
-        StarSystemAPI system = sector.getStarSystem(run.systemId());
+        StarSystemAPI system = run.system(sector);
         if (system == null) {
             return false;
         }
@@ -116,7 +116,7 @@ public final class ChartObjectives {
     }
 
     public static CampaignFleetAPI bossFleet(SectorAPI sector, ChartRun run) {
-        StarSystemAPI system = sector == null || run == null || !run.hasBoss() ? null : sector.getStarSystem(run.systemId());
+        StarSystemAPI system = sector == null || run == null || !run.hasBoss() ? null : run.system(sector);
         if (system == null) {
             return null;
         }

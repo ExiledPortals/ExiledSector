@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.FleetMembers;
 import exiledsector.data.RandomRounding;
 
 import java.util.List;
@@ -17,10 +18,10 @@ public final class SalvagedArmaments {
     }
 
     public static void addExtra(CampaignFleetAPI playerFleet, CargoAPI loot, Random random) {
-        if (playerFleet == null || playerFleet.getFleetData() == null || loot == null) {
+        if (loot == null) {
             return;
         }
-        float bonusPercent = bonusPercent(playerFleet.getFleetData().getMembersListCopy());
+        float bonusPercent = bonusPercent(FleetMembers.of(playerFleet));
         if (bonusPercent <= 0f) {
             return;
         }

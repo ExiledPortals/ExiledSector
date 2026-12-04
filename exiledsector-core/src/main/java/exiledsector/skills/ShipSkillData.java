@@ -232,10 +232,6 @@ public class ShipSkillData {
         return choiceSelections.get(nodeId);
     }
 
-    public boolean canUnchooseStartingRoot() {
-        return startingRootId != null && allocatedNodeIds.size() == 1 && allocatedNodeIds.contains(startingRootId);
-    }
-
     public boolean isSatisfied(String nodeId, String satisfiedRootId) {
         return isAllocated(nodeId) || nodeId.equals(satisfiedRootId);
     }
@@ -296,6 +292,12 @@ public class ShipSkillData {
     }
 
     public ShipSkillData previewCopy() {
+        ShipSkillData copy = fullCopy();
+        copy.previewOf = original();
+        return copy;
+    }
+
+    ShipSkillData fullCopy() {
         ShipSkillData copy = new ShipSkillData();
         copy.allocatedNodeIds.addAll(allocatedNodeIds);
         copy.choiceSelections = choiceSelections == null ? null : new LinkedHashMap<>(choiceSelections);
@@ -320,7 +322,6 @@ public class ShipSkillData {
         copy.hullItemsBySection = hullItemsBySection == null ? null : new LinkedHashMap<>(hullItemsBySection);
         copy.autoAllocateTemplate = autoAllocateTemplate;
         copy.extraLogisticsSlots = extraLogisticsSlots;
-        copy.previewOf = original();
         return copy;
     }
 

@@ -29,6 +29,7 @@ import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -135,6 +136,15 @@ class AnomalySitesTest {
 
         assertEquals(1000f, orbit.radius(), 0.001f);
         assertEquals(1000f / AnomalyContentSite.ORBIT_SPEED, orbit.days(), 0.001f);
+    }
+
+    @Test
+    void aRequiredOrbitIsPassedThroughOrStopsThePlacement() {
+        ChartSites.Orbit orbit = AnomalyContentSite.orbit(star, 0f, 1000f);
+
+        assertSame(orbit, AnomalyContentSite.requireClearOrbit(orbit, "relay"));
+        IllegalStateException refused = assertThrows(IllegalStateException.class, () -> AnomalyContentSite.requireClearOrbit(null, "relay"));
+        assertEquals("no clear orbit for the relay", refused.getMessage());
     }
 
     @Test

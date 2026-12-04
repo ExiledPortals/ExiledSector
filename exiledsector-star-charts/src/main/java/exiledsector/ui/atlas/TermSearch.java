@@ -89,11 +89,11 @@ class TermSearch<K> implements SearchQuery {
     private void refreshMatches() {
         nextMatchIndex = 0;
         List<K> found = new ArrayList<>();
-        if (focusedKeys != null) {
-            termsByKey.keySet().stream().filter(focusedKeys).forEach(found::add);
-        } else if (!needle.isEmpty()) {
+        if (isActive()) {
             termsByKey.forEach((key, terms) -> {
-                if (terms.contains(needle)) {
+                boolean inFocus = focusedKeys == null || focusedKeys.test(key);
+                boolean matchesText = needle.isEmpty() || terms.contains(needle);
+                if (inFocus && matchesText) {
                     found.add(key);
                 }
             });

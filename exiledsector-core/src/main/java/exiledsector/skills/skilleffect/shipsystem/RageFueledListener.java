@@ -7,6 +7,7 @@ import exiledsector.compat.NightcrossStardust;
 import exiledsector.compat.StardustSwarm;
 import exiledsector.compat.StardustSwarms;
 import exiledsector.skills.skilleffect.StatMods;
+import exiledsector.skills.skilleffect.render.Fade;
 
 import java.awt.Color;
 import java.util.Random;
@@ -39,7 +40,7 @@ final class RageFueledListener extends StardustListener implements AdvanceableLi
     }
 
     static float missingHullShare(float hullLevel) {
-        return Math.max(0f, Math.min(1f, (1f - hullLevel) / (1f - FULL_EFFECT_HULL_LEVEL_PERCENT / 100f)));
+        return Fade.unit((1f - hullLevel) / (1f - FULL_EFFECT_HULL_LEVEL_PERCENT / 100f));
     }
 
     @Override

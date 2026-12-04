@@ -145,7 +145,7 @@ public class ChartSoakScript implements EveryFrameScript {
         fleetsGenerated += run.contentFleets();
         poisGenerated += run.contentPois();
         pendingRunId = run.runId();
-        pendingSystem = sector.getStarSystem(run.systemId());
+        pendingSystem = run.system(sector);
         framesWaiting = 0;
         run.collapseOuter();
     }

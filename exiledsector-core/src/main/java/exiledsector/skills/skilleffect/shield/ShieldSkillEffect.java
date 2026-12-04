@@ -7,6 +7,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.ShipFacts;
+import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.BackedSkillEffect;
 import exiledsector.skills.skilleffect.ConditionalStatEffect;
 import exiledsector.skills.skilleffect.DescribeContext;
@@ -298,15 +299,38 @@ public enum ShieldSkillEffect implements BackedSkillEffect {
     public static ShieldAPI.ShieldType resolveDisplayShieldType(ShieldAPI.ShieldType baseType, List<SkillEffect> effectsInAllocationOrder) {
         ShieldAPI.ShieldType type = baseType;
         for (SkillEffect effect : effectsInAllocationOrder) {
-            if (effect == REMOVE_SHIELD) {
-                type = ShieldAPI.ShieldType.NONE;
-            } else if (effect == CREATE_FRONT_SHIELD_IF_NONE && type == ShieldAPI.ShieldType.NONE) {
-                type = ShieldAPI.ShieldType.FRONT;
-            } else if (effect == CONVERT_SHIELD_TO_FRONT && hasShields(type)) {
-                type = ShieldAPI.ShieldType.FRONT;
-            } else if (effect == CONVERT_SHIELD_TO_OMNI && hasShields(type)) {
-                type = ShieldAPI.ShieldType.OMNI;
+            type = shieldTypeAfter(type, effect);
+        }
+        return type;
+    }
+
+    public static Float resolveFixedShieldArc(ShieldAPI.ShieldType baseType, List<SkillTypeEffect> effectsInAllocationOrder) {
+        ShieldAPI.ShieldType type = baseType;
+        Float fixedArc = null;
+        for (SkillTypeEffect applied : effectsInAllocationOrder) {
+            ShieldAPI.ShieldType typeAfter = shieldTypeAfter(type, applied.effect());
+            if (applied.effect() == SHIELD_ARC_FIXED && hasShields(typeAfter)) {
+                fixedArc = applied.magnitude();
+            } else if (!hasShields(type) || !hasShields(typeAfter)) {
+                fixedArc = null;
             }
+            type = typeAfter;
+        }
+        return hasShields(type) ? fixedArc : null;
+    }
+
+    private static ShieldAPI.ShieldType shieldTypeAfter(ShieldAPI.ShieldType type, SkillEffect effect) {
+        if (effect == REMOVE_SHIELD) {
+            return ShieldAPI.ShieldType.NONE;
+        }
+        if (effect == CREATE_FRONT_SHIELD_IF_NONE && type == ShieldAPI.ShieldType.NONE) {
+            return ShieldAPI.ShieldType.FRONT;
+        }
+        if (effect == CONVERT_SHIELD_TO_FRONT && hasShields(type)) {
+            return ShieldAPI.ShieldType.FRONT;
+        }
+        if (effect == CONVERT_SHIELD_TO_OMNI && hasShields(type)) {
+            return ShieldAPI.ShieldType.OMNI;
         }
         return type;
     }

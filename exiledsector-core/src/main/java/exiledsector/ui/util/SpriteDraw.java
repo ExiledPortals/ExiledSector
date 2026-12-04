@@ -77,6 +77,16 @@ public final class SpriteDraw {
         draw(cache.sprite(path), cx, cy, width, height, tint, alphaMult, angleDeg, true);
     }
 
+    public static void drawAdditiveAtCenter(SpriteAPI sprite, float cx, float cy, float width, float height,
+                                            Color tint, float alphaMult) {
+        draw(sprite, cx, cy, width, height, tint, alphaMult, 0f, true);
+    }
+
+    public static void drawAdditiveAtCenter(SpriteAPI sprite, float cx, float cy, float width, float height,
+                                            Color tint, float alphaMult, float angleDeg) {
+        draw(sprite, cx, cy, width, height, tint, alphaMult, angleDeg, true);
+    }
+
     public static void drawCellAtCenter(SpriteAPI sheet, int columns, int rows, int cell, float cx, float cy, float width, float height,
                                         float angleDeg, Color tint, float alphaMult, boolean additive) {
         if (sheet == null) return;

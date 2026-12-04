@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.skills.tags.WeaponKind;
 import org.junit.jupiter.api.Test;
 
@@ -19,8 +20,8 @@ import static org.mockito.Mockito.when;
 
 class NpcWeaponShareTest {
 
-    private static final ShipProfile CARRIER = new ShipProfile(HullSize.CAPITAL_SHIP, ShieldType.FRONT, 4,
-            EnumSet.of(WeaponKind.BALLISTIC), false, 0f, false);
+    private static final ShipProfile CARRIER = ShipProfileFixture.of(HullSize.CAPITAL_SHIP, ShieldType.FRONT).fighterBays(4)
+            .weaponKinds(EnumSet.of(WeaponKind.BALLISTIC)).build();
 
     private static ShipVariantAPI variantWith(WingRole... roles) {
         ShipVariantAPI variant = mock(ShipVariantAPI.class);

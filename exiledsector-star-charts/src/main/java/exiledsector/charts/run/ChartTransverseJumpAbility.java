@@ -3,7 +3,6 @@ package exiledsector.charts.run;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
-import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.abilities.EmergencyBurnAbility;
 import com.fs.starfarer.api.impl.campaign.abilities.FractureJumpAbility;
@@ -73,11 +72,10 @@ public class ChartTransverseJumpAbility extends FractureJumpAbility {
 
     static ChartRun chartRunAround(CampaignFleetAPI fleet) {
         LocationAPI location = fleet.getContainingLocation();
-        if (fleet.isInHyperspace() || location == null || !location.hasTag(ChartIds.SYSTEM_TAG)) {
+        if (fleet.isInHyperspace() || !ChartIds.isChartSystem(location)) {
             return null;
         }
         ChartRun run = ChartRuns.currentOrNull();
-        SectorAPI sector = Global.getSector();
-        return run != null && sector.getStarSystem(run.systemId()) == location ? run : null;
+        return run != null && run.system(Global.getSector()) == location ? run : null;
     }
 }

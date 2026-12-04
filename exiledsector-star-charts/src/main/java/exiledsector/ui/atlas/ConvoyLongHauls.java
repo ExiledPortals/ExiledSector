@@ -3,6 +3,7 @@ package exiledsector.ui.atlas;
 import exiledsector.charts.tree.AtlasTreeBodies;
 import exiledsector.charts.tree.AtlasTreeBodies.Body;
 import exiledsector.charts.tree.AtlasTreeBodies.Link;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.TreeViewport;
 
 import java.util.ArrayList;
@@ -176,7 +177,7 @@ final class ConvoyLongHauls {
             float progress = trip.run.length() > 0f ? trip.distance / trip.run.length() : 0f;
             float fromAlpha = (float) portAlpha.applyAsDouble(trip.from.body().index());
             float toAlpha = (float) portAlpha.applyAsDouble(trip.to.body().index());
-            trip.looks.render(viewport, trip.run.along(trip.distance), alpha * (fromAlpha + (toAlpha - fromAlpha) * progress));
+            trip.looks.render(viewport, trip.run.along(trip.distance), alpha * Fade.lerp(fromAlpha, toAlpha, progress));
         }
     }
 }

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import exiledsector.PlayerFleet;
+import exiledsector.skills.skilleffect.TickTimer;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.Iterator;
@@ -18,7 +19,7 @@ public class NpcFleetSweepScript implements EveryFrameScript {
     static final float SWEEP_RANGE = 4000f;
     static final long GENERATION_BUDGET_NANOS = 2_000_000L;
 
-    private float timeSinceLastCheck = CHECK_INTERVAL_SECONDS;
+    private final TickTimer checkTimer = TickTimer.dueOnFirstAdvance(CHECK_INTERVAL_SECONDS);
     private final SweptFleetMemberships sweptMemberships = new SweptFleetMemberships();
     private final Map<CampaignFleetAPI, NpcFleetLeveller.FleetLevelling> queuedFleets = new LinkedHashMap<>();
     private final LongSupplier nanoClock;
@@ -43,9 +44,7 @@ public class NpcFleetSweepScript implements EveryFrameScript {
 
     @Override
     public void advance(float amount) {
-        timeSinceLastCheck += amount;
-        if (timeSinceLastCheck >= CHECK_INTERVAL_SECONDS) {
-            timeSinceLastCheck = 0f;
+        if (checkTimer.advance(amount)) {
             forEachFleetAround(PlayerFleet.orNull(), SWEEP_RANGE, this::queueIfMembershipChanged);
         }
         levelQueuedFleets();

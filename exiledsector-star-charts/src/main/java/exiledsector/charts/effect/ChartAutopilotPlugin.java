@@ -6,7 +6,6 @@ import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.ui.combat.PlayerAutopilot;
 
@@ -74,8 +73,7 @@ public class ChartAutopilotPlugin extends BaseEveryFrameCombatPlugin {
         active = PlayerAutopilot.turnOn(engine);
         if (active && !announced) {
             announced = true;
-            engine.getCombatUI().addMessage(0, Misc.getNegativeHighlightColor(),
-                    I18n.forGameText(() -> Translation.msg("chart.combat.autopilotLocked").text()));
+            engine.getCombatUI().addMessage(0, Misc.getNegativeHighlightColor(), Translation.gameText("chart.combat.autopilotLocked"));
         }
     }
 }

@@ -23,6 +23,11 @@ final class ResolvedTrees {
         public List<EffectContribution> contributions(ShipEffectContext context) {
             return HullUpgradeEffectSource.contributions(sections, context.hullSize(), 0);
         }
+
+        @Override
+        public String originName(Object origin, ShipSkillData shipData) {
+            return HullUpgradeEffectSource.INSTANCE.originName(origin, shipData);
+        }
     }
 
     private ResolvedTrees() {

@@ -1,5 +1,6 @@
 package exiledsector.ui.atlas;
 
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.SpriteDraw;
 
@@ -41,8 +42,8 @@ final class StarFlareGlow {
         float headSize = starRadius * (rise.startSize() + rise.growth() * progress);
         for (int trail = 1; trail <= rise.trailGlows(); trail++) {
             float share = trail / (float) (rise.trailGlows() + 1);
-            float distance = starRadius + (headDistance - starRadius) * share;
-            float size = headSize * (TRAIL_SIZE_FROM + (TRAIL_SIZE_TO - TRAIL_SIZE_FROM) * share);
+            float distance = Fade.lerp(starRadius, headDistance, share);
+            float size = headSize * Fade.lerp(TRAIL_SIZE_FROM, TRAIL_SIZE_TO, share);
             SpriteDraw.drawAdditiveAtCenter(sprites, GLOW_PATH, starX + cos * distance, starY + sin * distance, size, size, colour,
                     headAlpha * TRAIL_ALPHA);
         }

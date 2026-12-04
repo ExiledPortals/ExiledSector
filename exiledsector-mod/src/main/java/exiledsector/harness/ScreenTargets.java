@@ -1,9 +1,13 @@
 package exiledsector.harness;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.CampaignUIAPI;
+import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
+import exiledsector.CurrentDialog;
+import exiledsector.PlayerFleet;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasReach;
@@ -105,7 +109,7 @@ final class ScreenTargets {
             return refitButtonCentre(HullItemsRefitButton.COLUMN_BUTTON.id());
         }
         if (CampaignTargets.isKnown(target)) {
-            return Global.getSector() == null || Global.getSector().getPlayerFleet() == null ? null : CampaignTargets.screenPoint(target);
+            return PlayerFleet.orNull() == null ? null : CampaignTargets.screenPoint(target);
         }
         Matcher point = POINT.matcher(target);
         if (point.matches()) {
@@ -240,15 +244,17 @@ final class ScreenTargets {
 
     static List<Object> roots() throws Throwable {
         List<Object> roots = new ArrayList<>();
-        if (Global.getSector() == null || Global.getSector().getCampaignUI() == null) {
+        CampaignUIAPI campaignUI = CurrentDialog.campaignUiOrNull();
+        if (campaignUI == null) {
             return roots;
         }
-        Object coreUI = UiReflection.coreUI(Global.getSector().getCampaignUI());
+        Object coreUI = UiReflection.coreUI(campaignUI);
         if (coreUI != null) {
             roots.add(coreUI);
         }
-        if (Global.getSector().getCampaignUI().getCurrentInteractionDialog() != null) {
-            roots.add(Global.getSector().getCampaignUI().getCurrentInteractionDialog());
+        InteractionDialogAPI dialog = campaignUI.getCurrentInteractionDialog();
+        if (dialog != null) {
+            roots.add(dialog);
         }
         return roots;
     }

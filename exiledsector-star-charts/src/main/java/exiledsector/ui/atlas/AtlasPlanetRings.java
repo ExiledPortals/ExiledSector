@@ -1,6 +1,7 @@
 package exiledsector.ui.atlas;
 
 import exiledsector.charts.tree.AtlasBodyArt;
+import exiledsector.skills.skilleffect.render.Fade;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -111,7 +112,7 @@ final class AtlasPlanetRings {
         List<Rock> rocks = new ArrayList<>();
         for (int index = 0; index < BELT_ROCKS; index++) {
             float depth = (random.nextFloat() + random.nextFloat()) / 2f;
-            float orbit = BELT_INNER_SHARE + (BELT_OUTER_SHARE - BELT_INNER_SHARE) * depth;
+            float orbit = Fade.lerp(BELT_INNER_SHARE, BELT_OUTER_SHARE, depth);
             float speed = (ROCK_MIN_DEGREES_PER_SECOND + random.nextFloat() * ROCK_DEGREES_SPREAD) * BELT_INNER_SHARE / orbit;
             float spin = (random.nextFloat() * 2f - 1f) * ROCK_MAX_SPIN_DEGREES_PER_SECOND;
             rocks.add(new Rock(random.nextInt(ROCK_SPRITES), orbit, random.nextFloat() * 360f, speed,

@@ -7,19 +7,20 @@ import exiledsector.ui.util.SpriteDraw;
 import java.awt.Color;
 import java.util.Collection;
 
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
+
 final class InhibitorOrbit {
 
     private static final float RADIANS_PER_SECOND = 0.6f;
     private static final float ORBIT_X_SHARE = 1.5f;
     private static final float ORBIT_Y_SHARE = 0.95f;
     private static final float ICON_SHARE = 0.34f;
-    private static final float FULL_TURN = (float) (Math.PI * 2.0);
     private static final SpriteCache ICONS = new SpriteCache(InhibitorOrbit.class);
 
     private float phase;
 
     void advance(float amount) {
-        phase = (phase + amount * RADIANS_PER_SECOND) % FULL_TURN;
+        phase = (phase + amount * RADIANS_PER_SECOND) % TWO_PI;
     }
 
     void render(float centreX, float centreY, float slotRadius, Collection<CraftingInhibitor> active, float alpha) {
@@ -27,7 +28,7 @@ final class InhibitorOrbit {
             return;
         }
         float iconSize = slotRadius * ICON_SHARE;
-        float spacing = FULL_TURN / active.size();
+        float spacing = TWO_PI / active.size();
         int index = 0;
         for (CraftingInhibitor inhibitor : active) {
             float angle = phase + index * spacing;

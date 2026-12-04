@@ -203,7 +203,7 @@ public final class TutorialOverlay {
         if (!isRunning()) {
             return;
         }
-        ScreenRect hostBounds = new ScreenRect(host.getX(), host.getY(), host.getWidth(), host.getHeight());
+        ScreenRect hostBounds = ScreenRect.of(host);
         boolean held = focusHeld.getAsBoolean();
         if (held) {
             heldLastFrame = true;
