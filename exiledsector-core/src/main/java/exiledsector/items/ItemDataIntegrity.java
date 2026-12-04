@@ -530,8 +530,9 @@ public final class ItemDataIntegrity {
         if (!listedIds.add(override.id())) {
             error(file, line, poolName + " lists " + override.id() + " more than once");
         }
-        if (!new HashSet<>(override.effectNames()).equals(new HashSet<>(base.effectNames()))) {
-            error(file, line, poolName + " uses " + override.id() + " for tier " + tier.number() + " of " + base.id() + ", but their effects differ");
+        if (!new HashSet<>(override.effectNames()).containsAll(base.effectNames())) {
+            error(file, line, poolName + " uses " + override.id() + " for tier " + tier.number() + " of " + base.id() + ", but it lacks some of "
+                    + base.id() + "'s effects");
         }
     }
 

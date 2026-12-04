@@ -151,7 +151,24 @@ class ItemDataIntegrityTest {
 
         assertEquals(List.of("the hull item corruption pool generates CARGO_CAPACITY_PERCENT_CORRUPTION_TIER_2 for tier 2 of CARGO_CAPACITY_PERCENT_CORRUPTION, but a modifier row already has that id; "
                         + "rename that row or list it in the tier_2 column",
-                "the hull item corruption pool uses FLUX_CAPACITY_PERCENT_CORRUPTION for tier 3 of CARGO_CAPACITY_PERCENT_CORRUPTION, but their effects differ"), errors);
+                "the hull item corruption pool uses FLUX_CAPACITY_PERCENT_CORRUPTION for tier 3 of CARGO_CAPACITY_PERCENT_CORRUPTION, but it lacks some of "
+                        + "CARGO_CAPACITY_PERCENT_CORRUPTION's effects"), errors);
+    }
+
+    @Test
+    void aCorruptionTierOverrideMayAddLinesToItsBaseEffects() throws Exception {
+        JSONArray modifiers = validModifiers()
+                .put(HullItemRows.modifierRow("SYSTEM_COOLDOWN_PERCENT_CORRUPTION", "implicit", "hull_item", "SYSTEM_COOLDOWN_PERCENT:-10:-10", ""))
+                .put(HullItemRows.modifierRow("HYBRID_SYSTEM_COOLDOWN_SYSTEM_CHARGES_CORRUPTION", "implicit", "hull_item",
+                        "SYSTEM_COOLDOWN_PERCENT:-15:-15; SYSTEM_CHARGES_FLAT:1:1", ""));
+        JSONArray pool = new JSONArray().put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@SYSTEM_COOLDOWN_PERCENT_CORRUPTION")
+                .put(CorruptionTier.THIRD.overrideColumn(), "@HYBRID_SYSTEM_COOLDOWN_SYSTEM_CHARGES_CORRUPTION"));
+
+        List<String> errors = ItemDataChecks.checkAll(modifiers, validSubroutines(), validHullItems(), validImplicits(),
+                new JSONArray(), new JSONArray(), new JSONArray(), new JSONArray(), pool).stream()
+                .filter(violation -> violation.severity() == Severity.ERROR).map(Violation::message).toList();
+
+        assertEquals(List.of(), errors);
     }
 
     @Test
