@@ -1,5 +1,6 @@
 package exiledsector.ui.decoration;
 
+import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
@@ -107,12 +108,17 @@ public final class ShipAnchors {
         return bayCount == 0 ? new HullPoint(0f, -halfBeam * 0.45f) : new HullPoint(forwardTotal / bayCount, leftTotal / bayCount);
     }
 
-    private static HullPoint shieldAnchor(ShipHullSpecAPI hullSpec, float frontExtent, float halfBeam) {
+    static HullPoint shieldAnchor(ShipHullSpecAPI hullSpec, float frontExtent, float halfBeam) {
         ShipHullSpecAPI.ShieldSpecAPI shieldSpec = hullSpec == null ? null : hullSpec.getShieldSpec();
-        if (shieldSpec != null && (shieldSpec.getCenterX() != 0f || shieldSpec.getCenterY() != 0f)) {
+        if (shieldSpec != null && hasShield(hullSpec)) {
             return new HullPoint(shieldSpec.getCenterX(), shieldSpec.getCenterY());
         }
         return new HullPoint(frontExtent * 0.15f, -halfBeam * 0.2f);
+    }
+
+    private static boolean hasShield(ShipHullSpecAPI hullSpec) {
+        ShieldType shieldType = hullSpec.getShieldType();
+        return shieldType == ShieldType.FRONT || shieldType == ShieldType.OMNI;
     }
 
     static boolean contains(List<HullPoint> outline, HullPoint point) {

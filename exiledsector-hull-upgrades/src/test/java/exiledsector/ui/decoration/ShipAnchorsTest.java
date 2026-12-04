@@ -1,5 +1,7 @@
 package exiledsector.ui.decoration;
 
+import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -9,6 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class ShipAnchorsTest {
 
@@ -66,5 +70,29 @@ class ShipAnchorsTest {
         assertFalse(ShipAnchors.contains(PARAGON, offHull));
         assertTrue(ShipAnchors.contains(PARAGON, armour));
         assertTrue(armour.left() > 73f);
+    }
+
+    @Test
+    void aShieldCentredOnTheHullAnchorsAtTheCentre() {
+        assertEquals(ShipAnchors.CENTRE, ShipAnchors.shieldAnchor(hullWithShield(ShieldType.FRONT, 0f, 0f), 100f, 40f));
+        assertEquals(new HullPoint(32f, 0f), ShipAnchors.shieldAnchor(hullWithShield(ShieldType.OMNI, 32f, 0f), 100f, 40f));
+    }
+
+    @Test
+    void aHullWithoutAShieldKeepsTheFallbackAnchor() {
+        HullPoint fallback = new HullPoint(100f * 0.15f, -40f * 0.2f);
+
+        assertEquals(fallback, ShipAnchors.shieldAnchor(hullWithShield(ShieldType.PHASE, 0f, 0f), 100f, 40f));
+        assertEquals(fallback, ShipAnchors.shieldAnchor(hullWithShield(ShieldType.NONE, 0f, 0f), 100f, 40f));
+    }
+
+    private static ShipHullSpecAPI hullWithShield(ShieldType shieldType, float centreForward, float centreLeft) {
+        ShipHullSpecAPI.ShieldSpecAPI shieldSpec = mock(ShipHullSpecAPI.ShieldSpecAPI.class);
+        when(shieldSpec.getCenterX()).thenReturn(centreForward);
+        when(shieldSpec.getCenterY()).thenReturn(centreLeft);
+        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
+        when(hullSpec.getShieldSpec()).thenReturn(shieldSpec);
+        when(hullSpec.getShieldType()).thenReturn(shieldType);
+        return hullSpec;
     }
 }
