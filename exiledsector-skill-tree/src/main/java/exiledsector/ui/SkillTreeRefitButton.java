@@ -36,6 +36,7 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
             BUTTON_KEY, RefitButtonConfig::skillTreeKey, RefitButtonConfig::buttonUnderHullMods, () -> openPanel(null));
     static final float SHIP_CARD_ICON_SIZE = 128f;
     private static final String LOCKED_SOUND = "ui_button_disabled_pressed";
+    private static final ModuleTabParent SELECTED_PARENT = new ModuleTabParent(RefitFleetList::selectedMember);
 
     private ScreenPerformance shownPerformance;
     private SkillTreeCanvasPlugin shownCanvas;
@@ -53,10 +54,38 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
             SkillTreeSounds.play(LOCKED_SOUND);
             return false;
         }
-        return RefitPanelLauncher.open(SkillTreeRefitButton.class, event, context -> {
-            RefitPanelBackgroundPlugin backgroundPlugin = new RefitPanelBackgroundPlugin(context.corePanel(), true);
-            return new RefitPanelLauncher.Background(backgroundPlugin, backgroundPlugin::setPanel);
-        });
+        if (adder != null && opensParentOf(adder.getMember(), adder.getVariant())) {
+            return openParentTree();
+        }
+        return RefitPanelLauncher.open(SkillTreeRefitButton.class, event, SkillTreeRefitButton::background);
+    }
+
+    private static RefitPanelLauncher.Background background(RefitPanelLauncher.Context context) {
+        RefitPanelBackgroundPlugin backgroundPlugin = new RefitPanelBackgroundPlugin(context.corePanel(), true);
+        return new RefitPanelLauncher.Background(backgroundPlugin, backgroundPlugin::setPanel);
+    }
+
+    static boolean opensParentOf(FleetMemberAPI member, ShipVariantAPI variant) {
+        return RefitModuleTabs.isModuleTab(member) && !RefitModuleTabs.showsDockedShip(member, variant);
+    }
+
+    private static boolean openParentTree() {
+        FleetMemberAPI parent = RefitFleetList.selectedMember();
+        if (parent == null || RefitModuleTabs.isModuleTab(parent)) {
+            return false;
+        }
+        Global.getSector().addTransientScript(RefitShipSwitch.to(parent, shown -> {
+            if (shown != null && shown.member() == parent && sameHull(shown.variant(), parent)) {
+                RefitPanelLauncher.open(SkillTreeRefitButton.class, null, shown.member(), shown.variant(), SkillTreeRefitButton::background);
+            }
+        }));
+        return true;
+    }
+
+    private static boolean sameHull(ShipVariantAPI shownVariant, FleetMemberAPI parent) {
+        ShipVariantAPI parentVariant = parent.getVariant();
+        return shownVariant != null && parentVariant != null && shownVariant.getHullSpec() != null && parentVariant.getHullSpec() != null
+                && shownVariant.getHullSpec().getHullId().equals(parentVariant.getHullSpec().getHullId());
     }
 
     @Override
@@ -90,12 +119,19 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
     }
 
     static boolean treeOpen(FleetMemberAPI member, ShipVariantAPI variant) {
-        return !MasterSchematic.required() || member == null || MasterSchematic.treeOpen(SkillDataResolver.resolve(member, variant));
+        if (!MasterSchematic.required() || member == null) {
+            return true;
+        }
+        if (opensParentOf(member, variant)) {
+            FleetMemberAPI parent = SELECTED_PARENT.of(member);
+            return parent == null || MasterSchematic.treeOpen(SkillDataResolver.resolve(parent, parent.getVariant()));
+        }
+        return MasterSchematic.treeOpen(SkillDataResolver.resolve(member, variant));
     }
 
     @Override
     protected boolean opensOnModuleTab(FleetMemberAPI member, ShipVariantAPI variant) {
-        return RefitModuleTabs.showsDockedShip(member, variant);
+        return true;
     }
 
     @Override
@@ -212,10 +248,17 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
         }));
     }
 
+    private static FleetMemberAPI partMember(ModularShip modularShip, String slotId) {
+        if (slotId == null) {
+            return modularShip.parentMember();
+        }
+        return modularShip.holdsDockedShip(slotId) ? ModuleTrees.dockedMember(modularShip.parentMember(), modularShip.parentVariant(), slotId)
+                : ModuleTrees.moduleMember(modularShip.parentMember(), modularShip.parentVariant(), slotId);
+    }
+
     private boolean swapPart(CustomPanelAPI backgroundPanel, CustomPanelAPI contentPanel, SkillTreeCanvasPlugin outgoingCanvas,
                              ModularShip modularShip, String slotId, MarketAPI market) {
-        FleetMemberAPI target = slotId == null ? modularShip.parentMember()
-                : ModuleTrees.moduleMember(modularShip.parentMember(), modularShip.parentVariant(), slotId);
+        FleetMemberAPI target = partMember(modularShip, slotId);
         if (target == null) {
             return false;
         }

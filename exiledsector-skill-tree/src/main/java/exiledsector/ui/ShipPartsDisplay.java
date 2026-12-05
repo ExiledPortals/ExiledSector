@@ -5,11 +5,11 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.effects.ModuleTrees;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.decoration.ShipPart;
 import exiledsector.ui.decoration.ShipPartSprites;
+import exiledsector.ui.decoration.ShipPartViews;
 import exiledsector.ui.util.SpriteDraw;
 import exiledsector.ui.util.TextLabel;
 import org.lazywizard.lazylib.ui.LazyFont;
@@ -32,6 +32,7 @@ final class ShipPartsDisplay {
 
     private final ModularShip ship;
     private final ShipPartsLayout layout;
+    private final ShipPartViews views;
     private final ShipPartsState state;
     private final Target[] targets;
     private final String[] labels;
@@ -53,6 +54,7 @@ final class ShipPartsDisplay {
     private ShipPartsDisplay(ModularShip ship, List<ShipPart> parts, String shownSlot) {
         this.ship = ship;
         this.layout = new ShipPartsLayout(parts);
+        this.views = ShipPartViews.of(ship.parentVariant(), parts);
         this.state = new ShipPartsState(parts.size(), layout.indexOfSlot(shownSlot));
         int partCount = parts.size();
         targets = new Target[partCount];
@@ -74,7 +76,7 @@ final class ShipPartsDisplay {
         if (parts.size() < 2) {
             return null;
         }
-        return new ShipPartsDisplay(ship, parts, ModuleTrees.slotOf(shownMember));
+        return new ShipPartsDisplay(ship, parts, ship.slotOf(shownMember));
     }
 
     private static String labelFor(ModularShip ship, String slotId) {
@@ -176,8 +178,11 @@ final class ShipPartsDisplay {
             float pivotY = layout.pivotScreenY(index);
             float width = part.spriteWidth() * scale;
             float height = part.spriteHeight() * scale;
-            SpriteDraw.drawAtPivot(spriteCache, part.spritePath(), pivotX, pivotY, width, height, part.pivotX() * scale, part.pivotY() * scale,
-                    tintFor(index, dim), partAlpha, part.angleDeg());
+            Color tint = tintFor(index, dim);
+            if (!views.draw(index, pivotX, pivotY, scale, tint, partAlpha)) {
+                SpriteDraw.drawAtPivot(spriteCache, part.spritePath(), pivotX, pivotY, width, height, part.pivotX() * scale,
+                        part.pivotY() * scale, tint, partAlpha, part.angleDeg());
+            }
             float glow = state.glow(index);
             if (glow > 0f) {
                 SpriteDraw.drawAtPivot(spriteCache, part.spritePath(), pivotX, pivotY, width, height, part.pivotX() * scale,
@@ -212,5 +217,6 @@ final class ShipPartsDisplay {
 
     void dispose() {
         label.dispose();
+        views.cleanup();
     }
 }

@@ -103,6 +103,11 @@ final class HullModules {
                 HullEngines.of(visuals));
     }
 
+    static ShipVariantAPI moduleVariant(ShipVariantAPI variant, String slotId) {
+        Map<String, String> stationModules = variant == null ? null : variant.getStationModules();
+        return stationModules == null ? null : moduleVariant(variant, slotId, stationModules.get(slotId));
+    }
+
     private static ShipVariantAPI moduleVariant(ShipVariantAPI variant, String slotId, String variantId) {
         try {
             ShipVariantAPI moduleVariant = variant.getModuleVariant(slotId);

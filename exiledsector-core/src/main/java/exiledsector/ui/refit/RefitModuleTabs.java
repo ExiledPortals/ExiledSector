@@ -30,6 +30,7 @@ public final class RefitModuleTabs {
 
     private static String dockedShipId(FleetMemberAPI member, ShipVariantAPI variant) {
         String dockedShipId = ShipRecords.taggedShipId(variant);
-        return dockedShipId != null && ShipSkillDataManager.find(dockedShipId) != null && isModuleTab(member) ? dockedShipId : null;
+        return dockedShipId != null && !ShipRecords.isModuleRecordId(dockedShipId) && ShipSkillDataManager.find(dockedShipId) != null
+                && isModuleTab(member) ? dockedShipId : null;
     }
 }

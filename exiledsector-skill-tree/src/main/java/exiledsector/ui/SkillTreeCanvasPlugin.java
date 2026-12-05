@@ -11,7 +11,6 @@ import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.effects.OpReserveParity;
 import exiledsector.i18n.Translation;
 import exiledsector.effects.PhantomConflictWatch;
-import exiledsector.effects.ModuleTrees;
 import exiledsector.effects.ShipTreeSync;
 import exiledsector.items.Item;
 import exiledsector.items.custody.SocketCustody;
@@ -156,7 +155,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
                 new IntegrationResetButton(member.getId(), treeSession::refreshAfterIntegrationReset));
         this.chrome = ScreenPerformance.phase("chrome", () -> new SkillTreeChrome(member, panelStyle, shipStatPanel, searchBar, templateUi,
                 socketPlacement, schematicButtons, shipCardHeight, this::replayTutorial));
-        this.shipList = new FleetShipList(hostPanel, shipCardHeight, this::switchToShip, ModuleTrees.isModule(member));
+        this.shipList = new FleetShipList(hostPanel, shipCardHeight, this::switchToShip, modularShip != null && !modularShip.isParent(member));
         this.shipSwitcher = shipSwitcher;
         this.openedStatsRevision = treeSession.statsRevision();
         this.refitButton = refitButton;
@@ -236,7 +235,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     }
 
     boolean editedModuleTree() {
-        return ModuleTrees.isModule(member) && treeSession.statsRevision() != openedStatsRevision;
+        return modularShip != null && !modularShip.isParent(member) && treeSession.statsRevision() != openedStatsRevision;
     }
 
     void closed() {
@@ -247,7 +246,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     }
 
     private void switchToShip(FleetMemberAPI target) {
-        if (modularShip != null && modularShip.isParent(target) && ModuleTrees.isModule(member) && partSwitcher.test(null)) {
+        if (modularShip != null && modularShip.isParent(target) && !modularShip.isParent(member) && partSwitcher.test(null)) {
             return;
         }
         shipSwitcher.accept(target);

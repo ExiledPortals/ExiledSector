@@ -1,5 +1,6 @@
 package exiledsector.effects;
 
+import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
@@ -26,6 +27,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
@@ -123,6 +125,23 @@ class ModuleTreesTest {
         FleetMemberAPI parent = MockShips.member("parent").variant(parentVariant).build();
 
         assertEquals(List.of("WS0002"), ModuleTrees.moduleSlots(parent, parentVariant));
+    }
+
+    @Test
+    void aDockedShipIsFoundBySlotAndItsCarrierInTheFleet() {
+        ShipVariantAPI docked = ModuleVariants.variant(VariantSource.REFIT);
+        docked.addTag(ShipRecords.SHIP_TAG_PREFIX + "docked-core");
+        ShipSkillDataManager.get("docked-core");
+        ShipVariantAPI plain = ModuleVariants.variant(VariantSource.REFIT);
+        ShipVariantAPI parentVariant = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", docked, "WS0002", plain));
+        FleetMemberAPI parent = MockShips.member("parent").variant(parentVariant).build();
+        FleetDataAPI fleetData = Mockito.mock(FleetDataAPI.class);
+        when(fleetData.getMembersListCopy()).thenReturn(List.of(parent));
+        when(mockSector.playerFleet().getFleetData()).thenReturn(fleetData);
+
+        assertEquals(Map.of("WS0001", "docked-core"), ModuleTrees.dockedShips(parent, parentVariant));
+        assertSame(parent, ModuleTrees.dockedParentOf("docked-core"));
+        assertNull(ModuleTrees.dockedParentOf("elsewhere"));
     }
 
     @Test

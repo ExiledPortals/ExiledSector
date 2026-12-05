@@ -22,6 +22,7 @@ import exiledsector.skills.skilleffect.weapon.WeaponSlotConversion;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -31,6 +32,7 @@ public final class ModuleTrees {
     public static final String FIELD_ID = "exiledSector_moduleTreesAdvanced";
     public static final boolean DEFAULT_ADVANCED = false;
     private static final Map<String, FleetMemberAPI> STAND_INS = new HashMap<>();
+    private static final Map<String, FleetMemberAPI> DOCKED_STAND_INS = new HashMap<>();
 
     private ModuleTrees() {
     }
@@ -94,7 +96,7 @@ public final class ModuleTrees {
         }
         for (String slotId : parentVariant.getModuleSlots()) {
             ShipVariantAPI moduleVariant = parentVariant.getModuleVariant(slotId);
-            if (moduleVariant != null && !holdsDockedShip(moduleVariant)) {
+            if (moduleVariant != null && dockedShipId(moduleVariant) == null) {
                 slotIds.add(slotId);
             }
         }
@@ -107,6 +109,51 @@ public final class ModuleTrees {
         }
         syncModule(parentMember, parentVariant, slotId);
         return STAND_INS.get(recordId(parentMember.getId(), slotId));
+    }
+
+    public static Map<String, String> dockedShips(FleetMemberAPI parentMember, ShipVariantAPI parentVariant) {
+        Map<String, String> shipIdsBySlot = new LinkedHashMap<>();
+        if (parentMember == null || isModule(parentMember) || !ModuleLinks.hasModules(parentVariant)) {
+            return shipIdsBySlot;
+        }
+        for (String slotId : parentVariant.getModuleSlots()) {
+            String dockedShipId = dockedShipId(parentVariant.getModuleVariant(slotId));
+            if (dockedShipId != null) {
+                shipIdsBySlot.put(slotId, dockedShipId);
+            }
+        }
+        return shipIdsBySlot;
+    }
+
+    public static FleetMemberAPI dockedParentOf(String dockedShipId) {
+        if (dockedShipId == null) {
+            return null;
+        }
+        for (FleetMemberAPI member : PlayerFleet.members()) {
+            if (dockedShips(member, member.getVariant()).containsValue(dockedShipId)) {
+                return member;
+            }
+        }
+        return null;
+    }
+
+    public static FleetMemberAPI dockedMember(FleetMemberAPI parentMember, ShipVariantAPI parentVariant, String slotId) {
+        String dockedShipId = dockedShips(parentMember, parentVariant).get(slotId);
+        if (dockedShipId == null) {
+            return null;
+        }
+        ShipVariantAPI dockedVariant = parentVariant.getModuleVariant(slotId);
+        FleetMemberAPI standIn = DOCKED_STAND_INS.get(dockedShipId);
+        if (standIn == null) {
+            standIn = Global.getFactory().createFleetMember(FleetMemberType.SHIP, dockedVariant);
+            standIn.setId(dockedShipId);
+            DOCKED_STAND_INS.put(dockedShipId, standIn);
+        }
+        if (standIn.getVariant() != dockedVariant) {
+            standIn.setVariant(dockedVariant, false, false);
+        }
+        standIn.setFleetCommanderForStats(Flagships.fleetCommanderOf(parentMember), parentMember.getFleetData());
+        return standIn;
     }
 
     public static FleetMemberAPI memberForRecord(String moduleRecordId) {
@@ -137,6 +184,7 @@ public final class ModuleTrees {
 
     public static void clearCache() {
         STAND_INS.clear();
+        DOCKED_STAND_INS.clear();
     }
 
     static boolean mirrorProgress(ShipSkillData parentData, ShipSkillData moduleData, int levelFloor) {
@@ -162,9 +210,9 @@ public final class ModuleTrees {
                 && parentVariant.getSource() != VariantSource.STOCK && !SkillDataResolver.isNpcTree(parentVariant);
     }
 
-    private static boolean holdsDockedShip(ShipVariantAPI moduleVariant) {
+    private static String dockedShipId(ShipVariantAPI moduleVariant) {
         String taggedId = ShipRecords.taggedShipId(moduleVariant);
-        return taggedId != null && !isModuleRecordId(taggedId) && ShipSkillDataManager.find(taggedId) != null;
+        return taggedId != null && !isModuleRecordId(taggedId) && ShipSkillDataManager.find(taggedId) != null ? taggedId : null;
     }
 
     private static boolean syncModule(FleetMemberAPI parentMember, ShipVariantAPI parentVariant, String slotId) {
