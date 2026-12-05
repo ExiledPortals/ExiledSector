@@ -21,7 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -286,6 +289,79 @@ class CriticalHitListenerTest {
         listener.modifyDamageDealt(shot(), splinterTarget(1), damage(100f), new Vector2f(), false);
         critChance(100f);
         listener.modifyDamageDealt(shot(), splinterTarget(0), damage(100f), new Vector2f(), false);
+
+        assertTrue(launched.isEmpty());
+    }
+
+    private void reloadsOnCrit(int ammo, int maxAmmo) {
+        when(stats.getDynamic().getValue(CriticalHitListener.AMMO_RELOAD_KEY, 0f)).thenReturn(1f);
+        when(weapon.usesAmmo()).thenReturn(true);
+        when(weapon.getAmmo()).thenReturn(ammo);
+        when(weapon.getMaxAmmo()).thenReturn(maxAmmo);
+    }
+
+    @Test
+    void aCritReloadsOneRoundIntoTheFiringWeapon() {
+        reloadsOnCrit(3, 10);
+
+        critChance(0f);
+        listener.modifyDamageDealt(shot(), null, damage(100f), new Vector2f(), false);
+        verify(weapon, never()).setAmmo(anyInt());
+
+        critChance(100f);
+        listener.modifyDamageDealt(shot(), null, damage(100f), new Vector2f(), true);
+        verify(weapon).setAmmo(4);
+    }
+
+    @Test
+    void aCritNeverReloadsPastAFullMagazine() {
+        reloadsOnCrit(10, 10);
+        critChance(100f);
+
+        listener.modifyDamageDealt(shot(), null, damage(100f), new Vector2f(), false);
+
+        verify(weapon, never()).setAmmo(anyInt());
+    }
+
+    @Test
+    void aContinuousBeamReloadsOncePerCritRoll() {
+        reloadsOnCrit(3, 10);
+        BeamAPI beam = mock(BeamAPI.class);
+        when(beam.getWeapon()).thenReturn(weapon);
+        critChance(100f);
+
+        listener.modifyDamageDealt(beam, null, damage(10f), new Vector2f(), false);
+        listener.modifyDamageDealt(beam, null, damage(10f), new Vector2f(), false);
+
+        verify(weapon, times(1)).setAmmo(anyInt());
+    }
+
+    @Test
+    void aCritWithNoExtraDamageLeavesTheHitAloneButStillCountsAsACrit() {
+        stats.getDynamic().getMod(CriticalHits.NO_EXTRA_DAMAGE_KEY).modifyFlat("test", 1f);
+        when(stats.getDynamic().getValue(KillChainBroadcast.RATE_OF_FIRE_PERCENT_KEY, 0f)).thenReturn(10f);
+        KillChainBroadcast killChain = mock(KillChainBroadcast.class);
+        CriticalHitListener noExtraDamage = new CriticalHitListener(ship, new Random(1L), () -> 0d, () -> hitStrength,
+                (dealer, target, point, emp) -> { }, killChain);
+        reloadsOnCrit(3, 10);
+        critChance(100f);
+        DamageAPI damage = damage(100f);
+
+        assertNull(noExtraDamage.modifyDamageDealt(shot(), null, damage, new Vector2f(), false));
+
+        assertEquals(1f, damage.getModifier().getModifiedValue(), 1e-5f);
+        assertEquals(1f, hitStrengthBonus.getMult(), 1e-5f);
+        verify(weapon).setAmmo(4);
+        verify(killChain).broadcast(ship, 10f);
+    }
+
+    @Test
+    void aCritWithNoExtraDamageLaunchesNoSplinter() {
+        List<Float> launched = splinterLaunches();
+        stats.getDynamic().getMod(CriticalHits.NO_EXTRA_DAMAGE_KEY).modifyFlat("test", 1f);
+        critChance(100f);
+
+        listener.modifyDamageDealt(shot(), splinterTarget(1), damage(100f), new Vector2f(), false);
 
         assertTrue(launched.isEmpty());
     }

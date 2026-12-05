@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Set;
 
 import static exiledsector.skills.skilleffect.Backings.flag;
+import static exiledsector.skills.skilleffect.Backings.flagListener;
 import static exiledsector.skills.skilleffect.Backings.listener;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
@@ -163,6 +164,13 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
     CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT(critical(FLAT, WeaponScope.ALL, CriticalHits.Stat.CHANCE_AGAINST_HELPLESS)),
     CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT(listener(CriticalHitListener.HARD_FLUX_VENT_PERCENT_KEY, CriticalHitListener.class,
             CriticalHitListener::new)),
+    CRITICAL_STRIKE_AMMO_RELOAD_FLAT(listener(CriticalHitListener.AMMO_RELOAD_KEY, CriticalHitListener.class, CriticalHitListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).count(Math.round(magnitude)).styled();
+        }
+    },
+    CRITICAL_STRIKE_NO_EXTRA_DAMAGE(flagListener(CriticalHits.NO_EXTRA_DAMAGE_KEY, CriticalHitListener.class, CriticalHitListener::new)),
     CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT(listener(KillChainBroadcast.RATE_OF_FIRE_PERCENT_KEY, CriticalHitListener.class,
             CriticalHitListener::new)) {
         @Override

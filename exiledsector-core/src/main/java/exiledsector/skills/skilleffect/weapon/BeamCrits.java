@@ -25,6 +25,7 @@ final class BeamCrits {
     private final Map<WeaponAPI, BurstRoll> burstRolls = new IdentityHashMap<>();
     private final Map<WeaponAPI, ContinuousRoll> continuousRolls = new IdentityHashMap<>();
     private final Map<WeaponAPI, Object> splinteredRolls = new IdentityHashMap<>();
+    private final Map<WeaponAPI, Object> reloadedRolls = new IdentityHashMap<>();
 
     BeamCrits(Random random, DoubleSupplier clock) {
         this.random = random;
@@ -36,11 +37,19 @@ final class BeamCrits {
     }
 
     boolean claimSplinter(WeaponAPI weapon) {
+        return claimOncePerRoll(splinteredRolls, weapon);
+    }
+
+    boolean claimReload(WeaponAPI weapon) {
+        return claimOncePerRoll(reloadedRolls, weapon);
+    }
+
+    private boolean claimOncePerRoll(Map<WeaponAPI, Object> claimedRolls, WeaponAPI weapon) {
         Object currentRoll = weapon.isBurstBeam() ? burstRolls.get(weapon) : continuousRolls.get(weapon);
-        if (currentRoll == null || splinteredRolls.get(weapon) == currentRoll) {
+        if (currentRoll == null || claimedRolls.get(weapon) == currentRoll) {
             return false;
         }
-        splinteredRolls.put(weapon, currentRoll);
+        claimedRolls.put(weapon, currentRoll);
         return true;
     }
 

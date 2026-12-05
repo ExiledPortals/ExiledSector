@@ -21,6 +21,7 @@ import java.util.function.Supplier;
 final class CriticalHitListener extends ShipCombatListener implements DamageDealtModifier {
 
     static final String HARD_FLUX_VENT_PERCENT_KEY = "exiledSector_criticalStrikeHardFluxVentPercent";
+    static final String AMMO_RELOAD_KEY = "exiledSector_criticalStrikeAmmoReload";
 
     private final Random random;
     private final BeamCrits beamCrits;
@@ -81,9 +82,14 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
         if (critShare <= 0f) {
             return null;
         }
+        reloadFiringWeapon(param, weapon);
         float hitDamage = CombatQueries.hitDamage(damage);
         if (!shieldHit) {
             queueEmp(target, point, hitDamage * critShare * CriticalHits.empSharePercent(critStats, weapon) / 100f);
+        }
+        if (CriticalHits.dealsNoExtraDamage(critStats)) {
+            onCriticalStrike(0f);
+            return null;
         }
         float damageBonusPercent = CriticalHits.damageBonusPercent(critStats, weapon) * CriticalHits.extraDamageTakenMult(target, shieldHit);
         float damageMult = 1f + critShare * damageBonusPercent / 100f;
@@ -97,6 +103,18 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
         onCriticalStrike(hitDamage * (damageMult - 1f));
         launchSplinter(param, weapon, target, damageBonusPercent);
         return modId;
+    }
+
+    private void reloadFiringWeapon(Object param, WeaponAPI weapon) {
+        int rounds = Math.round(magnitude(AMMO_RELOAD_KEY));
+        if (rounds <= 0 || !weapon.usesAmmo() || param instanceof BeamAPI && !beamCrits.claimReload(weapon)) {
+            return;
+        }
+        int maxAmmo = weapon.getMaxAmmo();
+        int ammo = weapon.getAmmo();
+        if (ammo < maxAmmo) {
+            weapon.setAmmo(Math.min(maxAmmo, ammo + rounds));
+        }
     }
 
     private void launchSplinter(Object param, WeaponAPI weapon, CombatEntityAPI target, float damageBonusPercent) {

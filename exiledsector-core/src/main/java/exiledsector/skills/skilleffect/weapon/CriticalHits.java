@@ -16,6 +16,7 @@ public final class CriticalHits {
     public static final float ARMOR_COUNTED_SHARE = 0f;
     public static final String LUCKY_CHANCE_KEY = "exiledSector_CRITICAL_HIT_LUCKY_CHANCE";
     public static final String UNSTABLE_FRAGMENT_KEY = "exiledSector_CRITICAL_HIT_UNSTABLE_FRAGMENT";
+    public static final String NO_EXTRA_DAMAGE_KEY = "exiledSector_CRITICAL_HIT_NO_EXTRA_DAMAGE";
 
     private static final WeaponScope[] SCOPES = WeaponScope.values();
 
@@ -103,6 +104,10 @@ public final class CriticalHits {
 
     static boolean launchesUnstableFragment(MutableShipStatsAPI stats) {
         return stats.getDynamic().getMod(UNSTABLE_FRAGMENT_KEY).getFlatBonus() > 0f;
+    }
+
+    static boolean dealsNoExtraDamage(MutableShipStatsAPI stats) {
+        return stats.getDynamic().getMod(NO_EXTRA_DAMAGE_KEY).getFlatBonus() > 0f;
     }
 
     static boolean rollsCritical(Random random, float chancePercent, boolean lucky) {

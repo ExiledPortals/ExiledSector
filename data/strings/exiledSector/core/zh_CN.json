@@ -1553,6 +1553,8 @@
     "effect.SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.more": "护盾受到暴击时的额外伤害提高<bad>{value}%</bad>。",
     "effect.SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.less": "护盾受到暴击时的额外伤害降低<good>{value}%</good>。",
     "effect.CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT": "暴击时，移除相当于该次暴击额外伤害<good>{value}%</good>的硬幅能。",
+    "effect.CRITICAL_STRIKE_AMMO_RELOAD_FLAT.other": "暴击会为造成暴击的武器装填<good>{count}</good>发弹药。",
+    "effect.CRITICAL_STRIKE_NO_EXTRA_DAMAGE": "暴击<bad>不造成额外伤害</bad>。",
     "effect.CRITICAL_STRIKE_UNSTABLE_FRAGMENT": "暴击时，消耗<hl>1</hl>个碎片向目标发射一枚不稳定碎片，其伤害等于该次暴击在武器基础伤害上增加的额外伤害。",
     "effect.CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT": "本舰造成暴击时，<hl>{range}</hl> su内的友方舰船武器射速提高<good>{value}%</good>，持续<hl>{seconds}</hl>秒。",
     "effect.PHASE_EXIT_CRITICAL_STRIKE_CHANCE_PERCENT": "本舰脱离相位后<hl>{seconds}</hl>秒内，暴击率提高<good>{value}%</good>。",

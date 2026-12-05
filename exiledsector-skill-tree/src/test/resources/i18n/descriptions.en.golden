@@ -970,6 +970,12 @@ effect|CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT|12.5	0	When this ship deals a c
 effect|CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT|100.0	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>100%</good> increased weapon rate of fire for <hl>3</hl> seconds.
 effect|CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT|-10.0	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>-10%</good> increased weapon rate of fire for <hl>3</hl> seconds.
 effect|CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT|-12.5	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>-12.5%</good> increased weapon rate of fire for <hl>3</hl> seconds.
+effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|1.0	0	Critical strikes reload <good>1</good> round into the weapon that dealt them.
+effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|10.0	0	Critical strikes reload <good>10</good> rounds into the weapon that dealt them.
+effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|12.5	0	Critical strikes reload <good>13</good> rounds into the weapon that dealt them.
+effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|100.0	0	Critical strikes reload <good>100</good> rounds into the weapon that dealt them.
+effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|-10.0	0	Critical strikes reload <good>-10</good> rounds into the weapon that dealt them.
+effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|-12.5	0	Critical strikes reload <good>-12</good> rounds into the weapon that dealt them.
 effect|CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT|1.0	0	<good>+1%</good> to critical strike chance against overloaded, venting or flamed-out ships.
 effect|CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT|10.0	0	<good>+10%</good> to critical strike chance against overloaded, venting or flamed-out ships.
 effect|CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT|12.5	0	<good>+12.5%</good> to critical strike chance against overloaded, venting or flamed-out ships.
@@ -1024,6 +1030,12 @@ effect|CRITICAL_STRIKE_MULTIPLIER_PERCENT|12.5	0	<good>12.5%</good> increased cr
 effect|CRITICAL_STRIKE_MULTIPLIER_PERCENT|100.0	0	<good>100%</good> increased critical strike multiplier.
 effect|CRITICAL_STRIKE_MULTIPLIER_PERCENT|-10.0	0	<bad>10%</bad> reduced critical strike multiplier.
 effect|CRITICAL_STRIKE_MULTIPLIER_PERCENT|-12.5	0	<bad>12.5%</bad> reduced critical strike multiplier.
+effect|CRITICAL_STRIKE_NO_EXTRA_DAMAGE|1.0	0	Critical strikes deal <bad>no extra damage</bad>.
+effect|CRITICAL_STRIKE_NO_EXTRA_DAMAGE|10.0	0	Critical strikes deal <bad>no extra damage</bad>.
+effect|CRITICAL_STRIKE_NO_EXTRA_DAMAGE|12.5	0	Critical strikes deal <bad>no extra damage</bad>.
+effect|CRITICAL_STRIKE_NO_EXTRA_DAMAGE|100.0	0	Critical strikes deal <bad>no extra damage</bad>.
+effect|CRITICAL_STRIKE_NO_EXTRA_DAMAGE|-10.0	0	Critical strikes deal <bad>no extra damage</bad>.
+effect|CRITICAL_STRIKE_NO_EXTRA_DAMAGE|-12.5	0	Critical strikes deal <bad>no extra damage</bad>.
 effect|CRITICAL_STRIKE_UNSTABLE_FRAGMENT|1.0	0	Critical strikes launch an Unstable Fragment at the target, spending <hl>1</hl> fragment. It deals the extra damage the critical strike adds to the weapon's base damage.
 effect|CRITICAL_STRIKE_UNSTABLE_FRAGMENT|10.0	0	Critical strikes launch an Unstable Fragment at the target, spending <hl>1</hl> fragment. It deals the extra damage the critical strike adds to the weapon's base damage.
 effect|CRITICAL_STRIKE_UNSTABLE_FRAGMENT|12.5	0	Critical strikes launch an Unstable Fragment at the target, spending <hl>1</hl> fragment. It deals the extra damage the critical strike adds to the weapon's base damage.

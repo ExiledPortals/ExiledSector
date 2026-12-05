@@ -210,6 +210,8 @@
     "socketable.unique_the_golden_rule.name": "黄金法则",
     "socketable.unique_ludds_fallacy.name": "卢德谬误",
     "socketable.unique_precognition.name": "预知",
+    "socketable.unique_phase_folded_magazine.name": "相位折叠弹匣",
+    "socketable.unique_phase_folded_magazine.description": "这个弹匣回收自速子科技的一个武器项目，外壳内织有相位线圈细丝，其中的炮弹从来不完全处于常规空间。虽然每一发的伤害可能会略低一些，但船员能把一部分命中目标的炮弹直接相位传送回弹匣。",
     "socketable.unique_derelict_nanite_lattice.name": "遗弃舰纳米晶格",
     "socketable.unique_derelict_nanite_lattice.description": "从一艘人类领域时代的勘测遗弃舰上刮下来的修复纳米晶格。它一道接缝一道接缝地把船体修回一份过时了几个世纪的规格，抹掉每家船厂偷工减料的痕迹。它认为涂装也算偷工减料。",
     "socketable.unique_drone_fabricator_bay.name": "无人机制造舱",
