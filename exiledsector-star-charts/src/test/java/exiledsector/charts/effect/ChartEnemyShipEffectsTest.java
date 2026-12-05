@@ -458,4 +458,57 @@ class ChartEnemyShipEffectsTest {
         Object bystanderKey = ChartEnemyShipEffects.INSTANCE.cacheKey(new ShipEffectContext(null, bystander, null, HullSize.CRUISER));
         assertNotEquals(carrierKey, bystanderKey);
     }
+
+    @Test
+    void eliteShipsAreChosenAtGenerationAndOnlyTheyRaiseTheirNotablesAndDropMoreItems() {
+        ShipVariantAPI variant = mock(ShipVariantAPI.class);
+        when(variant.getSource()).thenReturn(VariantSource.REFIT);
+        FleetMemberAPI first = MockShips.member("first").variant(variant).build();
+        FleetMemberAPI second = MockShips.member("second").variant(variant).build();
+        FleetMemberAPI third = MockShips.member("third").variant(variant).build();
+        ChartGenContext context = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_ENEMY_ELITE_SHIPS, 2f)));
+        assertEquals(2, context.eliteShips());
+        CampaignFleetAPI fleet = fleetWith(first, second, third);
+
+        ChartEnemyShipEffects.grant(fleet, context);
+
+        List<FleetMemberAPI> elites = new ArrayList<>();
+        for (FleetMemberAPI member : List.of(first, second, third)) {
+            if (ChartEnemyShipEffects.isElite(fleet, member)) {
+                elites.add(member);
+            }
+        }
+        assertEquals(2, elites.size());
+        FleetMemberAPI ordinary = List.of(first, second, third).stream().filter(member -> !elites.contains(member)).findFirst().orElseThrow();
+        List<EffectContribution> eliteContributions = ChartEnemyShipEffects.INSTANCE.contributions(new ShipEffectContext(null, elites.get(0), null, HullSize.CRUISER));
+        assertEquals(1, eliteContributions.size());
+        assertEquals(Map.of(SkillEffect.byName("CHOSEN_NOTABLES_EFFECT_PERCENT"), 100f), magnitudes(eliteContributions.get(0).effects()));
+        assertTrue(ChartEnemyShipEffects.INSTANCE.contributions(new ShipEffectContext(null, ordinary, null, HullSize.CRUISER)).isEmpty());
+        assertNotEquals(ChartEnemyShipEffects.INSTANCE.cacheKey(new ShipEffectContext(null, elites.get(0), null, HullSize.CRUISER)),
+                ChartEnemyShipEffects.INSTANCE.cacheKey(new ShipEffectContext(null, ordinary, null, HullSize.CRUISER)));
+        assertEquals(1.5f, ChartEliteShips.itemQuantityMult(ChartEnemyShipEffects.isElite(fleet, elites.get(0))), TOLERANCE);
+        assertEquals(1f, ChartEliteShips.itemQuantityMult(ChartEnemyShipEffects.isElite(fleet, ordinary)), TOLERANCE);
+        assertEquals(3, ChartEliteShips.BOOSTED_NOTABLES);
+    }
+
+    @Test
+    void uniqueItemAndDamageRollsReachEnemyShipsAsTheirOwnEffects() {
+        ShipVariantAPI variant = mock(ShipVariantAPI.class);
+        when(variant.getSource()).thenReturn(VariantSource.REFIT);
+        FleetMemberAPI member = memberWith(variant);
+        ChartEnemyShipEffects.grant(fleetWith(member), ChartGenContext.of(List.of(
+                new AppliedEffect(ChartModifier.CHART_ENEMY_HELPLESS_CRITICAL_STRIKE_CHANCE_FLAT, 20f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_CRITICAL_STRIKE_EMP_PERCENT, 15f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_DAMAGE_TO_CREWED_SHIP_PERCENT, 30f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_DISPLACER_FAILSAFE_HULL_PERCENT, 30f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT, -25f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_SHIELD_DAMAGE_PASSED_TO_ALLY_PERCENT, 30f))));
+
+        List<EffectContribution> contributions = ChartEnemyShipEffects.INSTANCE.contributions(new ShipEffectContext(null, member, null, HullSize.CRUISER));
+
+        assertEquals(Map.of(SkillEffect.byName("CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT"), 20f, SkillEffect.byName("CRITICAL_STRIKE_EMP_PERCENT"), 15f,
+                SkillEffect.byName("DAMAGE_TO_CREWED_SHIP_PERCENT"), 30f, SkillEffect.byName("DISPLACER_FAILSAFE_HULL_PERCENT"), 30f,
+                SkillEffect.byName("TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT"), -25f, SkillEffect.byName("SHIELD_DAMAGE_PASSED_TO_ALLY_PERCENT"), 30f),
+                magnitudes(contributions.get(0).effects()));
+    }
 }

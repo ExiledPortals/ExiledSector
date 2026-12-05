@@ -96,6 +96,8 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
     DAMAGE_TO_CAPITAL_WITHOUT_CAPTAIN_PERCENT(GatedStatEffect.withoutCaptain(PERCENT, stat(MutableShipStatsAPI::getDamageToCapital), false)),
     DAMAGE_TO_AUTOMATED_SHIP_PERCENT(targetDamage(AutomatedShipDamageListener.DAMAGE_PERCENT_KEY, AutomatedShipDamageListener.class,
             AutomatedShipDamageListener::new, "stat.damageToAutomatedShips")),
+    DAMAGE_TO_CREWED_SHIP_PERCENT(targetDamage(CrewedShipDamageListener.DAMAGE_PERCENT_KEY, CrewedShipDamageListener.class,
+            CrewedShipDamageListener::new, "stat.damageToCrewedShips")),
     DAMAGE_TO_HELPLESS_SHIP_PERCENT(targetDamage(HelplessShipDamageListener.DAMAGE_PERCENT_KEY, HelplessShipDamageListener.class,
             HelplessShipDamageListener::new, "stat.damageToHelplessShips")),
     HELPLESS_KILL_PIRATE_FRENZY_STACKS_FLAT(listener(HelplessKillFrenzyListener.STACKS_KEY, HelplessKillFrenzyListener.class,

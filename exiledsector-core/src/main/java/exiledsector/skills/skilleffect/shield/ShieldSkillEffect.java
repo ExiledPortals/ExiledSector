@@ -281,6 +281,8 @@ public enum ShieldSkillEffect implements BackedSkillEffect {
     static final float FAST_TOP_SPEED_SHARE = 0.75f;
     static final float SLOW_TOP_SPEED_SHARE = 0.1f;
 
+    public static final int SHIELD_DAMAGE_PASSED_TO_ALLY_RANGE = Math.round(SharedShieldDamageListener.RANGE);
+
     private final EffectBacking backing;
 
     ShieldSkillEffect() {

@@ -15,9 +15,11 @@ public final class FleetLossTally {
         private float deploymentPoints;
         private float difficultyWeighted;
         private float shipLevelWeighted;
+        private float itemQuantityWeighted;
 
         FleetLoss toLoss(FleetLootRules rules) {
-            return new FleetLoss(deploymentPoints, difficultyWeighted / deploymentPoints, shipLevelWeighted / deploymentPoints, rules);
+            return new FleetLoss(deploymentPoints, difficultyWeighted / deploymentPoints, shipLevelWeighted / deploymentPoints, rules,
+                    itemQuantityWeighted / deploymentPoints);
         }
     }
 
@@ -30,23 +32,28 @@ public final class FleetLossTally {
                 deploymentPointsByFaction.merge(factionId, deploymentPoints, Float::sum));
         float cappedDifficulty = BattleLootRates.difficulty(engagement.difficultyMultiplier());
         engagement.lostEnemiesBySourceFleet().forEach((sourceFleet, members) -> {
+            float engagementDeploymentPoints = 0f;
             float engagementShipLevelWeighted = 0f;
+            float engagementItemQuantityWeighted = 0f;
             for (FleetMemberAPI member : members) {
                 float deploymentPoints = member.getDeploymentPointsCost();
                 if (deploymentPoints > 0f) {
+                    float itemQuantityWeighted = deploymentPoints * LootSources.itemQuantityMult(sourceFleet, member);
+                    engagementDeploymentPoints += deploymentPoints;
+                    engagementItemQuantityWeighted += itemQuantityWeighted;
                     int shipLevel = FleetDifficulties.shipLevel(member);
                     FleetTotals totals = totalsByFleet.computeIfAbsent(sourceFleet, fleet -> new FleetTotals());
                     totals.deploymentPoints += deploymentPoints;
                     totals.difficultyWeighted += deploymentPoints * cappedDifficulty;
                     totals.shipLevelWeighted += deploymentPoints * shipLevel;
+                    totals.itemQuantityWeighted += itemQuantityWeighted;
                     engagementShipLevelWeighted += deploymentPoints * shipLevel;
                 }
             }
-            float engagementDeploymentPoints = BattleEngagement.deploymentPoints(members);
             FleetLootRules rules = rulesAtRecordTime.apply(sourceFleet);
             if (engagementDeploymentPoints > 0f) {
                 engagementLossesAtRecordTime.add(new FleetLoss(engagementDeploymentPoints, cappedDifficulty,
-                        engagementShipLevelWeighted / engagementDeploymentPoints, rules));
+                        engagementShipLevelWeighted / engagementDeploymentPoints, rules, engagementItemQuantityWeighted / engagementDeploymentPoints));
             }
         });
     }

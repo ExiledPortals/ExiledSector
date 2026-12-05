@@ -808,6 +808,12 @@ effect|CARGO_CAPACITY_PER_FIGHTER_BAY|12.5	0	<good>+12.5</good> to cargo capacit
 effect|CARGO_CAPACITY_PER_FIGHTER_BAY|100.0	0	<good>+100</good> to cargo capacity per strikecraft bay.
 effect|CARGO_CAPACITY_PER_FIGHTER_BAY|-10.0	0	<bad>-10</bad> to cargo capacity per strikecraft bay.
 effect|CARGO_CAPACITY_PER_FIGHTER_BAY|-12.5	0	<bad>-12.5</bad> to cargo capacity per strikecraft bay.
+effect|CHOSEN_NOTABLES_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of <hl>3</hl> of this ship's notables.
+effect|CHOSEN_NOTABLES_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of <hl>3</hl> of this ship's notables.
+effect|CHOSEN_NOTABLES_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of <hl>3</hl> of this ship's notables.
+effect|CHOSEN_NOTABLES_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of <hl>3</hl> of this ship's notables.
+effect|CHOSEN_NOTABLES_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of <hl>3</hl> of this ship's notables.
+effect|CHOSEN_NOTABLES_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of <hl>3</hl> of this ship's notables.
 effect|COMBAT_BOOST_WHILE_PHASED|1.0	0	<good>1%</good> more flux dissipation, weapon rate of fire and ammo regeneration while phased.
 effect|COMBAT_BOOST_WHILE_PHASED|10.0	0	<good>10%</good> more flux dissipation, weapon rate of fire and ammo regeneration while phased.
 effect|COMBAT_BOOST_WHILE_PHASED|12.5	0	<good>12.5%</good> more flux dissipation, weapon rate of fire and ammo regeneration while phased.
@@ -1126,6 +1132,12 @@ effect|DAMAGE_TO_CAPITAL_WITHOUT_CAPTAIN_PERCENT|12.5	0	<good>12.5%</good> incre
 effect|DAMAGE_TO_CAPITAL_WITHOUT_CAPTAIN_PERCENT|100.0	0	<good>100%</good> increased damage to capital ships and stations while this ship has no captain.
 effect|DAMAGE_TO_CAPITAL_WITHOUT_CAPTAIN_PERCENT|-10.0	0	<bad>10%</bad> reduced damage to capital ships and stations while this ship has no captain.
 effect|DAMAGE_TO_CAPITAL_WITHOUT_CAPTAIN_PERCENT|-12.5	0	<bad>12.5%</bad> reduced damage to capital ships and stations while this ship has no captain.
+effect|DAMAGE_TO_CREWED_SHIP_PERCENT|1.0	0	<good>1%</good> increased damage to crewed ships.
+effect|DAMAGE_TO_CREWED_SHIP_PERCENT|10.0	0	<good>10%</good> increased damage to crewed ships.
+effect|DAMAGE_TO_CREWED_SHIP_PERCENT|12.5	0	<good>12.5%</good> increased damage to crewed ships.
+effect|DAMAGE_TO_CREWED_SHIP_PERCENT|100.0	0	<good>100%</good> increased damage to crewed ships.
+effect|DAMAGE_TO_CREWED_SHIP_PERCENT|-10.0	0	<bad>10%</bad> reduced damage to crewed ships.
+effect|DAMAGE_TO_CREWED_SHIP_PERCENT|-12.5	0	<bad>12.5%</bad> reduced damage to crewed ships.
 effect|DAMAGE_TO_CRUISER_PERCENT|1.0	0	<good>1%</good> increased damage to cruisers.
 effect|DAMAGE_TO_CRUISER_PERCENT|10.0	0	<good>10%</good> increased damage to cruisers.
 effect|DAMAGE_TO_CRUISER_PERCENT|12.5	0	<good>12.5%</good> increased damage to cruisers.

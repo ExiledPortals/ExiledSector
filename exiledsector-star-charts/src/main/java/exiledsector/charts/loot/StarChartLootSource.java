@@ -16,6 +16,8 @@ import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.LootShaper;
 import exiledsector.charts.anomaly.breach.EventHorizon;
+import exiledsector.charts.effect.ChartEliteShips;
+import exiledsector.charts.effect.ChartEnemyShipEffects;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.effects.TechMiningItemListener;
 import exiledsector.items.drop.ItemChances;
@@ -52,6 +54,7 @@ public final class StarChartLootSource implements LootSource {
     private static final class Losses {
         private final Map<CampaignFleetAPI, Float> chartFleetDeploymentPoints = new LinkedHashMap<>();
         private final Map<CampaignFleetAPI, Float> chartFleetDifficultyWeighted = new LinkedHashMap<>();
+        private final Map<CampaignFleetAPI, Float> chartFleetItemQuantityWeighted = new LinkedHashMap<>();
         private final ChartShipSalvage shipSalvage = new ChartShipSalvage();
         private float deploymentPointsDefeated;
         private float chartDpDefeated;
@@ -91,6 +94,7 @@ public final class StarChartLootSource implements LootSource {
                     losses.chartFleetDeploymentPoints.merge(sourceFleet, deploymentPoints, Float::sum);
                     losses.chartFleetDifficultyWeighted.merge(sourceFleet,
                             deploymentPoints * BattleLootRates.difficulty(engagement.difficultyMultiplier()), Float::sum);
+                    losses.chartFleetItemQuantityWeighted.merge(sourceFleet, itemQuantityWeighted(sourceFleet, members), Float::sum);
                 }
             }
             if (spent) {
@@ -105,6 +109,24 @@ public final class StarChartLootSource implements LootSource {
             losses.deploymentPointsDefeated += engagement.defeatedDeploymentPoints();
             losses.chartDpDefeated += Math.max(0f, engagement.defeatedDeploymentPoints() - spentDeploymentPoints)
                     * BattleLootRates.difficulty(engagement.difficultyMultiplier());
+        }
+    }
+
+    private float itemQuantityWeighted(CampaignFleetAPI sourceFleet, List<FleetMemberAPI> members) {
+        float weighted = 0f;
+        for (FleetMemberAPI member : members) {
+            weighted += member.getDeploymentPointsCost() * itemQuantityMult(sourceFleet, member);
+        }
+        return weighted;
+    }
+
+    @Override
+    public float itemQuantityMult(CampaignFleetAPI sourceFleet, FleetMemberAPI member) {
+        try {
+            return ChartEliteShips.itemQuantityMult(ChartEnemyShipEffects.isElite(sourceFleet, member));
+        } catch (RuntimeException e) {
+            LOG.error("[ExiledSector] Reading whether a destroyed ship was elite failed", e);
+            return 1f;
         }
     }
 
@@ -166,8 +188,10 @@ public final class StarChartLootSource implements LootSource {
             try {
                 float deploymentPoints = fleetLosses.getValue();
                 float difficulty = deploymentPoints > 0f ? losses.chartFleetDifficultyWeighted.getOrDefault(fleetLosses.getKey(), 0f) / deploymentPoints : 1f;
+                float itemQuantityMult = deploymentPoints > 0f
+                        ? losses.chartFleetItemQuantityWeighted.getOrDefault(fleetLosses.getKey(), deploymentPoints) / deploymentPoints : 1f;
                 ChartFleetLoot.Battle fleetBattle = new ChartFleetLoot.Battle(losses.deploymentPointsDefeated, difficulty,
-                        losses.battleAnomalies == null ? List.of() : losses.battleAnomalies);
+                        losses.battleAnomalies == null ? List.of() : losses.battleAnomalies, itemQuantityMult);
                 chartLoot = chartLoot.plus(ChartFleetLoot.roll(sector, fleetLosses.getKey(), deploymentPoints, fleetBattle, battle.independentRandom()));
             } catch (RuntimeException e) {
                 LOG.error("[ExiledSector] Rolling Star Chart fleet loot failed for fleet " + fleetLosses.getKey().getId(), e);

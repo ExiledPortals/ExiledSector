@@ -86,4 +86,24 @@ class FleetLossTallyTest {
         assertTrue(tally.fleetLosses(anyFleet -> FleetLootRules.LEVEL_SCALED).isEmpty());
         assertTrue(tally.engagementLossesAtRecordTime().isEmpty());
     }
+
+    @Test
+    void aShipThatDropsMoreItemsRaisesItsFleetsItemQuantityButNotItsDeploymentPoints() {
+        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
+        FleetMemberAPI elite = ship(100f);
+        FleetMemberAPI ordinary = ship(50f);
+        FleetLossTally tally = new FleetLossTally();
+        try (MockedStatic<LootSources> sources = Mockito.mockStatic(LootSources.class)) {
+            sources.when(() -> LootSources.itemQuantityMult(fleet, elite)).thenReturn(1.5f);
+            sources.when(() -> LootSources.itemQuantityMult(fleet, ordinary)).thenReturn(1f);
+            tally.record(engagement(fleet, 1f, elite, ordinary), anyFleet -> FleetLootRules.SPENT);
+        }
+
+        FleetLoss fleetLoss = tally.fleetLosses(anyFleet -> FleetLootRules.SPENT).get(0);
+        FleetLoss engagementLoss = tally.engagementLossesAtRecordTime().get(0);
+        assertEquals(150f, fleetLoss.deploymentPoints(), 1e-4f);
+        assertEquals(200f / 150f, fleetLoss.itemQuantityMult(), 1e-4f);
+        assertEquals(150f, engagementLoss.deploymentPoints(), 1e-4f);
+        assertEquals(200f / 150f, engagementLoss.itemQuantityMult(), 1e-4f);
+    }
 }

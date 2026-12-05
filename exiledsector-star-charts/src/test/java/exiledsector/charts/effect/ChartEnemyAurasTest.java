@@ -57,6 +57,23 @@ class ChartEnemyAurasTest {
     }
 
     @Test
+    void aurasGoToTheLargestCombatShipsFirst() {
+        FleetMemberAPI frigate = MockShips.member("frigate").hullSize(HullSize.FRIGATE).build();
+        FleetMemberAPI capital = MockShips.member("capital").hullSize(HullSize.CAPITAL_SHIP).build();
+        FleetMemberAPI destroyer = MockShips.member("destroyer").hullSize(HullSize.DESTROYER).build();
+        FleetMemberAPI cruiser = MockShips.member("cruiser").hullSize(HullSize.CRUISER).build();
+        FleetMemberAPI tanker = MockShips.member("tanker").hullSize(HullSize.CAPITAL_SHIP).build();
+        when(tanker.isCivilian()).thenReturn(true);
+        List<FleetMemberAPI> members = List.of(frigate, tanker, destroyer, capital, cruiser);
+
+        for (long seed = 0; seed < 10; seed++) {
+            Map<String, String> assigned = ChartEnemyAuras.assign(members, Map.of("unique_anger", 2), new Random(seed));
+
+            assertEquals(Set.of("capital", "cruiser"), assigned.keySet());
+        }
+    }
+
+    @Test
     void anAuraCarriesEveryLineOfItsHullItemAtItsHullSize() {
         ItemDefinition haste = mock(ItemDefinition.class);
         when(haste.pool()).thenReturn(List.of(PoolEntry.of(ModifierSlot.PREFIX, "AURA_TOP_SPEED_PERCENT", 2.5f, 2.5f, 1f),

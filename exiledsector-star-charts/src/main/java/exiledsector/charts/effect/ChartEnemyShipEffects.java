@@ -28,6 +28,7 @@ import org.apache.log4j.Logger;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,15 +50,21 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
     private static final String NODE_PREFIX = "node:";
     private static final String EFFECT_PREFIX = "effect:";
     private static final String AURA_PREFIX = "aura:";
+    private static final String ELITE_PREFIX = "elite:";
+    private static final long ELITE_SEED_SALT = 0x656c697465L;
     private static final Logger LOG = Logger.getLogger(ChartEnemyShipEffects.class);
 
     record Granted(Map<ChartFleetStat, Float> statMults, ChartEnemyDamageListener damageListener, List<String> nodeIds,
-                   Map<SkillEffect, Float> effects, Map<String, String> auraHullItemIdByMemberId) {
+                   Map<SkillEffect, Float> effects, Map<String, String> auraHullItemIdByMemberId, Set<String> eliteMemberIds) {
 
-        static final Granted NONE = new Granted(Map.of(), null, List.of(), Map.of(), Map.of());
+        static final Granted NONE = new Granted(Map.of(), null, List.of(), Map.of(), Map.of(), Set.of());
 
         String auraHullItemIdOf(FleetMemberAPI member) {
             return member == null || member.getId() == null ? null : auraHullItemIdByMemberId.get(member.getId());
+        }
+
+        boolean isElite(FleetMemberAPI member) {
+            return member != null && member.getId() != null && eliteMemberIds.contains(member.getId());
         }
     }
 
@@ -76,7 +83,9 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
         ChartNpcFocus.grant(fleet, context);
         Map<String, String> auras = context.enemyAuraShips().isEmpty() || fleet.getFleetData() == null ? Map.of()
                 : ChartEnemyAuras.assign(fleet.getFleetData().getMembersListCopy(), context.enemyAuraShips(), new Random(Objects.hashCode(fleet.getId())));
-        String encoded = encode(context, auras);
+        Set<String> elites = context.eliteShips() <= 0 || fleet.getFleetData() == null ? Set.of()
+                : ChartEliteShips.assign(fleet.getFleetData().getMembersListCopy(), context.eliteShips(), new Random(Objects.hashCode(fleet.getId()) ^ ELITE_SEED_SALT));
+        String encoded = encode(context, auras, elites);
         if (encoded.isEmpty()) {
             return;
         }
@@ -91,10 +100,10 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
     }
 
     static String encode(ChartGenContext context) {
-        return encode(context, Map.of());
+        return encode(context, Map.of(), Set.of());
     }
 
-    static String encode(ChartGenContext context, Map<String, String> auraHullItemIdByMemberId) {
+    static String encode(ChartGenContext context, Map<String, String> auraHullItemIdByMemberId, Set<String> eliteMemberIds) {
         List<String> entries = new ArrayList<>();
         context.fleetStatMults().forEach((stat, mult) -> {
             if (stat.appliesToEnemyShips()) {
@@ -104,6 +113,7 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
         context.enemyGrantedNodeIds().forEach(nodeId -> entries.add(NODE_PREFIX + nodeId));
         context.enemyEffects().forEach((effect, value) -> entries.add(EFFECT_PREFIX + effect.name() + VALUE_SEPARATOR + value));
         auraHullItemIdByMemberId.forEach((memberId, hullItemId) -> entries.add(AURA_PREFIX + memberId + VALUE_SEPARATOR + hullItemId));
+        eliteMemberIds.forEach(memberId -> entries.add(ELITE_PREFIX + memberId));
         return String.join(ENTRY_SEPARATOR, entries);
     }
 
@@ -116,9 +126,14 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
         List<String> nodeIds = new ArrayList<>();
         Map<SkillEffect, Float> effects = new LinkedHashMap<>();
         Map<String, String> auras = new HashMap<>();
+        Set<String> elites = new HashSet<>();
         for (String entry : encoded.split(ENTRY_SEPARATOR)) {
             if (entry.startsWith(NODE_PREFIX)) {
                 nodeIds.add(entry.substring(NODE_PREFIX.length()));
+                continue;
+            }
+            if (entry.startsWith(ELITE_PREFIX)) {
+                elites.add(entry.substring(ELITE_PREFIX.length()));
                 continue;
             }
             String[] fields = entry.split(VALUE_SEPARATOR);
@@ -141,7 +156,8 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
                 LOG.warn("[ExiledSector] Skipping the unreadable chart enemy effect " + entry, e);
             }
         }
-        return new Granted(Map.copyOf(statMults), ChartEnemyDamageListener.of(statMults), List.copyOf(nodeIds), Map.copyOf(effects), Map.copyOf(auras));
+        return new Granted(Map.copyOf(statMults), ChartEnemyDamageListener.of(statMults), List.copyOf(nodeIds), Map.copyOf(effects), Map.copyOf(auras),
+                Set.copyOf(elites));
     }
 
     public static List<String> grantedNodeIds(MemoryAPI fleetMemory) {
@@ -153,15 +169,21 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
         return fleet == null ? Granted.NONE : decode(fleet.getMemoryWithoutUpdate().getString(ChartIds.ENEMY_EFFECTS_MEMORY_KEY));
     }
 
+    public static boolean isElite(CampaignFleetAPI sourceFleet, FleetMemberAPI member) {
+        MemoryAPI fleetMemory = sourceFleet == null ? null : sourceFleet.getMemoryWithoutUpdate();
+        return fleetMemory != null && decode(fleetMemory.getString(ChartIds.ENEMY_EFFECTS_MEMORY_KEY)).isElite(member);
+    }
+
     @Override
     public Object cacheKey(ShipEffectContext context) {
         Granted granted = grantedTo(context.member());
         String auraHullItemId = granted.auraHullItemIdOf(context.member());
+        boolean elite = granted.isElite(context.member());
         Object nodesKey = nodesCacheKey(granted, context);
-        if (granted.effects().isEmpty() && auraHullItemId == null) {
+        if (granted.effects().isEmpty() && auraHullItemId == null && !elite) {
             return nodesKey;
         }
-        return List.of(nodesKey, granted.effects(), auraHullItemId == null ? "" : auraHullItemId, String.valueOf(context.hullSize()));
+        return List.of(nodesKey, granted.effects(), auraHullItemId == null ? "" : auraHullItemId, String.valueOf(context.hullSize()), elite);
     }
 
     private static Object nodesCacheKey(Granted granted, ShipEffectContext context) {
@@ -177,7 +199,8 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
         Granted granted = grantedTo(context.member());
         List<EffectContribution> nodes = GrantedNodes.withoutTree(granted.nodeIds(), context, NODE_MOD_ID_PREFIX);
         String auraHullItemId = granted.auraHullItemIdOf(context.member());
-        if (granted.effects().isEmpty() && auraHullItemId == null) {
+        boolean elite = granted.isElite(context.member());
+        if (granted.effects().isEmpty() && auraHullItemId == null && !elite) {
             return nodes;
         }
         List<EffectContribution> contributions = new ArrayList<>(nodes);
@@ -187,6 +210,9 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
         List<SkillTypeEffect> auraEffects = ChartEnemyAuras.effects(auraHullItemId, context.hullSize());
         if (!auraEffects.isEmpty()) {
             contributions.add(new EffectContribution(new ChartEnemyAuras.Origin(auraHullItemId), AURA_MOD_ID_PREFIX, auraEffects, null, null, false, false));
+        }
+        if (elite) {
+            contributions.add(ChartEliteShips.contribution());
         }
         return contributions;
     }
@@ -202,7 +228,7 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
         if (origin instanceof ChartEnemyAuras.Origin aura) {
             return ChartEnemyAuras.displayName(aura.hullItemId());
         }
-        return origin instanceof EffectsOrigin ? Translation.text(EFFECTS_SOURCE_KEY) : null;
+        return origin instanceof EffectsOrigin || origin instanceof ChartEliteShips.Origin ? Translation.text(EFFECTS_SOURCE_KEY) : null;
     }
 
     @Override

@@ -35,10 +35,15 @@ public final class ChartFleetLoot {
     private ChartFleetLoot() {
     }
 
-    public record Battle(float deploymentPoints, float difficultyMultiplier, List<LootShaper> anomalies) {
+    public record Battle(float deploymentPoints, float difficultyMultiplier, List<LootShaper> anomalies, float itemQuantityMult) {
 
         public Battle {
             anomalies = anomalies == null ? List.of() : List.copyOf(anomalies);
+            itemQuantityMult = itemQuantityMult > 0f ? itemQuantityMult : 1f;
+        }
+
+        public Battle(float deploymentPoints, float difficultyMultiplier, List<LootShaper> anomalies) {
+            this(deploymentPoints, difficultyMultiplier, anomalies, 1f);
         }
 
         static Battle of(float deploymentPoints) {
@@ -77,7 +82,7 @@ public final class ChartFleetLoot {
         }
         ChartLootContext fleetLoot = fleetLootContext(loot, battle.anomalies(), claim.boss());
         Loot claimedLoot = modspecCaches(fleetLoot, claim.lootDeploymentPoints(), battle, random)
-                .plus(List.of(), List.of(), craftingItems(fleetLoot, claim.lootDeploymentPoints(), battle, random))
+                .plus(List.of(), List.of(), craftingItems(fleetLoot, claim.lootDeploymentPoints() * battle.itemQuantityMult(), battle, random))
                 .plus(chartDrops(run, fleetLoot, claim, random))
                 .plus(anomalyFleetLoot(run, fleetLoot, claim, battle, random));
         if (overchargesHullItems(fleet, run)) {

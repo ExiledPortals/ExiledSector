@@ -15,6 +15,9 @@ import exiledsector.loot.DropType;
 import exiledsector.modifiers.ModifierEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
+import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
+import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
+import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 
 import java.util.List;
@@ -118,6 +121,41 @@ public enum ChartModifier implements ModifierEffect {
     CHART_ENEMY_AURA_AREA_OF_EFFECT_PERCENT(AuraSkillEffect.AURA_AREA_OF_EFFECT_PERCENT),
     CHART_AURA_EFFECT_PERCENT(ChartFleetStat.AURA_EFFECT),
     CHART_AURA_AREA_OF_EFFECT_PERCENT(ChartFleetStat.AURA_AREA_OF_EFFECT),
+    CHART_ENEMY_HELPLESS_CRITICAL_STRIKE_CHANCE_FLAT(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT),
+    CHART_CRITICAL_STRIKE_MULTIPLIER_MULT(ChartFleetStat.CRITICAL_STRIKE_MULTIPLIER),
+    CHART_ENEMY_CRITICAL_STRIKE_EMP_PERCENT(OnHitSkillEffect.CRITICAL_STRIKE_EMP_PERCENT),
+    CHART_ENEMY_DAMAGE_TO_AUTOMATED_SHIP_PERCENT(WeaponSkillEffect.DAMAGE_TO_AUTOMATED_SHIP_PERCENT),
+    CHART_ENEMY_DAMAGE_TO_CREWED_SHIP_PERCENT(WeaponSkillEffect.DAMAGE_TO_CREWED_SHIP_PERCENT),
+    CHART_ENEMY_ELITE_SHIPS(true, (context, value) -> context.addEliteShips(Math.round(value))) {
+        @Override
+        public StyledText description(String baseKey, float magnitude) {
+            int count = Math.round(magnitude);
+            return Translation.msg(baseKey).count(count).arg("value", count).arg("notables", ChartEliteShips.BOOSTED_NOTABLES)
+                    .arg("notableEffect", ChartEliteShips.NOTABLE_EFFECT_PERCENT).arg("quantity", ChartEliteShips.ITEM_QUANTITY_MORE_PERCENT).styled();
+        }
+    },
+    CHART_ENEMY_DISPLACER_FAILSAFE_HULL_PERCENT(DefenseSkillEffect.DISPLACER_FAILSAFE_HULL_PERCENT) {
+        @Override
+        public StyledText description(String baseKey, float magnitude) {
+            return Translation.msg(baseKey).arg("value", magnitude).arg("distance", DefenseSkillEffect.DISPLACER_FAILSAFE_DISTANCE).styled();
+        }
+    },
+    CHART_ENEMY_TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT(DefenseSkillEffect.TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT) {
+        @Override
+        public StyledText description(String baseKey, float magnitude) {
+            return Translation.msg(baseKey).arg("value", Math.abs(magnitude)).arg("enter", DefenseSkillEffect.TERMINAL_DESCENT_ENTER_HULL_PERCENT)
+                    .arg("leave", DefenseSkillEffect.TERMINAL_DESCENT_LEAVE_HULL_PERCENT).styled();
+        }
+    },
+    CHART_ENEMY_TERMINAL_DESCENT_FLUX_DISSIPATION_PERCENT(DefenseSkillEffect.TERMINAL_DESCENT_FLUX_DISSIPATION_PERCENT),
+    CHART_ENEMY_TERMINAL_DESCENT_SYSTEM_REGEN_PERCENT(DefenseSkillEffect.TERMINAL_DESCENT_SYSTEM_REGEN_PERCENT),
+    CHART_ENEMY_TERMINAL_DESCENT_SHIELD_DAMAGE_TAKEN_PERCENT(DefenseSkillEffect.TERMINAL_DESCENT_SHIELD_DAMAGE_TAKEN_PERCENT),
+    CHART_ENEMY_SHIELD_DAMAGE_PASSED_TO_ALLY_PERCENT(ShieldSkillEffect.SHIELD_DAMAGE_PASSED_TO_ALLY_PERCENT) {
+        @Override
+        public StyledText description(String baseKey, float magnitude) {
+            return Translation.msg(baseKey).arg("value", magnitude).arg("range", ShieldSkillEffect.SHIELD_DAMAGE_PASSED_TO_ALLY_RANGE).styled();
+        }
+    },
     CHART_ENEMY_LIONS_GAZE("lions_gaze_1"),
     CHART_ENEMY_REFRACTING_PROJECTILES("refracting_projectiles_1"),
     CHART_ENEMY_HULLBREACHER_ROUNDS("hullbreacher_rounds_1"),

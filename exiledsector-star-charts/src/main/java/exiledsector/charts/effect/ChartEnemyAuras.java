@@ -12,7 +12,7 @@ import exiledsector.skills.skilleffect.SkillEffect;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,13 +36,8 @@ public final class ChartEnemyAuras {
         if (members == null || shipsByHullItemId.isEmpty()) {
             return Map.of();
         }
-        List<FleetMemberAPI> candidates = new ArrayList<>();
-        for (FleetMemberAPI member : members) {
-            if (member != null && member.getId() != null && !member.isFighterWing() && !member.isCivilian()) {
-                candidates.add(member);
-            }
-        }
-        Collections.shuffle(candidates, random);
+        List<FleetMemberAPI> candidates = ChartFleetMembers.shuffledCombatShips(members, random);
+        candidates.sort(Comparator.comparingInt(ChartEnemyAuras::hullSizeRank).reversed());
         Map<String, String> hullItemIdByMemberId = new LinkedHashMap<>();
         int next = 0;
         for (Map.Entry<String, Integer> aura : shipsByHullItemId.entrySet()) {
@@ -51,6 +46,11 @@ public final class ChartEnemyAuras {
             }
         }
         return hullItemIdByMemberId;
+    }
+
+    private static int hullSizeRank(FleetMemberAPI member) {
+        HullSize hullSize = member.getHullSpec() == null ? null : member.getHullSpec().getHullSize();
+        return hullSize == null ? -1 : hullSize.ordinal();
     }
 
     static List<SkillTypeEffect> effects(String hullItemId, HullSize hullSize) {

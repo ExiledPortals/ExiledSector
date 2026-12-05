@@ -58,6 +58,7 @@ public enum ChartFleetStat {
     DMOD_EFFECT((stats, id, mult) -> SkillEffectSupport.applyDModEffectMult(stats, id, percentFor(mult))),
     AURA_EFFECT((stats, id, mult) -> AuraSkillEffect.AURA_EFFECT_PERCENT.backing().apply(stats, id, percentFor(mult))),
     AURA_AREA_OF_EFFECT((stats, id, mult) -> AuraSkillEffect.AURA_AREA_OF_EFFECT_PERCENT.backing().apply(stats, id, percentFor(mult))),
+    CRITICAL_STRIKE_MULTIPLIER((stats, id, mult) -> CriticalHits.Stat.DAMAGE_BONUS.bonus(stats, WeaponScope.ALL).modifyMult(id, mult)),
     DEPLOYMENT_COST((stats, id, mult) -> stats.getDynamic().getMod(Stats.DEPLOYMENT_POINTS_MOD).modifyMult(id, mult)),
     ENEMY_DEPLOYMENT_COST(Scope.BATTLE, null),
     COMMAND_POINT_RATE(Scope.BATTLE, null),

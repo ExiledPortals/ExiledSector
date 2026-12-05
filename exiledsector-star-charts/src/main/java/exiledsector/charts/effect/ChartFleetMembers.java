@@ -7,6 +7,11 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.effects.SkillTreeHullMod;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+
 public final class ChartFleetMembers {
 
     private ChartFleetMembers() {
@@ -18,6 +23,17 @@ public final class ChartFleetMembers {
         }
         FleetDataAPI fleetData = member.getFleetDataForStats() != null ? member.getFleetDataForStats() : member.getFleetData();
         return fleetData == null ? null : fleetData.getFleet();
+    }
+
+    static List<FleetMemberAPI> shuffledCombatShips(List<FleetMemberAPI> members, Random random) {
+        List<FleetMemberAPI> combatShips = new ArrayList<>();
+        for (FleetMemberAPI member : members) {
+            if (member != null && member.getId() != null && !member.isFighterWing() && !member.isCivilian()) {
+                combatShips.add(member);
+            }
+        }
+        Collections.shuffle(combatShips, random);
+        return combatShips;
     }
 
     public static void installSkillTreeHullMod(CampaignFleetAPI fleet) {

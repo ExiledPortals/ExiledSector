@@ -62,7 +62,7 @@ public final class CraftingLootSource implements LootSource {
             }
             float expected = rules.kind() == FleetLootRules.Kind.FEEDSTOCK_ONLY ? rate.expected(loss.deploymentPoints(), battleDeploymentPoints)
                     : rate.expectedAtDifficulty(loss.deploymentPoints(), battleDeploymentPoints, loss.averageDifficulty());
-            feedstock += expected * rules.multipliers().quantity(DropType.FEEDSTOCK);
+            feedstock += expected * rules.multipliers().quantity(DropType.FEEDSTOCK) * loss.itemQuantityMult();
         }
         return feedstock;
     }
@@ -71,7 +71,7 @@ public final class CraftingLootSource implements LootSource {
         BattleLootRates.Rate rate = BattleLootRates.rate(BattleLootRates.CRAFTING_ITEM_RATE);
         CraftingDrops.Split split = CraftingDrops.split(CraftingDrops.OUTSIDE_CHARTS, FleetLootRules.LEVEL_SCALED.multipliers());
         float expectedCount = rate == null ? 0f : rate.expectedFromAll(engagementLosses, levelScaledShare,
-                loss -> loss.rules().kind().rollsBattleCraftingItems() ? split.meanQuantity() : 0f);
+                loss -> loss.rules().kind().rollsBattleCraftingItems() ? split.meanQuantity() * loss.itemQuantityMult() : 0f);
         return split.roll(expectedCount, random);
     }
 }

@@ -203,7 +203,8 @@ public final class BattleItemDrops {
             case MODS_2 -> twoModifierShare(loss);
             default -> 1f;
         };
-        return rate.expectedFrom(loss, battleDeploymentPoints, levelScaledShare) * modifierShare;
+        float itemQuantityMult = drop.dropType() == DropType.HULL_ITEM ? loss.itemQuantityMult() : 1f;
+        return rate.expectedFrom(loss, battleDeploymentPoints, levelScaledShare) * modifierShare * itemQuantityMult;
     }
 
     private static float plannedExpected(FleetLoss loss, Drop drop, float battleDeploymentPoints, float levelScaledShare) {

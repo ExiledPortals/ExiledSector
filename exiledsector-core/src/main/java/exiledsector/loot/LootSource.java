@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.effects.TechMiningItemListener;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
@@ -27,6 +28,10 @@ public interface LootSource {
 
     default FleetLootRules fleetLootRules(CampaignFleetAPI fleet) {
         return null;
+    }
+
+    default float itemQuantityMult(CampaignFleetAPI sourceFleet, FleetMemberAPI member) {
+        return 1f;
     }
 
     default LootMultipliers lootMultipliersAt(LocationAPI location) {
