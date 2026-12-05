@@ -33,7 +33,9 @@ public final class SkillTags {
 
     public static final List<String> GATE = List.of("gate_singularity_defeated", "gate_pascal_visited", "gate_existential_threat_defeated",
             "gate_ancient_prototype_found", "gate_frozen_heart_visited", "gate_remnant_fought", "gate_omega_found",
-            "gate_blood_trail_defeated", "gate_frost_fire_defeated", "gate_last_strive_completed", "gate_mothership_defeated");
+            "gate_blood_trail_defeated", "gate_frost_fire_defeated", "gate_last_strive_completed", "gate_mothership_defeated",
+            "gate_kesteven_anchor_found", "gate_tania_anchor_found", "gate_ix_battlegroup_anchor_found", "gate_melodic_anchor_found",
+            "gate_dustkeeper_anchor_found");
 
     public static final String AI_SUBSYSTEM_INTEGRATION = "ai_subsystem_integration";
     public static final String STATION_SUBSYSTEM = "station_subsystem";

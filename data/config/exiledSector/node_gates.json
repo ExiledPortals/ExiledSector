@@ -86,5 +86,50 @@
 				"type": "mothershipDefeated"
 			}
 		]
+	},
+	"gate_kesteven_anchor_found": {
+		"anchors": "free",
+		"unlockConditions": [
+			{
+				"type": "anchorFound",
+				"volume": "kesteven"
+			}
+		]
+	},
+	"gate_tania_anchor_found": {
+		"anchors": "free",
+		"unlockConditions": [
+			{
+				"type": "anchorFound",
+				"volume": "tania"
+			}
+		]
+	},
+	"gate_ix_battlegroup_anchor_found": {
+		"anchors": "free",
+		"unlockConditions": [
+			{
+				"type": "anchorFound",
+				"volume": "ix_battlegroup"
+			}
+		]
+	},
+	"gate_melodic_anchor_found": {
+		"anchors": "free",
+		"unlockConditions": [
+			{
+				"type": "anchorFound",
+				"volume": "melodic"
+			}
+		]
+	},
+	"gate_dustkeeper_anchor_found": {
+		"anchors": "free",
+		"unlockConditions": [
+			{
+				"type": "anchorFound",
+				"volume": "dustkeeper"
+			}
+		]
 	}
 }

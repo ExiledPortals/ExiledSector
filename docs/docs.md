@@ -140,7 +140,7 @@ doubles the targeted item's effects, drawbacks included.
 Anchors only drop once you have the Janus Device, unless the LunaLib setting allows them earlier; the Hyper-Nav Beacon
 and Omega anchors don't wait for it. An anchor to a story-locked volume only drops once that volume is open:
 
-- Nightcross opens as soon as you find any of its anchors.
+- Nightcross, Kesteven, Tania, IX Battlegroup, Melodic and Dustkeeper each stay hidden until you find one of their anchors.
 - Omega opens on your first win against an Omega fleet, or when you get an Omega anchor, such as the one in the shielded cache at Alpha Site.
 - Explorarium opens on your first win against a Domain-era survey mothership.
 - The battles against the Singularity and the Existential Threat each add their volume's anchor to the loot, once per save.

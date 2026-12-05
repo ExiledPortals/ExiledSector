@@ -178,7 +178,7 @@
     "nodeBlueprint.name": "{node} - Node Blueprint",
     "nodeBlueprint.tooltip.effects": "Node effects",
     "nodeBlueprint.tooltip.known": "Already known",
-    "nodeBlueprint.tooltip.learn": "Right-click to learn. Every ship's skill tree can then allocate this node.",
+    "nodeBlueprint.tooltip.learn": "Right-click to learn",
     "nodeBlueprint.learned": "Acquired node blueprint: {node}",
     "nodeBlueprint.alreadyKnown": "{node}: already known",
     "deintegrationSchematic.name": "Deintegration Schematic",

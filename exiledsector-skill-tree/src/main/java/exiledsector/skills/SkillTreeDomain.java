@@ -58,6 +58,7 @@ import exiledsector.items.subroutine.doctrine.ConvertedAnchorRelease;
 import exiledsector.items.subroutine.doctrine.DoctrineArchives;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 import exiledsector.items.anchor.FactionlessAnchors;
+import exiledsector.items.anchor.HeldAnchorFinds;
 import exiledsector.items.blueprint.NodeBlueprintStock;
 import exiledsector.items.ItemDataRules;
 import exiledsector.items.ItemTypeSupport;
@@ -236,6 +237,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         NpcBonusScale.invalidate();
         NpcItems.clearCache();
         ConvertedAnchorRelease.releaseOnce(Global.getSector(), ShipSkillDataManager.all());
+        HeldAnchorFinds.recordOnce(Global.getSector(), ShipSkillDataManager.all(), SocketCustody.ownedShipIds());
     }
 
     @Override

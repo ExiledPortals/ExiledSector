@@ -12846,6 +12846,13 @@
 					}
 				]
 			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "cold_reserve_banks"
+				}
+			],
 			"tags": [
 				"fleet_support",
 				"flux",

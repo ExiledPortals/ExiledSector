@@ -106,6 +106,19 @@ class NodeGatesDataTest {
     }
 
     @Test
+    void everyKestevenTaniaIxBattlegroupMelodicAndDustkeeperNodeWaitsForItsVolumesAnchorToBeFound() {
+        for (String volume : List.of("kesteven", "tania", "ix_battlegroup", SkillTags.MELODIC_VOLUME, SkillTags.DUSTKEEPER_VOLUME)) {
+            String gateTag = "gate_" + volume + "_anchor_found";
+            List<UnlockCondition> conditions = NodeGates.all().get(gateTag);
+            assertEquals(List.of(UnlockConditionType.ANCHOR_FOUND), conditions.stream().map(UnlockCondition::getType).toList(), gateTag);
+            assertEquals(volume, conditions.get(0).getKey(), gateTag);
+            assertEquals(NodeGates.AnchorRule.FREE, NodeGates.gate(gateTag).anchorRule(), gateTag);
+            assertTrue(SkillTree.getAllNodes().values().stream().anyMatch(node -> volume.equals(node.getVolume())), volume);
+            assertTrue(ungatedIn(volume, gateTag).isEmpty(), volume + " nodes without the gate: " + ungatedIn(volume, gateTag));
+        }
+    }
+
+    @Test
     void everyEnigmaNodeAndTheWormholeIntoItWaitForTheFrozenHeartSystemToBeVisited() {
         assertEquals(List.of(UnlockConditionType.LOST_SECTOR_FROZEN_HEART_VISITED),
                 NodeGates.all().get(FROZEN_HEART_GATE).stream().map(UnlockCondition::getType).toList());
@@ -199,7 +212,8 @@ class NodeGatesDataTest {
         missionByNode.forEach((nodeId, mission) -> {
             List<UnlockConditionType> gates = SkillTree.get(nodeId).getTags().stream().filter(NodeGates.all()::containsKey)
                     .flatMap(gateTag -> NodeGates.all().get(gateTag).stream()).map(UnlockCondition::getType).toList();
-            assertEquals(List.of(mission), gates, nodeId);
+            assertEquals(Set.of(UnlockConditionType.ANCHOR_FOUND, mission), Set.copyOf(gates), nodeId);
+            assertEquals(2, gates.size(), nodeId);
         });
     }
 

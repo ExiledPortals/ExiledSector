@@ -4607,7 +4607,8 @@
 			"x": -30005,
 			"y": 18415,
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -4620,7 +4621,8 @@
 			"x": -30619,
 			"y": 19029,
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -4633,7 +4635,8 @@
 			"x": -30084,
 			"y": 18950,
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -4724,7 +4727,8 @@
 			"x": -32772,
 			"y": 18950,
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -4737,7 +4741,8 @@
 			"x": -30619,
 			"y": 16183,
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -4750,7 +4755,8 @@
 			"x": -30005,
 			"y": 16797,
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -4765,7 +4771,8 @@
 			"ringBeltPath": "graphics/planets/aurorae.png",
 			"ringBeltColor": "#642ac9",
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -4844,7 +4851,8 @@
 			"x": -32772,
 			"y": 16262,
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -4857,7 +4865,8 @@
 			"x": -32851,
 			"y": 16797,
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -4870,7 +4879,8 @@
 			"x": -32237,
 			"y": 19029,
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -4883,7 +4893,8 @@
 			"x": -32237,
 			"y": 16183,
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -4896,7 +4907,8 @@
 			"x": -32851,
 			"y": 18415,
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -4911,7 +4923,8 @@
 			"x": -31428,
 			"y": 18626,
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -4926,7 +4939,8 @@
 			"x": -31428,
 			"y": 16586,
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -4942,7 +4956,8 @@
 			"y": 17606,
 			"wormholeColor": "#fbb434",
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -5339,7 +5354,8 @@
 			"x": -32448,
 			"y": 17606,
 			"tags": [
-				"kesteven"
+				"kesteven",
+				"gate_kesteven_anchor_found"
 			]
 		},
 		{
@@ -7160,7 +7176,8 @@
 			"x": -1300,
 			"y": 30800,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7177,7 +7194,8 @@
 			"orbitAngle": 90,
 			"wormholeColor": "#2aaecc",
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7190,7 +7208,8 @@
 			"x": -650,
 			"y": 30450,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7203,7 +7222,8 @@
 			"x": 650,
 			"y": 30450,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7216,6 +7236,7 @@
 			"y": 31500,
 			"tags": [
 				"tania",
+				"gate_tania_anchor_found",
 				"gate_frost_fire_defeated"
 			]
 		},
@@ -7230,7 +7251,8 @@
 			"x": 0,
 			"y": 30800,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7244,7 +7266,8 @@
 			"x": 0,
 			"y": 31150,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7259,7 +7282,8 @@
 			"x": 650,
 			"y": 31150,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7274,7 +7298,8 @@
 			"x": -650,
 			"y": 30800,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7288,7 +7313,8 @@
 			"x": -650,
 			"y": 31150,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7302,6 +7328,7 @@
 			"ringBeltColor": "#d27835",
 			"tags": [
 				"tania",
+				"gate_tania_anchor_found",
 				"gate_last_strive_completed"
 			]
 		},
@@ -7315,7 +7342,8 @@
 			"x": 0,
 			"y": 30450,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7328,7 +7356,8 @@
 			"y": 31150,
 			"ringBeltColor": "#d27937",
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7342,7 +7371,8 @@
 			"x": 650,
 			"y": 30800,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7354,7 +7384,8 @@
 			"x": 325,
 			"y": 30800,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7367,7 +7398,8 @@
 			"x": 975,
 			"y": 30800,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7379,7 +7411,8 @@
 			"x": -325,
 			"y": 30800,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7391,7 +7424,8 @@
 			"x": -975,
 			"y": 30800,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7404,7 +7438,8 @@
 			"x": -975,
 			"y": 30450,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7416,7 +7451,8 @@
 			"x": -325,
 			"y": 31150,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7428,7 +7464,8 @@
 			"x": 1300,
 			"y": 31150,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -7441,6 +7478,7 @@
 			"y": 31500,
 			"tags": [
 				"tania",
+				"gate_tania_anchor_found",
 				"gate_blood_trail_defeated"
 			]
 		},
@@ -7453,7 +7491,8 @@
 			"x": 981,
 			"y": 31385,
 			"tags": [
-				"tania"
+				"tania",
+				"gate_tania_anchor_found"
 			]
 		},
 		{
@@ -12047,7 +12086,8 @@
 			"orbitAngle": -121.537,
 			"wormholeColor": "#3cc83c",
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12064,7 +12104,8 @@
 			"orbitAnchorId": "ix_battlegroup_inner",
 			"orbitAngle": -90,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12080,7 +12121,8 @@
 			"orbitAnchorId": "ix_battlegroup_inner",
 			"orbitAngle": -50,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12096,7 +12138,8 @@
 			"orbitAnchorId": "ix_battlegroup_inner",
 			"orbitAngle": -130,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12112,7 +12155,8 @@
 			"orbitAnchorId": "ix_battlegroup_inner",
 			"orbitAngle": 130,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12128,7 +12172,8 @@
 			"orbitAnchorId": "ix_battlegroup_inner",
 			"orbitAngle": 50,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12145,7 +12190,8 @@
 			"orbitAnchorId": "ix_battlegroup_inner",
 			"orbitAngle": 90,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12158,7 +12204,8 @@
 			"x": -14848,
 			"y": -26963,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12171,7 +12218,8 @@
 			"x": -14738,
 			"y": -26609,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12183,7 +12231,8 @@
 			"x": -14427,
 			"y": -27263,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12196,7 +12245,8 @@
 			"x": -16547,
 			"y": -26954,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12209,7 +12259,8 @@
 			"x": -16657,
 			"y": -26600,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12221,7 +12272,8 @@
 			"x": -16968,
 			"y": -27254,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12234,7 +12286,8 @@
 			"x": -16564,
 			"y": -24196,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12247,7 +12300,8 @@
 			"x": -16674,
 			"y": -24550,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12259,7 +12313,8 @@
 			"x": -16985,
 			"y": -23896,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12272,7 +12327,8 @@
 			"x": -14863,
 			"y": -24150,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12285,7 +12341,8 @@
 			"x": -14753,
 			"y": -24504,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12297,7 +12354,8 @@
 			"x": -14442,
 			"y": -23850,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12313,7 +12371,8 @@
 			"orbitAnchorId": "ix_battlegroup_ring",
 			"orbitAngle": -90,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12329,7 +12388,8 @@
 			"orbitAnchorId": "ix_battlegroup_ring",
 			"orbitAngle": 90,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12344,7 +12404,8 @@
 			"orbitAnchorId": "ix_battlegroup_ring",
 			"orbitAngle": -55,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12359,7 +12420,8 @@
 			"orbitAnchorId": "ix_battlegroup_ring",
 			"orbitAngle": -37.5,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12373,7 +12435,8 @@
 			"orbitAnchorId": "ix_battlegroup_ring",
 			"orbitAngle": -20,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12388,7 +12451,8 @@
 			"orbitAnchorId": "ix_battlegroup_ring",
 			"orbitAngle": -125,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12403,7 +12467,8 @@
 			"orbitAnchorId": "ix_battlegroup_ring",
 			"orbitAngle": -142.5,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12417,7 +12482,8 @@
 			"orbitAnchorId": "ix_battlegroup_ring",
 			"orbitAngle": -160,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12432,7 +12498,8 @@
 			"orbitAnchorId": "ix_battlegroup_ring",
 			"orbitAngle": 125,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12447,7 +12514,8 @@
 			"orbitAnchorId": "ix_battlegroup_ring",
 			"orbitAngle": 142.5,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12461,7 +12529,8 @@
 			"orbitAnchorId": "ix_battlegroup_ring",
 			"orbitAngle": 160,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12476,7 +12545,8 @@
 			"orbitAnchorId": "ix_battlegroup_ring",
 			"orbitAngle": 55,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12491,7 +12561,8 @@
 			"orbitAnchorId": "ix_battlegroup_ring",
 			"orbitAngle": 37.5,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12505,7 +12576,8 @@
 			"orbitAnchorId": "ix_battlegroup_ring",
 			"orbitAngle": 20,
 			"tags": [
-				"ix_battlegroup"
+				"ix_battlegroup",
+				"gate_ix_battlegroup_anchor_found"
 			]
 		},
 		{
@@ -12521,7 +12593,8 @@
 			"orbitAngle": 40,
 			"wormholeColor": "#a066ff",
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12534,7 +12607,8 @@
 			"x": -31893,
 			"y": -26347,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12548,7 +12622,8 @@
 			"x": -32410,
 			"y": -25716,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12562,7 +12637,8 @@
 			"x": -31375,
 			"y": -25716,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12578,7 +12654,8 @@
 			"x": -32928,
 			"y": -24937,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12594,7 +12671,8 @@
 			"x": -30858,
 			"y": -24937,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12608,7 +12686,8 @@
 			"x": -32625,
 			"y": -24301,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12622,7 +12701,8 @@
 			"x": -31161,
 			"y": -24301,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12637,7 +12717,8 @@
 			"x": -31893,
 			"y": -24037,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12651,7 +12732,8 @@
 			"x": -32658,
 			"y": -23137,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12665,7 +12747,8 @@
 			"x": -31128,
 			"y": -23137,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12678,7 +12761,8 @@
 			"x": -33108,
 			"y": -22012,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12690,7 +12774,8 @@
 			"x": -33153,
 			"y": -20887,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12703,7 +12788,8 @@
 			"x": -32568,
 			"y": -21697,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12715,7 +12801,8 @@
 			"x": -32973,
 			"y": -19897,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12728,7 +12815,8 @@
 			"x": -30633,
 			"y": -22012,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12740,7 +12828,8 @@
 			"x": -30633,
 			"y": -20887,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12753,7 +12842,8 @@
 			"x": -31218,
 			"y": -21697,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12765,7 +12855,8 @@
 			"x": -30813,
 			"y": -19897,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12778,7 +12869,8 @@
 			"x": -33108,
 			"y": -26017,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12791,7 +12883,8 @@
 			"x": -33288,
 			"y": -26422,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12803,7 +12896,8 @@
 			"x": -33423,
 			"y": -26872,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12816,7 +12910,8 @@
 			"x": -30678,
 			"y": -26017,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12829,7 +12924,8 @@
 			"x": -30498,
 			"y": -26422,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12841,7 +12937,8 @@
 			"x": -30408,
 			"y": -26872,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12854,7 +12951,8 @@
 			"x": -33423,
 			"y": -24982,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12867,7 +12965,8 @@
 			"x": -33918,
 			"y": -25477,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12879,7 +12978,8 @@
 			"x": -33963,
 			"y": -26287,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12892,7 +12992,8 @@
 			"x": -30363,
 			"y": -24982,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12905,7 +13006,8 @@
 			"x": -29868,
 			"y": -25477,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12917,7 +13019,8 @@
 			"x": -29733,
 			"y": -26422,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12930,7 +13033,8 @@
 			"x": -33513,
 			"y": -24532,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12943,7 +13047,8 @@
 			"x": -34008,
 			"y": -24352,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12955,7 +13060,8 @@
 			"x": -34413,
 			"y": -23992,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12968,7 +13074,8 @@
 			"x": -30273,
 			"y": -24532,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12981,7 +13088,8 @@
 			"x": -29778,
 			"y": -24352,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -12993,7 +13101,8 @@
 			"x": -29418,
 			"y": -23992,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -13006,7 +13115,8 @@
 			"x": -33018,
 			"y": -23722,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -13019,7 +13129,8 @@
 			"x": -33603,
 			"y": -23632,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -13031,7 +13142,8 @@
 			"x": -33828,
 			"y": -23047,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -13044,7 +13156,8 @@
 			"x": -30768,
 			"y": -23722,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -13057,7 +13170,8 @@
 			"x": -30183,
 			"y": -23632,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -13069,7 +13183,8 @@
 			"x": -30003,
 			"y": -23047,
 			"tags": [
-				"melodic"
+				"melodic",
+				"gate_melodic_anchor_found"
 			]
 		},
 		{
@@ -13083,7 +13198,8 @@
 			"y": -2041,
 			"wormholeColor": "#00ff9e",
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13096,7 +13212,8 @@
 			"x": 48051,
 			"y": -2961,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13108,7 +13225,8 @@
 			"x": 48165,
 			"y": -5856,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13121,7 +13239,8 @@
 			"x": 47522,
 			"y": -4046,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13133,7 +13252,8 @@
 			"x": 47546,
 			"y": -5574,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13146,7 +13266,8 @@
 			"x": 46734,
 			"y": -3967,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13159,7 +13280,8 @@
 			"x": 47458,
 			"y": -2227,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13172,7 +13294,8 @@
 			"x": 51479,
 			"y": -4046,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13184,7 +13307,8 @@
 			"x": 50836,
 			"y": -5856,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13197,7 +13321,8 @@
 			"x": 50949,
 			"y": -2961,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13209,7 +13334,8 @@
 			"x": 51455,
 			"y": -5574,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13222,7 +13348,8 @@
 			"x": 52267,
 			"y": -3967,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13235,7 +13362,8 @@
 			"x": 51542,
 			"y": -2227,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13249,7 +13377,8 @@
 			"x": 49500,
 			"y": -1584,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13264,7 +13393,8 @@
 			"x": 49500,
 			"y": -2498,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13279,7 +13409,8 @@
 			"x": 49500,
 			"y": -3740,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13294,7 +13425,8 @@
 			"orbitAnchorId": "anchor_12",
 			"orbitAngle": 70,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13308,7 +13440,8 @@
 			"orbitAnchorId": "anchor_12",
 			"orbitAngle": 20,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13323,7 +13456,8 @@
 			"orbitAnchorId": "anchor_12",
 			"orbitAngle": 45,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13338,7 +13472,8 @@
 			"orbitAnchorId": "anchor_12",
 			"orbitAngle": 225,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13352,7 +13487,8 @@
 			"orbitAnchorId": "anchor_12",
 			"orbitAngle": 200,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13367,7 +13503,8 @@
 			"orbitAnchorId": "anchor_12",
 			"orbitAngle": 250,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13382,7 +13519,8 @@
 			"orbitAnchorId": "anchor_12",
 			"orbitAngle": 315,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13396,7 +13534,8 @@
 			"orbitAnchorId": "anchor_12",
 			"orbitAngle": 340,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13411,7 +13550,8 @@
 			"orbitAnchorId": "anchor_12",
 			"orbitAngle": 290,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13426,7 +13566,8 @@
 			"orbitAnchorId": "anchor_12",
 			"orbitAngle": 110,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13440,7 +13581,8 @@
 			"orbitAnchorId": "anchor_12",
 			"orbitAngle": 160,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13455,7 +13597,8 @@
 			"orbitAnchorId": "anchor_12",
 			"orbitAngle": 135,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13469,7 +13612,8 @@
 			"y": -4276,
 			"ringBeltColor": "#00ff9e",
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
@@ -13483,7 +13627,8 @@
 			"x": 49500,
 			"y": -4812,
 			"tags": [
-				"dustkeeper"
+				"dustkeeper",
+				"gate_dustkeeper_anchor_found"
 			]
 		},
 		{
