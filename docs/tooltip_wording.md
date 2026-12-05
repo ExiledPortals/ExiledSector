@@ -25,7 +25,8 @@ For the voice of any flavour, description or dialog text, load the `starsector-p
 - Don't restate the effect. Cut any sentence that only sums up the stat, such as "This ship hits cruisers and capital ships harder." A cost or change told as part of the hardware's story is fine: "The shield emitters were never built for that load." No numbers or number words like "twice", and no UI instructions like Ctrl-click; those are effect lines.
 - The same text shows whether or not the node is allocated. Past tense is for how the crew learned something, never for the change itself.
 - Nodes are the crew modifying their own ship. Never explain the Threat, Omega or the Dwellers.
-- Node and item flavour doesn't address the player: no "you" and no instructions. Dialog scenes do, as vanilla's do.
+- Small (normal-tier) nodes and wormhole nodes have no flavour.
+- Flavour may refer to the player's people as vanilla does ("your science team", "your medics"), but gives no instructions.
 - Terms: normal space or n-space, p-space, cycles, light-years, strike craft (not strikecraft), alpha, beta and gamma cores in lowercase, and the Remnant and Nexus by name. "The crew" is singular.
 - On automated hulls a type's `flavourAutomated` replaces its flavour when the text mentions people. The ship's core learns only by cold observation (logs, recordings, wreck data) and has no feelings; physical work is done by "the refit crew" in dock.
 - Text written by another mod's author, such as the Navarchy of Tania nodes, stays exactly as written. The deliberate jokes stay jokes: Crustacean Integration, Ludd's Light, At Any Cost and Back-Alley Cyber-Surgeon.

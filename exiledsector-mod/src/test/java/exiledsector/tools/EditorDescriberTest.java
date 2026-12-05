@@ -129,7 +129,7 @@ class EditorDescriberTest {
     void aTypeShowsItsFlavourAndThemeTags() throws Exception {
         JSONObject response = new JSONObject(new EditorDescriber().respond(request(savedTypes, "heavy_ballistics_integration", null).toString()));
 
-        assertTrue(response.getString("flavour").startsWith("Stripping decommissioned Onslaughts"), response.toString());
+        assertTrue(response.getString("flavour").startsWith("On the Onslaughts that come to the Agreus"), response.toString());
         String details = response.getJSONArray("details").toString();
         assertTrue(details.toLowerCase().contains("ballistic"), details);
     }

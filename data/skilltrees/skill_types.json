@@ -168,8 +168,8 @@
 			"phantomHullMods": [
 				"hbi"
 			],
-			"flavour": "Stripping decommissioned Onslaughts at the Agreus shipbreaking yards shows the crew how the Navy seats its heaviest guns directly into the frame.",
-			"flavourAutomated": "Stripping decommissioned Onslaughts at the Agreus shipbreaking yards shows the refit crew how the Navy seats its heaviest guns directly into the frame.",
+			"flavour": "On the Onslaughts that come to the Agreus shipbreaking yards, the heaviest guns are seated directly into the frame. The crew cut enough of them loose to copy the mounting.",
+			"flavourAutomated": "On the Onslaughts that come to the Agreus shipbreaking yards, the heaviest guns are seated directly into the frame. The ship's core logged the cutting surveys, and the refit crew copies the mounting.",
 			"tags": [
 				"ballistic",
 				"req_ballistic"
@@ -197,8 +197,8 @@
 			"phantomHullMods": [
 				"ground_support"
 			],
-			"flavour": "Raids flown alongside pirate crews teach the crew to turn spare berths and cargo lifts into a drop platform for the marines, and to keep a few guns pointed at the ground while they work.",
-			"flavourAutomated": "The ship's core logs every pirate raid it flies beside, down to where the guns point while the marines are on the ground. The refit crew turns its cargo lifts into a drop platform, and the core keeps the guns where the logs say.",
+			"flavour": "Pirate raiders turn spare berths and cargo lifts into a drop platform for their marines, and keep a few guns pointed at the ground while the marines work. The crew picked up the habit flying raids alongside them.",
+			"flavourAutomated": "Fire logs from a captured raider show where a pirate ship keeps its guns while its marines are on the ground. The core follows them, and the refit crew turns the cargo lifts into a drop platform.",
 			"tags": [
 				"crew",
 				"campaign_only",
@@ -228,7 +228,7 @@
 					}
 				]
 			},
-			"flavour": "Pirate fire control holds until a target's shields collapse or its drives gutter out. Fair fights are for the naive.",
+			"flavour": "Fair fights are for the naive.",
 			"todo": "Needs an icon.",
 			"tags": [
 				"damage",
@@ -350,7 +350,7 @@
 					}
 				]
 			},
-			"flavour": "Pirates tow their prizes home on cables welded straight to the drive spine. It is slow, but nothing gets left behind.",
+			"flavour": "Pirates tow their prizes home on cables welded straight to the drive spine.",
 			"todo": "Needs an icon.",
 			"tags": [
 				"logistics",
@@ -404,8 +404,8 @@
 					}
 				]
 			},
-			"flavour": "Every TriPad in the Sector ships with backdoors Tri-Tachyon officially denies, and a crew that learns them can talk a nav buoy or comm relay into changing sides mid-battle.",
-			"flavourAutomated": "Every TriPad in the Sector ships with backdoors Tri-Tachyon officially denies. The ship's core maps them from intercepted TriPad traffic and talks a nav buoy or comm relay into changing sides mid-battle.",
+			"flavour": "Most nav buoys run TriPad firmware, including the backdoors Tri-Tachyon denies.",
+			"flavourAutomated": "Most nav buoys run TriPad firmware, including the backdoors Tri-Tachyon denies.",
 			"tags": [
 				"fleet_support"
 			]
@@ -461,8 +461,8 @@
 					}
 				]
 			},
-			"flavour": "Stripping the repair nanoforge out of a gutted Nexus shows the crew how the Remnant keep their hulls whole long after a fight should have broken them.",
-			"flavourAutomated": "Stripping the repair nanoforge out of a gutted Nexus shows the refit crew how the Remnant keep their hulls whole long after a fight should have broken them. Wired into an automated hull, it needs no hand to tell it where to work.",
+			"flavour": "Cutting the repair nanoforge out of a gutted Nexus takes the salvage team most of a shift, much of it spent keeping the thing from rebuilding the bulkheads they cut through. Seated in the ship's frame, it works on the hull instead.",
+			"flavourAutomated": "Cutting the repair nanoforge out of a gutted Nexus takes the refit crew most of a shift, much of it spent keeping the thing from rebuilding the bulkheads they cut through. Seated in the ship's frame, it takes its direction from the core and works on the hull instead.",
 			"tags": [
 				"hull",
 				"repair"
@@ -538,8 +538,8 @@
 					}
 				]
 			},
-			"flavour": "A recovered gamma core, kept powered just long enough to be questioned, gives up the targeting routines Remnant drones use to lead a target.",
-			"flavourAutomated": "A recovered gamma core holds the targeting routines Remnant drones use to lead a target. The ship's core copies them across in a fraction of a second.",
+			"flavour": "The fire-control routines come off a gamma core pulled from a wrecked Glimmer. Between sessions the crew keeps it unpowered, in a locker welded shut.",
+			"flavourAutomated": "A recovered gamma core holds the routines Remnant drones use to lead a target. The ship's core copies them across in a fraction of a second.",
 			"tags": [
 				"range"
 			]
@@ -567,7 +567,7 @@
 					}
 				]
 			},
-			"flavour": "Sensor logs from fights with Remnant fleets show how the drones flood the spectrum with false returns, and rebuilding the ship's ECM suite around those recordings feeds enemy fire control a target that is never quite where it seems.",
+			"flavour": "The ECM suite plays back false returns recorded in fights against Remnant fleets, layered until enemy fire control cannot sort the ship from its ghosts.",
 			"tags": [
 				"fleet_support",
 				"aura"
@@ -604,8 +604,8 @@
 					}
 				]
 			},
-			"flavour": "XIV Battlegroup strike manuals, kept by the Hegemony since the Domain, teach that a torpedo should close fast and fly straight. Following them, the crew rewires each missile's maneuvering thrusters to push it forward instead, on the principle that a missile which cannot turn must not miss.",
-			"flavourAutomated": "XIV Battlegroup strike manuals, kept by the Hegemony since the Domain, hold that a torpedo should close fast and fly straight. The refit crew rewires each missile's maneuvering thrusters to push it forward instead, on the principle that a missile which cannot turn must not miss.",
+			"flavour": "XIV strike manuals hold that a torpedo which cannot turn must not miss.",
+			"flavourAutomated": "XIV strike manuals hold that a torpedo which cannot turn must not miss.",
 			"tags": [
 				"missile",
 				"req_missile"
@@ -771,8 +771,8 @@
 					}
 				]
 			},
-			"flavour": "Diktat propaganda insists that the Lion's gaze falls on every citizen at once, and the engineer-technicians of the Lion's Guard took the slogan literally. Studying the Executors they refit teaches the crew to split this ship's beams across the target and the enemy ships around it.",
-			"flavourAutomated": "Diktat propaganda insists that the Lion's gaze falls on every citizen at once, and the engineer-technicians of the Lion's Guard took the slogan literally. The ship's core records how a Lion's Guard Executor divides its beams across a target and the ships around it, and splits its own the same way. It does not record the slogan.",
+			"flavour": "The Lion's gaze falls on every citizen at once.",
+			"flavourAutomated": "The Lion's gaze falls on every citizen at once.",
 			"tags": [
 				"beam",
 				"req_beam"
@@ -818,7 +818,7 @@
 			"phantomHullMods": [
 				"fluxcoil"
 			],
-			"flavour": "Spare coils wound around the main capacitor banks wherever the frame leaves room. The engineers stopped asking where the room came from.",
+			"flavour": "Spare coils wound around the main capacitor banks wherever the frame leaves room.",
 			"tags": [
 				"flux"
 			]
@@ -990,8 +990,8 @@
 					}
 				]
 			},
-			"flavour": "Pulling apart the energy converters of wrecked Tri-Tachyon warships shows the crew how to tune this ship's energy bolts to glance off an enemy shield and carry on to another target. Tri-Tachyon sales literature calls this efficiency.",
-			"flavourAutomated": "Pulling apart the energy converters of wrecked Tri-Tachyon warships shows the refit crew how to tune this ship's energy bolts to glance off an enemy shield and carry on to another target. Tri-Tachyon sales literature calls this efficiency.",
+			"flavour": "Tri-Tachyon tunes its energy converters so a bolt off a shield finds a second target.",
+			"flavourAutomated": "Tri-Tachyon tunes its energy converters so a bolt off a shield finds a second target.",
 			"tags": [
 				"non_beam_energy",
 				"on_hit",
@@ -1021,8 +1021,8 @@
 					}
 				]
 			},
-			"flavour": "Former Hegemony Navy gunners in the crew remember the breacher loads the Navy keeps for boarding actions, shells hardened to punch through plating instead of bursting on it. The crew sees no reason to save them for boarding.",
-			"flavourAutomated": "The Hegemony Navy keeps breacher loads for boarding actions, shells hardened to punch through plating instead of bursting on it. The ship's core finds their specifications in a seized Navy ordnance manifest and loads them for every fight.",
+			"flavour": "Hegemony breacher loads punch straight through plating instead of bursting on it.",
+			"flavourAutomated": "Hegemony breacher loads punch straight through plating instead of bursting on it.",
 			"tags": [
 				"ballistic",
 				"on_hit",
@@ -1052,8 +1052,8 @@
 					}
 				]
 			},
-			"flavour": "Sailing alongside Hegemony battle lines teaches the crew the Navy's habit of arriving at speed and firing before the enemy has settled, guns thumping out what the Navy calls its heartbeat.",
-			"flavourAutomated": "The ship's core logs hours of Hegemony line engagements and reproduces the Navy's habit of arriving at speed and firing before the enemy has settled, guns thumping out what the Navy calls its heartbeat. The core keeps time more evenly than any Navy gunner.",
+			"flavour": "The Hegemony Navy arrives at speed and opens fire before the enemy has settled.",
+			"flavourAutomated": "The Hegemony Navy arrives at speed and opens fire before the enemy has settled.",
 			"tags": [
 				"ballistic",
 				"damage",
@@ -1181,7 +1181,7 @@
 					}
 				]
 			},
-			"flavour": "Every League depot stocks spares for its own world's hulls and nothing else. The paperwork for a mixed fleet runs to several volumes, one per world.",
+			"flavour": "Every League depot stocks spares for its own world's hulls and nothing else.",
 			"tags": [
 				"supplies",
 				"fuel",
@@ -1278,8 +1278,8 @@
 					}
 				]
 			},
-			"flavour": "Hegemony point defense crews pack their flak loads for a wide burst, on the theory that a missile is rarely alone. The crew learns the trick escorting a Dominator through a missile strike. Its captain bills them for the ammunition.",
-			"flavourAutomated": "Hegemony point defense crews pack their flak loads for a wide burst, on the theory that a missile is rarely alone. The ship's core records the pattern while escorting a Dominator through a missile strike, and the refit crew repacks the magazines to match.",
+			"flavour": "To a Hegemony flak crew, a missile is rarely alone.",
+			"flavourAutomated": "To a Hegemony flak crew, a missile is rarely alone.",
 			"tags": [
 				"point_defense",
 				"fragmentation",
@@ -1309,8 +1309,8 @@
 					}
 				]
 			},
-			"flavour": "Hegemony line drill holds that a battle line which keeps station cannot be broken, only worn down. The crew posts damage-control teams behind the forward armor and learns to stop the ship when the shooting starts. Navy instructors call this courage. Navy accountants call it cheaper than engines.",
-			"flavourAutomated": "Hegemony line drill holds that a battle line which keeps station cannot be broken, only worn down. The ship's core studies recordings of Navy lines under fire, and the refit crew braces the forward armor for a ship that stops when the shooting starts. Navy instructors call this courage. Navy accountants call it cheaper than engines.",
+			"flavour": "A Hegemony line that keeps station cannot be broken, only worn down.",
+			"flavourAutomated": "A Hegemony line that keeps station cannot be broken, only worn down.",
 			"tags": [
 				"armour",
 				"damage_taken"
@@ -1344,8 +1344,8 @@
 				"CRUISER",
 				"CAPITAL_SHIP"
 			],
-			"flavour": "Hegemony auxiliary fleets are made of whatever the Navy can requisition, and the battle line is expected to shelter them. A cycle of convoy duty out of Jangala teaches the crew to keep the ship between the enemy and the smaller hulls. The auxiliaries are grateful, in the manner of people who have been told to be.",
-			"flavourAutomated": "Hegemony auxiliary fleets are made of whatever the Navy can requisition, and the battle line is expected to shelter them. The ship's core logs a cycle of convoy duty out of Jangala and learns to keep its hull between the enemy and the smaller ships. The auxiliaries are grateful, in the manner of people who have been told to be.",
+			"flavour": "On Hegemony convoy duty, the heaviest hull always takes the threat axis.",
+			"flavourAutomated": "On Hegemony convoy duty, the heaviest hull always takes the threat axis.",
 			"tags": [
 				"fleet_support",
 				"damage_taken",
@@ -1375,8 +1375,8 @@
 					}
 				]
 			},
-			"flavour": "Planetary defense batteries on Eventide fire heavy shells with a delayed charge that bursts just inside the plating, shaking loose whatever is mounted nearby. A retired battery sergeant teaches the crew to pack them in exchange for passage off-world.",
-			"flavourAutomated": "Planetary defense batteries on Eventide fire heavy shells with a delayed charge that bursts just inside the plating, shaking loose whatever is mounted nearby. The ship's core copies the fusing tables from a salvaged battery fire-control unit, and the refit crew packs the shells to match.",
+			"flavour": "Planetary defense batteries on Eventide fire heavy shells with a delayed charge that bursts just inside the plating, shaking loose whatever is mounted nearby. A retired battery sergeant taught the crew to pack them in exchange for passage off-world.",
+			"flavourAutomated": "Fused the way the Eventide planetary batteries fuse theirs, with a delayed charge that bursts just inside the plating. The core took the fusing tables from a salvaged battery fire-control unit.",
 			"tags": [
 				"ballistic",
 				"on_hit",
@@ -1406,8 +1406,8 @@
 					}
 				]
 			},
-			"flavour": "Studying the sensor pickets the League posts along its Hegemony border shows the crew how to slave energy weapon targeting to the ship's own sensors. The pickets are the one League institution every member world agrees to fund.",
-			"flavourAutomated": "The ship's core logs the sweeps of the sensor pickets the League posts along its Hegemony border and slaves its energy weapon targeting to its own sensors on the same pattern. The pickets are the one League institution every member world agrees to fund.",
+			"flavour": "League border pickets aim their energy weapons by the sensor mast.",
+			"flavourAutomated": "The core logged League picket sweeps and aims its energy weapons by the sensor mast.",
 			"tags": [
 				"energy",
 				"range",
@@ -1494,8 +1494,8 @@
 			"phantomHullMods": [
 				"adaptive_coils"
 			],
-			"flavour": "Phase coils lose their grip on normal space as hard flux builds. A crew willing to rewind them by hand can keep that grip a while longer.",
-			"flavourAutomated": "Phase coils lose their grip on normal space as hard flux builds. The ship's core models the slip from its own coil telemetry and corrects for it faster than any hand could rewind them, keeping that grip a while longer.",
+			"flavour": "Phase coils rewound by hand keep their grip on normal space a while longer.",
+			"flavourAutomated": "The core corrects its coil slip from telemetry, faster than any human brain could unwind them.",
 			"tags": [
 				"phase",
 				"flux",
@@ -2009,7 +2009,7 @@
 			"exclusiveSkillTypes": [
 				"converted_fighter_bay_missile"
 			],
-			"flavour": "The built-in bays are stripped of launch rails and chassis forges, and the hollowed decks are refitted as fuel bunkers.",
+			"flavour": "Fuel bunkers set into the old hangar spaces, plumbed through the feed lines that once carried stock to the chassis forges.",
 			"tags": [
 				"fuel",
 				"crew",
@@ -2148,8 +2148,8 @@
 			"phantomHullMods": [
 				"defensive_targeting_array"
 			],
-			"flavour": "Wing datalinks rewired to carry the ship's own point-defense solutions. The pilots complain about the short leash. The gunners do not.",
-			"flavourAutomated": "Wing datalinks rewired to carry the ship's own point-defense solutions. If the pilots complain about the short leash, nobody aboard hears it.",
+			"flavour": "Every wing flies close and shoots at whatever the gunners mark.",
+			"flavourAutomated": "Wing datalinks rewired by the refit crew. The core marks targets and holds its wings close.",
 			"todo": "Deliberately kept on vanillaHullMod passthrough as a design choice, not a technical limitation - the fighter-spawn hook needed to convert this now exists (see FIGHTER_PD_DAMAGE_BONUS_PERCENT, reused by other nodes). Real vanilla effect also zeroes the launched fighters' patrol range (locking them near the ship) and tags certain fighter types to stay in front of the ship; neither of those is implemented as a reusable effect yet.",
 			"tags": [
 				"strikecraft",
@@ -2283,7 +2283,7 @@
 			"phantomHullMods": [
 				"ecm"
 			],
-			"flavour": "Jammers, decoy emitters and a deliberately noisy reactor or two, tuned so that enemy fire control never quite trusts its own solutions.",
+			"flavour": "A reactor run deliberately noisy, so enemy fire control never quite trusts its solution.",
 			"tags": [
 				"electronic_warfare"
 			]
@@ -2427,8 +2427,8 @@
 			"exclusiveHullMods": [
 				"phasefield"
 			],
-			"flavour": "Leaked papers from Tri-Tachyon's Hybrid Physics Division (on phase work the corporation swears it abandoned under the Treaty of Thule) show the crew how to bleed this ship's sensor emissions into the masking field phase ships throw over a fleet. Tri-Tachyon maintains the papers are forgeries.",
-			"flavourAutomated": "Leaked papers from Tri-Tachyon's Hybrid Physics Division (on phase work the corporation swears it abandoned under the Treaty of Thule) describe how to bleed a ship's sensor emissions into the masking field phase ships throw over a fleet. Tri-Tachyon maintains the papers are forgeries.",
+			"flavour": "Leaked papers from Tri-Tachyon's Hybrid Physics Division, on phase work the corporation swears it abandoned under the Treaty of Thule, describe how to bleed a ship's sensor emissions into the masking field phase ships throw over a fleet.",
+			"flavourAutomated": "Leaked papers from Tri-Tachyon's Hybrid Physics Division, on phase work the corporation swears it abandoned under the Treaty of Thule, describe how to bleed a ship's sensor emissions into the masking field phase ships throw over a fleet.",
 			"tags": [
 				"phase",
 				"sensors",
@@ -2467,8 +2467,8 @@
 					}
 				]
 			},
-			"flavour": "League fleets drawn from a dozen squabbling polities still share one reload drill, so that any ship can rearm any other. Serving under a League commission drills it into the crew.",
-			"flavourAutomated": "League fleets drawn from a dozen squabbling polities still share one reload drill, so that any ship can rearm any other. The ship's core records it from the League ships it serves beside and runs it perfectly every time, a feat no League crew has ever managed.",
+			"flavour": "League fleets drawn from squabbling polities share the same reload drill, so that any ship can rearm any other.",
+			"flavourAutomated": "League fleets drawn from squabbling polities share the same reload drill, so that any ship can rearm any other. The ship's core knows how to mimic it perfectly.",
 			"tags": [
 				"ammo",
 				"ballistic",
@@ -2719,7 +2719,7 @@
 			"phantomHullMods": [
 				"missile_autoloader"
 			],
-			"flavour": "Rack-side autoloaders that refill the small launchers from a common magazine, for as long as the magazine lasts.",
+			"flavour": "Rack-side autoloaders refill every small launcher from a shared magazine, until it runs dry.",
 			"tags": [
 				"missile",
 				"ammo",
@@ -2753,8 +2753,8 @@
 			"phantomHullMods": [
 				"neural_interface"
 			],
-			"flavour": "A direct neural link between this ship and the flagship. Captains who use one describe it as standing on two bridges at once, and are sometimes vague afterwards about which one they were on.",
-			"flavourAutomated": "A direct neural link between this ship and the flagship. Captains who link to an automated hull describe a second bridge with nobody else on it, and are not always certain of that afterwards.",
+			"flavour": "Captains who use a neural link describe standing on both bridges at once.",
+			"flavourAutomated": "Captains who link to an automated hull describe an eerie, cold, empty bridge on the other end.",
 			"effectText": [
 				"Transferring to either linked ship resets its ship system cooldown and adds a charge."
 			],
@@ -2904,8 +2904,8 @@
 			"phantomHullMods": [
 				"nskr_criticalArmor"
 			],
-			"flavour": "A prototype modspec from Kesteven R&D shows the crew how to reinforce a light hull's critical structural points, where thin plating fails first.",
-			"flavourAutomated": "A prototype modspec from Kesteven R&D shows the refit crew how to reinforce a light hull's critical structural points, where thin plating fails first.",
+			"flavour": "The prototype modspec from Kesteven R&D reinforces a light hull at its critical structural points, where thin plating fails first.",
+			"flavourAutomated": "Working from a prototype modspec out of Kesteven R&D, the refit crew reinforces a light hull at its critical structural points, where thin plating fails first.",
 			"tags": [
 				"armour"
 			]
@@ -2949,8 +2949,8 @@
 			"phantomHullMods": [
 				"nskr_inertial"
 			],
-			"flavour": "A Kesteven R&D modspec lets the crew feed the ship's own momentum into its guns. Kesteven's notes recommend never slowing down.",
-			"flavourAutomated": "A Kesteven R&D modspec lets the refit crew feed the ship's own momentum into its guns. Kesteven's notes recommend never slowing down.",
+			"flavour": "A Kesteven gunner's best shot is fired at full burn.",
+			"flavourAutomated": "The core logs its hardest hits at full burn, and holds the throttle there.",
 			"tags": [
 				"damage",
 				"mobility"
@@ -3072,8 +3072,8 @@
 			"phantomHullMods": [
 				"nskr_absorption"
 			],
-			"flavour": "Disassembling the ABSORB loop from a Kingstork taught the crew how to bank the energy their shields block instead of venting it, and how to spend it on the guns.",
-			"flavourAutomated": "Disassembling the ABSORB loop from a Kingstork showed the refit crew how to bank the energy the shields block instead of venting it. The ship's core decides when to spend it on the guns.",
+			"flavour": "The ABSORB loop comes out of a Kingstork, and the crew splices it between the shield emitters and the weapon capacitors, so what the shields block is banked for the guns instead of vented.",
+			"flavourAutomated": "The ABSORB loop comes out of a Kingstork, and the refit crew splices it between the shield emitters and the weapon capacitors, so what the shields block is banked for the guns instead of vented.",
 			"tags": [
 				"shield",
 				"rate_of_fire",
@@ -3328,7 +3328,7 @@
 			"phantomHullMods": [
 				"nskr_bigBats"
 			],
-			"flavour": "A Kesteven R&D modspec for capacitor banks far larger than any sane design would carry. The ship's systems rarely run dry.",
+			"flavour": "Kesteven fits capacitor banks no sane designer would carry.",
 			"tags": [
 				"ship_system",
 				"req_system_charges"
@@ -3630,7 +3630,7 @@
 			"phantomHullMods": [
 				"frontemitter"
 			],
-			"flavour": "The omni-directional emitter is locked forward and its projectors refocused into one wide arc.",
+			"flavour": "Omni-shield gimbals welded fast at the bow, the projectors refocused wide.",
 			"tags": [
 				"front_shield",
 				"req_shields"
@@ -3669,7 +3669,7 @@
 			"phantomHullMods": [
 				"adaptiveshields"
 			],
-			"flavour": "The fixed frontal emitter is replaced with a rotating mount salvaged from an omni-shield hull, which never quite covers what the old one did.",
+			"flavour": "A rotating emitter mount from a wrecked high tech frigate, fitted where the fixed projector sat. It was never sized for this hull.",
 			"tags": [
 				"omni_shield",
 				"req_shields"
@@ -4617,7 +4617,6 @@
 					"magnitude": 10
 				}
 			],
-			"flavour": "Luddic shipwrights keep old hulls flying with handwork no manual covers, and some of it rubs off on whoever helps them.",
 			"tags": [
 				"low_tech"
 			]
@@ -4632,7 +4631,6 @@
 					"magnitude": 10
 				}
 			],
-			"flavour": "Freelance mechanics swap midline parts from hull to hull until every fitting sits where its makers meant it to.",
 			"tags": [
 				"midline"
 			]
@@ -4671,8 +4669,8 @@
 					"id": "low_tech_mastery"
 				}
 			],
-			"flavour": "Domain-era hulls reward crews who learn them rivet by rivet. Hegemony yard hands pass the tricks down along with the tools.",
-			"flavourAutomated": "The core has logged every weld and rivet on the old hull, and stopped flagging the ones that hold.",
+			"flavour": "What hands built, hands can maintain.",
+			"flavourAutomated": "Hand built, core improved.",
 			"tags": [
 				"low_tech"
 			]
@@ -4711,8 +4709,8 @@
 					"id": "midline_mastery"
 				}
 			],
-			"flavour": "Midline hulls were built for any crew to patch. The best crews learn from League yard manuals and freelancers' notebooks alike.",
-			"flavourAutomated": "The core has catalogued every standard part the hull will take, and which of them it takes best.",
+			"flavour": "In vacuum, reliability is paramount.",
+			"flavourAutomated": "In vacuum, reliability is paramount.",
 			"tags": [
 				"midline"
 			]
@@ -4751,8 +4749,8 @@
 					"id": "high_tech_mastery"
 				}
 			],
-			"flavour": "Tri-Tachyon trains its technicians on simulators for years. A crew that spends as long aboard a real high tech hull learns what the simulators leave out.",
-			"flavourAutomated": "The core has mapped the flux lattice down to its last junction and routes around the weak ones before they fail.",
+			"flavour": "Ludd's warnings unheeded.",
+			"flavourAutomated": "Ludd's warnings unheeded.",
 			"tags": [
 				"high_tech"
 			]
@@ -4797,7 +4795,7 @@
 			"phantomHullMods": [
 				"fluxdistributor"
 			],
-			"flavour": "A distribution grid that spreads waste heat across every vent at once instead of the nearest three. Nobody aboard misses the old hot spots.",
+			"flavour": "Bus bars run to the far vents, so the ones near the reactor no longer glow.",
 			"tags": [
 				"flux"
 			]
@@ -4829,7 +4827,7 @@
 					}
 				]
 			},
-			"flavour": "League battle lines drawn from rival polities learned to stand or fall together, if only because none would let another take the credit for retreating first.",
+			"flavour": "No world in a League line will be the first to break.",
 			"tags": [
 				"shield",
 				"damage_taken",
@@ -4974,8 +4972,8 @@
 				]
 			},
 			"temporaryAfterDeploymentSeconds": 60,
-			"flavour": "The Knights of Ludd hold that a righteous ship meets its enemy at full burn, and drilling alongside them at Ceyx teaches the crew to trim the engines and controls for the charge.",
-			"flavourAutomated": "The Knights of Ludd hold that a righteous ship meets its enemy at full burn. The ship's core logs their charges at Ceyx and trims its engines and controls to match. The Knights would not call the result righteous.",
+			"flavour": "A righteous ship meets its enemy at full burn.",
+			"flavourAutomated": "The core scanned recordings of the Knights of Ludd charging at Ceyx and trims the engines to match.",
 			"tags": [
 				"mobility"
 			]
@@ -5019,8 +5017,8 @@
 					}
 				]
 			},
-			"flavour": "Picking through the wrecks of Luddic Path carriers showed the crew how the Path tears the engine governors out of its bombers and arms their warheads the moment they leave the deck. The faithful accept that some payloads go off before they ever reach the enemy.",
-			"flavourAutomated": "Flight recorders from wrecked Luddic Path carriers show how the Path tears the engine governors out of its bombers and arms their warheads the moment they leave the deck. The ship's core applies the same settings to its own bombers, and logs the ones that go off early without comment.",
+			"flavour": "The Path tears the governors out of its bombers and arms them on the deck.",
+			"flavourAutomated": "Path carrier flight recorders show bombers armed on the deck. The refit crew rigs this ship's the same.",
 			"tags": [
 				"strikecraft",
 				"req_strikecraft_bays"
@@ -5049,8 +5047,8 @@
 					}
 				]
 			},
-			"flavour": "Captured pirate hulls show the crew how freebooters keep a battered ship fighting, bracing broken frames and patched plates around the damage instead of hiding it. Pirates call this maintenance.",
-			"flavourAutomated": "Captured pirate hulls show the refit crew how freebooters keep a battered ship fighting, bracing broken frames and patched plates around the damage instead of hiding it. Pirates call this maintenance.",
+			"flavour": "Freebooters keep a battered ship fighting by bracing its broken frames and patched plates around the damage. The crew learns some tricks from captured pirate hulls.",
+			"flavourAutomated": "Freebooters keep a battered ship fighting by bracing its broken frames and patched plates around the damage. The core learns some tricks from captured pirate hulls.",
 			"tags": [
 				"d_mods",
 				"armour",
@@ -5084,8 +5082,8 @@
 					}
 				]
 			},
-			"flavour": "Luddic faithful among the crew hold that a scarred ship, like a penitent, finds its strength in hardship. They keep its battered guns fighting with patient hands.",
-			"flavourAutomated": "Luddic faithful hold that a scarred ship, like a penitent, finds its strength in hardship. The ship's core holds no faith, only damage logs showing the battered guns of Luddic ships firing long past the point they should have failed. It keeps its own guns fighting the same way.",
+			"flavour": "Strength in hardship.",
+			"flavourAutomated": "Strength in hardship.",
 			"tags": [
 				"d_mods",
 				"damage"
@@ -5125,7 +5123,7 @@
 					}
 				]
 			},
-			"flavour": "Pather ships weld scrap plate over the prow until it is more ram than hull. The Path counts this among the few acceptable uses of technology.",
+			"flavour": "Pather ships weld scrap plate over the prow until it is more ram than hull.",
 			"todo": "Needs an icon.",
 			"tags": [
 				"hull"
@@ -5631,7 +5629,6 @@
 					"key": "$playerCanUseGates"
 				}
 			],
-			"flavour": "Two ends of one passage through the ship's systems, stitched together in a way no shipwright intended.",
 			"effectText": [
 				"Allocating this wormhole also allocates its paired wormhole at no cost. Unallocating either end unallocates both.",
 				"Right-click to travel through it."
@@ -5642,7 +5639,6 @@
 			"name": "Wormhole Exit",
 			"icon": "",
 			"tier": "WORMHOLE_EXIT",
-			"flavour": "The far end of a faction's wormhole. Nothing on this side leads back to it.",
 			"effectText": [
 				"Opens while a wormhole anchor for this volume is in an allocated Subroutine Socket. Opening allocates it at no cost.",
 				"Closing the wormhole releases every node reached through it.",
@@ -5654,7 +5650,7 @@
 			"name": "Exoship",
 			"icon": "",
 			"tier": "WORMHOLE_EXIT",
-			"flavour": "The last Exoship of Exo-Tech, warping from system to system across the Sector. It keeps its own schedule and answers only to its own beacon.",
+			"flavour": "The last Exoship of Exo-Tech, warping from system to system across the fringes of the Sector.",
 			"effectText": [
 				"Docks while a Hyper-Nav Beacon is in an allocated Subroutine Socket. Docking allocates it at no cost.",
 				"Undocking releases every node reached through it.",
@@ -5666,7 +5662,7 @@
 			"name": "Subroutine Socket",
 			"icon": "",
 			"tier": "SOCKET",
-			"flavour": "A stripped-out compartment wired straight into the ship's computer core. It holds a single subroutine and runs it alongside the ship's own control software.",
+			"flavour": "A stripped-out compartment wired straight into the ship's computer core.",
 			"effectText": [
 				"Holds one subroutine."
 			]
@@ -5699,7 +5695,6 @@
 					"magnitude": 5
 				}
 			],
-			"flavour": "Fire-control software lifted from a pirate wreck, written to mark any target with failing shields or dead drives. The rest of its memory is gambling ledgers.",
 			"todo": "Needs an icon.",
 			"tags": [
 				"damage"
@@ -5715,7 +5710,6 @@
 					"magnitude": -3
 				}
 			],
-			"flavour": "Pirate refits run every weapon mount with its capacitor safeties bypassed. The safeties go in a crate, in case of inspection.",
 			"todo": "Needs an icon.",
 			"tags": [
 				"weapon",
@@ -5732,7 +5726,6 @@
 					"magnitude": 10
 				}
 			],
-			"flavour": "Drive injectors rebored the pirate way, wide and rough, for a fast start from a standing burn. The tolerances are approximate.",
 			"todo": "Needs an icon.",
 			"tags": [
 				"mobility"
@@ -5748,7 +5741,6 @@
 					"magnitude": 4
 				}
 			],
-			"flavour": "Targeting tables from a raider's fire-control core weight every shot toward whatever can't outrun the ship.",
 			"todo": "Needs an icon.",
 			"tags": [
 				"damage"
@@ -5885,8 +5877,8 @@
 					}
 				]
 			},
-			"flavour": "Sindria's day side is scoured by radiation, and array workers who fled the Askonia Crisis to sign on with this crew know how to harden an emitter against it. They learned the hard way, as most Sindrians learn most things.",
-			"flavourAutomated": "Sindria's day side is scoured by radiation, and the emitters on its orbital arrays are hardened against it. The refit crew copies the shielding pattern from a derelict Askonian array onto this ship's emitters. Whoever designed it learned the hard way, as most Sindrians learn most things.",
+			"flavour": "Sindria's solar arrays soak up radiation that would burn out an ordinary emitter.",
+			"flavourAutomated": "Sindria's solar arrays soak up radiation that would burn out an ordinary emitter.",
 			"tags": [
 				"shield",
 				"damage_taken",
@@ -5920,7 +5912,7 @@
 					}
 				]
 			},
-			"flavour": "Lion's Guard refits rebuild a hull around its energy mounts. Guard armorers regard missiles as an admission of poor aim.",
+			"flavour": "Lion's Guard armorers regard missiles as an admission of poor aim.",
 			"tags": [
 				"energy",
 				"range"
@@ -5945,7 +5937,7 @@
 					}
 				]
 			},
-			"flavour": "Diktat burn tables treat every unit of fuel aboard as state property on loan. Repayment is expected in full.",
+			"flavour": "Diktat burn tables treat every unit of fuel aboard as state property on loan.",
 			"tags": [
 				"fuel",
 				"campaign_only",
@@ -5987,7 +5979,7 @@
 					}
 				]
 			},
-			"flavour": "A standing decree of the Supreme Executor names retreat as treason. It has no provision for appeal.",
+			"flavour": "A standing decree of the Supreme Executor names retreat as treason.",
 			"tags": [
 				"damage",
 				"damage_taken"
@@ -6012,7 +6004,7 @@
 					}
 				]
 			},
-			"flavour": "Diktat warships broadcast the Supreme Executor's addresses on open channels as they close, at a volume the comm filter can't fully block. Sindrian citizens are required to listen to the end.",
+			"flavour": "Diktat warships close with the Supreme Executor's addresses blaring on every open channel.",
 			"tags": [
 				"fleet_support",
 				"aura"
@@ -6165,8 +6157,8 @@
 					}
 				]
 			},
-			"flavour": "Pirate captains who joined the crew drill the habits that make freebooters so dangerous up close: charge in, fire everything and count the casualties later. They rarely do the counting.",
-			"flavourAutomated": "The ship's core logs every fight it sees freebooters win up close: charge in, fire everything and count the casualties later. It copies the first two steps exactly. It always does the counting.",
+			"flavour": "Freebooters are not known to be calm and calculating.",
+			"flavourAutomated": "Cold AI cores emulate freebooter behavior with more efficacy than they ever could.",
 			"tags": [
 				"damage"
 			]
@@ -6275,8 +6267,8 @@
 			"exclusiveHullMods": [
 				"nightcrosstargeting"
 			],
-			"flavour": "Nightcross Armory fits its dynamic coils to almost every hull it builds and never sells them on their own, so the crew pulls a set from a boarded Nightcross wreck. The warranty, naturally, does not cover third-party installation.",
-			"flavourAutomated": "Nightcross Armory fits its dynamic coils to almost every hull it builds and never sells them on their own, so the refit crew pulls a set from a boarded Nightcross wreck. The warranty, naturally, does not cover third-party installation, least of all into a machine.",
+			"flavour": "The dynamic coils come out of an NCA wreck still wrapped in the company's tamper seals. Engineering spends most of a week working out which leads carry power and which only carry the Nightcross logo.",
+			"flavourAutomated": "The dynamic coils come out of an NCA wreck still wrapped in the company's tamper seals. The ship's core maps which leads carry power and which only carry the Nightcross logo, and the refit crew wires them to its map.",
 			"tags": [
 				"energy",
 				"rate_of_fire",
@@ -6339,8 +6331,8 @@
 					}
 				]
 			},
-			"flavour": "Nightcross Restricted Hardlight Rifles, looted from a hidden NCA research outpost, keep count of every hit they land on a target, and the crew learns to port that counter into this carrier's wing datalink.",
-			"flavourAutomated": "Nightcross Restricted Hardlight Rifles, looted from a hidden NCA research outpost, keep count of every hit they land on a target. The ship's core reads the counter's firmware and ports it into its own wing datalink.",
+			"flavour": "Nightcross Restricted Hardlight Rifles, looted from a hidden NCA research outpost, teach the crew how to slave delta cores to each strike craft, keeping their target's weaknesses exposed to the entire wing.",
+			"flavourAutomated": "Nightcross Restricted Hardlight Rifles, looted from a hidden NCA research outpost, teach the refit crew how to slave delta cores to each strike craft, keeping their target's weaknesses exposed to the entire wing.",
 			"tags": [
 				"strikecraft",
 				"damage",
@@ -6375,8 +6367,8 @@
 					}
 				]
 			},
-			"flavour": "Tri-Tachyon's phase labs learned to lock the coils of a strike craft wing into one shared state, so a hit on one craft bleeds through p-space into the whole wing. A defector from those labs, smuggled out at no small cost, walks the crew through retuning this carrier's strike craft coils to the same entangled frequency.",
-			"flavourAutomated": "Tri-Tachyon's phase labs learned to lock the coils of a strike craft wing into one shared state, so a hit on one craft bleeds through p-space into the whole wing. A defector from those labs, smuggled out at no small cost, walks the refit crew through retuning this carrier's strike craft coils to the same entangled frequency.",
+			"flavour": "Tri-Tachyon's phase labs entangle a whole wing's coils into one shared state.",
+			"flavourAutomated": "Tri-Tachyon's phase labs entangle a whole wing's coils into one shared state.",
 			"tags": [
 				"strikecraft",
 				"damage_taken",
@@ -6402,8 +6394,8 @@
 					}
 				]
 			},
-			"flavour": "The wreck of an NCA Occator still holds the delta-level coordinator that once steered its repair drones between damaged hulls. The crew wires it into this ship's damage-control network, teaching it to send work teams and drones across to patch the armor of nearby allies in the middle of a battle.",
-			"flavourAutomated": "The wreck of an NCA Occator still holds the delta-level coordinator that once steered its repair drones between damaged hulls. Wired into this ship's damage-control network, it sends the ship's drones across to patch the armor of nearby allies in the middle of a battle.",
+			"flavour": "The wreck of an NCA Occator holds the delta-level coordinator that once steered its repair drones between damaged hulls. The crew wires it into the ship's damage-control network, drones and all.",
+			"flavourAutomated": "The wreck of an NCA Occator holds the delta-level coordinator that once steered its repair drones between damaged hulls. The refit crew wires it into the ship's damage-control network, drones and all.",
 			"tags": [
 				"armour",
 				"repair",
@@ -6448,8 +6440,8 @@
 			"phantomHullMods": [
 				"na_plasmaaggregator"
 			],
-			"flavour": "Nightcross techs pool the stray plasma from a ship's synergy mounts into one aggregator and feed it back to the guns. The crew copies the layout from a captured NCA refit manual, which lists it as a standard feature and prices it as an option.",
-			"flavourAutomated": "Nightcross techs pool the stray plasma from a ship's synergy mounts into one aggregator and feed it back to the guns. The refit crew copies the layout from a captured NCA refit manual, which lists it as a standard feature and prices it as an option.",
+			"flavour": "Nightcross techs pool the stray plasma from a ship's synergy mounts into one aggregator and feed it back to the guns. The crew copies the layout from a captured NCA refit manual.",
+			"flavourAutomated": "Nightcross techs pool the stray plasma from a ship's synergy mounts into one aggregator and feed it back to the guns. The refit crew copies the layout from a captured NCA refit manual.",
 			"tags": [
 				"rate_of_fire",
 				"flux"
@@ -6484,8 +6476,8 @@
 			"phantomHullMods": [
 				"na_superconductingconduits"
 			],
-			"flavour": "Superconducting cable from a wrecked Nightcross missile tender carries charge to the launchers with almost no loss, and the crew rewires this ship's missile and synergy mounts with it. There is never quite enough cable to go around.",
-			"flavourAutomated": "Superconducting cable from a wrecked Nightcross missile tender carries charge to the launchers with almost no loss, and the refit crew rewires this ship's missile and synergy mounts with it. There is never quite enough cable to go around.",
+			"flavour": "Superconducting cable off a Nightcross missile tender goes to the launchers first.",
+			"flavourAutomated": "The refit crew strips superconducting cable from a Nightcross missile tender, launchers first.",
 			"tags": [
 				"missile",
 				"rate_of_fire",
@@ -6539,8 +6531,8 @@
 			"phantomHullMods": [
 				"na_energizedarmor"
 			],
-			"flavour": "Nightcross Armory threads hardlight cells through the plating of its frontline hulls, so the flux a ship takes on is stored in its armor instead. The crew lifts a set from an NCA test hull, warning labels included.",
-			"flavourAutomated": "Nightcross Armory threads hardlight cells through the plating of its frontline hulls, so the flux a ship takes on is stored in its armor instead. The refit crew lifts a set from an NCA test hull, warning labels included.",
+			"flavour": "Nightcross Armory threads hardlight cells through the plating of its frontline hulls to store the hard flux a ship builds up. The crew lifts a set from an NCA test hull.",
+			"flavourAutomated": "Nightcross Armory threads hardlight cells through the plating of its frontline hulls to store the hard flux a ship builds up. The refit crew lifts a set from an NCA test hull.",
 			"tags": [
 				"armour",
 				"damage_taken",
@@ -6570,8 +6562,8 @@
 					}
 				]
 			},
-			"flavour": "Every League member world sends its own carrier detachment to a joint fleet, and the League's flight doctrine makes them fly as one: a bomber from one world takes orders from a flight lead from another. Pilots from rival worlds fly together mostly so each can report on the other.",
-			"flavourAutomated": "Every League member world sends its own carrier detachment to a joint fleet, and the League's flight doctrine makes them fly as one. The ship's core records the doctrine from joint fleet comm traffic and flies its own wings by it. It has no rival world to report back to.",
+			"flavour": "Every League member world sends its own carrier detachment to a joint fleet, and the League's flight doctrine has a bomber from one world taking orders from a flight lead from another.",
+			"flavourAutomated": "Every League member world sends its own carrier detachment to a joint fleet, and the League's flight doctrine has a bomber from one world taking orders from a flight lead from another. The ship's core reconstructed the doctrine from joint fleet comm traffic.",
 			"todo": "Prototype: wings never grow beyond their normal size; copies are retrained from the wing's own natives, and a copy lost or sent to rearm comes back when the host bay rebuilds a native that is retrained into it. Still to check in game: rearm cycles of copies and the replacement rate during long fights.",
 			"tags": [
 				"strikecraft",
@@ -6915,8 +6907,8 @@
 			"exclusiveHullMods": [
 				"rat_exogrid"
 			],
-			"flavour": "Under Exo-Tech instruction, the crew splices phase-coil components into the ship's power lattice, fusing it with the flux grid the way Exo-Tech builds its own hulls.",
-			"flavourAutomated": "Under Exo-Tech instruction, the refit crew splices phase-coil components into the ship's power lattice, fusing it with the flux grid the way Exo-Tech builds its own hulls.",
+			"flavour": "Under Exo-Tech instruction, the crew splices phase-coil components into the ship's power lattice, fusing it with the flux grid into something close to the exo-grid of an Arkas.",
+			"flavourAutomated": "Under Exo-Tech instruction, the refit crew splices phase-coil components into the ship's power lattice, fusing it with the flux grid into something close to the exo-grid of an Arkas.",
 			"tags": [
 				"mobility",
 				"sensors",
@@ -6951,8 +6943,8 @@
 					}
 				]
 			},
-			"flavour": "Exo-Tech technicians teach the crew to retune the phase coils to their own tolerances, which are tighter than anything the coils were built for.",
-			"flavourAutomated": "Exo-Tech technicians teach the refit crew to retune the phase coils to their own tolerances, which are tighter than anything the coils were built for.",
+			"flavour": "The crew retunes the phase coils to Exo-Tech's own tolerances, which are tighter than anything the coils were built for.",
+			"flavourAutomated": "The refit crew retunes the phase coils to Exo-Tech's own tolerances, which are tighter than anything the coils were built for.",
 			"tags": [
 				"phase",
 				"flux",
@@ -6987,8 +6979,8 @@
 					}
 				]
 			},
-			"flavour": "An Exo-Tech armorer shows the crew how to route the ammunition feeders through the phase coils, so the magazines keep filling while the ship is out of normal space.",
-			"flavourAutomated": "An Exo-Tech armorer shows the refit crew how to route the ammunition feeders through the phase coils, so the magazines keep filling while the ship is out of normal space.",
+			"flavour": "The ammunition feeders run through the phase coils, a routing the crew picked up from an Exo-Tech armorer.",
+			"flavourAutomated": "The ammunition feeders run through the phase coils, a routing the refit crew picked up from an Exo-Tech armorer.",
 			"tags": [
 				"phase",
 				"ammo",
@@ -7034,8 +7026,8 @@
 			"exclusiveHullMods": [
 				"rat_hypatia_hullmod"
 			],
-			"flavour": "Exo-Tech engineers walk the crew through scaling down the Hypatia's warp field to wrap the energy mounts. It was not designed to be scaled down.",
-			"flavourAutomated": "Exo-Tech engineers walk the refit crew through scaling down the Hypatia's warp field to wrap the energy mounts. It was not designed to be scaled down.",
+			"flavour": "Exo-Tech shrinks a Hypatia's warp field until it wraps the energy mounts.",
+			"flavourAutomated": "Exo-Tech shrinks a Hypatia's warp field until it wraps the energy mounts.",
 			"tags": [
 				"energy",
 				"damage",
@@ -7118,8 +7110,6 @@
 				"rat_seraphs_grace",
 				"rat_raphaels_grace"
 			],
-			"flavour": "Having taken apart enough Seraph hulls to see how they feed on their own wounds, the crew rewires the ship to do the same. The shield emitters were never built for that load.",
-			"flavourAutomated": "Having taken apart enough Seraph hulls to see how they feed on their own wounds, the refit crew rewires the ship to do the same. The shield emitters were never built for that load.",
 			"tags": [
 				"damage_taken",
 				"mobility",
@@ -7178,8 +7168,6 @@
 			"exclusiveHullMods": [
 				"rat_abyssal_grid"
 			],
-			"flavour": "Picking apart the power grids of abyssal drone wrecks, the crew works out how their couplings survive the storms of abyssal hyperspace and rebuilds the ship's energy mounts to match.",
-			"flavourAutomated": "Picking apart the power grids of abyssal drone wrecks, the refit crew works out how their couplings survive the storms of abyssal hyperspace and rebuilds the ship's energy mounts to match.",
 			"tags": [
 				"energy",
 				"range",
@@ -7245,7 +7233,6 @@
 				"itemId": "rat_abyssal_matter",
 				"quantity": 25
 			},
-			"flavour": "Code pulled from a dissected Seraph core, pieced back together and patched into the damage-control software. It mends the ship on what the guns take from others.",
 			"tags": [
 				"repair",
 				"damage",
@@ -7280,7 +7267,7 @@
 			"phantomHullMods": [
 				"fragment_swarm"
 			],
-			"flavour": "A fabricator pulled from a Threat wreck still builds fragments when it is fed. Seated in the hull, it keeps a swarm of them roiling around the ship to feed fragment weapons.",
+			"flavour": "A fabricator pulled from a Threat wreck builds fragments whenever it is fed. Seated in the hull, it keeps a swarm of them roiling around the ship.",
 			"tags": [
 				"weapon",
 				"req_non_phase_hull"
@@ -7319,7 +7306,7 @@
 			"phantomHullMods": [
 				"secondary_fabricator"
 			],
-			"flavour": "A second Threat fabricator wired in beside the first replaces fragments as fast as the fighting destroys them.",
+			"flavour": "Another fabricator from a Threat wreck, wired in beside the first on the same forge-stock feed.",
 			"tags": [
 				"weapon"
 			]
@@ -7357,7 +7344,7 @@
 			"phantomHullMods": [
 				"fragment_coordinator"
 			],
-			"flavour": "Processing units taken from Threat wrecks let the ship's swarm hold together in far greater numbers.",
+			"flavour": "A rack of Threat processing units keeps the swarm in formation.",
 			"tags": [
 				"weapon"
 			]
@@ -7665,8 +7652,8 @@
 			"exclusiveHullMods": [
 				"rat_abyssal_core"
 			],
-			"flavour": "After long hours with a recovered Chronos core, the crew decodes how it times its own systems and rewrites the ship system's control loop to match, cycling it faster than its makers ever intended.",
-			"flavourAutomated": "Linked to a recovered Chronos core, the ship's core logs how it times its own systems and rewrites the ship system's control loop to match, cycling it faster than its makers ever intended.",
+			"flavour": "After long hours with a recovered Chronos core, the crew decodes how it times its own systems and rewrites the ship system's control loop to match.",
+			"flavourAutomated": "Linked to a recovered Chronos core, the ship's core copies its timing cycle by cycle.",
 			"tags": [
 				"ship_system"
 			]
@@ -8952,7 +8939,6 @@
 					"magnitude": 5
 				}
 			],
-			"flavour": "Capacitor banks rewound to Tri-Tachyon specifications put more charge behind every hit. The specifications were not for sale, strictly speaking.",
 			"todo": "Needs an icon.",
 			"tags": [
 				"emp",
@@ -9021,7 +9007,7 @@
 					}
 				]
 			},
-			"flavour": "Remnant battlegroups keep station through relay protocols that are only dimly understood. The recovered fragment has never stopped transmitting.",
+			"flavour": "Remnant battlegroups keep station through relay protocols that are only dimly understood.",
 			"todo": "Needs an icon.",
 			"tags": [
 				"high_tech",
@@ -9039,7 +9025,6 @@
 					"magnitude": 10
 				}
 			],
-			"flavour": "Flux lattices stripped from Remnant drones are a generation ahead of anything in the Tri-Tachyon catalogue. Tri-Tachyon is said to disagree.",
 			"tags": [
 				"high_tech"
 			]
@@ -9071,7 +9056,7 @@
 					}
 				]
 			},
-			"flavour": "Remnant drones match each round to whatever it is about to hit.",
+			"flavour": "Remnant drones match each round to whatever they calculate it is about to hit.",
 			"todo": "Needs an icon.",
 			"tags": [
 				"kinetic",
@@ -9117,7 +9102,6 @@
 				"beam_weapon_damage",
 				"non_beam_energy_weapon_damage"
 			],
-			"flavour": "Emitter coils salvaged from Remnant wrecks can be wound for a steady beam or a hard pulse, but not both. Remnant drones never seem to need the choice.",
 			"tags": [
 				"beam",
 				"non_beam_energy",
@@ -9187,7 +9171,6 @@
 					"magnitude": -5
 				}
 			],
-			"flavour": "Phase coil primers trimmed to corporate tolerances draw less flux to engage. Tolerances that tight were never meant for a field refit.",
 			"todo": "Needs an icon.",
 			"tags": [
 				"phase",
@@ -9236,7 +9219,6 @@
 					"magnitude": -5
 				}
 			],
-			"flavour": "Coil discharge cycles shortened to a corporate maintenance bulletin leave the phase cloak ready again sooner. A later issue of the bulletin advises against it.",
 			"todo": "Needs an icon.",
 			"tags": [
 				"phase",
@@ -9266,7 +9248,7 @@
 					}
 				]
 			},
-			"flavour": "A phase coil dropped into p-space too sharply leaves an echo of the hull behind. Enemy gunners rarely tell the difference.",
+			"flavour": "A phase coil dropped into p-space too sharply leaves an echo of the hull behind.",
 			"todo": "Needs an icon.",
 			"tags": [
 				"phase",
@@ -9474,8 +9456,8 @@
 			"phantomHullMods": [
 				"rugged"
 			],
-			"flavour": "Stripping a Bastillon wreck shows the crew why Domain war drones keep fighting long after they should have broken apart: every strut is doubled, and nothing vital sits where a single hit can reach it. The crew learns to rebuild a frame the same way.",
-			"flavourAutomated": "The ship's core indexes the frame of a Bastillon wreck strut by strut and records which doubled members kept it fighting after the hits that should have broken it. The refit crew learns to rebuild a frame to match the index.",
+			"flavour": "The Domain built its war drones to be wrecked, salvaged and flown again.",
+			"flavourAutomated": "The Domain built its war drones to be wrecked, salvaged and flown again.",
 			"tags": [
 				"d_mods",
 				"salvage"
@@ -9500,8 +9482,8 @@
 					}
 				]
 			},
-			"flavour": "The derelict drones still on patrol have flown countless cycles on patchwork and failing parts. Copying how their maintenance routines route around each broken system, the crew learns to field a worn ship with far less ceremony.",
-			"flavourAutomated": "The ship's core logs the maintenance routines recovered from a drone that has flown countless cycles on failing parts, and indexes how each one routes around a broken system. It indexes the routines for its own systems without comment.",
+			"flavour": "The Domain's drones never got word of the Collapse.",
+			"flavourAutomated": "The Domain's drones never got word of the Collapse.",
 			"tags": [
 				"d_mods",
 				"logistics"
@@ -9559,8 +9541,8 @@
 					}
 				]
 			},
-			"flavour": "Stripping the autoforge of a drifting survey mothership teaches the crew how it builds the small drones that once guarded it, and how to keep a smaller forge running aboard a warship.",
-			"flavourAutomated": "The ship's core indexes the build queue of an autoforge salvaged from a survey mothership and finds the escort drones still listed first. It leaves the order unchanged.",
+			"flavour": "Survey motherships built their own escorts. Fitting a scaled-down autoforge inside a warship costs the engineers a cargo bay and most of a refit, and the first batch of drones comes out with misaligned thruster nozzles.",
+			"flavourAutomated": "The refit crew cuts a working autoforge out of a survey mothership hulk and scales it down for the ship. The core reads its build queue and runs the first entry: escort drones.",
 			"tags": [
 				"strikecraft",
 				"point_defense"
@@ -9585,8 +9567,8 @@
 					}
 				]
 			},
-			"flavour": "A survey mothership's autoforge was built to feed itself from whatever it found. Studying one, the crew learns to break wrecks down into the supplies a fleet runs on.",
-			"flavourAutomated": "The ship's core records the feedstock tables of a survey mothership's autoforge and indexes which parts of a wreck become which supplies.",
+			"flavour": "Survey motherships fed their autoforges on asteroid rubble cut loose by mining blasters. A wreck, the salvage chief points out, is richer feedstock than any rock.",
+			"flavourAutomated": "A survey mothership's autoforge sorts its feedstock by mass and composition. The ship's core applies the same tables to wrecks.",
 			"tags": [
 				"supplies",
 				"salvage",
@@ -9617,8 +9599,8 @@
 					}
 				]
 			},
-			"flavour": "Sentry drones carry a sealed second rack behind the first, opened only once the first runs empty. The crew copies the layout from a wreck and learns where to find the room for it.",
-			"flavourAutomated": "The ship's core logs the sealed second rack of a Sentry drone and the moment the drone starts feeding from it. The refit crew learns to build the same rack.",
+			"flavour": "The Sentry gave thinly stretched frontier patrols cheap fire support, and its hull carries missiles wherever a crewed ship would put bunks. The quartermaster gives up a storage deck for the ship's copy of its sealed reserve rack.",
+			"flavourAutomated": "The ship's core logs the sealed second rack of a Sentry drone and the moment the drone starts feeding from it. The refit crew builds the same rack behind the ship's launchers.",
 			"tags": [
 				"missile",
 				"ammo",
@@ -9660,8 +9642,8 @@
 					}
 				]
 			},
-			"flavour": "A Defender drone fires its flares without waiting for an order: its sensors spot an incoming missile and the bays answer. The crew rebuilds the trigger circuit from a wreck and learns to wire it to a ship's own launchers.",
-			"flavourAutomated": "The ship's core records how a Defender drone's sensors trigger its flare bays the moment a missile locks on, with no order in between. It indexes the circuit for its own launchers.",
+			"flavour": "A Defender drone fires its flares without waiting for an order: its sensors spot an incoming missile and the bays answer. The crew rebuilds the trigger circuit from a wreck and wires it into the ship's own launchers.",
+			"flavourAutomated": "The core copied a Defender's flare trigger from wreck logs. The refit crew fits matching bays.",
 			"tags": [
 				"defence",
 				"point_defense"
@@ -9686,8 +9668,8 @@
 					}
 				]
 			},
-			"flavour": "Drones launched from a survey mothership share its targeting data from the moment they clear the bay. The crew rebuilds the uplink from a drifting hulk and learns to patch a carrier's strike craft into it.",
-			"flavourAutomated": "The ship's core logs the uplink a survey mothership keeps with its drones and records that they share its targeting data from launch. It indexes the link for its own strike craft.",
+			"flavour": "A survey mothership runs every drone it launches as part of its own hull, on one sensor picture and one set of fire solutions. The crew traces the uplink through a hulk's sensor mast and wires it into the ship's flight deck.",
+			"flavourAutomated": "A survey mothership runs its drones as part of its own hull. The ship's core extracts the uplink protocol from a hulk's sensor mast and extends it to the ship's strike craft, and the refit crew wires the flight deck to carry it.",
 			"tags": [
 				"strikecraft",
 				"damage",
@@ -9732,8 +9714,8 @@
 			"phantomHullMods": [
 				"mhmods_antiarmorgammunition"
 			],
-			"flavour": "The crew loads the magazines with hardened penetrator rounds that bite deep into armor. Against shields they splash a little thinner.",
-			"flavourAutomated": "The ship's core logs which rounds broke through enemy plating and loads only those. Weaker shield hits it records as an acceptable loss.",
+			"flavour": "Hardened penetrator rounds that bite deep into armor and splash a little thinner against shields.",
+			"flavourAutomated": "Hardened penetrator rounds that bite deep into armor and splash a little thinner against shields.",
 			"tags": [
 				"damage"
 			]
@@ -9767,8 +9749,8 @@
 			"phantomHullMods": [
 				"mhmods_particleaccelerator"
 			],
-			"flavour": "The crew wraps the barrels and emitters in salvaged accelerator rings, so every shot leaves faster than its specs allow.",
-			"flavourAutomated": "The ship's core retunes its own barrel coils between volleys and records the travel time each shot loses.",
+			"flavour": "Salvaged accelerator rings, wrapped around every barrel and emitter aboard.",
+			"flavourAutomated": "Salvaged accelerator rings, wrapped around every barrel and emitter aboard.",
 			"tags": [
 				"weapon"
 			]
@@ -9874,8 +9856,8 @@
 			"phantomHullMods": [
 				"mhmods_splitChamber"
 			],
-			"flavour": "The crew splits every firing chamber in two, so the guns fire far more often with less behind each shot. The gunners say it sounds like rain on a hull.",
-			"flavourAutomated": "The ship's core divides its firing chambers and cycles them in turn. It records that each shot lands softer and that there are many more of them.",
+			"flavour": "Every firing chamber is split down the middle and fed alternately. Gunners say it sounds like Jangala rain on a hull.",
+			"flavourAutomated": "Every firing chamber is split down the middle and fed alternately. Gunners say it sounds like Jangala rain on a hull.",
 			"tags": [
 				"ballistic",
 				"energy",
@@ -9927,8 +9909,8 @@
 			"phantomHullMods": [
 				"mhmods_weaponinhibitor"
 			],
-			"flavour": "The crew fits inhibitors to the ballistic mounts that throttle each shot's charge, giving up some punch and pace for a cooler flux grid.",
-			"flavourAutomated": "The ship's core throttles its own ballistic mounts and logs the flux each weaker shot saves.",
+			"flavour": "Governor blocks out of a civilian mass driver, adapted to cap the power draw on every ballistic mount.",
+			"flavourAutomated": "Governor blocks out of a civilian mass driver, adapted to cap the power draw on every ballistic mount.",
 			"tags": [
 				"ballistic",
 				"flux"
@@ -9971,8 +9953,8 @@
 			"phantomHullMods": [
 				"mhmods_stiffMounts"
 			],
-			"flavour": "The crew welds extra bracing onto every mount until the guns barely kick. They also turn slower, which the gunners mention often.",
-			"flavourAutomated": "The ship's core braces its mounts rigidly and measures the tighter groupings. It notes the slower traverse and keeps the bracing.",
+			"flavour": "Extra bracing welded onto every mount until the guns barely kick.",
+			"flavourAutomated": "Extra bracing welded onto every mount until the guns barely kick.",
 			"tags": [
 				"weapon"
 			]
@@ -10022,8 +10004,8 @@
 			"phantomHullMods": [
 				"mhmods_reloader"
 			],
-			"flavour": "The crew runs faster feed lines from the ammo stores to the guns, so magazines refill sooner between bursts.",
-			"flavourAutomated": "The ship's core reroutes its own feed lines and times every refill to the cycle of its guns.",
+			"flavour": "Wider feed lines from the ammunition stores, with an extra loader motor on every gun.",
+			"flavourAutomated": "Wider feed lines from the ammunition stores, with an extra loader motor on every gun.",
 			"tags": [
 				"ammo"
 			]
@@ -10065,8 +10047,8 @@
 			"phantomHullMods": [
 				"mhmods_fluxoverdrive"
 			],
-			"flavour": "The crew bypasses the regulators on the weapon capacitors. The hotter the flux grid runs, the harder the guns hit and the more each shot costs.",
-			"flavourAutomated": "The ship's core strips the regulators from its weapon capacitors and records how its guns hit harder as its grid heats.",
+			"flavour": "Jumper cables bridge the regulators on every weapon capacitor. The engineers have labeled each one DO NOT REMOVE.",
+			"flavourAutomated": "Jumper cables bridge the regulators on every weapon capacitor, laid in by the refit crew. The core balances the increased cost with terrifying efficiency.",
 			"tags": [
 				"ballistic",
 				"energy",
@@ -10111,8 +10093,8 @@
 			"phantomHullMods": [
 				"mhmods_voltageregulationsystem"
 			],
-			"flavour": "The crew installs voltage regulators on the beam emitters. The beams run cooler but lose some of their reach.",
-			"flavourAutomated": "The ship's core regulates the voltage of its beam emitters and logs the flux saved against the reach lost.",
+			"flavour": "Regulators from a mining platform's cutting lasers, wired into every beam emitter.",
+			"flavourAutomated": "Regulators from a mining platform's cutting lasers, wired into every beam emitter.",
 			"tags": [
 				"beam",
 				"flux"
@@ -10147,8 +10129,8 @@
 			"phantomHullMods": [
 				"mhmods_hardlightFocus"
 			],
-			"flavour": "The crew shortens every beam's focus and pours the spare energy into a tighter, hotter lance. The longest beams gain the most from it.",
-			"flavourAutomated": "The ship's core shortens the focus of its beams and measures the heat they gain at close range.",
+			"flavour": "Focusing lenses reground by hand for a shorter, hotter lance.",
+			"flavourAutomated": "Lenses reground by the refit crew to the core's specification, for a short, hot lance.",
 			"tags": [
 				"beam",
 				"damage",
@@ -10216,8 +10198,8 @@
 			"phantomHullMods": [
 				"mhmods_torpedospec"
 			],
-			"flavour": "The crew packs the missiles with bigger motors and heavier casings. They fly fast and take more to shoot down, but they turn like bricks.",
-			"flavourAutomated": "The ship's core refits its missiles for speed and toughness and records the turning they give up.",
+			"flavour": "Bigger motors and heavier casings on every missile aboard. They turn like bricks.",
+			"flavourAutomated": "The refit crew fits bigger motors and heavier casings. The core recomputes guidance for the mass.",
 			"tags": [
 				"missile",
 				"req_missile"
@@ -10259,7 +10241,7 @@
 				"MHMods_prefabricator"
 			],
 			"flavour": "The crew fills every spare corridor with prefabricated missiles before deployment and tears out the reload machinery to make room for more.",
-			"flavourAutomated": "The ship's core prefabricates missiles before each battle and stacks them wherever its hull has space. It records no plan to reload.",
+			"flavourAutomated": "The ship's core prefabricates missiles before each battle and stacks them wherever its hull has space.",
 			"tags": [
 				"missile",
 				"ammo",
@@ -10303,8 +10285,8 @@
 			"phantomHullMods": [
 				"mhmods_fluxgenerator"
 			],
-			"flavour": "The crew wires a small generator straight into the flux grid to keep the capacitors charged, and tells the engines to ignore it.",
-			"flavourAutomated": "The ship's core feeds a generator into its own grid and logs that its engines run as if the grid were empty.",
+			"flavour": "A good spacer will make use of anything - including spare flux.",
+			"flavourAutomated": "A good spacer will make use of anything - including spare flux.",
 			"tags": [
 				"flux",
 				"mobility"
@@ -10365,8 +10347,8 @@
 			"phantomHullMods": [
 				"mhmods_fluxbooster"
 			],
-			"flavour": "The crew routes the vents through the thrusters, so every vent kicks the ship forward. The fuller the grid when venting starts, the harder the kick.",
-			"flavourAutomated": "The ship's core vents its flux through its own thrusters and records the push each vent gives.",
+			"flavour": "Vent ducts spliced into the main thruster bells.",
+			"flavourAutomated": "Vent ducts spliced into the main thruster bells.",
 			"tags": [
 				"flux",
 				"mobility"
@@ -10405,8 +10387,8 @@
 			"phantomHullMods": [
 				"mhmods_emergencyventingsystem"
 			],
-			"flavour": "The crew wires an emergency trigger into the overload breakers that cuts long overloads short and throws the vents open the moment the grid recovers.",
-			"flavourAutomated": "The ship's core cuts its own overloads short and vents as soon as they end. It records no reason to wait.",
+			"flavour": "An emergency trigger wired into the overload breakers, set to throw the vents open the moment the grid recovers.",
+			"flavourAutomated": "Subroutines that have the ship's core cut its own overloads short and start venting the moment it can.",
 			"tags": [
 				"flux"
 			]
@@ -10444,8 +10426,8 @@
 			"phantomHullMods": [
 				"mhmods_hyperengineupgrade"
 			],
-			"flavour": "The crew retunes the engines to burn far hotter while the flux grid is quiet. Slow hulls gain the most from it.",
-			"flavourAutomated": "The ship's core overdrives its engines whenever its grid is quiet and logs the most speed gained on slow hulls.",
+			"flavour": "Engine burners rebored and retuned to run hot whenever the reactor has power to spare. The drive techs keep the coolant pumps on manual.",
+			"flavourAutomated": "Burners rebored by the refit crew. The core opens them up whenever the flux grid reads quiet.",
 			"tags": [
 				"mobility"
 			]
@@ -10483,8 +10465,8 @@
 			"phantomHullMods": [
 				"mhmods_unstableshields"
 			],
-			"flavour": "The crew overcharges the shield emitters for a stronger field. Held up too long, the field starts to buckle.",
-			"flavourAutomated": "The ship's core overcharges its shield emitters and logs how long the field holds before it destabilises.",
+			"flavour": "The crew overcharges the shield emitters. Held up too long, the field starts to buckle.",
+			"flavourAutomated": "The crew overcharges the shield emitters. Held up too long, the field starts to buckle.",
 			"tags": [
 				"shield",
 				"req_shields"
@@ -10527,8 +10509,8 @@
 			"phantomHullMods": [
 				"mhmods_integratedarmor"
 			],
-			"flavour": "The crew welds the armor plates into one continuous shell. It is thinner overall, but no hit finds a bare seam.",
-			"flavourAutomated": "The ship's core fuses its plating into one continuous shell and records that it is thinner but has no weak seams.",
+			"flavour": "The crew welds the armor plates into a continuous shell, shaving them thin enough to bend around the hull.",
+			"flavourAutomated": "The refit crew welds the armor plates into a continuous shell. The ship's core runs impact models against it and finds no seam to target.",
 			"tags": [
 				"armour"
 			]
@@ -10580,8 +10562,8 @@
 			"phantomHullMods": [
 				"mhmods_hullfoam"
 			],
-			"flavour": "The crew fills the inner hull with tanks of quick-setting foam that seal breaches during battle, until the tanks run dry.",
-			"flavourAutomated": "The ship's core seals its own breaches with quick-setting foam and rations the tanks as they empty.",
+			"flavour": "Tanks of quick-setting foam plumbed through the inner hull, sealing breaches until they run dry.",
+			"flavourAutomated": "Foam tanks plumbed by the refit crew, which the core applies precisely to fill any breaches.",
 			"tags": [
 				"hull",
 				"repair"
@@ -12632,7 +12614,7 @@
 					}
 				]
 			},
-			"flavour": "Hegemony flagships carry broadcast arrays built to reach an entire battle line. One pulled from a scrapped Onslaught fits along the ship's spine after a long argument with the bulkheads. Its maintenance manual runs to four volumes, three of them requisition forms.",
+			"flavour": "The array from a scrapped Onslaught's command deck, threaded down the ship's spine with bulkheads cut away along its length to let it through.",
 			"tags": [
 				"fleet_support",
 				"aura"
@@ -12665,7 +12647,7 @@
 					}
 				]
 			},
-			"flavour": "Tri-Tachyon schematics wall off a slice of the flux banks for each projector, so no emitter draws more than its share. The partitions cost the projectors some of their reach. Tri-Tachyon licenses the schematics by the cycle.",
+			"flavour": "Tri-Tachyon schematics wall off a slice of the flux banks for each projector.",
 			"tags": [
 				"fleet_support",
 				"flux",
