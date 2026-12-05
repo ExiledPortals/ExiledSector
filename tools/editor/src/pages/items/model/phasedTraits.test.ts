@@ -10,7 +10,7 @@ function readData(...parts: string[]): string {
   return text.startsWith(String.fromCharCode(0xfeff)) ? text.slice(1) : text;
 }
 
-const HEADER = 'id,condition,weight,regions,anomalies,excludes,notes\n';
+const HEADER = 'id,condition,weight,regions,anomalies,guaranteed_regions,guaranteed_anomalies,excludes,notes\n';
 
 describe('phased planet traits', () => {
   it('saving the unchanged file reproduces it byte for byte', () => {
@@ -26,17 +26,18 @@ describe('phased planet traits', () => {
   });
 
   it('keeps an edited field and every other cell through a save', () => {
-    const model = parsePhasedTraitsCsv(`${HEADER}mantle,c_mantle,1,,neutron_star:10,furnace,"Leans, heavily"\n`);
+    const model = parsePhasedTraitsCsv(`${HEADER}mantle,c_mantle,1,,neutron_star:10,,neutron_star; pulsar,furnace,"Leans, heavily"\n`);
     model.traits[0].weight = '2';
     const saved = parsePhasedTraitsCsv(serializePhasedTraitsCsv(model)).traits[0];
     expect(saved.weight).toBe('2');
     expect(saved.anomalies).toBe('neutron_star:10');
+    expect(saved.guaranteedAnomalies).toBe('neutron_star; pulsar');
     expect(saved.notes).toBe('Leans, heavily');
   });
 
-  it('reports unknown conditions, bad multipliers and dangling exclusions', () => {
-    const traits = parsePhasedTraitsCsv(`${HEADER}mantle,c_missing,-1,furnace:x,,ghost,\n`).traits;
+  it('reports unknown conditions, bad multipliers, weighted guarantees and dangling exclusions', () => {
+    const traits = parsePhasedTraitsCsv(`${HEADER}mantle,c_missing,-1,furnace:x,,furnace:8,,ghost,\n`).traits;
     const issues = validatePhasedTraits(traits, new Set(['c_mantle']));
-    expect(issues).toHaveLength(4);
+    expect(issues).toHaveLength(5);
   });
 });

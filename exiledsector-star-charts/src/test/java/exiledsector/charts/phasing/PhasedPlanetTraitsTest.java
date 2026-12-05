@@ -26,6 +26,13 @@ class PhasedPlanetTraitsTest {
     private static final PhasedPlanetTrait FURNACE = new PhasedPlanetTrait("furnace", "c_furnace", 1f, Map.of("furnace", 8f, "frozen_fringe", 0f),
             Map.of(), Set.of());
     private static final PhasedPlanetTrait THROAT = new PhasedPlanetTrait("throat", "c_throat", 1f, Map.of(), Map.of(), Set.of());
+    private static final PhasedPlanetTrait NEUTRON_ONLY_MANTLE = new PhasedPlanetTrait("mantle", "c_mantle", 0f, Map.of(), Map.of(),
+            Set.of(), Set.of("neutron_star"), Set.of("furnace"));
+    private static final PhasedPlanetTrait FURNACE_ONLY_HEART = new PhasedPlanetTrait("furnace", "c_furnace", 0f, Map.of(), Map.of(),
+            Set.of("furnace"), Set.of(), Set.of());
+    private static final PhasedPlanetTrait FURNACE_ONLY_VENTS = new PhasedPlanetTrait("vents", "c_vents", 0f, Map.of(), Map.of(),
+            Set.of("furnace"), Set.of(), Set.of());
+    private static final List<String> THREE_PLANETS = List.of("planet_a", "planet_b", "planet_c");
 
     @AfterEach
     void tearDown() {
@@ -77,11 +84,70 @@ class PhasedPlanetTraitsTest {
         }
     }
 
+    private static long planetsWith(Map<String, List<String>> traitsByPlanet, String conditionId) {
+        return traitsByPlanet.values().stream().filter(traits -> traits.contains(conditionId)).count();
+    }
+
+    @Test
+    void aGuaranteedTraitIsOnOnePlanetOfEverySystemInItsBiome() {
+        PhasedPlanetTraits.use(List.of(FURNACE_ONLY_HEART, THROAT));
+        for (int seed = 0; seed < 50; seed++) {
+            Map<String, List<String>> traitsByPlanet = PhasedPlanetTraits.assign(THREE_PLANETS, 1, "furnace", List.of(), new Random(seed));
+
+            assertEquals(THREE_PLANETS, List.copyOf(traitsByPlanet.keySet()));
+            assertEquals(1, planetsWith(traitsByPlanet, "c_furnace"));
+        }
+    }
+
+    @Test
+    void anAnomalyGuaranteesItsTraitToo() {
+        PhasedPlanetTraits.use(List.of(NEUTRON_ONLY_MANTLE));
+
+        assertEquals(1, planetsWith(PhasedPlanetTraits.assign(THREE_PLANETS, 1, "normal", List.of("neutron_star"), new Random(4)), "c_mantle"));
+        assertEquals(0, planetsWith(PhasedPlanetTraits.assign(THREE_PLANETS, 15, "normal", List.of("black_hole"), new Random(4)), "c_mantle"));
+    }
+
+    @Test
+    void guaranteedTraitsGoOnDifferentPlanetsSoExclusionsNeverBlockThem() {
+        PhasedPlanetTraits.use(List.of(NEUTRON_ONLY_MANTLE, FURNACE_ONLY_HEART));
+        for (int seed = 0; seed < 50; seed++) {
+            Map<String, List<String>> traitsByPlanet = PhasedPlanetTraits.assign(List.of("planet_a", "planet_b"), 1, "furnace",
+                    List.of("neutron_star"), new Random(seed));
+
+            assertEquals(1, planetsWith(traitsByPlanet, "c_mantle"));
+            assertEquals(1, planetsWith(traitsByPlanet, "c_furnace"));
+            assertTrue(traitsByPlanet.values().stream().allMatch(traits -> traits.size() == 1));
+        }
+    }
+
+    @Test
+    void withMoreGuaranteesThanPlanetsTheyShareAPlanetUnlessTheyExcludeEachOther() {
+        PhasedPlanetTraits.use(List.of(FURNACE_ONLY_HEART, FURNACE_ONLY_VENTS));
+        assertEquals(Map.of("planet_a", List.of("c_furnace", "c_vents")),
+                PhasedPlanetTraits.assign(List.of("planet_a"), 1, "furnace", List.of(), new Random(1)));
+
+        PhasedPlanetTraits.use(List.of(NEUTRON_ONLY_MANTLE, FURNACE_ONLY_HEART));
+        assertEquals(Map.of("planet_a", List.of("c_mantle")),
+                PhasedPlanetTraits.assign(List.of("planet_a"), 1, "furnace", List.of("neutron_star"), new Random(1)));
+    }
+
+    @Test
+    void everyPlanetRollsItsOwnTraitsForTheTier() {
+        PhasedPlanetTraits.use(List.of(MANTLE, FURNACE, THROAT));
+        Map<String, List<String>> traitsByPlanet = PhasedPlanetTraits.assign(THREE_PLANETS, 12, "normal", List.of(), new Random(7));
+
+        for (List<String> traits : traitsByPlanet.values()) {
+            assertTrue(traits.size() >= 2 && traits.size() <= 3, traits.toString());
+            assertFalse(traits.contains("c_mantle") && traits.contains("c_furnace"));
+        }
+    }
+
     @Test
     void rowsAreReadWithTheirMultipliersAndExclusions() throws Exception {
         JSONArray rows = new JSONArray()
                 .put(new JSONObject().put("id", "mantle").put("condition", "c_mantle").put("weight", "2")
-                        .put("regions", "furnace:0").put("anomalies", "neutron_star:10; black_hole:3").put("excludes", "furnace; throat"))
+                        .put("regions", "furnace:0").put("anomalies", "neutron_star:10; black_hole:3").put("excludes", "furnace; throat")
+                        .put("guaranteed_regions", "frozen_fringe").put("guaranteed_anomalies", "neutron_star; pulsar"))
                 .put(new JSONObject().put("id", "ghost").put("condition", "c_missing").put("weight", "1"));
 
         List<String> problems = PhasedPlanetTraits.register(rows, "c_mantle"::equals);
@@ -92,6 +158,8 @@ class PhasedPlanetTraitsTest {
         assertEquals(Map.of("furnace", 0f), mantle.regionMultipliers());
         assertEquals(Map.of("neutron_star", 10f, "black_hole", 3f), mantle.anomalyMultipliers());
         assertEquals(Set.of("furnace", "throat"), mantle.excludes());
+        assertEquals(Set.of("frozen_fringe"), mantle.guaranteedRegions());
+        assertEquals(Set.of("neutron_star", "pulsar"), mantle.guaranteedAnomalies());
         assertEquals(1, problems.size());
     }
 

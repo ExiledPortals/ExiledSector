@@ -48,7 +48,7 @@ A planet is chosen inside a run, since that is the only time its system exists.
 - Locking records the planet in a pending lock (see Save footprint) and shows a confirmation with what the record holds. One lock at a time: locking another planet replaces it.
 - The lock holds only if the run closes with its objective done. `ChartRunCloser` turns a completed run's lock into a pull job and clears it on a failed run. This ties the reward to beating the system's boss.
 
-The record holds the planet type id, radius, name, its conditions, its texture when Unknown Skies replaced it, the source system's region, its anomalies, and the chart tier. The traits below are rolled when the lock is made, using the run's seeded random, so a save reload doesn't reroll them.
+The record holds the planet type id, radius, name, its conditions, its texture when Unknown Skies replaced it, the source system's region, its anomalies, and the chart tier. The traits below are rolled onto every lockable planet when the chart system is generated, using the run's seeded random, hidden until the planet is fully surveyed, and the lock copies the ones the planet carries. Runs generated before this change still roll them when the lock is made.
 
 ### The pull
 
@@ -60,7 +60,7 @@ The record holds the planet type id, radius, name, its conditions, its texture w
 
 ### Phased planet traits
 
-Every phased planet gets Phase-Displaced, which names where the planet came from and adds a small hazard rating. It also rolls extra traits: the number grows with the chart tier (0 to 1 at tiers 1 to 5, 1 to 2 at 6 to 10, 2 to 3 at 11 and up, placeholders). They are picked by weight from a new `data/config/exiledSector/phased_planet_traits.csv` (id, condition id, weight, region multipliers, anomaly multipliers, excludes), so the source system decides what a planet can bring back. Each trait is a market condition with its own plugin, in its own string catalogue, worded by `docs/tooltip_wording.md`.
+Every phased planet gets Phase-Displaced, which names where the planet came from and adds a small hazard rating. It also rolls extra traits: the number grows with the chart tier (0 to 1 at tiers 1 to 5, 1 to 2 at 6 to 10, 2 to 3 at 11 and up, placeholders). They are picked by weight from a new `data/config/exiledSector/phased_planet_traits.csv` (id, condition id, weight, region multipliers, anomaly multipliers, guaranteed regions, guaranteed anomalies, excludes), so the source system decides what a planet can bring back. A chart system whose region or anomaly a trait lists as guaranteed has at least one planet with that trait, each guaranteed trait on a different planet while there are enough, so players survey the system to find it. Each trait is a market condition with its own plugin, in its own string catalogue, worded by `docs/tooltip_wording.md`.
 
 First draft, all to be decided:
 
