@@ -16,6 +16,7 @@ import exiledsector.charts.content.ChartColonyItems;
 import exiledsector.charts.content.ChartFactions;
 import exiledsector.charts.content.ChartPois;
 import exiledsector.charts.effect.ChartEffects;
+import exiledsector.charts.effect.ChartEnemyAuras;
 import exiledsector.charts.effect.ChartNpcFocus;
 import exiledsector.charts.effect.ChartPrefixRewards;
 import exiledsector.charts.generation.ChartTiers;
@@ -110,6 +111,7 @@ public final class StarCharts {
         OfficerRanks.load();
         OfficerTurnTables.load();
         ChartNpcFocus.load();
+        ChartEnemyAuras.load();
         ChallengeLossScars.register();
         SkirmishRecords.register();
         AtlasTreeData.load();

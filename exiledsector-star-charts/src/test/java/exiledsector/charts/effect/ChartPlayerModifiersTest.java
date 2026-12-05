@@ -306,4 +306,25 @@ class ChartPlayerModifiersTest {
             when(stats.getMissileAmmoBonus()).thenReturn(missileAmmo);
         }
     }
+
+    @Test
+    void auraRollsReduceTheEffectAndAreaOfTheAurasOfShipsInYourFleet() {
+        ChartGenContext context = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_AURA_EFFECT_PERCENT, -40f),
+                new AppliedEffect(ChartModifier.CHART_AURA_AREA_OF_EFFECT_PERCENT, -30f)));
+        ChartPlayerModifiers.set(context.fleetStatMults(), playerFleet);
+        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
+        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
+        StatBonus effect = new StatBonus();
+        StatBonus area = new StatBonus();
+        when(stats.getFleetMember()).thenReturn(playerMember);
+        when(stats.getDynamic()).thenReturn(dynamic);
+        when(dynamic.getMod("exiledSector_auraEffectPercent")).thenReturn(effect);
+        when(dynamic.getMod("exiledSector_auraAreaOfEffectPercent")).thenReturn(area);
+
+        ChartPlayerModifiers.applyToShip(stats);
+
+        assertEquals(-40f, effect.getFlatBonus(), 0.001f);
+        assertEquals(-30f, area.getFlatBonus(), 0.001f);
+        assertTrue(ChartModifier.CHART_AURA_EFFECT_PERCENT.description(-40f).plain().contains("40% reduced effect"));
+    }
 }

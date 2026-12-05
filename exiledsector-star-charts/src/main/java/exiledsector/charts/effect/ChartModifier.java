@@ -13,6 +13,9 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.loot.DropType;
 import exiledsector.modifiers.ModifierEffect;
+import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
+import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 
 import java.util.List;
 
@@ -96,6 +99,14 @@ public enum ChartModifier implements ModifierEffect {
             return Translation.msg(baseKey).arg("value", Math.abs(magnitude)).styled();
         }
     },
+    CHART_ENEMY_CRITICAL_STRIKE_CHANCE_FLAT(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_FLAT),
+    CHART_ENEMY_CRITICAL_STRIKE_CHANCE_PERCENT(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_PERCENT),
+    CHART_ENEMY_CRITICAL_STRIKE_MULTIPLIER_FLAT(WeaponSkillEffect.CRITICAL_STRIKE_MULTIPLIER_FLAT),
+    CHART_ENEMY_CRITICAL_STRIKE_DAMAGE_TAKEN_PERCENT(ChartFleetStat.ENEMY_CRITICAL_STRIKE_DAMAGE_TAKEN),
+    CHART_ENEMY_AURA_SHIPS(true, (context, value) -> context.addEnemyAuraShips(Math.round(value))),
+    CHART_ENEMY_AURA_AREA_OF_EFFECT_PERCENT(AuraSkillEffect.AURA_AREA_OF_EFFECT_PERCENT),
+    CHART_AURA_EFFECT_PERCENT(ChartFleetStat.AURA_EFFECT),
+    CHART_AURA_AREA_OF_EFFECT_PERCENT(ChartFleetStat.AURA_AREA_OF_EFFECT),
     CHART_ENEMY_LIONS_GAZE("lions_gaze_1"),
     CHART_ENEMY_REFRACTING_PROJECTILES("refracting_projectiles_1"),
     CHART_ENEMY_HULLBREACHER_ROUNDS("hullbreacher_rounds_1"),
@@ -376,6 +387,10 @@ public enum ChartModifier implements ModifierEffect {
         this.anomalyDrop = anomalyDrop;
     }
 
+    ChartModifier(SkillEffect enemyEffect) {
+        this(false, (context, value) -> context.addEnemyEffect(enemyEffect, value));
+    }
+
     ChartModifier(HullSize bannedCombatHullSize) {
         this(context -> context.banCombatHullSize(bannedCombatHullSize));
     }
@@ -434,6 +449,9 @@ public enum ChartModifier implements ModifierEffect {
 
     public boolean canRoll() {
         if (grantedNodeId != null && !GrantedNodes.exists(grantedNodeId)) {
+            return false;
+        }
+        if (this == CHART_ENEMY_AURA_SHIPS && !ChartEnemyAuras.anyAvailable()) {
             return false;
         }
         return dropType == null || dropType.canDrop(Global.getSector());

@@ -10,6 +10,7 @@ import exiledsector.charts.ChartIds;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.data.EnumKeys;
 import exiledsector.data.LastDecoded;
+import exiledsector.i18n.Translation;
 import exiledsector.effects.GrantedNodeOrigin;
 import exiledsector.effects.GrantedNodes;
 import exiledsector.effects.ResolvedTree;
@@ -19,15 +20,19 @@ import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.EffectTotals;
 import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Random;
 import java.util.Set;
 
 public final class ChartEnemyShipEffects implements ShipEffectSource {
@@ -35,15 +40,28 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
     public static final ChartEnemyShipEffects INSTANCE = new ChartEnemyShipEffects();
     static final String MOD_ID_PREFIX = ChartIds.PREFIX + "enemy_";
     static final String NODE_MOD_ID_PREFIX = MOD_ID_PREFIX + "node_";
+    static final String EFFECT_MOD_ID_PREFIX = MOD_ID_PREFIX + "effect_";
+    static final String AURA_MOD_ID_PREFIX = MOD_ID_PREFIX + "aura_";
+    static final String EFFECTS_SOURCE_KEY = "chart.modifier.enemySource";
     private static final String ENTRY_SEPARATOR = ";";
     private static final String VALUE_SEPARATOR = "=";
     private static final String STAT_PREFIX = "stat:";
     private static final String NODE_PREFIX = "node:";
+    private static final String EFFECT_PREFIX = "effect:";
+    private static final String AURA_PREFIX = "aura:";
     private static final Logger LOG = Logger.getLogger(ChartEnemyShipEffects.class);
 
-    record Granted(Map<ChartFleetStat, Float> statMults, ChartEnemyDamageListener damageListener, List<String> nodeIds) {
+    record Granted(Map<ChartFleetStat, Float> statMults, ChartEnemyDamageListener damageListener, List<String> nodeIds,
+                   Map<SkillEffect, Float> effects, Map<String, String> auraHullItemIdByMemberId) {
 
-        static final Granted NONE = new Granted(Map.of(), null, List.of());
+        static final Granted NONE = new Granted(Map.of(), null, List.of(), Map.of(), Map.of());
+
+        String auraHullItemIdOf(FleetMemberAPI member) {
+            return member == null || member.getId() == null ? null : auraHullItemIdByMemberId.get(member.getId());
+        }
+    }
+
+    record EffectsOrigin() {
     }
 
     private static final LastDecoded<String, Granted> DECODED = new LastDecoded<>(ChartEnemyShipEffects::parse);
@@ -56,7 +74,9 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
             return;
         }
         ChartNpcFocus.grant(fleet, context);
-        String encoded = encode(context);
+        Map<String, String> auras = context.enemyAuraShips() <= 0 || fleet.getFleetData() == null ? Map.of()
+                : ChartEnemyAuras.assign(fleet.getFleetData().getMembersListCopy(), context.enemyAuraShips(), new Random(Objects.hashCode(fleet.getId())));
+        String encoded = encode(context, auras);
         if (encoded.isEmpty()) {
             return;
         }
@@ -71,6 +91,10 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
     }
 
     static String encode(ChartGenContext context) {
+        return encode(context, Map.of());
+    }
+
+    static String encode(ChartGenContext context, Map<String, String> auraHullItemIdByMemberId) {
         List<String> entries = new ArrayList<>();
         context.fleetStatMults().forEach((stat, mult) -> {
             if (stat.appliesToEnemyShips()) {
@@ -78,6 +102,8 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
             }
         });
         context.enemyGrantedNodeIds().forEach(nodeId -> entries.add(NODE_PREFIX + nodeId));
+        context.enemyEffects().forEach((effect, value) -> entries.add(EFFECT_PREFIX + effect.name() + VALUE_SEPARATOR + value));
+        auraHullItemIdByMemberId.forEach((memberId, hullItemId) -> entries.add(AURA_PREFIX + memberId + VALUE_SEPARATOR + hullItemId));
         return String.join(ENTRY_SEPARATOR, entries);
     }
 
@@ -88,6 +114,8 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
     private static Granted parse(String encoded) {
         Map<ChartFleetStat, Float> statMults = new EnumMap<>(ChartFleetStat.class);
         List<String> nodeIds = new ArrayList<>();
+        Map<SkillEffect, Float> effects = new LinkedHashMap<>();
+        Map<String, String> auras = new HashMap<>();
         for (String entry : encoded.split(ENTRY_SEPARATOR)) {
             if (entry.startsWith(NODE_PREFIX)) {
                 nodeIds.add(entry.substring(NODE_PREFIX.length()));
@@ -95,7 +123,15 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
             }
             String[] fields = entry.split(VALUE_SEPARATOR);
             try {
+                if (entry.startsWith(AURA_PREFIX)) {
+                    auras.put(fields[0].substring(AURA_PREFIX.length()), fields[1]);
+                    continue;
+                }
                 float value = Float.parseFloat(fields[1]);
+                if (entry.startsWith(EFFECT_PREFIX)) {
+                    effects.merge(SkillEffect.byName(fields[0].substring(EFFECT_PREFIX.length())), value, Float::sum);
+                    continue;
+                }
                 ChartFleetStat stat = fields[0].startsWith(STAT_PREFIX)
                         ? EnumKeys.parse(ChartFleetStat.class, fields[0].substring(STAT_PREFIX.length())) : null;
                 if (stat != null && stat.appliesToEnemyShips()) {
@@ -105,7 +141,7 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
                 LOG.warn("[ExiledSector] Skipping the unreadable chart enemy effect " + entry, e);
             }
         }
-        return new Granted(Map.copyOf(statMults), ChartEnemyDamageListener.of(statMults), List.copyOf(nodeIds));
+        return new Granted(Map.copyOf(statMults), ChartEnemyDamageListener.of(statMults), List.copyOf(nodeIds), Map.copyOf(effects), Map.copyOf(auras));
     }
 
     public static List<String> grantedNodeIds(MemoryAPI fleetMemory) {
@@ -120,6 +156,15 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
     @Override
     public Object cacheKey(ShipEffectContext context) {
         Granted granted = grantedTo(context.member());
+        String auraHullItemId = granted.auraHullItemIdOf(context.member());
+        Object nodesKey = nodesCacheKey(granted, context);
+        if (granted.effects().isEmpty() && auraHullItemId == null) {
+            return nodesKey;
+        }
+        return List.of(nodesKey, granted.effects(), auraHullItemId == null ? "" : auraHullItemId, String.valueOf(context.hullSize()));
+    }
+
+    private static Object nodesCacheKey(Granted granted, ShipEffectContext context) {
         if (granted.nodeIds().isEmpty() || context.variant() == null || context.variant().getHullSpec() == null) {
             return granted.nodeIds();
         }
@@ -129,7 +174,35 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
 
     @Override
     public List<EffectContribution> contributions(ShipEffectContext context) {
-        return GrantedNodes.withoutTree(grantedTo(context.member()).nodeIds(), context, NODE_MOD_ID_PREFIX);
+        Granted granted = grantedTo(context.member());
+        List<EffectContribution> nodes = GrantedNodes.withoutTree(granted.nodeIds(), context, NODE_MOD_ID_PREFIX);
+        String auraHullItemId = granted.auraHullItemIdOf(context.member());
+        if (granted.effects().isEmpty() && auraHullItemId == null) {
+            return nodes;
+        }
+        List<EffectContribution> contributions = new ArrayList<>(nodes);
+        if (!granted.effects().isEmpty()) {
+            contributions.add(new EffectContribution(new EffectsOrigin(), EFFECT_MOD_ID_PREFIX, effectList(granted.effects()), null, null, false, false));
+        }
+        List<SkillTypeEffect> auraEffects = ChartEnemyAuras.effects(auraHullItemId, context.hullSize());
+        if (!auraEffects.isEmpty()) {
+            contributions.add(new EffectContribution(new ChartEnemyAuras.Origin(auraHullItemId), AURA_MOD_ID_PREFIX, auraEffects, null, null, false, false));
+        }
+        return contributions;
+    }
+
+    private static List<SkillTypeEffect> effectList(Map<SkillEffect, Float> effects) {
+        List<SkillTypeEffect> list = new ArrayList<>(effects.size());
+        effects.forEach((effect, magnitude) -> list.add(new SkillTypeEffect(effect, magnitude)));
+        return list;
+    }
+
+    @Override
+    public String originName(Object origin, ShipSkillData shipData) {
+        if (origin instanceof ChartEnemyAuras.Origin aura) {
+            return ChartEnemyAuras.displayName(aura.hullItemId());
+        }
+        return origin instanceof EffectsOrigin ? Translation.text(EFFECTS_SOURCE_KEY) : null;
     }
 
     @Override
@@ -152,11 +225,15 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
     @Override
     public Map<SkillEffect, Float> moduleContributions(ShipEffectContext parentContext, ResolvedTree parentTree, ShipVariantAPI moduleVariant) {
         List<String> nodeIds = nodeIdsGrantedWithoutTree(parentTree);
-        if (nodeIds.isEmpty()) {
+        Map<SkillEffect, Float> effects = parentContext == null ? Map.of() : grantedTo(parentContext.member()).effects();
+        if (nodeIds.isEmpty() && effects.isEmpty()) {
             return Map.of();
         }
+        Map<SkillEffect, Float> sums = new LinkedHashMap<>(effects);
+        if (nodeIds.isEmpty()) {
+            return EffectTotals.permanentTotals(sums);
+        }
         ShipEffectContext moduleContext = new ShipEffectContext(new ShipSkillData(), null, moduleVariant, moduleVariant.getHullSize());
-        Map<SkillEffect, Float> sums = new LinkedHashMap<>();
         for (EffectContribution contribution : GrantedNodes.withoutTree(nodeIds, moduleContext, NODE_MOD_ID_PREFIX)) {
             if (contribution.permanent()) {
                 contribution.effects().forEach(effect -> sums.merge(effect.effect(), effect.magnitude(), Float::sum));
@@ -191,7 +268,12 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
     @Override
     public void applyToFighter(ShipAPI fighter, ShipAPI ship) {
         if (fighter != null && ship != null) {
-            addDamageListener(fighter, grantedTo(ship.getFleetMember()));
+            Granted granted = grantedTo(ship.getFleetMember());
+            MutableShipStatsAPI fighterStats = fighter.getMutableStats();
+            if (fighterStats != null) {
+                granted.statMults().forEach((stat, mult) -> stat.applyToShip(fighterStats, MOD_ID_PREFIX, mult));
+            }
+            addDamageListener(fighter, granted);
         }
     }
 

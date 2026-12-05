@@ -5,6 +5,9 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
+import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
+import exiledsector.skills.skilleffect.weapon.CriticalHits;
+import exiledsector.skills.skilleffect.weapon.WeaponScope;
 
 public enum ChartFleetStat {
 
@@ -52,7 +55,9 @@ public enum ChartFleetStat {
     ENERGY_WEAPON_RANGE((stats, id, mult) -> stats.getEnergyWeaponRangeBonus().modifyMult(id, mult)),
     MISSILE_WEAPON_RANGE((stats, id, mult) -> stats.getMissileWeaponRangeBonus().modifyMult(id, mult)),
     MISSILE_AMMO((stats, id, mult) -> stats.getMissileAmmoBonus().modifyMult(id, mult)),
-    DMOD_EFFECT((stats, id, mult) -> SkillEffectSupport.applyDModEffectMult(stats, id, (mult - 1f) * ChartGenContext.PERCENT)),
+    DMOD_EFFECT((stats, id, mult) -> SkillEffectSupport.applyDModEffectMult(stats, id, percentFor(mult))),
+    AURA_EFFECT((stats, id, mult) -> AuraSkillEffect.AURA_EFFECT_PERCENT.backing().apply(stats, id, percentFor(mult))),
+    AURA_AREA_OF_EFFECT((stats, id, mult) -> AuraSkillEffect.AURA_AREA_OF_EFFECT_PERCENT.backing().apply(stats, id, percentFor(mult))),
     DEPLOYMENT_COST((stats, id, mult) -> stats.getDynamic().getMod(Stats.DEPLOYMENT_POINTS_MOD).modifyMult(id, mult)),
     ENEMY_DEPLOYMENT_COST(Scope.BATTLE, null),
     COMMAND_POINT_RATE(Scope.BATTLE, null),
@@ -61,7 +66,9 @@ public enum ChartFleetStat {
     ENEMY_KINETIC_DAMAGE_DEALT(Scope.ENEMY_SHIPS, null),
     ENEMY_HIGH_EXPLOSIVE_DAMAGE_DEALT(Scope.ENEMY_SHIPS, null),
     ENEMY_ENERGY_DAMAGE_DEALT(Scope.ENEMY_SHIPS, null),
-    ENEMY_FRAGMENTATION_DAMAGE_DEALT(Scope.ENEMY_SHIPS, null);
+    ENEMY_FRAGMENTATION_DAMAGE_DEALT(Scope.ENEMY_SHIPS, null),
+    ENEMY_CRITICAL_STRIKE_DAMAGE_TAKEN(Scope.ENEMY_SHIPS,
+            (stats, id, mult) -> CriticalHits.Stat.EXTRA_DAMAGE_TAKEN.bonus(stats, WeaponScope.ALL).modifyMult(id, mult));
 
     static final float MIN_MULT = 0.1f;
     static final float MAX_MULT = 10f;
@@ -110,6 +117,10 @@ public enum ChartFleetStat {
     private static boolean isLargeShip(MutableShipStatsAPI stats) {
         HullSize hullSize = stats.getVariant() == null ? null : stats.getVariant().getHullSize();
         return hullSize == HullSize.CRUISER || hullSize == HullSize.CAPITAL_SHIP;
+    }
+
+    static float percentFor(float mult) {
+        return (mult - 1f) * ChartGenContext.PERCENT;
     }
 
     public static float multFor(float percent) {
