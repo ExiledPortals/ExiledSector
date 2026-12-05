@@ -2,7 +2,6 @@ package exiledsector.charts.phasing.trait;
 
 import com.fs.starfarer.api.impl.campaign.econ.BaseMarketConditionPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
-import com.fs.starfarer.api.impl.campaign.ids.Industries;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.charts.StarChartSettings;
@@ -16,23 +15,26 @@ import java.util.Map;
 public class PhasedTraitCondition extends BaseMarketConditionPlugin {
 
     static final float TOOLTIP_PAD = 10f;
+    static final String MINING_TAG = "mining";
+    static final String FARMING_TAG = "farming";
+    static final String AQUACULTURE_TAG = "aquaculture";
 
     static final Map<String, List<TraitEffect>> EFFECTS_BY_CONDITION = Map.of(
             "exiledSector_trait_neutron_mantle", List.of(
-                    new TraitEffect.Supply(Commodities.ORE, 1, List.of(Industries.MINING)),
-                    new TraitEffect.Supply(Commodities.RARE_ORE, 1, List.of(Industries.MINING)),
+                    new TraitEffect.Supply(Commodities.ORE, 1, List.of(MINING_TAG)),
+                    new TraitEffect.Supply(Commodities.RARE_ORE, 1, List.of(MINING_TAG)),
                     new TraitEffect.GroundDefences(1.25f)),
             "exiledSector_trait_wormhole_throat", List.of(new TraitEffect.Accessibility(0.1f)),
             "exiledSector_trait_hypershunt_bathed", List.of(new TraitEffect.MaxIndustries(1)),
             "exiledSector_trait_nanoforge_seams", List.of(new TraitEffect.ShipQuality(0.1f)),
-            "exiledSector_trait_cryo_aquifers", List.of(new TraitEffect.Supply(Commodities.VOLATILES, 2, List.of(Industries.MINING))),
+            "exiledSector_trait_cryo_aquifers", List.of(new TraitEffect.Supply(Commodities.VOLATILES, 2, List.of(MINING_TAG))),
             "exiledSector_trait_furnace_heart", List.of(
-                    new TraitEffect.Supply(Commodities.ORE, 2, List.of(Industries.MINING)),
-                    new TraitEffect.Supply(Commodities.RARE_ORE, 1, List.of(Industries.MINING)),
+                    new TraitEffect.Supply(Commodities.ORE, 2, List.of(MINING_TAG)),
+                    new TraitEffect.Supply(Commodities.RARE_ORE, 1, List.of(MINING_TAG)),
                     new TraitEffect.Hazard(0.25f)),
             "exiledSector_trait_abyssal_bloom", List.of(
-                    new TraitEffect.Supply(Commodities.FOOD, 1, List.of(Industries.FARMING, Industries.AQUACULTURE)),
-                    new TraitEffect.Supply(Commodities.ORGANICS, 1, List.of(Industries.MINING))));
+                    new TraitEffect.Supply(Commodities.FOOD, 1, List.of(FARMING_TAG, AQUACULTURE_TAG)),
+                    new TraitEffect.Supply(Commodities.ORGANICS, 1, List.of(MINING_TAG))));
 
     protected List<TraitEffect> effects() {
         List<TraitEffect> effects = condition == null ? null : EFFECTS_BY_CONDITION.get(condition.getId());
