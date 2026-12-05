@@ -12,12 +12,12 @@ import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -31,35 +31,29 @@ import static org.mockito.Mockito.when;
 
 class ChartEnemyAurasTest {
 
-    @AfterEach
-    void tearDown() {
-        ChartEnemyAuras.resetForTests();
-    }
+    private static final String ENEMY_AURA_MODIFIER_PREFIX = "CHART_ENEMY_";
+    private static final String ENEMY_AURA_MODIFIER_SUFFIX = "_AURA_SHIPS";
 
     @Test
-    void eachChosenCombatShipGetsOneListedHullItemAndCiviliansAndWingsAreSkipped() throws Exception {
-        ChartEnemyAuras.register(new JSONArray("[{\"hull_item\": \"unique_anger\", \"weight\": \"1\"},"
-                + "{\"hull_item\": \"unique_wrath\", \"weight\": \"0\"}]"));
+    void eachAuraGoesToItsOwnCombatShipsAndCiviliansAndWingsAreSkipped() {
         FleetMemberAPI first = MockShips.member("first").build();
         FleetMemberAPI second = MockShips.member("second").build();
+        FleetMemberAPI third = MockShips.member("third").build();
         FleetMemberAPI tanker = MockShips.member("tanker").build();
         when(tanker.isCivilian()).thenReturn(true);
         FleetMemberAPI wing = MockShips.member("wing").build();
         when(wing.isFighterWing()).thenReturn(true);
-        List<FleetMemberAPI> members = List.of(first, tanker, wing, second);
+        List<FleetMemberAPI> members = List.of(first, tanker, wing, second, third);
+        Map<String, Integer> shipsByHullItemId = new LinkedHashMap<>();
+        shipsByHullItemId.put("unique_anger", 2);
+        shipsByHullItemId.put("unique_wrath", 4);
 
-        Map<String, String> oneShip = ChartEnemyAuras.assign(members, 1, new Random(7));
-        Map<String, String> everyShip = ChartEnemyAuras.assign(members, 4, new Random(7));
+        Map<String, String> assigned = ChartEnemyAuras.assign(members, shipsByHullItemId, new Random(7));
 
-        assertEquals(1, oneShip.size());
-        assertTrue(Set.of("first", "second").containsAll(oneShip.keySet()));
-        assertEquals(Map.of("first", "unique_anger", "second", "unique_anger"), everyShip);
-        assertTrue(ChartEnemyAuras.assign(members, 0, new Random(7)).isEmpty());
-    }
-
-    @Test
-    void withoutAListNoShipGetsAnAura() {
-        assertTrue(ChartEnemyAuras.assign(List.of(MockShips.member("first").build()), 3, new Random(1)).isEmpty());
+        assertEquals(Set.of("first", "second", "third"), assigned.keySet());
+        assertEquals(2, assigned.values().stream().filter("unique_anger"::equals).count());
+        assertEquals(1, assigned.values().stream().filter("unique_wrath"::equals).count());
+        assertTrue(ChartEnemyAuras.assign(members, Map.of(), new Random(7)).isEmpty());
     }
 
     @Test
@@ -82,34 +76,47 @@ class ChartEnemyAurasTest {
     }
 
     @Test
-    void theAuraShipsModifierRollsOnlyWhileAListedHullItemIsLoaded() throws Exception {
-        assertFalse(ChartModifier.CHART_ENEMY_AURA_SHIPS.canRoll());
-        ChartEnemyAuras.register(new JSONArray("[{\"hull_item\": \"unique_anger\", \"weight\": \"1\"}]"));
+    void anAuraModifierNamesItsAuraAndRollsOnlyWhileItsHullItemIsLoaded() {
+        ItemDefinition anger = mock(ItemDefinition.class);
+        when(anger.displayName()).thenReturn("Andrada's Anger");
+        when(anger.pool()).thenReturn(List.of(PoolEntry.of(ModifierSlot.PREFIX, "AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT", 7f, 7f, 1f)));
+        ChartModifier modifier = ChartModifier.CHART_ENEMY_ANGER_AURA_SHIPS;
+
+        assertFalse(modifier.canRoll());
         try (MockedStatic<ItemDefinitions> definitions = Mockito.mockStatic(ItemDefinitions.class)) {
-            assertFalse(ChartModifier.CHART_ENEMY_AURA_SHIPS.canRoll());
-            definitions.when(() -> ItemDefinitions.get("unique_anger")).thenReturn(mock(ItemDefinition.class));
-            assertTrue(ChartModifier.CHART_ENEMY_AURA_SHIPS.canRoll());
+            definitions.when(() -> ItemDefinitions.get("unique_anger")).thenReturn(anger);
+
+            assertTrue(modifier.canRoll());
+            assertEquals("3 ships in each enemy fleet have the aura of Andrada's Anger", modifier.description(3f).plain());
+            assertEquals("1 ship in each enemy fleet has the aura of Andrada's Anger", modifier.description(1f).plain());
+            assertEquals("Andrada's Anger", modifier.detailTitle());
+            assertEquals(1, modifier.detailLines().size());
         }
     }
 
     @Test
-    void everyShippedRowNamesAUniqueHullItemWhoseModifiersAreAllAuras() throws Exception {
+    void everyAuraModifierNamesAUniqueHullItemWhoseModifiersAreAllAuras() throws Exception {
         Map<String, JSONObject> hullItems = new HashMap<>();
         JSONArray hullItemRows = ProjectFiles.csvRows("data/config/exiledSector/hull_items.csv");
         for (int i = 0; i < hullItemRows.length(); i++) {
             JSONObject row = hullItemRows.getJSONObject(i);
             hullItems.put(row.optString("id", ""), row);
         }
-        JSONArray rows = ProjectFiles.csvRows(ChartEnemyAuras.PATH);
-        assertTrue(rows.length() > 0);
-        for (int i = 0; i < rows.length(); i++) {
-            String hullItemId = rows.getJSONObject(i).optString("hull_item", "");
-            JSONObject hullItem = hullItems.get(hullItemId);
-            assertTrue(hullItem != null && "true".equals(hullItem.optString("unique", "")), hullItemId + " is a unique hull item");
-            assertTrue(hullItem.optString("suffixes", "").isBlank(), hullItemId + " has no suffixes");
+        int auraModifiers = 0;
+        for (ChartModifier modifier : ChartModifier.values()) {
+            String name = modifier.name();
+            if (!name.startsWith(ENEMY_AURA_MODIFIER_PREFIX) || !name.endsWith(ENEMY_AURA_MODIFIER_SUFFIX)) {
+                continue;
+            }
+            auraModifiers++;
+            String auraName = name.substring(ENEMY_AURA_MODIFIER_PREFIX.length(), name.length() - ENEMY_AURA_MODIFIER_SUFFIX.length());
+            JSONObject hullItem = hullItems.get("unique_" + auraName.toLowerCase());
+            assertTrue(hullItem != null && "true".equals(hullItem.optString("unique", "")), name + " names a unique hull item");
+            assertTrue(hullItem.optString("suffixes", "").isBlank(), name + " names a hull item without suffixes");
             for (String reference : hullItem.optString("prefixes", "").split(";")) {
-                assertTrue(reference.trim().startsWith("@AURA_"), hullItemId + " lists only aura modifiers, found " + reference);
+                assertTrue(reference.trim().startsWith("@AURA_"), name + " names a hull item with only aura modifiers, found " + reference);
             }
         }
+        assertEquals(12, auraModifiers);
     }
 }

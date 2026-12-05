@@ -74,7 +74,7 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
             return;
         }
         ChartNpcFocus.grant(fleet, context);
-        Map<String, String> auras = context.enemyAuraShips() <= 0 || fleet.getFleetData() == null ? Map.of()
+        Map<String, String> auras = context.enemyAuraShips().isEmpty() || fleet.getFleetData() == null ? Map.of()
                 : ChartEnemyAuras.assign(fleet.getFleetData().getMembersListCopy(), context.enemyAuraShips(), new Random(Objects.hashCode(fleet.getId())));
         String encoded = encode(context, auras);
         if (encoded.isEmpty()) {

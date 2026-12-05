@@ -37,7 +37,6 @@ import exiledsector.skills.skilleffect.MixedHitBlender;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.weapon.CriticalHits;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
-import org.json.JSONArray;
 import org.junit.jupiter.api.Test;
 import org.mockito.AdditionalMatchers;
 import org.mockito.MockedStatic;
@@ -432,36 +431,31 @@ class ChartEnemyShipEffectsTest {
     }
 
     @Test
-    void auraShipsAreChosenAtGenerationAndOnlyTheyCarryTheirHullItemsAura() throws Exception {
-        ChartEnemyAuras.register(new JSONArray("[{\"hull_item\": \"unique_anger\", \"weight\": \"1\"}]"));
-        try {
-            ShipVariantAPI variant = mock(ShipVariantAPI.class);
-            when(variant.getSource()).thenReturn(VariantSource.REFIT);
-            FleetMemberAPI first = MockShips.member("first").variant(variant).build();
-            FleetMemberAPI second = MockShips.member("second").variant(variant).build();
-            FleetMemberAPI third = MockShips.member("third").variant(variant).build();
-            ChartGenContext context = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_ENEMY_AURA_SHIPS, 2f)));
-            assertEquals(2, context.enemyAuraShips());
+    void auraShipsAreChosenAtGenerationAndOnlyTheyCarryTheirHullItemsAura() {
+        ShipVariantAPI variant = mock(ShipVariantAPI.class);
+        when(variant.getSource()).thenReturn(VariantSource.REFIT);
+        FleetMemberAPI first = MockShips.member("first").variant(variant).build();
+        FleetMemberAPI second = MockShips.member("second").variant(variant).build();
+        FleetMemberAPI third = MockShips.member("third").variant(variant).build();
+        ChartGenContext context = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_ENEMY_ANGER_AURA_SHIPS, 2f)));
+        assertEquals(Map.of("unique_anger", 2), context.enemyAuraShips());
 
-            ChartEnemyShipEffects.grant(fleetWith(first, second, third), context);
+        ChartEnemyShipEffects.grant(fleetWith(first, second, third), context);
 
-            ChartEnemyShipEffects.Granted granted = ChartEnemyShipEffects.grantedTo(first);
-            assertEquals(2, granted.auraHullItemIdByMemberId().size());
-            assertTrue(Set.of("unique_anger").containsAll(granted.auraHullItemIdByMemberId().values()));
-            List<FleetMemberAPI> carriers = new ArrayList<>();
-            for (FleetMemberAPI member : List.of(first, second, third)) {
-                if (granted.auraHullItemIdOf(member) != null) {
-                    carriers.add(member);
-                }
+        ChartEnemyShipEffects.Granted granted = ChartEnemyShipEffects.grantedTo(first);
+        assertEquals(2, granted.auraHullItemIdByMemberId().size());
+        assertEquals(Set.of("unique_anger"), Set.copyOf(granted.auraHullItemIdByMemberId().values()));
+        List<FleetMemberAPI> carriers = new ArrayList<>();
+        for (FleetMemberAPI member : List.of(first, second, third)) {
+            if (granted.auraHullItemIdOf(member) != null) {
+                carriers.add(member);
             }
-            assertEquals(2, carriers.size());
-            FleetMemberAPI bystander = List.of(first, second, third).stream().filter(member -> !carriers.contains(member)).findFirst().orElseThrow();
-            assertTrue(ChartEnemyShipEffects.INSTANCE.contributions(new ShipEffectContext(null, bystander, null, HullSize.CRUISER)).isEmpty());
-            Object carrierKey = ChartEnemyShipEffects.INSTANCE.cacheKey(new ShipEffectContext(null, carriers.get(0), null, HullSize.CRUISER));
-            Object bystanderKey = ChartEnemyShipEffects.INSTANCE.cacheKey(new ShipEffectContext(null, bystander, null, HullSize.CRUISER));
-            assertNotEquals(carrierKey, bystanderKey);
-        } finally {
-            ChartEnemyAuras.resetForTests();
         }
+        assertEquals(2, carriers.size());
+        FleetMemberAPI bystander = List.of(first, second, third).stream().filter(member -> !carriers.contains(member)).findFirst().orElseThrow();
+        assertTrue(ChartEnemyShipEffects.INSTANCE.contributions(new ShipEffectContext(null, bystander, null, HullSize.CRUISER)).isEmpty());
+        Object carrierKey = ChartEnemyShipEffects.INSTANCE.cacheKey(new ShipEffectContext(null, carriers.get(0), null, HullSize.CRUISER));
+        Object bystanderKey = ChartEnemyShipEffects.INSTANCE.cacheKey(new ShipEffectContext(null, bystander, null, HullSize.CRUISER));
+        assertNotEquals(carrierKey, bystanderKey);
     }
 }

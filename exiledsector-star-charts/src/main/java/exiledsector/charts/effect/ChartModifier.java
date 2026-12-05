@@ -103,7 +103,18 @@ public enum ChartModifier implements ModifierEffect {
     CHART_ENEMY_CRITICAL_STRIKE_CHANCE_PERCENT(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_PERCENT),
     CHART_ENEMY_CRITICAL_STRIKE_MULTIPLIER_FLAT(WeaponSkillEffect.CRITICAL_STRIKE_MULTIPLIER_FLAT),
     CHART_ENEMY_CRITICAL_STRIKE_DAMAGE_TAKEN_PERCENT(ChartFleetStat.ENEMY_CRITICAL_STRIKE_DAMAGE_TAKEN),
-    CHART_ENEMY_AURA_SHIPS(true, (context, value) -> context.addEnemyAuraShips(Math.round(value))),
+    CHART_ENEMY_DISCIPLINE_AURA_SHIPS(new EnemyAura("unique_discipline")),
+    CHART_ENEMY_ANGER_AURA_SHIPS(new EnemyAura("unique_anger")),
+    CHART_ENEMY_WRATH_AURA_SHIPS(new EnemyAura("unique_wrath")),
+    CHART_ENEMY_HATRED_AURA_SHIPS(new EnemyAura("unique_hatred")),
+    CHART_ENEMY_CLARITY_AURA_SHIPS(new EnemyAura("unique_clarity")),
+    CHART_ENEMY_DETERMINATION_AURA_SHIPS(new EnemyAura("unique_determination")),
+    CHART_ENEMY_VITALITY_AURA_SHIPS(new EnemyAura("unique_vitality")),
+    CHART_ENEMY_HASTE_AURA_SHIPS(new EnemyAura("unique_haste")),
+    CHART_ENEMY_GRACE_AURA_SHIPS(new EnemyAura("unique_grace")),
+    CHART_ENEMY_NETWORKED_FIRE_CONTROL_AURA_SHIPS(new EnemyAura("unique_networked_fire_control")),
+    CHART_ENEMY_PRISMATIC_CASCADE_EMITTER_AURA_SHIPS(new EnemyAura("unique_prismatic_cascade_emitter")),
+    CHART_ENEMY_COHESION_FIELD_EMITTER_AURA_SHIPS(new EnemyAura("unique_cohesion_field_emitter")),
     CHART_ENEMY_AURA_AREA_OF_EFFECT_PERCENT(AuraSkillEffect.AURA_AREA_OF_EFFECT_PERCENT),
     CHART_AURA_EFFECT_PERCENT(ChartFleetStat.AURA_EFFECT),
     CHART_AURA_AREA_OF_EFFECT_PERCENT(ChartFleetStat.AURA_AREA_OF_EFFECT),
@@ -301,6 +312,7 @@ public enum ChartModifier implements ModifierEffect {
     CHART_SKIRMISH_OFFICER_FLEET_SIZE_PERCENT("faction_skirmish.officerFleetSize", AnomalyLine.PERCENT);
 
     static final String KEY_PREFIX = "chart.modifier.";
+    static final String ENEMY_AURA_SHIPS_KEY = KEY_PREFIX + "enemyAuraShips";
 
     private interface Contribution {
         void addTo(ChartGenContext context, float value);
@@ -311,6 +323,9 @@ public enum ChartModifier implements ModifierEffect {
     }
 
     private record OpeningChance(String anomalyId) {
+    }
+
+    private record EnemyAura(String hullItemId) {
     }
 
     private record AnomalyDrop(String anomalyId, DropType dropType, String negativeKeySuffix) {
@@ -356,6 +371,7 @@ public enum ChartModifier implements ModifierEffect {
     private final Contribution contribution;
     private final boolean flag;
     private String grantedNodeId;
+    private String enemyAuraHullItemId;
     private String openingChanceAnomalyId;
     private boolean makesLucky;
     private AnomalyDrop anomalyDrop;
@@ -385,6 +401,11 @@ public enum ChartModifier implements ModifierEffect {
     ChartModifier(AnomalyDrop anomalyDrop) {
         this(false, null, null, null, anomalyDrop.negativeKeySuffix(), (context, value) -> { }, false);
         this.anomalyDrop = anomalyDrop;
+    }
+
+    ChartModifier(EnemyAura enemyAura) {
+        this(true, (context, value) -> context.addEnemyAuraShips(enemyAura.hullItemId(), Math.round(value)));
+        this.enemyAuraHullItemId = enemyAura.hullItemId();
     }
 
     ChartModifier(SkillEffect enemyEffect) {
@@ -451,14 +472,14 @@ public enum ChartModifier implements ModifierEffect {
         if (grantedNodeId != null && !GrantedNodes.exists(grantedNodeId)) {
             return false;
         }
-        if (this == CHART_ENEMY_AURA_SHIPS && !ChartEnemyAuras.anyAvailable()) {
+        if (enemyAuraHullItemId != null && !ChartEnemyAuras.available(enemyAuraHullItemId)) {
             return false;
         }
         return dropType == null || dropType.canDrop(Global.getSector());
     }
 
     public String key() {
-        return KEY_PREFIX + name();
+        return enemyAuraHullItemId != null ? ENEMY_AURA_SHIPS_KEY : KEY_PREFIX + name();
     }
 
     @Override
@@ -467,6 +488,11 @@ public enum ChartModifier implements ModifierEffect {
     }
 
     public StyledText description(String baseKey, float magnitude) {
+        if (enemyAuraHullItemId != null) {
+            int count = Math.round(magnitude);
+            return Translation.msg(baseKey).count(count).arg("value", count)
+                    .arg("aura", ChartEnemyAuras.displayName(enemyAuraHullItemId)).styled();
+        }
         if (negativeKeySuffix != null) {
             return Translation.msg(messageKey(baseKey, magnitude)).arg("value", Math.abs(magnitude)).styled();
         }
@@ -487,11 +513,17 @@ public enum ChartModifier implements ModifierEffect {
 
     @Override
     public String detailTitle() {
+        if (enemyAuraHullItemId != null) {
+            return ChartEnemyAuras.displayName(enemyAuraHullItemId);
+        }
         return grantedNodeId == null ? null : GrantedNodes.displayName(grantedNodeId);
     }
 
     @Override
     public List<StyledText> detailLines() {
+        if (enemyAuraHullItemId != null) {
+            return ChartEnemyAuras.descriptionLines(enemyAuraHullItemId).stream().map(StyledText::inverted).toList();
+        }
         return grantedNodeId == null ? List.of() : GrantedNodes.descriptionLines(grantedNodeId).stream().map(StyledText::inverted).toList();
     }
 
