@@ -251,6 +251,8 @@ unique_pather_cell,SHIELD_DAMAGE_TAKEN_MULT,0.7.0,0.9.11
 unique_pather_cell,TOP_SPEED_PERCENT,0.7.0,0.9.11
 unique_pather_cell,WEAPON_DAMAGE_PERCENT,0.7.0,0.9.11
 unique_pather_wing_zealots,STRIKECRAFT_GAIN_AFFINITY_BONUSES,0.10.0,
+unique_phase_folded_magazine,CRITICAL_STRIKE_AMMO_RELOAD_FLAT,0.15.0,
+unique_phase_folded_magazine,CRITICAL_STRIKE_NO_EXTRA_DAMAGE,0.15.0,
 unique_planetkiller_circuit,DAMAGE_TO_CAPITAL_PERCENT,0.7.0,
 unique_precognition,CRITICAL_STRIKE_CHANCE_LUCKY,0.14.0,
 unique_prismatic_cascade_emitter,AURA_BEAM_WEAPON_DAMAGE_PERCENT,0.14.0,
@@ -296,6 +298,7 @@ weapon_mount_fire_control,BALLISTIC_WEAPON_RANGE_PERCENT,0.9.0,
 weapon_mount_fire_control,BALLISTIC_WEAPON_RATE_OF_FIRE_PERCENT,0.10.0,
 weapon_mount_fire_control,BEAM_WEAPON_DAMAGE_PERCENT,0.9.0,
 weapon_mount_fire_control,BEAM_WEAPON_HARD_FLUX_PERCENT,0.9.0,
+weapon_mount_fire_control,BEAM_WEAPON_INSTANT_TRAVEL,0.15.0,
 weapon_mount_fire_control,BEAM_WEAPON_RANGE_PERCENT,0.9.0,
 weapon_mount_fire_control,BEAM_WEAPON_SPLIT_TARGETS_FLAT,0.9.0,
 weapon_mount_fire_control,ENERGY_WEAPON_AMMO_PERCENT,0.9.0,
