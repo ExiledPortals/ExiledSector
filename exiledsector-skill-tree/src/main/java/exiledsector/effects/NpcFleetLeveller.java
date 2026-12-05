@@ -24,6 +24,7 @@ import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.record.NpcIntegratedNodes;
 import exiledsector.skills.npc.ship.NpcHullMods;
+import exiledsector.skills.npc.level.NpcElite;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.level.NpcLevelLimit;
 import exiledsector.skills.npc.level.NpcShipSelector;
@@ -104,6 +105,7 @@ public final class NpcFleetLeveller {
                     if (!NpcLevelCaps.hasTag(member.getVariant())) {
                         NpcLevelCaps.tag(member.getVariant(), levelLimit().capFor(member.isFlagship()));
                         NpcLevelCaps.tagRecovery(member.getVariant(), NpcLevelCaps.keepTreeSetting(npcFleet));
+                        NpcLevelCaps.tagElite(member.getVariant(), fleetContext().eliteShare());
                     }
                 }
             }
@@ -235,7 +237,7 @@ public final class NpcFleetLeveller {
     }
 
     private static NpcBuildRequest requestFor(FleetMemberAPI member, NpcNodeRange memberChartLevels, FleetLevelContext fleetContext, Random random) {
-        if (!NpcShipSelector.isCandidate(member) || !NpcShipSelector.isChosen(member, random)) {
+        if (!NpcShipSelector.isCandidate(member) || !NpcShipSelector.isChosen(member, random, NpcElite.otherShipChance(fleetContext.eliteShare()))) {
             return null;
         }
         float chartTreeShare = fleetContext.chartTreeShare();
@@ -244,7 +246,7 @@ public final class NpcFleetLeveller {
         }
         NpcLevelLimit levelLimit = fleetContext.levelLimit();
         int nodeCount = memberChartLevels != null ? memberChartLevels.roll(random)
-                : levelLimit.nodeCount(levelLimit.isFixed() ? levelLimit.rollFixed(random) : NpcTreeSize.roll(fleetContext.playerShipPowers(), random),
+                : levelLimit.nodeCount(levelLimit.isFixed() ? levelLimit.rollFixed(random) : NpcTreeSize.roll(fleetContext.playerShipPowers(), NpcElite.treeSizeRange(fleetContext.eliteShare()), random),
                         ShipLevelConfig.maxAllocatedNodesBesidesRoot(), member.isFlagship());
         if (nodeCount <= 0 && memberChartLevels == null && MasterSchematic.required()) {
             return null;
@@ -268,7 +270,7 @@ public final class NpcFleetLeveller {
     record FleetLevelContext(MemoryAPI fleetMemory, String chartSeed, String seedPrefix, List<Integer> playerShipPowers,
                              NpcNodeRange chartLevels, float chartTreeShare, NpcLevelLimit levelLimit, String fleetFactionId,
                              String factionVolume, List<String> grantedNodeIds, int averageSModsBeforeInflation, Map<String, Float> chartFocus,
-                             NpcFleetDoctrine doctrine, int factionAggression) {
+                             NpcFleetDoctrine doctrine, int factionAggression, float eliteShare) {
 
         static FleetLevelContext of(CampaignFleetAPI npcFleet, NpcLevelLimit levelLimit) {
             MemoryAPI fleetMemory = npcFleet.getMemoryWithoutUpdate();
@@ -285,7 +287,7 @@ public final class NpcFleetLeveller {
                     fleetFactionId == null ? null : NpcFactionVolumes.volumeFor(fleetFactionId), FleetDifficulties.grantedNodeIds(fleetMemory),
                     NpcIntegratedNodes.averageSModsBeforeInflation(npcFleet), chartFocus,
                     doctrineOf(npcFleet, fleetFactionId, chartFocus, FleetDifficulties.commanderIntent(fleetMemory), factionAggression,
-                            Seeds.random(seedPrefix + DOCTRINE_SEED_SUFFIX)), factionAggression);
+                            Seeds.random(seedPrefix + DOCTRINE_SEED_SUFFIX)), factionAggression, NpcLevelCaps.eliteShare(npcFleet));
         }
 
         private static int aggressionOf(String fleetFactionId) {

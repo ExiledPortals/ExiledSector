@@ -128,6 +128,12 @@ class NpcShipSelectorTest {
     }
 
     @Test
+    void aGivenChanceReplacesTheOtherShipSetting() {
+        assertTrue(NpcShipSelector.isChosen(member(false, false), rolling(0.99f), 1f));
+        assertFalse(NpcShipSelector.isChosen(member(false, false), rolling(0.1f), 0f));
+    }
+
+    @Test
     void turningTheTogglesOffLeavesOfficeredShipsAndTheFlagshipToTheChanceRoll() {
         configure(NpcTreeConfig.OFFICERED_SHIPS_FIELD_ID, false);
         configure(NpcTreeConfig.FLAGSHIP_FIELD_ID, false);

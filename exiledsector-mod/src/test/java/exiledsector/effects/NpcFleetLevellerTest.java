@@ -862,6 +862,26 @@ class NpcFleetLevellerTest {
     }
 
     @Test
+    void anEliteFactionGivesEveryShipATreeAndTagsItsShare() throws Exception {
+        setOtherShipChance(0);
+        NpcLevelCaps.register(new JSONArray("[{\"id\": \"omega\", \"category\": \"ai\", \"elite\": \"100\"}]"));
+        FleetMemberAPI eliteCrew = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), false);
+        CampaignFleetAPI eliteFleet = fleetOf(eliteCrew);
+        when(eliteFleet.getFaction().getId()).thenReturn("omega");
+        FleetMemberAPI regularCrew = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), false);
+        CampaignFleetAPI regularFleet = fleetOf(regularCrew);
+        when(regularFleet.getFaction().getId()).thenReturn("hegemony");
+
+        NpcFleetLeveller.ensure(eliteFleet);
+        NpcFleetLeveller.ensure(regularFleet);
+
+        assertNotNull(NpcTreeTag.find(eliteCrew.getVariant()));
+        assertEquals(1f, NpcLevelCaps.eliteShareOf(eliteCrew.getVariant()));
+        assertEquals(NpcTreeRecords.NOT_LEVELLED, records(regularFleet).get("m1"));
+        assertEquals(0f, NpcLevelCaps.eliteShareOf(regularCrew.getVariant()));
+    }
+
+    @Test
     void levelledShipsCarryTheirFleetsCapSoMergedBattleFleetsKeepIt() {
         FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI pirateFleet = fleetOf(officered);

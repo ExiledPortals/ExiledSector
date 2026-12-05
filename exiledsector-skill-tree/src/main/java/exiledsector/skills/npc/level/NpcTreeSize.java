@@ -21,13 +21,13 @@ public final class NpcTreeSize {
     }
 
     public static PercentRange percentRange() {
-        int configuredMin = clamp(ModSettings.intOr(MIN_PERCENT_FIELD_ID, DEFAULT_MIN_PERCENT));
-        int configuredMax = clamp(ModSettings.intOr(MAX_PERCENT_FIELD_ID, DEFAULT_MAX_PERCENT));
-        return new PercentRange(Math.min(configuredMin, configuredMax), Math.max(configuredMin, configuredMax));
+        return rangeOf(ModSettings.intOr(MIN_PERCENT_FIELD_ID, DEFAULT_MIN_PERCENT), ModSettings.intOr(MAX_PERCENT_FIELD_ID, DEFAULT_MAX_PERCENT));
     }
 
-    public static int roll(List<Integer> playerShipPowers, Random random) {
-        return roll(playerShipPowers, percentRange(), random);
+    static PercentRange rangeOf(int configuredMin, int configuredMax) {
+        int clampedMin = clamp(configuredMin);
+        int clampedMax = clamp(configuredMax);
+        return new PercentRange(Math.min(clampedMin, clampedMax), Math.max(clampedMin, clampedMax));
     }
 
     public static int roll(List<Integer> playerShipPowers, PercentRange percentRange, Random random) {

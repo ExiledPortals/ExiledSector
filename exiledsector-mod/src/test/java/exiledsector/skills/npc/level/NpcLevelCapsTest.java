@@ -312,6 +312,57 @@ class NpcLevelCapsTest {
     }
 
     @Test
+    void eliteComesFromTheFactionOrCategoryRowAndABountyCountsByItsDifficulty() throws Exception {
+        NpcLevelCaps.register(new JSONArray("[{\"id\": \"ai\", \"category\": \"ai\", \"elite\": \"40\"},"
+                + "{\"id\": \"omega\", \"category\": \"ai\", \"elite\": \"100\"},"
+                + "{\"id\": \"zea_dusk\", \"category\": \"\", \"elite\": \"250\"},"
+                + "{\"id\": \"bad_elite\", \"category\": \"\", \"elite\": \"very\"}]"));
+        CampaignFleetAPI personBounty = fleet("pirates", true, false);
+        PersonBountyIntel bountyIntel = mock(PersonBountyIntel.class);
+        when(bountyIntel.getLevel()).thenReturn(5);
+        when(personBounty.getEventListeners()).thenReturn(List.of(bountyIntel));
+        CampaignFleetAPI eliteBounty = fleet("omega", false, false);
+        when(eliteBounty.getEventListeners()).thenReturn(List.of(bountyIntel));
+
+        assertEquals(0f, NpcLevelCaps.eliteShare(fleet("hegemony", false, false)));
+        assertEquals(0.4f, NpcLevelCaps.eliteShare(fleet("modded_ai", false, true)), 0.0001f);
+        assertEquals(1f, NpcLevelCaps.eliteShare(fleet("omega", false, false)));
+        assertEquals(1f, NpcLevelCaps.eliteShare(fleet("zea_dusk", false, false)));
+        assertEquals(0f, NpcLevelCaps.eliteShare(fleet("bad_elite", false, false)));
+        assertEquals(0.5f, NpcLevelCaps.eliteShare(personBounty), 0.0001f);
+        assertEquals(1f, NpcLevelCaps.eliteShare(eliteBounty));
+        assertEquals(0f, NpcLevelCaps.eliteShare((CampaignFleetAPI) null));
+    }
+
+    @Test
+    void chartFleetsAreNeverElite() throws Exception {
+        NpcLevelCaps.register(new JSONArray("[{\"id\": \"omega\", \"category\": \"ai\", \"elite\": \"100\"}]"));
+        CampaignFleetAPI chartFleet = fleet("omega", false, false);
+        when(chartFleet.getMemoryWithoutUpdate().get(ChartIds.TIER_MEMORY_KEY)).thenReturn(3);
+
+        assertEquals(0f, NpcLevelCaps.eliteShare(chartFleet));
+    }
+
+    @Test
+    void theEliteShareIsCarriedOnTheVariantAndRemovedWithTheOtherTags() {
+        List<String> tags = new ArrayList<>();
+        ShipVariantAPI variant = mock(ShipVariantAPI.class);
+        when(variant.getTags()).thenAnswer(invocation -> new ArrayList<>(tags));
+        doAnswer(invocation -> tags.add(invocation.getArgument(0))).when(variant).addTag(anyString());
+        doAnswer(invocation -> tags.remove((String) invocation.getArgument(0))).when(variant).removeTag(anyString());
+
+        assertEquals(0f, NpcLevelCaps.eliteShareOf(variant));
+        NpcLevelCaps.tagElite(variant, 0f);
+        assertEquals(List.of(), tags);
+        NpcLevelCaps.tagElite(variant, 0.25f);
+        NpcLevelCaps.tagElite(variant, 0.75f);
+        assertEquals(List.of(NpcLevelCaps.ELITE_TAG_PREFIX + "75"), tags);
+        assertEquals(0.75f, NpcLevelCaps.eliteShareOf(variant), 0.0001f);
+        NpcLevelCaps.removeTag(variant);
+        assertEquals(List.of(), tags);
+    }
+
+    @Test
     void chartFleetsAreNotCapped() {
         CampaignFleetAPI chartFleet = fleet("pirates", true, false);
         when(chartFleet.getMemoryWithoutUpdate().get(ChartIds.TIER_MEMORY_KEY)).thenReturn(3);

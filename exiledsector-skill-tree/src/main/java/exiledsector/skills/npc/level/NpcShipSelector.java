@@ -17,7 +17,11 @@ public final class NpcShipSelector {
     }
 
     public static boolean isChosen(FleetMemberAPI member, Random random) {
-        boolean chanceRoll = random.nextFloat() < NpcTreeConfig.otherShipChance();
+        return isChosen(member, random, NpcTreeConfig.otherShipChance());
+    }
+
+    public static boolean isChosen(FleetMemberAPI member, Random random, float otherShipChance) {
+        boolean chanceRoll = random.nextFloat() < otherShipChance;
         if (member.isStation()) {
             return true;
         }

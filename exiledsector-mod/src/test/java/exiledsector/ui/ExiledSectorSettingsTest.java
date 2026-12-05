@@ -281,7 +281,7 @@ class ExiledSectorSettingsTest {
                 "exiledSector_modulesHeader", "exiledSector_unlockConditionsHeader", "exiledSector_treeItemsHeader", "exiledSector_areasHeader"),
                 headersByTab.get(SkillTreeSettings.skillTreeTab()));
         assertEquals(List.of("exiledSector_npcTreesHeader", "exiledSector_npcTreeSizeHeader", "exiledSector_npcLevelCapsHeader",
-                "exiledSector_npcBonusScaleHeader"),
+                "exiledSector_npcBonusScaleHeader", "exiledSector_npcEliteHeader"),
                 headersByTab.get(SkillTreeSettings.npcTab()));
         assertEquals(List.of("exiledSector_hullUpgradesHeader", "exiledSector_socketStorageHeader", "exiledSector_craftingHeader"),
                 headersByTab.get(ExiledSectorSettings.itemsTab()));

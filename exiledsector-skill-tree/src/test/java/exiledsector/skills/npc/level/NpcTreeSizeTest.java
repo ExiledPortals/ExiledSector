@@ -40,7 +40,7 @@ class NpcTreeSizeTest {
         boolean sawSmall = false;
         boolean sawLarge = false;
         for (int roll = 0; roll < 500; roll++) {
-            int nodeCount = NpcTreeSize.roll(playerShipPowers, random);
+            int nodeCount = NpcTreeSize.roll(playerShipPowers, NpcTreeSize.percentRange(), random);
             boolean mirrorsSmall = nodeCount >= 8 && nodeCount <= 12;
             boolean mirrorsLarge = nodeCount >= 40 && nodeCount <= 60;
             assertTrue(mirrorsSmall || mirrorsLarge, "unexpected node count " + nodeCount);
@@ -53,7 +53,8 @@ class NpcTreeSizeTest {
     @Test
     void theSameSeedRollsTheSameTree() {
         List<Integer> playerShipPowers = List.of(12, 20, 33);
-        assertEquals(NpcTreeSize.roll(playerShipPowers, new Random(42L)), NpcTreeSize.roll(playerShipPowers, new Random(42L)));
+        assertEquals(NpcTreeSize.roll(playerShipPowers, NpcTreeSize.percentRange(), new Random(42L)),
+                NpcTreeSize.roll(playerShipPowers, NpcTreeSize.percentRange(), new Random(42L)));
     }
 
     @Test
@@ -76,6 +77,6 @@ class NpcTreeSizeTest {
     void nodeCountsRoundToTheNearestNode() {
         assertEquals(12, NpcTreeSize.nodesFor(15, 80));
         assertEquals(18, NpcTreeSize.nodesFor(15, 120));
-        assertEquals(0, NpcTreeSize.roll(List.of(), new Random(1L)));
+        assertEquals(0, NpcTreeSize.roll(List.of(), NpcTreeSize.percentRange(), new Random(1L)));
     }
 }
