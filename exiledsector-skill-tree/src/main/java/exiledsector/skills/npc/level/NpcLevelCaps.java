@@ -13,6 +13,7 @@ import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.loot.FleetDifficulties;
 import exiledsector.skills.progression.ShipLevelConfig;
+import exiledsector.skills.skilleffect.render.Fade;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -201,7 +202,7 @@ public final class NpcLevelCaps {
     static NpcLevelLimit bountyLimit(int categoryCap, float bountyDifficulty) {
         int bountyTopCap = clampToMaxLevel(BOUNTY_TOP_CAP);
         int bountyCap = categoryCap >= bountyTopCap ? categoryCap
-                : Math.round(categoryCap + (bountyTopCap - categoryCap) * Math.max(0f, Math.min(1f, bountyDifficulty)));
+                : Math.round(Fade.lerp(categoryCap, bountyTopCap, Fade.unit(bountyDifficulty)));
         return new NpcLevelLimit(bountyCap, clampToMaxLevel(bountyCap + BOUNTY_FLAGSHIP_LEVELS), BOUNTY_FLAGSHIP_LEVELS);
     }
 

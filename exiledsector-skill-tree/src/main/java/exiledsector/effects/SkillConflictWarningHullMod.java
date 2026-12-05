@@ -29,7 +29,8 @@ public class SkillConflictWarningHullMod extends BaseHullMod {
         Color highlightColor = Global.getSettings().getColor("hColor");
         I18n.forGameText(() -> {
             tooltip.addSectionHeading(Translation.text("hullmod.conflict.title"), Alignment.MID, 15);
-            VanillaText.addPara(tooltip, Translation.msg("hullmod.conflict.text").arg("removed", removedName)
+            String textKey = ModuleLinks.parentId(ship.getVariant()) == null ? "hullmod.conflict.text" : "hullmod.conflict.moduleText";
+            VanillaText.addPara(tooltip, Translation.msg(textKey).arg("removed", removedName)
                     .arg("cause", causeName(removal.causeTypeId())).styled(), 10, Misc.getTextColor(), style -> highlightColor);
         });
     }

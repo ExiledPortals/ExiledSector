@@ -7,6 +7,7 @@ import exiledsector.items.Item;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
+import exiledsector.ui.node.AnchorFan;
 import exiledsector.ui.node.NodeSearch;
 import exiledsector.ui.node.TreeAllocationSession;
 import exiledsector.ui.socket.ItemStoragePanel;
@@ -55,8 +56,10 @@ class SocketPlacementRefusalTest {
         when(treeSession.installInSocket(socket, secondBypass)).thenReturn(false);
         when(treeSession.socketRefusal(socket, secondBypass)).thenReturn(REFUSAL);
         when(treeSession.installInSocket(socket, volume)).thenReturn(true);
-        placement = new SocketPlacement(mock(CustomPanelAPI.class), treeSession, mock(NodeSearch.class), mock(CanvasSearchBar.class));
+        placement = new SocketPlacement(mock(CustomPanelAPI.class), treeSession, mock(NodeSearch.class), mock(CanvasSearchBar.class),
+                new SkillTreePanelStyle());
         placement.handleSocketClick(socket, true, mock(PositionAPI.class), ScreenRect.NONE);
+        placement.commitFanSlot(new AnchorFan.Slot(0, null), mock(PositionAPI.class), ScreenRect.NONE);
     }
 
     @AfterEach
@@ -86,7 +89,7 @@ class SocketPlacementRefusalTest {
     @Test
     void retargetingASocketClearsTheRefusalInsideThePanel() {
         storageListener.get().selected(secondBypass);
-        placement.handleSocketClick(socket, true, mock(PositionAPI.class), ScreenRect.NONE);
+        placement.handleSocketClick(socket, false, mock(PositionAPI.class), ScreenRect.NONE);
 
         InOrder notices = inOrder(storagePanel);
         notices.verify(storagePanel).showRefusal(REFUSAL);

@@ -464,7 +464,7 @@ public final class CargoIconFx {
 
     static float perimeterX(float position) {
         int edge = edgeOf(position);
-        float along = position - (float) Math.floor(position);
+        float along = Fade.cycle(position, 1f);
         return switch (edge) {
             case 0 -> -1f + 2f * along;
             case 1 -> 1f;
@@ -475,7 +475,7 @@ public final class CargoIconFx {
 
     static float perimeterY(float position) {
         int edge = edgeOf(position);
-        float along = position - (float) Math.floor(position);
+        float along = Fade.cycle(position, 1f);
         return switch (edge) {
             case 0 -> -1f;
             case 1 -> -1f + 2f * along;

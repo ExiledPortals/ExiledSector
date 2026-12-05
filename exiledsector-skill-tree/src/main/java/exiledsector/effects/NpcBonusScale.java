@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ModSettings;
 import exiledsector.skills.npc.level.NpcLevelCaps;
+import exiledsector.skills.skilleffect.render.Fade;
 
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -83,7 +84,7 @@ public final class NpcBonusScale {
         float progress = powerSpan <= 0
                 ? (averageTreePower >= config.highTreePower() ? 1f : 0f)
                 : (averageTreePower - config.lowTreePower()) / powerSpan;
-        float clampedProgress = Math.max(0f, Math.min(1f, progress));
+        float clampedProgress = Fade.unit(progress);
         return 1f + clampedProgress * (config.maxMultiplier() - 1f);
     }
 

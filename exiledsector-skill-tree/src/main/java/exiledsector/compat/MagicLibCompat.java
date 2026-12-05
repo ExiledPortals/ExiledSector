@@ -9,7 +9,7 @@ public final class MagicLibCompat {
 
     public static final String MOD_ID = "MagicLib";
     public static final String WARNING_HULLMOD_ID = "ML_incompatibleHullmodWarning";
-    public static final List<String> TESTED_VERSIONS = List.of("1.5.6");
+    public static final List<String> TESTED_VERSIONS = List.of("1.5.6", "1.6.2");
     public static final CompatTarget TARGET = new CompatTarget("MagicLib", List.of(MOD_ID), TESTED_VERSIONS,
             MagicLibCompat::missingFeatures);
     private static final String CONFLICTS_CLASS = "org.magiclib.util.MagicIncompatibleHullmods";

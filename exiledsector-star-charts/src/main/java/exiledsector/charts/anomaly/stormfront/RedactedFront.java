@@ -12,6 +12,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.ShipRoles;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.PlayerFleet;
 import exiledsector.Seeds;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.debris.DebrisRules;
@@ -35,7 +36,7 @@ final class RedactedFront {
 
     static void reinforce(AnomalyRun run, CampaignFleetAPI fleet) {
         StormTuning tuning = StormTuning.of(run.run());
-        CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
+        CampaignFleetAPI playerFleet = PlayerFleet.orNull();
         if (tuning.redactedFrigatesMost() <= 0 || fleet == null || playerFleet == null || fleet == playerFleet || fleet.getFleetData() == null
                 || !fleet.isHostileTo(playerFleet) || fleet.getContainingLocation() != run.system()) {
             return;

@@ -46,11 +46,11 @@ class SocketedEffectsTest {
         ShipSkillData data = new ShipSkillData();
         ShipTrees.allocate(data, socket, 3);
         AllocatedNode allocated = AllocatedNode.of(data).get(0);
-        assertTrue(AllocatedSkillEffects.appliedEffects(data, allocated, null).isEmpty());
+        assertTrue(AllocatedSkillEffects.treeEffects(data, allocated, null).isEmpty());
 
         data.socketItem("socket", item.id());
 
-        assertEquals(item.skillEffects(), AllocatedSkillEffects.appliedEffects(data, allocated, null));
+        assertEquals(item.skillEffects(), AllocatedSkillEffects.treeEffects(data, allocated, null));
         assertEquals(item.skillEffects().stream().map(SkillTypeEffect::effect).toList(), AllocatedSkillEffects.forData(data, null));
     }
 
@@ -65,7 +65,7 @@ class SocketedEffectsTest {
         assertTrue(AllocatedSkillEffects.forData(data, null).isEmpty());
 
         data.socketItem("socket", relic.id());
-        List<SkillTypeEffect> applied = AllocatedSkillEffects.appliedEffects(data, AllocatedNode.of(data).get(0), null);
+        List<SkillTypeEffect> applied = AllocatedSkillEffects.treeEffects(data, AllocatedNode.of(data).get(0), null);
 
         assertEquals(List.of("HULL_MULT", "TOP_SPEED_PERCENT"), applied.stream().map(effect -> effect.effect().name()).toList());
         assertEquals(List.of(5f, -4f), applied.stream().map(SkillTypeEffect::magnitude).toList());
@@ -84,6 +84,6 @@ class SocketedEffectsTest {
 
         ItemStore.get().remove(item);
 
-        assertTrue(AllocatedSkillEffects.appliedEffects(data, AllocatedNode.of(data).get(0), null).isEmpty());
+        assertTrue(AllocatedSkillEffects.treeEffects(data, AllocatedNode.of(data).get(0), null).isEmpty());
     }
 }

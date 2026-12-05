@@ -42,7 +42,7 @@ final class PanopticMeshListener extends ShipCombatListener implements Advanceab
     static int meshedAllies(ShipAPI ownerShip, List<ShipAPI> ships) {
         int count = 0;
         for (ShipAPI other : ships) {
-            if (other != ownerShip && !other.isFighter() && other.getParentStation() == null && other.getOwner() == ownerShip.getOwner()
+            if (other != ownerShip && CombatQueries.isWholeShip(other) && other.getOwner() == ownerShip.getOwner()
                     && CombatQueries.isAliveNotHulk(other) && !CombatQueries.isAfterimage(other) && isMeshed(other)) {
                 count++;
             }

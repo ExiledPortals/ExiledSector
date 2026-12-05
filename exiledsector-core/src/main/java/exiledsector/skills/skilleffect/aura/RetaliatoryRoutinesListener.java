@@ -1,6 +1,7 @@
 package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.NearbyDestructionListener;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipDestructionWatch.DestroyedShip;
@@ -30,7 +31,7 @@ final class RetaliatoryRoutinesListener extends NearbyDestructionListener {
 
     static boolean isAlliedShip(ShipAPI ownerShip, DestroyedShip destroyed) {
         ShipAPI wreck = destroyed.wreck();
-        return !wreck.isFighter() && wreck.getParentStation() == null && destroyed.ownerWhileAlive() == ownerShip.getOwner();
+        return CombatQueries.isWholeShip(wreck) && destroyed.ownerWhileAlive() == ownerShip.getOwner();
     }
 
     int stacks() {

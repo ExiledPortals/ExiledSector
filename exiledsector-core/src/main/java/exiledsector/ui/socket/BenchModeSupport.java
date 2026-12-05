@@ -30,13 +30,17 @@ public interface BenchModeSupport {
         }
     }
 
-    record Use(Item result, Item selectedAfter, String notice) {
+    record Use(Item result, Item selectedAfter) {
     }
 
     record OpenCheck(boolean allowsOpening, String reasonKey) {
     }
 
-    record OpenOutcome(boolean opened, String messageKey) {
+    record OpenOutcome(boolean opened, String messageKey, boolean destroyedItem) {
+
+        public OpenOutcome(boolean opened, String messageKey) {
+            this(opened, messageKey, false);
+        }
     }
 
     record OpenTexts(String buttonKey, String tooltipKey, String confirmTitleKey, String confirmBodyKey, String confirmEntriesKey,
@@ -100,6 +104,10 @@ public interface BenchModeSupport {
 
     ItemType itemType();
 
+    default boolean pickerShowsSectionItemsOnly(OpenTarget target) {
+        return mode() != BenchMode.HULL_ITEMS;
+    }
+
     default boolean accepts(Item item) {
         return item != null && item.type() == itemType();
     }
@@ -146,7 +154,7 @@ public interface BenchModeSupport {
                     Set<CraftingInhibitor> inhibitors);
 
     Use use(CraftingMaterialFamily craftingItem, Item loaded, ItemStore store, CraftingMaterials materials, Random random,
-            Predicate<ItemDefinition> allowedUniques, Set<CraftingInhibitor> inhibitors, String nameBefore);
+            Predicate<ItemDefinition> allowedUniques, Set<CraftingInhibitor> inhibitors);
 
     UseVerdict cannotUse();
 

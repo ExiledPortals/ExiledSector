@@ -17,12 +17,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -83,6 +85,20 @@ class ModCsvTest {
     }
 
     @Test
+    void aSheetTheGameFailsToMergeIsLoggedInsteadOfThrown() throws Exception {
+        IllegalStateException malformed = new IllegalStateException("malformed row in another mod");
+        when(settings.getMergedSpreadsheetDataForMod("id", PATH, "exiledSector")).thenThrow(malformed);
+        Logger log = mock(Logger.class);
+
+        ModCsv.load("id", PATH, log, rows -> {
+            throw new AssertionError("no rows to handle");
+        });
+        assertEquals(0, ModCsv.rowsOrEmpty("id", PATH, log).length());
+
+        verify(log, times(2)).error("Failed to load " + PATH, malformed);
+    }
+
+    @Test
     void visitsEveryRowInOrderWithItsIndex() throws Exception {
         JSONArray rows = new JSONArray().put(new JSONObject().put("id", "a")).put(new JSONObject().put("id", "b"));
         List<String> visited = new ArrayList<>();
@@ -129,5 +145,18 @@ class ModCsvTest {
         assertEquals("padded", ModCsv.text(row, "id"));
         assertTrue(ModCsv.text(row, "blank").isEmpty());
         assertTrue(ModCsv.text(row, "missing").isEmpty());
+    }
+
+    @Test
+    void onlyATrueCellInAnyCaseIsTrue() throws Exception {
+        JSONObject row = new JSONObject().put("upper", " TRUE ").put("lower", "true").put("false", "false").put("yes", "yes")
+                .put("blank", "");
+
+        assertTrue(ModCsv.isTrue(row, "upper"));
+        assertTrue(ModCsv.isTrue(row, "lower"));
+        assertFalse(ModCsv.isTrue(row, "false"));
+        assertFalse(ModCsv.isTrue(row, "yes"));
+        assertFalse(ModCsv.isTrue(row, "blank"));
+        assertFalse(ModCsv.isTrue(row, "missing"));
     }
 }

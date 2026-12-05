@@ -1,6 +1,7 @@
 package exiledsector.ui.node;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.HoloShapes;
@@ -113,7 +114,7 @@ public final class NodeRingArt {
     }
 
     public static float pulseRadiusFraction(float progress) {
-        return PULSE_START_RADIUS_FRACTION + (PULSE_END_RADIUS_FRACTION - PULSE_START_RADIUS_FRACTION) * progress;
+        return Fade.lerp(PULSE_START_RADIUS_FRACTION, PULSE_END_RADIUS_FRACTION, progress);
     }
 
     public float breathing() {
@@ -213,7 +214,7 @@ public final class NodeRingArt {
             float raw = (float) Math.pow(radiusDecay, i);
             float t = rawRange > 0.0001f ? (raw - rawMin) / rawRange : 1f;
             instance.radiusFraction = RING_MIN_RADIUS_FRACTION + (1f - RING_MIN_RADIUS_FRACTION) * t;
-            instance.jitterPhase = random.nextFloat() * (float) (Math.PI * 2);
+            instance.jitterPhase = random.nextFloat() * HoloShapes.TWO_PI;
             instance.jitterSpeed = 0.5f + random.nextFloat();
             instance.textureIndex = i % RING_STACK_TEXTURES.length;
             instance.sizeJitter = RING_MIN_SIZE_JITTER + random.nextFloat() * RING_SIZE_JITTER_RANGE;

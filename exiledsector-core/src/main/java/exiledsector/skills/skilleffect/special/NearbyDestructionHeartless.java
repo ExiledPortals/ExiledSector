@@ -1,6 +1,7 @@
 package exiledsector.skills.skilleffect.special;
 
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.NearbyDestructionListener;
 
 import java.util.List;
@@ -10,7 +11,7 @@ final class NearbyDestructionHeartless extends NearbyDestructionListener {
     static final String RANGE_KEY = "exiledSector_heartlessNearbyDestructionRange";
 
     NearbyDestructionHeartless(ShipAPI ownerShip) {
-        super(ownerShip, destroyed -> !destroyed.wreck().isFighter() && destroyed.wreck().getParentStation() == null);
+        super(ownerShip, destroyed -> CombatQueries.isWholeShip(destroyed.wreck()));
     }
 
     @Override

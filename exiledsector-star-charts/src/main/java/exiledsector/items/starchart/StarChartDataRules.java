@@ -2,6 +2,7 @@ package exiledsector.items.starchart;
 
 import exiledsector.ModCsv;
 import exiledsector.charts.loot.BiomeModifiers;
+import exiledsector.data.CsvRows;
 import exiledsector.items.ItemDataIntegrity;
 import exiledsector.items.ItemDataRules;
 import exiledsector.items.ItemType;
@@ -23,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static exiledsector.items.ItemDataIntegrity.ENTRY_SEPARATOR;
 import static exiledsector.items.ItemDataIntegrity.FIRST_DATA_LINE;
 
 public final class StarChartDataRules implements ItemDataRules {
@@ -144,8 +144,8 @@ public final class StarChartDataRules implements ItemDataRules {
                 integrity.error(file, line, systemType + " is already listed on line " + earlierLine);
             }
             List<ItemDataIntegrity.ModifierRow> implicits = new ArrayList<>();
-            for (String entryText : ModCsv.text(row, "implicits").split(ENTRY_SEPARATOR)) {
-                integrity.checkImplicitEntry(file, line, systemTypeText, entryText.trim(), implicits, ItemType.STAR_CHART);
+            for (String entryText : CsvRows.entries(ModCsv.text(row, "implicits"))) {
+                integrity.checkImplicitEntry(file, line, systemTypeText, entryText, implicits, ItemType.STAR_CHART);
             }
         });
     }

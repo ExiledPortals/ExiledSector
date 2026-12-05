@@ -11,7 +11,7 @@ import exiledsector.ui.util.Rects;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
-final class ShipCardClickTarget extends BaseCustomUIPanelPlugin {
+public final class ShipCardClickTarget extends BaseCustomUIPanelPlugin {
 
     private static final float BORDER_WIDTH = 1.5f;
     private static final float HOVER_BORDER_WIDTH = 2f;
@@ -31,13 +31,13 @@ final class ShipCardClickTarget extends BaseCustomUIPanelPlugin {
     private BooleanSupplier tooltipAllowed = () -> false;
     private boolean tooltipDismissed;
 
-    ShipCardClickTarget(Runnable clicked, BooleanSupplier live, boolean selected) {
+    public ShipCardClickTarget(Runnable clicked, BooleanSupplier live, boolean selected) {
         this.clicked = clicked;
         this.live = live;
         this.selected = selected;
     }
 
-    void clipTo(PositionAPI visibleArea) {
+    public void clipTo(PositionAPI visibleArea) {
         this.visibleArea = visibleArea;
     }
 

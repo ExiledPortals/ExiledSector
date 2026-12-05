@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.skills.tags.WeaponKind;
 import org.json.JSONArray;
 import org.junit.jupiter.api.AfterEach;
@@ -21,7 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcFleetDoctrineTest {
 
-    private static final ShipProfile FRIGATE = new ShipProfile(HullSize.FRIGATE, ShieldType.FRONT, 0, Set.of(WeaponKind.BALLISTIC), false, 0f, false);
+    private static final ShipProfile FRIGATE = ShipProfileFixture.of(HullSize.FRIGATE, ShieldType.FRONT).weaponKinds(Set.of(WeaponKind.BALLISTIC))
+            .build();
     private static final int ROLLS = 2000;
 
     @BeforeEach

@@ -51,7 +51,7 @@ public final class NpcBonusScaling {
 
     private static void addScalableBonuses(Map<SkillEffect, Float> bonusTotals, List<SkillTypeEffect> effects) {
         for (SkillTypeEffect effect : effects) {
-            if (isScalableBonus(effect.effect(), effect.magnitude())) {
+            if (!effect.effect().isMultiplicative() && isScalableBonus(effect.effect(), effect.magnitude())) {
                 bonusTotals.merge(effect.effect(), effect.magnitude(), Float::sum);
             }
         }
@@ -60,6 +60,9 @@ public final class NpcBonusScaling {
     public float scaled(EffectContribution contribution, SkillEffect effect, float magnitude) {
         if (Float.compare(bonusScale, 1f) == 0 || !contribution.bonusScaled() || !isScalableBonus(effect, magnitude)) {
             return magnitude;
+        }
+        if (effect.isMultiplicative()) {
+            return magnitude * factor(effect.statMode(), magnitude, bonusScale);
         }
         return magnitude * factors.getOrDefault(effect, 1f);
     }

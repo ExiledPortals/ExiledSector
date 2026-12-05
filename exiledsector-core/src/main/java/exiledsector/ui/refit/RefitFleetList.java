@@ -55,6 +55,12 @@ public final class RefitFleetList {
         }
     }
 
+    public static FleetMemberAPI selectedMember() {
+        Roster roster = read();
+        int index = roster.selectedIndex();
+        return index >= 0 && index < roster.members().size() ? roster.members().get(index) : null;
+    }
+
     // java:S1181: UiReflection calls declare Throwable, and a changed refit screen may only cost clicking ships in the fleet list
     @SuppressWarnings("java:S1181")
     public static FleetMemberAPI memberAt(float x, float y) {

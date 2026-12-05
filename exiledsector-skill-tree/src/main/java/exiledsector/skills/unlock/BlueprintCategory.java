@@ -1,5 +1,6 @@
 package exiledsector.skills.unlock;
 
 public enum BlueprintCategory {
-    HULLMOD
+    HULLMOD,
+    NODE
 }

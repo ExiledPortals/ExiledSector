@@ -11,6 +11,8 @@ export interface PhasedTrait {
   weight: string;
   regions: string;
   anomalies: string;
+  guaranteedRegions: string;
+  guaranteedAnomalies: string;
   excludes: string;
   notes: string;
   loadedId?: string;
@@ -27,6 +29,8 @@ const PHASED_TRAIT_COLUMNS: readonly CsvColumn<PhasedTrait>[] = [
   { column: 'weight', field: 'weight' },
   { column: 'regions', field: 'regions' },
   { column: 'anomalies', field: 'anomalies' },
+  { column: 'guaranteed_regions', field: 'guaranteedRegions' },
+  { column: 'guaranteed_anomalies', field: 'guaranteedAnomalies' },
   { column: 'excludes', field: 'excludes' },
   { column: 'notes', field: 'notes' },
 ];
@@ -53,6 +57,12 @@ function weightIssues(trait: PhasedTrait, column: 'regions' | 'anomalies', text:
   return issues;
 }
 
+function guaranteeIssues(trait: PhasedTrait, column: 'guaranteed_regions' | 'guaranteed_anomalies', text: string): string[] {
+  return splitList(text)
+    .filter((entry) => entry.includes(WEIGHT_SEPARATOR))
+    .map((entry) => `${trait.id}: ${column} entry "${entry}" should be a plain id without a multiplier`);
+}
+
 export function validatePhasedTraits(traits: readonly PhasedTrait[], conditionIds: ReadonlySet<string>): string[] {
   const issues: string[] = [];
   const ids = new Set(traits.map((trait) => trait.id));
@@ -74,6 +84,8 @@ export function validatePhasedTraits(traits: readonly PhasedTrait[], conditionId
       issues.push(`${trait.id}: weight "${trait.weight}" should be a number of 0 or more`);
     }
     issues.push(...weightIssues(trait, 'regions', trait.regions), ...weightIssues(trait, 'anomalies', trait.anomalies));
+    issues.push(...guaranteeIssues(trait, 'guaranteed_regions', trait.guaranteedRegions),
+      ...guaranteeIssues(trait, 'guaranteed_anomalies', trait.guaranteedAnomalies));
     for (const excluded of splitList(trait.excludes)) {
       if (!ids.has(excluded)) {
         issues.push(`${trait.id}: excludes "${excluded}", which is not a trait`);

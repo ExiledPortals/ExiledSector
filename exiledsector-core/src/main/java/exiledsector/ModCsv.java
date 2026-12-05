@@ -31,7 +31,7 @@ public final class ModCsv {
         try {
             JSONArray rows = rows(idColumn, path);
             return rows == null ? new JSONArray() : rows;
-        } catch (IOException | JSONException e) {
+        } catch (IOException | JSONException | RuntimeException e) {
             log.error("Failed to load " + path, e);
             return new JSONArray();
         }
@@ -40,7 +40,7 @@ public final class ModCsv {
     public static void load(String idColumn, String path, Logger log, RowsHandler handler) {
         try {
             handler.accept(rows(idColumn, path));
-        } catch (IOException | JSONException e) {
+        } catch (IOException | JSONException | RuntimeException e) {
             log.error("Failed to load " + path, e);
         }
     }
@@ -56,5 +56,9 @@ public final class ModCsv {
 
     public static String text(JSONObject row, String column) {
         return row.optString(column, "").trim();
+    }
+
+    public static boolean isTrue(JSONObject row, String column) {
+        return Boolean.parseBoolean(text(row, column));
     }
 }

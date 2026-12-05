@@ -63,19 +63,29 @@ class AtlasTreeSearchTest {
     }
 
     @Test
-    void aHoveredCatalystHighlightsItsAnomalysNodesOverTheQueryUntilItLeaves() {
+    void aCatalystAloneHighlightsEveryNodeOfItsAnomaly() {
         AtlasTreeSearch search = searchOver();
-        search.setQuery("boss");
 
         search.focusAnomalies(Set.of("spatial_breach"));
         assertTrue(search.matches("breach_1"));
         assertTrue(search.matches("hybrid_1"));
         assertFalse(search.matches("debris_1"));
         assertFalse(search.matches("travel_1"));
+    }
+
+    @Test
+    void aCatalystAndAQueryHighlightOnlyTheAnomalysNodesMatchingTheQueryUntilTheCatalystLeaves() {
+        AtlasTreeSearch search = searchOver();
+        search.setQuery("chance");
+
+        search.focusAnomalies(Set.of("spatial_breach"));
+        assertTrue(search.matches("breach_1"));
+        assertFalse(search.matches("hybrid_1"));
+        assertFalse(search.matches("debris_1"));
 
         search.focusAnomalies(Set.of());
-        assertTrue(search.matches("travel_1"));
-        assertFalse(search.matches("breach_1"));
+        assertTrue(search.matches("breach_1"));
+        assertTrue(search.matches("debris_1"));
     }
 
     @Test

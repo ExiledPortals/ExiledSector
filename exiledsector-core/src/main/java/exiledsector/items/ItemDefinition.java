@@ -1,6 +1,8 @@
 package exiledsector.items;
 
+import exiledsector.ModCsv;
 import exiledsector.Seeds;
+import exiledsector.data.CsvRows;
 import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierScope;
@@ -29,7 +31,6 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
     public static final int NO_SOCKET_LIMIT = 0;
     public static final String ONE_OF_MECHANIC = "one_of";
     private static final Logger LOG = Logger.getLogger(ItemDefinition.class);
-    private static final String ENTRY_SEPARATOR = ";";
     static final String SECTION_COLUMN = "section";
 
     public ItemDefinition {
@@ -107,8 +108,8 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
 
     private static Pools parsePools(JSONObject row, ItemType itemType) {
         String definitionId = definitionId(row);
-        List<PoolEntry> prefixes = parsePool(definitionId, row.optString("prefixes", ""), ModifierSlot.PREFIX, itemType);
-        List<PoolEntry> suffixes = parsePool(definitionId, row.optString("suffixes", ""), ModifierSlot.SUFFIX, itemType);
+        List<PoolEntry> prefixes = parsePool(definitionId, ModCsv.text(row, "prefixes"), ModifierSlot.PREFIX, itemType);
+        List<PoolEntry> suffixes = parsePool(definitionId, ModCsv.text(row, "suffixes"), ModifierSlot.SUFFIX, itemType);
         if (prefixes.isEmpty() && suffixes.isEmpty()) {
             throw new IllegalArgumentException("it has no prefixes or suffixes");
         }
@@ -120,7 +121,7 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
     }
 
     public static String definitionId(JSONObject row) {
-        String definitionId = row.optString("id", "").trim();
+        String definitionId = ModCsv.text(row, "id");
         if (definitionId.isEmpty()) {
             throw new IllegalArgumentException("a row has no id");
         }
@@ -129,26 +130,26 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
 
     public static ItemDefinition parseShared(JSONObject row, ItemKind kind, ItemType itemType, Pools pools, Enum<?> subtype,
                                               List<UniqueSource> uniqueSources) {
-        boolean unique = "true".equalsIgnoreCase(row.optString("unique", "").trim());
+        boolean unique = ModCsv.isTrue(row, "unique");
         return parseCommon(row, kind, itemType, pools, subtype, unique, uniqueSources);
     }
 
     public static ItemDefinition parseCommon(JSONObject row, ItemKind kind, ItemType itemType, Pools pools, Enum<?> subtype,
                                               boolean unique, List<UniqueSource> uniqueSources) {
-        return parseBasics(row, kind, itemType, pools, subtype, unique, row.optString("unlock", "").trim(), uniqueSources);
+        return parseBasics(row, kind, itemType, pools, subtype, unique, ModCsv.text(row, "unlock"), uniqueSources);
     }
 
     private static ItemDefinition parseBasics(JSONObject row, ItemKind kind, ItemType itemType, Pools pools, Enum<?> subtype,
                                               boolean unique, String unlock, List<UniqueSource> uniqueSources) {
         String definitionId = definitionId(row);
-        String icon = row.optString("icon", "").trim();
+        String icon = ModCsv.text(row, "icon");
         float rarity = (float) row.optDouble("rarity", 1.0);
         if (!(rarity >= 0f)) {
             throw new IllegalArgumentException("rarity must be zero or more");
         }
         return new ItemDefinition(definitionId, kind,
-                nameOrId(row.optString("name", "").trim(), definitionId), icon.isEmpty() ? FALLBACK_ICON : icon, rarity, unique,
-                row.optString("description", "").trim(), pools.prefixes(), pools.suffixes(),
+                nameOrId(ModCsv.text(row, "name"), definitionId), icon.isEmpty() ? FALLBACK_ICON : icon, rarity, unique,
+                ModCsv.text(row, "description"), pools.prefixes(), pools.suffixes(),
                 unlock, itemType, subtype, uniqueSources, NO_SOCKET_LIMIT);
     }
 
@@ -224,6 +225,38 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
             }
         }
         return resolved == null ? modifiers : resolved;
+    }
+
+    public List<RolledModifier> withAddedFixedLines(List<RolledModifier> modifiers) {
+        List<RolledModifier> completed = null;
+        for (int index = 0; index < modifiers.size(); index++) {
+            RolledModifier modifier = modifiers.get(index);
+            RolledModifier withAddedLines = withAddedFixedLines(modifier);
+            if (withAddedLines != modifier) {
+                if (completed == null) {
+                    completed = new ArrayList<>(modifiers);
+                }
+                completed.set(index, withAddedLines);
+            }
+        }
+        return completed == null ? modifiers : completed;
+    }
+
+    private RolledModifier withAddedFixedLines(RolledModifier modifier) {
+        PoolEntry entry = poolEntryFor(modifier.modifierId());
+        if (entry == null || modifier.warped() || modifier.grafted()) {
+            return modifier;
+        }
+        List<RolledLine> lines = null;
+        for (ModifierLine line : entry.modifier().lines()) {
+            if (!line.canVary() && !modifier.effectNames().contains(line.effectName())) {
+                if (lines == null) {
+                    lines = new ArrayList<>(modifier.lines());
+                }
+                lines.add(new RolledLine(line.effectName(), line.roll(new Random(0L))));
+            }
+        }
+        return lines == null ? modifier : modifier.withLines(lines);
     }
 
     public List<RolledModifier> withCurrentUniquePool(List<RolledModifier> modifiers, long seed) {
@@ -331,12 +364,8 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
 
     public static List<PoolEntry> parsePool(String definitionId, String poolText, ModifierSlot slot, ModifierScope scope) {
         List<PoolEntry> pool = new ArrayList<>();
-        for (String entryText : poolText.split(ENTRY_SEPARATOR)) {
-            String trimmed = entryText.trim();
-            if (trimmed.isEmpty()) {
-                continue;
-            }
-            PoolEntry entry = parseEntry(definitionId, trimmed, slot, scope);
+        for (String entryText : CsvRows.entries(poolText)) {
+            PoolEntry entry = parseEntry(definitionId, entryText, slot, scope);
             if (entry != null) {
                 pool.add(entry);
             }

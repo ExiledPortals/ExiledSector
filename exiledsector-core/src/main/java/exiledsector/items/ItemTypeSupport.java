@@ -1,6 +1,7 @@
 package exiledsector.items;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.items.crafting.CorruptionOdds;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.RolledModifier;
@@ -73,8 +74,12 @@ public interface ItemTypeSupport {
         return true;
     }
 
-    default List<CorruptionOutcome> corruptionOutcomes(Item item) {
-        return CorruptionOutcome.NANOSWARM_OUTCOMES;
+    default CorruptionOdds corruptionOdds(Item item) {
+        return CorruptionOdds.shared(CorruptionOutcome.NANOSWARM_OUTCOMES);
+    }
+
+    default CorruptionOdds twiceCorruptionOdds(Item item) {
+        return CorruptionOdds.shared(CorruptionOutcome.TWICE_CORRUPTION_OUTCOMES);
     }
 
     default boolean tiered() {

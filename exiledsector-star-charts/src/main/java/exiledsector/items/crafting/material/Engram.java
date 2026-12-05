@@ -6,7 +6,6 @@ import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemEffects;
-import exiledsector.items.ItemNature;
 import exiledsector.items.ItemType;
 import exiledsector.items.crafting.CraftingContext;
 import exiledsector.items.modifier.AffixLayout;
@@ -38,7 +37,6 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
 
     static final Color DEFAULT_COLOR = new Color(120, 225, 210);
     static final String DESCRIPTION_KEY = "chart.engram.description";
-    static final String USED_NOTICE_KEY_PREFIX = "ui.craftingBench.notice.used.engram.";
     static final String LOCKED_CLASH_KEY = "chart.engram.lockedClash";
     static final String SLOT_KEY_PREFIX = "chart.engram.slot.";
 
@@ -233,10 +231,5 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
             }
         }
         return lines;
-    }
-
-    @Override
-    public String usedNoticeKey(ItemNature nature) {
-        return USED_NOTICE_KEY_PREFIX + nature.name().toLowerCase(Locale.ROOT);
     }
 }

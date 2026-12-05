@@ -14,6 +14,7 @@ import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.listeners.CombatListenerManagerAPI;
 import com.fs.starfarer.api.loading.VariantSource;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
@@ -34,6 +35,8 @@ import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.HitMix;
 import exiledsector.skills.skilleffect.MixedHitBlender;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.weapon.CriticalHits;
+import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import org.junit.jupiter.api.Test;
 import org.mockito.AdditionalMatchers;
 import org.mockito.MockedStatic;
@@ -46,6 +49,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -356,5 +360,155 @@ class ChartEnemyShipEffectsTest {
         when(damage.getBaseDamage()).thenReturn(100f);
         when(damage.getModifier()).thenReturn(modifier);
         return damage;
+    }
+
+    private static ChartGenContext criticalStrikeAndAuraRules() {
+        return ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_ENEMY_CRITICAL_STRIKE_CHANCE_FLAT, 10f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_CRITICAL_STRIKE_CHANCE_PERCENT, 25f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_CRITICAL_STRIKE_MULTIPLIER_FLAT, 30f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_AURA_AREA_OF_EFFECT_PERCENT, 40f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_CRITICAL_STRIKE_DAMAGE_TAKEN_PERCENT, -40f)));
+    }
+
+    private static Map<SkillEffect, Float> magnitudes(List<SkillTypeEffect> effects) {
+        Map<SkillEffect, Float> magnitudes = new HashMap<>();
+        effects.forEach(effect -> magnitudes.merge(effect.effect(), effect.magnitude(), Float::sum));
+        return magnitudes;
+    }
+
+    @Test
+    void criticalStrikeAndAuraAreaRollsReachEnemyShipsAndTheirModulesAsSkillEffects() {
+        ShipVariantAPI variant = mock(ShipVariantAPI.class);
+        when(variant.getSource()).thenReturn(VariantSource.REFIT);
+        FleetMemberAPI member = memberWith(variant);
+        ChartEnemyShipEffects.grant(fleetWith(member), criticalStrikeAndAuraRules());
+        Map<SkillEffect, Float> expected = Map.of(SkillEffect.byName("CRITICAL_STRIKE_CHANCE_FLAT"), 10f,
+                SkillEffect.byName("CRITICAL_STRIKE_CHANCE_PERCENT"), 25f, SkillEffect.byName("CRITICAL_STRIKE_MULTIPLIER_FLAT"), 30f,
+                SkillEffect.byName("AURA_AREA_OF_EFFECT_PERCENT"), 40f);
+
+        List<EffectContribution> contributions = ChartEnemyShipEffects.INSTANCE.contributions(new ShipEffectContext(null, member, null, HullSize.CRUISER));
+        ShipVariantAPI moduleVariant = mock(ShipVariantAPI.class);
+        when(moduleVariant.getHullSize()).thenReturn(HullSize.DESTROYER);
+        Map<SkillEffect, Float> moduleTotals = ChartEnemyShipEffects.INSTANCE.moduleContributions(
+                new ShipEffectContext(new ShipSkillData(), member, variant, HullSize.CRUISER), mock(ResolvedTree.class), moduleVariant);
+
+        assertEquals(1, contributions.size());
+        assertEquals(ChartEnemyShipEffects.EFFECT_MOD_ID_PREFIX, contributions.get(0).modIdPrefix());
+        assertEquals(expected, magnitudes(contributions.get(0).effects()));
+        assertEquals(expected, moduleTotals);
+        assertEquals(Map.of(ChartFleetStat.ENEMY_CRITICAL_STRIKE_DAMAGE_TAKEN, 0.6f), ChartEnemyShipEffects.grantedTo(member).statMults());
+    }
+
+    @Test
+    void enemyShipsAndTheirStrikecraftTakeLessExtraDamageFromCriticalStrikes() {
+        ShipVariantAPI variant = mock(ShipVariantAPI.class);
+        when(variant.getSource()).thenReturn(VariantSource.REFIT);
+        FleetMemberAPI member = memberWith(variant);
+        ChartEnemyShipEffects.grant(fleetWith(member), criticalStrikeAndAuraRules());
+        StatBonus shipTaken = new StatBonus();
+        StatBonus fighterTaken = new StatBonus();
+        MutableShipStatsAPI stats = statsWithExtraDamageTaken(shipTaken);
+        when(stats.getFleetMember()).thenReturn(member);
+        ShipAPI ship = mock(ShipAPI.class);
+        when(ship.getFleetMember()).thenReturn(member);
+        ShipAPI fighter = mock(ShipAPI.class);
+        MutableShipStatsAPI fighterStats = statsWithExtraDamageTaken(fighterTaken);
+        when(fighter.getMutableStats()).thenReturn(fighterStats);
+
+        ChartEnemyShipEffects.INSTANCE.applyToShip(stats);
+        ChartEnemyShipEffects.INSTANCE.applyToFighter(fighter, ship);
+
+        assertEquals(0.6f, shipTaken.getMult(), TOLERANCE);
+        assertEquals(0.6f, fighterTaken.getMult(), TOLERANCE);
+    }
+
+    private static MutableShipStatsAPI statsWithExtraDamageTaken(StatBonus taken) {
+        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
+        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
+        when(stats.getDynamic()).thenReturn(dynamic);
+        when(dynamic.getMod(CriticalHits.Stat.EXTRA_DAMAGE_TAKEN.key(WeaponScope.ALL))).thenReturn(taken);
+        return stats;
+    }
+
+    @Test
+    void auraShipsAreChosenAtGenerationAndOnlyTheyCarryTheirHullItemsAura() {
+        ShipVariantAPI variant = mock(ShipVariantAPI.class);
+        when(variant.getSource()).thenReturn(VariantSource.REFIT);
+        FleetMemberAPI first = MockShips.member("first").variant(variant).build();
+        FleetMemberAPI second = MockShips.member("second").variant(variant).build();
+        FleetMemberAPI third = MockShips.member("third").variant(variant).build();
+        ChartGenContext context = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_ENEMY_ANGER_AURA_SHIPS, 2f)));
+        assertEquals(Map.of("unique_anger", 2), context.enemyAuraShips());
+
+        ChartEnemyShipEffects.grant(fleetWith(first, second, third), context);
+
+        ChartEnemyShipEffects.Granted granted = ChartEnemyShipEffects.grantedTo(first);
+        assertEquals(2, granted.auraHullItemIdByMemberId().size());
+        assertEquals(Set.of("unique_anger"), Set.copyOf(granted.auraHullItemIdByMemberId().values()));
+        List<FleetMemberAPI> carriers = new ArrayList<>();
+        for (FleetMemberAPI member : List.of(first, second, third)) {
+            if (granted.auraHullItemIdOf(member) != null) {
+                carriers.add(member);
+            }
+        }
+        assertEquals(2, carriers.size());
+        FleetMemberAPI bystander = List.of(first, second, third).stream().filter(member -> !carriers.contains(member)).findFirst().orElseThrow();
+        assertTrue(ChartEnemyShipEffects.INSTANCE.contributions(new ShipEffectContext(null, bystander, null, HullSize.CRUISER)).isEmpty());
+        Object carrierKey = ChartEnemyShipEffects.INSTANCE.cacheKey(new ShipEffectContext(null, carriers.get(0), null, HullSize.CRUISER));
+        Object bystanderKey = ChartEnemyShipEffects.INSTANCE.cacheKey(new ShipEffectContext(null, bystander, null, HullSize.CRUISER));
+        assertNotEquals(carrierKey, bystanderKey);
+    }
+
+    @Test
+    void eliteShipsAreChosenAtGenerationAndOnlyTheyRaiseTheirNotablesAndDropMoreItems() {
+        ShipVariantAPI variant = mock(ShipVariantAPI.class);
+        when(variant.getSource()).thenReturn(VariantSource.REFIT);
+        FleetMemberAPI first = MockShips.member("first").variant(variant).build();
+        FleetMemberAPI second = MockShips.member("second").variant(variant).build();
+        FleetMemberAPI third = MockShips.member("third").variant(variant).build();
+        ChartGenContext context = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_ENEMY_ELITE_SHIPS, 2f)));
+        assertEquals(2, context.eliteShips());
+        CampaignFleetAPI fleet = fleetWith(first, second, third);
+
+        ChartEnemyShipEffects.grant(fleet, context);
+
+        List<FleetMemberAPI> elites = new ArrayList<>();
+        for (FleetMemberAPI member : List.of(first, second, third)) {
+            if (ChartEnemyShipEffects.isElite(fleet, member)) {
+                elites.add(member);
+            }
+        }
+        assertEquals(2, elites.size());
+        FleetMemberAPI ordinary = List.of(first, second, third).stream().filter(member -> !elites.contains(member)).findFirst().orElseThrow();
+        List<EffectContribution> eliteContributions = ChartEnemyShipEffects.INSTANCE.contributions(new ShipEffectContext(null, elites.get(0), null, HullSize.CRUISER));
+        assertEquals(1, eliteContributions.size());
+        assertEquals(Map.of(SkillEffect.byName("CHOSEN_NOTABLES_EFFECT_PERCENT"), 100f), magnitudes(eliteContributions.get(0).effects()));
+        assertTrue(ChartEnemyShipEffects.INSTANCE.contributions(new ShipEffectContext(null, ordinary, null, HullSize.CRUISER)).isEmpty());
+        assertNotEquals(ChartEnemyShipEffects.INSTANCE.cacheKey(new ShipEffectContext(null, elites.get(0), null, HullSize.CRUISER)),
+                ChartEnemyShipEffects.INSTANCE.cacheKey(new ShipEffectContext(null, ordinary, null, HullSize.CRUISER)));
+        assertEquals(1.5f, ChartEliteShips.itemQuantityMult(ChartEnemyShipEffects.isElite(fleet, elites.get(0))), TOLERANCE);
+        assertEquals(1f, ChartEliteShips.itemQuantityMult(ChartEnemyShipEffects.isElite(fleet, ordinary)), TOLERANCE);
+        assertEquals(3, ChartEliteShips.BOOSTED_NOTABLES);
+    }
+
+    @Test
+    void uniqueItemAndDamageRollsReachEnemyShipsAsTheirOwnEffects() {
+        ShipVariantAPI variant = mock(ShipVariantAPI.class);
+        when(variant.getSource()).thenReturn(VariantSource.REFIT);
+        FleetMemberAPI member = memberWith(variant);
+        ChartEnemyShipEffects.grant(fleetWith(member), ChartGenContext.of(List.of(
+                new AppliedEffect(ChartModifier.CHART_ENEMY_HELPLESS_CRITICAL_STRIKE_CHANCE_FLAT, 20f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_CRITICAL_STRIKE_EMP_PERCENT, 15f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_DAMAGE_TO_CREWED_SHIP_PERCENT, 30f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_DISPLACER_FAILSAFE_HULL_PERCENT, 30f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT, -25f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_SHIELD_DAMAGE_PASSED_TO_ALLY_PERCENT, 30f))));
+
+        List<EffectContribution> contributions = ChartEnemyShipEffects.INSTANCE.contributions(new ShipEffectContext(null, member, null, HullSize.CRUISER));
+
+        assertEquals(Map.of(SkillEffect.byName("CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT"), 20f, SkillEffect.byName("CRITICAL_STRIKE_EMP_PERCENT"), 15f,
+                SkillEffect.byName("DAMAGE_TO_CREWED_SHIP_PERCENT"), 30f, SkillEffect.byName("DISPLACER_FAILSAFE_HULL_PERCENT"), 30f,
+                SkillEffect.byName("TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT"), -25f, SkillEffect.byName("SHIELD_DAMAGE_PASSED_TO_ALLY_PERCENT"), 30f),
+                magnitudes(contributions.get(0).effects()));
     }
 }

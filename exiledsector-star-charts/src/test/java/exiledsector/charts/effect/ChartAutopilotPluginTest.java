@@ -3,8 +3,6 @@ package exiledsector.charts.effect;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
-import com.fs.starfarer.api.combat.ShipAIPlugin;
-import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,8 +13,6 @@ import org.mockito.Mockito;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -76,23 +72,6 @@ class ChartAutopilotPluginTest {
         verify(toggle, never()).consume();
         verify(engine, never()).getPlayerShip();
         verify(settings, never()).setBoolean(ChartAutopilotPlugin.TURN_OFF_SETTING, false);
-    }
-
-    @Test
-    void onlyAPilotedShipWithoutAnAiNeedsTheAutopilotTurnedBackOn() {
-        ShipAPI manual = mock(ShipAPI.class);
-        ShipAPI onAutopilot = mock(ShipAPI.class);
-        when(onAutopilot.getShipAI()).thenReturn(mock(ShipAIPlugin.class));
-        ShipAPI shuttle = mock(ShipAPI.class);
-        when(shuttle.isShuttlePod()).thenReturn(true);
-        ShipAPI wreck = mock(ShipAPI.class);
-        when(wreck.isHulk()).thenReturn(true);
-
-        assertTrue(ChartAutopilotPlugin.needsAutopilot(manual));
-        assertFalse(ChartAutopilotPlugin.needsAutopilot(onAutopilot));
-        assertFalse(ChartAutopilotPlugin.needsAutopilot(shuttle));
-        assertFalse(ChartAutopilotPlugin.needsAutopilot(wreck));
-        assertFalse(ChartAutopilotPlugin.needsAutopilot(null));
     }
 
     @Test

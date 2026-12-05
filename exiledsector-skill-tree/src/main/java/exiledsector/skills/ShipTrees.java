@@ -19,6 +19,20 @@ public final class ShipTrees {
     private ShipTrees() {
     }
 
+    public static int usedNodeSlots(ShipSkillData data) {
+        int used = 0;
+        for (String nodeId : data.allocatedNodeIds) {
+            if (takesNodeSlot(data, nodeId)) {
+                used++;
+            }
+        }
+        return used;
+    }
+
+    public static boolean takesNodeSlot(ShipSkillData data, String nodeId) {
+        return !data.isGrantFree(nodeId) && !ShipTreeLinks.isFreeWormholePartner(data, nodeId);
+    }
+
     public static void selectOption(ShipSkillData data, SkillNode node, SkillType chosenOption, int opCost) {
         data.revision++;
         if (!data.isAllocated(node.getId())) {
@@ -171,7 +185,7 @@ public final class ShipTrees {
         AnchorLinks.ExitLookup lookup = AnchorLinks.lookup();
         for (Map.Entry<String, String> link : List.copyOf(ShipTreeLinks.anchorExitsBySocket(data).entrySet())) {
             String exitId = link.getValue();
-            if (!data.isAllocated(exitId) && data.usedNodeSlots() < maxAllocatedNodes && canOpen(data, link.getKey(), lookup)) {
+            if (!data.isAllocated(exitId) && usedNodeSlots(data) < maxAllocatedNodes && canOpen(data, link.getKey(), lookup)) {
                 data.revision++;
                 ItemCostLedger.discard(data, exitId);
                 data.dormantNodeIds().remove(exitId);
@@ -210,29 +224,14 @@ public final class ShipTrees {
     }
 
     public static ShipSkillData planningCopy(ShipSkillData data) {
-        ShipSkillData copy = new ShipSkillData();
-        copy.startingRootId = resolveStartingRootId(data);
-        copy.extraLogisticsSlots = data.extraLogisticsSlots;
-        copy.allocatedNodeIds.addAll(data.allocatedNodeIds);
-        if (data.choiceSelections != null) {
-            copy.choiceSelections.putAll(data.choiceSelections);
-        }
-        copy.subroutineGrantedNodeIds = data.subroutineGrantedNodeIds == null ? null : new LinkedHashSet<>(data.subroutineGrantedNodeIds);
-        copy.fleetGrantNodeIds = data.fleetGrantNodeIds == null ? null : new LinkedHashSet<>(data.fleetGrantNodeIds);
-        copy.replacementAllocatedNodeIds = data.replacementAllocatedNodeIds == null ? null : new LinkedHashSet<>(data.replacementAllocatedNodeIds);
-        copy.integratedNodeIds = data.integratedNodeIds == null ? null : new LinkedHashSet<>(data.integratedNodeIds);
-        copy.mirrorSocketedItems(data);
+        ShipSkillData copy = releaseCopy(data);
+        copy.bankedFreeAllocations = 0;
         return copy;
     }
 
     private static ShipSkillData releaseCopy(ShipSkillData data) {
-        ShipSkillData copy = planningCopy(data);
-        copy.freeNodeIds = new LinkedHashSet<>(data.freeNodeIds());
-        copy.pairGrantedNodeIds = new LinkedHashSet<>(data.pairGrantedNodeIds());
-        copy.bankedFreeAllocations = data.bankedFreeAllocations;
-        copy.paidItemCostIds = new LinkedHashMap<>();
-        copy.paidItemCostQuantities = new LinkedHashMap<>();
-        copy.npcBuild = data.npcBuild;
+        ShipSkillData copy = data.fullCopy();
+        copy.startingRootId = resolveStartingRootId(data);
         return copy;
     }
 

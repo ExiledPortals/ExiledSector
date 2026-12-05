@@ -7,6 +7,7 @@ import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import exiledsector.i18n.Style;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.cargo.IconFxClock;
 import exiledsector.ui.cargo.ItemAnimationSetting;
 
@@ -62,7 +63,7 @@ public final class OverchargeBreath extends BaseCustomUIPanelPlugin {
     }
 
     private static int channel(int from, int to, float fraction) {
-        return Math.round(from + (to - from) * fraction);
+        return Math.round(Fade.lerp(from, to, fraction));
     }
 
     @Override

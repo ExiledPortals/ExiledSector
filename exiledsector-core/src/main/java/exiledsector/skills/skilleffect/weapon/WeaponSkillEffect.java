@@ -24,12 +24,14 @@ import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.StatTarget;
 import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
+import exiledsector.skills.skilleffect.shipsystem.FragmentSwarms;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
 import static exiledsector.skills.skilleffect.Backings.flag;
+import static exiledsector.skills.skilleffect.Backings.flagListener;
 import static exiledsector.skills.skilleffect.Backings.listener;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
@@ -95,6 +97,8 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
     DAMAGE_TO_CAPITAL_WITHOUT_CAPTAIN_PERCENT(GatedStatEffect.withoutCaptain(PERCENT, stat(MutableShipStatsAPI::getDamageToCapital), false)),
     DAMAGE_TO_AUTOMATED_SHIP_PERCENT(targetDamage(AutomatedShipDamageListener.DAMAGE_PERCENT_KEY, AutomatedShipDamageListener.class,
             AutomatedShipDamageListener::new, "stat.damageToAutomatedShips")),
+    DAMAGE_TO_CREWED_SHIP_PERCENT(targetDamage(CrewedShipDamageListener.DAMAGE_PERCENT_KEY, CrewedShipDamageListener.class,
+            CrewedShipDamageListener::new, "stat.damageToCrewedShips")),
     DAMAGE_TO_HELPLESS_SHIP_PERCENT(targetDamage(HelplessShipDamageListener.DAMAGE_PERCENT_KEY, HelplessShipDamageListener.class,
             HelplessShipDamageListener::new, "stat.damageToHelplessShips")),
     HELPLESS_KILL_PIRATE_FRENZY_STACKS_FLAT(listener(HelplessKillFrenzyListener.STACKS_KEY, HelplessKillFrenzyListener.class,
@@ -130,6 +134,20 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
             return EffectText.msg(this).arg("value", magnitude).arg("seconds", OpeningVolley.SECONDS).styled();
         }
     },
+    WEAPON_DAMAGE_WHILE_SWARM_FULL_PERCENT(new ConditionalStatEffect(PERCENT, WeaponStatFamily.DAMAGE.target(WeaponScope.ALL), null,
+            ship -> FragmentSwarms.isFull(FragmentSwarms.swarmOf(ship)))) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.signed(this, magnitude).styled();
+        }
+    },
+    WEAPON_DAMAGE_WHILE_SWARM_LOW_PERCENT(new ConditionalStatEffect(PERCENT, WeaponStatFamily.DAMAGE.target(WeaponScope.ALL), null,
+            ship -> FragmentSwarms.isBelow(FragmentSwarms.swarmOf(ship), FragmentSwarms.LOW_PERCENT / 100f))) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.signed(this, magnitude).arg("full", FragmentSwarms.LOW_PERCENT).styled();
+        }
+    },
     NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT(listener(NonPointDefenseDamageListener.DAMAGE_PERCENT_KEY, NonPointDefenseDamageListener.class,
             NonPointDefenseDamageListener::new)),
     CRITICAL_STRIKE_CHANCE_PERCENT(statEffect(PERCENT, new StatTarget.CriticalHit(WeaponScope.ALL, CriticalHits.Stat.CHANCE),
@@ -137,15 +155,25 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
     CRITICAL_STRIKE_MULTIPLIER_PERCENT(statEffect(PERCENT, new StatTarget.CriticalHit(WeaponScope.ALL, CriticalHits.Stat.DAMAGE_BONUS),
             "stat.criticalStrikeMultiplier", false)),
     CRITICAL_STRIKE_CHANCE_LUCKY(flag(CriticalHits.LUCKY_CHANCE_KEY)),
+    CRITICAL_STRIKE_UNSTABLE_FRAGMENT(flag(CriticalHits.UNSTABLE_FRAGMENT_KEY)),
     CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.ALL, CriticalHits.Stat.CHANCE)),
     BALLISTIC_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.BALLISTIC, CriticalHits.Stat.CHANCE)),
     NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.NON_BEAM_ENERGY, CriticalHits.Stat.CHANCE)),
     BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.BEAM, CriticalHits.Stat.CHANCE)),
     MISSILE_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT(critical(FLAT, WeaponScope.MISSILE, CriticalHits.Stat.CHANCE)),
     CRITICAL_STRIKE_MULTIPLIER_FLAT(critical(FLAT, WeaponScope.ALL, CriticalHits.Stat.DAMAGE_BONUS)),
+    NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT(critical(FLAT, WeaponScope.NON_BEAM_ENERGY, CriticalHits.Stat.DAMAGE_BONUS)),
+    BEAM_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT(critical(FLAT, WeaponScope.BEAM, CriticalHits.Stat.DAMAGE_BONUS)),
     CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT(critical(FLAT, WeaponScope.ALL, CriticalHits.Stat.CHANCE_AGAINST_HELPLESS)),
     CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT(listener(CriticalHitListener.HARD_FLUX_VENT_PERCENT_KEY, CriticalHitListener.class,
             CriticalHitListener::new)),
+    CRITICAL_STRIKE_AMMO_RELOAD_FLAT(listener(CriticalHitListener.AMMO_RELOAD_KEY, CriticalHitListener.class, CriticalHitListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).count(Math.round(magnitude)).styled();
+        }
+    },
+    CRITICAL_STRIKE_NO_EXTRA_DAMAGE(flagListener(CriticalHits.NO_EXTRA_DAMAGE_KEY, CriticalHitListener.class, CriticalHitListener::new)),
     CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT(listener(KillChainBroadcast.RATE_OF_FIRE_PERCENT_KEY, CriticalHitListener.class,
             CriticalHitListener::new)) {
         @Override
@@ -237,6 +265,12 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
             "stat.weaponMalfunctionChance", true)),
     PD_IGNORES_DECOY_FLARES(flag(Stats.PD_IGNORES_FLARES)),
     PD_BEST_TARGET_LEADING(flag(Stats.PD_BEST_TARGET_LEADING)),
+    BEAM_WEAPON_INSTANT_TRAVEL(flag(InstantBeams.KEY)) {
+        @Override
+        public void applyAfterShipCreation(ShipAPI ship, String modId, float magnitude) {
+            InstantBeams.apply(ship);
+        }
+    },
     PD_DAMAGE_TO_MISSILES_PERCENT(statEffect(PERCENT, stat(MutableShipStatsAPI::getDamageToMissiles),
             "stat.pointDefenseDamageToMissiles", false)),
     PD_RECLASSIFY_SMALL_WEAPONS {

@@ -77,6 +77,7 @@ class CraftingLootSourceTest {
     void battleFeedstockIsFivePer100DeploymentPointsTimesTheCappedDifficulty() {
         assertEquals(15f, CraftingLootSource.feedstock(List.of(new FleetLoss(300f, 1f, 0f, FleetLootRules.LEVEL_SCALED))), 1e-4f);
         assertEquals(30f, CraftingLootSource.feedstock(List.of(new FleetLoss(300f, 2f, 0f, FleetLootRules.LEVEL_SCALED))), 1e-4f);
+        assertEquals(22.5f, CraftingLootSource.feedstock(List.of(new FleetLoss(300f, 1f, 0f, FleetLootRules.LEVEL_SCALED, 1.5f))), 1e-4f);
         assertEquals(1500f, CraftingLootSource.feedstock(List.of(new FleetLoss(10000f, 3f, 0f, FleetLootRules.LEVEL_SCALED))), 1e-4f);
     }
 

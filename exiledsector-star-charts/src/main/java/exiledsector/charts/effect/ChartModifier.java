@@ -13,6 +13,12 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.loot.DropType;
 import exiledsector.modifiers.ModifierEffect;
+import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
+import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
+import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
+import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
+import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 
 import java.util.List;
 
@@ -94,6 +100,60 @@ public enum ChartModifier implements ModifierEffect {
         @Override
         public StyledText description(String baseKey, float magnitude) {
             return Translation.msg(baseKey).arg("value", Math.abs(magnitude)).styled();
+        }
+    },
+    CHART_ENEMY_CRITICAL_STRIKE_CHANCE_FLAT(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_FLAT),
+    CHART_ENEMY_CRITICAL_STRIKE_CHANCE_PERCENT(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_PERCENT),
+    CHART_ENEMY_CRITICAL_STRIKE_MULTIPLIER_FLAT(WeaponSkillEffect.CRITICAL_STRIKE_MULTIPLIER_FLAT),
+    CHART_ENEMY_CRITICAL_STRIKE_DAMAGE_TAKEN_PERCENT(ChartFleetStat.ENEMY_CRITICAL_STRIKE_DAMAGE_TAKEN),
+    CHART_ENEMY_DISCIPLINE_AURA_SHIPS(new EnemyAura("unique_discipline")),
+    CHART_ENEMY_ANGER_AURA_SHIPS(new EnemyAura("unique_anger")),
+    CHART_ENEMY_WRATH_AURA_SHIPS(new EnemyAura("unique_wrath")),
+    CHART_ENEMY_HATRED_AURA_SHIPS(new EnemyAura("unique_hatred")),
+    CHART_ENEMY_CLARITY_AURA_SHIPS(new EnemyAura("unique_clarity")),
+    CHART_ENEMY_DETERMINATION_AURA_SHIPS(new EnemyAura("unique_determination")),
+    CHART_ENEMY_VITALITY_AURA_SHIPS(new EnemyAura("unique_vitality")),
+    CHART_ENEMY_HASTE_AURA_SHIPS(new EnemyAura("unique_haste")),
+    CHART_ENEMY_GRACE_AURA_SHIPS(new EnemyAura("unique_grace")),
+    CHART_ENEMY_NETWORKED_FIRE_CONTROL_AURA_SHIPS(new EnemyAura("unique_networked_fire_control")),
+    CHART_ENEMY_PRISMATIC_CASCADE_EMITTER_AURA_SHIPS(new EnemyAura("unique_prismatic_cascade_emitter")),
+    CHART_ENEMY_COHESION_FIELD_EMITTER_AURA_SHIPS(new EnemyAura("unique_cohesion_field_emitter")),
+    CHART_ENEMY_AURA_AREA_OF_EFFECT_PERCENT(AuraSkillEffect.AURA_AREA_OF_EFFECT_PERCENT),
+    CHART_AURA_EFFECT_PERCENT(ChartFleetStat.AURA_EFFECT),
+    CHART_AURA_AREA_OF_EFFECT_PERCENT(ChartFleetStat.AURA_AREA_OF_EFFECT),
+    CHART_ENEMY_HELPLESS_CRITICAL_STRIKE_CHANCE_FLAT(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT),
+    CHART_CRITICAL_STRIKE_MULTIPLIER_MULT(ChartFleetStat.CRITICAL_STRIKE_MULTIPLIER),
+    CHART_ENEMY_CRITICAL_STRIKE_EMP_PERCENT(OnHitSkillEffect.CRITICAL_STRIKE_EMP_PERCENT),
+    CHART_ENEMY_DAMAGE_TO_AUTOMATED_SHIP_PERCENT(WeaponSkillEffect.DAMAGE_TO_AUTOMATED_SHIP_PERCENT),
+    CHART_ENEMY_DAMAGE_TO_CREWED_SHIP_PERCENT(WeaponSkillEffect.DAMAGE_TO_CREWED_SHIP_PERCENT),
+    CHART_ENEMY_ELITE_SHIPS(true, (context, value) -> context.addEliteShips(Math.round(value))) {
+        @Override
+        public StyledText description(String baseKey, float magnitude) {
+            int count = Math.round(magnitude);
+            return Translation.msg(baseKey).count(count).arg("value", count).arg("notables", ChartEliteShips.BOOSTED_NOTABLES)
+                    .arg("notableEffect", ChartEliteShips.NOTABLE_EFFECT_PERCENT).arg("quantity", ChartEliteShips.ITEM_QUANTITY_MORE_PERCENT).styled();
+        }
+    },
+    CHART_ENEMY_DISPLACER_FAILSAFE_HULL_PERCENT(DefenseSkillEffect.DISPLACER_FAILSAFE_HULL_PERCENT) {
+        @Override
+        public StyledText description(String baseKey, float magnitude) {
+            return Translation.msg(baseKey).arg("value", magnitude).arg("distance", DefenseSkillEffect.DISPLACER_FAILSAFE_DISTANCE).styled();
+        }
+    },
+    CHART_ENEMY_TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT(DefenseSkillEffect.TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT) {
+        @Override
+        public StyledText description(String baseKey, float magnitude) {
+            return Translation.msg(baseKey).arg("value", Math.abs(magnitude)).arg("enter", DefenseSkillEffect.TERMINAL_DESCENT_ENTER_HULL_PERCENT)
+                    .arg("leave", DefenseSkillEffect.TERMINAL_DESCENT_LEAVE_HULL_PERCENT).styled();
+        }
+    },
+    CHART_ENEMY_TERMINAL_DESCENT_FLUX_DISSIPATION_PERCENT(DefenseSkillEffect.TERMINAL_DESCENT_FLUX_DISSIPATION_PERCENT),
+    CHART_ENEMY_TERMINAL_DESCENT_SYSTEM_REGEN_PERCENT(DefenseSkillEffect.TERMINAL_DESCENT_SYSTEM_REGEN_PERCENT),
+    CHART_ENEMY_TERMINAL_DESCENT_SHIELD_DAMAGE_TAKEN_PERCENT(DefenseSkillEffect.TERMINAL_DESCENT_SHIELD_DAMAGE_TAKEN_PERCENT),
+    CHART_ENEMY_SHIELD_DAMAGE_PASSED_TO_ALLY_PERCENT(ShieldSkillEffect.SHIELD_DAMAGE_PASSED_TO_ALLY_PERCENT) {
+        @Override
+        public StyledText description(String baseKey, float magnitude) {
+            return Translation.msg(baseKey).arg("value", magnitude).arg("range", ShieldSkillEffect.SHIELD_DAMAGE_PASSED_TO_ALLY_RANGE).styled();
         }
     },
     CHART_ENEMY_LIONS_GAZE("lions_gaze_1"),
@@ -290,6 +350,7 @@ public enum ChartModifier implements ModifierEffect {
     CHART_SKIRMISH_OFFICER_FLEET_SIZE_PERCENT("faction_skirmish.officerFleetSize", AnomalyLine.PERCENT);
 
     static final String KEY_PREFIX = "chart.modifier.";
+    static final String ENEMY_AURA_SHIPS_KEY = KEY_PREFIX + "enemyAuraShips";
 
     private interface Contribution {
         void addTo(ChartGenContext context, float value);
@@ -300,6 +361,9 @@ public enum ChartModifier implements ModifierEffect {
     }
 
     private record OpeningChance(String anomalyId) {
+    }
+
+    private record EnemyAura(String hullItemId) {
     }
 
     private record AnomalyDrop(String anomalyId, DropType dropType, String negativeKeySuffix) {
@@ -345,6 +409,7 @@ public enum ChartModifier implements ModifierEffect {
     private final Contribution contribution;
     private final boolean flag;
     private String grantedNodeId;
+    private String enemyAuraHullItemId;
     private String openingChanceAnomalyId;
     private boolean makesLucky;
     private AnomalyDrop anomalyDrop;
@@ -374,6 +439,15 @@ public enum ChartModifier implements ModifierEffect {
     ChartModifier(AnomalyDrop anomalyDrop) {
         this(false, null, null, null, anomalyDrop.negativeKeySuffix(), (context, value) -> { }, false);
         this.anomalyDrop = anomalyDrop;
+    }
+
+    ChartModifier(EnemyAura enemyAura) {
+        this(true, (context, value) -> context.addEnemyAuraShips(enemyAura.hullItemId(), Math.round(value)));
+        this.enemyAuraHullItemId = enemyAura.hullItemId();
+    }
+
+    ChartModifier(SkillEffect enemyEffect) {
+        this(false, (context, value) -> context.addEnemyEffect(enemyEffect, value));
     }
 
     ChartModifier(HullSize bannedCombatHullSize) {
@@ -436,11 +510,14 @@ public enum ChartModifier implements ModifierEffect {
         if (grantedNodeId != null && !GrantedNodes.exists(grantedNodeId)) {
             return false;
         }
+        if (enemyAuraHullItemId != null && !ChartEnemyAuras.available(enemyAuraHullItemId)) {
+            return false;
+        }
         return dropType == null || dropType.canDrop(Global.getSector());
     }
 
     public String key() {
-        return KEY_PREFIX + name();
+        return enemyAuraHullItemId != null ? ENEMY_AURA_SHIPS_KEY : KEY_PREFIX + name();
     }
 
     @Override
@@ -449,6 +526,11 @@ public enum ChartModifier implements ModifierEffect {
     }
 
     public StyledText description(String baseKey, float magnitude) {
+        if (enemyAuraHullItemId != null) {
+            int count = Math.round(magnitude);
+            return Translation.msg(baseKey).count(count).arg("value", count)
+                    .arg("aura", ChartEnemyAuras.displayName(enemyAuraHullItemId)).styled();
+        }
         if (negativeKeySuffix != null) {
             return Translation.msg(messageKey(baseKey, magnitude)).arg("value", Math.abs(magnitude)).styled();
         }
@@ -469,11 +551,17 @@ public enum ChartModifier implements ModifierEffect {
 
     @Override
     public String detailTitle() {
+        if (enemyAuraHullItemId != null) {
+            return ChartEnemyAuras.displayName(enemyAuraHullItemId);
+        }
         return grantedNodeId == null ? null : GrantedNodes.displayName(grantedNodeId);
     }
 
     @Override
     public List<StyledText> detailLines() {
+        if (enemyAuraHullItemId != null) {
+            return ChartEnemyAuras.descriptionLines(enemyAuraHullItemId).stream().map(StyledText::inverted).toList();
+        }
         return grantedNodeId == null ? List.of() : GrantedNodes.descriptionLines(grantedNodeId).stream().map(StyledText::inverted).toList();
     }
 

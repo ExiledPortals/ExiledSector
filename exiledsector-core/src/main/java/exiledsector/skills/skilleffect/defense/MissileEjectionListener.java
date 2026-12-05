@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
+import exiledsector.skills.skilleffect.Chance;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -41,7 +42,7 @@ final class MissileEjectionListener extends ShipCombatListener implements Damage
             return null;
         }
         float chancePercent = magnitude(CHANCE_PERCENT_KEY);
-        if (chancePercent <= 0f || random.nextFloat() * 100f >= chancePercent) {
+        if (!Chance.roll(random, chancePercent)) {
             return null;
         }
         missile.setDidDamage(true);

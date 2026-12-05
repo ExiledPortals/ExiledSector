@@ -3,6 +3,7 @@ package exiledsector.charts.atlas;
 import exiledsector.charts.anomaly.AtlasRule;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.generation.ChartGenContext;
+import exiledsector.skills.skilleffect.render.Fade;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -62,7 +63,7 @@ public final class OpeningAnomalies {
     }
 
     private static double chance(ChartAnomalies.Definition definition, Map<String, Float> addedChances) {
-        return Math.max(0f, Math.min(1f, definition.openingChance() + addedChances.getOrDefault(definition.id(), 0f)));
+        return Fade.unit(definition.openingChance() + addedChances.getOrDefault(definition.id(), 0f));
     }
 
     private static boolean fits(AtlasGenerator generator, AtlasState state, AtlasCell cell, String anomalyId) {

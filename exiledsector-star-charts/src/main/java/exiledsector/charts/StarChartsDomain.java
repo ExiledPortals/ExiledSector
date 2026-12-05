@@ -3,6 +3,7 @@ package exiledsector.charts;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.thoughtworks.xstream.XStream;
+import exiledsector.PlayerFleet;
 import exiledsector.compat.CompatTarget;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.ChartAnomaly;
@@ -209,7 +210,7 @@ public final class StarChartsDomain implements ExiledSectorDomain {
 
     @Override
     public void beforeGameSave() {
-        ChartTransverseJump.restoreBeforeSave(Global.getSector().getPlayerFleet());
+        ChartTransverseJump.restoreBeforeSave(PlayerFleet.orNull());
     }
 
     @Override

@@ -38,7 +38,7 @@ class ChartFleetSubroutinesTest {
         lunaSettings = Mockito.mockStatic(LunaSettings.class);
         lunaSettings.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
         JSONArray rows = new JSONArray().put(new JSONObject().put("id", CACHE).put("name", "Test Cache").put("icon", "graphics/icons/cargo/chip1.png")
-                .put("rarity", "20").put("kind", SubroutineKind.MODSPEC_CACHE.id()).put("node_count_chances", "1").put("salvage_chance", "0.5"));
+                .put("rarity", "20").put("kind", SubroutineKind.MODSPEC_CACHE.id()).put("salvage_chance", "0.5"));
         ItemDefinitions.register(rows);
         ModspecCaches.register(rows);
     }

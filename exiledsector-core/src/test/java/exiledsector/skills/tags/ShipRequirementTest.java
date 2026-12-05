@@ -20,7 +20,7 @@ class ShipRequirementTest {
         assertEquals(List.of("req_shields", "req_no_shields", "req_front_shield", "req_omni_shield", "req_phase", "req_no_phase",
                 "req_strikecraft_bays", "req_no_strikecraft_bays", "req_ballistic", "req_missile", "req_energy", "req_beam", "req_offensive_beam", "req_non_beam_energy",
                 "req_flagship", "req_crewed", "req_automated", "req_unscripted_hull", "campaign_only", "player_only",
-                "req_civilian_hull", "req_non_phase_hull", "req_system_charges", "req_modules", "req_phase_concord"), NodeRequirements.TAGS);
+                "req_civilian_hull", "req_non_phase_hull", "req_system_charges", "req_modules", "req_phase_concord", "req_phase_skimmer"), NodeRequirements.TAGS);
         assertEquals(HullRequirement.tags(), NodeRequirements.HULL_TAGS);
     }
 
@@ -35,7 +35,8 @@ class ShipRequirementTest {
 
     @Test
     void campaignOnlyAndPlayerOnlyAreNeverMet() {
-        ShipProfile everything = new ShipProfile(HullSize.CAPITAL_SHIP, ShieldType.OMNI, 4, EnumSet.allOf(WeaponKind.class), true, 0f, true);
+        ShipProfile everything = ShipProfileFixture.of(HullSize.CAPITAL_SHIP, ShieldType.OMNI).fighterBays(4)
+                .weaponKinds(EnumSet.allOf(WeaponKind.class)).flagship(true).phaseHull(true).build();
 
         assertFalse(ShipRequirement.CAMPAIGN_ONLY.isMetBy(everything));
         assertFalse(ShipRequirement.PLAYER_ONLY.isMetBy(everything));
@@ -53,7 +54,7 @@ class ShipRequirementTest {
     }
 
     private static ShipProfile profile(boolean phaseHull, boolean concordShift) {
-        return new ShipProfile(HullSize.CRUISER, ShieldType.OMNI, 0, EnumSet.noneOf(WeaponKind.class), false, 0f, phaseHull, false, false, false,
-                false, false, concordShift);
+        return ShipProfileFixture.of(HullSize.CRUISER, ShieldType.OMNI).weaponKinds(EnumSet.noneOf(WeaponKind.class)).phaseHull(phaseHull)
+                .concordShift(concordShift).build();
     }
 }

@@ -1,6 +1,5 @@
 package exiledsector.ui;
 
-import com.fs.starfarer.api.ui.PositionAPI;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ExoshipNodes;
 import exiledsector.skills.ResearchStationNodes;
@@ -79,8 +78,7 @@ final class TutorialTreeNodes {
     }
 
     boolean isOnScreen(ScreenRect bounds) {
-        PositionAPI canvas = screen.canvasPosition();
-        return new ScreenRect(canvas.getX(), canvas.getY(), canvas.getWidth(), canvas.getHeight()).inflated(-ON_SCREEN_MARGIN)
+        return ScreenRect.of(screen.canvasPosition()).inflated(-ON_SCREEN_MARGIN)
                 .contains(bounds.centreX(), bounds.centreY());
     }
 

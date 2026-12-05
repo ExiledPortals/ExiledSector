@@ -9,6 +9,7 @@ import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.items.schematic.RefitSchematic;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.tags.ShipProfileFixture;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
@@ -16,7 +17,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -35,7 +35,7 @@ class HullUpgradePointsTest {
     }
 
     private static ShipProfile fit() {
-        return new ShipProfile(HullSize.CRUISER, ShieldType.FRONT, 0, Set.of(), false, 1000f, false);
+        return ShipProfileFixture.of(HullSize.CRUISER, ShieldType.FRONT).baseArmor(1000f).build();
     }
 
     private static ShipSkillData shipWithStoredPoints(int storedPoints) {

@@ -14,8 +14,8 @@ and describe only what is built.
 
 Percent bonuses come in two kinds, and the wording tells you which. Increased and reduced bonuses to the same stat add
 together before they apply, so 20% increased damage from one node and 20% from another give 40%. More and less bonuses
-multiply with that total and with each other, except that copies of the same "more" effect from the tree add together
-first, so two nodes with 20% more damage give 40% more.
+multiply with that total and with each other, so two nodes with 20% more damage give 44% more, and two nodes with 30%
+less damage taken give 51% less.
 
 Weapon bonuses add up across every group a weapon belongs to: an all weapons bonus, an energy weapons bonus and a beam
 weapons bonus all add together on a beam. Beam flux cost is the exception, as it multiplies with energy flux cost, so
@@ -44,8 +44,8 @@ aren't reduced either. The thresholds and the kept share are LunaLib settings.
 ### Auras
 
 Auras, the effects that reach other ships in battle, reserve part of the ship's flux capacity. Each aura reserves its
-share once, however many nodes or items grant it, and the shares of different auras add up to at most 80%. The share
-comes off the ship's final flux capacity, after every bonus to it.
+share once, however many nodes or items grant it, and the share comes off the ship's final flux capacity, after every
+bonus to it.
 
 Flux reservation efficiency divides each share instead of subtracting from it: 100% increased efficiency halves every
 share, and 300% leaves a quarter. Reduced efficiency multiplies instead: 100% reduced efficiency doubles every share.
@@ -55,9 +55,18 @@ disabled enemies affect only ships.
 
 ### Modules
 
-Ships with modules, and stations, give their modules part of the parent's tree: half of its shared effects by default,
-or all of them for stations. Effects that name modules apply to them in full. A ship docked into another ship's module
-slot, such as Arma Armatura's core units, keeps its own tree instead.
+Ships with modules, and stations, pass their tree's flux capacity, flux dissipation, hull, armor, weapon damage, weapon
+range, damage type and critical strike bonuses, and the same bonuses for strikecraft, on to every module in full, while
+everything else stays with the parent. A node with a drawback that wouldn't pass on, such as Freebooter's
+Charge's shield damage taken, passes nothing at all, though drawbacks to the ship's speed and maneuverability don't
+count, since modules don't move on their own. Effects that add a flat amount that grows with hull size, such as Flux Coil
+Adjunct's flux capacity, use the module's own size, and a hullmod the parent's tree already provides is taken off a
+module that has it installed, refunding its OP. A ship docked into another ship's module slot, such as Arma Armatura's
+core units, keeps its own tree instead.
+
+With the Module Skill Trees setting on, each module of your ships has its own tree instead of a share of its parent's.
+A module always has its parent's level, and so the same free nodes, but pays for further nodes with its own ordnance
+points at its own hull size's cost. Other fleets' modules still share their parent's tree.
 
 ### Refunded nodes
 
@@ -66,6 +75,15 @@ that conflicts with it is taken off. Some modded ships carry hidden built-in hul
 the node can't work: it is refunded along with any nodes that depended on it, as a respec would.
 
 The conflict is remembered for every save, so from then on the node can't be taken on any ship with that hull mod.
+
+### Unidentified nodes
+
+Some nodes stay unidentified until you learn their blueprint. Most nodes that copy a vanilla hull mod need that hull mod's
+blueprint. A few others, such as Rationing and the three tech Masteries, need a node blueprint, which turns up wherever
+hull mod blueprints do: salvage, and military and black markets. Right-click either kind to learn it for every ship.
+
+A node allocated before its blueprint became required keeps working, but once removed it can't be taken again until
+the blueprint is learned.
 
 ## Weapons
 

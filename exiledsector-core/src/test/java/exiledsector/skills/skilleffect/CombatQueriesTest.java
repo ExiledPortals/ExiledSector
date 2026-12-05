@@ -50,6 +50,19 @@ class CombatQueriesTest {
         }
     }
 
+    @Test
+    void aWholeShipIsNeitherStrikecraftNorAModuleOfAnotherShip() {
+        ShipAPI ship = mock(ShipAPI.class);
+        ShipAPI fighter = mock(ShipAPI.class);
+        when(fighter.isFighter()).thenReturn(true);
+        ShipAPI module = mock(ShipAPI.class);
+        when(module.getParentStation()).thenReturn(ship);
+
+        assertTrue(CombatQueries.isWholeShip(ship));
+        assertFalse(CombatQueries.isWholeShip(fighter));
+        assertFalse(CombatQueries.isWholeShip(module));
+    }
+
     private static ShipAPI afterimage() {
         ShipAPI afterimage = mock(ShipAPI.class);
         ShipVariantAPI variant = mock(ShipVariantAPI.class);

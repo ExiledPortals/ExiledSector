@@ -16,7 +16,8 @@ import java.util.function.Predicate;
 public final class SkillTreeBonusSummary {
 
     public record Summary(SkillType root, int level, int nodeCount, List<SkillType> notables, List<DescriptionLine> bonuses,
-                          Set<DiminishedStat> diminishedStats, float fluxReservedPercent) {
+                          Set<DiminishedStat> diminishedStats, float fluxReservedPercent,
+                          Map<SkillEffect, Float> permanentTotals) {
     }
 
     public record EffectLine(SkillEffect effect, float magnitude, Float temporarySeconds, DescriptionLine line) {
@@ -58,8 +59,9 @@ public final class SkillTreeBonusSummary {
         List<EffectContribution> contributions = new ArrayList<>(SkillTreeEffectSource.contributions(data, hullSize));
         contributions.addAll(otherContributions);
         EffectTotals effectTotals = EffectTotals.of(contributions, bonusScale, statBaseline, diminishing);
+        Map<SkillEffect, Float> permanentTotals = permanentTotals(effectTotals.groups());
         return new Summary(root, data.getLevel(), nodeCount, notables, describe(effectTotals.groups()), effectTotals.diminishedStats(),
-                FluxReservation.reservedPercent(permanentTotals(effectTotals.groups())));
+                FluxReservation.reservedPercent(permanentTotals), permanentTotals);
     }
 
     private static Map<SkillEffect, Float> permanentTotals(List<EffectTotals.Group> groups) {

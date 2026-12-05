@@ -33,7 +33,7 @@ public record ChartCensus(int starSystems, int chartSystems, int hyperspaceEntit
         int chartFleets = 0;
         Collection<StarSystemAPI> systems = sector.getStarSystems();
         for (StarSystemAPI system : systems) {
-            if (system.hasTag(ChartIds.SYSTEM_TAG)) {
+            if (ChartIds.isChartSystem(system)) {
                 chartSystems++;
             }
             chartEntities += system.getEntitiesWithTag(ChartIds.ENTITY_TAG).size();

@@ -8,7 +8,7 @@ import java.util.List;
 public final class NexerelinCompat {
 
     public static final String MOD_ID = "nexerelin";
-    public static final List<String> TESTED_VERSIONS = List.of("0.12.2d");
+    public static final List<String> TESTED_VERSIONS = List.of("0.12.2d", "0.12.3b");
     public static final CompatTarget TARGET = new CompatTarget("Nexerelin", List.of(MOD_ID), TESTED_VERSIONS, NexerelinCompat::missingFeatures);
 
     private static final String ALLIANCE_MANAGER_CLASS = "exerelin.campaign.AllianceManager";

@@ -1,7 +1,9 @@
 package exiledsector.charts.anomaly.breach;
 
+import exiledsector.Seeds;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.layout.ChartGeometry;
+import exiledsector.skills.skilleffect.render.Fade;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -72,8 +74,7 @@ public final class BreachRules {
         }
 
         private static float ease(float progress) {
-            float clamped = Math.max(0f, Math.min(1f, progress));
-            return clamped * clamped * (3f - 2f * clamped);
+            return Fade.smooth(Fade.unit(progress));
         }
     }
 
@@ -97,11 +98,11 @@ public final class BreachRules {
     }
 
     static float warpedChance(float increasedPercent) {
-        return Math.max(0f, Math.min(1f, WARPED_CHANCE * (1f + increasedPercent / ChartGenContext.PERCENT)));
+        return Fade.unit(WARPED_CHANCE * (1f + increasedPercent / ChartGenContext.PERCENT));
     }
 
     static float battleWarpedChance(float increasedPercent, float alwaysWarpedShare) {
-        float share = Math.max(0f, Math.min(1f, alwaysWarpedShare));
+        float share = Fade.unit(alwaysWarpedShare);
         return share + (1f - share) * warpedChance(increasedPercent);
     }
 
@@ -117,7 +118,7 @@ public final class BreachRules {
     }
 
     static float coreScale(float radius, boolean collapsing) {
-        return collapsing ? Math.max(0f, Math.min(1f, radius / BreachCorePlugin.HALO_SIZE)) : 1f;
+        return collapsing ? Fade.unit(radius / BreachCorePlugin.HALO_SIZE) : 1f;
     }
 
     static boolean triggers(float distance, float fleetRadius) {
@@ -137,7 +138,7 @@ public final class BreachRules {
         List<CacheSite> sites = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             float deepest = Math.max(MIN_CACHE_DEPTH, Math.min(MIN_CACHE_DEPTH + CACHE_DEPTH_RANGE, (maxRadius - CACHE_MARGIN - 1f) / maxRadius));
-            float depth = MIN_CACHE_DEPTH + (deepest - MIN_CACHE_DEPTH) * (float) Math.pow(random.nextFloat(), CACHE_DEPTH_BIAS);
+            float depth = Fade.lerp(MIN_CACHE_DEPTH, deepest, (float) Math.pow(random.nextFloat(), CACHE_DEPTH_BIAS));
             for (int attempt = 0; attempt < CACHE_PLACEMENT_ATTEMPTS; attempt++) {
                 Vector2f at = ChartGeometry.pointAtRandomAngle(centre, depth * maxRadius, random);
                 if (clear == null || clear.test(at)) {
@@ -151,7 +152,7 @@ public final class BreachRules {
 
     static Vector2f incursionSite(Vector2f centre, float maxRadius, Predicate<Vector2f> clear, Random random) {
         for (int attempt = 0; attempt < CACHE_PLACEMENT_ATTEMPTS; attempt++) {
-            float depth = MIN_INCURSION_DEPTH + (MAX_INCURSION_DEPTH - MIN_INCURSION_DEPTH) * random.nextFloat();
+            float depth = Seeds.between(random, MIN_INCURSION_DEPTH, MAX_INCURSION_DEPTH);
             Vector2f at = ChartGeometry.pointAtRandomAngle(centre, depth * maxRadius, random);
             if (clear == null || clear.test(at)) {
                 return at;

@@ -18,9 +18,11 @@ import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemStore;
+import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.custody.HeldItem;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.ui.ScreenRect;
@@ -59,6 +61,21 @@ public final class ItemStoragePanel extends HoloPanel {
         }
     }
 
+    public interface TransferOffer {
+
+        HeldItem heldItem(Item item);
+
+        boolean offered(Item item);
+
+        default boolean awaitsDocking(Item item) {
+            return false;
+        }
+
+        default String unequipWarning(Item item) {
+            return null;
+        }
+    }
+
     private static final float FIELD_HEIGHT = 26f;
     private static final float MIN_MENU_BUTTON_WIDTH = 150f;
     private static final int NARROW_MENU_COLUMNS = 2;
@@ -74,10 +91,12 @@ public final class ItemStoragePanel extends HoloPanel {
     private static final float CRAFTING_BENCH_EDGE_MARGIN = 16f;
     private static final float BUTTON_TEXT_PADDING = 30f;
     private static final float SEARCH_DELAY_SECONDS = 0.25f;
+    private static final float TRANSFER_CONFIRM_HEIGHT = 160f;
+    private static final float TRANSFER_WARNING_CONFIRM_HEIGHT = 210f;
     private static final ItemCell.Look CELL_LOOK = new ItemCell.Look(7f, true, 1f);
     public static final Predicate<Item> ANY_ITEM = item -> true;
 
-    private enum Control {CLOSE, CRAFTING_BENCH, DISASSEMBLY_MODE, CONFIRM_DISASSEMBLE, CANCEL_DISASSEMBLE, RESET_FILTERS, ADVANCED_SEARCH}
+    private enum Control {CLOSE, CRAFTING_BENCH, DISASSEMBLY_MODE, RESET_FILTERS, ADVANCED_SEARCH}
 
     private enum Menu {STATUS, RARITY, TYPE, SORT}
 
@@ -94,6 +113,9 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private record TypeChip(ItemKind sectionKind) {
+    }
+
+    private record SocketTypeChip(ItemType itemType) {
     }
 
     private final Listener storageListener;
@@ -129,7 +151,7 @@ public final class ItemStoragePanel extends HoloPanel {
     private String placingHint;
     private String socketRefusalNotice;
     private boolean targetingSocket;
-    private final DisassemblySelection disassembly = new DisassemblySelection(DisassemblySelection.ITEM_TEXTS);
+    private final DisassemblySelection disassembly = new DisassemblySelection(this, DisassemblySelection.ITEM_TEXTS, new DisassemblyHost());
     private int movedFromCargo;
     private String materialsNotice;
     private String disassembledNotice;
@@ -139,6 +161,8 @@ public final class ItemStoragePanel extends HoloPanel {
     private boolean pickerMode;
     private String titleKey = "ui.socketStorage.title";
     private boolean sectionItemsOnly;
+    private TransferOffer transferOffer;
+    private String transferNotice;
 
     private ItemStoragePanel(CustomPanelAPI hostPanel, Function<Item, String> installedShipLookup, Listener storageListener,
                                ItemKind kindFilter) {
@@ -188,6 +212,16 @@ public final class ItemStoragePanel extends HoloPanel {
         modifyHandler = handler;
     }
 
+    public void offerTransfers(TransferOffer offer) {
+        transferOffer = offer;
+    }
+
+    public void showNotice(String notice) {
+        transferNotice = notice;
+        socketRefusalNotice = null;
+        queue(this::rebuildFooter);
+    }
+
     private static int absorbPlayerCargo() {
         int movedCount = 0;
         for (CargoAPI cargo : DockedStorage.withPlayerCargo(PlayerFleet.cargoOrNull())) {
@@ -217,7 +251,7 @@ public final class ItemStoragePanel extends HoloPanel {
 
     @Override
     protected void onClose() {
-        hideHoverTooltip();
+        forgetHover();
         closeFilterMenu();
         closeAdvancedSearch();
         if (craftingBenchPanel != null) {
@@ -228,6 +262,7 @@ public final class ItemStoragePanel extends HoloPanel {
 
     @Override
     protected void onSwappedOut() {
+        forgetHover();
         closeFilterMenu();
         closeAdvancedSearch();
         if (craftingBenchPanel != null) {
@@ -263,7 +298,7 @@ public final class ItemStoragePanel extends HoloPanel {
         targetFits = sectionFits;
         queue(() -> {
             closeFilterMenu();
-            closeDisassemblyConfirm();
+            closeConfirm();
             reloadRows();
             rebuildControls();
             refreshAdvancedSearch();
@@ -276,14 +311,16 @@ public final class ItemStoragePanel extends HoloPanel {
 
     public void showRefusal(String refusal) {
         socketRefusalNotice = refusal;
+        transferNotice = null;
         queue(this::rebuildFooter);
     }
 
     public void clearRefusal() {
-        if (socketRefusalNotice == null) {
+        if (socketRefusalNotice == null && transferNotice == null) {
             return;
         }
         socketRefusalNotice = null;
+        transferNotice = null;
         queue(this::rebuildFooter);
     }
 
@@ -301,6 +338,7 @@ public final class ItemStoragePanel extends HoloPanel {
         selectedItem = item;
         placingHint = hint;
         socketRefusalNotice = null;
+        transferNotice = null;
         if (item != null) {
             disassembly.leave();
         }
@@ -323,9 +361,7 @@ public final class ItemStoragePanel extends HoloPanel {
     public void refresh(Function<Item, String> installedShipLookup) {
         this.installedShipLookup = installedShipLookup;
         queue(() -> {
-            if (disassembly.pending().stream().anyMatch(SocketCustody::isInstalled)) {
-                closeDisassemblyConfirm();
-            }
+            disassembly.closeConfirmIfGone(SocketCustody::isInstalled);
             reloadRows();
             disassembly.forget(item -> SocketCustody.isInstalled(item) || !ItemStore.get().owned().contains(item));
             rebuildFeedstock();
@@ -342,7 +378,7 @@ public final class ItemStoragePanel extends HoloPanel {
             return true;
         }
         if (isConfirmOpen()) {
-            queue(this::closeDisassemblyConfirm);
+            queue(this::closeConfirm);
             return true;
         }
         if (advancedSearchPane != null && advancedSearchPane.escape()) {
@@ -369,31 +405,37 @@ public final class ItemStoragePanel extends HoloPanel {
         return false;
     }
 
-    private void disassembleNow(List<Item> requested, boolean leaveMode) {
-        List<Item> targets = requested.stream().filter(item -> !SocketCustody.isInstalled(item)
-                && ItemStore.get().owned().contains(item)).toList();
-        if (targets.isEmpty()) {
-            return;
+    private final class DisassemblyHost implements DisassemblySelection.Host {
+
+        @Override
+        public void marksChanged() {
+            rebuildFooter();
         }
-        if (selectedItem != null && targets.contains(selectedItem)) {
-            storageListener.selected(null);
+
+        @Override
+        public void disassemble(List<Item> requested, boolean leaveMode) {
+            List<Item> targets = requested.stream().filter(item -> !SocketCustody.isInstalled(item)
+                    && ItemStore.get().owned().contains(item)).toList();
+            if (targets.isEmpty()) {
+                return;
+            }
+            if (selectedItem != null && targets.contains(selectedItem)) {
+                storageListener.selected(null);
+            }
+            CraftingMaterials materials = playerMaterials();
+            String notice = disassembly.disassemble(targets, item -> ItemDisassembly.disassemble(item, materials), leaveMode);
+            if (notice != null) {
+                disassembledNotice = notice;
+            }
+            if (craftingBenchPanel != null) {
+                craftingBenchPanel.refresh();
+            }
+            storageListener.disassembled();
+            reloadRows();
+            rebuildFeedstock();
+            keepGridScroll = true;
+            rebuildControls();
         }
-        CraftingMaterials materials = playerMaterials();
-        String notice = disassembly.disassemble(targets, item -> ItemDisassembly.disassemble(item, materials));
-        if (notice != null) {
-            disassembledNotice = notice;
-        }
-        if (craftingBenchPanel != null) {
-            craftingBenchPanel.refresh();
-        }
-        storageListener.disassembled();
-        if (leaveMode) {
-            disassembly.leave();
-        }
-        reloadRows();
-        rebuildFeedstock();
-        keepGridScroll = true;
-        rebuildControls();
     }
 
     @Override
@@ -430,13 +472,6 @@ public final class ItemStoragePanel extends HoloPanel {
 
     private void handleButton(Object id) {
         if (isConfirmOpen()) {
-            if (id == Control.CONFIRM_DISASSEMBLE) {
-                List<Item> targets = disassembly.pending();
-                closeDisassemblyConfirm();
-                disassembleNow(targets, true);
-            } else if (id == Control.CANCEL_DISASSEMBLE) {
-                closeDisassemblyConfirm();
-            }
             return;
         }
         if (id == Control.CLOSE) {
@@ -467,6 +502,10 @@ public final class ItemStoragePanel extends HoloPanel {
             reloadRows();
             filtersChanged();
             refreshAdvancedSearch();
+        } else if (id instanceof SocketTypeChip chip) {
+            storageFilter.toggleSocketItemType(chip.itemType());
+            reloadRows();
+            filtersChanged();
         }
     }
 
@@ -495,6 +534,10 @@ public final class ItemStoragePanel extends HoloPanel {
         return advancedSearchRoom != null;
     }
 
+    public boolean isTyping() {
+        return (searchField != null && searchField.hasFocus()) || (advancedSearchPane != null && advancedSearchPane.isTyping());
+    }
+
     public boolean advancedSearchContains(float x, float y) {
         return advancedSearchPane != null && advancedSearchPane.contains(x, y);
     }
@@ -508,7 +551,7 @@ public final class ItemStoragePanel extends HoloPanel {
             return;
         }
         closeFilterMenu();
-        hideHoverTooltip();
+        forgetHover();
         advancedSearchOpening = true;
         syncAdvancedSearchButton();
         advancedSearchRoom.open(area -> queue(() -> openAdvancedSearchIn(area)));
@@ -567,7 +610,7 @@ public final class ItemStoragePanel extends HoloPanel {
         @Override
         public void filtersPicked(boolean sectionsChanged) {
             queue(() -> {
-                closeDisassemblyConfirm();
+                closeConfirm();
                 if (sectionsChanged) {
                     reloadRows();
                 }
@@ -578,14 +621,14 @@ public final class ItemStoragePanel extends HoloPanel {
         @Override
         public void searchApplied() {
             queue(() -> {
-                closeDisassemblyConfirm();
+                closeConfirm();
                 rebuildGrid();
             });
         }
 
         @Override
         public void pressedInside() {
-            hideHoverTooltip();
+            forgetHover();
             storageListener.pressedInside();
         }
 
@@ -618,7 +661,7 @@ public final class ItemStoragePanel extends HoloPanel {
         if (menuIndex < 0 || isConfirmOpen()) {
             return;
         }
-        hideHoverTooltip();
+        forgetHover();
         int columns = controlColumns(menus);
         float buttonWidth = menuButtonWidth(columns);
         float buttonLeft = PAD + (menuIndex % columns) * (buttonWidth + GAP);
@@ -639,33 +682,27 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private void disassemblyModePressed() {
-        if (!disassembly.active()) {
-            disassembly.enter();
-            if (selectedItem != null) {
-                storageListener.selected(null);
-            }
-            rebuildFooter();
-        } else if (disassembly.nothingMarked()) {
-            disassembly.leave();
-            rebuildFooter();
-        } else {
-            openDisassemblyConfirm(disassembly.marked());
+        if (!disassembly.active() && selectedItem != null) {
+            storageListener.selected(null);
         }
+        disassembly.modePressed();
     }
 
     private void cellClicked(ItemStorageRow row) {
+        if (!isConfirmOpen() && offersTransfer(row)) {
+            queue(() -> {
+                if (row.item() == selectedItem) {
+                    storageListener.selected(null);
+                } else {
+                    openTransferConfirm(row.item());
+                }
+            });
+            return;
+        }
         if (isConfirmOpen() || !clickable(row.installed(), loadsIntoBench(), disassembly.active())) {
             return;
         }
-        if (disassembly.active() && ctrlHeld()) {
-            queue(() -> disassembleNow(List.of(row.item()), false));
-            return;
-        }
-        if (disassembly.active()) {
-            queue(() -> {
-                disassembly.toggle(row.item());
-                rebuildFooter();
-            });
+        if (disassembly.clicked(row.item())) {
             return;
         }
         if (craftingBenchPanel != null) {
@@ -683,12 +720,36 @@ public final class ItemStoragePanel extends HoloPanel {
         return !installed || (loadsIntoBench && !disassembling);
     }
 
+    private boolean offersTransfer(ItemStorageRow row) {
+        return row.installed() && transferOffer != null && !loadsIntoBench() && !disassembly.active() && transferOffer.offered(row.item());
+    }
+
+    private HeldItem heldOutsideFleet(ItemStorageRow row) {
+        HeldItem heldItem = row.installed() && transferOffer != null ? transferOffer.heldItem(row.item()) : null;
+        return heldItem != null && heldItem.outsideFleet() ? heldItem : null;
+    }
+
+    private void openTransferConfirm(Item item) {
+        HeldItem heldItem = transferOffer.heldItem(item);
+        if (heldItem == null || isConfirmOpen()) {
+            return;
+        }
+        String warning = transferOffer.unequipWarning(item);
+        openConfirm(warning == null ? TRANSFER_CONFIRM_HEIGHT : TRANSFER_WARNING_CONFIRM_HEIGHT, element -> {
+            VanillaText.plainPara(element, item.name(), 0f, item.rarity().color());
+            VanillaText.plainPara(element, HeldItemText.whereabouts(heldItem), LINE_PAD * 2f, Misc.getTextColor());
+            if (warning != null) {
+                VanillaText.plainPara(element, warning, LINE_PAD * 2f, Misc.getNegativeHighlightColor());
+            }
+            VanillaText.plainPara(element, Translation.text("ui.socketStorage.transfer.question"), LINE_PAD * 2f, Misc.getTextColor());
+        }, "ui.socketStorage.transfer.confirm", "ui.socketStorage.confirm.cancel", () -> storageListener.selected(item));
+    }
+
     public ScreenRect craftingBenchButtonBounds() {
         if (craftingBenchButton == null || !isVisible()) {
             return null;
         }
-        PositionAPI buttonPosition = craftingBenchButton.getPosition();
-        return new ScreenRect(buttonPosition.getX(), buttonPosition.getY(), buttonPosition.getWidth(), buttonPosition.getHeight());
+        return ScreenRect.of(craftingBenchButton.getPosition());
     }
 
     public boolean craftingBenchContains(float x, float y) {
@@ -725,13 +786,7 @@ public final class ItemStoragePanel extends HoloPanel {
                             craftedItem = loaded;
                         }
                         List<Item> owned = ItemStore.get().owned();
-                        if (disassembly.pending().stream().anyMatch(item -> !owned.contains(item))) {
-                            closeDisassemblyConfirm();
-                        } else if (isConfirmOpen()) {
-                            List<Item> pendingTargets = disassembly.pending();
-                            closeDisassemblyConfirm();
-                            openDisassemblyConfirm(pendingTargets);
-                        }
+                        disassembly.refreshConfirm(item -> !owned.contains(item));
                         disassembly.forget(item -> !owned.contains(item));
                         reloadRows();
                         rebuildFeedstock();
@@ -795,8 +850,8 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private void cellRightClicked(ItemStorageRow row) {
-        if (!isConfirmOpen() && !disassembly.active() && !row.installed()) {
-            queue(() -> openDisassemblyConfirm(List.of(row.item())));
+        if (!row.installed()) {
+            disassembly.rightClicked(row.item());
         }
     }
 
@@ -814,7 +869,7 @@ public final class ItemStoragePanel extends HoloPanel {
 
     @Override
     protected void rebuildHeader() {
-        closeDisassemblyConfirm();
+        closeConfirm();
         headerElement = finishHeader(startHeader(titleKey,"ui.socketStorage.close", Control.CLOSE), headerElement);
         rebuildFeedstock();
     }
@@ -846,9 +901,8 @@ public final class ItemStoragePanel extends HoloPanel {
         TooltipMakerAPI element = panelRoot.createUIElement(searchWidth, FIELD_HEIGHT, false);
         VanillaText.plainPara(element, Translation.text("ui.socketStorage.search"), 0f, Misc.getGrayColor())
                 .getPosition().inTL(0f, LINE_PAD * 2f);
-        String searchTooltip = Translation.text("ui.socketStorage.search.tooltip");
-        element.addTooltipToPrevious(new GameTextTooltip(SEARCH_TOOLTIP_WIDTH, tooltip -> VanillaText.plainPara(tooltip, searchTooltip, 0f,
-                Misc.getTextColor())), TooltipMakerAPI.TooltipLocation.BELOW);
+        element.addTooltipToPrevious(GameTextTooltip.plain(SEARCH_TOOLTIP_WIDTH, Translation.text("ui.socketStorage.search.tooltip")),
+                TooltipMakerAPI.TooltipLocation.BELOW);
         searchField = element.addTextField(searchWidth - LABEL_WIDTH, FIELD_HEIGHT, Fonts.DEFAULT_SMALL, 0f);
         searchField.getPosition().inTL(LABEL_WIDTH, 0f);
         searchField.setText(storageFilter.query);
@@ -867,7 +921,21 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private boolean showsItem(Item item) {
-        return showsItem(item, kindFilter, sectionItemsOnly, storageFilter.sectionKinds) && targetFits.test(item);
+        return showsItem(item, kindFilter, sectionItemsOnly, storageFilter.sectionKinds) && targetFits.test(item)
+                && (!offersSocketItemTypes() || storageFilter.showsSocketItemType(item.type()));
+    }
+
+    private boolean offersSocketItemTypes() {
+        return kindFilter == ItemKind.SUBROUTINE;
+    }
+
+    private boolean socketItemTypeHidesOwnedItems() {
+        return ItemStore.get().owned().stream().anyMatch(item -> showsItem(item, kindFilter, sectionItemsOnly, storageFilter.sectionKinds) && targetFits.test(item));
+    }
+
+    private static String socketItemTypeLabel(ItemType itemType) {
+        return itemType == ItemType.WORMHOLE_ANCHOR ? Translation.text("ui.socketStorage.type.wormholeAnchor")
+                : ItemKind.SUBROUTINE.displayName();
     }
 
     static boolean showsItem(Item item, ItemKind kindFilter, boolean sectionItemsOnly, Set<ItemKind> chosenSections) {
@@ -903,7 +971,7 @@ public final class ItemStoragePanel extends HoloPanel {
 
     private List<Menu> menus() {
         List<Menu> shown = new ArrayList<>(List.of(Menu.STATUS, Menu.RARITY));
-        if (!chipTypes().isEmpty()) {
+        if (!chipTypes().isEmpty() || offersSocketItemTypes()) {
             shown.add(Menu.TYPE);
         }
         shown.add(Menu.SORT);
@@ -933,7 +1001,7 @@ public final class ItemStoragePanel extends HoloPanel {
             case STATUS -> Arrays.stream(ItemStorageFilter.Status.values()).map(status -> new FilterMenu.Option(statusLabel(status),
                     new StatusChip(status), ChipFlow.Colors.player(), storageFilter.statuses.contains(status), null)).toList();
             case RARITY -> FilterMenu.rarityOptions(storageFilter.rarities, RarityChip::new);
-            case TYPE -> FilterMenu.typeOptions(chipTypes(), storageFilter.sectionKinds, TypeChip::new);
+            case TYPE -> offersSocketItemTypes() ? socketItemTypeOptions() : FilterMenu.typeOptions(chipTypes(), storageFilter.sectionKinds, TypeChip::new);
             case SORT -> Arrays.stream(ItemStorageFilter.Sort.values()).map(sort -> new FilterMenu.Option(Translation.text(sortKey(sort)),
                     new SortChip(sort), ChipFlow.Colors.player(), storageFilter.sort == sort, Translation.text(sortKey(sort) + ".tooltip"))).toList();
         };
@@ -944,10 +1012,17 @@ public final class ItemStoragePanel extends HoloPanel {
             case STATUS -> FilterMenu.chosenLabels(Arrays.asList(ItemStorageFilter.Status.values()), storageFilter.statuses,
                     ItemStoragePanel::statusLabel);
             case RARITY -> FilterMenu.chosenLabels(Arrays.asList(ItemRarity.values()), storageFilter.rarities, ItemStoragePanel::rarityLabel);
-            case TYPE -> FilterMenu.chosenLabels(chipTypes(), storageFilter.sectionKinds, ItemKind::displayName);
+            case TYPE -> offersSocketItemTypes()
+                    ? FilterMenu.chosenLabels(ItemStorageFilter.SOCKET_ITEM_TYPES, storageFilter.socketItemTypes, ItemStoragePanel::socketItemTypeLabel)
+                    : FilterMenu.chosenLabels(chipTypes(), storageFilter.sectionKinds, ItemKind::displayName);
             case SORT -> List.of(Translation.text(sortKey(storageFilter.sort)));
         };
         return FilterMenu.buttonLabel("ui.socketStorage.menu." + menu.name().toLowerCase(Locale.ROOT), chosenLabels, buttonWidth);
+    }
+
+    private List<FilterMenu.Option> socketItemTypeOptions() {
+        return ItemStorageFilter.SOCKET_ITEM_TYPES.stream().map(itemType -> new FilterMenu.Option(socketItemTypeLabel(itemType),
+                new SocketTypeChip(itemType), ChipFlow.Colors.player(), storageFilter.socketItemTypes.contains(itemType), null)).toList();
     }
 
     private void rebuildControls() {
@@ -994,9 +1069,9 @@ public final class ItemStoragePanel extends HoloPanel {
     private void rebuildGrid() {
         float restoredScroll = keepGridScroll ? ScrollMemory.offsetOf(gridElement) : 0f;
         keepGridScroll = false;
-        hideHoverTooltip();
+        forgetHover();
         if (resetFiltersButton != null) {
-            resetFiltersButton.setEnabled(!storageFilter.isDefault(offersAdvancedSearch()));
+            resetFiltersButton.setEnabled(!storageFilter.isDefault(offersAdvancedSearch(), offersSocketItemTypes()));
         }
         List<ItemStorageRow> matching = spotlightFirst(ItemStorageQuery.apply(storageRows, storageFilter, offersAdvancedSearch()));
         int columns = ItemGrid.columnsFor(panelWidth);
@@ -1021,6 +1096,9 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private String emptyText() {
+        if (storageRows.isEmpty() && offersSocketItemTypes() && socketItemTypeHidesOwnedItems()) {
+            return Translation.text("ui.socketStorage.noMatches");
+        }
         if (storageRows.isEmpty() && kindFilter != null) {
             return Translation.msg("ui.socketStorage.emptyType").arg("type", kindFilter.displayName()).text();
         }
@@ -1038,6 +1116,8 @@ public final class ItemStoragePanel extends HoloPanel {
             VanillaText.plainPara(newNotice,
                     placingHint != null ? placingHint : Translation.msg("ui.socketStorage.placingHint").arg("name", selectedItem.name()).text(),
                     0f, Misc.getPositiveHighlightColor());
+        } else if (transferNotice != null) {
+            VanillaText.plainPara(newNotice, transferNotice, 0f, Misc.getPositiveHighlightColor());
         } else if (targetingSocket) {
             String targetHint = kindFilter == null || !kindFilter.fitsSection() ? Translation.text("ui.socketStorage.targetHint")
                     : Translation.msg("ui.socketStorage.frameworkTargetHint").arg("type", kindFilter.displayName()).text();
@@ -1061,25 +1141,23 @@ public final class ItemStoragePanel extends HoloPanel {
         filterMenu.raise();
     }
 
-    private void openDisassemblyConfirm(List<Item> targets) {
-        if (targets.isEmpty() || isConfirmOpen()) {
-            return;
-        }
+    @Override
+    protected void onConfirmOpening() {
         closeFilterMenu();
-        disassembly.confirming(targets);
-        openConfirm(disassembly.confirmHeight(targets), element -> disassembly.writeConfirm(element, targets), "ui.socketStorage.confirm.disassemble",
-                Control.CONFIRM_DISASSEMBLE, "ui.socketStorage.confirm.cancel", Control.CANCEL_DISASSEMBLE);
-    }
-
-    private void closeDisassemblyConfirm() {
-        if (!isConfirmOpen()) {
-            return;
-        }
-        closeConfirm();
-        disassembly.confirmClosed();
     }
 
     private List<StyledText> cellFooter(ItemStorageRow row, boolean expanded) {
+        HeldItem heldOutsideFleet = heldOutsideFleet(row);
+        if (heldOutsideFleet != null) {
+            List<StyledText> heldLines = new ArrayList<>();
+            heldLines.add(StyledText.of(HeldItemText.whereabouts(heldOutsideFleet)));
+            if (offersTransfer(row)) {
+                heldLines.add(Translation.styled("ui.socketStorage.held.use"));
+            } else if (transferOffer.awaitsDocking(row.item())) {
+                heldLines.add(StyledText.of(HeldItemText.dockFirst(heldOutsideFleet)));
+            }
+            return heldLines;
+        }
         if (row.installed()) {
             String installedKey = fitsSection(row) ? "ui.socketStorage.cell.installedFramework" : "ui.socketStorage.cell.installed";
             return List.of(Translation.msg(installedKey).arg("ship", row.installedShipName()).styled());
@@ -1151,29 +1229,36 @@ public final class ItemStoragePanel extends HoloPanel {
 
             @Override
             public boolean dimmed() {
-                return !clickable(row.installed(), loadsIntoBench(), disassembly.active());
+                return !clickable(row.installed(), loadsIntoBench(), disassembly.active()) && !offersTransfer(row);
             }
         });
     }
 
     private void cellHovered(ItemStorageRow row, PositionAPI cellPosition) {
         storageListener.hovered(row.item());
-        queue(() -> showHoverTooltip(row, cellPosition));
+        queueHoverTooltip(() -> showHoverTooltip(row, cellPosition));
     }
 
     private void cellLeft(ItemStorageRow row) {
         storageListener.hovered(null);
-        queue(() -> hoverTooltip.hideIfShowing(row));
+        queueHoverLeave(row);
     }
 
     private void showHoverTooltip(ItemStorageRow row, PositionAPI cellPosition) {
-        if (isConfirmOpen() || filterMenu.isOpen()) {
+        if (filterMenu.isOpen()) {
             return;
         }
         hoverTooltip.show(row, row.item(), expanded -> cellFooter(row, expanded), cellPosition);
     }
 
-    private void hideHoverTooltip() {
+    @Override
+    protected void onScrollInside() {
+        storageListener.hovered(null);
+        super.onScrollInside();
+    }
+
+    private void forgetHover() {
         hoverTooltip.hide();
+        storageListener.hovered(null);
     }
 }

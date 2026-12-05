@@ -506,8 +506,11 @@ public final class ChartContentGenerator {
             long twinSeed = twinRandom.nextLong();
             Guarded.run(this::failed, "spawn a twinned boss fleet", () -> {
                 CampaignFleetAPI twin = launchBuilt(plan, built, guarded, twinSeed, new Random(twinSeed), () -> twinAt, false);
-                if (twin != null && built.role() == FleetRole.BOSS) {
-                    ChartFleetMarks.markTwinBoss(twin, ChartObjectives.flagshipIdOf(twin));
+                if (twin == null) {
+                    return;
+                }
+                ChartFleetMarks.markTwinBoss(twin, ChartObjectives.flagshipIdOf(twin));
+                if (built.role() == FleetRole.BOSS) {
                     revealBoss(twin);
                 }
             });

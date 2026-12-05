@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(ClearedSkillTreeExtension.class)
 class AllocationPathTest {
 
-    private static final ShipFacts FRIGATE = new ShipFacts(HullSize.FRIGATE, ShieldType.FRONT, false, 100f, hullModId -> false);
+    private static final ShipFacts FRIGATE = ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build();
     private static final RandomGenerator LAST_OPTION = new RandomGenerator() {
         @Override
         public long nextLong() {

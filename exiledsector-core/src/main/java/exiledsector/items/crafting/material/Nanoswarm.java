@@ -5,6 +5,7 @@ import exiledsector.data.EnumKeys;
 import exiledsector.items.Item;
 import exiledsector.items.ItemType;
 import exiledsector.items.crafting.CraftingContext;
+import exiledsector.items.crafting.ItemCorruption;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.crafting.ItemCraftingCosts;
 import exiledsector.items.modifier.RolledModifier;
@@ -74,7 +75,7 @@ public enum Nanoswarm implements CraftingMaterialFamily {
 
         @Override
         public Item use(Item item, CraftingContext context, Random random) {
-            return ItemCrafting.corrupt(context.store(), item, random, context.allowedUniques());
+            return ItemCorruption.corrupt(context.store(), item, random, context.allowedUniques());
         }
 
         @Override

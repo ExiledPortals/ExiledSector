@@ -1,13 +1,14 @@
 package exiledsector.ui.infestation;
 
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.infestation.InfestedGeometry.InfestedNode;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static exiledsector.Seeds.unitHash;
-import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
-import static exiledsector.ui.infestation.InfestationHash.between;
+import static exiledsector.skills.skilleffect.render.Fade.lerp;
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
 
 final class ShroudEyes {
 
@@ -49,7 +50,7 @@ final class ShroudEyes {
     static float openness(float cycleShare) {
         float opening = (cycleShare - OPENING_START) / OPENING_SHARE;
         float closing = (CLOSING_END - cycleShare) / CLOSING_SHARE;
-        return InfestationHash.clamp(Math.min(opening, closing), 0f, 1f);
+        return Fade.unit(Math.min(opening, closing));
     }
 
     List<Eye> eyes() {
@@ -88,7 +89,7 @@ final class ShroudEyes {
     }
 
     private static float opennessAt(Eye eye, float atSeconds) {
-        return openness(InfestationHash.fraction(atSeconds / eye.cycleSeconds() + eye.cycleOffset()));
+        return openness(Fade.cycle(atSeconds / eye.cycleSeconds() + eye.cycleOffset(), 1f));
     }
 
     private static float angleAt(Eye eye, float atSeconds) {
@@ -106,7 +107,7 @@ final class ShroudEyes {
                 float spread = TWO_PI * index / count + (unitHash(eyeKey, 0, SALT + 2) - 0.5f) * 0.8f;
                 laidOut.add(new Eye(node, eyeKey, firstAngle + spread,
                         InfestationHash.direction(unitHash(eyeKey, 0, SALT + 3)),
-                        between(MIN_EYE_SIZE_SHARE, MAX_EYE_SIZE_SHARE, unitHash(eyeKey, 0, SALT + 4)),
+                        lerp(MIN_EYE_SIZE_SHARE, MAX_EYE_SIZE_SHARE, unitHash(eyeKey, 0, SALT + 4)),
                         MIN_CYCLE_SECONDS + EXTRA_CYCLE_SECONDS * unitHash(eyeKey, 0, SALT + 5),
                         unitHash(eyeKey, 0, SALT + 6)));
             }

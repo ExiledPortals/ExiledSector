@@ -1,14 +1,14 @@
 package exiledsector.ui.infestation;
 
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.infestation.InfestedGeometry.InfestedLink;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static exiledsector.Seeds.unitHash;
-import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
-import static exiledsector.ui.infestation.InfestationHash.between;
-import static exiledsector.ui.infestation.InfestationHash.fraction;
+import static exiledsector.skills.skilleffect.render.Fade.lerp;
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
 
 final class ThreatFragmentStreams {
 
@@ -53,7 +53,7 @@ final class ThreatFragmentStreams {
             float directionY = link.directionY();
             float travelShare = atSeconds * stream.speedWorldPerSecond() / Math.max(1f, link.worldLength() * span);
             for (int index = 0; index < stream.fragmentCount(); index++) {
-                float progress = fraction(index / (float) stream.fragmentCount() + travelShare + unitHash(link.linkSeed(), index, SALT) * 0.3f);
+                float progress = Fade.cycle(index / (float) stream.fragmentCount() + travelShare + unitHash(link.linkSeed(), index, SALT) * 0.3f, 1f);
                 float alongShare = stream.startShare() + span * progress;
                 float envelope = (float) Math.sin(Math.PI * progress);
                 float wiggle = WIGGLE_WORLD * envelope
@@ -89,10 +89,10 @@ final class ThreatFragmentStreams {
             float endShare = Math.max(0.55f, 1f - link.to().visualRadius() / length);
             int seed = link.linkSeed();
             laidOut.add(new Stream(link, startShare, endShare,
-                    between(MIN_SPEED_WORLD_PER_SECOND, MAX_SPEED_WORLD_PER_SECOND, unitHash(seed, 0, SALT + 2)),
+                    lerp(MIN_SPEED_WORLD_PER_SECOND, MAX_SPEED_WORLD_PER_SECOND, unitHash(seed, 0, SALT + 2)),
                     TWO_PI * unitHash(seed, 0, SALT + 3),
                     fragmentCount(length * (endShare - startShare)),
-                    between(MIN_FRAGMENT_WORLD_SIZE, MAX_FRAGMENT_WORLD_SIZE, unitHash(seed, 0, SALT + 4))));
+                    lerp(MIN_FRAGMENT_WORLD_SIZE, MAX_FRAGMENT_WORLD_SIZE, unitHash(seed, 0, SALT + 4))));
         }
         return List.copyOf(laidOut);
     }

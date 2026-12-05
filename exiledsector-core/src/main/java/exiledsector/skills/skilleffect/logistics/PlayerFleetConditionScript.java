@@ -4,6 +4,7 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
+import exiledsector.skills.skilleffect.TickTimer;
 
 public final class PlayerFleetConditionScript implements EveryFrameScript {
 
@@ -11,7 +12,7 @@ public final class PlayerFleetConditionScript implements EveryFrameScript {
 
     private static boolean playerFleetSynced = true;
 
-    private float secondsSinceCheck = CHECK_SECONDS;
+    private final TickTimer checkTimer = TickTimer.dueOnFirstAdvance(CHECK_SECONDS);
     private CampaignFleetAPI conditionedFleet;
     private boolean conditionedSlowMoving;
     private boolean conditionedHalfFueled;
@@ -32,11 +33,9 @@ public final class PlayerFleetConditionScript implements EveryFrameScript {
 
     @Override
     public void advance(float amount) {
-        secondsSinceCheck += amount;
-        if (secondsSinceCheck < CHECK_SECONDS) {
+        if (!checkTimer.advance(amount)) {
             return;
         }
-        secondsSinceCheck = 0f;
         CampaignFleetAPI playerFleet = PlayerFleet.orNull();
         if (playerFleet == null) {
             return;

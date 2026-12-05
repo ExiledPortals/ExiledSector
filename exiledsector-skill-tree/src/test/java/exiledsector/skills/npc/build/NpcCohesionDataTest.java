@@ -10,8 +10,6 @@ import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.scoring.NpcSynergies;
-import exiledsector.skills.npc.ship.NpcFreedOp;
-import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.tags.SkillTags;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -151,8 +149,9 @@ class NpcCohesionDataTest {
         for (Archetype archetype : NpcArchetypes.ALL) {
             for (String faction : factions) {
                 String label = archetype.name() + " / " + faction;
-                NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(new NpcBuildRequest(archetype.profile(), null, faction, NpcHullMods.NONE,
-                        NpcFreedOp.NONE, NpcSkillTreeBuilder.MAX_NODE_COUNT, NpcTestAnchors.idFor(faction))), new Random(label.hashCode()));
+                NpcBuildRequest request = NpcBuildRequestFixture.of(archetype.profile(), NpcSkillTreeBuilder.MAX_NODE_COUNT)
+                        .factionVolume(faction).factionAnchorItemId(NpcTestAnchors.idFor(faction)).build();
+                NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(request), new Random(label.hashCode()));
                 if (build.roleId() == null) {
                     problems.add(label + ": no role");
                 }

@@ -4,8 +4,8 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
-import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
+import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import exiledsector.MockSector;
@@ -29,7 +29,6 @@ import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -73,6 +72,12 @@ class WormholeOpenCheckTest {
         assertEquals(Blocker.NO_CHART, WormholeOpenCheck.evaluate(chart, store, true, playerFleet));
     }
 
+    private static StarSystemAPI chartSystem() {
+        StarSystemAPI chartSystem = mock(StarSystemAPI.class);
+        when(chartSystem.hasTag(ChartIds.SYSTEM_TAG)).thenReturn(true);
+        return chartSystem;
+    }
+
     private static SectorEntityToken colony(boolean playerOwned, Boolean gatewayFunctional) {
         SectorEntityToken colony = mock(SectorEntityToken.class);
         MarketAPI market = mock(MarketAPI.class);
@@ -109,7 +114,8 @@ class WormholeOpenCheckTest {
         SectorEntityToken gatewayColony = colony(true, true);
 
         assertEquals(Blocker.IN_FLEET_ENCOUNTER, WormholeOpenCheck.evaluate(chart, store, false, playerFleet, mock(CampaignFleetAPI.class)));
-        when(hyperspace.hasTag(ChartIds.SYSTEM_TAG)).thenReturn(true);
+        StarSystemAPI chartSystem = chartSystem();
+        when(playerFleet.getContainingLocation()).thenReturn(chartSystem);
         assertEquals(Blocker.IN_SYSTEM, WormholeOpenCheck.evaluate(chart, store, false, playerFleet, gatewayColony));
     }
 
@@ -131,7 +137,8 @@ class WormholeOpenCheckTest {
         when(playerFleet.isInHyperspaceTransition()).thenReturn(true);
         assertEquals(Blocker.IN_TRANSITION, WormholeOpenCheck.evaluate(chart, store, true, playerFleet));
         when(playerFleet.isInHyperspaceTransition()).thenReturn(false);
-        when(hyperspace.hasTag(ChartIds.SYSTEM_TAG)).thenReturn(true);
+        StarSystemAPI chartSystem = chartSystem();
+        when(playerFleet.getContainingLocation()).thenReturn(chartSystem);
         assertEquals(Blocker.IN_SYSTEM, WormholeOpenCheck.evaluate(chart, store, true, playerFleet));
         when(playerFleet.getContainingLocation()).thenReturn(null);
         assertEquals(Blocker.NO_FLEET, WormholeOpenCheck.evaluate(chart, store, true, playerFleet));
@@ -151,18 +158,17 @@ class WormholeOpenCheckTest {
 
     @Test
     void theLiveCheckReadsTheCurrentDialogTarget() {
-        SectorAPI sector = mock(SectorAPI.class);
-        CampaignUIAPI campaignUi = mock(CampaignUIAPI.class);
-        InteractionDialogAPI dialog = mock(InteractionDialogAPI.class);
-        CampaignFleetAPI otherFleet = mock(CampaignFleetAPI.class);
-        when(sector.getCampaignUI()).thenReturn(campaignUi);
-        when(campaignUi.getCurrentInteractionDialog()).thenReturn(dialog);
-        when(dialog.getInteractionTarget()).thenReturn(otherFleet);
+        try (MockSector mockSector = new MockSector();
+             MockedStatic<LunaSettings> lunaMock = Mockito.mockStatic(LunaSettings.class)) {
+            CampaignUIAPI campaignUi = mock(CampaignUIAPI.class);
+            InteractionDialogAPI dialog = mock(InteractionDialogAPI.class);
+            when(mockSector.sector.getPlayerFleet()).thenReturn(playerFleet);
+            when(mockSector.sector.getCampaignUI()).thenReturn(campaignUi);
+            when(campaignUi.getCurrentInteractionDialog()).thenReturn(dialog);
+            when(dialog.getInteractionTarget()).thenReturn(mock(CampaignFleetAPI.class));
 
-        assertEquals(otherFleet, WormholeOpenCheck.dialogTarget(sector));
-        when(campaignUi.getCurrentInteractionDialog()).thenReturn(null);
-        assertNull(WormholeOpenCheck.dialogTarget(sector));
-        assertNull(WormholeOpenCheck.dialogTarget(null));
+            assertEquals(Blocker.IN_FLEET_ENCOUNTER, WormholeOpenCheck.replacingRun(mockSector.sector, store, chart));
+        }
     }
 
     @Test

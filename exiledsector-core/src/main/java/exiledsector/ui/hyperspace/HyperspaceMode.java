@@ -202,9 +202,7 @@ public final class HyperspaceMode {
             if (hyperspaceTransition.isOnMap() && event.getEventValue() > 0) {
                 camera.stopDrag();
                 TreeViewport viewport = camera.viewport(canvasPosition);
-                float worldX = (event.getX() - viewport.centerX()) / camera.zoom();
-                float worldY = (viewport.centerY() - event.getY()) / camera.zoom();
-                hyperspaceTransition.zoomInAbout(camera.current(), worldX, worldY, SmoothZoom.MIN_ZOOM);
+                hyperspaceTransition.zoomInAbout(camera.current(), viewport.worldX(event.getX()), viewport.worldY(event.getY()), SmoothZoom.MIN_ZOOM);
                 SkillTreeSounds.hyperspaceIn();
             }
             event.consume();

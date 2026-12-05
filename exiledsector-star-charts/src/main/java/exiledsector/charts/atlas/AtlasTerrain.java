@@ -1,5 +1,7 @@
 package exiledsector.charts.atlas;
 
+import exiledsector.skills.skilleffect.render.Fade;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -165,7 +167,7 @@ final class AtlasTerrain {
             for (int tileY = firstY; tileY <= lastY; tileY++) {
                 float px = centre(tileX);
                 float py = centre(tileY);
-                float along = lengthSquared <= 0f ? 0f : Math.max(0f, Math.min(1f, ((px - ax) * dx + (py - ay) * dy) / lengthSquared));
+                float along = lengthSquared <= 0f ? 0f : Fade.unit(((px - ax) * dx + (py - ay) * dy) / lengthSquared);
                 if (AtlasPositions.squared(ax + dx * along - px, ay + dy * along - py) <= clearance * clearance && cloudTile(tileX, tileY)) {
                     return false;
                 }
@@ -270,7 +272,7 @@ final class AtlasTerrain {
         float dx = bx - ax;
         float dy = by - ay;
         float lengthSquared = dx * dx + dy * dy;
-        float along = lengthSquared <= 0f ? 0f : Math.max(0f, Math.min(1f, ((px - ax) * dx + (py - ay) * dy) / lengthSquared));
+        float along = lengthSquared <= 0f ? 0f : Fade.unit(((px - ax) * dx + (py - ay) * dy) / lengthSquared);
         return AtlasPositions.squared(ax + dx * along - px, ay + dy * along - py);
     }
 

@@ -3,6 +3,7 @@ package exiledsector.skills.skilleffect;
 import com.fs.starfarer.api.combat.CombatFleetManagerAPI;
 import com.fs.starfarer.api.combat.DeployedFleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.compat.FirstFailureLog;
 import org.apache.log4j.Logger;
 
 import java.lang.invoke.MethodHandle;
@@ -17,7 +18,7 @@ public final class DeploymentRecordPruner {
     private static final Logger LOG = Logger.getLogger(DeploymentRecordPruner.class);
     private static Class<?> resolvedFleetManagerClass;
     private static MethodHandle allEverDeployedGetter;
-    private static boolean failureReported;
+    private static final FirstFailureLog FAILURES = FirstFailureLog.warnings(LOG);
 
     private DeploymentRecordPruner() {
     }
@@ -64,11 +65,7 @@ public final class DeploymentRecordPruner {
     }
 
     private static void reportFailure(String reason, Throwable cause) {
-        if (failureReported) {
-            return;
-        }
-        failureReported = true;
-        LOG.warn("Can't tidy the fleet manager (" + reason + "); temporary fleet members spawned in combat will stay in memory until the battle ends",
+        FAILURES.report("Can't tidy the fleet manager (" + reason + "); temporary fleet members spawned in combat will stay in memory until the battle ends",
                 cause);
     }
 }

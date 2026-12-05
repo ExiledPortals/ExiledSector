@@ -1,12 +1,12 @@
 package exiledsector.skills.skilleffect.shield;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
+import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lazywizard.lazylib.MathUtils;
@@ -107,7 +107,7 @@ final class SharedShieldDamageListener extends ShipCombatListener implements Dam
     }
 
     private List<ShipAPI> nearbyAllies() {
-        float now = Global.getCombatEngine().getTotalElapsedTime(false);
+        float now = LiveCombat.elapsedSeconds();
         if (now == eligibleCheckedAt) {
             return eligibleAllies;
         }

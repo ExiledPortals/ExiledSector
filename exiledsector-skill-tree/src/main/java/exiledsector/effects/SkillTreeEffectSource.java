@@ -4,6 +4,13 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.ui.TooltipMakerAPI;
+import com.fs.starfarer.api.util.Misc;
+import exiledsector.i18n.Style;
+import exiledsector.i18n.StyledText;
+import exiledsector.i18n.Translation;
+import exiledsector.items.Item;
+import exiledsector.items.ItemStore;
 import exiledsector.items.subroutine.doctrine.DoctrineLayer;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 import exiledsector.items.schematic.MasterSchematic;
@@ -13,12 +20,14 @@ import exiledsector.items.subroutine.SubroutineOrigin;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.AllocatedSkillEffects;
 import exiledsector.skills.EffectContribution;
+import exiledsector.skills.HullModNames;
 import exiledsector.skills.HullForms;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.ui.VanillaText;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -37,6 +46,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
     static final String DOCTRINE_MOD_ID_PART = "doctrine_";
     static final Set<String> UNSCALED_NODE_TAGS = Set.of("logistics", "fleet_support", "campaign_only");
 
+    private static final float MODULE_TOOLTIP_PAD = 10f;
     private static final Object NODE_EFFECTS_KEY = new Object();
     private static final Object ALLOCATED_KEY = new Object();
     private static final Object PHANTOM_HULL_MOD_IDS_KEY = new Object();
@@ -85,7 +95,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
             Float temporarySeconds = type.getTemporaryAfterDeploymentSeconds();
             boolean bonusScaled = scaled && !vanillaPassthrough;
             contributions.add(new EffectContribution(node, modIdPrefix, parts.own(), temporarySeconds,
-                    vanillaPassthrough ? type.getVanillaHullModId() : null, scaled, bonusScaled, type.replicatesMoreHullMods()));
+                    vanillaPassthrough ? type.getVanillaHullModId() : null, scaled, bonusScaled));
             if (!parts.subroutine().isEmpty()) {
                 contributions.add(new EffectContribution(new SubroutineOrigin(node), modIdPrefix + SUBROUTINE_MOD_ID_PART, parts.subroutine(),
                         temporarySeconds, null, scaled, bonusScaled));
@@ -105,6 +115,22 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
 
     static boolean scalesNode(AllocatedNode node) {
         return Collections.disjoint(node.node().effectiveTags(node.effectiveType()), UNSCALED_NODE_TAGS);
+    }
+
+    @Override
+    public AuraSwitchOff auraSwitchOff() {
+        return AuraSwitchOff.FIRST;
+    }
+
+    @Override
+    public String originName(Object origin, ShipSkillData shipData) {
+        if (origin instanceof SubroutineOrigin subroutine) {
+            String itemId = shipData == null ? null : shipData.getSocketedItem(subroutine.socket().node().getId());
+            Item item = itemId == null ? null : ItemStore.lookup(itemId);
+            return item != null ? item.name() : subroutine.socket().effectiveType().getDisplayName();
+        }
+        AllocatedNode node = nodeOf(origin);
+        return node == null ? null : node.effectiveType().getDisplayName();
     }
 
     @Override
@@ -134,6 +160,23 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
     @Override
     public Map<SkillEffect, Float> moduleContributions(ShipEffectContext parentContext, ResolvedTree parentTree, ShipVariantAPI moduleVariant) {
         return ModuleTreeShare.moduleTotals(parentContext, parentTree, moduleVariant);
+    }
+
+    @Override
+    public void describeModule(TooltipMakerAPI tooltip, ShipEffectContext parentContext, ResolvedTree parentTree, ShipVariantAPI moduleVariant) {
+        int sharePercent = Math.round(ModuleTreeShare.share(parentContext) * 100f);
+        if (sharePercent < ModuleShareSetting.MAX_PERCENT) {
+            VanillaText.addPara(tooltip, Translation.msg("hullmod.exiledSector_module.share").arg("percent", sharePercent).styled(),
+                    MODULE_TOOLTIP_PAD, Misc.getTextColor());
+        }
+        List<StyledText> hullModNames = new ArrayList<>();
+        for (String hullModId : ModuleTreeShare.providedHullModIds(parentContext, parentTree, moduleVariant)) {
+            hullModNames.add(StyledText.styled(HullModNames.displayName(hullModId), Style.HIGHLIGHT));
+        }
+        if (!hullModNames.isEmpty()) {
+            VanillaText.addPara(tooltip, Translation.msg("hullmod.exiledSector_module.hullMods").arg("names", Translation.list(hullModNames)).styled(),
+                    MODULE_TOOLTIP_PAD, Misc.getTextColor());
+        }
     }
 
     static List<NodeEffects> nodeEffects(ResolvedTree resolvedTree) {

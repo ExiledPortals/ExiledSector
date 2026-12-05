@@ -140,12 +140,12 @@ class DerelictForgeTest {
     }
 
     @Test
-    void theForgeOffersGraftExciseAndPerfectOutsideABiomeSystem() {
+    void theForgeOffersGraftExcisePerfectAndTwiceCorruptionOutsideABiomeSystem() {
         ChartRun run = run();
 
         generateInto(run, site(ChartGenContext.none(), spot -> true));
 
-        assertEquals(List.of(ForgeOperation.GRAFT, ForgeOperation.EXCISE, ForgeOperation.PERFECT), offered(run));
+        assertEquals(List.of(ForgeOperation.GRAFT, ForgeOperation.EXCISE, ForgeOperation.PERFECT, ForgeOperation.TWICE_CORRUPT), offered(run));
         assertNull(ForgeStates.infusionBiome(run, ForgeSite.DERELICT_FORGE));
     }
 
@@ -156,7 +156,7 @@ class DerelictForgeTest {
 
         generateInto(run, site(ChartGenContext.none().withBiome(BIOME), spot -> true));
 
-        assertEquals(List.of(ForgeOperation.BIOME_INFUSE, ForgeOperation.EXCISE, ForgeOperation.PERFECT), offered(run));
+        assertEquals(List.of(ForgeOperation.BIOME_INFUSE, ForgeOperation.EXCISE, ForgeOperation.PERFECT, ForgeOperation.TWICE_CORRUPT), offered(run));
         assertEquals(BIOME, ForgeStates.infusionBiome(run, ForgeSite.DERELICT_FORGE));
     }
 
@@ -167,7 +167,7 @@ class DerelictForgeTest {
 
         generateInto(run, site(ChartGenContext.none().withBiome("core_worlds"), spot -> true));
 
-        assertEquals(List.of(ForgeOperation.GRAFT, ForgeOperation.EXCISE, ForgeOperation.PERFECT), offered(run));
+        assertEquals(List.of(ForgeOperation.GRAFT, ForgeOperation.EXCISE, ForgeOperation.PERFECT, ForgeOperation.TWICE_CORRUPT), offered(run));
         assertNull(ForgeStates.infusionBiome(run, ForgeSite.DERELICT_FORGE));
     }
 
@@ -189,7 +189,7 @@ class DerelictForgeTest {
 
         generateInto(run, site(context, spot -> true));
 
-        assertEquals(3, ForgeStates.programs(run, ForgeSite.DERELICT_FORGE).size());
+        assertEquals(4, ForgeStates.programs(run, ForgeSite.DERELICT_FORGE).size());
         assertEquals(ForgeRules.BASE_RUNS + 2, ForgeStates.runsLeft(run, ForgeSite.DERELICT_FORGE));
     }
 

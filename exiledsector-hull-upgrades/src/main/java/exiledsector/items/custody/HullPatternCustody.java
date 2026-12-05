@@ -65,4 +65,9 @@ public final class HullPatternCustody implements ShipCustody {
             HullPatternRules.delete(owned);
         }
     }
+
+    @Override
+    public void moveShip(String fromShipId, String toShipId) {
+        HullPatternRules.moveShip(fromShipId, toShipId);
+    }
 }

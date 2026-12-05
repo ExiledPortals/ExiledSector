@@ -76,11 +76,10 @@ public final class HullUpgradePanel extends HoloPanel {
     private static final float CONFIRM_HEIGHT = 170f;
     private static final float POINTS_LINE_HEIGHT = 30f;
 
-    private enum Control {CLOSE, CONFIRM_INSTALL, CANCEL_INSTALL, CONFIRM_MASTER_SCHEMATIC}
+    private enum Control {CLOSE}
 
     private final Listener panelListener;
     private View view;
-    private RefitSchematic confirmingSchematic;
     private UIComponentAPI headerElement;
     private TooltipMakerAPI listElement;
 
@@ -152,22 +151,9 @@ public final class HullUpgradePanel extends HoloPanel {
         if (tabPressed(id)) {
             return;
         }
-        queue(() -> {
-            if (id == Control.CLOSE) {
-                close();
-            } else if (id == Control.CONFIRM_INSTALL) {
-                RefitSchematic confirmed = confirmingSchematic;
-                closeConfirm();
-                if (confirmed != null) {
-                    panelListener.applySchematic(confirmed);
-                }
-            } else if (id == Control.CONFIRM_MASTER_SCHEMATIC) {
-                closeConfirm();
-                panelListener.applyMasterSchematic();
-            } else if (id == Control.CANCEL_INSTALL) {
-                closeConfirm();
-            }
-        });
+        if (id == Control.CLOSE) {
+            queue(this::close);
+        }
     }
 
     public boolean escape() {
@@ -180,22 +166,21 @@ public final class HullUpgradePanel extends HoloPanel {
 
     private void openInstallConfirm(SchematicEntry entry) {
         RefitSchematic schematic = entry.schematic();
-        openCraftingItemConfirm(schematic.displayName(), schematic.color(), Translation.msg("framework.confirm.body")
-                .count(entry.inStorage()).arg("points", schematic.points()).arg("max", view.maxPoints()).text(), Control.CONFIRM_INSTALL);
-        confirmingSchematic = schematic;
+        String body = Translation.msg("framework.confirm.body").count(entry.inStorage()).arg("points", schematic.points())
+                .arg("max", view.maxPoints()).text();
+        openCraftingItemConfirm(schematic.displayName(), schematic.color(), body, () -> panelListener.applySchematic(schematic));
     }
 
     private void openMasterSchematicConfirm(MasterSchematicEntry entry) {
         openCraftingItemConfirm(MasterSchematic.INSTANCE.displayName(), MasterSchematic.COLOR,
-                Translation.msg("masterSchematic.confirm.body").count(entry.inStorage()).text(), Control.CONFIRM_MASTER_SCHEMATIC);
-        confirmingSchematic = null;
+                Translation.msg("masterSchematic.confirm.body").count(entry.inStorage()).text(), panelListener::applyMasterSchematic);
     }
 
-    private void openCraftingItemConfirm(String name, Color color, String body, Control confirmControl) {
+    private void openCraftingItemConfirm(String name, Color color, String body, Runnable install) {
         openConfirm(CONFIRM_HEIGHT, element -> {
             VanillaText.plainPara(element, Translation.msg("framework.confirm.title").arg("name", name).text(), 0f, color);
             VanillaText.plainPara(element, body, LINE_PAD * 2f, Misc.getTextColor());
-        }, "framework.confirm.install", confirmControl, "framework.confirm.cancel", Control.CANCEL_INSTALL);
+        }, "framework.confirm.install", "framework.confirm.cancel", install);
     }
 
     private void rebuildList() {
@@ -308,9 +293,6 @@ public final class HullUpgradePanel extends HoloPanel {
     }
 
     private void showMasterSchematicTooltip(MasterSchematicEntry entry, PositionAPI tilePosition) {
-        if (isConfirmOpen()) {
-            return;
-        }
         hoverTooltip.show(entry, TOOLTIP_WIDTH, (tooltip, expanded) -> RefitSchematicTooltip.writeMasterSchematic(tooltip,
                 () -> List.of(StyledText.of(masterSchematicStateText(entry)))), tilePosition);
     }
@@ -397,17 +379,11 @@ public final class HullUpgradePanel extends HoloPanel {
     }
 
     private void showSchematicTooltip(SchematicEntry entry, PositionAPI tilePosition) {
-        if (isConfirmOpen()) {
-            return;
-        }
         hoverTooltip.show(entry, TOOLTIP_WIDTH, (tooltip, expanded) -> RefitSchematicTooltip.write(tooltip, entry.schematic(),
                 () -> List.of(StyledText.of(schematicStateText(entry)))), tilePosition);
     }
 
     private void showSectionTooltip(SectionEntry entry, PositionAPI tilePosition) {
-        if (isConfirmOpen()) {
-            return;
-        }
         hoverTooltip.show(entry, TOOLTIP_WIDTH, (tooltip, expanded) -> I18n.forGameText(() -> {
             TooltipTextSize.applyTitleFont(tooltip);
             tooltip.addTitle(entry.section().displayName(), SectionFlair.colorOf(entry.section()));

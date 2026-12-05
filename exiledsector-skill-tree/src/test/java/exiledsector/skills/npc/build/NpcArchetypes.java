@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.skills.tags.WeaponKind;
 
 import java.util.EnumMap;
@@ -80,8 +81,8 @@ public final class NpcArchetypes {
         damageShares.put(DamageType.KINETIC, damage.kinetic());
         damageShares.put(DamageType.HIGH_EXPLOSIVE, damage.highExplosive());
         damageShares.put(DamageType.ENERGY, damage.energy());
-        ShipProfile profile = new ShipProfile(hullSize, shieldType, fighterBays, EnumSet.copyOf(kindShares.keySet()), false, 0f,
-                shieldType == ShieldType.PHASE);
+        ShipProfile profile = ShipProfileFixture.of(hullSize, shieldType).fighterBays(fighterBays).weaponKinds(EnumSet.copyOf(kindShares.keySet()))
+                .phaseHull(shieldType == ShieldType.PHASE).build();
         return new Archetype(name, profile, new NpcWeaponShare(kindShares, damage.pointDefense(), damageShares, bomberWingShare));
     }
 }

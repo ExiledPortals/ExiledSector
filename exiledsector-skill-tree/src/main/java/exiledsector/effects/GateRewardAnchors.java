@@ -113,7 +113,7 @@ public final class GateRewardAnchors implements EconomyTickListener {
             if (granted(sector, gateTag) || volumeAnchors.isEmpty() || !bossBeaten(gateTag, sector)) {
                 continue;
             }
-            Random random = Seeds.random(sector.getSeedString() + "|" + GRANTED_PREFIX + gateTag);
+            Random random = Seeds.forSector(sector, GRANTED_PREFIX + gateTag);
             ItemData reward = ItemData.rolled(volumeAnchors.get(random.nextInt(volumeAnchors.size())), random.nextLong());
             playerFleet.getCargo().addSpecial(reward.toSpecialItem(), 1f);
             markGranted(sector, gateTag);

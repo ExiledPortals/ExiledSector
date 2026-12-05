@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
 import com.fs.starfarer.api.loading.ProjectileSpawnType;
+import exiledsector.skills.skilleffect.Chance;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -42,7 +43,7 @@ final class ShieldDeflectionListener extends ShipCombatListener implements Damag
             return null;
         }
         float chancePercent = magnitude(CHANCE_PERCENT_KEY);
-        if (chancePercent <= 0f || random.nextFloat() * 100f >= chancePercent) {
+        if (!Chance.roll(random, chancePercent)) {
             return null;
         }
         damage.getModifier().modifyMult(DEFLECT_MOD_ID, 0f);

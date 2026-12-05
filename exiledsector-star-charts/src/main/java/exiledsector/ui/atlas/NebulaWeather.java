@@ -2,6 +2,7 @@ package exiledsector.ui.atlas;
 
 import exiledsector.Seeds;
 import exiledsector.charts.tree.AtlasBodyArt.Nebula;
+import exiledsector.skills.skilleffect.render.Fade;
 
 final class NebulaWeather {
 
@@ -62,7 +63,7 @@ final class NebulaWeather {
 
     static void place(Style style, int seed, int puff, float cloudSeconds, PuffPlace place) {
         float depth = style.puffs() <= 1 ? 0f : puff / (float) (style.puffs() - 1);
-        float halfSize = style.backPuffHalfSize() + (style.frontPuffHalfSize() - style.backPuffHalfSize()) * depth
+        float halfSize = Fade.lerp(style.backPuffHalfSize(), style.frontPuffHalfSize(), depth)
                 + HALF_SIZE_JITTER * StormWeather.signedUnit(seed, puff, JITTER_SALT);
         place.halfSize = Math.max(0.05f, Math.min(0.95f, halfSize));
         place.cell = (int) (Seeds.unitHash(seed, puff, CELL_SALT) * SHEET_CELLS);
@@ -109,7 +110,7 @@ final class NebulaWeather {
     private static float cycleShare(Style style, int seed, int puff, float cloudSeconds) {
         float position = cloudSeconds / Math.max(style.cycleSeconds(), 0.01f) + puff / (float) style.puffs()
                 + Seeds.unitHash(seed, 0, REACH_SALT) / style.puffs();
-        return position - (float) Math.floor(position);
+        return Fade.cycle(position, 1f);
     }
 
     private static void setOffset(PuffPlace place, double angle, float reach) {

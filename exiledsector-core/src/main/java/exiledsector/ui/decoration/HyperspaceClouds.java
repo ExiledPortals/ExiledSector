@@ -10,6 +10,7 @@ import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.GlScope;
+import exiledsector.ui.util.HoloShapes;
 import org.apache.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 
@@ -272,7 +273,7 @@ public final class HyperspaceClouds {
         float offRange = renderSize * OFFSET_SHARE;
         float centreX = baseX - offRange / 2f + offRange * shape.nextFloat();
         float centreY = baseY - offRange / 2f + offRange * shape.nextFloat();
-        float angle = shape.nextFloat() * (float) (Math.PI * 2.0);
+        float angle = shape.nextFloat() * HoloShapes.TWO_PI;
         int sheetCell = shape.nextInt(SHEET_CELLS * SHEET_CELLS);
         float storms = cover.storms(baseX, baseY);
         boolean stormProne = storms > 0f && unit(hash(seed, STORM_SALT, tileX, tileY)) < storms;
@@ -405,7 +406,7 @@ public final class HyperspaceClouds {
     }
 
     static float triangle(float progress) {
-        float fraction = progress - (float) Math.floor(progress);
+        float fraction = Fade.cycle(progress, 1f);
         return fraction < 0.5f ? fraction * 2f : (1f - fraction) * 2f;
     }
 

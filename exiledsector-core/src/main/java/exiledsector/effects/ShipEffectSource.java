@@ -3,7 +3,9 @@ package exiledsector.effects;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import exiledsector.skills.EffectContribution;
+import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.skilleffect.SkillEffect;
 
 import java.util.List;
@@ -21,6 +23,14 @@ public interface ShipEffectSource {
 
     default List<EffectContribution> contributions(ShipEffectContext context) {
         return List.of();
+    }
+
+    default AuraSwitchOff auraSwitchOff() {
+        return AuraSwitchOff.NEVER;
+    }
+
+    default String originName(Object origin, ShipSkillData shipData) {
+        return null;
     }
 
     default void beforeStatsApplied(ShipEffectContext context) {
@@ -46,5 +56,8 @@ public interface ShipEffectSource {
     }
 
     default void afterModuleCreation(ShipEffectContext parentContext, ShipAPI module) {
+    }
+
+    default void describeModule(TooltipMakerAPI tooltip, ShipEffectContext parentContext, ResolvedTree parentTree, ShipVariantAPI moduleVariant) {
     }
 }

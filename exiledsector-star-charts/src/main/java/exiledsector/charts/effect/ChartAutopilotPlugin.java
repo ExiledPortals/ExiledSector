@@ -4,15 +4,10 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
-import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.compat.ApiMember;
-import exiledsector.compat.OptionalApi;
-import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import exiledsector.ui.combat.PlayerAutopilot;
 
 import java.util.List;
 
@@ -21,11 +16,6 @@ public class ChartAutopilotPlugin extends BaseEveryFrameCombatPlugin {
     static final String TURN_OFF_SETTING = "shipControlsTurnOffAutopilot";
     static final String TOGGLE_CONTROL = "C2_TOGGLE_AUTOPILOT";
     static final int NO_KEY = -1;
-    static final ApiMember SET_AUTOPILOT = ApiMember.instanceMethod("com.fs.starfarer.combat.CombatState", "setAutopilot", "void",
-            ApiMember.BOOLEAN);
-    private static final OptionalApi COMBAT_UI_API = new OptionalApi(List.of(SET_AUTOPILOT), Logger.getLogger(ChartAutopilotPlugin.class),
-            Level.ERROR, "[ExiledSector] Turning on the player ship's autopilot failed; the Star Chart's forced autopilot is off for this battle",
-            OptionalApi.RuntimeFailure.DISABLE);
     private static Boolean savedTurnOffSetting;
 
     private CombatEngineAPI engine;
@@ -77,21 +67,13 @@ public class ChartAutopilotPlugin extends BaseEveryFrameCombatPlugin {
 
     @Override
     public void advance(float amount, List<InputEventAPI> events) {
-        if (!active || !needsAutopilot(engine.getPlayerShip())) {
+        if (!active || !PlayerAutopilot.needsAutopilot(engine.getPlayerShip())) {
             return;
         }
-        active = COMBAT_UI_API.call(api -> {
-            api.handle(SET_AUTOPILOT).invoke(engine.getCombatUI(), true);
-            return true;
-        }, false);
+        active = PlayerAutopilot.turnOn(engine);
         if (active && !announced) {
             announced = true;
-            engine.getCombatUI().addMessage(0, Misc.getNegativeHighlightColor(),
-                    I18n.forGameText(() -> Translation.msg("chart.combat.autopilotLocked").text()));
+            engine.getCombatUI().addMessage(0, Misc.getNegativeHighlightColor(), Translation.gameText("chart.combat.autopilotLocked"));
         }
-    }
-
-    static boolean needsAutopilot(ShipAPI playerShip) {
-        return playerShip != null && !playerShip.isShuttlePod() && !playerShip.isHulk() && playerShip.getShipAI() == null;
     }
 }

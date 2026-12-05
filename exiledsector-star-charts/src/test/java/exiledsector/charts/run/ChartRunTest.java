@@ -1,5 +1,6 @@
 package exiledsector.charts.run;
 
+import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
 import com.thoughtworks.xstream.XStream;
 import exiledsector.MockSector;
@@ -22,6 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class ChartRunTest {
 
@@ -51,6 +54,16 @@ class ChartRunTest {
         assertEquals("exiledSector_chart_abc", run.systemId());
         assertEquals("exiledSector_chart_outer_abc", run.outerWormholeId());
         assertEquals("exiledSector_chart_inner_abc", run.innerWormholeId());
+    }
+
+    @Test
+    void theRunsSystemIsTheSectorSystemWithItsSystemId() {
+        ChartRun run = run(1);
+        StarSystemAPI system = mock(StarSystemAPI.class);
+        when(mockSector.sector.getStarSystem(run.systemId())).thenReturn(system);
+
+        assertSame(system, run.system(mockSector.sector));
+        assertNull(new ChartRun("other", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1).system(mockSector.sector));
     }
 
     @Test

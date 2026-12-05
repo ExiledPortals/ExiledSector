@@ -2,7 +2,9 @@ package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.Seeds;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.HoloShapes;
 import exiledsector.ui.util.TexturedQuadBatch;
 
 import java.awt.Color;
@@ -47,7 +49,7 @@ public final class SensorGhostRenderer {
         try (TexturedQuadBatch quads = ghostQuads.beginNormal(sprite)) {
             for (Ghost ghost : ghosts(seedKey)) {
                 float blinkT = (float) (0.5 + 0.5 * Math.sin(2 * Math.PI * (elapsedSeconds / ghost.blinkPeriod() + ghost.blinkPhase())));
-                float alpha = (MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * blinkT) * alphaMult;
+                float alpha = Fade.lerp(MIN_ALPHA, MAX_ALPHA, blinkT) * alphaMult;
                 quads.quadAtCenter(cx + ghost.offsetXFraction() * footprintSize, cy + ghost.offsetYFraction() * footprintSize,
                         ghostSize, ghostSize, ghost.rotationDeg(), ghostColor, alpha);
             }
@@ -66,7 +68,7 @@ public final class SensorGhostRenderer {
         Random random = new Random(seedKey.hashCode());
         List<Ghost> ghosts = new ArrayList<>(ghostCount);
         for (int i = 0; i < ghostCount; i++) {
-            float angle = random.nextFloat() * (float) (Math.PI * 2);
+            float angle = random.nextFloat() * HoloShapes.TWO_PI;
             float radiusFraction = scatterRadiusRatio * random.nextFloat();
             float rotationDeg = random.nextFloat() * 360f;
             float blinkPeriod = Seeds.between(random, MIN_BLINK_PERIOD, MAX_BLINK_PERIOD);

@@ -110,9 +110,7 @@ class TermSearchTest {
     }
 
     @Test
-    void aFocusReplacesTheQueryMatchesInIndexOrderUntilItIsCleared() {
-        search.setQuery("pirates");
-
+    void aFocusAloneMatchesEveryFocusedKeyInIndexOrderUntilItIsCleared() {
         search.focus(cell -> cell.gridX() != 1);
         assertTrue(search.matches(HEGEMONY_NEBULA));
         assertFalse(search.matches(PIRATE_RIFT));
@@ -122,8 +120,23 @@ class TermSearchTest {
         assertEquals(HEGEMONY_NEBULA, search.nextMatch());
 
         search.clearFocus();
-        assertTrue(search.matches(PIRATE_RIFT));
+        assertFalse(search.isActive());
         assertFalse(search.matches(HEGEMONY_NEBULA));
+    }
+
+    @Test
+    void aFocusAndAQueryTogetherMatchOnlyKeysThatSatisfyBoth() {
+        search.setQuery("rift");
+
+        search.focus(cell -> cell.gridX() != 1);
+        assertFalse(search.matches(HEGEMONY_NEBULA));
+        assertFalse(search.matches(PIRATE_RIFT));
+        assertTrue(search.matches(HEGEMONY_RIFT));
+        assertEquals(HEGEMONY_RIFT, search.nextMatch());
+
+        search.clearFocus();
+        assertTrue(search.matches(PIRATE_RIFT));
+        assertTrue(search.matches(HEGEMONY_RIFT));
         assertEquals(PIRATE_RIFT, search.nextMatch());
     }
 

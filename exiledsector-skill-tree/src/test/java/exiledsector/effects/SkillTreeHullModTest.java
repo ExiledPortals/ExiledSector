@@ -140,25 +140,25 @@ class SkillTreeHullModTest {
     }
 
     @Test
-    void moreMultipliersFromSeveralNodesAddIntoOneMultiplierInsteadOfCompounding() {
+    void moreMultipliersFromSeveralNodesCompoundIntoOneModifier() {
         com.fs.starfarer.api.combat.StatBonus hullBonus = hullBonusAfterAllocating(2f, 2f, 5f);
 
-        verify(hullBonus).modifyMult("exiledSector_skillMult_HULL_MULT", 1.09f);
+        verify(hullBonus).modifyMult(eq("exiledSector_skillMult_HULL_MULT"), org.mockito.AdditionalMatchers.eq(1.02f * 1.02f * 1.05f, 0.0001f));
         verify(hullBonus, never()).modifyMult(org.mockito.ArgumentMatchers.startsWith("exiledSector_skill_"), anyFloat());
     }
 
     @Test
-    void moreAndLessMultipliersOnOneEffectAddTogether() {
+    void moreAndLessMultipliersOnOneEffectCompound() {
         com.fs.starfarer.api.combat.StatBonus hullBonus = hullBonusAfterAllocating(15f, -30f);
 
-        verify(hullBonus).modifyMult("exiledSector_skillMult_HULL_MULT", 0.85f);
+        verify(hullBonus).modifyMult(eq("exiledSector_skillMult_HULL_MULT"), org.mockito.AdditionalMatchers.eq(1.15f * 0.7f, 0.0001f));
     }
 
     @Test
-    void addedMultipliersNeverGoBelowOneHundredPercentLess() {
+    void lessMultipliersCompoundSoTheyNeverReachOneHundredPercentLess() {
         com.fs.starfarer.api.combat.StatBonus hullBonus = hullBonusAfterAllocating(-75f, -50f);
 
-        verify(hullBonus).modifyMult("exiledSector_skillMult_HULL_MULT", 0f);
+        verify(hullBonus).modifyMult(eq("exiledSector_skillMult_HULL_MULT"), org.mockito.AdditionalMatchers.eq(0.125f, 0.0001f));
     }
 
     @Test
@@ -1712,7 +1712,7 @@ class SkillTreeHullModTest {
 
     @Test
     void empDamageTakenReductionsFromMultipliersAndPercentagesTogetherStopAtEightyPercent() {
-        DamageTakenStats damageTaken = damageTakenAfterAllocating(new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT, -30f),
+        DamageTakenStats damageTaken = damageTakenAfterAllocating(new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT, -50f),
                 new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT, -40f),
                 new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT, -15f),
                 new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT, -15f),

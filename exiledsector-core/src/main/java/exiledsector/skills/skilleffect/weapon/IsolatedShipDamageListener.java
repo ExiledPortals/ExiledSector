@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.CombatQueries;
 
 import java.util.IdentityHashMap;
@@ -35,7 +36,7 @@ final class IsolatedShipDamageListener extends TargetDamageBonusListener {
     }
 
     private boolean isIsolated(ShipAPI target) {
-        float now = Global.getCombatEngine().getTotalElapsedTime(false);
+        float now = LiveCombat.elapsedSeconds();
         IsolationCheck check = checksByTarget.get(target);
         if (check == null || check.isStaleAt(now)) {
             checksByTarget.values().removeIf(otherCheck -> otherCheck.isStaleAt(now));

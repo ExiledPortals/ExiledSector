@@ -219,7 +219,8 @@ public final class PhantomConflictWatch {
     }
 
     private static boolean apply(Revert revert) {
-        FleetMemberAPI member = PlayerFleet.member(revert.memberId());
+        FleetMemberAPI member = ModuleTrees.isModuleRecordId(revert.memberId()) ? ModuleTrees.memberForRecord(revert.memberId())
+                : PlayerFleet.member(revert.memberId());
         ShipSkillData data = ShipSkillDataManager.find(revert.memberId());
         if (member == null || data == null || member.getVariant() == null) {
             return false;

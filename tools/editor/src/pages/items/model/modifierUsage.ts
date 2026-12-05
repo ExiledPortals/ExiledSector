@@ -1,7 +1,7 @@
 import { HULL_ITEM_TYPE, isTrueText, poolEntries, referenceGroups, type ItemDefinition } from './definitions.ts';
 import { DOCTRINE_TYPE, doctrineModifierReferences, doctrineReferenceIssues, renameDoctrineModifier, type DoctrineArchive } from './doctrines.ts';
 import { biomeDropText, dropSourceIssues, NO_DROP_SOURCES, prototypeReferences, prototypeText, renameDropSourceModifier, type DropSourcesModel } from './dropSources.ts';
-import type { CorruptionPoolModel, ImplicitRow } from './implicits.ts';
+import { corruptionPoolReferences, type CorruptionPoolModel, type ImplicitRow } from './implicits.ts';
 import type { ItemModifier, ModifierUsage } from './modifiers.ts';
 
 export type RollSource = 'base' | 'prototype' | 'biome' | 'corruption';
@@ -62,7 +62,7 @@ export function modifierUsage(
     }
   }
   for (const { pool, entries } of corruptionPools) {
-    for (const { implicit } of entries) {
+    for (const implicit of entries.flatMap(corruptionPoolReferences)) {
       if (implicit.inlineText === undefined) {
         const referenceUsage = usageOf(implicit.modifierId);
         referenceUsage.corruptionPools = referenceUsage.corruptionPools ?? [];
@@ -132,7 +132,7 @@ export function renameModifierReferences(
   dropSources: DropSourcesModel = NO_DROP_SOURCES,
 ): number {
   let renamed = renameDoctrineModifier(doctrineArchives, fromId, toId) + renameDropSourceModifier(dropSources, fromId, toId);
-  for (const { implicit } of corruptionPools.flatMap((pool) => pool.entries)) {
+  for (const implicit of corruptionPools.flatMap((pool) => pool.entries).flatMap(corruptionPoolReferences)) {
     if (implicit.inlineText === undefined && implicit.modifierId === fromId) {
       implicit.modifierId = toId;
       renamed++;
@@ -197,7 +197,7 @@ export function referenceIssues(
     }
   }
   for (const { pool, entries } of corruptionPools) {
-    for (const { implicit } of entries) {
+    for (const implicit of entries.flatMap(corruptionPoolReferences)) {
       if (implicit.inlineText !== undefined) {
         continue;
       }

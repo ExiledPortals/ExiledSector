@@ -4,7 +4,8 @@ import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.modifier.RolledModifier;
 import java.util.List;
 
-public record ItemTraits(int tier, int quantity, CorruptionOutcome corruption, List<RolledModifier> implicits, boolean mirrored) {
+public record ItemTraits(int tier, int quantity, CorruptionOutcome corruption, List<RolledModifier> implicits, boolean mirrored,
+                         CorruptionOutcome twiceCorruption) {
 
     public static final int LOWEST_TIER = 1;
     public static final int HIGHEST_DROP_TIER = 15;
@@ -16,6 +17,10 @@ public record ItemTraits(int tier, int quantity, CorruptionOutcome corruption, L
 
     public ItemTraits {
         implicits = implicits == null ? null : List.copyOf(implicits);
+    }
+
+    public ItemTraits(int tier, int quantity, CorruptionOutcome corruption, List<RolledModifier> implicits, boolean mirrored) {
+        this(tier, quantity, corruption, implicits, mirrored, null);
     }
 
     public ItemTraits(int tier, int quantity, CorruptionOutcome corruption, List<RolledModifier> implicits) {

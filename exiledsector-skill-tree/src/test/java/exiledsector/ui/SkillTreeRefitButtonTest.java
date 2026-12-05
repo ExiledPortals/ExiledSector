@@ -51,16 +51,38 @@ class SkillTreeRefitButtonTest {
     }
 
     @Test
-    void hasNoPanelOnAModuleTab() {
+    void aPlainModuleTabOpensItsParentsTree() {
         FleetMemberAPI parent = mock(FleetMemberAPI.class);
         FleetMemberAPI module = mock(FleetMemberAPI.class);
         FleetDataAPI fleetData = mock(FleetDataAPI.class);
         when(fleetData.getMembersListCopy()).thenReturn(List.of(parent));
         when(parent.getFleetData()).thenReturn(fleetData);
         when(module.getFleetData()).thenReturn(fleetData);
+        ShipVariantAPI plainVariant = mock(ShipVariantAPI.class);
+        when(plainVariant.getTags()).thenReturn(List.of());
 
         assertTrue(button.hasPanel(parent, null, null));
-        assertFalse(button.hasPanel(module, null, null));
+        assertTrue(button.hasPanel(module, plainVariant, null));
+        assertFalse(SkillTreeRefitButton.opensParentOf(parent, null));
+        assertTrue(SkillTreeRefitButton.opensParentOf(module, plainVariant));
+    }
+
+    @Test
+    void aModuleWithItsOwnModuleTreeOpensItsParentsTreeToo() {
+        FleetMemberAPI parent = mock(FleetMemberAPI.class);
+        FleetMemberAPI module = mock(FleetMemberAPI.class);
+        FleetDataAPI fleetData = mock(FleetDataAPI.class);
+        when(fleetData.getMembersListCopy()).thenReturn(List.of(parent));
+        when(module.getFleetData()).thenReturn(fleetData);
+        String moduleRecordId = ShipRecords.moduleRecordId("parent-1", "WS0001");
+        ShipVariantAPI moduleVariant = mock(ShipVariantAPI.class);
+        when(moduleVariant.getTags()).thenReturn(List.of(ShipRecords.SHIP_TAG_PREFIX + moduleRecordId));
+
+        try (MockedStatic<ShipSkillDataManager> records = Mockito.mockStatic(ShipSkillDataManager.class)) {
+            records.when(() -> ShipSkillDataManager.find(moduleRecordId)).thenReturn(new ShipSkillData());
+
+            assertTrue(SkillTreeRefitButton.opensParentOf(module, moduleVariant));
+        }
     }
 
     @Test
@@ -77,6 +99,7 @@ class SkillTreeRefitButtonTest {
             records.when(() -> ShipSkillDataManager.find("docked-core")).thenReturn(new ShipSkillData());
 
             assertTrue(button.hasPanel(module, dockedVariant, null));
+            assertFalse(SkillTreeRefitButton.opensParentOf(module, dockedVariant));
         }
     }
 

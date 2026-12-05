@@ -12,7 +12,7 @@ import java.util.Set;
 public final class HullPattern {
 
     private final String hullType;
-    private final String patternShipId;
+    private String patternShipId;
     private final Set<String> selectedSectionIds = new LinkedHashSet<>();
     private final Map<String, String> followerNamesById = new LinkedHashMap<>();
 
@@ -82,6 +82,22 @@ public final class HullPattern {
 
     boolean unlink(String shipId) {
         return followerNamesById.remove(shipId) != null;
+    }
+
+    void movePatternShip(String toShipId) {
+        patternShipId = toShipId;
+    }
+
+    boolean moveFollower(String fromShipId, String toShipId) {
+        if (!followerNamesById.containsKey(fromShipId) || followerNamesById.containsKey(toShipId)) {
+            return false;
+        }
+        Map<String, String> movedFollowerNamesById = new LinkedHashMap<>();
+        followerNamesById.forEach((followerId, followerName) ->
+                movedFollowerNamesById.put(followerId.equals(fromShipId) ? toShipId : followerId, followerName));
+        followerNamesById.clear();
+        followerNamesById.putAll(movedFollowerNamesById);
+        return true;
     }
 
     void rememberFollowerName(String shipId, String shipName) {

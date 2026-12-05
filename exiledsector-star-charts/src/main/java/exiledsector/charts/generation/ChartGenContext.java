@@ -19,6 +19,7 @@ import exiledsector.modifiers.ModifierEffect;
 import exiledsector.modifiers.ModifierEffects;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.ScaleContext;
+import exiledsector.skills.skilleffect.SkillEffect;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
@@ -69,6 +70,9 @@ public final class ChartGenContext {
     private float weaponMisfireRate;
     private float damagePercentPerSMod;
     private final Set<String> enemyGrantedNodeIds = new LinkedHashSet<>();
+    private final Map<SkillEffect, Float> enemyEffects = new LinkedHashMap<>();
+    private final Map<String, Integer> enemyAuraShipsByHullItemId = new LinkedHashMap<>();
+    private int eliteShips;
     private float battleSizeBonus;
     private final Map<ChartPoi.Kind, Float> siteBudgetPercents = new EnumMap<>(ChartPoi.Kind.class);
     private int extraPois;
@@ -277,6 +281,36 @@ public final class ChartGenContext {
 
     public Set<String> enemyGrantedNodeIds() {
         return Collections.unmodifiableSet(enemyGrantedNodeIds);
+    }
+
+    public void addEnemyEffect(SkillEffect effect, float value) {
+        enemyEffects.merge(effect, value, Float::sum);
+    }
+
+    public Map<SkillEffect, Float> enemyEffects() {
+        return Collections.unmodifiableMap(enemyEffects);
+    }
+
+    public void addEnemyAuraShips(String hullItemId, int count) {
+        enemyAuraShipsByHullItemId.merge(hullItemId, count, Integer::sum);
+    }
+
+    public Map<String, Integer> enemyAuraShips() {
+        Map<String, Integer> positive = new LinkedHashMap<>();
+        enemyAuraShipsByHullItemId.forEach((hullItemId, count) -> {
+            if (count > 0) {
+                positive.put(hullItemId, count);
+            }
+        });
+        return positive;
+    }
+
+    public void addEliteShips(int count) {
+        eliteShips += count;
+    }
+
+    public int eliteShips() {
+        return Math.max(0, eliteShips);
     }
 
     public void addBattleSizeBonus(float value) {
@@ -617,12 +651,13 @@ public final class ChartGenContext {
         return factionText + String.format(Locale.ROOT, "fleet size %+.0f%%, %+d rolled fleet(s), %+d added fleet(s), %+d officer level(s), %+d officer(s), boss size %+.0f%%, "
                         + "fleet quality %+.0f%%, site budgets %s, %+d point(s) of interest, item rarity %+.0f%%, drop types %s, "
                         + "boss spoils %+.0f%%, sensor range x%.2f, chart quality %d, anomalies %s, twinned boss %b, "
-                        + "barred combat hulls %s, ship systems disabled %b, autopilot forced %b, arc strike EMP %.0f, weapon misfires %.3f/s, damage per S-mod %+.0f%%, enemy node grants %s",
+                        + "barred combat hulls %s, ship systems disabled %b, autopilot forced %b, arc strike EMP %.0f, weapon misfires %.3f/s, damage per S-mod %+.0f%%, enemy node grants %s, enemy effects %s, enemy aura ships %s, elite ships %d",
                 fleetSizePercent, baseFleets, extraFleets, officerLevelBonus, extraOfficers, bossSizePercent,
                 fleetQualityPercent, siteBudgetText(), extraPois(), itemRarityPercent(), describeDropPercents(), bossSpoilsPercent,
                 sensorRangeMult(), quantity, forcedAnomalies.isEmpty() ? "none" : forcedAnomalies.toString(), twinnedBoss,
                 bannedCombatHullSizes.isEmpty() ? "none" : bannedCombatHullSizes.toString(), shipSystemsDisabled, autopilotForced, battleRules().arcStrikeEmp(), weaponMisfireRate,
-                damagePercentPerSMod, enemyGrantedNodeIds.isEmpty() ? "none" : enemyGrantedNodeIds.toString());
+                damagePercentPerSMod, enemyGrantedNodeIds.isEmpty() ? "none" : enemyGrantedNodeIds.toString(), enemyEffects.isEmpty() ? "none" : enemyEffects.toString(),
+                enemyAuraShips().isEmpty() ? "none" : enemyAuraShips().toString(), eliteShips());
     }
 
     private String describeDropPercents() {

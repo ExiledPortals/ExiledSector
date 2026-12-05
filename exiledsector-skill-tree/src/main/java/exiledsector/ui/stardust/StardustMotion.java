@@ -2,9 +2,8 @@ package exiledsector.ui.stardust;
 
 import exiledsector.skills.skilleffect.render.Fade;
 
-import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
-import static exiledsector.ui.infestation.InfestationHash.between;
-import static exiledsector.ui.infestation.InfestationHash.fraction;
+import static exiledsector.skills.skilleffect.render.Fade.lerp;
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
 
 final class StardustMotion {
 
@@ -24,11 +23,11 @@ final class StardustMotion {
     }
 
     static float twinkle(StardustMote mote, float atSeconds) {
-        return between(DIMMEST_TWINKLE, BRIGHTEST_TWINKLE, Fade.pulse(atSeconds * mote.twinkleRate() + mote.twinklePhase()));
+        return lerp(DIMMEST_TWINKLE, BRIGHTEST_TWINKLE, Fade.pulse(atSeconds * mote.twinkleRate() + mote.twinklePhase()));
     }
 
     static float flash(StardustMote mote, float atSeconds) {
-        float cycle = fraction(atSeconds / mote.flashSeconds() + mote.flashPhase());
+        float cycle = Fade.cycle(atSeconds / mote.flashSeconds() + mote.flashPhase(), 1f);
         return cycle < FLASH_SHARE ? (float) Math.sin(Math.PI * cycle / FLASH_SHARE) : 0f;
     }
 }

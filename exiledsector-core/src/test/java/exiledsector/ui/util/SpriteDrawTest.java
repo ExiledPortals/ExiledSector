@@ -75,6 +75,28 @@ class SpriteDrawTest {
     }
 
     @Test
+    void anAdditiveSpriteDrawSizesTintsAndBlendsTheGivenSprite() {
+        SpriteAPI sprite = mock(SpriteAPI.class);
+
+        SpriteDraw.drawAdditiveAtCenter(sprite, 1f, 2f, 30f, 40f, Color.RED, 0.5f);
+        SpriteDraw.drawAdditiveAtCenter(sprite, 3f, 4f, 50f, 50f, null, 1f, 90f);
+        SpriteDraw.drawAdditiveAtCenter((SpriteAPI) null, 0f, 0f, 1f, 1f, Color.RED, 1f);
+
+        InOrder order = inOrder(sprite);
+        order.verify(sprite).setSize(30f, 40f);
+        order.verify(sprite).setColor(Color.RED);
+        order.verify(sprite).setAlphaMult(0.5f);
+        order.verify(sprite).setAngle(0f);
+        order.verify(sprite).setAdditiveBlend();
+        order.verify(sprite).renderAtCenter(1f, 2f);
+        order.verify(sprite).setSize(50f, 50f);
+        order.verify(sprite).setColor(Color.WHITE);
+        order.verify(sprite).setAngle(90f);
+        order.verify(sprite).setAdditiveBlend();
+        order.verify(sprite).renderAtCenter(3f, 4f);
+    }
+
+    @Test
     void pivotDrawsSetTheCentreAfterTheSizeAndBeforeRendering() {
         SpriteAPI sprite = mock(SpriteAPI.class);
         when(settings.getSprite(PATH)).thenReturn(sprite);

@@ -1,6 +1,7 @@
 package exiledsector.charts.anomaly.stormfront;
 
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.Seeds;
 import exiledsector.charts.effect.TimedStrikePlugin;
 import exiledsector.charts.layout.ChartGeometry;
 import exiledsector.data.WeightedPick;
@@ -27,7 +28,7 @@ final class StormStrikes {
 
     static Vector2f origin(Vector2f target, Random random) {
         double angle = random.nextDouble() * Math.PI * 2d;
-        float distance = MIN_ORIGIN_DISTANCE + random.nextFloat() * (MAX_ORIGIN_DISTANCE - MIN_ORIGIN_DISTANCE);
+        float distance = Seeds.between(random, MIN_ORIGIN_DISTANCE, MAX_ORIGIN_DISTANCE);
         return ChartGeometry.pointAround(target, angle, distance);
     }
 }

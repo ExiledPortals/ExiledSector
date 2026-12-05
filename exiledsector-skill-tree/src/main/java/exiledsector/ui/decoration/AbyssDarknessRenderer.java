@@ -56,7 +56,7 @@ public class AbyssDarknessRenderer {
         if (zoom <= 0f || fadeSpan <= 0f) return false;
         depthPerScreenX = abyssalDepth.directionX() / (zoom * fadeSpan);
         depthPerScreenY = -abyssalDepth.directionY() / (zoom * fadeSpan);
-        screenOriginDepth = abyssalDepth.depthAt(-viewport.centerX() / zoom, viewport.centerY() / zoom);
+        screenOriginDepth = abyssalDepth.depthAt(viewport.worldX(0f), viewport.worldY(0f));
         return true;
     }
 

@@ -7,6 +7,7 @@ import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.decoration.HullEngines;
+import exiledsector.ui.util.ColorUtil;
 import exiledsector.ui.util.SpriteDraw;
 
 import java.awt.Color;
@@ -254,10 +255,7 @@ public final class ExoshipRenderer {
     private static Color[] trailColors() {
         Color[] colors = new Color[TRAIL_COLOR_STEPS + 1];
         for (int step = 0; step <= TRAIL_COLOR_STEPS; step++) {
-            float mix = (float) step / TRAIL_COLOR_STEPS;
-            colors[step] = new Color(Math.round(EXO_ORANGE.getRed() + (WARP_PURPLE.getRed() - EXO_ORANGE.getRed()) * mix),
-                    Math.round(EXO_ORANGE.getGreen() + (WARP_PURPLE.getGreen() - EXO_ORANGE.getGreen()) * mix),
-                    Math.round(EXO_ORANGE.getBlue() + (WARP_PURPLE.getBlue() - EXO_ORANGE.getBlue()) * mix));
+            colors[step] = ColorUtil.mix(EXO_ORANGE, WARP_PURPLE, (float) step / TRAIL_COLOR_STEPS);
         }
         return colors;
     }

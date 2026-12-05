@@ -8,6 +8,7 @@ import exiledsector.compat.NightcrossGravityDrag;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.PlayerStatus;
+import exiledsector.skills.skilleffect.render.Fade;
 
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -82,7 +83,7 @@ final class GravityDragField extends AuraField<GravityDragListener> {
         for (GravityDragListener source : sources) {
             ShipAPI ship = source.source();
             float radius = ship.getCollisionRadius();
-            float strength = Math.min(1f, Math.max(0f, source.reductionPercentAtPointBlank() / MAX_TOTAL_REDUCTION_PERCENT));
+            float strength = Fade.unit(source.reductionPercentAtPointBlank() / MAX_TOTAL_REDUCTION_PERCENT);
             LensState state = lenses.get(source);
             if (state == null) {
                 state = new LensState(CombatGlow.lens(ship.getLocation(), radius * LENS_SIZE_SHARE, radius * LENS_MAX_INTENSITY_SHARE * strength));

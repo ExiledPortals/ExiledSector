@@ -14,6 +14,13 @@ public final class ArmorCells {
         float next(float currentArmor);
     }
 
+    @FunctionalInterface
+    public interface CellFilter {
+        boolean includes(int x, int y);
+    }
+
+    private static final CellFilter EVERY_CELL = (x, y) -> true;
+
     public static void update(ArmorGridAPI grid, CellUpdate cellUpdate) {
         float[][] cells = grid.getGrid();
         for (int x = 0; x < cells.length; x++) {
@@ -69,7 +76,15 @@ public final class ArmorCells {
         return restored;
     }
 
-    static float restore(ArmorGridAPI grid, float perCell, float budget) {
+    public static float restore(ArmorGridAPI grid, float perCell) {
+        return restore(grid, perCell, Float.MAX_VALUE);
+    }
+
+    public static float restore(ArmorGridAPI grid, float perCell, float budget) {
+        return restore(grid, perCell, budget, EVERY_CELL);
+    }
+
+    public static float restore(ArmorGridAPI grid, float perCell, float budget, CellFilter repairable) {
         if (!(perCell > 0f) || !(budget > 0f)) {
             return 0f;
         }
@@ -78,19 +93,29 @@ public final class ArmorCells {
         float[][] cells = grid.getGrid();
         for (int x = 0; x < cells.length; x++) {
             for (int y = 0; y < cells[x].length; y++) {
-                wanted += cellRepair(grid.getArmorValue(x, y), maxArmorInCell, perCell);
+                wanted += cellRepair(grid, x, y, maxArmorInCell, perCell, repairable);
             }
         }
         if (!(wanted > 0f)) {
             return 0f;
         }
         float share = Math.min(1f, budget / wanted);
-        update(grid, current -> current + cellRepair(current, maxArmorInCell, perCell) * share);
+        for (int x = 0; x < cells.length; x++) {
+            for (int y = 0; y < cells[x].length; y++) {
+                float repair = cellRepair(grid, x, y, maxArmorInCell, perCell, repairable);
+                if (repair > 0f) {
+                    grid.setArmorValue(x, y, grid.getArmorValue(x, y) + repair * share);
+                }
+            }
+        }
         return wanted * share;
     }
 
-    private static float cellRepair(float current, float maxArmorInCell, float perCell) {
-        return Math.max(0f, Math.min(perCell, maxArmorInCell - current));
+    private static float cellRepair(ArmorGridAPI grid, int x, int y, float maxArmorInCell, float perCell, CellFilter repairable) {
+        if (!repairable.includes(x, y)) {
+            return 0f;
+        }
+        return Math.max(0f, Math.min(perCell, maxArmorInCell - grid.getArmorValue(x, y)));
     }
 
     public static float missing(ArmorGridAPI grid) {

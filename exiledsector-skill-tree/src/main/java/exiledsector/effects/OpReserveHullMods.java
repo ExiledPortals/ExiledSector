@@ -3,6 +3,7 @@ package exiledsector.effects;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.compat.FirstFailureLog;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
@@ -22,7 +23,7 @@ public final class OpReserveHullMods {
     static final int MAX_RESERVED_OP = 9999;
     private static final int[] PLACE_VALUES = {1000, 100, 10, 1};
 
-    private static boolean capReported;
+    private static final FirstFailureLog CAP_REPORT = FirstFailureLog.errors(Logger.getLogger(OpReserveHullMods.class));
 
     private OpReserveHullMods() {
     }
@@ -63,6 +64,10 @@ public final class OpReserveHullMods {
         return changed;
     }
 
+    static boolean removeAll(ShipVariantAPI variant) {
+        return removeMatching(variant, OpReserveHullMods::isReserveHullMod);
+    }
+
     private static boolean removeMatching(ShipVariantAPI variant, Predicate<String> filter) {
         List<String> removedIds = null;
         for (String hullModId : variant.getHullMods()) {
@@ -81,10 +86,9 @@ public final class OpReserveHullMods {
     }
 
     private static void reportIfCapped(FleetMemberAPI member, int opSpent) {
-        if (opSpent <= MAX_RESERVED_OP || capReported) return;
+        if (opSpent <= MAX_RESERVED_OP) return;
 
-        capReported = true;
-        Logger.getLogger(OpReserveHullMods.class).error("[ExiledSector] Ship " + member.getId() + " has spent " + opSpent
-                + " OP on paid nodes, more than the " + MAX_RESERVED_OP + " OP the reserve hull mods can hold.");
+        CAP_REPORT.report("[ExiledSector] Ship " + member.getId() + " has spent " + opSpent
+                + " OP on paid nodes, more than the " + MAX_RESERVED_OP + " OP the reserve hull mods can hold.", null);
     }
 }

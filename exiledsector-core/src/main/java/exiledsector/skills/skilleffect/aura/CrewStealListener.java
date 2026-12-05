@@ -1,6 +1,7 @@
 package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.NearbyDestructionListener;
 import exiledsector.skills.skilleffect.logistics.FleetCrewLedger;
 
@@ -36,7 +37,7 @@ final class CrewStealListener extends NearbyDestructionListener {
     }
 
     private static boolean isCrewedHull(ShipAPI other) {
-        return !other.isFighter() && !other.isDrone() && !other.isStationModule() && other.getParentStation() == null;
+        return CombatQueries.isWholeShip(other) && !other.isDrone() && !other.isStationModule();
     }
 
     static float skeletonCrew(ShipAPI wreck) {

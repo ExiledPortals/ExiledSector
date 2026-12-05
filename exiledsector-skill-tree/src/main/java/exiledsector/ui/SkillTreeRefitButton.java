@@ -8,6 +8,7 @@ import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.effects.ModuleTrees;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.items.schematic.MasterSchematic;
@@ -18,7 +19,9 @@ import exiledsector.ui.perf.ScreenPerformance;
 import exiledsector.ui.perf.TimedPanelPlugin;
 import exiledsector.ui.refit.RefitButtonColumn;
 import exiledsector.ui.refit.RefitButtonConfig;
+import exiledsector.ui.refit.RefitFleetList;
 import exiledsector.ui.refit.RefitModuleTabs;
+import exiledsector.ui.refit.RefitShipDisplay;
 import lunalib.backend.ui.refit.RefitButtonAdder;
 import lunalib.backend.ui.refit.RefitPanelBackgroundPlugin;
 import lunalib.lunaRefit.LunaRefitManager;
@@ -33,6 +36,7 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
             BUTTON_KEY, RefitButtonConfig::skillTreeKey, RefitButtonConfig::buttonUnderHullMods, () -> openPanel(null));
     static final float SHIP_CARD_ICON_SIZE = 128f;
     private static final String LOCKED_SOUND = "ui_button_disabled_pressed";
+    private static final ModuleTabParent SELECTED_PARENT = new ModuleTabParent(RefitFleetList::selectedMember);
 
     private ScreenPerformance shownPerformance;
     private SkillTreeCanvasPlugin shownCanvas;
@@ -50,10 +54,38 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
             SkillTreeSounds.play(LOCKED_SOUND);
             return false;
         }
-        return RefitPanelLauncher.open(SkillTreeRefitButton.class, event, context -> {
-            RefitPanelBackgroundPlugin backgroundPlugin = new RefitPanelBackgroundPlugin(context.corePanel(), true);
-            return new RefitPanelLauncher.Background(backgroundPlugin, backgroundPlugin::setPanel);
-        });
+        if (adder != null && opensParentOf(adder.getMember(), adder.getVariant())) {
+            return openParentTree();
+        }
+        return RefitPanelLauncher.open(SkillTreeRefitButton.class, event, SkillTreeRefitButton::background);
+    }
+
+    private static RefitPanelLauncher.Background background(RefitPanelLauncher.Context context) {
+        RefitPanelBackgroundPlugin backgroundPlugin = new RefitPanelBackgroundPlugin(context.corePanel(), true);
+        return new RefitPanelLauncher.Background(backgroundPlugin, backgroundPlugin::setPanel);
+    }
+
+    static boolean opensParentOf(FleetMemberAPI member, ShipVariantAPI variant) {
+        return RefitModuleTabs.isModuleTab(member) && !RefitModuleTabs.showsDockedShip(member, variant);
+    }
+
+    private static boolean openParentTree() {
+        FleetMemberAPI parent = RefitFleetList.selectedMember();
+        if (parent == null || RefitModuleTabs.isModuleTab(parent)) {
+            return false;
+        }
+        Global.getSector().addTransientScript(RefitShipSwitch.to(parent, shown -> {
+            if (shown != null && shown.member() == parent && sameHull(shown.variant(), parent)) {
+                RefitPanelLauncher.open(SkillTreeRefitButton.class, null, shown.member(), shown.variant(), SkillTreeRefitButton::background);
+            }
+        }));
+        return true;
+    }
+
+    private static boolean sameHull(ShipVariantAPI shownVariant, FleetMemberAPI parent) {
+        ShipVariantAPI parentVariant = parent.getVariant();
+        return shownVariant != null && parentVariant != null && shownVariant.getHullSpec() != null && parentVariant.getHullSpec() != null
+                && shownVariant.getHullSpec().getHullId().equals(parentVariant.getHullSpec().getHullId());
     }
 
     @Override
@@ -87,17 +119,24 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
     }
 
     static boolean treeOpen(FleetMemberAPI member, ShipVariantAPI variant) {
-        return !MasterSchematic.required() || member == null || MasterSchematic.treeOpen(SkillDataResolver.resolve(member, variant));
+        if (!MasterSchematic.required() || member == null) {
+            return true;
+        }
+        if (opensParentOf(member, variant)) {
+            FleetMemberAPI parent = SELECTED_PARENT.of(member);
+            return parent == null || MasterSchematic.treeOpen(SkillDataResolver.resolve(parent, parent.getVariant()));
+        }
+        return MasterSchematic.treeOpen(SkillDataResolver.resolve(member, variant));
     }
 
     @Override
     protected boolean opensOnModuleTab(FleetMemberAPI member, ShipVariantAPI variant) {
-        return RefitModuleTabs.showsDockedShip(member, variant);
+        return true;
     }
 
     @Override
     public void initPanel(CustomPanelAPI backgroundPanel, FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market) {
-        buildPanel(backgroundPanel, member, variant, market, null);
+        buildPanel(backgroundPanel, member, variant, market, null, null, false);
     }
 
     @Override
@@ -112,17 +151,27 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
             shownPerformance = null;
         }
         if (shownCanvas != null) {
+            showModuleEditsOnParent(shownCanvas);
+            shownCanvas.closed();
             ShownScreens.hidden(shownCanvas);
             shownCanvas = null;
         }
     }
 
+    private static void showModuleEditsOnParent(SkillTreeCanvasPlugin canvas) {
+        ModularShip modularShip = canvas.modularShip();
+        if (modularShip != null && canvas.editedModuleTree()) {
+            RefitShipDisplay.rebuildSlots(modularShip.parentMember(), modularShip.parentVariant());
+        }
+    }
+
     private void buildPanel(CustomPanelAPI backgroundPanel, FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market,
-                            HyperspaceCamera carriedCamera) {
+                            HyperspaceCamera carriedCamera, ModularShip carriedShip, boolean carriedPartsExpanded) {
         forgetShownCanvas();
         ScreenPerformance performance = ScreenPerformance.begin();
         try {
-            SkillTreeCanvasPlugin canvasPlugin = buildTimedPanel(backgroundPanel, member, variant, market, carriedCamera, performance);
+            SkillTreeCanvasPlugin canvasPlugin = buildTimedPanel(backgroundPanel, member, variant, market, carriedCamera, carriedShip, performance);
+            canvasPlugin.carryShipPartsExpanded(carriedPartsExpanded);
             performance.opened("Skill tree");
             shownPerformance = performance;
             shownCanvas = canvasPlugin;
@@ -133,8 +182,9 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
     }
 
     private SkillTreeCanvasPlugin buildTimedPanel(CustomPanelAPI backgroundPanel, FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market,
-                                                  HyperspaceCamera carriedCamera, ScreenPerformance performance) {
+                                                  HyperspaceCamera carriedCamera, ModularShip carriedShip, ScreenPerformance performance) {
         RefitModuleTabs.adoptDockedShip(member, variant);
+        ModularShip modularShip = ModularShip.of(member, variant, carriedShip);
         float panelWidth = getPanelWidth(member, variant);
         float panelHeight = getPanelHeight(member, variant);
         CustomPanelAPI contentPanel = Global.getSettings().createCustom(panelWidth, panelHeight, null);
@@ -155,6 +205,12 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
                 switching[0] = true;
                 switchShip(backgroundPanel, contentPanel, canvasHolder[0], target, market);
             }
+        }, modularShip, slotId -> {
+            if (switching[0] || modularShip == null) {
+                return false;
+            }
+            switching[0] = swapPart(backgroundPanel, contentPanel, canvasHolder[0], modularShip, slotId, market);
+            return switching[0];
         });
         canvasHolder[0] = canvasPlugin;
         canvasPlugin.carryCamera(carriedCamera);
@@ -176,6 +232,7 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
 
     private void switchShip(CustomPanelAPI backgroundPanel, CustomPanelAPI contentPanel, SkillTreeCanvasPlugin outgoingCanvas,
                             FleetMemberAPI target, MarketAPI market) {
+        showModuleEditsOnParent(outgoingCanvas);
         Global.getSector().addTransientScript(RefitShipSwitch.to(target, shown -> {
             RefitButtonAdder adder = RefitPanelLauncher.refitButtonAdder();
             if (adder == null || adder.getActivePanel() != backgroundPanel) {
@@ -187,7 +244,36 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
             }
             HyperspaceCamera carriedCamera = outgoingCanvas.rememberedCamera();
             backgroundPanel.removeComponent(contentPanel);
-            buildPanel(backgroundPanel, shown.member(), shown.variant(), market, carriedCamera);
+            buildPanel(backgroundPanel, shown.member(), shown.variant(), market, carriedCamera, null, false);
         }));
+    }
+
+    private static FleetMemberAPI partMember(ModularShip modularShip, String slotId) {
+        if (slotId == null) {
+            return modularShip.parentMember();
+        }
+        return modularShip.holdsDockedShip(slotId) ? ModuleTrees.dockedMember(modularShip.parentMember(), modularShip.parentVariant(), slotId)
+                : ModuleTrees.moduleMember(modularShip.parentMember(), modularShip.parentVariant(), slotId);
+    }
+
+    private boolean swapPart(CustomPanelAPI backgroundPanel, CustomPanelAPI contentPanel, SkillTreeCanvasPlugin outgoingCanvas,
+                             ModularShip modularShip, String slotId, MarketAPI market) {
+        FleetMemberAPI target = partMember(modularShip, slotId);
+        if (target == null) {
+            return false;
+        }
+        ShipVariantAPI targetVariant = slotId == null ? modularShip.parentVariant() : target.getVariant();
+        Global.getSector().addTransientScript(new RefitShipSwitch(target, RefitButtonAdder::getRequiresVariantUpdate,
+                member -> new RefitFleetList.Shown(member, targetVariant), shown -> {
+            RefitButtonAdder adder = RefitPanelLauncher.refitButtonAdder();
+            if (adder == null || adder.getActivePanel() != backgroundPanel) {
+                return;
+            }
+            HyperspaceCamera carriedCamera = outgoingCanvas.rememberedCamera();
+            boolean partsExpanded = outgoingCanvas.shipPartsExpanded();
+            backgroundPanel.removeComponent(contentPanel);
+            buildPanel(backgroundPanel, shown.member(), shown.variant(), market, carriedCamera, modularShip, partsExpanded);
+        }));
+        return true;
     }
 }

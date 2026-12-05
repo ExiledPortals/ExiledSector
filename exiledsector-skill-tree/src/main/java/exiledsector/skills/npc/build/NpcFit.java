@@ -79,9 +79,7 @@ final class NpcFit {
                 fighterBays -= freedOp.hullModFighterBays().getOrDefault(hullModId, 0);
             }
         }
-        ShipProfile fittedProfile = new ShipProfile(profile.hullSize(), shieldType, Math.max(0, fighterBays), profile.weaponKinds(),
-                profile.flagship(), profile.baseArmor(), profile.phaseHull(), profile.limitedSystemCharges(), profile.onlyBuiltInWings(),
-                profile.station(), profile.automated(), profile.scriptedHull(), profile.concordShift());
+        ShipProfile fittedProfile = profile.withShieldTypeAndFighterBays(shieldType, Math.max(0, fighterBays));
         boolean shieldInvested = false;
         for (AllocatedNode node : allocatedNodes) {
             List<String> tags = node.effectiveType().getTags();

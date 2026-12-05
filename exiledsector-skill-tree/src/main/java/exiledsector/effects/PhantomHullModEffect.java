@@ -35,12 +35,14 @@ public final class PhantomHullModEffect extends BaseHullMod implements WrappingH
     private boolean originalAdvancesInCampaign = true;
     private String hullModId;
     private String installedTag;
+    private PhantomHullModVisual phantomVisual = PhantomHullModVisual.NONE;
 
     @Override
     public void init(HullModSpecAPI spec) {
         super.init(spec);
         hullModId = spec.getId();
         installedTag = InstalledHullMods.tag(hullModId);
+        phantomVisual = PhantomHullModVisual.forHullMod(hullModId);
         HullModEffect createdOriginal = PhantomHullMods.createOriginal(hullModId);
         if (createdOriginal != null) {
             originalEffect = createdOriginal;
@@ -86,7 +88,9 @@ public final class PhantomHullModEffect extends BaseHullMod implements WrappingH
 
     @Override
     public void applyEffectsAfterShipCreation(ShipAPI ship, String id) {
-        if (!isPhantom(ship)) {
+        if (isPhantom(ship)) {
+            phantomVisual.afterShipCreation(ship);
+        } else {
             originalEffect.applyEffectsAfterShipCreation(ship, id);
         }
     }
@@ -120,7 +124,9 @@ public final class PhantomHullModEffect extends BaseHullMod implements WrappingH
 
     @Override
     public void advanceInCombat(ShipAPI ship, float amount) {
-        if (!isPhantom(ship)) {
+        if (isPhantom(ship)) {
+            phantomVisual.advanceInCombat(ship, amount);
+        } else {
             originalEffect.advanceInCombat(ship, amount);
         }
     }
@@ -143,7 +149,7 @@ public final class PhantomHullModEffect extends BaseHullMod implements WrappingH
     @Override
     public String getCanNotBeInstalledNowReason(ShipAPI ship, MarketAPI marketOrNull, CoreUITradeMode mode) {
         if (isPhantom(ship)) {
-            return I18n.forGameText(() -> Translation.text("hullmod.phantom.locked"));
+            return Translation.gameText("hullmod.phantom.locked");
         }
         return originalEffect.getCanNotBeInstalledNowReason(ship, marketOrNull, mode);
     }

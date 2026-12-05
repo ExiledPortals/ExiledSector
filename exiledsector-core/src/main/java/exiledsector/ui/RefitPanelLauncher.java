@@ -30,11 +30,15 @@ final class RefitPanelLauncher {
 
     static boolean open(Class<? extends BaseRefitButton> buttonClass, InputEventAPI event, Function<Context, Background> backgroundFor) {
         RefitButtonAdder adder = refitButtonAdder();
+        return adder != null && open(buttonClass, event, adder.getMember(), adder.getVariant(), backgroundFor);
+    }
+
+    static boolean open(Class<? extends BaseRefitButton> buttonClass, InputEventAPI event, FleetMemberAPI member, ShipVariantAPI variant,
+                        Function<Context, Background> backgroundFor) {
+        RefitButtonAdder adder = refitButtonAdder();
         if (adder == null || adder.getActivePanel() != null || adder.getCorePanel() == null) return false;
         BaseRefitButton button = LunaRefitManager.getFirstButtonOfClass(buttonClass);
         if (button == null) return false;
-        FleetMemberAPI member = adder.getMember();
-        ShipVariantAPI variant = adder.getVariant();
         MarketAPI market = adder.getMarket();
         if (member == null || variant == null || !button.isClickable(member, variant, market) || !button.hasPanel(member, variant, market)) {
             return false;

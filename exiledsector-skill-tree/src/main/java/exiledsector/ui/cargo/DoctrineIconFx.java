@@ -263,13 +263,13 @@ public final class DoctrineIconFx {
     private static float screenX(float u, float v) {
         float top = SCREEN[0] + (SCREEN[2] - SCREEN[0]) * u;
         float bottom = SCREEN[6] + (SCREEN[4] - SCREEN[6]) * u;
-        return top + (bottom - top) * v;
+        return Fade.lerp(top, bottom, v);
     }
 
     private static float screenY(float u, float v) {
         float top = SCREEN[1] + (SCREEN[3] - SCREEN[1]) * u;
         float bottom = SCREEN[7] + (SCREEN[5] - SCREEN[7]) * u;
-        return top + (bottom - top) * v;
+        return Fade.lerp(top, bottom, v);
     }
 
     private static void vertex(float u, float v) {
@@ -434,7 +434,7 @@ public final class DoctrineIconFx {
                 Misc.setColor(ColorUtil.lighten(color, 0.3f), 0.85f * page * alphaMult);
                 screenQuad(TEXT_LEFT, v - ROW_THICKNESS, TEXT_LEFT + DROP_CAP_WIDTH, v + ROW_PITCH + ROW_THICKNESS / 2f);
             }
-            float revealU = fromU + (TEXT_RIGHT - fromU) * written;
+            float revealU = Fade.lerp(fromU, TEXT_RIGHT, written);
             Misc.setColor(color, TEXT_ALPHA * page * alphaMult);
             words(seed, row, v, fromU, TEXT_RIGHT, revealU, 0f, ROW_THICKNESS, WOBBLE);
             if (written < 1f && t * 4f % 1f < 0.6f) {
@@ -544,7 +544,7 @@ public final class DoctrineIconFx {
                         textAlpha = cycle < start + STRIKE_SPAN ? 1f : 1f - (cycle - start - STRIKE_SPAN) / ERASE_SPAN;
                     } else if (cycle >= erased) {
                         revision = ROWS * 2 + session * EDITS + edit;
-                        revealU = fromU + (toU - fromU) * Math.min(1f, (cycle - erased) / REWRITE_SPAN);
+                        revealU = Fade.lerp(fromU, toU, Math.min(1f, (cycle - erased) / REWRITE_SPAN));
                     }
                 }
                 Misc.setColor(color, TEXT_ALPHA * textAlpha * page * alphaMult);
@@ -726,8 +726,8 @@ public final class DoctrineIconFx {
     }
 
     private static void setMix(Color base, Color other, float amount, float alpha) {
-        GL11.glColor4f((base.getRed() + (other.getRed() - base.getRed()) * amount) / 255f,
-                (base.getGreen() + (other.getGreen() - base.getGreen()) * amount) / 255f,
-                (base.getBlue() + (other.getBlue() - base.getBlue()) * amount) / 255f, Fade.unit(alpha));
+        GL11.glColor4f(Fade.lerp(base.getRed(), other.getRed(), amount) / 255f,
+                Fade.lerp(base.getGreen(), other.getGreen(), amount) / 255f,
+                Fade.lerp(base.getBlue(), other.getBlue(), amount) / 255f, Fade.unit(alpha));
     }
 }

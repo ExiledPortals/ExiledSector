@@ -13,6 +13,7 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.loot.ChartFleetLedger;
+import exiledsector.i18n.Translation;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
@@ -127,6 +128,11 @@ public final class ChartAnomalyFleets {
 
     public static void arm(CampaignFleetAPI fleet, boolean boss, ChartGenContext context, int tier) {
         ChartContentGenerator.armAgainstPlayer(fleet, boss, ChartGenContext.orNone(context), ChartTiers.clamp(tier));
+    }
+
+    public static void named(CampaignFleetAPI fleet, String nameKey) {
+        fleet.setName(Translation.gameText(nameKey));
+        fleet.setNoFactionInName(true);
     }
 
     public static void makeHostileTo(CampaignFleetAPI fleet, String enemyFactionId) {

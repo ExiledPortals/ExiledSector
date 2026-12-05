@@ -215,13 +215,26 @@ class SecondInCommandCompatTest {
     }
 
     @Test
-    void anExceptionInsideSecondInCommandDisablesTheChecksInsteadOfCrashing() {
+    void anExceptionInsideSecondInCommandFailsThatCheckAndTheNextCheckTriesAgain() {
         enableSecondInCommandWith(SecondInCommandCompat.RECONFIGURATION_SKILL_ID);
         SCUtils.failure = new SecurityException("File access and reflection are not allowed to scripts.");
 
         assertFalse(SecondInCommandCompat.isSkillActive(member, SecondInCommandCompat.RECONFIGURATION_SKILL_ID));
 
         SCUtils.failure = null;
+        assertTrue(SecondInCommandCompat.isSkillActive(member, SecondInCommandCompat.RECONFIGURATION_SKILL_ID));
+    }
+
+    @Test
+    void missingSecondInCommandClassesAreLookedUpAgainAfterEveryLookupIsReset() {
+        enableSecondInCommandWith(SecondInCommandCompat.RECONFIGURATION_SKILL_ID);
+        when(settings.getScriptClassLoader()).thenReturn(new ClassLoader(null) {
+        });
         assertFalse(SecondInCommandCompat.isSkillActive(member, SecondInCommandCompat.RECONFIGURATION_SKILL_ID));
+
+        when(settings.getScriptClassLoader()).thenReturn(getClass().getClassLoader());
+        OptionalApi.resetAll();
+
+        assertTrue(SecondInCommandCompat.isSkillActive(member, SecondInCommandCompat.RECONFIGURATION_SKILL_ID));
     }
 }

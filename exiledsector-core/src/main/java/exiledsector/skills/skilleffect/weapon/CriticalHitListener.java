@@ -21,17 +21,24 @@ import java.util.function.Supplier;
 final class CriticalHitListener extends ShipCombatListener implements DamageDealtModifier {
 
     static final String HARD_FLUX_VENT_PERCENT_KEY = "exiledSector_criticalStrikeHardFluxVentPercent";
+    static final String AMMO_RELOAD_KEY = "exiledSector_criticalStrikeAmmoReload";
 
     private final Random random;
     private final BeamCrits beamCrits;
     private final KillChainBroadcast killChain;
     private final Supplier<CriticalHitStrength> hitStrengthSource;
     private final LateEmp lateEmp;
+    private SplinterLauncher splinterLauncher = SplinterFragments::launch;
     private CriticalHitStrength hitStrength;
 
     @FunctionalInterface
     interface LateEmp {
         void queue(ShipAPI dealer, ShipAPI target, Vector2f point, float emp);
+    }
+
+    @FunctionalInterface
+    interface SplinterLauncher {
+        void launch(ShipAPI source, WeaponAPI weapon, ShipAPI target, float damage);
     }
 
     CriticalHitListener(ShipAPI ownerShip) {
@@ -56,6 +63,10 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
         this.killChain = killChain;
     }
 
+    void useSplinterLauncher(SplinterLauncher launcher) {
+        splinterLauncher = launcher;
+    }
+
     @Override
     public String modifyDamageDealt(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         MutableShipStatsAPI dealerStats = damage.getStats();
@@ -71,9 +82,14 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
         if (critShare <= 0f) {
             return null;
         }
+        reloadFiringWeapon(param, weapon);
         float hitDamage = CombatQueries.hitDamage(damage);
         if (!shieldHit) {
             queueEmp(target, point, hitDamage * critShare * CriticalHits.empSharePercent(critStats, weapon) / 100f);
+        }
+        if (CriticalHits.dealsNoExtraDamage(critStats)) {
+            onCriticalStrike(0f);
+            return null;
         }
         float damageBonusPercent = CriticalHits.damageBonusPercent(critStats, weapon) * CriticalHits.extraDamageTakenMult(target, shieldHit);
         float damageMult = 1f + critShare * damageBonusPercent / 100f;
@@ -85,7 +101,31 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
             hitStrength.hold(dealerStats, target, damageMult);
         }
         onCriticalStrike(hitDamage * (damageMult - 1f));
+        launchSplinter(param, weapon, target, damageBonusPercent);
         return modId;
+    }
+
+    private void reloadFiringWeapon(Object param, WeaponAPI weapon) {
+        int rounds = Math.round(magnitude(AMMO_RELOAD_KEY));
+        if (rounds <= 0 || !weapon.usesAmmo() || param instanceof BeamAPI && !beamCrits.claimReload(weapon)) {
+            return;
+        }
+        int maxAmmo = weapon.getMaxAmmo();
+        int ammo = weapon.getAmmo();
+        if (ammo < maxAmmo) {
+            weapon.setAmmo(Math.min(maxAmmo, ammo + rounds));
+        }
+    }
+
+    private void launchSplinter(Object param, WeaponAPI weapon, CombatEntityAPI target, float damageBonusPercent) {
+        if (!CriticalHits.launchesUnstableFragment(ownerShip.getMutableStats()) || !(target instanceof ShipAPI targetShip)
+                || !CombatQueries.isAliveNotHulk(targetShip) || !CombatQueries.isHostile(ownerShip, targetShip)) {
+            return;
+        }
+        if (param instanceof BeamAPI && !beamCrits.claimSplinter(weapon)) {
+            return;
+        }
+        splinterLauncher.launch(ownerShip, weapon, targetShip, SplinterFragments.damage(weapon.getDamage().getBaseDamage(), damageBonusPercent));
     }
 
     private void onCriticalStrike(float extraDamage) {

@@ -12,6 +12,7 @@ import com.fs.starfarer.api.mission.FleetSide;
 import exiledsector.PlayerFleet;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.run.ChartRuns;
+import exiledsector.skills.skilleffect.TickTimer;
 import org.apache.log4j.Logger;
 
 import java.util.List;
@@ -24,14 +25,14 @@ public class ExcavationBattlePlugin extends BaseEveryFrameCombatPlugin {
     private static final Logger LOG = Logger.getLogger(ExcavationBattlePlugin.class);
 
     private CombatEngineAPI engine;
-    private float secondsSinceCheck;
+    private TickTimer checkTimer = new TickTimer(CHECK_SECONDS);
     private int maxShipSize = ExcavationRules.MAX_SHIP_SIZE;
     private float sightRadiusPercent;
 
     @Override
     public void init(CombatEngineAPI engine) {
         this.engine = isExcavationBattle(engine) ? engine : null;
-        secondsSinceCheck = 0f;
+        checkTimer = new TickTimer(CHECK_SECONDS);
         if (this.engine == null) {
             return;
         }
@@ -60,11 +61,9 @@ public class ExcavationBattlePlugin extends BaseEveryFrameCombatPlugin {
         if (engine == null) {
             return;
         }
-        secondsSinceCheck += amount;
-        if (secondsSinceCheck < CHECK_SECONDS) {
+        if (!checkTimer.advance(amount)) {
             return;
         }
-        secondsSinceCheck = 0f;
         checkField(engine);
     }
 

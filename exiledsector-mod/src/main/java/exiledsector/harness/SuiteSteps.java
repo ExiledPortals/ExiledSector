@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.mission.FleetSide;
+import exiledsector.CurrentDialog;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
@@ -107,7 +108,7 @@ final class SuiteSteps {
                 return StepOutcome.running("ending combat");
             }
             SectorAPI sector = Global.getSector();
-            InteractionDialogAPI dialog = sector.getCampaignUI().getCurrentInteractionDialog();
+            InteractionDialogAPI dialog = CurrentDialog.orNull(sector);
             if (dialog != null) {
                 dialog.dismiss();
                 return StepOutcome.running("closing the interaction dialog");

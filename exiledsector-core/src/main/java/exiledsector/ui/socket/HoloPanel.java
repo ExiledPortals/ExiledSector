@@ -57,6 +57,18 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     private record TabButton(SocketPanelTab tab) {
     }
 
+    private static final class ConfirmDialog {
+
+        private final Runnable onClosed;
+
+        private ConfirmDialog(Runnable onClosed) {
+            this.onClosed = onClosed;
+        }
+    }
+
+    private record ConfirmButton(ConfirmDialog dialog, Runnable action) {
+    }
+
     protected final CustomPanelAPI hostPanel;
     protected final ItemHoverTooltip hoverTooltip;
     private final HoloFrame panelFrame;
@@ -69,6 +81,7 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     protected float panelHeight;
     private CustomPanelAPI confirmPanel;
     private CustomPanelAPI confirmBlocker;
+    private ConfirmDialog openDialog;
     private boolean closing;
     private Consumer<SocketPanelTab> tabListener;
     private Set<SocketPanelTab> shownTabs = EnumSet.allOf(SocketPanelTab.class);
@@ -172,7 +185,7 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
         }
         closing = true;
         hoverTooltip.hide();
-        closeConfirm();
+        removeConfirm();
         onSwappedOut();
         hostPanel.removeComponent(panelRoot);
         panelRoot = null;
@@ -227,7 +240,7 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
         if (panelRoot == null || closing || panelPosition == null) {
             return null;
         }
-        return new ScreenRect(panelPosition.getX(), panelPosition.getY(), panelPosition.getWidth(), panelPosition.getHeight());
+        return ScreenRect.of(panelPosition);
     }
 
     final void queue(Runnable action) {
@@ -235,8 +248,22 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     }
 
     final IconTileCell.Hooks tooltipTile(Object tooltipKey, Consumer<PositionAPI> showTooltip, Runnable click) {
-        return new IconTileCell.Hooks(() -> queue(click), tilePosition -> queue(() -> showTooltip.accept(tilePosition)),
-                () -> queue(() -> hoverTooltip.hideIfShowing(tooltipKey)));
+        return new IconTileCell.Hooks(() -> queue(click), tilePosition -> queueHoverTooltip(() -> showTooltip.accept(tilePosition)),
+                () -> queueHoverLeave(tooltipKey));
+    }
+
+    final void queueHoverTooltip(Runnable showTooltip) {
+        queue(() -> {
+            if (closing || isConfirmOpen()) {
+                hoverTooltip.hide();
+            } else {
+                showTooltip.run();
+            }
+        });
+    }
+
+    final void queueHoverLeave(Object tooltipKey) {
+        queue(() -> hoverTooltip.hideIfShowing(tooltipKey));
     }
 
     final void refreshOpacity() {
@@ -320,7 +347,7 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
             List<Runnable> actions = List.copyOf(queuedActions);
             queuedActions.clear();
             for (Runnable action : actions) {
-                if (panelRoot != null) {
+                if (panelRoot != null && !closing) {
                     I18n.forGameText(action);
                 }
             }
@@ -443,50 +470,79 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
         return confirmPanel != null;
     }
 
-    final void openConfirm(float confirmHeight, Consumer<TooltipMakerAPI> bodyWriter, String confirmKey, Object confirmId, String cancelKey,
-                           Object cancelId) {
+    final void openConfirm(float confirmHeight, Consumer<TooltipMakerAPI> bodyWriter, String confirmKey, String cancelKey, Runnable onConfirm) {
+        openConfirm(confirmHeight, bodyWriter, confirmKey, cancelKey, onConfirm, null);
+    }
+
+    final void openConfirm(float confirmHeight, Consumer<TooltipMakerAPI> bodyWriter, String confirmKey, String cancelKey, Runnable onConfirm,
+                           Runnable onClosed) {
         if (confirmPanel != null) {
             return;
         }
-        blockForConfirm();
+        ConfirmDialog dialog = blockForConfirm(onClosed);
         float confirmWidth = confirmWidth();
-        confirmPanel = Global.getSettings().createCustom(confirmWidth, confirmHeight, new FramedPanelPlugin(this::buttonPressed));
+        confirmPanel = Global.getSettings().createCustom(confirmWidth, confirmHeight, new FramedPanelPlugin(this::confirmButtonPressed));
         TooltipMakerAPI element = confirmPanel.createUIElement(confirmWidth - PAD * 2f, confirmHeight - PAD * 2f, false);
         bodyWriter.accept(element);
         float buttonWidth = (confirmWidth - PAD * 2f - GAP) / 2f;
-        ButtonAPI confirmButton = element.addButton(Translation.text(confirmKey), confirmId, buttonWidth, CONFIRM_BUTTON_HEIGHT, 0f);
+        ButtonAPI confirmButton = element.addButton(Translation.text(confirmKey), new ConfirmButton(dialog, onConfirm), buttonWidth,
+                CONFIRM_BUTTON_HEIGHT, 0f);
         confirmButton.setShortcut(Keyboard.KEY_RETURN, false);
         confirmButton.getPosition().inBR(0f, 0f);
-        element.addButton(Translation.text(cancelKey), cancelId, buttonWidth, CONFIRM_BUTTON_HEIGHT, 0f).getPosition().inBL(0f, 0f);
+        element.addButton(Translation.text(cancelKey), new ConfirmButton(dialog, null), buttonWidth, CONFIRM_BUTTON_HEIGHT, 0f)
+                .getPosition().inBL(0f, 0f);
         mountConfirm(element, confirmWidth, confirmHeight);
     }
 
-    final void openChoiceConfirm(Consumer<TooltipMakerAPI> bodyWriter, List<String> choiceLabels, List<Object> choiceIds, String cancelKey,
-                                 Object cancelId) {
+    final void openChoiceConfirm(Consumer<TooltipMakerAPI> bodyWriter, List<String> choiceLabels, List<Runnable> choiceActions, String cancelKey) {
         if (confirmPanel != null) {
             return;
         }
-        blockForConfirm();
+        ConfirmDialog dialog = blockForConfirm(null);
         float confirmWidth = confirmWidth();
         float innerWidth = confirmWidth - PAD * 2f;
-        confirmPanel = Global.getSettings().createCustom(confirmWidth, panelHeight, new FramedPanelPlugin(this::buttonPressed));
+        confirmPanel = Global.getSettings().createCustom(confirmWidth, panelHeight, new FramedPanelPlugin(this::confirmButtonPressed));
         TooltipMakerAPI element = confirmPanel.createUIElement(innerWidth, panelHeight, false);
         bodyWriter.accept(element);
         float buttonTop = element.getHeightSoFar() + PAD;
         for (int choice = 0; choice < choiceLabels.size(); choice++) {
-            element.addButton(choiceLabels.get(choice), choiceIds.get(choice), innerWidth, CONFIRM_BUTTON_HEIGHT, 0f).getPosition().inTL(0f, buttonTop);
+            element.addButton(choiceLabels.get(choice), new ConfirmButton(dialog, choiceActions.get(choice)), innerWidth, CONFIRM_BUTTON_HEIGHT, 0f)
+                    .getPosition().inTL(0f, buttonTop);
             buttonTop += CONFIRM_BUTTON_HEIGHT + GAP;
         }
-        element.addButton(Translation.text(cancelKey), cancelId, innerWidth, CONFIRM_BUTTON_HEIGHT, 0f).getPosition().inTL(0f, buttonTop);
+        element.addButton(Translation.text(cancelKey), new ConfirmButton(dialog, null), innerWidth, CONFIRM_BUTTON_HEIGHT, 0f)
+                .getPosition().inTL(0f, buttonTop);
         float confirmHeight = Math.min(panelHeight, buttonTop + CONFIRM_BUTTON_HEIGHT + PAD * 2f);
         confirmPanel.getPosition().setSize(confirmWidth, confirmHeight);
         mountConfirm(element, confirmWidth, confirmHeight);
     }
 
-    private void blockForConfirm() {
+    protected void onConfirmOpening() {
+    }
+
+    private ConfirmDialog blockForConfirm(Runnable onClosed) {
+        onConfirmOpening();
         hoverTooltip.hide();
         confirmBlocker = Global.getSettings().createCustom(panelWidth, panelHeight, new InputBlocker());
         panelRoot.addComponent(confirmBlocker).inTL(0f, 0f);
+        openDialog = new ConfirmDialog(onClosed);
+        return openDialog;
+    }
+
+    private void confirmButtonPressed(Object id) {
+        if (id instanceof ConfirmButton button) {
+            queue(() -> confirmChosen(button));
+        }
+    }
+
+    private void confirmChosen(ConfirmButton button) {
+        if (button.dialog() != openDialog) {
+            return;
+        }
+        closeConfirm();
+        if (button.action() != null) {
+            button.action().run();
+        }
     }
 
     private void mountConfirm(TooltipMakerAPI element, float confirmWidth, float confirmHeight) {
@@ -504,13 +560,23 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     }
 
     final void closeConfirm() {
+        ConfirmDialog closedDialog = removeConfirm();
+        if (closedDialog != null && closedDialog.onClosed != null) {
+            closedDialog.onClosed.run();
+        }
+    }
+
+    private ConfirmDialog removeConfirm() {
         if (confirmPanel == null) {
-            return;
+            return null;
         }
         panelRoot.removeComponent(confirmPanel);
         panelRoot.removeComponent(confirmBlocker);
         confirmPanel = null;
         confirmBlocker = null;
+        ConfirmDialog closedDialog = openDialog;
+        openDialog = null;
+        return closedDialog;
     }
 
     static UIComponentAPI placedComponent(TooltipMakerAPI element) {

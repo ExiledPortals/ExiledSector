@@ -109,13 +109,10 @@ public record SocketedItemScaling(Scope scope, String category, String slotId) i
                 effects.add(effect);
                 continue;
             }
-            float percent = itemPercent + (isDrawback(effect) ? drawbackPercent : 0f);
+            float percent = itemPercent + (effect.isDrawback() ? drawbackPercent : 0f);
             effects.add(new SkillTypeEffect(effect.effect(), effect.magnitude() * Math.max(0f, 1f + percent / 100f)));
         }
         return contribution.withEffects(Collections.unmodifiableList(effects));
     }
 
-    static boolean isDrawback(SkillTypeEffect effect) {
-        return effect.effect().lowerIsBetter() ? effect.magnitude() > 0f : effect.magnitude() < 0f;
-    }
 }

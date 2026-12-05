@@ -29,6 +29,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -73,6 +74,7 @@ public final class SocketCustody {
     static Set<String> reconcile(Map<String, ShipSkillData> shipDataById, Set<String> ownedShipIds, Set<String> lostInCombat, ItemStore store,
                                  Consumer<CargoRefund> refund) {
         lostInCombat.removeIf(ownedShipIds::contains);
+        addModulesOfLostShips(shipDataById.keySet(), ownedShipIds, lostInCombat);
         Set<String> lostForGood = new HashSet<>(lostInCombat);
         lostForGood.retainAll(shipDataById.keySet());
         shipDataById.forEach((shipId, shipData) -> {
@@ -88,6 +90,14 @@ public final class SocketCustody {
         return lostForGood;
     }
 
+    private static void addModulesOfLostShips(Set<String> shipIds, Set<String> ownedShipIds, Set<String> lostInCombat) {
+        for (String shipId : shipIds) {
+            if (ShipRecords.isModuleRecordId(shipId) && !ownedShipIds.contains(shipId) && lostInCombat.contains(ShipRecords.moduleParentId(shipId))) {
+                lostInCombat.add(shipId);
+            }
+        }
+    }
+
     static boolean holdsSocketItems(String shipId, ShipSkillData shipData) {
         return custodies().stream().anyMatch(custody -> custody.holdsItems(shipId, shipData));
     }
@@ -97,17 +107,21 @@ public final class SocketCustody {
     }
 
     public static Map<String, FleetMemberAPI> reconcile() {
+        return members(reconcilePlaces());
+    }
+
+    public static Map<String, ShipPlace> reconcilePlaces() {
         if (PlayerFleet.orNull() == null) {
             return Map.of();
         }
-        Map<String, FleetMemberAPI> ownedShipsById = ownedShips();
+        Map<String, ShipPlace> placesById = ownedShipPlaces();
         CargoAPI refundCargo = PlayerFleet.cargoOrNull();
-        Set<String> lostForGood = reconcile(ShipSkillDataManager.all(), ownedShipsById.keySet(), lostInCombat(), ItemStore.get(),
+        Set<String> lostForGood = reconcile(ShipSkillDataManager.all(), placesById.keySet(), lostInCombat(), ItemStore.get(),
                 refundedCharge -> refundedCharge.refundTo(refundCargo));
         if (!lostForGood.isEmpty()) {
             forget(lostForGood);
         }
-        return ownedShipsById;
+        return placesById;
     }
 
     private static void forget(Set<String> lostShipIds) {
@@ -197,6 +211,12 @@ public final class SocketCustody {
         custodies().forEach(custody -> custody.moveShip(formerShipId, recoveredShipId));
         lostShipIds.remove(formerShipId);
         LOG.info("[ExiledSector] Moved the skill tree of " + formerShipId + " onto its recovered wreck " + recoveredShipId);
+        for (String moduleRecordId : List.copyOf(ShipSkillDataManager.all().keySet())) {
+            String recoveredModuleId = ShipRecords.moduleRecordId(recoveredShipId, ShipRecords.moduleSlotId(moduleRecordId));
+            if (formerShipId.equals(ShipRecords.moduleParentId(moduleRecordId)) && ShipSkillDataManager.find(recoveredModuleId) == null) {
+                moveRecord(moduleRecordId, recoveredModuleId, lostShipIds);
+            }
+        }
     }
 
     public static Function<Item, String> shipNames(Map<String, FleetMemberAPI> ownedShipsById) {
@@ -211,42 +231,83 @@ public final class SocketCustody {
         };
     }
 
+    public static Map<String, HeldItem> heldItems(Map<String, ShipSkillData> shipDataById, Map<String, ShipPlace> placesById) {
+        Map<String, HeldItem> heldItemsById = new HashMap<>();
+        installations(shipDataById).forEach((itemId, installation) ->
+                heldItemsById.put(itemId, new HeldItem(installation, placesById.get(installation.shipId()))));
+        return heldItemsById;
+    }
+
     private static Set<String> lostInCombat() {
         return SaveData.getOrCreate(LOST_KEY, HashSet::new);
     }
 
     public static Map<String, FleetMemberAPI> ownedShips() {
+        return members(ownedShipPlaces());
+    }
+
+    public static Map<String, FleetMemberAPI> members(Map<String, ShipPlace> placesById) {
         Map<String, FleetMemberAPI> ownedShipsById = new LinkedHashMap<>();
-        CampaignFleetAPI playerFleet = PlayerFleet.orNull();
-        if (playerFleet != null) {
-            playerFleet.getFleetData().getMembersListCopy().forEach(member -> ownedShipsById.put(member.getId(), member));
-        }
-        for (LocationAPI location : Global.getSector().getAllLocations()) {
-            for (CampaignFleetAPI locationFleet : location.getFleets()) {
-                if (locationFleet.getFaction() != null && locationFleet.getFaction().isPlayerFaction()) {
-                    locationFleet.getFleetData().getMembersListCopy().forEach(member -> ownedShipsById.put(member.getId(), member));
-                }
-            }
-        }
-        SectorMarkets.forEach(Global.getSector(), market -> addStoredShips(market, ownedShipsById));
-        IndustrialEvolutionHeldShips.heldShips().forEach(member -> ownedShipsById.putIfAbsent(member.getId(), member));
-        addDockedShips(ownedShipsById);
+        placesById.forEach((shipId, place) -> ownedShipsById.put(shipId, place.member()));
         return ownedShipsById;
     }
 
-    private static void addStoredShips(MarketAPI market, Map<String, FleetMemberAPI> ownedShipsById) {
+    public static Map<String, ShipPlace> ownedShipPlaces() {
+        Map<String, ShipPlace> placesById = new LinkedHashMap<>();
+        CampaignFleetAPI playerFleet = PlayerFleet.orNull();
+        if (playerFleet != null) {
+            addFleet(playerFleet, ShipPlace.Kind.PLAYER_FLEET, placesById);
+        }
+        for (LocationAPI location : Global.getSector().getAllLocations()) {
+            for (CampaignFleetAPI locationFleet : location.getFleets()) {
+                if (locationFleet != playerFleet && locationFleet.getFaction() != null && locationFleet.getFaction().isPlayerFaction()) {
+                    addFleet(locationFleet, ShipPlace.Kind.OTHER_FLEET, placesById);
+                }
+            }
+        }
+        SectorMarkets.forEach(Global.getSector(), market -> addStoredShips(market, placesById));
+        IndustrialEvolutionHeldShips.heldShips().forEach(member ->
+                placesById.putIfAbsent(member.getId(), ShipPlace.of(member, ShipPlace.Kind.INDUSTRIAL_EVOLUTION)));
+        forEachDockedShip(placesById.values().stream().map(ShipPlace::member).toList(), (dockedShipId, owner) ->
+                placesById.putIfAbsent(dockedShipId, ShipPlace.of(owner, ShipPlace.Kind.DOCKED)));
+        forEachModuleRecord(ShipSkillDataManager.all().keySet(), placesById.keySet(), (moduleRecordId, parentShipId) ->
+                placesById.putIfAbsent(moduleRecordId, ShipPlace.of(placesById.get(parentShipId).member(), ShipPlace.Kind.DOCKED)));
+        return placesById;
+    }
+
+    private static void addFleet(CampaignFleetAPI fleet, ShipPlace.Kind kind, Map<String, ShipPlace> placesById) {
+        fleet.getFleetData().getMembersListCopy().forEach(member -> placesById.put(member.getId(), ShipPlace.of(member, kind)));
+    }
+
+    private static void addStoredShips(MarketAPI market, Map<String, ShipPlace> placesById) {
         for (SubmarketAPI submarket : market.getSubmarketsCopy()) {
             boolean isStorage = Submarkets.SUBMARKET_STORAGE.equals(submarket.getSpecId())
                     || (submarket.getPlugin() != null && submarket.getPlugin().isFreeTransfer());
             CargoAPI storageCargo = isStorage ? submarket.getCargoNullOk() : null;
             if (storageCargo != null && storageCargo.getMothballedShips() != null) {
-                storageCargo.getMothballedShips().getMembersListCopy().forEach(member -> ownedShipsById.put(member.getId(), member));
+                storageCargo.getMothballedShips().getMembersListCopy().forEach(member ->
+                        placesById.put(member.getId(), ShipPlace.stored(member, submarket.getNameOneLine(), market.getName(), market.getId())));
             }
         }
     }
 
     static void addDockedShips(Map<String, FleetMemberAPI> ownedShipsById) {
-        for (FleetMemberAPI owner : List.copyOf(ownedShipsById.values())) {
+        forEachDockedShip(List.copyOf(ownedShipsById.values()), ownedShipsById::putIfAbsent);
+        forEachModuleRecord(ShipSkillDataManager.all().keySet(), Set.copyOf(ownedShipsById.keySet()), (moduleRecordId, parentShipId) ->
+                ownedShipsById.putIfAbsent(moduleRecordId, ownedShipsById.get(parentShipId)));
+    }
+
+    static void forEachModuleRecord(Set<String> recordIds, Set<String> ownedShipIds, BiConsumer<String, String> moduleRecordAction) {
+        for (String recordId : List.copyOf(recordIds)) {
+            String parentShipId = ShipRecords.moduleParentId(recordId);
+            if (parentShipId != null && ownedShipIds.contains(parentShipId)) {
+                moduleRecordAction.accept(recordId, parentShipId);
+            }
+        }
+    }
+
+    private static void forEachDockedShip(List<FleetMemberAPI> owners, BiConsumer<String, FleetMemberAPI> dockedShipAction) {
+        for (FleetMemberAPI owner : owners) {
             ShipVariantAPI variant = owner.getVariant();
             if (variant == null || variant.getModuleSlots() == null) {
                 continue;
@@ -254,7 +315,7 @@ public final class SocketCustody {
             for (String slotId : variant.getModuleSlots()) {
                 String dockedShipId = ShipRecords.taggedShipId(variant.getModuleVariant(slotId));
                 if (dockedShipId != null) {
-                    ownedShipsById.putIfAbsent(dockedShipId, owner);
+                    dockedShipAction.accept(dockedShipId, owner);
                 }
             }
         }

@@ -52,9 +52,7 @@ public final class ResearchStationLayer {
 
     TreeViewport viewportFor(SkillNode node, TreeViewport treeViewport) {
         int slot = slotByNode.get(node);
-        float zoom = treeViewport.zoom();
-        return new TreeViewport(treeViewport.centerX() + shiftX[slot] * zoom, treeViewport.centerY() - shiftY[slot] * zoom, zoom,
-                treeViewport.left(), treeViewport.bottom(), treeViewport.right(), treeViewport.top());
+        return treeViewport.shiftedBy(shiftX[slot], shiftY[slot]);
     }
 
     float alphaFor(SkillNode node) {

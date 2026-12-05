@@ -7,6 +7,7 @@ import exiledsector.LiveCombat;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.PlayerStatus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.render.Fade;
 
 import java.awt.Color;
 
@@ -87,7 +88,7 @@ final class UnstableShieldsListener extends ShipCombatListener implements Advanc
     }
 
     private static int mix(int from, int to, float share) {
-        return Math.max(0, Math.min(255, Math.round(from + (to - from) * share)));
+        return Math.max(0, Math.min(255, Math.round(Fade.lerp(from, to, share))));
     }
 
     private void showStatus(float damageTakenMult) {

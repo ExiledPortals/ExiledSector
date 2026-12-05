@@ -8,13 +8,14 @@ import exiledsector.ui.util.SpriteDraw;
 import java.awt.Color;
 import java.util.Random;
 
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
+
 final class DrawnWreck {
 
     static final Color HULL_TINT = new Color(150, 140, 132);
     private static final String EMBER_PATH = "graphics/fx/hit_glow.png";
     private static final float EMBER_SPREAD = 0.3f;
     private static final float MIN_EMBER_PIXELS = 3f;
-    private static final float FULL_TURN = (float) (Math.PI * 2.0);
 
     record Embers(int count, Color colour, float flickersPerSecond, float sharpness, float sizeShare) {
 
@@ -48,7 +49,7 @@ final class DrawnWreck {
         for (int ember = 0; ember < embers.count(); ember++) {
             emberAcross[ember] = (random.nextFloat() * 2f - 1f) * EMBER_SPREAD;
             emberAlong[ember] = (random.nextFloat() * 2f - 1f) * EMBER_SPREAD;
-            emberPhase[ember] = random.nextFloat() * FULL_TURN;
+            emberPhase[ember] = random.nextFloat() * TWO_PI;
         }
     }
 
@@ -85,7 +86,7 @@ final class DrawnWreck {
         float sin = (float) Math.sin(angle);
         float size = Math.max(MIN_EMBER_PIXELS, Math.max(width, height) * screenScale * embers.sizeShare());
         for (int ember = 0; ember < embers.count(); ember++) {
-            float flicker = (float) Math.pow(0.5 + 0.5 * Math.sin(seconds * embers.flickersPerSecond() * FULL_TURN + emberPhase[ember]),
+            float flicker = (float) Math.pow(0.5 + 0.5 * Math.sin(seconds * embers.flickersPerSecond() * TWO_PI + emberPhase[ember]),
                     embers.sharpness());
             if (flicker <= 0.01f) {
                 continue;

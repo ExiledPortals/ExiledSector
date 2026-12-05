@@ -5,7 +5,6 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
-import exiledsector.i18n.Translation;
 import exiledsector.charts.anomaly.HeldGuards;
 import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.generation.ChartGenContext;
@@ -42,8 +41,7 @@ public final class FacilityGuards {
         if (guards == null) {
             return null;
         }
-        guards.setName(Translation.gameText("chart.anomaly.pre_collapse_facility.guards.name"));
-        guards.setNoFactionInName(true);
+        ChartAnomalyFleets.named(guards, "chart.anomaly.pre_collapse_facility.guards.name");
         ChartAnomalyFleets.prepare(guards, run.runId(), run.tier(), random.nextLong(), true, context);
         guards.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_NO_REP_IMPACT, true);
         return guards;

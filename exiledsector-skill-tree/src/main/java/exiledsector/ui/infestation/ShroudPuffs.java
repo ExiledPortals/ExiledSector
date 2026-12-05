@@ -1,5 +1,7 @@
 package exiledsector.ui.infestation;
 
+import exiledsector.skills.skilleffect.render.Fade;
+
 import java.awt.Color;
 
 import static exiledsector.Seeds.unitHash;
@@ -25,7 +27,7 @@ final class ShroudPuffs {
     }
 
     static float age(float atSeconds, float lifeSeconds, float lifeOffset) {
-        return InfestationHash.fraction(atSeconds / lifeSeconds + lifeOffset);
+        return Fade.cycle(atSeconds / lifeSeconds + lifeOffset, 1f);
     }
 
     static float fade(float age) {

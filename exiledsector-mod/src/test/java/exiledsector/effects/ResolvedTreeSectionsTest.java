@@ -2,7 +2,9 @@ package exiledsector.effects;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
+import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.ItemStore;
 import exiledsector.items.drop.NpcItems;
 import exiledsector.items.hull.ShipSection;
 import exiledsector.skills.ShipSections;
@@ -47,5 +49,19 @@ class ResolvedTreeSectionsTest {
         List<ShipSections.UnlockedSection> inactiveSlots = List.of(new ShipSections.UnlockedSection(ShipSection.BRIDGE, slots.get(0).item(), "req_test"),
                 slots.get(1));
         assertNotSame(resolvedTree, ResolvedTrees.of(shipData, HullSize.CRUISER, 1f, inactiveSlots));
+    }
+
+    @Test
+    void aClonedSectionItemIsNamedAfterTheItemNotAsAHullItem() throws Exception {
+        ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", "officer").put("section", "bridge").put("name", "Officer")
+                .put("rarity", "10").put("prefixes", "HULL_PERCENT:5:5")));
+        ShipSkillData follower = new ShipSkillData();
+        Item clonedItem = ItemStore.lookup(NpcItems.id("officer", 1L));
+        List<ShipSections.UnlockedSection> clonedSlots = List.of(new ShipSections.UnlockedSection(ShipSection.BRIDGE, clonedItem, null, true));
+
+        ResolvedTree resolvedTree = ResolvedTrees.of(follower, HullSize.CRUISER, 1f, clonedSlots);
+
+        Object clonedOrigin = resolvedTree.contributions().get(0).origin();
+        assertEquals(clonedItem.name(), resolvedTree.originName(clonedOrigin, follower));
     }
 }

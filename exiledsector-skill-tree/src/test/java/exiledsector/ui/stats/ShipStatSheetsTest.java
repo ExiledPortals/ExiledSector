@@ -8,9 +8,12 @@ import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.StatBonus;
+import exiledsector.skills.EffectContribution;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.SocketedItem;
 import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
 import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
+import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import exiledsector.effects.ResolvedTree;
 import exiledsector.effects.StatSheetTreeFixture;
@@ -121,7 +124,7 @@ class ShipStatSheetsTest {
         SkillNode cells = new SkillNode("cells_1", new SkillType.Builder("cells", "Overcharged Cells", "a.png", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 10f))).build(), List.of("root_1"), 0f, 0f);
         SkillNode lattice = new SkillNode("lattice_1", new SkillType.Builder("lattice", "Hardened Lattice", "a.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 5f))).build(), List.of("root_1"), 0f, 0f);
+                .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 10f))).build(), List.of("root_1"), 0f, 0f);
         SkillTree.register(cells);
         SkillTree.register(lattice);
         ShipTrees.allocate(data, cells, 0);
@@ -130,31 +133,7 @@ class ShipStatSheetsTest {
         ValueRow maxFlux = row(sheetWithTree(Detail.STANDARD), StatGroup.FLUX, "Max Flux");
 
         List<SourceLine> multi = maxFlux.breakdown().sources().stream().filter(line -> line.combine() == Combine.MULTI).toList();
-        assertEquals(List.of(new SourceLine("Overcharged Cells, Hardened Lattice", Combine.MULTI, "+15%", true)), multi);
-        assertEquals("1380", maxFlux.value());
-    }
-
-    @Test
-    void moreHullModsMultipliersAreListedOnTheirOwnBesideThePool() {
-        SkillNode cells = new SkillNode("cells_1", new SkillType.Builder("cells", "Overcharged Cells", "a.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 5f))).build(), List.of("root_1"), 0f, 0f);
-        SkillNode lattice = new SkillNode("lattice_1", new SkillType.Builder("lattice", "Hardened Lattice", "a.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 5f))).build(), List.of("root_1"), 0f, 0f);
-        SkillNode generator = new SkillNode("generator_1", new SkillType.Builder("generator", "Flux Generator", "a.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 10f))).phantomHullModIds(List.of("mhmods_fluxgenerator")).build(),
-                List.of("root_1"), 0f, 0f);
-        SkillTree.register(cells);
-        SkillTree.register(lattice);
-        SkillTree.register(generator);
-        ShipTrees.allocate(data, cells, 0);
-        ShipTrees.allocate(data, lattice, 0);
-        ShipTrees.allocate(data, generator, 0);
-
-        ValueRow maxFlux = row(sheetWithTree(Detail.STANDARD), StatGroup.FLUX, "Max Flux");
-
-        List<SourceLine> multi = maxFlux.breakdown().sources().stream().filter(line -> line.combine() == Combine.MULTI).toList();
-        assertEquals(List.of(new SourceLine("Overcharged Cells, Hardened Lattice", Combine.MULTI, "+10%", true),
-                new SourceLine("Flux Generator", Combine.MULTI, "+10%", true)), multi);
+        assertEquals(List.of(new SourceLine("Overcharged Cells, Hardened Lattice", Combine.MULTI, "+21%", true)), multi);
         assertEquals("1452", maxFlux.value());
     }
 
@@ -198,9 +177,7 @@ class ShipStatSheetsTest {
     }
 
     @Test
-    void theChangedDetailLeavesOutRowsNothingChanges() {
-        assertNull(findSection(build(null, Detail.CHANGED), StatGroup.DURABILITY));
-
+    void theStandardDetailKeepsCoreRowsNothingChanges() {
         ValueRow armor = row(build(null, Detail.STANDARD), StatGroup.DURABILITY, "Armor");
         assertEquals("1000", armor.value());
         assertEquals("", armor.change());
@@ -258,18 +235,6 @@ class ShipStatSheetsTest {
     }
 
     @Test
-    void theChangedDetailOnlyShowsWhatTheTreeChanged() {
-        armorBonus.modifyFlat("heavyarmor", 500f, "Heavy Armor");
-        energyDamage.modifyPercent("energyMod", 10f);
-
-        ShipStatSheet sheet = sheetWithTree(Detail.CHANGED);
-
-        assertNull(findSection(sheet, StatGroup.DURABILITY));
-        assertTrue(section(sheet, StatGroup.WEAPONS).grids().isEmpty());
-        assertEquals("1200", row(sheet, StatGroup.FLUX, "Max Flux").value());
-    }
-
-    @Test
     void temporaryNodesAppliedToTheShipAreNamedAsTreeSources() {
         SkillNode surge = new SkillNode("surge_1", new SkillType.Builder("surge", "Opening Surge", "a.png", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_FLAT, 100f))).temporaryAfterDeploymentSeconds(30f).build(),
@@ -307,6 +272,40 @@ class ShipStatSheetsTest {
     }
 
     @Test
+    void aShieldFromAHullItemShowsTheShieldRowsOnAShieldlessHull() {
+        when(stats.getShieldArcBonus()).thenReturn(new StatBonus());
+        assertNull(findSection(build(StatSheetTreeFixture.resolve(data, HullSize.CRUISER), Detail.STANDARD), StatGroup.SHIELDS));
+
+        ResolvedTree resolvedTree = StatSheetTreeFixture.resolve(data, HullSize.CRUISER,
+                List.of(hullItem(new SkillTypeEffect(ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE, 1f))));
+        ShipStatSheet sheet = build(resolvedTree, Detail.STANDARD);
+
+        assertEquals("Front", row(sheet, StatGroup.SHIELDS, "Shield Type").value());
+        assertEquals("90", row(sheet, StatGroup.SHIELDS, "Shield Arc").value());
+    }
+
+    @Test
+    void aFixedShieldArcReplacesTheArcTheBonusesWouldGive() {
+        StatBonus arcBonus = new StatBonus();
+        arcBonus.modifyPercent("extendedshieldemitter", 50f, "Extended Shields");
+        when(stats.getShieldArcBonus()).thenReturn(arcBonus);
+        ShipHullSpecAPI.ShieldSpecAPI shieldSpec = mock(ShipHullSpecAPI.ShieldSpecAPI.class);
+        when(shieldSpec.getArc()).thenReturn(120f);
+        when(hullSpec.getShieldType()).thenReturn(ShieldAPI.ShieldType.FRONT);
+        when(hullSpec.getShieldSpec()).thenReturn(shieldSpec);
+        ResolvedTree resolvedTree = StatSheetTreeFixture.resolve(data, HullSize.CRUISER,
+                List.of(hullItem(new SkillTypeEffect(ShieldSkillEffect.SHIELD_ARC_FIXED, 60f))));
+
+        ValueRow arc = row(build(resolvedTree, Detail.STANDARD), StatGroup.SHIELDS, "Shield Arc");
+
+        assertEquals("60", arc.value());
+        assertEquals("-50%", arc.change());
+        assertEquals(Trend.WORSE, arc.trend());
+        assertEquals(List.of(new SourceLine(StatSheetTreeFixture.OTHER_SOURCE_NAME, Combine.OTHER, "60", true)), arc.breakdown().sources());
+        assertEquals("180", row(build(null, Detail.STANDARD), StatGroup.SHIELDS, "Shield Arc").value());
+    }
+
+    @Test
     void sheetsWithoutStatsAreEmpty() {
         ShipStatSheet sheet = ShipStatSheets.build(new ShipStatSheets.Input(null, hullSpec, null, data, null, null, Detail.FULL));
 
@@ -322,6 +321,17 @@ class ShipStatSheetsTest {
 
     private ShipStatSheet build(ResolvedTree resolvedTree, Detail detail) {
         return ShipStatSheets.build(new ShipStatSheets.Input(stats, hullSpec, null, data, resolvedTree, null, detail));
+    }
+
+    private record HullItemSlot(String slotId) implements SocketedItem {
+        @Override
+        public String category() {
+            return SocketedItem.HULL_ITEM;
+        }
+    }
+
+    private static EffectContribution hullItem(SkillTypeEffect effect) {
+        return new EffectContribution(new HullItemSlot("hull_slot"), "exiledSector_hullItem_hull_slot_", List.of(effect), null, null, false, false);
     }
 
     private static Section findSection(ShipStatSheet sheet, StatGroup group) {

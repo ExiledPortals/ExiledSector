@@ -9,10 +9,9 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
+import exiledsector.skills.HullSizeTable;
 import exiledsector.skills.skilleffect.HullSpecCopies;
 import exiledsector.skills.skilleffect.shield.ShieldSpecWriter.Shield;
-
-import java.util.Map;
 
 public final class ConcordShieldSwap {
 
@@ -21,8 +20,8 @@ public final class ConcordShieldSwap {
     static final float EFFICIENCY = 0.6f;
     static final float SMALL_HULL_ARC = 150f;
     static final float LARGE_HULL_ARC = 210f;
-    private static final Map<HullSize, Float> ARC_BY_HULL_SIZE = Map.of(HullSize.FRIGATE, SMALL_HULL_ARC, HullSize.DESTROYER, SMALL_HULL_ARC,
-            HullSize.CRUISER, LARGE_HULL_ARC, HullSize.CAPITAL_SHIP, LARGE_HULL_ARC);
+    private static final HullSizeTable ARC_BY_HULL_SIZE = new HullSizeTable(SMALL_HULL_ARC, SMALL_HULL_ARC, SMALL_HULL_ARC, LARGE_HULL_ARC,
+            LARGE_HULL_ARC, SMALL_HULL_ARC);
 
     private ConcordShieldSwap() {
     }
@@ -52,7 +51,7 @@ public final class ConcordShieldSwap {
     }
 
     static float arc(HullSize hullSize) {
-        return ARC_BY_HULL_SIZE.getOrDefault(hullSize, SMALL_HULL_ARC);
+        return ARC_BY_HULL_SIZE.of(hullSize);
     }
 
     private static boolean convertible(ShipHullSpecAPI hullSpec) {

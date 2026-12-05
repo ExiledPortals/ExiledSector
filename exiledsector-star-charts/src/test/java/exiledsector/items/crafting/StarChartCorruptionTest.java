@@ -39,7 +39,7 @@ class StarChartCorruptionTest {
     void chartsRollTheTierAndExpandedOutcomesBesideTheNanoswarmOnes() {
         StarChart chart = StarChartFixtures.chart(CHART, 1L, 5);
 
-        assertEquals(CorruptionOutcome.STAR_CHART_OUTCOMES, ItemCrafting.corruptionOutcomes(chart));
+        assertEquals(CorruptionOutcome.STAR_CHART_OUTCOMES, ItemCorruption.corruptionOdds(chart).sharedOutcomes());
         assertTrue(CorruptionOutcome.STAR_CHART_OUTCOMES.containsAll(CorruptionOutcome.NANOSWARM_OUTCOMES));
     }
 
@@ -85,7 +85,7 @@ class StarChartCorruptionTest {
         Set<CorruptionOutcome> seen = EnumSet.noneOf(CorruptionOutcome.class);
         for (long seed = 0; seed < 120; seed++) {
             StarChart chart = StarChartFixtures.chart(CHART, seed, StarChart.HIGHEST_DROP_TIER);
-            Item corrupted = ItemCrafting.corrupt(new ItemStore(), chart, new Random(seed), definition -> true);
+            Item corrupted = ItemCorruption.corrupt(new ItemStore(), chart, new Random(seed), definition -> true);
 
             assertTrue(corrupted.corrupted());
             seen.add(corrupted.corruption());

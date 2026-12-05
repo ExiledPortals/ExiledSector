@@ -80,7 +80,7 @@ public final class HullPatternPanel extends HoloPanel {
     private static final int MIN_SHIP_ROWS_SHOWN = 2;
     private static final Color AWAY_NAME_COLOR = new Color(130, 130, 130);
 
-    private enum Control {CLOSE, CREATE, DELETE, UNLINK, CONFIRM, CANCEL}
+    private enum Control {CLOSE, CREATE, DELETE, UNLINK}
 
     private record SocketToggle(SocketEntry entry) {
     }
@@ -88,7 +88,6 @@ public final class HullPatternPanel extends HoloPanel {
     private final Listener panelListener;
     private final PatternShipPortraits shipPortraits;
     private View view;
-    private Runnable pendingAction;
     private UIComponentAPI headerElement;
     private TooltipMakerAPI listElement;
     private TooltipMakerAPI shipGridElement;
@@ -187,7 +186,7 @@ public final class HullPatternPanel extends HoloPanel {
         if (!isConfirmOpen()) {
             return false;
         }
-        queue(this::cancelConfirm);
+        queue(this::closeConfirm);
         return true;
     }
 
@@ -202,16 +201,6 @@ public final class HullPatternPanel extends HoloPanel {
     private void pressed(Object id) {
         if (id == Control.CLOSE) {
             close();
-        } else if (id == Control.CONFIRM) {
-            Runnable action = pendingAction;
-            pendingAction = null;
-            closeConfirm();
-            if (action != null) {
-                action.run();
-            }
-            rebuildList();
-        } else if (id == Control.CANCEL) {
-            cancelConfirm();
         } else if (id == Control.CREATE) {
             panelListener.create();
         } else if (id == Control.DELETE) {
@@ -223,12 +212,6 @@ public final class HullPatternPanel extends HoloPanel {
         } else if (id instanceof SocketToggle toggle) {
             socketPressed(toggle.entry());
         }
-    }
-
-    private void cancelConfirm() {
-        pendingAction = null;
-        closeConfirm();
-        rebuildList();
     }
 
     private void socketPressed(SocketEntry entry) {
@@ -267,11 +250,10 @@ public final class HullPatternPanel extends HoloPanel {
 
     private void confirm(String title, String body, Runnable action) {
         hoverTooltip.hide();
-        pendingAction = action;
         openConfirm(CONFIRM_HEIGHT, element -> {
             VanillaText.plainPara(element, title, 0f, Misc.getHighlightColor());
             VanillaText.plainPara(element, body, LINE_PAD * 2f, Misc.getTextColor());
-        }, "pattern.confirm.yes", Control.CONFIRM, "pattern.confirm.cancel", Control.CANCEL);
+        }, "pattern.confirm.yes", "pattern.confirm.cancel", action, this::rebuildList);
     }
 
     private void rebuildList() {
@@ -406,9 +388,6 @@ public final class HullPatternPanel extends HoloPanel {
     }
 
     private void showShipTooltip(ShipEntry entry, PositionAPI cellPosition) {
-        if (isConfirmOpen()) {
-            return;
-        }
         String text;
         if (entry.linked()) {
             text = Translation.text("pattern.ship.hintUnlink");

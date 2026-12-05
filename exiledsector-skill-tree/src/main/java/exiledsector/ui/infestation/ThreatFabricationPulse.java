@@ -7,8 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static exiledsector.Seeds.unitHash;
-import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
-import static exiledsector.ui.infestation.InfestationHash.between;
+import static exiledsector.skills.skilleffect.render.Fade.lerp;
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
 
 final class ThreatFabricationPulse {
 
@@ -41,7 +41,7 @@ final class ThreatFabricationPulse {
     }
 
     static float pulseSeconds(float atSeconds) {
-        return InfestationHash.fraction(atSeconds / PULSE_PERIOD_SECONDS) * PULSE_PERIOD_SECONDS;
+        return Fade.cycle(atSeconds / PULSE_PERIOD_SECONDS, 1f) * PULSE_PERIOD_SECONDS;
     }
 
     static float frontShare(float pulseSeconds) {
@@ -112,7 +112,7 @@ final class ThreatFabricationPulse {
                     FARTHEST_SPARK_SHARE * (float) Math.sqrt(unitHash(seed, index, SALT + 1)),
                     (float) Math.cos(angle),
                     (float) Math.sin(angle),
-                    between(MIN_SPARK_WORLD_SIZE, MAX_SPARK_WORLD_SIZE, unitHash(seed, index, SALT + 2)),
+                    lerp(MIN_SPARK_WORLD_SIZE, MAX_SPARK_WORLD_SIZE, unitHash(seed, index, SALT + 2)),
                     360f * unitHash(seed, index, SALT + 3)));
         }
         return List.copyOf(laidOut);

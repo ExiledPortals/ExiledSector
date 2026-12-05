@@ -24,7 +24,7 @@ final class BossVengeance {
 
     static void begin(SectorAPI sector, ChartRun run, CampaignFleetAPI fallenFleet) {
         try {
-            StarSystemAPI system = sector.getStarSystem(run.systemId());
+            StarSystemAPI system = run.system(sector);
             begin(system, run.runId(), bossAt(system, fallenFleet, sector.getPlayerFleet()));
         } catch (RuntimeException | LinkageError e) {
             LOG.error("[ExiledSector] Rallying the Star Chart fleets to avenge the boss of run " + run.runId() + " failed", e);

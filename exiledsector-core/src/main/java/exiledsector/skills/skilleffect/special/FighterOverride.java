@@ -10,6 +10,7 @@ import exiledsector.skills.skilleffect.CombatQueries;
 final class FighterOverride {
 
     static final float OVERLOAD_SECONDS = 1.5f;
+    static final String WISP_HULL_MOD = "sotf_wisphullmod";
     private static final float SHIP_TARGET_SCORE = 1000f;
     private static final float PLAYER_SHIP_TARGET_SCORE = 99999f;
     private static final float NO_SCORE = -9999f;
@@ -19,7 +20,8 @@ final class FighterOverride {
 
     static boolean isValidTarget(ShipAPI attacker, ShipAPI target) {
         return target.isAlive() && target.getOwner() != attacker.getOwner() && target.isFighter() && !target.isDrone() && !target.isPhased()
-                && !IntrusionTargeting.isOmega(target) && !target.getHullSpec().hasTag(Tags.MONSTER) && target.getWing() != null;
+                && !IntrusionTargeting.isOmega(target) && !target.getHullSpec().hasTag(Tags.MONSTER) && !target.getVariant().hasHullMod(WISP_HULL_MOD)
+                && target.getWing() != null;
     }
 
     static ShipAPI findTarget(ShipAPI attacker, float range) {

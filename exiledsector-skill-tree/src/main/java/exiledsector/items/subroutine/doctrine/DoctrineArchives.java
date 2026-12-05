@@ -61,7 +61,6 @@ public final class DoctrineArchives {
     static final int DEFAULT_LINES = 1;
     private static final float[] BOSS_CHANCE_BY_TIER = {
             0.010f, 0.013f, 0.017f, 0.020f, 0.023f, 0.027f, 0.030f, 0.033f, 0.037f, 0.040f, 0.045f, 0.050f, 0.060f, 0.070f, 0.070f, 0.080f};
-    private static final String ENTRY_SEPARATOR = ";";
     private static final Pattern WHOLE_NUMBER = Pattern.compile("\\d{1,4}");
     private static final Logger LOG = Logger.getLogger(DoctrineArchives.class);
     private static final CsvTable<Map<String, DoctrineArchive>> BY_ID = new CsvTable<>(DATA_PATH, ID_COLUMN, LOG, Map.of(),
@@ -151,7 +150,7 @@ public final class DoctrineArchives {
         }
         float chance = CsvRows.numberOrNaN(ModCsv.text(row, DROP_CHANCE_COLUMN));
         return FactionFleetDrops.Source.forVolume(null, dropFactionIds, Float.isNaN(chance) ? 0f : chance,
-                Boolean.parseBoolean(ModCsv.text(row, GUARANTEED_DROP_COLUMN)));
+                ModCsv.isTrue(row, GUARANTEED_DROP_COLUMN));
     }
 
     public static List<String> problems(String definitionId, JSONObject row) {
@@ -207,10 +206,9 @@ public final class DoctrineArchives {
 
     public static List<String> typeIds(String poolText) {
         List<String> typeIds = new ArrayList<>();
-        for (String entryText : poolText.split(ENTRY_SEPARATOR)) {
-            String trimmed = entryText.trim();
-            if (!trimmed.isEmpty() && !typeIds.contains(trimmed)) {
-                typeIds.add(trimmed);
+        for (String typeId : CsvRows.entries(poolText)) {
+            if (!typeIds.contains(typeId)) {
+                typeIds.add(typeId);
             }
         }
         return typeIds;
@@ -225,18 +223,14 @@ public final class DoctrineArchives {
 
     private static List<PoolEntry> modifierPool(String definitionId, String modifiersText) {
         List<PoolEntry> pool = new ArrayList<>();
-        for (String entryText : modifiersText.split(ENTRY_SEPARATOR)) {
-            String trimmed = entryText.trim();
-            if (trimmed.isEmpty()) {
-                continue;
-            }
-            if (!ItemModifiers.isReference(trimmed)) {
-                throw new IllegalArgumentException(definitionId + " lists \"" + trimmed + "\" inline; reference a modifier as @ID or @ID:weight");
+        for (String entryText : CsvRows.entries(modifiersText)) {
+            if (!ItemModifiers.isReference(entryText)) {
+                throw new IllegalArgumentException(definitionId + " lists \"" + entryText + "\" inline; reference a modifier as @ID or @ID:weight");
             }
             try {
-                pool.add(PoolEntry.parse(trimmed, ModifierSlot.PREFIX, ModifierScope.DOCTRINE));
+                pool.add(PoolEntry.parse(entryText, ModifierSlot.PREFIX, ModifierScope.DOCTRINE));
             } catch (IllegalArgumentException e) {
-                LOG.error("Skipping modifier " + trimmed + " of " + definitionId + " in " + DATA_PATH + ": " + e.getMessage());
+                LOG.error("Skipping modifier " + entryText + " of " + definitionId + " in " + DATA_PATH + ": " + e.getMessage());
             }
         }
         return pool;

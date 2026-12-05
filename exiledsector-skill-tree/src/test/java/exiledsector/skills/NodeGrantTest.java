@@ -92,7 +92,7 @@ class NodeGrantTest {
 
     private AllocationCheck gate(ShipSkillData data, int totalOp, int maxAllocatedNodes) {
         NodeEligibility.Context eligibility = NodeEligibility.Context.of(data,
-                new ShipFacts(HullSize.CRUISER, ShieldType.FRONT, false, 0f, hullModId -> false), null);
+                ShipFactsFixture.of(HullSize.CRUISER, ShieldType.FRONT).build(), null);
         return new AllocationCheck(data, topology, "root", new AllocationCheck.Budget(totalOp, 1, maxAllocatedNodes), eligibility);
     }
 
@@ -120,7 +120,7 @@ class NodeGrantTest {
         ShipSkillData data = shipWithSocketed(CACHE);
         data.addFreeAllocation();
         int spentBefore = ShipTrees.getSpentOp(data, 1);
-        int slotsBefore = data.usedNodeSlots();
+        int slotsBefore = ShipTrees.usedNodeSlots(data);
 
         ShipTrees.allocateGranted(data, notable);
 
@@ -128,7 +128,7 @@ class NodeGrantTest {
         assertTrue(data.isGrantFree("notable"));
         assertTrue(data.isFreeNode("notable"));
         assertEquals(spentBefore, ShipTrees.getSpentOp(data, 1));
-        assertEquals(slotsBefore, data.usedNodeSlots());
+        assertEquals(slotsBefore, ShipTrees.usedNodeSlots(data));
         assertEquals(1, data.getBankedFreeAllocations());
         assertEquals(AllocationCheck.Refusal.NODE_CAP, gate(data, 100, slotsBefore).allocation(pathNode).refusal());
         assertTrue(gate(data, 100, slotsBefore + 1).allocation(pathNode).allowed());
@@ -137,7 +137,7 @@ class NodeGrantTest {
     @Test
     void theGrantVerdictNeedsNoSlotNoOpAndNoPath() {
         ShipSkillData data = shipWithSocketed(CACHE);
-        int slots = data.usedNodeSlots();
+        int slots = ShipTrees.usedNodeSlots(data);
 
         assertTrue(gate(data, 0, slots).grant(notable).allowed());
         assertEquals(AllocationCheck.Refusal.NOT_CONNECTED, gate(data, 100, slots + 1).allocation(notable).refusal());
@@ -256,7 +256,7 @@ class NodeGrantTest {
     @Test
     void aDormantGrantedNotableWakesThroughItsGrantWithoutANodeSlot() {
         ShipSkillData data = shipWithGrantedNotable();
-        int slots = data.usedNodeSlots();
+        int slots = ShipTrees.usedNodeSlots(data);
         Map<String, SkillNode> withoutVolume = new LinkedHashMap<>(nodesById);
         withoutVolume.remove("notable");
         withoutVolume.remove("beyond");

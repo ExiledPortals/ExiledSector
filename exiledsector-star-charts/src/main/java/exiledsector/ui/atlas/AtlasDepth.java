@@ -45,7 +45,7 @@ final class AtlasDepth implements DepthLens.Field {
         double span = Math.log(AtlasMapCanvas.MAX_ZOOM / AtlasMapCanvas.MIN_ZOOM);
         float level = (float) (Math.log(Math.max(zoom, 1e-6f) / AtlasMapCanvas.MIN_ZOOM) / span);
         level = Fade.unit(level);
-        return STRENGTH_ZOOMED_OUT + (STRENGTH_ZOOMED_IN - STRENGTH_ZOOMED_OUT) * level;
+        return Fade.lerp(STRENGTH_ZOOMED_OUT, STRENGTH_ZOOMED_IN, level);
     }
 
     static float systemSize(float depth) {

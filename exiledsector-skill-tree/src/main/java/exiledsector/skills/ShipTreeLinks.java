@@ -25,6 +25,10 @@ public final class ShipTreeLinks {
         return anchorPartner != null ? anchorPartner : WormholePartners.pairedWith(node);
     }
 
+    public static boolean isFreeWormholePartner(ShipSkillData data, String nodeId) {
+        return data.pairGrantedNodeIds().contains(nodeId) && anchorPartner(data, nodeId) == null;
+    }
+
     public static String anchorPartner(ShipSkillData data, String nodeId) {
         ShipSkillData.AnchorLinkMaps links = anchorLinks(data);
         String exitId = links.exitBySocketId().get(nodeId);

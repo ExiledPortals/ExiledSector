@@ -4,6 +4,7 @@ import exiledsector.charts.content.ChartContentPlanner;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.loot.DropType;
+import exiledsector.skills.skilleffect.render.Fade;
 
 import java.util.List;
 import java.util.Random;
@@ -51,7 +52,7 @@ public final class ListeningPostRules {
 
     public static float suspicionAfter(float suspicion, boolean inContact, float days) {
         float change = inContact ? SUSPICION_PER_DAY * days : -SUSPICION_DRAIN_PER_DAY * days;
-        return Math.max(0f, Math.min(1f, suspicion + change));
+        return Fade.unit(suspicion + change);
     }
 
     public static float purgeRate(float purgeReductionPercent) {

@@ -170,6 +170,17 @@ class CriticalHitsTest {
     }
 
     @Test
+    void theEnergyMultiplierEffectsAddOnlyToTheirOwnWeaponTypes() {
+        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        WeaponSkillEffect.BEAM_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT.apply(stats, "beam", 6f);
+        WeaponSkillEffect.NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT.apply(stats, "pulse", 5f);
+
+        assertEquals(CriticalHits.BASE_DAMAGE_BONUS_PERCENT + 6f, CriticalHits.damageBonusPercent(stats, weapon(WeaponType.ENERGY, true)), 1e-4f);
+        assertEquals(CriticalHits.BASE_DAMAGE_BONUS_PERCENT + 5f, CriticalHits.damageBonusPercent(stats, weapon(WeaponType.ENERGY, false)), 1e-4f);
+        assertEquals(CriticalHits.BASE_DAMAGE_BONUS_PERCENT, CriticalHits.damageBonusPercent(stats, weapon(WeaponType.BALLISTIC, false)), 1e-4f);
+    }
+
+    @Test
     void theEmpShareStartsAtNothingAndSumsItsSources() {
         MutableShipStatsAPI stats = statsWithDynamicBonuses();
         WeaponAPI weapon = weapon(WeaponType.BALLISTIC, false);

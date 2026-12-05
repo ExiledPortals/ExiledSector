@@ -1,5 +1,6 @@
 package exiledsector.ui.slipstream;
 
+import exiledsector.skills.skilleffect.render.Fade;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -79,7 +80,7 @@ public final class CorridorSearch {
             int samples = Math.max(1, (int) Math.ceil(segmentLength / sampleSpacing));
             for (int sample = 0; sample < samples; sample++) {
                 float t = (sample + 0.5f) / samples;
-                if (view.contains(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t)) {
+                if (view.contains(Fade.lerp(from.x, to.x, t), Fade.lerp(from.y, to.y, t))) {
                     lengthInView += segmentLength / samples;
                 }
             }
@@ -293,7 +294,7 @@ public final class CorridorSearch {
             float along = untilNext;
             while (along <= segmentLength) {
                 float t = along / segmentLength;
-                points.add(new Vector2f(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t));
+                points.add(new Vector2f(Fade.lerp(from.x, to.x, t), Fade.lerp(from.y, to.y, t)));
                 along += spacing;
             }
             untilNext = along - segmentLength;

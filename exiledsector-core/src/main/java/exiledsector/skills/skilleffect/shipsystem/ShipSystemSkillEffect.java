@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.shipsystem;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.compat.EmergentThreatsSubsystems;
 import exiledsector.compat.LostSectorCompat;
 import exiledsector.compat.NightcrossStardust;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
@@ -29,6 +30,7 @@ public enum ShipSystemSkillEffect implements BackedSkillEffect {
     SYSTEM_COOLDOWN_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getSystemCooldownBonus), "stat.shipSystemCooldown", true)),
     SYSTEM_CHARGE_REGEN_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getSystemRegenBonus), "stat.shipSystemChargeRegeneration", false)),
     REPLACE_SYSTEM_WITH_CONCORD_SHIFT(new SystemSwapBacking(SecretsOfTheFrontierCompat.CONCORD_SHIFT_SYSTEM_ID)),
+    REPLACE_SYSTEM_WITH_FLEET_JUMP(new SystemSwapBacking(EmergentThreatsSubsystems.FLEET_JUMP_SYSTEM_ID)),
     SYSTEM_ACTIVATION_TIMEFLOW_PERCENT(listener(TemporalExhaustListener.TIMEFLOW_PERCENT_KEY, TemporalExhaustListener.class,
             TemporalExhaustListener::new)) {
         @Override
@@ -66,7 +68,7 @@ public enum ShipSystemSkillEffect implements BackedSkillEffect {
             return LostSectorCompat.isModEnabled() ? EffectText.templated(this, magnitude) : null;
         }
     },
-    FRAGMENT_SWARM_SIZE_PERCENT(statEffect(PERCENT, dynamicMod("fragment_swarm_size_mod"), "stat.fragmentSwarmSize", false)),
+    FRAGMENT_SWARM_SIZE_PERCENT(statEffect(PERCENT, dynamicMod(FragmentSwarms.SIZE_MOD_ID), "stat.fragmentSwarmSize", false)),
     FRAGMENT_REPLACEMENT_RATE_PERCENT(statEffect(PERCENT, dynamicStat("fragment_swarm_respawn_rate_mult"), "stat.fragmentReplacementRate", false)),
     STARDUST_CAPACITY_PERCENT(statEffect(PERCENT, dynamicStat(NightcrossStardust.CAPACITY_STAT), "stat.stardustCapacity", false)),
     STARDUST_REGENERATION_PERCENT(statEffect(PERCENT, dynamicStat(NightcrossStardust.REGENERATION_STAT), "stat.stardustRegeneration", false)),

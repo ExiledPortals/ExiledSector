@@ -50,11 +50,9 @@ public final class DerelictForge implements ContentPlacer, RunParticipant {
 
     static SectorEntityToken place(AnomalyContentSite site) {
         Random random = site.random(PLACEMENT_SALT);
-        ChartSites.Orbit orbit = site.clearOrbit(OrbitSearch.bands(site.centre(), ForgeRules.ORBIT_MIN, ForgeRules.ORBIT_BAND_WIDTH, ForgeRules.ORBIT_BANDS),
-                random);
-        if (orbit == null) {
-            throw new IllegalStateException("no clear orbit for the derelict forge");
-        }
+        ChartSites.Orbit orbit = AnomalyContentSite.requireClearOrbit(
+                site.clearOrbit(OrbitSearch.bands(site.centre(), ForgeRules.ORBIT_MIN, ForgeRules.ORBIT_BAND_WIDTH, ForgeRules.ORBIT_BANDS), random),
+                "derelict forge");
         if (ConcordForge.replaces(site)) {
             return ConcordForge.place(site, orbit);
         }
@@ -68,7 +66,8 @@ public final class DerelictForge implements ContentPlacer, RunParticipant {
 
     static List<ForgePrograms.Program> programs(boolean biomeSystem) {
         ForgeOperation adding = biomeSystem ? ForgeOperation.BIOME_INFUSE : ForgeOperation.GRAFT;
-        return Stream.of(adding, ForgeOperation.EXCISE, ForgeOperation.PERFECT).map(ForgePrograms::of).filter(Objects::nonNull).toList();
+        return Stream.of(adding, ForgeOperation.EXCISE, ForgeOperation.PERFECT, ForgeOperation.TWICE_CORRUPT).map(ForgePrograms::of).filter(Objects::nonNull)
+                .toList();
     }
 
     @Override
@@ -81,7 +80,7 @@ public final class DerelictForge implements ContentPlacer, RunParticipant {
         if (ConcordForge.holds(target)) {
             return new ConcordForgeDialog();
         }
-        return STATION.holds(target) ? new ForgeDialog(ForgeSite.DERELICT_FORGE) : null;
+        return STATION.dialogFor(run, target, () -> new ForgeDialog(ForgeSite.DERELICT_FORGE));
     }
 
     @Override

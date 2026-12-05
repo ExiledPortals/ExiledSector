@@ -2,6 +2,7 @@ package exiledsector.charts.wormhole;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.ui.util.GlScope;
+import exiledsector.ui.util.HoloShapes;
 import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
@@ -86,7 +87,7 @@ final class ChartWormholeBand {
     void render(float centreX, float centreY, float alphaMult) {
         updateFluctuations();
         float segmentCount = segmentCount();
-        float radiansPerSegment = (float) (Math.PI * 2) / segmentCount;
+        float radiansPerSegment = HoloShapes.TWO_PI / segmentCount;
         float textureStepPerSegment = pixelsPerSegment * bandTexture.getTextureHeight() / bandTexture.getHeight()
                 * BAND_WIDTH_IN_TEXTURE / bandWidth;
         textureStepPerSegment = Math.max(1f, Math.round(textureStepPerSegment * segmentCount)) / segmentCount;

@@ -1,11 +1,13 @@
 package exiledsector.charts.content;
 
+import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
+import exiledsector.i18n.Translation;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 class ChartAnomalyFleetsTest {
 
@@ -38,5 +42,15 @@ class ChartAnomalyFleetsTest {
         assertEquals(tier.officerLevelBonus(), combat.officerLevelBonus);
         assertEquals(tier.officerLevelBonus() + ChartContentPlanner.BOSS_OFFICER_LEVEL_BONUS, boss.officerLevelBonus);
         assertEquals(0, freighters.officerLevelBonus);
+    }
+
+    @Test
+    void aNamedAnomalyFleetShowsOnlyItsOwnName() {
+        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
+
+        ChartAnomalyFleets.named(fleet, "chart.anomaly.derelict_forge.guards.name");
+
+        verify(fleet).setName(Translation.gameText("chart.anomaly.derelict_forge.guards.name"));
+        verify(fleet).setNoFactionInName(true);
     }
 }

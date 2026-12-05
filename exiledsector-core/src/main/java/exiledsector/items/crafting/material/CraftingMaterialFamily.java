@@ -3,14 +3,12 @@ package exiledsector.items.crafting.material;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
-import exiledsector.items.ItemNature;
 import exiledsector.items.ItemType;
 import exiledsector.items.crafting.CraftingContext;
 import exiledsector.items.modifier.RolledModifier;
 
 import java.awt.Color;
 import java.util.List;
-import java.util.Locale;
 import java.util.Random;
 
 public interface CraftingMaterialFamily extends GrowableMaterial {
@@ -61,9 +59,5 @@ public interface CraftingMaterialFamily extends GrowableMaterial {
 
     default List<StyledText> grantedLines() {
         return List.of();
-    }
-
-    default String usedNoticeKey(ItemNature nature) {
-        return "ui.craftingBench.notice.used." + key() + "." + nature.name().toLowerCase(Locale.ROOT);
     }
 }

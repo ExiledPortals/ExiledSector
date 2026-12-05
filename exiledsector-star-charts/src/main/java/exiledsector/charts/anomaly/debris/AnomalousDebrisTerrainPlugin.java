@@ -10,6 +10,7 @@ import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
+import exiledsector.Seeds;
 import exiledsector.charts.anomaly.CircularAnomalyTerrain;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
@@ -171,7 +172,7 @@ public class AnomalousDebrisTerrainPlugin extends CircularAnomalyTerrain {
             float orbit = (float) Math.sqrt(random.nextFloat()) * radius;
             float drift = (random.nextFloat() * 2f - 1f) * MAX_DRIFT_DEGREES_PER_SECOND;
             float spin = (random.nextFloat() * 2f - 1f) * MAX_SPIN_DEGREES_PER_SECOND;
-            float size = MIN_PIECE_SIZE + random.nextFloat() * (MAX_PIECE_SIZE - MIN_PIECE_SIZE);
+            float size = Seeds.between(random, MIN_PIECE_SIZE, MAX_PIECE_SIZE);
             made.add(new Piece(orbit, random.nextFloat() * 360f, drift, random.nextFloat() * 360f, spin, size, random.nextInt(Integer.MAX_VALUE),
                     random.nextInt(Integer.MAX_VALUE), random.nextFloat() < GLOW_CHANCE, random.nextFloat() * (float) Math.PI * 2f));
         }

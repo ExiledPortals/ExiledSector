@@ -76,7 +76,7 @@ public final class SpatialBreachSectorBreaches implements SectorAnomaly {
                 return;
             }
             for (StarSystemAPI candidate : replacementCandidates(sector.getStarSystems())) {
-                Random random = Seeds.random(sector.getSeedString() + "|" + candidate.getId() + REPLACEMENT_SEED_SUFFIX);
+                Random random = Seeds.forSector(sector, candidate.getId() + REPLACEMENT_SEED_SUFFIX);
                 if (SectorSites.place(candidate, anomalyId(), random.nextLong(), breachPlacer)) {
                     LOG.info("[ExiledSector] A Spatial Breach collapsed in " + collapsedIn.getId() + " and formed again in " + candidate.getId());
                     return;

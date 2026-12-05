@@ -402,7 +402,7 @@ final class AdvancedSearchPane extends HoloPanel {
     private static GameTextTooltip pickerTooltip(ModifierSearch.Row row) {
         String helpText = Translation.text("ui.advancedSearch.picker.tooltip");
         if (!row.hasStat()) {
-            return new GameTextTooltip(TOOLTIP_WIDTH, tooltipElement -> VanillaText.plainPara(tooltipElement, helpText, 0f, Misc.getTextColor()));
+            return GameTextTooltip.plain(TOOLTIP_WIDTH, helpText);
         }
         String statLabel = ItemStatPool.label(row.statName);
         return new GameTextTooltip(TOOLTIP_WIDTH, tooltipElement -> {
@@ -412,8 +412,7 @@ final class AdvancedSearchPane extends HoloPanel {
     }
 
     private static GameTextTooltip tooltip(String textKey) {
-        String text = Translation.text(textKey);
-        return new GameTextTooltip(TOOLTIP_WIDTH, tooltipElement -> VanillaText.plainPara(tooltipElement, text, 0f, Misc.getTextColor()));
+        return GameTextTooltip.plain(TOOLTIP_WIDTH, Translation.text(textKey));
     }
 
     @Override
@@ -487,6 +486,10 @@ final class AdvancedSearchPane extends HoloPanel {
             }
         }
         fieldFocused = focusedFieldIndex() >= 0;
+    }
+
+    boolean isTyping() {
+        return focusedFieldIndex() >= 0;
     }
 
     private int focusedFieldIndex() {

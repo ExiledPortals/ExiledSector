@@ -303,10 +303,12 @@ class StarChartTest {
     }
 
     @Test
-    void everyNodeGrantingLineNamesARealNode() throws Exception {
+    void everyNodeOrAuraGrantingLineNamesARealNodeOrHullItem() throws Exception {
         RealSkillData.load();
         try {
-            assertEquals(List.of("Lion's Gaze", "Refracting Projectiles", "Hullbreacher Rounds", "Freebooter's Charge", "Rise From the Ashes",
+            assertEquals(List.of("Molina's Discipline", "Andrada's Anger", "Kanta's Wrath", "Cotton's Hatred", "Coureuse's Clarity",
+                    "Daud's Determination", "Ibrahim's Vitality", "Rao's Haste", "Sun's Grace", "Networked Fire Control",
+                    "Prismatic Cascade Emitter", "Cohesion Field Emitter", "Lion's Gaze", "Refracting Projectiles", "Hullbreacher Rounds", "Freebooter's Charge", "Rise From the Ashes",
                     "XIV Torpedo Doctrine", "Shared Fate", "TriPad Backdoor", "Terrifying Presence", "Disintegration", "Knight's Charge",
                     "Critical Point Refit", "Phase-Entangled Wings", "Ludd's Light", "At Any Cost"), List.of(ChartModifier.values()).stream()
                     .map(ChartModifier::detailTitle).filter(title -> title != null).toList());

@@ -4,9 +4,11 @@ import com.fs.starfarer.api.campaign.CampaignEngineLayers;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.campaign.BaseCustomEntityPlugin;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.HoloShapes;
+import exiledsector.ui.util.SpriteDraw;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
@@ -37,7 +39,7 @@ public class BreachCorePlugin extends BaseCustomEntityPlugin {
     }
 
     void shrinkTo(float scale) {
-        shrink = 1f - Math.max(0f, Math.min(1f, scale));
+        shrink = 1f - Fade.unit(scale);
     }
 
     float scale() {
@@ -60,18 +62,11 @@ public class BreachCorePlugin extends BaseCustomEntityPlugin {
 
     public static void drawCore(SpriteAPI halo, SpriteAPI ring, Vector2f at, float scale, float alpha, float elapsedSeconds) {
         float pulse = 1f - PULSE_DEPTH + PULSE_DEPTH * (float) Math.sin(elapsedSeconds / PULSE_SECONDS * Math.PI * 2d);
-        halo.setSize(HALO_SIZE * pulse * scale, HALO_SIZE * pulse * scale);
-        halo.setColor(HALO_COLOUR);
-        halo.setAlphaMult(alpha);
-        halo.setAdditiveBlend();
-        halo.renderAtCenter(at.x, at.y);
+        float haloSize = HALO_SIZE * pulse * scale;
+        SpriteDraw.drawAdditiveAtCenter(halo, at.x, at.y, haloSize, haloSize, HALO_COLOUR, alpha);
         drawHole(at, HOLE_RADIUS * scale, alpha);
-        ring.setSize(RING_SIZE * scale, RING_SIZE * scale);
-        ring.setColor(RING_COLOUR);
-        ring.setAlphaMult(alpha);
-        ring.setAdditiveBlend();
-        ring.setAngle(elapsedSeconds * RING_DEGREES_PER_SECOND);
-        ring.renderAtCenter(at.x, at.y);
+        float ringSize = RING_SIZE * scale;
+        SpriteDraw.drawAdditiveAtCenter(ring, at.x, at.y, ringSize, ringSize, RING_COLOUR, alpha, elapsedSeconds * RING_DEGREES_PER_SECOND);
     }
 
     public static SpriteAPI loadRing() {

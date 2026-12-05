@@ -2,6 +2,7 @@ package exiledsector.items.hull;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.ExiledSector;
+import exiledsector.ModCsv;
 import exiledsector.i18n.StyledText;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.i18n.Translation;
@@ -13,6 +14,7 @@ import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.ItemVolumes;
 import exiledsector.items.UnresolvedItem;
+import exiledsector.items.crafting.CorruptionOdds;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.drop.HullItemDrops;
 import exiledsector.items.drop.UniqueSource;
@@ -67,9 +69,10 @@ public final class HullItem extends Item {
         }
 
         @Override
-        public List<CorruptionOutcome> corruptionOutcomes(Item item) {
+        public CorruptionOdds corruptionOdds(Item item) {
             ItemDefinition definition = item.definition();
-            return definition != null && definition.unique() ? CorruptionOutcome.UNIQUE_HULL_ITEM_OUTCOMES : CorruptionOutcome.NANOSWARM_OUTCOMES;
+            return CorruptionOdds.shared(definition != null && definition.unique() ? CorruptionOutcome.UNIQUE_HULL_ITEM_OUTCOMES
+                    : CorruptionOutcome.NANOSWARM_OUTCOMES);
         }
     };
 
@@ -101,12 +104,12 @@ public final class HullItem extends Item {
     }
 
     static ItemDefinition parseDefinition(JSONObject row) {
-        String sectionId = row.optString("section", "").trim();
+        String sectionId = ModCsv.text(row, "section");
         ItemKind kind = ItemKind.byIdOrNull(sectionId);
         if (kind == null || kind.type() != ItemType.HULL_ITEM) {
             throw new IllegalArgumentException("section \"" + sectionId + "\" is not a ship section");
         }
-        String crew = row.optString(CREW_COLUMN, "").trim();
+        String crew = ModCsv.text(row, CREW_COLUMN);
         if (!crew.isEmpty() && !CREW_VALUES.contains(crew)) {
             throw new IllegalArgumentException("crew \"" + crew + "\" is not one of " + String.join(", ", CREW_VALUES));
         }

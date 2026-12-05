@@ -39,7 +39,7 @@ final class CyberwarfareCycle {
     }
 
     float penetration(ShipAPI ship) {
-        return attack.usesSotfCyberwarfareStats() ? CyberwarfareTakeover.cooldownMult(ship) : 1f;
+        return attack.usesSotfCyberwarfareStats() ? CyberwarfareTakeover.penetrationMult(ship) : 1f;
     }
 
     float cooldownRemaining() {

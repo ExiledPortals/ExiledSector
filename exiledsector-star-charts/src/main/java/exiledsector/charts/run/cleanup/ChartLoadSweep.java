@@ -53,7 +53,7 @@ public final class ChartLoadSweep {
     public static void liftEffectsOutsideSystem(SectorAPI sector) {
         CampaignFleetAPI playerFleet = sector.getPlayerFleet();
         ChartRun run = ChartRuns.currentOrNull();
-        StarSystemAPI system = run == null ? null : sector.getStarSystem(run.systemId());
+        StarSystemAPI system = run == null ? null : run.system(sector);
         boolean insideRunSystem = playerFleet != null && system != null && run.runState().keepsRunEffects()
                 && playerFleet.getContainingLocation() == system;
         if (insideRunSystem) {
@@ -79,7 +79,7 @@ public final class ChartLoadSweep {
         if (run == null) {
             return;
         }
-        StarSystemAPI system = sector.getStarSystem(run.systemId());
+        StarSystemAPI system = run.system(sector);
         CampaignFleetAPI playerFleet = sector.getPlayerFleet();
         boolean playerInside = system != null && playerFleet != null && playerFleet.getContainingLocation() == system;
         if (system == null) {
@@ -100,7 +100,7 @@ public final class ChartLoadSweep {
         CampaignFleetAPI playerFleet = sector.getPlayerFleet();
         LocationAPI playerLocation = playerFleet == null ? null : playerFleet.getContainingLocation();
         for (StarSystemAPI system : sector.getStarSystems()) {
-            if (!system.hasTag(ChartIds.SYSTEM_TAG)) {
+            if (!ChartIds.isChartSystem(system)) {
                 continue;
             }
             ChartRun run = ChartRuns.currentOrNull();
@@ -202,7 +202,7 @@ public final class ChartLoadSweep {
         CampaignFleetAPI playerFleet = sector.getPlayerFleet();
         LocationAPI playerLocation = playerFleet == null ? null : playerFleet.getContainingLocation();
         for (LocationAPI location : locations) {
-            if (location == playerLocation && location.hasTag(ChartIds.SYSTEM_TAG)) {
+            if (location == playerLocation && ChartIds.isChartSystem(location)) {
                 continue;
             }
             for (SectorEntityToken entity : new ArrayList<>(location.getEntitiesWithTag(ChartIds.ENTITY_TAG))) {

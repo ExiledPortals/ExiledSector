@@ -25,6 +25,13 @@ public final class NpcTreeRecords {
         return recordsByMemberId;
     }
 
+    // same raw Object store as of(); read without creating the map
+    @SuppressWarnings("unchecked")
+    public static Map<String, String> peek(MemoryAPI memory) {
+        Object storedRecords = memory == null ? null : memory.get(MEMORY_KEY);
+        return storedRecords instanceof Map<?, ?> ? (Map<String, String>) storedRecords : Map.of();
+    }
+
     public static boolean isLevelled(String treeRecord) {
         return treeRecord != null && treeRecord.startsWith(NpcTreeTag.PREFIX);
     }

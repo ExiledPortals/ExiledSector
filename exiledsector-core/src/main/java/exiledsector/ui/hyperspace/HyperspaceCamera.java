@@ -1,5 +1,7 @@
 package exiledsector.ui.hyperspace;
 
+import exiledsector.skills.skilleffect.render.Fade;
+
 import java.util.List;
 
 public record HyperspaceCamera(float x, float y, float zoom) {
@@ -52,6 +54,6 @@ public record HyperspaceCamera(float x, float y, float zoom) {
 
     static HyperspaceCamera between(HyperspaceCamera from, HyperspaceCamera to, float t) {
         float zoom = (float) Math.exp(Math.log(from.zoom) + (Math.log(to.zoom) - Math.log(from.zoom)) * t);
-        return new HyperspaceCamera(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t, zoom);
+        return new HyperspaceCamera(Fade.lerp(from.x, to.x, t), Fade.lerp(from.y, to.y, t), zoom);
     }
 }

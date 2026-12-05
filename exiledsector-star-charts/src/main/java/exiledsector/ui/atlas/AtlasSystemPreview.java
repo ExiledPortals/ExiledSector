@@ -249,7 +249,7 @@ final class AtlasSystemPreview {
     }
 
     static int discSegments(float pixels) {
-        int segments = Math.round((float) (2 * Math.PI) * pixels / PIXELS_PER_DISC_SEGMENT);
+        int segments = Math.round(HoloShapes.TWO_PI * pixels / PIXELS_PER_DISC_SEGMENT);
         return Math.max(MIN_DISC_SEGMENTS, Math.min(MAX_DISC_SEGMENTS, segments));
     }
 

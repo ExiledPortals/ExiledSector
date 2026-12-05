@@ -6,6 +6,7 @@ import exiledsector.skills.decoration.Star;
 import exiledsector.skills.decoration.StaticImage;
 import exiledsector.skills.decoration.ThreatUnit;
 import exiledsector.skills.layout.SkillTreeObject;
+import exiledsector.skills.skilleffect.render.Fade;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -80,7 +81,7 @@ public record HyperspaceAnchor(String id, String volume, float x, float y, float
     }
 
     public float displayRadius(float mapStarRadius, float mapAmount) {
-        return isStar ? radius + (mapStarRadius - radius) * mapAmount : radius;
+        return isStar ? Fade.lerp(radius, mapStarRadius, mapAmount) : radius;
     }
 
     private static HyperspaceAnchor of(SkillTreeObject object, String volume, float radius, boolean isStar) {

@@ -5,6 +5,7 @@ import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.TypeAffinity;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.ShipDataCache;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.ui.UiFonts;
@@ -41,9 +42,7 @@ final class RootAffinityNumber {
 
     private final FleetMemberAPI member;
     private final Map<String, SizedLabel> labelsByRootId = new HashMap<>();
-    private ShipSkillData totalsShip;
-    private int totalsRevision = -1;
-    private Map<SkillEffect, Float> totals = Map.of();
+    private final ShipDataCache<Map<SkillEffect, Float>> totals = new ShipDataCache<>();
 
     RootAffinityNumber(FleetMemberAPI member) {
         this.member = member;
@@ -81,11 +80,9 @@ final class RootAffinityNumber {
     }
 
     private Map<SkillEffect, Float> totalsFor(ShipSkillData shipData) {
-        if (shipData != totalsShip || shipData.revision() != totalsRevision) {
-            totals = SkillTreeHullMod.affinityTotals(shipData, member, member.getVariant());
-            totalsShip = shipData;
-            totalsRevision = shipData.revision();
+        if (!totals.isCurrent(shipData)) {
+            totals.store(shipData, SkillTreeHullMod.affinityTotals(shipData, member, member.getVariant()));
         }
-        return totals;
+        return totals.value();
     }
 }

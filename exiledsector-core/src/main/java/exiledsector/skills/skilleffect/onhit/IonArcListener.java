@@ -1,19 +1,15 @@
 package exiledsector.skills.skilleffect.onhit;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
-import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.EmpArcEntityAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import exiledsector.ModSounds;
 import exiledsector.compat.CombatGlow;
 import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.HitDamageRestorer;
 import exiledsector.skills.skilleffect.HitSideEffectListener;
+import exiledsector.skills.skilleffect.SideArcs;
 import exiledsector.skills.skilleffect.weapon.BallisticAsEnergy;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -25,11 +21,9 @@ final class IonArcListener extends HitSideEffectListener {
     static final String CHANCE_AT_FULL_HARD_FLUX_KEY = "exiledSector_ionArcChanceAtFullHardFlux";
     static final float ARC_DAMAGE_FRACTION = 0.25f;
     static final float ARC_EMP_FRACTION = 0.5f;
-    private static final float ARC_RANGE = 100000f;
-    private static final float ARC_THICKNESS = 10f;
     private static final Color ARC_FRINGE = new Color(95, 98, 205, 255);
     private static final Color ARC_CORE = new Color(220, 225, 255, 255);
-    private static final String ARC_SOUND = "tachyon_lance_emp_impact";
+    private static final SideArcs.Style ARC = new SideArcs.Style(100000f, "tachyon_lance_emp_impact", 10f, ARC_FRINGE, ARC_CORE);
     private static final float ARC_LIGHT_SIZE = 80f;
     private static final float ARC_LIGHT_INTENSITY = 1f;
     private static final float ARC_LIGHT_SECONDS = 0.35f;
@@ -69,13 +63,8 @@ final class IonArcListener extends HitSideEffectListener {
     }
 
     private void arc(ShipAPI hitShip, Vector2f point, float shotDamage) {
-        CombatEngineAPI engine = Global.getCombatEngine();
-        if (engine == null) {
-            return;
-        }
-        EmpArcEntityAPI arc = HitDamageRestorer.whileDealingSideDamage(() -> engine.spawnEmpArcPierceShields(ownerShip, new Vector2f(point), hitShip,
-                hitShip, DamageType.ENERGY, shotDamage * ARC_DAMAGE_FRACTION, shotDamage * ARC_EMP_FRACTION, ARC_RANGE, ModSounds.orSilent(ARC_SOUND),
-                ARC_THICKNESS, ARC_FRINGE, ARC_CORE));
+        EmpArcEntityAPI arc = SideArcs.strikeThroughShields(ownerShip, new Vector2f(point), hitShip, hitShip, shotDamage * ARC_DAMAGE_FRACTION,
+                shotDamage * ARC_EMP_FRACTION, ARC);
         Vector2f arcEnd = arc == null ? null : arc.getTargetLocation();
         if (arcEnd != null) {
             CombatGlow.arc(point, arcEnd, ARC_FRINGE, ARC_LIGHT_SIZE, ARC_LIGHT_INTENSITY, ARC_LIGHT_SECONDS);

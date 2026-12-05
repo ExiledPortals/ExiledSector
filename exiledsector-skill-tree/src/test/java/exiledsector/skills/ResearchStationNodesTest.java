@@ -81,7 +81,7 @@ class ResearchStationNodesTest {
     @Test
     void aCrewedShipGetsTheStationOnlyOnceItIsIntegrated() {
         ShipSkillData data = rooted();
-        int rootSlots = data.usedNodeSlots();
+        int rootSlots = ShipTrees.usedNodeSlots(data);
 
         assertFalse(ResearchStationNodes.sync(data, false));
         assertFalse(data.isAllocated(station.getId()));
@@ -91,14 +91,14 @@ class ResearchStationNodesTest {
         assertTrue(ResearchStationNodes.sync(data, false));
         assertTrue(data.isAllocated(station.getId()));
         assertTrue(data.isGrantFree(station.getId()));
-        assertEquals(rootSlots, data.usedNodeSlots());
+        assertEquals(rootSlots, ShipTrees.usedNodeSlots(data));
         assertTrue(ResearchStationNodes.countsAsIntegration(data));
     }
 
     @Test
     void anAutomatedShipGetsTheStationFreeWithoutCountingAnIntegration() {
         ShipSkillData data = rooted();
-        int rootSlots = data.usedNodeSlots();
+        int rootSlots = ShipTrees.usedNodeSlots(data);
         int costBefore = IntegratedNodes.nextCost(data);
 
         assertTrue(ResearchStationNodes.sync(data, true));
@@ -106,14 +106,14 @@ class ResearchStationNodesTest {
         assertTrue(data.isAllocated(station.getId()));
         assertFalse(ResearchStationNodes.countsAsIntegration(data));
         assertEquals(costBefore, IntegratedNodes.nextCost(data));
-        assertEquals(rootSlots, data.usedNodeSlots());
+        assertEquals(rootSlots, ShipTrees.usedNodeSlots(data));
         assertFalse(ResearchStationNodes.sync(data, true));
     }
 
     @Test
     void selectingASubsystemKeepsOnlyThatOneForFree() {
         ShipSkillData data = rooted();
-        int rootSlots = data.usedNodeSlots();
+        int rootSlots = ShipTrees.usedNodeSlots(data);
         ResearchStationNodes.sync(data, true);
 
         ResearchStationNodes.select(data, top);
@@ -122,7 +122,7 @@ class ResearchStationNodesTest {
         assertSame(right, ResearchStationNodes.selectedSubsystem(data));
         assertFalse(data.isAllocated(top.getId()));
         assertTrue(data.isGrantFree(right.getId()));
-        assertEquals(rootSlots, data.usedNodeSlots());
+        assertEquals(rootSlots, ShipTrees.usedNodeSlots(data));
 
         assertTrue(ResearchStationNodes.release(data));
         assertNull(ResearchStationNodes.selectedSubsystem(data));

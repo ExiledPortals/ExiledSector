@@ -63,7 +63,7 @@ public final class ChartRunCloser {
     }
 
     public static int close(SectorAPI sector, ChartRun run) {
-        return close(new CloseTarget(sector, run.runId(), sector.getStarSystem(run.systemId()), run));
+        return close(new CloseTarget(sector, run.runId(), run.system(sector), run));
     }
 
     public static int close(SectorAPI sector, String runId, StarSystemAPI system) {

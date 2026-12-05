@@ -9,6 +9,7 @@ import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
+import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.FluxMoves;
 import exiledsector.skills.skilleffect.HitDamageRestorer;
@@ -135,7 +136,7 @@ final class LionsGazeListener extends ShipCombatListener implements DamageDealtM
     }
 
     private List<ShipAPI> splitTargets(BeamAPI beam, ShipAPI primaryTarget, Vector2f point, int count) {
-        float now = Global.getCombatEngine().getTotalElapsedTime(false);
+        float now = LiveCombat.elapsedSeconds();
         SplitTargets cached = targetsByBeam.get(beam);
         if (cached != null && cached.primaryTarget == primaryTarget && cached.count == count && now >= cached.foundAt
                 && now - cached.foundAt < TARGET_REFRESH_SECONDS && allAlive(cached.ships)) {

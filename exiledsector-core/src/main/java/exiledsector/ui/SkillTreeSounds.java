@@ -16,6 +16,7 @@ public final class SkillTreeSounds {
     static final String SOCKET = "ui_industry_install_any_item";
     static final String CRAFT = "ui_cargo_machinery_drop";
     static final String INTEGRATE = "ui_char_spent_story_point_technology";
+    static final String ITEM_DESTROYED = "system_emp_emitter_impact";
     static final String EXOSHIP_CHARGE_UP = "exiledSector_exoship_warp_chargeup";
     static final String EXOSHIP_WARP = "exiledSector_exoship_warp";
     static final long NODE_SOUND_GAP_NANOS = 100_000_000L;
@@ -71,6 +72,10 @@ public final class SkillTreeSounds {
 
     public static void integrated() {
         play(INTEGRATE);
+    }
+
+    public static void itemDestroyed() {
+        play(ITEM_DESTROYED);
     }
 
     public static void exoshipChargingUp() {

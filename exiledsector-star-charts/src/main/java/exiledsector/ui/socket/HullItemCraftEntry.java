@@ -107,7 +107,6 @@ abstract class HullItemCraftEntry implements InfusedCraftingTray.CraftRow {
             return;
         }
         Item item = context.loaded();
-        String nameBefore = item == null ? "" : item.name();
         Optional<Set<CraftingInhibitor>> spent = craft().use(item, context.materials(), inhibitors(context), context.random());
         if (spent.isEmpty()) {
             UseVerdict verdict = craft().verdict(item, inhibitors(context));
@@ -115,8 +114,7 @@ abstract class HullItemCraftEntry implements InfusedCraftingTray.CraftRow {
             return;
         }
         SocketCustody.markHostsChanged(item);
-        String notice = Translation.msg("ui.infusedCraft.notice.crafted").arg("before", nameBefore).arg("name", item.name()).text();
-        context.crafted(item, item.frameColor(), notice, spent.get());
+        context.crafted(item, item.frameColor(), spent.get());
     }
 
     private static Set<CraftingInhibitor> inhibitors(BenchTrayContext context) {

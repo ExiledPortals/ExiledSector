@@ -22,6 +22,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.WormholePartners;
 import exiledsector.skills.layout.TreeTopology;
 import exiledsector.skills.progression.ShipOpBudget;
 import exiledsector.skills.template.AutoAllocateRun;
@@ -34,6 +35,8 @@ import exiledsector.skills.template.TemplateCapture;
 import exiledsector.skills.template.TemplateStep;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
+import exiledsector.items.custody.HeldItem;
+import exiledsector.items.custody.HeldItemTransfer;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
@@ -47,10 +50,12 @@ import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.anchor.WormholeAnchorLinks;
 import exiledsector.items.anchor.WormholeAnchorSocketLimits;
 import exiledsector.items.UseVerdict;
+import exiledsector.effects.FluxReservationPreview;
 import exiledsector.ui.SkillTreeSounds;
 import lunalib.lunaRefit.BaseRefitButton;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -59,6 +64,7 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 
 public final class TreeAllocationSession {
@@ -252,6 +258,10 @@ public final class TreeAllocationSession {
         return allocator.data().isAllocated(node.getId());
     }
 
+    public boolean isAllocatedOrPlanned(SkillNode node) {
+        return planner.isActive() ? planner.snapshot().skillData().isAllocated(node.getId()) : isAllocated(node);
+    }
+
     public boolean isHidden(SkillNode node) {
         return node != null && viewSnapshot().isHidden(node);
     }
@@ -342,18 +352,20 @@ public final class TreeAllocationSession {
     }
 
     public int allocatedNodeCount() {
-        return snapshot().skillData().usedNodeSlots();
+        return ShipTrees.usedNodeSlots(snapshot().skillData());
     }
 
     public int plannedNodeSlots() {
         ShipSkillData data = snapshot().skillData();
-        int planned = data.usedNodeSlots();
+        Set<String> plannedNodeIds = new HashSet<>();
         for (String nodeId : templateNodeIds()) {
-            if (!data.isAllocated(nodeId) && SkillTree.get(nodeId) != null) {
-                planned++;
+            SkillNode node = SkillTree.get(nodeId);
+            if (node != null && !data.isAllocated(nodeId) && !ResearchStationNodes.isStationNode(node)
+                    && !plannedNodeIds.contains(WormholePartners.pairedWith(node))) {
+                plannedNodeIds.add(nodeId);
             }
         }
-        return planned;
+        return ShipTrees.usedNodeSlots(data) + plannedNodeIds.size();
     }
 
     public List<TemplateStep> captureTemplateSteps() {
@@ -394,6 +406,7 @@ public final class TreeAllocationSession {
         } else if (!allocation.canAllocate(node)) {
             if (!allocation.isHidden(node)) {
                 SkillTreeSounds.refused();
+                rememberReservationRefusal(allocation.gate().allocation(node));
             }
         } else if (allocation.gate().offersOptions(node)) {
             chooseOption(node, ctrlDown);
@@ -542,6 +555,9 @@ public final class TreeAllocationSession {
         NodeAllocator.Snapshot view = viewSnapshot();
         List<AllocationPath.Step> path = AllocationPath.to(target, view.gate(), SkillTree.topology(), view::isHidden, pathChoices(), pathRandom);
         if (path.isEmpty()) {
+            if (!planner.isActive()) {
+                rememberReservationRefusal(view.gate().allocation(target));
+            }
             return false;
         }
         choicePickerNode = null;
@@ -622,7 +638,7 @@ public final class TreeAllocationSession {
 
     private boolean acceptsAnchor(SkillNode socket, AnchorRoute.Anchor anchor) {
         Item item = ItemStore.lookup(anchor.itemId());
-        return NodeSocketable.fits(item, socket) && blockingSocketRefusal(socket, item).allowed();
+        return NodeSocketable.fits(item, socket) && blockingSocketRefusal(allocator.data(), socket, item).allowed();
     }
 
     private void planPath(SkillNode target, List<AllocationPath.Step> path) {
@@ -641,13 +657,18 @@ public final class TreeAllocationSession {
     }
 
     public boolean respec(SkillNode node) {
-        if (isBusy() || planner.isActive()) {
+        if (isBusy()) {
             return false;
+        }
+        if (planner.isActive()) {
+            respecPlanned(node);
+            return true;
         }
         List<SkillNode> respecPlan = allocator.respecPlan(node);
         if (respecPlan.isEmpty()) {
             return false;
         }
+
         choicePickerNode = null;
         Set<String> allocatedBefore = allocatedNodeIds();
         for (SkillNode step : respecPlan) {
@@ -657,6 +678,15 @@ public final class TreeAllocationSession {
         }
         afterAllocationChange(allocatedBefore, node);
         return true;
+    }
+
+    private void respecPlanned(SkillNode node) {
+        choicePickerNode = null;
+        if (planner.removeWithDependents(node)) {
+            planChanged(node, false);
+        } else {
+            SkillTreeSounds.refused();
+        }
     }
 
     private boolean removeForRespec(SkillNode node) {
@@ -841,36 +871,115 @@ public final class TreeAllocationSession {
         if (node == null || item == null) {
             return null;
         }
-        UseVerdict refusal = blockingSocketRefusal(node, item);
-        return !refusal.allowed() ? refusal.text(item.name()) : releaseConfirmation.warningForAction(INSTALL_ACTION + node.getId());
+        UseVerdict refusal = blockingSocketRefusal(allocator.data(), node, item);
+        if (!refusal.allowed()) {
+            return refusal.text(item.name());
+        }
+        String reservationRefusal = allocator.socketReservationRefusal(node, item.id(), FluxReservationPreview.Action.SOCKET_ITEM);
+        return reservationRefusal != null ? reservationRefusal : releaseConfirmation.warningForAction(INSTALL_ACTION + node.getId());
     }
 
-    private UseVerdict blockingSocketRefusal(SkillNode node, Item item) {
+    static UseVerdict blockingSocketRefusal(ShipSkillData skillData, SkillNode node, Item item) {
         if (item instanceof WormholeAnchor anchor) {
             UseVerdict anchorRefusal = anchor.socketRefusal();
             if (anchorRefusal.allowed()) {
-                anchorRefusal = WormholeAnchorSocketLimits.refusal(anchor, node.getId(), allocator.data().getSocketedItems());
+                anchorRefusal = WormholeAnchorSocketLimits.refusal(anchor, node.getId(), skillData.getSocketedItems());
             }
             if (!anchorRefusal.allowed()) {
                 return anchorRefusal;
             }
         }
-        return SubroutineSocketLimits.refusal(item, node.getId(), allocator.data().getSocketedItems());
+        return SubroutineSocketLimits.refusal(item, node.getId(), skillData.getSocketedItems());
+    }
+
+    public boolean fitsSocket(SkillNode node, Item item) {
+        return node != null && item != null && NodeSocketable.fits(item, node) && blockingSocketRefusal(allocator.data(), node, item).allowed();
     }
 
     public boolean installInSocket(SkillNode node, Item item) {
         if (isBusy() || node == null || item == null || !NodeSocketable.fits(item, node)
                 || SocketCustody.installations(ShipSkillDataManager.all()).containsKey(item.id())
-                || !blockingSocketRefusal(node, item).allowed()
+                || !blockingSocketRefusal(allocator.data(), node, item).allowed()
+                || refusedForReservation(allocator.socketReservationRefusal(node, item.id(), FluxReservationPreview.Action.SOCKET_ITEM))
                 || !confirmRelease(INSTALL_ACTION, node, planned -> planned.socketItem(node.getId(), item.id()))) {
             return false;
         }
+        return socketChecked(node, item);
+    }
+
+    private boolean socketChecked(SkillNode node, Item item) {
         if (!apply(node, () -> allocator.socketItem(node, item.id()))) {
             return false;
         }
         SkillTreeSounds.socketed();
         feedback.pulse(node);
         return true;
+    }
+
+    public String shipId() {
+        return allocator.shipId();
+    }
+
+    public HeldItemTransfer.Outcome transferIntoSocket(SkillNode node, Item item, HeldItem heldItem, String dockedMarketId) {
+        HeldSocketEditor holder = HeldSocketEditor.of(heldItem);
+        if (isBusy() || node == null || item == null || holder == null) {
+            return HeldItemTransfer.Outcome.of(HeldItemTransfer.Result.FAILED);
+        }
+        return HeldItemTransfer.move(heldItem, item, new HeldItemTransfer.Destination(shipId(), dockedMarketId), new HeldItemTransfer.Slots() {
+            @Override
+            public String targetRefusal(Item incoming) {
+                String refusal = transferRefusal(node, incoming);
+                if (refusal != null) {
+                    return refusal;
+                }
+                String holderRefusal = holder.swapOutReservationRefusal(ItemStore.lookup(allocator.data().getSocketedItem(node.getId())));
+                refusedForReservation(holderRefusal);
+                return holderRefusal;
+            }
+
+            @Override
+            public Item targetOccupant() {
+                return ItemStore.lookup(allocator.data().getSocketedItem(node.getId()));
+            }
+
+            @Override
+            public boolean holderAccepts(Item occupant) {
+                return holder.accepts(occupant);
+            }
+
+            @Override
+            public boolean unequipFromHolder() {
+                return holder.unequip(item);
+            }
+
+            @Override
+            public boolean equipOnTarget(Item incoming) {
+                return socketChecked(node, incoming);
+            }
+
+            @Override
+            public boolean equipOnHolder(Item returning) {
+                return holder.equip(returning);
+            }
+        });
+    }
+
+    private String transferRefusal(SkillNode node, Item item) {
+        if (!isAllocatedSocket(node) || !NodeSocketable.fits(item, node)) {
+            return Translation.msg("ui.socketStorage.transfer.noFit").arg("name", item.name()).text();
+        }
+        UseVerdict refusal = blockingSocketRefusal(allocator.data(), node, item);
+        if (!refusal.allowed()) {
+            return refusal.text(item.name());
+        }
+        String reservationRefusal = allocator.socketReservationRefusal(node, item.id(), FluxReservationPreview.Action.SOCKET_ITEM);
+        if (refusedForReservation(reservationRefusal)) {
+            return reservationRefusal;
+        }
+        if (!confirmRelease(INSTALL_ACTION, node, planned -> planned.socketItem(node.getId(), item.id()))) {
+            return releaseConfirmation.warningForAction(INSTALL_ACTION + node.getId());
+        }
+        return null;
     }
 
     public boolean emptySocket(SkillNode node) {
@@ -997,6 +1106,21 @@ public final class TreeAllocationSession {
         refreshAfterAllocation();
     }
 
+    public String takeReservationRefusal() {
+        return allocator.takePendingRefusal();
+    }
+
+    private void rememberReservationRefusal(AllocationCheck.Verdict verdict) {
+        if (verdict.refusal() == AllocationCheck.Refusal.OVER_RESERVED) {
+            allocator.rememberRefusal(verdict.reservationRefusal());
+        }
+    }
+
+    private boolean refusedForReservation(String refusal) {
+        allocator.rememberRefusal(refusal);
+        return refusal != null;
+    }
+
     public String releaseWarning(SkillNode node) {
         if (node == null) {
             return null;
@@ -1010,6 +1134,19 @@ public final class TreeAllocationSession {
         if (releaseConfirmation.confirm(actionKey)) {
             return true;
         }
+        String warning = releaseWarning(allocator, node, change, () -> snapshot().opCostPerNode());
+        if (warning == null) {
+            return true;
+        }
+        releaseConfirmation.arm(actionKey, node.getId(), warning);
+        if (!INSTALL_ACTION.equals(action)) {
+            SkillTreeSounds.refused();
+        }
+        feedback.pulse(node);
+        return false;
+    }
+
+    static String releaseWarning(NodeAllocator allocator, SkillNode node, Consumer<ShipSkillData> change, IntSupplier opCostPerNode) {
         ShipSkillData skillData = allocator.data();
         Set<String> releasedWithNode = allocator.previewRelease(change);
         Set<String> released = new LinkedHashSet<>(releasedWithNode);
@@ -1021,25 +1158,19 @@ public final class TreeAllocationSession {
         List<String> grantedNodeIds = ShipTreeLinks.grantedNodesBySocket(skillData).getOrDefault(node.getId(), List.of());
         grantedNodeIds.stream().filter(skillData::isGrantFree).forEach(released::remove);
         if (released.isEmpty()) {
-            return true;
+            return null;
         }
         Set<String> releasedOnRequest = new LinkedHashSet<>(releasedWithNode);
         releasedOnRequest.removeAll(released);
         int returnedOpNodes = ShipTrees.opNodesReturnedBy(skillData, releasedWithNode) - ShipTrees.opNodesReturnedBy(skillData, releasedOnRequest);
-        int returnedOp = returnedOpNodes * snapshot().opCostPerNode();
+        int returnedOp = returnedOpNodes * opCostPerNode.getAsInt();
         String warningKey;
         if (holdsRadiusSubroutine(skillData, node)) {
             warningKey = "socketable.doctrine.releaseConfirm";
         } else {
             warningKey = partnerId == null && !grantedNodeIds.isEmpty() ? "subroutine.grant.releaseConfirm" : "socketable.anchor.closeConfirm";
         }
-        String warning = Translation.msg(warningKey).count(released.size()).arg("op", returnedOp).text();
-        releaseConfirmation.arm(actionKey, node.getId(), warning);
-        if (!INSTALL_ACTION.equals(action)) {
-            SkillTreeSounds.refused();
-        }
-        feedback.pulse(node);
-        return false;
+        return Translation.msg(warningKey).count(released.size()).arg("op", returnedOp).text();
     }
 
     private static boolean holdsRadiusSubroutine(ShipSkillData skillData, SkillNode node) {

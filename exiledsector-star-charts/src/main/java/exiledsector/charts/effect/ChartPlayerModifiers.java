@@ -1,7 +1,6 @@
 package exiledsector.charts.effect;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -108,15 +107,7 @@ public final class ChartPlayerModifiers {
     }
 
     static boolean isPlayerFleetMember(FleetMemberAPI member) {
-        CampaignFleetAPI fleet = sourceFleetOf(member);
+        CampaignFleetAPI fleet = ChartFleetMembers.sourceFleetOf(member);
         return fleet != null && fleet.isPlayerFleet();
-    }
-
-    static CampaignFleetAPI sourceFleetOf(FleetMemberAPI member) {
-        if (member == null) {
-            return null;
-        }
-        FleetDataAPI fleetData = member.getFleetDataForStats() != null ? member.getFleetDataForStats() : member.getFleetData();
-        return fleetData == null ? null : fleetData.getFleet();
     }
 }

@@ -13,6 +13,8 @@
     "schematic.tooltip.chartMode": "Star Chart Progress is on in LunaLib settings, so this can't be applied.",
     "schematic.tooltip.storage": "Opening Hull Item Storage or the Hull Upgrades panel moves this from your cargo into storage.",
     "framework.sectionNeeds": "{type} (needs {requirement})",
+    "framework.transfer.locked": "Unlock this ship's {type} section first to install {name}.",
+    "framework.transfer.needs": "{name} needs {requirement} on this ship.",
     "framework.panel.title": "Hull Upgrades",
     "framework.confirm.title": "Apply a {name}?",
     "framework.confirm.body.one": "This ship will have {points} of {max} Hull Upgrade points. The schematic will be consumed. You currently have {count} schematic.",

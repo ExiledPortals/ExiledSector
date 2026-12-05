@@ -3,6 +3,8 @@ package exiledsector.ui.node;
 import exiledsector.skills.AllocationPath;
 import exiledsector.skills.IntegratedNodes;
 import exiledsector.skills.ResearchStationNodes;
+import exiledsector.skills.RespecPlan;
+import exiledsector.skills.ShipDataCache;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;
@@ -41,11 +43,10 @@ final class TemplatePlanner {
     private final Set<String> integrationMarksView = Collections.unmodifiableSet(integrationMarks);
     private NodeAllocator.Snapshot planSnapshot;
     private NodeAllocator.Snapshot planSnapshotLive;
-    private Set<String> planNodeIds = Set.of();
-    private Set<String> plannedOnlyNodeIds = Set.of();
-    private Set<String> grantOnlyNodeIds = Set.of();
-    private int nodeIdsRevision = -1;
-    private NodeAllocator.Snapshot nodeIdsLive;
+    private final ShipDataCache<PlanNodeIds> planNodeIds = new ShipDataCache<>();
+
+    private record PlanNodeIds(Set<String> planned, Set<String> plannedOnly, Set<String> grantOnly) {
+    }
 
     TemplatePlanner(NodeAllocator allocator, Supplier<NodeAllocator.Snapshot> liveSnapshotSupplier) {
         this.allocator = allocator;
@@ -65,7 +66,6 @@ final class TemplatePlanner {
             integrationMarks.addAll(template.integrationMarks());
         }
         planSnapshot = null;
-        nodeIdsRevision = -1;
         planSteps(templateSteps, TemplateBridge.crossesRoots(template, allocator.satisfiedRootId()));
         List<TemplateStep> unplacedSteps = new ArrayList<>();
         for (TemplateStep step : templateSteps) {
@@ -90,10 +90,7 @@ final class TemplatePlanner {
         integrationMarks.clear();
         planSnapshot = null;
         planSnapshotLive = null;
-        nodeIdsLive = null;
-        planNodeIds = Set.of();
-        plannedOnlyNodeIds = Set.of();
-        grantOnlyNodeIds = Set.of();
+        planNodeIds.clear();
     }
 
     String editedTemplateId() {
@@ -118,38 +115,31 @@ final class TemplatePlanner {
     }
 
     Set<String> nodeIds() {
-        refreshNodeIds();
-        return planNodeIds;
+        return planNodeIds().planned();
     }
 
     boolean isPlannedOnly(SkillNode node) {
-        if (planData == null) {
-            return false;
-        }
-        refreshNodeIds();
-        return plannedOnlyNodeIds.contains(node.getId());
+        return planData != null && planNodeIds().plannedOnly().contains(node.getId());
     }
 
     Set<String> plannedOnlyNodeIds() {
-        if (planData == null) {
-            return Set.of();
-        }
-        refreshNodeIds();
-        return plannedOnlyNodeIds;
+        return planData == null ? Set.of() : planNodeIds().plannedOnly();
     }
 
-    private void refreshNodeIds() {
+    private PlanNodeIds planNodeIds() {
         NodeAllocator.Snapshot liveSnapshot = liveSnapshotSupplier.get();
-        if (nodeIdsRevision == planData.revision() && nodeIdsLive == liveSnapshot) {
-            return;
+        if (!planNodeIds.isCurrent(planData, liveSnapshot)) {
+            planNodeIds.store(planData, liveSnapshot, collectPlanNodeIds(liveSnapshot));
         }
-        nodeIdsRevision = planData.revision();
-        nodeIdsLive = liveSnapshot;
-        planNodeIds = Set.copyOf(planData.getAllocatedNodeIds());
-        Set<String> plannedOnly = new HashSet<>(planNodeIds);
+        return planNodeIds.value();
+    }
+
+    private PlanNodeIds collectPlanNodeIds(NodeAllocator.Snapshot liveSnapshot) {
+        Set<String> planned = Set.copyOf(planData.getAllocatedNodeIds());
+        Set<String> plannedOnly = new HashSet<>(planned);
         plannedOnly.removeAll(liveSnapshot.skillData().getAllocatedNodeIds());
-        plannedOnlyNodeIds = Set.copyOf(plannedOnly);
-        grantOnlyNodeIds = ShipTrees.grantOnlyNodeIds(planData, SkillTree.topology(), allocator.satisfiedRootId());
+        Set<String> grantOnly = ShipTrees.grantOnlyNodeIds(planData, SkillTree.topology(), allocator.satisfiedRootId());
+        return new PlanNodeIds(planned, Set.copyOf(plannedOnly), grantOnly);
     }
 
     boolean add(SkillNode node, SkillType option) {
@@ -170,6 +160,23 @@ final class TemplatePlanner {
         return true;
     }
 
+    boolean removeWithDependents(SkillNode node) {
+        if (!isPlannedOnly(node)) {
+            return false;
+        }
+        boolean removedAny = false;
+        for (SkillNode step : RespecPlan.of(planData, SkillTree.topology(), allocator.satisfiedRootId(), node)) {
+            if (!planData.isAllocated(step.getId())) {
+                continue;
+            }
+            if (!remove(step)) {
+                break;
+            }
+            removedAny = true;
+        }
+        return removedAny;
+    }
+
     boolean canToggleIntegrationMark(SkillNode node) {
         if (planData == null) {
             return false;
@@ -177,8 +184,7 @@ final class TemplatePlanner {
         if (integrationMarks.contains(node.getId())) {
             return !planData.isIntegrated(node.getId());
         }
-        refreshNodeIds();
-        return !grantOnlyNodeIds.contains(node.getId()) && !ResearchStationNodes.isStationNode(node) && IntegratedNodes.canIntegrate(planData, node);
+        return !planNodeIds().grantOnly().contains(node.getId()) && !ResearchStationNodes.isStationNode(node) && IntegratedNodes.canIntegrate(planData, node);
     }
 
     boolean toggleIntegrationMark(SkillNode node) {

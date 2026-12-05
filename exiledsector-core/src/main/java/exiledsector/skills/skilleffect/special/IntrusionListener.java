@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.PartDisableWatch;
 import exiledsector.skills.skilleffect.ShipCombatListener;
@@ -78,6 +79,7 @@ public final class IntrusionListener extends ShipCombatListener implements Advan
         if (takeoverCheck.advance(amount)) {
             checkTakeover();
         }
+        refreshOnSotfRequest();
         float scaledAmount = amount * engine.getTimeMult().getModifiedValue();
         for (CyberwarfareCycle cycle : cycles) {
             cycle.tickTargetSearch(amount);
@@ -89,6 +91,21 @@ public final class IntrusionListener extends ShipCombatListener implements Advan
         cycles.removeIf(cycle -> takeover.handsBack(cycle.attack()));
         for (CyberwarfareAttack attack : takeover.takeOver(this::wantsToRun)) {
             cycles.add(new CyberwarfareCycle(attack, ownerShip, magnitude(COOLDOWN_PERCENT_KEY)));
+        }
+    }
+
+    void refreshOnSotfRequest() {
+        boolean runsSotfAttack = false;
+        for (CyberwarfareCycle cycle : cycles) {
+            runsSotfAttack |= CyberwarfareTakeover.SOTF_ATTACKS.contains(cycle.attack());
+        }
+        if (!runsSotfAttack || !CyberwarfareTakeover.consumeCooldownRefresh(ownerShip)) {
+            return;
+        }
+        for (CyberwarfareCycle cycle : cycles) {
+            if (CyberwarfareTakeover.SOTF_ATTACKS.contains(cycle.attack())) {
+                cycle.makeReady();
+            }
         }
     }
 
@@ -231,7 +248,7 @@ public final class IntrusionListener extends ShipCombatListener implements Advan
     }
 
     private void recordHack(ShipAPI target) {
-        float now = Global.getCombatEngine().getTotalElapsedTime(false);
+        float now = LiveCombat.elapsedSeconds();
         hackedAt.values().removeIf(hackTime -> now - hackTime > KILL_RESET_WINDOW_SECONDS);
         hackedAt.put(target, now);
     }
@@ -241,7 +258,7 @@ public final class IntrusionListener extends ShipCombatListener implements Advan
         if (magnitude(KILL_RESET_KEY) <= 0f || hackedAt.isEmpty()) {
             return;
         }
-        float now = Global.getCombatEngine().getTotalElapsedTime(false);
+        float now = LiveCombat.elapsedSeconds();
         for (DestroyedShip destroyed : destroyedShips) {
             Float hackTime = hackedAt.remove(destroyed.wreck());
             if (hackTime != null && now - hackTime <= KILL_RESET_WINDOW_SECONDS) {

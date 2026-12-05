@@ -446,6 +446,10 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
         }
     };
 
+    public static final float TERMINAL_DESCENT_ENTER_HULL_PERCENT = TerminalDescentListener.ENTER_BELOW_HULL_FRACTION * 100f;
+    public static final float TERMINAL_DESCENT_LEAVE_HULL_PERCENT = TerminalDescentListener.LEAVE_ABOVE_HULL_FRACTION * 100f;
+    public static final int DISPLACER_FAILSAFE_DISTANCE = Math.round(DisplacerFailsafeListener.DISPLACE_DISTANCE);
+
     private final EffectBacking backing;
 
     DefenseSkillEffect() {

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.skills.tags.WeaponKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class NpcRelevanceTest {
 
     private static final ShipProfile BALLISTIC_FRIGATE =
-            new ShipProfile(HullSize.FRIGATE, ShieldType.FRONT, 0, Set.of(WeaponKind.BALLISTIC), false, 0f, false);
+            ShipProfileFixture.of(HullSize.FRIGATE, ShieldType.FRONT).weaponKinds(Set.of(WeaponKind.BALLISTIC)).build();
 
     @Test
     void focusMultipliesTheShipsOwnTagWeights() {
@@ -54,8 +55,8 @@ class NpcRelevanceTest {
 
     @Test
     void relevanceFavoursTheShipsOwnShieldType() {
-        ShipProfile omniFrigate = new ShipProfile(HullSize.FRIGATE, ShieldType.OMNI, 0, Set.of(WeaponKind.BALLISTIC), false, 0f, false);
-        ShipProfile shieldlessFrigate = new ShipProfile(HullSize.FRIGATE, ShieldType.NONE, 0, Set.of(WeaponKind.BALLISTIC), false, 0f, false);
+        ShipProfile omniFrigate = ShipProfileFixture.of(HullSize.FRIGATE, ShieldType.OMNI).weaponKinds(Set.of(WeaponKind.BALLISTIC)).build();
+        ShipProfile shieldlessFrigate = ShipProfileFixture.of(HullSize.FRIGATE, ShieldType.NONE).weaponKinds(Set.of(WeaponKind.BALLISTIC)).build();
         NpcRelevance front = NpcRelevance.of(BALLISTIC_FRIGATE, Set.of());
         NpcRelevance omni = NpcRelevance.of(omniFrigate, Set.of());
         NpcRelevance shieldless = NpcRelevance.of(shieldlessFrigate, Set.of());
@@ -68,8 +69,10 @@ class NpcRelevanceTest {
 
     @Test
     void lightlyArmouredHullsRarelyChaseArmour() {
-        ShipProfile lightFrigate = new ShipProfile(HullSize.FRIGATE, ShieldType.FRONT, 0, Set.of(WeaponKind.ENERGY), false, 100f, false);
-        ShipProfile midFrigate = new ShipProfile(HullSize.FRIGATE, ShieldType.FRONT, 0, Set.of(WeaponKind.ENERGY), false, 200f, false);
+        ShipProfile lightFrigate = ShipProfileFixture.of(HullSize.FRIGATE, ShieldType.FRONT).weaponKinds(Set.of(WeaponKind.ENERGY)).baseArmor(100f)
+                .build();
+        ShipProfile midFrigate = ShipProfileFixture.of(HullSize.FRIGATE, ShieldType.FRONT).weaponKinds(Set.of(WeaponKind.ENERGY)).baseArmor(200f)
+                .build();
 
         assertEquals(NpcRelevance.LIGHT_ARMOUR_WEIGHT, NpcRelevance.of(lightFrigate, Set.of()).of(List.of("armour")), 0.001f);
         assertTrue(NpcRelevance.of(midFrigate, Set.of()).of(List.of("armour")) > NpcRelevance.LIGHT_ARMOUR_WEIGHT);

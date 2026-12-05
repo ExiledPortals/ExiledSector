@@ -1,6 +1,7 @@
 package exiledsector.items.subroutine;
 
 import exiledsector.ModCsv;
+import exiledsector.data.CsvRows;
 import exiledsector.items.ItemDataIntegrity;
 import exiledsector.items.ItemDataRules;
 import exiledsector.items.ItemEffects;
@@ -30,7 +31,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static exiledsector.items.ItemDataIntegrity.ENTRY_SEPARATOR;
 import static exiledsector.items.ItemDataIntegrity.FIRST_DATA_LINE;
 
 public final class SubroutineDataRules implements ItemDataRules {
@@ -118,7 +118,7 @@ public final class SubroutineDataRules implements ItemDataRules {
             }
             return;
         }
-        if (!"true".equalsIgnoreCase(ModCsv.text(row, "unique"))) {
+        if (!ModCsv.isTrue(row, "unique")) {
             integrity.error(file, line, definitionId + " is a " + SubroutineKind.UNIQUE.id() + " subroutine, so unique must be true");
         }
         if (!radiusText.isEmpty() && RadiusSize.byDataKeyOrNull(radiusText) == null) {
@@ -131,14 +131,10 @@ public final class SubroutineDataRules implements ItemDataRules {
 
     private static int checkUniqueLines(ItemDataIntegrity integrity, String file, int line, String definitionId, String linesText) {
         List<ItemDataIntegrity.ModifierRow> listed = new ArrayList<>();
-        for (String entryText : linesText.split(ENTRY_SEPARATOR)) {
-            String trimmed = entryText.trim();
-            if (trimmed.isEmpty()) {
-                continue;
-            }
-            ItemDataIntegrity.ModifierRow lineRow = ItemModifiers.isReference(trimmed)
-                    ? referencedUniqueLine(integrity, file, line, definitionId, trimmed)
-                    : inlineUniqueLine(integrity, file, line, definitionId, trimmed);
+        for (String entryText : CsvRows.entries(linesText)) {
+            ItemDataIntegrity.ModifierRow lineRow = ItemModifiers.isReference(entryText)
+                    ? referencedUniqueLine(integrity, file, line, definitionId, entryText)
+                    : inlineUniqueLine(integrity, file, line, definitionId, entryText);
             if (lineRow != null) {
                 integrity.checkRepeats(file, line, definitionId, lineRow, listed);
                 listed.add(lineRow);
@@ -194,10 +190,6 @@ public final class SubroutineDataRules implements ItemDataRules {
                 }
                 return;
             }
-            String nodeCountProblem = ModspecCaches.nodeCountProblem(definitionId, ModCsv.text(row, ModspecCaches.NODE_COUNT_CHANCES_COLUMN));
-            if (nodeCountProblem != null) {
-                integrity.error(file, line, nodeCountProblem);
-            }
             checkCacheChances(integrity, file, line, definitionId, row);
             checkCachePool(integrity, file, line, definitionId, ModspecCaches.nodeIds(ModCsv.text(row, ModspecCaches.EXCLUDED_NODES_COLUMN)),
                     treeNodes);
@@ -209,8 +201,18 @@ public final class SubroutineDataRules implements ItemDataRules {
         String salvageChance = ModCsv.text(row, ModspecCaches.SALVAGE_CHANCE_COLUMN);
         integrity.checkChance(file, line, definitionId, "drop chance", dropChance);
         integrity.checkChance(file, line, definitionId, "salvage chance", salvageChance);
+        checkCorruptNodeChance(integrity, file, line, definitionId, "corrupt node chance", ModCsv.text(row, ModspecCaches.CORRUPT_NODE_CHANCE_COLUMN));
+        checkCorruptNodeChance(integrity, file, line, definitionId, "twice corrupt node chance",
+                ModCsv.text(row, ModspecCaches.TWICE_CORRUPT_NODE_CHANCE_COLUMN));
         if (isZeroChance(dropChance) && isZeroChance(salvageChance)) {
             integrity.warning(file, line, definitionId + " has no drop chance and no salvage chance, so it never drops");
+        }
+    }
+
+    private static void checkCorruptNodeChance(ItemDataIntegrity integrity, String file, int line, String definitionId, String label, String chanceText) {
+        integrity.checkChance(file, line, definitionId, label, chanceText);
+        if (!isZeroChance(chanceText) && Float.parseFloat(chanceText) > 1f) {
+            integrity.error(file, line, definitionId + " has a " + label + " of " + chanceText + "; it must be 1 or less");
         }
     }
 
@@ -235,7 +237,7 @@ public final class SubroutineDataRules implements ItemDataRules {
                 integrity.error(file, line, definitionId + " excludes " + excludedNodeId + ", which is not a notable");
             }
         }
-        ModspecCaches.CacheBase base = new ModspecCaches.CacheBase(definitionId, excludedNodeIds, List.of(), 0f, 0f);
+        ModspecCaches.CacheBase base = new ModspecCaches.CacheBase(definitionId, excludedNodeIds, 0f, 0f, 0f, 0f);
         if (ModspecCaches.candidateNodeIds(base, treeNodes.values()).isEmpty()) {
             integrity.error(file, line, definitionId + " has no notable left to roll");
         }
@@ -303,22 +305,18 @@ public final class SubroutineDataRules implements ItemDataRules {
 
     private static int checkDoctrineModifiers(ItemDataIntegrity integrity, String file, int line, String definitionId, String modifiersText) {
         List<ItemDataIntegrity.ModifierRow> pool = new ArrayList<>();
-        for (String entryText : modifiersText.split(ENTRY_SEPARATOR)) {
-            String trimmed = entryText.trim();
-            if (trimmed.isEmpty()) {
+        for (String entryText : CsvRows.entries(modifiersText)) {
+            if (!ItemModifiers.isReference(entryText)) {
+                integrity.error(file, line, definitionId + " lists \"" + entryText + "\" inline; reference a modifier as @ID or @ID:weight");
                 continue;
             }
-            if (!ItemModifiers.isReference(trimmed)) {
-                integrity.error(file, line, definitionId + " lists \"" + trimmed + "\" inline; reference a modifier as @ID or @ID:weight");
-                continue;
-            }
-            ModifierReference reference = ModifierReference.parse(trimmed);
+            ModifierReference reference = ModifierReference.parse(entryText);
             if (!reference.hasShape(true, false)) {
-                integrity.error(file, line, definitionId + " entry \"" + trimmed + "\" is not @ID or @ID:weight");
+                integrity.error(file, line, definitionId + " entry \"" + entryText + "\" is not @ID or @ID:weight");
                 continue;
             }
             if (reference.weightText() != null) {
-                integrity.checkWeight(file, line, definitionId, trimmed, reference.weightText());
+                integrity.checkWeight(file, line, definitionId, entryText, reference.weightText());
             }
             ItemDataIntegrity.ModifierRow modifier = integrity.referencedModifier(file, line, definitionId, reference.id(), ModifierSlot.PREFIX,
                     ModifierScope.DOCTRINE);

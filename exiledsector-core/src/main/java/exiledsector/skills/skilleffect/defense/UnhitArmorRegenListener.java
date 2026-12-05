@@ -122,36 +122,7 @@ final class UnhitArmorRegenListener extends ShipCombatListener implements Advanc
     }
 
     static float mend(ArmorGridAPI grid, float[][] cellSecondsUnhit, float perCell, float budget) {
-        if (!(perCell > 0f) || !(budget > 0f)) {
-            return 0f;
-        }
-        float maxArmorInCell = grid.getMaxArmorInCell();
-        float wanted = 0f;
-        for (int x = 0; x < cellSecondsUnhit.length; x++) {
-            for (int y = 0; y < cellSecondsUnhit[x].length; y++) {
-                wanted += cellRepair(grid, cellSecondsUnhit, x, y, maxArmorInCell, perCell);
-            }
-        }
-        if (!(wanted > 0f)) {
-            return 0f;
-        }
-        float share = Math.min(1f, budget / wanted);
-        for (int x = 0; x < cellSecondsUnhit.length; x++) {
-            for (int y = 0; y < cellSecondsUnhit[x].length; y++) {
-                float repair = cellRepair(grid, cellSecondsUnhit, x, y, maxArmorInCell, perCell);
-                if (repair > 0f) {
-                    grid.setArmorValue(x, y, grid.getArmorValue(x, y) + repair * share);
-                }
-            }
-        }
-        return wanted * share;
-    }
-
-    private static float cellRepair(ArmorGridAPI grid, float[][] cellSecondsUnhit, int x, int y, float maxArmorInCell, float perCell) {
-        if (cellSecondsUnhit[x][y] < UNHIT_SECONDS) {
-            return 0f;
-        }
-        return Math.max(0f, Math.min(perCell, maxArmorInCell - grid.getArmorValue(x, y)));
+        return ArmorCells.restore(grid, perCell, budget, (x, y) -> cellSecondsUnhit[x][y] >= UNHIT_SECONDS);
     }
 
     private float fluxRoom() {

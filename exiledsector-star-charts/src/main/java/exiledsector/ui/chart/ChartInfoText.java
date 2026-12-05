@@ -3,6 +3,7 @@ package exiledsector.ui.chart;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.atlas.AtlasNames;
 import exiledsector.charts.content.ChartFactions;
+import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.loot.ChartLootTotals;
 import exiledsector.charts.objective.ChartObjectiveIntel;
 import exiledsector.charts.run.ChartRun;
@@ -29,14 +30,15 @@ final class ChartInfoText {
                    List<StyledText> rewardLines, List<SlottedLine> modifierLines) {
     }
 
-    record Key(String runId, boolean objectiveComplete, List<String> anomalyIds) {
+    record Key(String runId, boolean objectiveComplete, List<String> anomalyIds, ChartGenContext rewardContext) {
 
         static Key of(ChartRun run) {
-            return new Key(run.runId(), run.isObjectiveComplete(), List.copyOf(run.anomalyIds()));
+            return new Key(run.runId(), run.isObjectiveComplete(), List.copyOf(run.anomalyIds()), ChartRunEffects.contextOf(run));
         }
 
         boolean matches(ChartRun run) {
-            return runId.equals(run.runId()) && objectiveComplete == run.isObjectiveComplete() && anomalyIds.equals(run.anomalyIds());
+            return runId.equals(run.runId()) && objectiveComplete == run.isObjectiveComplete() && anomalyIds.equals(run.anomalyIds())
+                    && rewardContext == ChartRunEffects.contextOf(run);
         }
     }
 

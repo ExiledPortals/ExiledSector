@@ -54,7 +54,8 @@ record FleetHullVisuals(float centerX, float centerY, List<EngineFlame> flames, 
 
     private static HullFile hullFile(ShipHullSpecAPI hullSpec) {
         for (String hullId : HullIds.ownThenBase(hullSpec)) {
-            HullFile hullFile = HULL_FILES_BY_ID.computeIfAbsent(hullId, FleetHullVisuals::readHullFile);
+            HullFile hullFile = HULL_FILES_BY_ID.computeIfAbsent(hullId,
+                    id -> readHullFile(id, id.equals(hullSpec.getHullId()) ? hullSpec : loadedHullSpec(id)));
             if (hullFile != HullFile.MISSING) {
                 return hullFile;
             }
@@ -62,8 +63,38 @@ record FleetHullVisuals(float centerX, float centerY, List<EngineFlame> flames, 
         return HullFile.MISSING;
     }
 
-    private static HullFile readHullFile(String hullId) {
-        String path = HULL_FILE_FOLDER + hullId + HULL_FILE_SUFFIX;
+    private static HullFile readHullFile(String hullId, ShipHullSpecAPI hullSpec) {
+        String namedPath = HULL_FILE_FOLDER + hullId + HULL_FILE_SUFFIX;
+        String storedPath = shipFilePath(hullSpec);
+        if (storedPath != null && !storedPath.equals(namedPath)) {
+            HullFile hullFile = readHullFileAt(storedPath);
+            if (hullFile != HullFile.MISSING) {
+                return hullFile;
+            }
+        }
+        return readHullFileAt(namedPath);
+    }
+
+    private static ShipHullSpecAPI loadedHullSpec(String hullId) {
+        try {
+            return Global.getSettings().getHullSpec(hullId);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    static String shipFilePath(ShipHullSpecAPI hullSpec) {
+        try {
+            if (UiReflection.call(hullSpec, "getShipFilePath") instanceof String path && path.endsWith(HULL_FILE_SUFFIX)) {
+                return path.replace('\\', '/');
+            }
+        } catch (Throwable e) {
+            LOG.debug("Couldn't read the hull file path of " + hullSpec.getHullId() + ": " + e.getMessage());
+        }
+        return null;
+    }
+
+    private static HullFile readHullFileAt(String path) {
         JSONObject hullJson;
         long startNanos = System.nanoTime();
         try {

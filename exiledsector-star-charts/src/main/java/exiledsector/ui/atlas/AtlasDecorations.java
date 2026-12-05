@@ -141,7 +141,7 @@ final class AtlasDecorations {
             float spin = decoration.spin() * (random.nextFloat() * 2f - 1f);
             placed.add(new Piece(decoration, sprite, random.nextInt(decoration.columns() * decoration.rows()),
                     spot[0] + (float) Math.cos(angle) * distance, spot[1] + (float) Math.sin(angle) * distance, size, random.nextFloat() * 360f,
-                    spin, random.nextFloat() * (float) (Math.PI * 2.0), decoration.drift() * AtlasMapCanvas.CELL_PIXELS,
+                    spin, random.nextFloat() * HoloShapes.TWO_PI, decoration.drift() * AtlasMapCanvas.CELL_PIXELS,
                     spotDepth + PIECE_DEPTH_SPREAD * (random.nextFloat() * 2f - 1f)));
         }
     }
@@ -276,15 +276,15 @@ final class AtlasDecorations {
     }
 
     private static float beat(Piece piece) {
-        return piece.driftPhase() / (float) (Math.PI * 2.0);
+        return piece.driftPhase() / HoloShapes.TWO_PI;
     }
 
     private float driftedX(Piece piece) {
-        return piece.x() + (float) Math.cos(elapsedSeconds * DRIFT_FREQUENCY * (float) (Math.PI * 2.0) + piece.driftPhase()) * piece.driftRadius();
+        return piece.x() + (float) Math.cos(elapsedSeconds * DRIFT_FREQUENCY * HoloShapes.TWO_PI + piece.driftPhase()) * piece.driftRadius();
     }
 
     private float driftedY(Piece piece) {
-        return piece.y() + (float) Math.sin(elapsedSeconds * DRIFT_FREQUENCY * (float) (Math.PI * 2.0) + piece.driftPhase()) * piece.driftRadius();
+        return piece.y() + (float) Math.sin(elapsedSeconds * DRIFT_FREQUENCY * HoloShapes.TWO_PI + piece.driftPhase()) * piece.driftRadius();
     }
 
     private static void corner(float x, float y, float localX, float localY, float cos, float sin, float texX, float texY) {

@@ -31,7 +31,7 @@ public final class ShipDestructionWatch extends BaseEveryFrameCombatPlugin {
         }
 
         public boolean wasEnemyShipOf(ShipAPI ship) {
-            return !wreck.isFighter() && wreck.getParentStation() == null && wasHostileTo(ship);
+            return CombatQueries.isWholeShip(wreck) && wasHostileTo(ship);
         }
     }
 

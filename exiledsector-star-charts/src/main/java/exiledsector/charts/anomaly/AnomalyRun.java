@@ -33,7 +33,7 @@ public record AnomalyRun(ChartRun run, StarSystemAPI system) {
 
     public static AnomalyRun live(SectorAPI sector) {
         ChartRun run = ChartRuns.live();
-        StarSystemAPI system = run == null || sector == null ? null : sector.getStarSystem(run.systemId());
+        StarSystemAPI system = run == null || sector == null ? null : run.system(sector);
         return system == null ? null : new AnomalyRun(run, system);
     }
 

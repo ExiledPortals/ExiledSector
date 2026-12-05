@@ -43,7 +43,7 @@ public final class EffectTotals {
     public static EffectTotals of(List<EffectContribution> treeContributions, float bonusScale, StatBaseline baseline,
                                   DiminishingReturns.Config diminishing) {
         List<EffectContribution> contributions = BallisticEnergyMirror.withMirroredBonuses(
-                AffinitySteps.withSteppedBonuses(SocketedItemScaling.withScaledItems(treeContributions)));
+                AffinitySteps.withSteppedBonuses(SocketedItemScaling.withScaledItems(NotableEffectScaling.withScaledNotables(treeContributions))));
         NpcBonusScaling scaling = NpcBonusScaling.of(bonusScale, contributions);
         List<EffectContribution> scaledContributions = new ArrayList<>();
         for (EffectContribution contribution : contributions) {
@@ -56,29 +56,22 @@ public final class EffectTotals {
         Map<SkillEffect, Float> diminishingRatios = DiminishingReturns.ratios(diminishing, baseline, permanentSums(scaledContributions));
         List<EffectContribution> resolvedContributions = new ArrayList<>();
         Map<Duration, Map<SkillEffect, Float>> totalsByDuration = new LinkedHashMap<>();
-        Map<SkillEffect, List<Float>> separateMultipliers = new LinkedHashMap<>();
         for (EffectContribution scaled : scaledContributions) {
             Duration duration = new Duration(scaled.temporarySeconds());
             Map<SkillEffect, Float> durationTotals = totalsByDuration.computeIfAbsent(duration, key -> new LinkedHashMap<>());
             List<SkillTypeEffect> effects = PERMANENT.equals(duration) ? diminished(scaled.effects(), diminishingRatios) : scaled.effects();
             resolvedContributions.add(scaled.withEffects(effects));
             for (SkillTypeEffect effect : effects) {
-                if (PERMANENT.equals(duration) && scaled.separateMultipliers() && effect.effect().isMultiplicative()) {
-                    separateMultipliers.computeIfAbsent(effect.effect(), key -> new ArrayList<>()).add(effect.magnitude());
-                    continue;
-                }
-                boolean compounds = !PERMANENT.equals(duration) && effect.effect().isMultiplicative();
-                durationTotals.merge(effect.effect(), effect.magnitude(), compounds ? EffectTotals::compounded : Float::sum);
+                durationTotals.merge(effect.effect(), effect.magnitude(), (total, magnitude) -> combined(effect.effect(), total, magnitude));
             }
         }
-        Map<SkillEffect, Float> pooledTotals = permanentTotals(totalsByDuration.getOrDefault(PERMANENT, Map.of()));
+        Map<SkillEffect, Float> permanentTotals = permanentTotals(totalsByDuration.getOrDefault(PERMANENT, Map.of()));
         Map<SkillEffect, Float> pooledMultipliers = new LinkedHashMap<>();
-        pooledTotals.forEach((effect, total) -> {
+        permanentTotals.forEach((effect, total) -> {
             if (effect.isMultiplicative()) {
                 pooledMultipliers.put(effect, total);
             }
         });
-        Map<SkillEffect, Float> permanentTotals = withSeparateMultipliers(pooledTotals, separateMultipliers);
         List<DamageTakenCaps.Cap> reachedCaps = DamageTakenCaps.reachedBy(permanentTotals);
         List<Group> groups = new ArrayList<>();
         totalsByDuration.forEach((duration, durationTotals) -> groups.add(PERMANENT.equals(duration)
@@ -130,19 +123,8 @@ public final class EffectTotals {
         return totals;
     }
 
-    private static Map<SkillEffect, Float> withSeparateMultipliers(Map<SkillEffect, Float> pooledTotals, Map<SkillEffect, List<Float>> separateMultipliers) {
-        if (separateMultipliers.isEmpty()) {
-            return pooledTotals;
-        }
-        Map<SkillEffect, Float> totals = new LinkedHashMap<>(pooledTotals);
-        separateMultipliers.forEach((effect, magnitudes) -> {
-            float total = totals.getOrDefault(effect, 0f);
-            for (float magnitude : magnitudes) {
-                total = compounded(total, SkillEffect.addedMultiplier(magnitude));
-            }
-            totals.put(effect, total);
-        });
-        return totals;
+    public static float combined(SkillEffect effect, float firstMagnitude, float secondMagnitude) {
+        return effect.isMultiplicative() ? compounded(firstMagnitude, secondMagnitude) : firstMagnitude + secondMagnitude;
     }
 
     static float compounded(float firstMultiplier, float secondMultiplier) {

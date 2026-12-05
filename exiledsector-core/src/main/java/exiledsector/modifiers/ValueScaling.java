@@ -1,6 +1,7 @@
 package exiledsector.modifiers;
 
 import exiledsector.skills.ShipHullSizes;
+import exiledsector.skills.skilleffect.render.Fade;
 
 import java.util.List;
 
@@ -103,7 +104,7 @@ public sealed interface ValueScaling permits ValueScaling.Unscaled, ValueScaling
             int lowStep = Math.round(low * stepsPerUnit);
             int groupSteps = Math.round(high * stepsPerUnit) - lowStep + 1;
             int rollPositions = Math.round(ModifierLine.TIER_ROLL_POSITIONS) + 1;
-            int position = Math.round(Math.max(0f, Math.min(1f, rollFraction)) * ModifierLine.TIER_ROLL_POSITIONS);
+            int position = Math.round(Fade.unit(rollFraction) * ModifierLine.TIER_ROLL_POSITIONS);
             int step = Math.min(groupSteps - 1, position * groupSteps / rollPositions);
             return (lowStep + step) / stepsPerUnit + 0f;
         }

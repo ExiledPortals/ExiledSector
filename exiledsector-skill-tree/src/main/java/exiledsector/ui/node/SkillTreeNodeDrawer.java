@@ -34,7 +34,6 @@ import java.util.List;
 import java.util.Random;
 
 import static exiledsector.ui.node.NodeMetrics.ICON_INSET_RATIO;
-import static exiledsector.ui.node.NodeMetrics.NODE_SIZE;
 import static exiledsector.ui.node.NodeMetrics.donutRadius;
 
 public final class SkillTreeNodeDrawer {
@@ -156,7 +155,7 @@ public final class SkillTreeNodeDrawer {
 
         boolean choosing = rootChoice.phase() == StartingRootChoice.Phase.CHOOSING;
         for (SkillNode node : SkillTree.topology().roots()) {
-            renderRootNode(node, viewport, alphaMult, allocation, rootChoice, choosing);
+            renderRootNode(node, viewport, alphaMult * layers.focus().alphaFor(node), allocation, rootChoice, choosing);
         }
         beams.flush();
 
@@ -177,7 +176,7 @@ public final class SkillTreeNodeDrawer {
         float zoom = viewport.zoom();
         float nodeX = viewport.screenX(node.getOffsetX());
         float nodeY = viewport.screenY(node.getOffsetY());
-        float footprintSize = NODE_SIZE * zoom * tier.getSizeMultiplier();
+        float footprintSize = NodeMetrics.footprintSize(tier, zoom);
         boolean integrated = skillData.isIntegrated(node.getId());
         float integrationHoldProgress = session.integrationHoldProgress(node);
         float blueprintRadii = integrated ? 0f : blueprintRadii(node);
@@ -209,7 +208,7 @@ public final class SkillTreeNodeDrawer {
         float socketAlpha = nodeAlpha * (1f - wormholeMorph);
         float socketSize = footprintSize * (1f - SOCKET_COLLAPSE_SHARE * wormholeMorph);
         if (wormholeMorph > 0f) {
-            float wormholeSize = NODE_SIZE * zoom * SkillTier.WORMHOLE_EXIT.getSizeMultiplier()
+            float wormholeSize = NodeMetrics.footprintSize(SkillTier.WORMHOLE_EXIT, zoom)
                     * (SOCKET_WORMHOLE_START_SCALE + (1f - SOCKET_WORMHOLE_START_SCALE) * wormholeMorph);
             ringRenderer.drawSocketWormhole(nodeX, nodeY, wormholeSize, nodeAlpha * wormholeMorph, node.getId(),
                     socketWormholes.exit(node.getId()), socketWormholes.openness(node.getId()));
@@ -264,7 +263,7 @@ public final class SkillTreeNodeDrawer {
         float zoom = viewport.zoom();
         float nodeX = viewport.screenX(rootChoice.offsetX(node));
         float nodeY = viewport.screenY(rootChoice.offsetY(node));
-        float footprintSize = NODE_SIZE * zoom * SkillTier.ROOT.getSizeMultiplier();
+        float footprintSize = NodeMetrics.footprintSize(SkillTier.ROOT, zoom);
         float reach = Math.max(ringRenderer.reach(footprintSize, node), rootCircuitRenderer.reachRadius(donutRadius(footprintSize)));
         if (!viewport.isVisible(nodeX, nodeY, reach)) {
             return;
@@ -346,7 +345,7 @@ public final class SkillTreeNodeDrawer {
         if (centre == null) {
             return null;
         }
-        float footprintSize = NODE_SIZE * layers.viewportFor(node).zoom() * node.getType().getTier().getSizeMultiplier();
+        float footprintSize = NodeMetrics.footprintSize(node.getType().getTier(), layers.viewportFor(node).zoom());
         return new ScreenRect(centre.x - footprintSize / 2f, centre.y - footprintSize / 2f, footprintSize, footprintSize);
     }
 
@@ -411,7 +410,7 @@ public final class SkillTreeNodeDrawer {
         } else if (layers.station().isStation(node)) {
             halfSize = layers.station().stationHitHalfSize(viewport.zoom());
         } else {
-            halfSize = NODE_SIZE * viewport.zoom() * node.getType().getTier().getSizeMultiplier() / 2f;
+            halfSize = NodeMetrics.footprintSize(node.getType().getTier(), viewport.zoom()) / 2f;
         }
         return Math.abs(screenX - nodeX) <= halfSize && Math.abs(screenY - nodeY) <= halfSize;
     }
@@ -425,7 +424,7 @@ public final class SkillTreeNodeDrawer {
                 continue;
             }
             TreeViewport viewport = layers.viewportFor(socket);
-            float halfSize = NODE_SIZE * viewport.zoom() * SkillTier.SOCKET.getSizeMultiplier() / 2f;
+            float halfSize = NodeMetrics.footprintSize(SkillTier.SOCKET, viewport.zoom()) / 2f;
             if (Math.abs(screenX - viewport.screenX(socket.getOffsetX())) <= halfSize
                     && Math.abs(screenY - viewport.screenY(socket.getOffsetY())) <= halfSize) {
                 return socket;

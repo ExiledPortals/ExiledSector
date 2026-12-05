@@ -3,6 +3,7 @@ package exiledsector.charts.officer.turn;
 import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.AtlasModifier;
 import exiledsector.charts.officer.reward.CarriedItem;
+import exiledsector.skills.skilleffect.Chance;
 
 import java.util.List;
 import java.util.Random;
@@ -43,7 +44,7 @@ public record OfficerBoons(float trophyDuplicationPercent, float scavengeDuplica
     static CarriedItem duplicated(CarriedItem item, float chancePercent, Random random) {
         int duplicates = 0;
         for (int entry = 0; entry < item.baseCount(); entry++) {
-            if (random.nextFloat() * 100f < chancePercent) {
+            if (Chance.roll(random, chancePercent)) {
                 duplicates++;
             }
         }

@@ -24,6 +24,8 @@ final class BeamCrits {
     private final DoubleSupplier clock;
     private final Map<WeaponAPI, BurstRoll> burstRolls = new IdentityHashMap<>();
     private final Map<WeaponAPI, ContinuousRoll> continuousRolls = new IdentityHashMap<>();
+    private final Map<WeaponAPI, Object> splinteredRolls = new IdentityHashMap<>();
+    private final Map<WeaponAPI, Object> reloadedRolls = new IdentityHashMap<>();
 
     BeamCrits(Random random, DoubleSupplier clock) {
         this.random = random;
@@ -32,6 +34,23 @@ final class BeamCrits {
 
     float critShare(BeamAPI beam, WeaponAPI weapon, float chancePercent, boolean lucky) {
         return weapon.isBurstBeam() ? burstShare(beam, weapon, chancePercent, lucky) : continuousShare(weapon, chancePercent, lucky);
+    }
+
+    boolean claimSplinter(WeaponAPI weapon) {
+        return claimOncePerRoll(splinteredRolls, weapon);
+    }
+
+    boolean claimReload(WeaponAPI weapon) {
+        return claimOncePerRoll(reloadedRolls, weapon);
+    }
+
+    private boolean claimOncePerRoll(Map<WeaponAPI, Object> claimedRolls, WeaponAPI weapon) {
+        Object currentRoll = weapon.isBurstBeam() ? burstRolls.get(weapon) : continuousRolls.get(weapon);
+        if (currentRoll == null || claimedRolls.get(weapon) == currentRoll) {
+            return false;
+        }
+        claimedRolls.put(weapon, currentRoll);
+        return true;
     }
 
     private float burstShare(BeamAPI beam, WeaponAPI weapon, float chancePercent, boolean lucky) {

@@ -1,6 +1,5 @@
 package exiledsector.items.crafting;
 
-import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemStore;
@@ -36,15 +35,6 @@ public final class StarChartCrafting {
             CANNOT_USE);
 
     public record Used(Item result, Item selectedAfter) {
-    }
-
-    public static String usedNoticeKey(CraftingMaterialFamily craftingItem) {
-        return craftingItem.createsCopy() ? "chart.ui.craftingItem.copied" : "chart.ui.craftingItem.used";
-    }
-
-    public static String usedNotice(CraftingMaterialFamily craftingItem, String nameBefore, Used used) {
-        return Translation.msg(usedNoticeKey(craftingItem)).arg("craftingItem", MaterialItems.displayName(craftingItem.itemId()))
-                .arg("before", nameBefore).arg("name", used.result().name()).text();
     }
 
     private StarChartCrafting() {

@@ -104,8 +104,8 @@ public final class PlayerTreePower {
 
     private static int allocatedBesidesRoot(ShipSkillData shipData) {
         String startingRoot = ShipTrees.resolveStartingRootId(shipData);
-        int allocated = shipData.getAllocatedNodeIds().size();
-        return startingRoot != null && shipData.getAllocatedNodeIds().contains(startingRoot) ? allocated - 1 : allocated;
+        int allocated = ShipTrees.usedNodeSlots(shipData);
+        return startingRoot != null && shipData.isAllocated(startingRoot) ? allocated - 1 : allocated;
     }
 
     public static float average(List<Integer> shipPowers) {

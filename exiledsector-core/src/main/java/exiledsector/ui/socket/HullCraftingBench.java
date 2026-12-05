@@ -5,14 +5,11 @@ import exiledsector.ExiledSector;
 import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.i18n.StyledText;
-import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemNature;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.UseVerdict;
-import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
@@ -23,7 +20,6 @@ import exiledsector.items.custody.SocketCustody;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -152,26 +148,16 @@ public final class HullCraftingBench implements BenchModeSupport {
 
     @Override
     public Use use(CraftingMaterialFamily craftingItem, Item loaded, ItemStore store, CraftingMaterials materials, Random random,
-                   Predicate<ItemDefinition> allowedUniques, Set<CraftingInhibitor> inhibitors, String nameBefore) {
+                   Predicate<ItemDefinition> allowedUniques, Set<CraftingInhibitor> inhibitors) {
         Item result = ItemCrafting.use(craftingItem, loaded, materials, store, random, allowedUniques, inhibitors);
         if (result == null) {
             return null;
         }
-        String notice = Translation.msg(usedNoticeKey(craftingItem, result.corruption(), ItemNature.of(result.kind())))
-                .arg("before", nameBefore).arg("name", result.name()).text();
         SocketCustody.markHostsChanged(result);
-        if (craftingItem.mayChangeDefinition() && SocketCustody.unsocketIfMisfit(result)) {
-            String movedNotice = Translation.msg("ui.craftingBench.notice.movedToStorage").arg("name", result.name()).arg("type", result.kindName()).text();
-            notice = Translation.msg("format.sentences").arg("a", notice).arg("b", movedNotice).text();
+        if (craftingItem.mayChangeDefinition()) {
+            SocketCustody.unsocketIfMisfit(result);
         }
-        return new Use(result, craftingItem.createsCopy() ? loaded : result, notice);
-    }
-
-    static String usedNoticeKey(CraftingMaterialFamily craftingItem, CorruptionOutcome outcome, ItemNature nature) {
-        if (craftingItem == Nanoswarm.CORRUPTION && outcome != null) {
-            return "ui.craftingBench.notice.corrupted." + outcome.name().toLowerCase(Locale.ROOT) + "." + nature.name().toLowerCase(Locale.ROOT);
-        }
-        return craftingItem.usedNoticeKey(nature);
+        return new Use(result, craftingItem.createsCopy() ? loaded : result);
     }
 
     @Override

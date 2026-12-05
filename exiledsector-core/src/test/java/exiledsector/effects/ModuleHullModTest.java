@@ -127,6 +127,21 @@ class ModuleHullModTest {
     }
 
     @Test
+    void fightersLaunchedByAModuleGetItsSharedTotals() {
+        ShipVariantAPI moduleVariant = ModuleVariants.linkedModule("parent");
+        ShipAPI module = mock(ShipAPI.class);
+        MutableShipStatsAPI stats = moduleStats(moduleVariant);
+        when(module.getMutableStats()).thenReturn(stats);
+        when(module.getVariant()).thenReturn(moduleVariant);
+        ShipAPI fighter = mock(ShipAPI.class);
+        SkillEffect fighterArmor = effect("FIGHTER_ARMOR", false);
+
+        ModuleHullMod.applyToFighter(fighter, module, List.of(source(Map.of(fighterArmor, 20f))));
+
+        verify(fighterArmor).applyToFighterSpawnedByShip(fighter, module, PREFIX + "FIGHTER_ARMOR", 20f);
+    }
+
+    @Test
     void afterCreationDamageReshapersAttachFirstAndFinalDamageReadersLast() {
         ShipVariantAPI moduleVariant = ModuleVariants.linkedModule("parent");
         ShipAPI module = mock(ShipAPI.class);

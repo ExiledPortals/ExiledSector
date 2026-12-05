@@ -124,7 +124,7 @@ public final class TexturedQuadBatch implements AutoCloseable {
     }
 
     public void meshVertex(float spriteFractionX, float spriteFractionY, float x, float y) {
-        backend.texCoord(textureLeft + (textureRight - textureLeft) * spriteFractionX, textureBottom + (textureTop - textureBottom) * spriteFractionY);
+        backend.texCoord(Fade.lerp(textureLeft, textureRight, spriteFractionX), Fade.lerp(textureBottom, textureTop, spriteFractionY));
         backend.vertex(x, y);
     }
 

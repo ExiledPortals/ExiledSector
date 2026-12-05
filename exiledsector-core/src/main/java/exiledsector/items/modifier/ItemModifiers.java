@@ -38,7 +38,6 @@ public final class ItemModifiers {
     public static final String EXCLUSIVE_GROUPS_COLUMN = "exclusive_groups";
     public static final String TAGS_COLUMN = "tags";
     public static final String TAGLESS = "none";
-    private static final String LINE_SEPARATOR = ";";
     private static final Logger LOG = Logger.getLogger(ItemModifiers.class);
     private static final AtomicReference<Catalogue> LOADED = new AtomicReference<>(Catalogue.EMPTY);
     private static final AtomicReference<Catalogue> SHIP_ITEM_PART = new AtomicReference<>(Catalogue.EMPTY);
@@ -145,11 +144,7 @@ public final class ItemModifiers {
 
     static Set<String> parseExclusiveGroups(String modifierId, String groupsText) {
         Set<String> groups = new LinkedHashSet<>();
-        for (String groupText : groupsText.split(LINE_SEPARATOR)) {
-            String group = groupText.trim();
-            if (group.isEmpty()) {
-                continue;
-            }
+        for (String group : CsvRows.entries(groupsText)) {
             if (!ID_PATTERN.matcher(group).matches()) {
                 throw new IllegalArgumentException(modifierId + " lists exclusive group \"" + group + "\"; it must be letters, digits and underscores");
             }
@@ -191,14 +186,10 @@ public final class ItemModifiers {
 
     public static Set<ModifierScope> parseScopes(String modifierId, String itemTypesText) {
         Set<ModifierScope> scopes = EnumSet.noneOf(ModifierScope.class);
-        for (String scopeText : itemTypesText.split(LINE_SEPARATOR)) {
-            String trimmed = scopeText.trim();
-            if (trimmed.isEmpty()) {
-                continue;
-            }
-            ModifierScope scope = ModifierScope.byIdOrNull(trimmed);
+        for (String scopeText : CsvRows.entries(itemTypesText)) {
+            ModifierScope scope = ModifierScope.byIdOrNull(scopeText);
             if (scope == null) {
-                throw new IllegalArgumentException(modifierId + " lists item type \"" + trimmed + "\"; expected " + ModifierScope.ids());
+                throw new IllegalArgumentException(modifierId + " lists item type \"" + scopeText + "\"; expected " + ModifierScope.ids());
             }
             scopes.add(scope);
         }
@@ -226,14 +217,10 @@ public final class ItemModifiers {
 
     private static List<ModifierLine> parseLines(String modifierId, ModifierSlot slot, ModifierEffects effects, String linesText) {
         List<ModifierLine> lines = new ArrayList<>();
-        for (String lineText : linesText.split(LINE_SEPARATOR)) {
-            String trimmed = lineText.trim();
-            if (trimmed.isEmpty()) {
-                continue;
-            }
-            ModifierLine.Parsed parsed = ModifierLine.parse(trimmed);
+        for (String lineText : CsvRows.entries(linesText)) {
+            ModifierLine.Parsed parsed = ModifierLine.parse(lineText);
             if (parsed.trailingField() != null) {
-                throw new IllegalArgumentException(modifierId + " line \"" + trimmed + "\" has a weight; weights belong on the pool entry");
+                throw new IllegalArgumentException(modifierId + " line \"" + lineText + "\" has a weight; weights belong on the pool entry");
             }
             if (slot == ModifierSlot.IMPLICIT && parsed.line().scalesWithHullSize()) {
                 throw new IllegalArgumentException(modifierId + " is an implicit, so " + parsed.line().effectName() + " must roll a min:max range");

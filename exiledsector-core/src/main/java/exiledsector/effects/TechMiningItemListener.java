@@ -54,7 +54,7 @@ public class TechMiningItemListener implements EconomyTickListener {
             }
             MemoryAPI marketMemory = market.getMemoryWithoutUpdate();
             int minedMonths = monthsMined(marketMemory, techMining, decay);
-            Random random = Seeds.random(sector.getSeedString() + "|" + market.getId() + "|" + minedMonths);
+            Random random = Seeds.forSector(sector, market.getId() + "|" + minedMonths);
             String dropSite = minedMonths == 0 ? SalvageSiteDrops.TECH_MINING_FIRST_FIND : SalvageSiteDrops.TECH_MINING_MONTHLY;
             float chanceMult = minedMonths == 0 ? 1f : (float) Math.pow(decay, minedMonths - 1);
             Loot siteLoot = LootSources.rollSite(sector, dropSite, random, LootMultipliers.of(chanceMult));

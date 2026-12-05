@@ -2,12 +2,12 @@ package exiledsector.ui.node;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.skills.ShipFacts;
 import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.skills.AllocationCheck;
 import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.NodeGrants;
+import exiledsector.skills.ShipFactsFixture;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
@@ -111,7 +111,7 @@ class GrantMarkersTest {
 
     private NodeAllocator.Snapshot snapshotOf(ShipSkillData data) {
         NodeEligibility.Context eligibility = NodeEligibility.Context.of(data,
-                new ShipFacts(HullSize.CRUISER, ShieldType.FRONT, false, 0f, hullModId -> false), null);
+                ShipFactsFixture.of(HullSize.CRUISER, ShieldType.FRONT).build(), null);
         AllocationCheck gate = new AllocationCheck(data, topology, "root", new AllocationCheck.Budget(100, 1, 100), eligibility);
         return new NodeAllocator.Snapshot(data, null, 0, Set.of(), Set.of(), gate, null);
     }

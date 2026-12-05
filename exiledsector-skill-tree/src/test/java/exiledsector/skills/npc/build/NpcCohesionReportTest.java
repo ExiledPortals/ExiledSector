@@ -11,8 +11,6 @@ import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcGoalTier;
 import exiledsector.skills.npc.scoring.NpcMomentum;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
-import exiledsector.skills.npc.ship.NpcFreedOp;
-import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.tags.ThemeTags;
 import org.junit.jupiter.api.AfterAll;
@@ -125,8 +123,8 @@ class NpcCohesionReportTest {
         for (int buildIndex = 0; buildIndex < BUILDS_PER_ARCHETYPE; buildIndex++) {
             String faction = factions.get(buildIndex % factions.size());
             String personality = PERSONALITIES.get(buildIndex % PERSONALITIES.size());
-            NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(new NpcBuildRequest(archetype.profile(), null, faction, NpcHullMods.NONE,
-                    NpcFreedOp.NONE, NODE_COUNT, NpcTestAnchors.idFor(faction))).withPersonality(personality),
+            NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(NpcBuildRequestFixture.of(archetype.profile(), NODE_COUNT)
+                    .factionVolume(faction).factionAnchorItemId(NpcTestAnchors.idFor(faction)).build()).withPersonality(personality),
                     new Random(archetype.name().hashCode() * 31L + buildIndex));
             NpcRole role = build.roleId() == null ? null : NpcRoles.byId(build.roleId());
             String roleId = build.roleId() == null ? "none" : build.roleId();

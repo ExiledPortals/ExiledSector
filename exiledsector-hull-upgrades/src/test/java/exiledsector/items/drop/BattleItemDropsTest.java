@@ -126,6 +126,14 @@ class BattleItemDropsTest {
     }
 
     @Test
+    void anEliteFleetsItemQuantityScalesItsHullItemsButNotItsSchematics() {
+        FleetLoss elite = new FleetLoss(1000f, 1f, 0f, rules(ItemChances.BASE, true), 1.5f);
+
+        assertEquals(Map.of(BattleItemDrops.Drop.MODS_1, 6, BattleItemDrops.Drop.MODS_2, 3, BattleItemDrops.Drop.REFIT_SCHEMATIC, 1),
+                counts(plan(battle(elite))));
+    }
+
+    @Test
     void thePlayersHullItemQuantityScalesTheHullItemsButNotTheSchematics() {
         try (MockedStatic<FoundItemQuantity> found = Mockito.mockStatic(FoundItemQuantity.class)) {
             found.when(() -> FoundItemQuantity.nodePercent(DropType.HULL_ITEM)).thenReturn(100f);

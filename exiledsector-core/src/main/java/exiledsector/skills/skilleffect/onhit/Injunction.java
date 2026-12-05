@@ -2,11 +2,10 @@ package exiledsector.skills.skilleffect.onhit;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import exiledsector.skills.skilleffect.ExpiringStacks;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
+import exiledsector.skills.skilleffect.TimedGrantListener;
 
-final class Injunction implements AdvanceableListener {
+final class Injunction extends TimedGrantListener<Injunction.Slowdown> {
 
     static final int MAX_STACKS = 10;
     static final float STACK_SECONDS = 10f;
@@ -20,15 +19,13 @@ final class Injunction implements AdvanceableListener {
         }
     }
 
-    private final ShipAPI debuffedShip;
-    private final ExpiringStacks<Slowdown> slowdownStacks = new ExpiringStacks<>(MAX_STACKS, STACK_SECONDS);
     private float clockSeconds;
     private float nextStackAtSeconds;
     private float appliedRechargeSlowdownPercent;
     private float appliedVentSlowdownPercent;
 
     Injunction(ShipAPI debuffedShip) {
-        this.debuffedShip = debuffedShip;
+        super(debuffedShip);
     }
 
     static void inflict(ShipAPI target, Slowdown slowdown) {
@@ -40,15 +37,23 @@ final class Injunction implements AdvanceableListener {
     }
 
     int stacks() {
-        return slowdownStacks.size();
+        return grants().size();
     }
 
     float rechargeSlowdownPercent() {
-        return slowdownStacks.sum(Slowdown::rechargePercent);
+        float total = 0f;
+        for (Slowdown stack : grants()) {
+            total += stack.rechargePercent();
+        }
+        return total;
     }
 
     float ventSlowdownPercent() {
-        return slowdownStacks.sum(Slowdown::ventPercent);
+        float total = 0f;
+        for (Slowdown stack : grants()) {
+            total += stack.ventPercent();
+        }
+        return total;
     }
 
     void gain(Slowdown slowdown) {
@@ -56,22 +61,21 @@ final class Injunction implements AdvanceableListener {
             return;
         }
         nextStackAtSeconds = clockSeconds + SECONDS_BETWEEN_STACKS;
-        slowdownStacks.add(clockSeconds, slowdown);
-        applyIfChanged();
+        if (stacks() >= MAX_STACKS) {
+            dropOldestGrant();
+        }
+        grant(slowdown, STACK_SECONDS);
     }
 
     @Override
     public void advance(float amount) {
         clockSeconds += amount;
-        slowdownStacks.dropExpired(clockSeconds);
-        applyIfChanged();
-        if (slowdownStacks.isEmpty()) {
-            debuffedShip.removeListener(this);
-        }
+        super.advance(amount);
     }
 
-    private void applyIfChanged() {
-        MutableShipStatsAPI stats = debuffedShip.getMutableStats();
+    @Override
+    protected void grantsChanged() {
+        MutableShipStatsAPI stats = grantedShip.getMutableStats();
         float rechargeSlowdownPercent = rechargeSlowdownPercent();
         if (rechargeSlowdownPercent != appliedRechargeSlowdownPercent) {
             appliedRechargeSlowdownPercent = rechargeSlowdownPercent;

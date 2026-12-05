@@ -75,7 +75,7 @@ The zh_CN catalogue was drafted by Claude and still needs review by a native spe
 | Common / Rare / Unique | 普通 / 稀有 / 独特 | Hull item rarities |
 | Nanite Feedstock / disassemble | 纳米原料 / 拆解 | What disassembling a hull item gives |
 | Crafting Bench | 制作台 | The panel for growing materials and modifying hull items and Star Charts |
-| Augmentation / Tuning / Fundamental / Reshaping / Metamorph / Immutable / Annulment / Corrupted Nanoswarm | 增幅 / 调校 / 本源 / 重塑 / 变形 / 恒固 / 废除 / 腐化纳米群 | Crafting materials that change a hull item's modifiers |
+| Augmentation / Tuning / Fundamental / Reshaping / Metamorph / Immutable / Annulment / Unshackled Nanoswarm | 增幅 / 调校 / 本源 / 重塑 / 变形 / 恒固 / 废除 / 解缚纳米群 | Crafting materials that change a hull item's modifiers |
 | Adaptive Reforge / Biome Graft | 适应重铸 / 星域嫁接 | Infused crafts that add a biome (星域) modifier to a hull item |
 | Biome Infusion / Abyssal Infusion | 星域注入 / 深渊注入 | Derelict Forge and Abyssal Research Complex programs that add a biome modifier |
 | Threat- / Shroud- / Phase-infused Feedstock / infused craft | 威胁 / 幽影 / 相位灌注原料 / 灌注制作 | Supply Convoy cargo spent on infused crafts |

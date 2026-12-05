@@ -1,6 +1,5 @@
 package exiledsector.charts.officer.scar;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
@@ -11,6 +10,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.input.InputEventAPI;
+import exiledsector.PlayerFleet;
 import exiledsector.charts.effect.ChartCombatPlugins;
 import exiledsector.compat.FirstFailureLog;
 import org.apache.log4j.Logger;
@@ -59,7 +59,7 @@ public class ScarCombatPlugin extends BaseEveryFrameCombatPlugin {
         if (context != null && context.getOtherFleet() != null) {
             fleets.add(context.getOtherFleet());
         }
-        CampaignFleetAPI playerFleet = Global.getSector() == null ? null : Global.getSector().getPlayerFleet();
+        CampaignFleetAPI playerFleet = PlayerFleet.orNull();
         BattleAPI battle = playerFleet == null ? null : playerFleet.getBattle();
         if (battle != null && battle.getNonPlayerSide() != null) {
             fleets.addAll(battle.getNonPlayerSide());

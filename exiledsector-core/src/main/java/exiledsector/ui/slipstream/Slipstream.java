@@ -107,8 +107,8 @@ public final class Slipstream {
 
     public void advance(float amount) {
         float scroll = SCROLL_REPEATS_PER_SECOND * amount;
-        middleLayerScroll = wrapped(middleLayerScroll + scroll * MIDDLE_LAYER_SCROLL);
-        topLayerScroll = wrapped(topLayerScroll + scroll * TOP_LAYER_SCROLL);
+        middleLayerScroll = Fade.cycle(middleLayerScroll + scroll * MIDDLE_LAYER_SCROLL, 1f);
+        topLayerScroll = Fade.cycle(topLayerScroll + scroll * TOP_LAYER_SCROLL, 1f);
         float widenPerSecond = baseWidth * WIDEN_SHARE_PER_SECOND;
         for (StreamSegment segment : segments) {
             segment.advance(amount, widenPerSecond, SEGMENT_FADE_IN_SECONDS);
@@ -235,9 +235,5 @@ public final class Slipstream {
             order[i] = range <= 0f ? 0f : (order[i] - minimum) / range;
         }
         return order;
-    }
-
-    private static float wrapped(float scroll) {
-        return scroll - (float) Math.floor(scroll);
     }
 }

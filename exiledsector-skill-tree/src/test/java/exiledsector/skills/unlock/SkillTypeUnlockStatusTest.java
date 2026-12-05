@@ -112,6 +112,23 @@ class SkillTypeUnlockStatusTest {
     }
 
     @Test
+    void aNodeBlueprintLocksTheNodeUntilThePlayerLearnsIt() {
+        SkillType type = typeWithConditions(UnlockCondition.blueprint(BlueprintCategory.NODE, "rationing"));
+
+        assertTrue(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
+        when(sectorMemory.getBoolean("$exiledSector_nodeBlueprint_rationing")).thenReturn(true);
+        assertFalse(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
+    }
+
+    @Test
+    void aNodeBlueprintNeverChecksHullModKnowledge() {
+        SkillType type = typeWithConditions(UnlockCondition.blueprint(BlueprintCategory.NODE, "rationing"));
+        when(playerCharacter.knowsHullMod("rationing")).thenReturn(true);
+
+        assertTrue(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
+    }
+
+    @Test
     void aBlueprintFromAModThatIsNotInstalledNeverLocks() {
         SettingsAPI settings = mock(SettingsAPI.class);
         when(settings.getHullModSpec("escort_package")).thenReturn(mock(HullModSpecAPI.class));

@@ -1,10 +1,9 @@
 package exiledsector.charts.wormhole;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.CampaignUIAPI;
-import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
+import exiledsector.CurrentDialog;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.run.ChartRunActions;
 import exiledsector.charts.run.ChartRunActions.OpenResult;
@@ -40,13 +39,8 @@ public final class WormholeOpenCheck {
     }
 
     public static Blocker replacingRun(SectorAPI sector, ItemStore store, Item chart) {
-        return evaluate(chart, store, StarChartSettings.noColony(), sector == null ? null : sector.getPlayerFleet(), dialogTarget(sector));
-    }
-
-    static SectorEntityToken dialogTarget(SectorAPI sector) {
-        CampaignUIAPI campaignUi = sector == null ? null : sector.getCampaignUI();
-        InteractionDialogAPI dialog = campaignUi == null ? null : campaignUi.getCurrentInteractionDialog();
-        return dialog == null ? null : dialog.getInteractionTarget();
+        return evaluate(chart, store, StarChartSettings.noColony(), sector == null ? null : sector.getPlayerFleet(),
+                CurrentDialog.targetOrNull(sector));
     }
 
     public static Blocker evaluate(Item chart, ItemStore store, boolean openAnywhere, CampaignFleetAPI playerFleet) {

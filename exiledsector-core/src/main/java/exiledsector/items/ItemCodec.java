@@ -40,6 +40,7 @@ public final class ItemCodec {
     private static final String TIER_KEY = "t";
     private static final String QUANTITY_KEY = "q";
     private static final String CORRUPTED_KEY = "c";
+    private static final String TWICE_CORRUPTED_KEY = "c2";
     private static final String IMPLICITS_KEY = "i";
     private static final String MIRRORED_KEY = "m";
     private static final String IMMUTABLE_FLAG = "i";
@@ -169,7 +170,7 @@ public final class ItemCodec {
             modifiers.add(modifier);
         }
         ItemDefinition definition = ItemDefinitions.get(definitionId);
-        return definition == null ? modifiers : definition.withCurrentIds(modifiers);
+        return definition == null ? modifiers : definition.withAddedFixedLines(definition.withCurrentIds(modifiers));
     }
 
     private static RolledModifier decodeModifier(String entry) {
@@ -267,6 +268,9 @@ public final class ItemCodec {
         if (traits.corruption() != null) {
             json.put(CORRUPTED_KEY, traits.corruption().name());
         }
+        if (traits.twiceCorruption() != null) {
+            json.put(TWICE_CORRUPTED_KEY, traits.twiceCorruption().name());
+        }
         if (traits.implicits() != null) {
             json.put(IMPLICITS_KEY, modifiers(traits.implicits()));
         }
@@ -276,16 +280,21 @@ public final class ItemCodec {
     }
 
     private static ItemTraits traits(JSONObject json, String definitionId) throws JSONException {
-        if (!json.has(TIER_KEY) && !json.has(QUANTITY_KEY) && !json.has(CORRUPTED_KEY) && !json.has(IMPLICITS_KEY) && !json.has(MIRRORED_KEY)) {
+        if (!json.has(TIER_KEY) && !json.has(QUANTITY_KEY) && !json.has(CORRUPTED_KEY) && !json.has(IMPLICITS_KEY) && !json.has(MIRRORED_KEY)
+                && !json.has(TWICE_CORRUPTED_KEY)) {
             return null;
         }
         List<RolledModifier> implicits = json.has(IMPLICITS_KEY) ? decodeModifiers(json.getString(IMPLICITS_KEY), definitionId) : null;
         return new ItemTraits(json.optInt(TIER_KEY, ItemTraits.LOWEST_TIER), json.optInt(QUANTITY_KEY, 0), corruption(json), implicits,
-                json.optBoolean(MIRRORED_KEY, false));
+                json.optBoolean(MIRRORED_KEY, false), corruption(json, TWICE_CORRUPTED_KEY));
     }
 
     private static CorruptionOutcome corruption(JSONObject json) {
-        return EnumKeys.byId(CorruptionOutcome.values(), CorruptionOutcome::name, json.optString(CORRUPTED_KEY, ""));
+        return corruption(json, CORRUPTED_KEY);
+    }
+
+    private static CorruptionOutcome corruption(JSONObject json, String key) {
+        return EnumKeys.byId(CorruptionOutcome.values(), CorruptionOutcome::name, json.optString(key, ""));
     }
 
     private static FrozenName frozenName(JSONObject json) {

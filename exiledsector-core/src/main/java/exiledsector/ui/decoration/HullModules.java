@@ -17,6 +17,7 @@ import org.lwjgl.util.vector.Vector2f;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -62,22 +63,27 @@ final class HullModules {
     }
 
     static HullModules of(ShipVariantAPI variant) {
+        Map<String, HullModule> modulesBySlot = bySlot(variant);
+        return modulesBySlot.isEmpty() ? NONE : of(new ArrayList<>(modulesBySlot.values()));
+    }
+
+    static Map<String, HullModule> bySlot(ShipVariantAPI variant) {
         Map<String, String> stationModules = variant == null ? null : variant.getStationModules();
         if (stationModules == null || stationModules.isEmpty() || variant.getHullSpec() == null) {
-            return NONE;
+            return Map.of();
         }
         ShipHullSpecAPI parentHull = variant.getHullSpec();
         float parentSizeNum = Misc.getSizeNum(parentHull.getHullSize());
-        List<HullModule> modules = new ArrayList<>(stationModules.size());
+        Map<String, HullModule> modulesBySlot = new LinkedHashMap<>();
         for (Map.Entry<String, String> stationModule : stationModules.entrySet()) {
             WeaponSlotAPI slot = parentHull.getWeaponSlotAPI(stationModule.getKey());
             ShipVariantAPI moduleVariant = moduleVariant(variant, stationModule.getKey(), stationModule.getValue());
             HullModule module = slot == null || moduleVariant == null ? null : module(slot, moduleVariant.getHullSpec(), parentSizeNum);
             if (module != null) {
-                modules.add(module);
+                modulesBySlot.put(stationModule.getKey(), module);
             }
         }
-        return of(modules);
+        return modulesBySlot;
     }
 
     private static HullModule module(WeaponSlotAPI slot, ShipHullSpecAPI moduleHull, float parentSizeNum) {
@@ -95,6 +101,11 @@ final class HullModules {
         return HullModule.attached(spritePath, texture.getWidth(), texture.getHeight(), visuals.centerX(), visuals.centerY(), slotLocation.x,
                 slotLocation.y, slot.getAngle(), anchor == null ? 0f : anchor.x, anchor == null ? 0f : anchor.y, sizeNum, underParent,
                 HullEngines.of(visuals));
+    }
+
+    static ShipVariantAPI moduleVariant(ShipVariantAPI variant, String slotId) {
+        Map<String, String> stationModules = variant == null ? null : variant.getStationModules();
+        return stationModules == null ? null : moduleVariant(variant, slotId, stationModules.get(slotId));
     }
 
     private static ShipVariantAPI moduleVariant(ShipVariantAPI variant, String slotId, String variantId) {

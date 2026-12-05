@@ -1,9 +1,6 @@
 package exiledsector.compat;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.CampaignUIAPI;
-import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
@@ -11,6 +8,7 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShieldSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.CurrentDialog;
 import exiledsector.PlayerFleet;
 import exiledsector.skills.skilleffect.shipsystem.ShipSystemSwap;
 
@@ -21,7 +19,7 @@ import java.util.function.Predicate;
 public final class SecretsOfTheFrontierCompat {
 
     public static final String MOD_ID = "secretsofthefrontier";
-    public static final List<String> TESTED_VERSIONS = List.of("0.15.1");
+    public static final List<String> TESTED_VERSIONS = List.of("0.15.1", "0.15.3a");
     public static final CompatTarget TARGET = new CompatTarget("Secrets of the Frontier", List.of(MOD_ID), TESTED_VERSIONS,
             SecretsOfTheFrontierCompat::missingFeatures);
     static final String FLASHBACK_ENCOUNTER_CLASS = "data.scripts.campaign.plugins.amemory.SotfAMemoryFEContext";
@@ -69,18 +67,11 @@ public final class SecretsOfTheFrontierCompat {
     }
 
     public static boolean inFlashbackEncounter() {
-        SectorAPI sector = Global.getSector();
-        CampaignUIAPI campaignUI = sector == null ? null : sector.getCampaignUI();
-        InteractionDialogAPI dialog = campaignUI == null ? null : campaignUI.getCurrentInteractionDialog();
-        return dialog != null && dialog.getPlugin() != null && isFlashbackEncounter(dialog.getPlugin().getContext());
+        return isFlashbackEncounter(CurrentDialog.pluginContextOrNull());
     }
 
     public static boolean playerHasSierra() {
-        CampaignFleetAPI playerFleet = PlayerFleet.orNull();
-        if (playerFleet == null || playerFleet.getFleetData() == null) {
-            return false;
-        }
-        for (FleetMemberAPI member : playerFleet.getFleetData().getMembersListCopy()) {
+        for (FleetMemberAPI member : PlayerFleet.members()) {
             ShipVariantAPI variant = member.getVariant();
             if (variant != null && variant.hasHullMod(SIERRAS_CONCORD_HULL_MOD_ID) && !variant.hasTag(INERT_TAG)) {
                 return true;

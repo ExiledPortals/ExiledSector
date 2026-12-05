@@ -13,6 +13,8 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemStore;
 import exiledsector.items.hull.ShipSection;
+import exiledsector.items.custody.HeldItem;
+import exiledsector.items.custody.HeldItemTransfer;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.skills.ShipSections;
 import exiledsector.ui.decoration.InspectedShip;
@@ -26,6 +28,7 @@ import exiledsector.ui.socket.HullUpgradePanel;
 import exiledsector.ui.socket.PatternShipPortraits;
 import exiledsector.ui.socket.ItemStoragePanel;
 import exiledsector.ui.socket.CraftingBench;
+import exiledsector.ui.socket.HeldItemText;
 import exiledsector.ui.socket.SocketPanelPlacement;
 import exiledsector.ui.socket.SocketPanelTab;
 import exiledsector.ui.socket.StoragePlacement;
@@ -54,6 +57,9 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             SocketPanelTab.HULL_PATTERNS);
     private static final float BAY_BACKDROP_ALPHA = 0.8f;
     private static final int TUTORIAL_SETTLE_FRAMES = 2;
+    private static final float OVER_RESERVED_MARGIN = 16f;
+    private static final float OVER_RESERVED_MAX_TEXT_WIDTH = 620f;
+    private static final float OVER_RESERVED_WIDTH_SHARE = 0.8f;
 
     private final BaseRefitButton refitButton;
     private RefitScreenLayout layout;
@@ -88,6 +94,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
     private float mouseX;
     private float mouseY;
     private HullItemsLevelNotice levelNotice;
+    private final OverReservedBanner overReservedBanner = new OverReservedBanner(new OverReservedPlacement());
     private final TutorialOverlay tutorial = new TutorialOverlay(TutorialsSeen.standard(), this::tutorialFocusHeld);
     private TutorialPanel tutorialPanel;
     private HullItemsTutorialButton tutorialButton;
@@ -124,6 +131,8 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
 
     private void startEditing() {
         sectionEditor = new SectionEditor(member, variant, refitButton);
+        overReservedBanner.forgetWarning();
+        storage.offerTransfersTo(sectionEditor.shipId(), heldItem -> null);
         sectionsDisplay = new SectionsDisplay(hostPanel, sectionEditor);
         patternEditor = new PatternEditor(member, sectionEditor);
         sectionsDisplay.refreshIfChanged();
@@ -207,7 +216,9 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             storage.refresh(sectionEditor.revision());
         }
         bayDim = Fade.step(bayDim, bay != null, amount / OPEN_SECONDS);
-        sectionsDisplay.advance(amount, mouseX, mouseY, contentLevel >= 0.5f && !pointerOverPanel && bay == null && tutorial.pointerReaches(mouseX, mouseY));
+        overReservedBanner.update(amount, sectionEditor.takeRefusal(), sectionEditor.revision(), member, variant);
+        sectionsDisplay.advance(amount, mouseX, mouseY, contentLevel >= 0.5f && !pointerOverPanel && bay == null && tutorial.pointerReaches(mouseX, mouseY)
+                && !overReservedBanner.contains(mouseX, mouseY));
         advanceTutorial();
         tutorialButton.advance(layout, contentLevel > 0f && bay == null && levelNotice == null && !fade.closing(), fade.fullyOpen() && !tutorial.isRunning(),
                 mouseX, mouseY);
@@ -222,6 +233,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             if (levelNotice != null) {
                 levelNotice.dispose();
             }
+            overReservedBanner.dispose();
             refitButton.closePanel();
         }
     }
@@ -442,12 +454,32 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             return;
         }
         if (storage.target() != null) {
-            if (!sectionEditor.installInSection(storage.target(), item)) {
+            if (storage.offered(item)) {
+                transferInto(storage.target(), item);
+            } else if (!sectionEditor.installInSection(storage.target(), item)) {
                 SkillTreeSounds.refused();
             }
             return;
         }
         storage.startPlacing(item);
+    }
+
+    private void transferInto(ShipSection section, Item item) {
+        HeldItem heldItem = storage.heldItem(item);
+        HeldItemTransfer.Outcome outcome = SectionTransfer.intoSection(sectionEditor, section, item, heldItem, storage.dockedMarketId());
+        String text = HeldItemText.outcome(outcome, item, heldItem);
+        if (!outcome.result().moved()) {
+            SkillTreeSounds.refused();
+            if (text != null && storage.isOpen()) {
+                storage.panel().showRefusal(text);
+            }
+            return;
+        }
+        storage.stopPlacing();
+        storage.refresh(sectionEditor.revision());
+        if (text != null && storage.isOpen()) {
+            storage.panel().showNotice(text);
+        }
     }
 
     private String placingHint(Item item) {
@@ -500,6 +532,9 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             close();
             return;
         }
+        if (overReservedBanner.contains(x, y)) {
+            return;
+        }
         int sectionIndex = sectionIndexAt(x, y);
         if (patternsPanel != null) {
             if (sectionIndex >= 0) {
@@ -514,6 +549,10 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
         }
         ShipSection section = sectionsDisplay.sections().get(sectionIndex).section();
         Item placingItem = storage.placingItem();
+        if (placingItem != null && storage.offered(placingItem)) {
+            transferInto(section, placingItem);
+            return;
+        }
         if (placingItem != null) {
             if (HullItem.fits(placingItem, section) && sectionEditor.installInSection(section, placingItem)) {
                 storage.stopPlacing();
@@ -528,7 +567,8 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
     }
 
     private int sectionIndexAt(float x, float y) {
-        boolean sectionsLive = contentLevel >= 0.5f && bay == null && (!storage.isOpen() || !storage.panel().isCraftingBenchOpen());
+        boolean sectionsLive = contentLevel >= 0.5f && bay == null && (!storage.isOpen() || !storage.panel().isCraftingBenchOpen())
+                && !overReservedBanner.contains(x, y);
         return sectionsLive ? sectionsDisplay.sectionAt(x, y) : -1;
     }
 
@@ -662,6 +702,31 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
         if (hostPanel != null && levelNotice != null && bay == null) {
             levelNotice.draw(layout, alphaMult * Fade.smooth(contentLevel));
         }
+        if (hostPanel != null && bay == null) {
+            overReservedBanner.render(alphaMult * Fade.smooth(contentLevel));
+        }
+    }
+
+    private float shipAreaLeft() {
+        return screenLayout.panelLeft() + screenLayout.panelWidth() + HullItemsLayout.SECTION_BAND_MARGIN;
+    }
+
+    private final class OverReservedPlacement implements OverReservedBanner.Placement {
+
+        @Override
+        public float centreX() {
+            return (shipAreaLeft() + frameRight()) / 2f;
+        }
+
+        @Override
+        public float top() {
+            return layout.frameY() + layout.frameHeight() - OVER_RESERVED_MARGIN;
+        }
+
+        @Override
+        public float maxTextWidth() {
+            return Math.min(OVER_RESERVED_MAX_TEXT_WIDTH, (frameRight() - shipAreaLeft()) * OVER_RESERVED_WIDTH_SHARE);
+        }
     }
 
     private final class TutorialScreen implements HullItemsTutorialScreen {
@@ -673,7 +738,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
 
         @Override
         public ScreenRect shipBounds() {
-            float shipAreaLeft = screenLayout.panelLeft() + screenLayout.panelWidth() + HullItemsLayout.SECTION_BAND_MARGIN;
+            float shipAreaLeft = shipAreaLeft();
             return new ScreenRect(shipAreaLeft, layout.frameY(), frameRight() - shipAreaLeft, layout.frameHeight());
         }
 

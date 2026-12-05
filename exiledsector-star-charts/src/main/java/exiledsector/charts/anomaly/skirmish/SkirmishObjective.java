@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.CurrentDialog;
 import exiledsector.charts.anomaly.AnomalyState;
 import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.atlas.AtlasState;
@@ -55,7 +56,7 @@ public final class SkirmishObjective {
 
     public static SkirmishProgress reconcile(SectorAPI sector, ChartRun run, StarSystemAPI system) {
         SkirmishFlagships flagships = SkirmishFlagships.of(run);
-        if (flagships == null || system == null || inDialog(sector)) {
+        if (flagships == null || system == null || CurrentDialog.isOpen(sector)) {
             return SkirmishProgress.NONE;
         }
         SkirmishProgress progress = SkirmishProgress.NONE;
@@ -117,9 +118,5 @@ public final class SkirmishObjective {
             }
         }
         return false;
-    }
-
-    private static boolean inDialog(SectorAPI sector) {
-        return sector.getCampaignUI() != null && sector.getCampaignUI().getCurrentInteractionDialog() != null;
     }
 }

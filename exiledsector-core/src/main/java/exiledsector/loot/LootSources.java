@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.PlayerFleet;
 import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;
@@ -34,6 +35,14 @@ public final class LootSources {
 
     public static FleetLootRules fleetLootRules(CampaignFleetAPI fleet) {
         return SOURCES.firstOr(source -> source.fleetLootRules(fleet), FleetLootRules.LEVEL_SCALED);
+    }
+
+    public static float itemQuantityMult(CampaignFleetAPI sourceFleet, FleetMemberAPI member) {
+        float mult = 1f;
+        for (LootSource source : SOURCES.all()) {
+            mult *= source.itemQuantityMult(sourceFleet, member);
+        }
+        return mult;
     }
 
     public static LootMultipliers lootMultipliersFor(SectorEntityToken site) {

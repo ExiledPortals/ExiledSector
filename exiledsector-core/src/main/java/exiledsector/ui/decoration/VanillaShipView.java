@@ -74,6 +74,10 @@ final class VanillaShipView {
     }
 
     boolean draw(float pivotX, float pivotY, float screenScale, float facingDeg, float alpha) {
+        return draw(pivotX, pivotY, screenScale, facingDeg, alpha, Color.WHITE);
+    }
+
+    boolean draw(float pivotX, float pivotY, float screenScale, float facingDeg, float alpha, Color tint) {
         if (unavailable || handles == null) {
             return false;
         }
@@ -89,7 +93,7 @@ final class VanillaShipView {
                 float scale = screenScale / VANILLA_FIT_SCALE;
                 GL11.glScalef(scale, scale, 1f);
                 GL11.glTranslatef(imageOffsetX, imageOffsetY, 0f);
-                handles.render().invoke(view, -DRAW_BOX / 2f, -DRAW_BOX / 2f, DRAW_BOX, DRAW_BOX, alpha, Color.WHITE, false);
+                handles.render().invoke(view, -DRAW_BOX / 2f, -DRAW_BOX / 2f, DRAW_BOX, DRAW_BOX, alpha, tint, false);
             } finally {
                 GL11.glPopMatrix();
             }

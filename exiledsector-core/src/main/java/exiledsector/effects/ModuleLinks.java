@@ -58,7 +58,7 @@ public final class ModuleLinks {
         }
     }
 
-    private static ShipVariantAPI ownedModuleVariant(ShipVariantAPI parentVariant, String slotId, ShipVariantAPI moduleVariant) {
+    static ShipVariantAPI ownedModuleVariant(ShipVariantAPI parentVariant, String slotId, ShipVariantAPI moduleVariant) {
         if (moduleVariant.getSource() == VariantSource.REFIT) {
             return moduleVariant;
         }

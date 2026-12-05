@@ -8,7 +8,9 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
+import exiledsector.items.Item;
 import exiledsector.items.crafting.CorruptionOutcome;
+import exiledsector.items.crafting.ItemCorruption;
 import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.items.drop.SalvageSiteDrops;
@@ -45,6 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 
@@ -52,7 +55,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 class ModspecCachesTest {
 
     private static final String CACHE = "cache";
-    private static final String TRIPLE_CACHE = "triple_cache";
+    private static final String ALWAYS_NODE_CACHE = "always_node_cache";
 
     private MockedStatic<LunaSettings> lunaSettings;
 
@@ -67,10 +70,10 @@ class ModspecCachesTest {
             SkillTree.register(node);
         }
         JSONArray rows = new JSONArray()
-                .put(cacheRow(CACHE, "0.9;0.09;0.01").put(ModspecCaches.EXCLUDED_NODES_COLUMN, "core_notable_b")
+                .put(cacheRow(CACHE, "0.3", "0.3").put(ModspecCaches.EXCLUDED_NODES_COLUMN, "core_notable_b")
                         .put(ModspecCaches.SALVAGE_CHANCE_COLUMN, "1").put(ModspecCaches.DROP_CHANCE_COLUMN, "0.5"))
-                .put(cacheRow(TRIPLE_CACHE, "0;0;1"))
-                .put(cacheRow("broken_cache", "0;0"))
+                .put(cacheRow(ALWAYS_NODE_CACHE, "1", "1"))
+                .put(ItemFixtures.subroutineRow("plain_cache", SubroutineKind.MODSPEC_CACHE))
                 .put(ItemFixtures.subroutineRow("doctrine_chip", SubroutineKind.DOCTRINE));
         ItemDefinitions.register(rows);
         ModspecCaches.register(rows);
@@ -85,8 +88,9 @@ class ModspecCachesTest {
         ItemDefinitions.clear();
     }
 
-    private static JSONObject cacheRow(String id, String nodeCountChances) throws Exception {
-        return ItemFixtures.subroutineRow(id, SubroutineKind.MODSPEC_CACHE).put(ModspecCaches.NODE_COUNT_CHANCES_COLUMN, nodeCountChances);
+    private static JSONObject cacheRow(String id, String corruptNodeChance, String twiceCorruptNodeChance) throws Exception {
+        return ItemFixtures.subroutineRow(id, SubroutineKind.MODSPEC_CACHE).put(ModspecCaches.CORRUPT_NODE_CHANCE_COLUMN, corruptNodeChance)
+                .put(ModspecCaches.TWICE_CORRUPT_NODE_CHANCE_COLUMN, twiceCorruptNodeChance);
     }
 
     private static SkillNode node(String id, SkillTier tier, String volume, List<String> optionIds) {
@@ -104,8 +108,8 @@ class ModspecCachesTest {
         assertEquals(List.of("abyss_notable", "core_notable_a", "hegemony_notable"), SubroutineNodePools.candidates(ItemDefinitions.get(CACHE)));
 
         Subroutine rolled = assertInstanceOf(Subroutine.class, new ItemStore().add(ItemDefinitions.get(CACHE), 42L));
-        assertFalse(rolled.rolledNodeIds().isEmpty());
-        assertEquals(CorruptionOutcome.INNATE, rolled.corruption());
+        assertEquals(1, rolled.rolledNodeIds().size());
+        assertNull(rolled.corruption());
     }
 
     @Test
@@ -121,38 +125,52 @@ class ModspecCachesTest {
     }
 
     @Test
-    void aCacheRollsDistinctNodesUpToItsNodeCount() {
-        Subroutine triple = assertInstanceOf(Subroutine.class, new ItemStore().add(ItemDefinitions.get(TRIPLE_CACHE), 7L));
-        assertEquals(3, triple.rolledNodeIds().size());
-        assertEquals(3, new HashSet<>(triple.rolledNodeIds()).size());
-        assertTrue(List.of("abyss_notable", "core_notable_a", "core_notable_b", "hegemony_notable").containsAll(triple.rolledNodeIds()));
+    void corruptingACacheAddsANodeAndTwiceCorruptingItAddsAnother() {
+        ItemStore store = new ItemStore();
+        Subroutine cache = assertInstanceOf(Subroutine.class, store.add(ItemDefinitions.get(ALWAYS_NODE_CACHE), 7L));
+        Random random = new Random(5L);
+
+        assertSame(cache, ItemCorruption.corrupt(store, cache, random, definition -> true));
+        assertEquals(CorruptionOutcome.NODE_ADDED, cache.corruption());
+        assertEquals(2, new HashSet<>(cache.rolledNodeIds()).size());
+
+        ItemCorruption.Result twice = ItemCorruption.twiceCorrupt(store, cache, random, definition -> true);
+        assertEquals(CorruptionOutcome.NODE_ADDED, twice.outcome());
+        assertSame(cache, twice.item());
+        assertEquals(CorruptionOutcome.NODE_ADDED, cache.twiceCorruption());
+        assertEquals(3, new HashSet<>(cache.rolledNodeIds()).size());
+        assertTrue(List.of("abyss_notable", "core_notable_a", "core_notable_b", "hegemony_notable").containsAll(cache.rolledNodeIds()));
+        assertEquals(cache.rolledNodeIds(), new Subroutine(cache).rolledNodeIds(), "the added nodes survive a reload");
     }
 
     @Test
-    void theNodeCountFollowsTheChances() {
-        ModspecCaches.CacheBase base = ModspecCaches.base(CACHE);
-        int[] counts = new int[4];
+    void theCorruptNodeChanceIsAFixedShareOfTheRoll() {
+        ItemStore store = new ItemStore();
         Random random = new Random(3L);
-        int trials = 100_000;
+        int trials = 20_000;
+        int nodesAdded = 0;
         for (int trial = 0; trial < trials; trial++) {
-            counts[base.nodeCount(random.nextLong())]++;
+            Item cache = store.add(ItemDefinitions.get(CACHE), random.nextLong());
+            ItemCorruption.corrupt(store, cache, random, definition -> true);
+            nodesAdded += cache.corruption() == CorruptionOutcome.NODE_ADDED ? 1 : 0;
         }
-        assertEquals(0, counts[0]);
-        assertEquals(0.9, counts[1] / (double) trials, 0.01);
-        assertEquals(0.09, counts[2] / (double) trials, 0.005);
-        assertEquals(0.01, counts[3] / (double) trials, 0.002);
-        assertEquals(3, ModspecCaches.base(TRIPLE_CACHE).nodeCount(1L));
+        assertEquals(0.3, nodesAdded / (double) trials, 0.01);
     }
 
     @Test
-    void aRowWithoutAnyNodeCountChanceIsNotACache() {
-        assertNull(ModspecCaches.base("broken_cache"));
+    void aCacheWithNoNodeChancesNeverGainsANodeFromCorruption() {
+        ModspecCaches.CacheBase plain = ModspecCaches.base("plain_cache");
+        assertEquals(0f, plain.corruptNodeChance());
+        assertEquals(0f, plain.twiceCorruptNodeChance());
         assertNull(ModspecCaches.base("doctrine_chip"));
-        assertTrue(ModspecCaches.isValidNodeCountChances("0.9;0.09;0.01"));
-        assertFalse(ModspecCaches.isValidNodeCountChances("0;0"));
-        assertFalse(ModspecCaches.isValidNodeCountChances("1;;1"));
-        assertFalse(ModspecCaches.isValidNodeCountChances("-1;2"));
-        assertFalse(ModspecCaches.isValidNodeCountChances(""));
+
+        ItemStore store = new ItemStore();
+        Random random = new Random(9L);
+        for (int trial = 0; trial < 200; trial++) {
+            Item cache = store.add(ItemDefinitions.get("plain_cache"), random.nextLong());
+            ItemCorruption.corrupt(store, cache, random, definition -> true);
+            assertEquals(CorruptionOutcome.NOTHING, cache.corruption());
+        }
     }
 
     @Test
@@ -162,7 +180,7 @@ class ModspecCachesTest {
         assertTrue(fleetSource.anyFaction());
         assertEquals(0.5f, fleetSource.chance(), 1e-6f);
         assertEquals(0.05f, FactionFleetDrops.chance(fleetSource, Map.of("independent", 10f)), 1e-6f);
-        assertNull(FactionFleetDrops.source(TRIPLE_CACHE));
+        assertNull(FactionFleetDrops.source(ALWAYS_NODE_CACHE));
 
         Set<String> salvaged = new HashSet<>();
         Random random = new Random(11L);
@@ -215,9 +233,9 @@ class ModspecCachesTest {
     void theIntegrityCheckReportsBadCacheRows() throws Exception {
         Map<String, SkillNode> treeNodes = new LinkedHashMap<>(SkillTree.getAllNodes());
         JSONArray checkedRows = new JSONArray()
-                .put(cacheRow("fine", "1").put(ModspecCaches.SALVAGE_CHANCE_COLUMN, "0.1"))
-                .put(cacheRow("bad_chances", "1;x").put(ModspecCaches.DROP_CHANCE_COLUMN, "lots"))
-                .put(cacheRow("excluding", "1").put(ModspecCaches.EXCLUDED_NODES_COLUMN,
+                .put(cacheRow("fine", "0.3", "0.3").put(ModspecCaches.SALVAGE_CHANCE_COLUMN, "0.1"))
+                .put(cacheRow("bad_chances", "x", "1.5").put(ModspecCaches.DROP_CHANCE_COLUMN, "lots"))
+                .put(cacheRow("excluding", "", "").put(ModspecCaches.EXCLUDED_NODES_COLUMN,
                                 "core_notable_a; core_notable_b; hegemony_notable; abyss_notable; core_small; missing")
                         .put(ModspecCaches.DROP_CHANCE_COLUMN, "0.1"))
                 .put(ItemFixtures.subroutineRow("doctrine_chip", SubroutineKind.DOCTRINE).put(ModspecCaches.SALVAGE_CHANCE_COLUMN, "0.1"));
@@ -226,8 +244,9 @@ class ModspecCachesTest {
                 .filter(violation -> violation.severity() == Severity.ERROR).map(Violation::message).toList();
 
         assertEquals(List.of(
-                "bad_chances has the node count chances \"1;x\"; expected numbers of 0 or more separated by ;, at least one above 0",
                 "bad_chances has the drop chance \"lots\"; expected a number of 0 or more",
+                "bad_chances has the corrupt node chance \"x\"; expected a number of 0 or more",
+                "bad_chances has a twice corrupt node chance of 1.5; it must be 1 or less",
                 "excluding excludes core_small, which is not a notable",
                 "excluding excludes missing, which is not in the skill tree",
                 "excluding has no notable left to roll",
@@ -249,7 +268,8 @@ class ModspecCachesTest {
         ItemDefinition definition = ItemDefinitions.get(base.definitionId());
         assertTrue(definition.unique());
         assertFalse(SubroutineNodePools.candidates(definition).isEmpty());
-        assertEquals(List.of(0.9f, 0.09f, 0.01f), base.nodeCountChances());
+        assertEquals(0.3f, base.corruptNodeChance());
+        assertEquals(0.3f, base.twiceCorruptNodeChance());
         assertTrue(base.dropChance() > 0f);
         assertTrue(base.salvageChance() > 0f);
     }

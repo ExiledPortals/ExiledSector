@@ -2,7 +2,10 @@ package exiledsector.items.custody;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.MockSector;
 import exiledsector.persistence.ShipRecords;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.LinkedHashMap;
@@ -15,6 +18,18 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class DockedShipCustodyTest {
+
+    private MockSector mockSector;
+
+    @BeforeEach
+    void setUp() {
+        mockSector = new MockSector();
+    }
+
+    @AfterEach
+    void tearDown() {
+        mockSector.close();
+    }
 
     @Test
     void aShipDockedInAnOwnedShipsModuleSlotCountsAsOwnedByThatShip() {

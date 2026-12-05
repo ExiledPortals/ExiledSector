@@ -46,7 +46,6 @@ import exiledsector.ui.SkillTreeSounds;
 import exiledsector.ui.TitleBodyTooltip;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.UiFonts;
-import exiledsector.ui.VanillaText;
 import exiledsector.ui.ZoomableScreen;
 import exiledsector.ui.cargo.CatalystCargo;
 import exiledsector.ui.chart.StarChartCraftingBench;
@@ -189,7 +188,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         panelRoot = panel;
         SectorAPI sector = Global.getSector();
         AtlasGenerator generator = ScreenPerformance.phase("atlas generator", () -> AtlasRuntime.generator(sector));
-        searchBar = new CanvasSearchBar(search, I18n.forGameText(() -> Translation.text("chart.atlas.search.placeholder")), this::jumpToNextSearchMatch,
+        searchBar = new CanvasSearchBar(search, Translation.gameText("chart.atlas.search.placeholder"), this::jumpToNextSearchMatch,
                 SEARCH_WIDTH);
         AtlasScenery scenery = ScreenPerformance.phase("scenery", () -> new AtlasScenery(generator.seed()));
         ChartSystemSketch gatewaySketch = ScreenPerformance.phase("gateway sketch",
@@ -500,9 +499,8 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         TooltipMakerAPI element = panelRoot.createUIElement(DEBUG_WIDTH, DEBUG_HEIGHT, false);
         element.addButton(Translation.text(debugAction.buttonKey()), Control.DEBUG_COMPLETE, Misc.getNegativeHighlightColor(), Misc.getDarkPlayerColor(),
                 Alignment.MID, CutStyle.ALL, DEBUG_WIDTH, DEBUG_HEIGHT, 0f);
-        String debugTooltipText = Translation.text(debugAction.tooltipKey());
-        element.addTooltipToPrevious(new GameTextTooltip(DEBUG_TOOLTIP_WIDTH, tooltip -> VanillaText.plainPara(tooltip, debugTooltipText, 0f,
-                Misc.getTextColor())), TooltipMakerAPI.TooltipLocation.ABOVE);
+        element.addTooltipToPrevious(GameTextTooltip.plain(DEBUG_TOOLTIP_WIDTH, Translation.text(debugAction.tooltipKey())),
+                TooltipMakerAPI.TooltipLocation.ABOVE);
         panelRoot.addUIElement(element).inTL(position.getWidth() - PANEL_MARGIN - CHROME_PAD - DEBUG_WIDTH,
                 position.getHeight() - PANEL_MARGIN - CHROME_PAD - DEBUG_HEIGHT);
         debugElement = element;

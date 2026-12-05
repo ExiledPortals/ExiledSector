@@ -34,31 +34,6 @@ public record NpcBuildRequest(ShipProfile profile, String designType, String fac
                 grantedNodeIds, null, null, null);
     }
 
-    public NpcBuildRequest(ShipProfile profile, String designType, String factionVolume, NpcHullMods hullMods, NpcFreedOp freedOp,
-                           int nodeCount, String factionAnchorItemId, Predicate<SkillType> lockedTypes, String hullId, List<Map<String, Float>> focusSources) {
-        this(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId, focusSources, null);
-    }
-
-    public NpcBuildRequest(ShipProfile profile, String designType, String factionVolume, NpcHullMods hullMods, NpcFreedOp freedOp,
-                           int nodeCount, String factionAnchorItemId, Predicate<SkillType> lockedTypes, String hullId) {
-        this(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId, null);
-    }
-
-    public NpcBuildRequest(ShipProfile profile, String designType, String factionVolume, NpcHullMods hullMods, NpcFreedOp freedOp,
-                           int nodeCount, String factionAnchorItemId, Predicate<SkillType> lockedTypes) {
-        this(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, null, null);
-    }
-
-    public NpcBuildRequest(ShipProfile profile, String designType, String factionVolume, NpcHullMods hullMods, NpcFreedOp freedOp,
-                           int nodeCount, String factionAnchorItemId) {
-        this(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, null, null, null);
-    }
-
-    public NpcBuildRequest(ShipProfile profile, String designType, String factionVolume, NpcHullMods hullMods, NpcFreedOp freedOp,
-                           int nodeCount) {
-        this(profile, designType, factionVolume, hullMods, freedOp, nodeCount, null, null, null, null);
-    }
-
     public NpcBuildRequest withFleetBuild(NpcWeaponShare fittedWeaponShare, Map<String, Float> fleetRoleBias) {
         return new NpcBuildRequest(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId,
                 focusSources, grantedNodeIds, fittedWeaponShare, fleetRoleBias, personality);

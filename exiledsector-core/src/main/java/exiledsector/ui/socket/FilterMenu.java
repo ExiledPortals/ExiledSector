@@ -5,11 +5,9 @@ import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
-import com.fs.starfarer.api.util.Misc;
 import exiledsector.i18n.Translation;
 import exiledsector.items.ItemKind;
 import exiledsector.items.modifier.ItemRarity;
-import exiledsector.ui.VanillaText;
 import exiledsector.ui.util.FramedPanelPlugin;
 
 import java.util.Arrays;
@@ -70,8 +68,7 @@ final class FilterMenu {
             optionButton.setChecked(option.checked());
             optionButton.getPosition().inTL(0f, optionTop);
             if (option.tooltip() != null) {
-                element.addTooltipToPrevious(new GameTextTooltip(TOOLTIP_WIDTH, tooltip -> VanillaText.plainPara(tooltip, option.tooltip(), 0f,
-                        Misc.getTextColor())), TooltipMakerAPI.TooltipLocation.BELOW);
+                element.addTooltipToPrevious(GameTextTooltip.plain(TOOLTIP_WIDTH, option.tooltip()), TooltipMakerAPI.TooltipLocation.BELOW);
             }
             optionTop += ChipFlow.CHIP_HEIGHT + HoloPanel.LINE_PAD;
         }

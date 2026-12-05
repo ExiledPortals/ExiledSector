@@ -14,6 +14,7 @@ import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.FleetMembers;
 import exiledsector.PlayerFleet;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.generation.ChartGenContext;
@@ -27,6 +28,7 @@ import exiledsector.charts.content.ChartSites;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.belt.RadialBand;
+import exiledsector.ui.util.SpriteDraw;
 import org.apache.log4j.Logger;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -375,10 +377,7 @@ public class BreachTerrainPlugin extends CircularAnomalyTerrain {
     }
 
     private static void raiseSupplyUse(CampaignFleetAPI fleet, String source, float percent) {
-        if (fleet.getFleetData() == null) {
-            return;
-        }
-        for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
+        for (FleetMemberAPI member : FleetMembers.of(fleet)) {
             if (member.getBuffManager() != null) {
                 member.getBuffManager().addBuffOnlyUpdateStat(new BreachSupplyBuff(SUPPLY_BUFF_ID, percent, source, MOD_DAYS));
             }
@@ -429,10 +428,7 @@ public class BreachTerrainPlugin extends CircularAnomalyTerrain {
     }
 
     public static void liftFrom(CampaignFleetAPI fleet) {
-        if (fleet == null || fleet.getFleetData() == null) {
-            return;
-        }
-        for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
+        for (FleetMemberAPI member : FleetMembers.of(fleet)) {
             if (member.getBuffManager() != null && member.getBuffManager().getBuff(SUPPLY_BUFF_ID) != null) {
                 member.getBuffManager().removeBuff(SUPPLY_BUFF_ID);
             }
@@ -473,11 +469,7 @@ public class BreachTerrainPlugin extends CircularAnomalyTerrain {
     }
 
     private void drawBody(float x, float y, float size, float alpha) {
-        bodySprite.setSize(size, size);
-        bodySprite.setColor(BODY_COLOUR);
-        bodySprite.setAlphaMult(alpha * BODY_ALPHA);
-        bodySprite.setAdditiveBlend();
-        bodySprite.renderAtCenter(x, y);
+        SpriteDraw.drawAdditiveAtCenter(bodySprite, x, y, size, size, BODY_COLOUR, alpha * BODY_ALPHA);
     }
 
     private boolean loadSprites() {

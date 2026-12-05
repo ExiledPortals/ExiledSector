@@ -269,7 +269,7 @@ class ShipProfileTest {
 
     @Test
     void weaponKindsAreNeverNullAndCannotBeModified() {
-        ShipProfile profile = new ShipProfile(HullSize.FRIGATE, ShieldType.NONE, 0, null, false, 0f, false);
+        ShipProfile profile = ShipProfileFixture.of(HullSize.FRIGATE, ShieldType.NONE).weaponKinds(null).build();
 
         assertTrue(profile.weaponKinds().isEmpty());
         assertThrows(UnsupportedOperationException.class, () -> profile.weaponKinds().add(WeaponKind.MISSILE));

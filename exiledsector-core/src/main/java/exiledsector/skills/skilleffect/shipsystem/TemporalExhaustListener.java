@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI.ShipEngineAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
+import exiledsector.Seeds;
 import exiledsector.skills.skilleffect.Countdown;
 import exiledsector.skills.skilleffect.ParameterBonus;
 import exiledsector.skills.skilleffect.ScaledBonus;
@@ -83,7 +84,7 @@ final class TemporalExhaustListener extends ShipCombatListener implements Advanc
         float rearY = (float) Math.sin(rearRadians);
         ShipEngineAPI engine = randomEngine();
         Vector2f origin = engine == null ? ownerShip.getLocation() : engine.getLocation();
-        float distanceBehind = MIN_RIFT_DISTANCE_BEHIND + random.nextFloat() * (MAX_RIFT_DISTANCE_BEHIND - MIN_RIFT_DISTANCE_BEHIND);
+        float distanceBehind = Seeds.between(random, MIN_RIFT_DISTANCE_BEHIND, MAX_RIFT_DISTANCE_BEHIND);
         if (engine == null) {
             distanceBehind += ownerShip.getCollisionRadius();
         }

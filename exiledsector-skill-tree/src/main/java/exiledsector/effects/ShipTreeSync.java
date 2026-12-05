@@ -60,6 +60,7 @@ public final class ShipTreeSync {
         boolean changed = false;
         for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
             changed |= installTree(member);
+            changed |= syncModuleTrees(member, member.getVariant());
             if (!treeEnabled && syncVariant(member, member.getVariant())) {
                 member.setStatUpdateNeeded(true);
                 changed = true;
@@ -89,6 +90,7 @@ public final class ShipTreeSync {
         Map<FleetMemberAPI, Integer> autoAllocatedCounts = new LinkedHashMap<>();
         for (FleetMemberAPI member : levelledMembers) {
             int autoAllocatedCount = TemplateLevelUp.spendFreeAllocations(member);
+            syncModuleTrees(member, member.getVariant());
             if (autoAllocatedCount > 0) {
                 autoAllocatedCounts.put(member, autoAllocatedCount);
             }
@@ -105,6 +107,10 @@ public final class ShipTreeSync {
         ShipVariantAPI variantBeingEdited = editedVariant != null ? editedVariant : member.getVariant();
         changed |= raiseToLevelFloor(member, currentLevelFloor(), variantBeingEdited);
         changed |= syncResearchStation(member, variantBeingEdited);
+        changed |= syncModuleTrees(member, member.getVariant());
+        if (variantBeingEdited != member.getVariant()) {
+            changed |= syncModuleTrees(member, variantBeingEdited);
+        }
         if (variantBeingEdited != member.getVariant()) {
             changed |= installTree(variantBeingEdited);
         }
@@ -141,12 +147,20 @@ public final class ShipTreeSync {
         PhantomConflictWatch.queueRevertsForBlocked(member, phantomHullModIds, placeableHullModIds, !isNpcTree);
         PhantomConflictWatch.queueRevertsForFixedConflicts(member, variant, allocatedNodes, !isNpcTree);
         boolean phantomsChanged = PhantomInstallSync.sync(placeableHullModIds, variant);
+        boolean moduleCopiesRemoved = false;
         if (isNpcTree) {
             HullModConflictResolver.removeHullModsThatTriedToStripAPhantom(allocatedNodes, variant, false);
         } else {
             HullModConflictResolver.removeConflicts(allocatedNodes, variant);
+            moduleCopiesRemoved = ModuleHullModCopies.remove(member, variant, SkillDataResolver.resolve(member, variant), allocatedNodes);
         }
-        return phantomsChanged || reserveChanged;
+        return phantomsChanged || reserveChanged || moduleCopiesRemoved;
+    }
+
+    private static boolean syncModuleTrees(FleetMemberAPI member, ShipVariantAPI variant) {
+        if (!ModuleTrees.sync(member, variant)) return false;
+        member.setStatUpdateNeeded(true);
+        return true;
     }
 
     static boolean syncResearchStation(FleetMemberAPI member, ShipVariantAPI variant) {
@@ -211,7 +225,7 @@ public final class ShipTreeSync {
         return ensureAppliesLast(variant) || changed;
     }
 
-    private static boolean ensureAppliesLast(ShipVariantAPI variant) {
+    static boolean ensureAppliesLast(ShipVariantAPI variant) {
         if (!variant.hasHullMod(SkillTreeHullMod.ID)) {
             variant.addPermaMod(SkillTreeHullMod.ID);
         } else if (hasHullModsAfterOurs(variant)) {

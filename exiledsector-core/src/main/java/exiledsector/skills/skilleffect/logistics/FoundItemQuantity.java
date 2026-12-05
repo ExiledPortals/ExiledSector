@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.logistics;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.FleetMembers;
 import exiledsector.PlayerFleet;
 import exiledsector.loot.DropType;
 
@@ -36,7 +37,7 @@ public final class FoundItemQuantity {
     }
 
     static float percent(CampaignFleetAPI fleet, String percentKey) {
-        return fleet == null || fleet.getFleetData() == null ? 0f : percent(fleet.getFleetData().getMembersListCopy(), percentKey);
+        return percent(FleetMembers.of(fleet), percentKey);
     }
 
     static float percent(List<FleetMemberAPI> members, String percentKey) {

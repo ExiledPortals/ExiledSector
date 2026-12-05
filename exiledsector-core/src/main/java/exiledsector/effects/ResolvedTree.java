@@ -56,6 +56,7 @@ public final class ResolvedTree {
     private final StatBaseline statBaseline;
     private final DiminishingReturns.Config diminishing;
     private final EffectTotals totals;
+    private final AuraOverflow auraOverflow;
     private final List<Entry> entries;
     private final List<TemporaryNode> temporaryNodes;
     private final Map<Object, Object> derived = new HashMap<>();
@@ -69,9 +70,13 @@ public final class ResolvedTree {
         this.sourceCacheKeys = sourceCacheKeys;
         this.statBaseline = statBaseline;
         this.diminishing = diminishing;
-        List<EffectContribution> contributions = new ArrayList<>();
-        sources.forEach(source -> contributions.addAll(source.contributions(context)));
-        this.totals = EffectTotals.of(contributions, bonusScale, statBaseline, diminishing);
+        List<AuraOverflow.SourcedContribution> contributions = new ArrayList<>();
+        sources.forEach(source -> source.contributions(context)
+                .forEach(contribution -> contributions.add(new AuraOverflow.SourcedContribution(source, contribution))));
+        AuraOverflow.Resolution resolution = AuraOverflow.resolve(contributions,
+                remaining -> EffectTotals.of(remaining, bonusScale, statBaseline, diminishing));
+        this.totals = resolution.totals();
+        this.auraOverflow = resolution.overflow();
         List<Entry> resolvedEntries = new ArrayList<>();
         List<TemporaryNode> resolvedTemporaryNodes = new ArrayList<>();
         for (EffectContribution contribution : totals.contributions()) {
@@ -131,7 +136,7 @@ public final class ResolvedTree {
         }
     }
 
-    private static Map<SkillEffect, Float> permanentTotals(EffectTotals totals) {
+    static Map<SkillEffect, Float> permanentTotals(EffectTotals totals) {
         for (EffectTotals.Group group : totals.groups()) {
             if (group.temporarySeconds() == null) {
                 return group.totals();
@@ -143,7 +148,7 @@ public final class ResolvedTree {
     private static void addEffects(EffectContribution contribution, List<Entry> resolvedEntries) {
         EffectModIds modIds = new EffectModIds(contribution.modIdPrefix());
         for (SkillTypeEffect effect : contribution.effects()) {
-            if (!effect.effect().isMultiplicative() || contribution.separateMultipliers()) {
+            if (!effect.effect().isMultiplicative()) {
                 resolvedEntries.add(new EffectEntry(effect.effect(), modIds.next(effect.effect()), effect.magnitude()));
             }
         }
@@ -220,6 +225,20 @@ public final class ResolvedTree {
         return permanentTotals(totals);
     }
 
+    public AuraOverflow auraOverflow() {
+        return auraOverflow;
+    }
+
+    public String originName(Object origin, ShipSkillData shipData) {
+        for (ShipEffectSource source : sources) {
+            String name = source.originName(origin, shipData);
+            if (name != null) {
+                return name;
+            }
+        }
+        return null;
+    }
+
     // each key is only ever stored with the one type its supplier returns
     @SuppressWarnings("unchecked")
     public <T> T derived(Object key, Supplier<T> derivation) {
@@ -245,7 +264,7 @@ public final class ResolvedTree {
             boolean temporaryNode = contribution.vanillaHullModId() == null && !contribution.permanent();
             EffectModIds modIds = new EffectModIds(contribution.modIdPrefix());
             for (SkillTypeEffect effect : contribution.effects()) {
-                if (temporaryNode || !effect.effect().isMultiplicative() || contribution.separateMultipliers()) {
+                if (temporaryNode || !effect.effect().isMultiplicative()) {
                     String modId = modIds.next(effect.effect());
                     modifiers.put(modId, new AppliedModifier(modId, effect.effect(), List.of(contribution), false));
                 } else if (contribution.permanent()) {

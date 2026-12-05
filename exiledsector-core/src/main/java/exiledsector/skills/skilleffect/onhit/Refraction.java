@@ -17,7 +17,12 @@ final class Refraction {
             return new Vector2f(impactPoint);
         }
         direction.normalise();
-        float exitDistance = exitDistance(hitShip.getShieldCenterEvenIfNoShield(), blockingRadius(hitShip), impactPoint, direction);
+        Vector2f center = hitShip.getShieldCenterEvenIfNoShield();
+        float radius = blockingRadius(hitShip);
+        if (Vector2f.sub(towards, center, null).lengthSquared() < radius * radius) {
+            return new Vector2f(impactPoint);
+        }
+        float exitDistance = exitDistance(center, radius, impactPoint, direction);
         if (exitDistance <= 0f) {
             return new Vector2f(impactPoint);
         }

@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(ClearedSkillTreeExtension.class)
 class LogisticsNodeCapTest {
 
-    private static final ShipFacts FRIGATE = new ShipFacts(HullSize.FRIGATE, ShieldType.FRONT, false, 100f, hullModId -> false);
+    private static final ShipFacts FRIGATE = ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build();
     private static final AllocationCheck.Budget AMPLE = new AllocationCheck.Budget(1000, 1, 100);
 
     private ShipSkillData data;

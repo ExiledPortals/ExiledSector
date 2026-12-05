@@ -26,7 +26,7 @@ public final class SecondInCommandCompat {
     public static final String MOD_ID = "second_in_command";
     public static final String CONTROLLER_HULLMOD_ID = "sc_skill_controller";
     public static final String RECONFIGURATION_SKILL_ID = "sc_strikecraft_reconfiguration";
-    public static final List<String> TESTED_VERSIONS = List.of("2.0.0", "2.1.1");
+    public static final List<String> TESTED_VERSIONS = List.of("2.0.0", "2.1.1", "2.1.2");
     public static final CompatTarget TARGET = new CompatTarget("Second-in-Command", List.of(MOD_ID), TESTED_VERSIONS,
             SecondInCommandCompat::missingFeatures);
     private static final String INACTIVE_SMOD_TAG_PREFIX = "sc_inactive_smods_";
@@ -42,7 +42,7 @@ public final class SecondInCommandCompat {
     static final ApiMember IS_SKILL_ACTIVE = ApiMember.instanceMethod(SC_DATA_CLASS, "isSkillActive", ApiMember.BOOLEAN, "java.lang.String");
     private static final OptionalApi SKILL_API = new OptionalApi(List.of(IS_SKILL_ACTIVE, GET_FLEET_DATA),
             Logger.getLogger(SecondInCommandCompat.class), Level.ERROR,
-            "Second-in-Command skill lookup failed; disabling compatibility checks", OptionalApi.RuntimeFailure.DISABLE);
+            "Second-in-Command skill lookup failed; it will be tried again on the next check", OptionalApi.RuntimeFailure.RETRY_NEXT_CALL);
 
     private static WeakReference<FleetDataAPI> cachedPlayerFleetData = new WeakReference<>(null);
     private static long cachedPlayerFleetAt;

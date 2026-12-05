@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static exiledsector.Seeds.unitHash;
-import static exiledsector.ui.infestation.InfestationHash.TWO_PI;
-import static exiledsector.ui.infestation.InfestationHash.between;
+import static exiledsector.skills.skilleffect.render.Fade.lerp;
 import static exiledsector.ui.infestation.InfestationHash.clamp;
+import static exiledsector.ui.util.HoloShapes.TWO_PI;
 
 final class ThreatSwarm {
 
@@ -103,16 +103,16 @@ final class ThreatSwarm {
                 members.add(new SchoolMember(
                         unitHash(sceneSeed, memberKey, SALT + 2) - 0.5f,
                         (unitHash(sceneSeed, memberKey, SALT + 3) - 0.5f) * (1f - Math.abs(unitHash(sceneSeed, memberKey, SALT + 2) - 0.5f)),
-                        between(0.8f, 2.4f, unitHash(sceneSeed, memberKey, SALT + 4)),
+                        lerp(0.8f, 2.4f, unitHash(sceneSeed, memberKey, SALT + 4)),
                         TWO_PI * unitHash(sceneSeed, memberKey, SALT + 5),
-                        between(MIN_FRAGMENT_WORLD_SIZE, MAX_FRAGMENT_WORLD_SIZE, unitHash(sceneSeed, memberKey, SALT + 6)),
+                        lerp(MIN_FRAGMENT_WORLD_SIZE, MAX_FRAGMENT_WORLD_SIZE, unitHash(sceneSeed, memberKey, SALT + 6)),
                         InfestationHash.direction(unitHash(sceneSeed, memberKey, SALT + 7))
                                 * (MIN_SPIN_DEG_PER_SECOND + EXTRA_SPIN_DEG_PER_SECOND * unitHash(sceneSeed, memberKey, SALT + 8)),
                         360f * unitHash(sceneSeed, memberKey, SALT + 9)));
             }
             boolean contrary = unitHash(sceneSeed, flockIndex, SALT + 10) < CONTRARY_FLOCK_SHARE;
             laidOut.add(new Flock(
-                    between(LOWEST_ORBIT_SHARE, HIGHEST_ORBIT_SHARE, unitHash(sceneSeed, flockIndex, SALT + 11)),
+                    lerp(LOWEST_ORBIT_SHARE, HIGHEST_ORBIT_SHARE, unitHash(sceneSeed, flockIndex, SALT + 11)),
                     MIN_ORBIT_SECONDS + EXTRA_ORBIT_SECONDS * unitHash(sceneSeed, flockIndex, SALT + 12),
                     contrary ? -sharedDirection : sharedDirection,
                     TWO_PI * unitHash(sceneSeed, flockIndex, SALT + 13),

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CharacterDataAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
+import exiledsector.items.blueprint.NodeBlueprints;
 import exiledsector.skills.ShipSkillData;
 
 final class PlayerUnlockChecks {
@@ -12,6 +13,9 @@ final class PlayerUnlockChecks {
     }
 
     static boolean isBlueprintKnown(UnlockCondition condition) {
+        if (condition.getBlueprintCategory() == BlueprintCategory.NODE) {
+            return NodeBlueprints.isKnown(condition.getKey());
+        }
         String hullModId = condition.getKey();
         if (hullModId == null) return false;
         if (isFromAMissingMod(hullModId)) return true;

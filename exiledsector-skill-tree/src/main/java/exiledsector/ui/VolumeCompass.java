@@ -74,7 +74,7 @@ final class VolumeCompass {
             visibility = Fade.step(visibility, false, amount / FADE_OUT_SECONDS);
         }
         if (held) {
-            pointers = VolumeCompassLayout.place(headings(viewport), canvasRect(canvasPosition), ICON_RADIUS, ICON_GAP, blocker);
+            pointers = VolumeCompassLayout.place(headings(viewport), ScreenRect.of(canvasPosition), ICON_RADIUS, ICON_GAP, blocker);
         } else if (visibility <= 0f) {
             pointers = List.of();
         }
@@ -149,10 +149,6 @@ final class VolumeCompass {
                     destination.pinned()));
         }
         return headings;
-    }
-
-    private static ScreenRect canvasRect(PositionAPI canvasPosition) {
-        return new ScreenRect(canvasPosition.getX(), canvasPosition.getY(), canvasPosition.getWidth(), canvasPosition.getHeight());
     }
 
     private List<Destination> discoveredDestinations() {

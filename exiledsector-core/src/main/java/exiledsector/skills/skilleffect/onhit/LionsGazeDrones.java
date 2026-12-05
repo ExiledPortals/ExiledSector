@@ -24,7 +24,6 @@ final class LionsGazeDrones {
 
     private static final Logger LOG = Logger.getLogger(LionsGazeDrones.class);
     private static final float SPLIT_TIMEOUT_SECONDS = 0.3f;
-    private static final float MIN_FIRING_SECONDS = 1f;
     private static final float CONNECTOR_OVERLAP = 20f;
     private static final float STAT_MIRROR_INTERVAL_SECONDS = 0.25f;
     private static final String SHARE_MOD_ID = "exiledSector_splitBeamDroneShare";
@@ -116,7 +115,6 @@ final class LionsGazeDrones {
         private final Vector2f impactPoint = new Vector2f();
         private final Vector2f origin = new Vector2f();
         private float secondsSinceRefresh;
-        private float secondsSinceStart;
         private float secondsSinceMirror;
 
         private SplitDrone(SplitKey splitKey, ShipAPI droneShip, ShareListener shareListener) {
@@ -151,13 +149,11 @@ final class LionsGazeDrones {
                 WeaponDroneStats.mirrorTimeMult(firingShip.getMutableStats(), droneShip.getMutableStats());
             }
             secondsSinceRefresh += amount;
-            secondsSinceStart += amount;
             boolean sharing = secondsSinceRefresh <= SPLIT_TIMEOUT_SECONDS;
             if (!sharing) {
                 shareListener.damageShare = 0f;
             }
-            boolean withinSplitWindow = secondsSinceStart <= MIN_FIRING_SECONDS || sharing;
-            boolean firing = !firingShipGone && withinSplitWindow && splitTarget.isAlive();
+            boolean firing = !firingShipGone && sharing && splitTarget.isAlive();
             if (!firing && !droneWeapon.isFiring()) {
                 remove();
                 return;

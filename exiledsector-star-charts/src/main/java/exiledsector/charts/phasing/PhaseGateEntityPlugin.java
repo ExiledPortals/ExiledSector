@@ -10,13 +10,14 @@ import com.fs.starfarer.api.impl.campaign.BaseCustomEntityPlugin;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.WarpingSpriteRendererUtil;
+import exiledsector.PlayerFleet;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.VanillaText;
+import exiledsector.ui.util.GlScope;
 import org.apache.log4j.Logger;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
-import java.io.IOException;
 import java.util.Random;
 
 public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
@@ -110,7 +111,7 @@ public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
     }
 
     void setProgressShare(float share) {
-        progressShare = Math.max(0f, Math.min(1f, share));
+        progressShare = Fade.unit(share);
     }
 
     public boolean isArriving() {
@@ -130,11 +131,11 @@ public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
     }
 
     static float glowAlpha(float progressShare) {
-        return MIN_GLOW + (1f - MIN_GLOW) * Math.max(0f, Math.min(1f, progressShare));
+        return MIN_GLOW + (1f - MIN_GLOW) * Fade.unit(progressShare);
     }
 
     static float pullGhostAlpha(float progressShare) {
-        return MIN_GHOST_ALPHA + (MAX_GHOST_ALPHA - MIN_GHOST_ALPHA) * Math.max(0f, Math.min(1f, progressShare));
+        return Fade.lerp(MIN_GHOST_ALPHA, MAX_GHOST_ALPHA, Fade.unit(progressShare));
     }
 
     static ArrivalLevels arrivalLevels(float seconds) {
@@ -142,7 +143,7 @@ public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
             return new ArrivalLevels(0f, 1f);
         }
         float phaseIn = Math.min(1f, seconds / PHASE_IN_SECONDS);
-        float settle = 1f - Math.max(0f, Math.min(1f, (seconds - PHASE_IN_SECONDS) / (ARRIVAL_SECONDS - PHASE_IN_SECONDS)));
+        float settle = 1f - Fade.unit((seconds - PHASE_IN_SECONDS) / (ARRIVAL_SECONDS - PHASE_IN_SECONDS));
         return new ArrivalLevels(phaseIn, settle);
     }
 
@@ -220,12 +221,12 @@ public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
     }
 
     private void playProximityLoop() {
-        CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
+        CampaignFleetAPI playerFleet = PlayerFleet.orNull();
         if (playerFleet == null) {
             return;
         }
         float gap = Misc.getDistance(playerFleet.getLocation(), entity.getLocation()) - entity.getRadius() - playerFleet.getRadius();
-        float closeness = Math.max(0f, Math.min(1f, 1f - (gap - SOUND_FULL_RANGE) / SOUND_FADE_RANGE));
+        float closeness = Fade.unit(1f - (gap - SOUND_FULL_RANGE) / SOUND_FADE_RANGE);
         if (closeness <= 0f) {
             return;
         }
@@ -304,9 +305,9 @@ public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
             starfieldWarp = new WarpingSpriteRendererUtil(WARP_CELLS, WARP_CELLS, cellSize * 0.2f, cellSize * 0.2f, 2f);
         }
         starfield.setAlphaMult(alpha);
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        starfieldWarp.renderNoBlendOrRotate(starfield, centreX - starfield.getWidth() / 2f, centreY - starfield.getHeight() / 2f, false);
+        try (GlScope scope = GlScope.save(GlScope.DRAW_ATTRIBS).normalBlend()) {
+            starfieldWarp.renderNoBlendOrRotate(starfield, centreX - starfield.getWidth() / 2f, centreY - starfield.getHeight() / 2f, false);
+        }
     }
 
     private void renderFrame(SpriteAPI frame, Vector2f location, float alpha) {
@@ -339,7 +340,7 @@ public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
         }
         try {
             ghost = PhasedPlanetGhost.load(planetTexture);
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             LOG.warn("[ExiledSector] The phase gate could not load the incoming planet's texture " + planetTexture, e);
             ghost = null;
         }

@@ -66,7 +66,7 @@ public final class AbyssalShipyard implements ContentPlacer, RunParticipant, Loo
 
     @Override
     public InteractionDialogPlugin dialogFor(AnomalyRun run, SectorEntityToken target) {
-        return STATION.holds(target) && run.holds(target) ? new ShipyardDialog() : null;
+        return STATION.dialogFor(run, target, ShipyardDialog::new);
     }
 
     @Override

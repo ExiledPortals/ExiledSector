@@ -46,7 +46,7 @@ public final class SlipstreamRoute {
         Vector2f to = points.get(index + 1);
         float segmentLength = distanceAtPoint[index + 1] - distanceAtPoint[index];
         float along = segmentLength <= 0f ? 0f : Fade.unit((distance - distanceAtPoint[index]) / segmentLength);
-        return new Vector2f(from.x + (to.x - from.x) * along, from.y + (to.y - from.y) * along);
+        return new Vector2f(Fade.lerp(from.x, to.x, along), Fade.lerp(from.y, to.y, along));
     }
 
     public float firstDistanceInside(ViewWindow area) {
@@ -78,7 +78,7 @@ public final class SlipstreamRoute {
         float along = segmentLength <= 0f ? 0f : Fade.unit((distance - distanceAtPoint[index]) / segmentLength);
         float headingX = segmentLength <= 0f ? 1f : (to.x - from.x) / segmentLength;
         float headingY = segmentLength <= 0f ? 0f : (to.y - from.y) / segmentLength;
-        out.set(from.x + (to.x - from.x) * along - headingY * lateralOffset, from.y + (to.y - from.y) * along + headingX * lateralOffset);
+        out.set(Fade.lerp(from.x, to.x, along) - headingY * lateralOffset, Fade.lerp(from.y, to.y, along) + headingX * lateralOffset);
     }
 
     private int segmentIndexAt(float distance) {

@@ -99,7 +99,7 @@ class WormholeAnchorLinksTest {
 
     private AllocationCheck gate(ShipSkillData data, int maxAllocatedNodes) {
         NodeEligibility.Context eligibility = NodeEligibility.Context.of(data,
-                new ShipFacts(HullSize.CRUISER, ShieldType.FRONT, false, 0f, hullModId -> false), null);
+                ShipFactsFixture.of(HullSize.CRUISER, ShieldType.FRONT).build(), null);
         return new AllocationCheck(data, topology, "root", new AllocationCheck.Budget(100, 1, maxAllocatedNodes), eligibility);
     }
 

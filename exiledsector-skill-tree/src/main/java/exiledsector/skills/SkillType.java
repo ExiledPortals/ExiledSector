@@ -4,7 +4,9 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.compat.MoreHullModsCompat;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.stationmodule.ModuleShare;
+import exiledsector.skills.skilleffect.stationmodule.ModuleShares;
 import exiledsector.skills.skilleffect.stationmodule.StationModuleSkillEffect;
 import exiledsector.skills.unlock.UnlockCondition;
 
@@ -15,6 +17,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 public class SkillType {
 
@@ -305,6 +308,14 @@ public class SkillType {
         return effects;
     }
 
+    public boolean hasAnyEffect(Predicate<SkillEffect> test) {
+        if (effects.stream().anyMatch(effect -> test.test(effect.effect())) || hullSizeEffects.stream().anyMatch(effect -> test.test(effect.effect()))) {
+            return true;
+        }
+        return integratedEffects != null && (integratedEffects.effects().stream().anyMatch(effect -> test.test(effect.effect()))
+                || integratedEffects.hullSizeEffects().stream().anyMatch(effect -> test.test(effect.effect())));
+    }
+
     public SkillTier getTier() {
         return tier;
     }
@@ -425,24 +436,31 @@ public class SkillType {
         return moduleShareOverride;
     }
 
-    public boolean sharesWithModules(HullSize hullSize) {
-        return sharesWithModules(hullSize, false);
-    }
-
     public boolean sharesWithModules(HullSize hullSize, boolean integrated) {
         if (moduleShareOverride == ModuleShareOverride.NONE || vanillaHullModId != null || temporaryAfterDeploymentSeconds != null
                 || replicatesMoreHullMods()) {
             return false;
         }
-        return moduleShareOverride == ModuleShareOverride.ALL
-                || effectsFor(hullSize, integrated).stream().noneMatch(effect -> effect.effect().moduleShare() == ModuleShare.EXCLUDE);
+        if (moduleShareOverride == ModuleShareOverride.ALL) {
+            return true;
+        }
+        List<SkillTypeEffect> nodeEffects = effectsFor(hullSize, integrated);
+        return nodeEffects.stream().noneMatch(effect -> effect.effect().moduleShare() == ModuleShare.EXCLUDE)
+                && nodeEffects.stream().noneMatch(SkillType::keepsADrawbackOnTheParent)
+                && nodeEffects.stream().anyMatch(SkillType::sharesAnUpside);
     }
 
-    public List<SkillTypeEffect> moduleSharedEffects(HullSize hullSize) {
-        if (!sharesWithModules(hullSize)) {
-            return Collections.emptyList();
-        }
-        return effectsFor(hullSize).stream().filter(effect -> effect.effect().moduleShare().isShared()).toList();
+    private static boolean reachesModules(SkillTypeEffect effect) {
+        return effect.effect().moduleShare().isShared() || AffinitySteps.isAffinity(effect.effect());
+    }
+
+    private static boolean sharesAnUpside(SkillTypeEffect effect) {
+        return reachesModules(effect) && !effect.isDrawback();
+    }
+
+    private static boolean keepsADrawbackOnTheParent(SkillTypeEffect effect) {
+        return !reachesModules(effect) && !(effect.effect() instanceof StationModuleSkillEffect) && !ModuleShares.isShipMovement(effect.effect())
+                && effect.isDrawback();
     }
 
     public ModuleShareExtent moduleShareExtent(HullSize hullSize) {

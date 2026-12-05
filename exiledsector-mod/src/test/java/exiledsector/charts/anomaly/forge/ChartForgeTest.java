@@ -12,8 +12,11 @@ import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItems;
+import exiledsector.items.ItemStore;
+import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.crafting.ForgeChoice;
 import exiledsector.items.crafting.ForgeOperation;
+import exiledsector.items.crafting.ForgeResult;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.crafting.material.InfusedFeedstock;
 import exiledsector.items.modifier.ItemModifiers;
@@ -32,6 +35,7 @@ import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -60,7 +64,8 @@ class ChartForgeTest {
         ForgePrograms.register(new JSONArray()
                 .put(program("excise", "hull_item", 20, 0))
                 .put(program("biome_infuse", "hull_item", 0, 30))
-                .put(program("graft", "subroutine", 20, 0)));
+                .put(program("graft", "subroutine", 20, 0))
+                .put(program("twice_corrupt", "hull_item;subroutine", 10, 0)));
         excise = ForgePrograms.byId("excise");
         biomeInfuse = ForgePrograms.byId("biome_infuse");
     }
@@ -115,7 +120,7 @@ class ChartForgeTest {
         Item item = plate();
 
         assertTrue(ChartForge.verdict(run, ForgeSite.DERELICT_FORGE, excise, item, materials).allowed());
-        assertTrue(ChartForge.run(run, ForgeSite.DERELICT_FORGE, excise, item, ForgeChoice.modifier(item.explicits().get(1)), materials, new Random(1L)));
+        assertNotNull(ChartForge.run(run, ForgeSite.DERELICT_FORGE, excise, item, ForgeChoice.modifier(item.explicits().get(1)), materials, new Random(1L)));
 
         assertEquals(1, item.explicits().size());
         assertEquals(30, materials.count(ChartForge.FEEDSTOCK_ITEM_ID));
@@ -132,7 +137,7 @@ class ChartForgeTest {
         owns(50, 40);
         Item item = plate();
 
-        assertTrue(ChartForge.run(run, ForgeSite.DERELICT_FORGE, biomeInfuse, item, ForgeChoice.WHOLE_ITEM, materials, new Random(1L)));
+        assertNotNull(ChartForge.run(run, ForgeSite.DERELICT_FORGE, biomeInfuse, item, ForgeChoice.WHOLE_ITEM, materials, new Random(1L)));
 
         assertTrue(item.explicits().stream().anyMatch(rolled -> rolled.modifierId().equals(BIOME_MODIFIER)));
         assertEquals(50, materials.count(ChartForge.FEEDSTOCK_ITEM_ID));
@@ -151,7 +156,7 @@ class ChartForgeTest {
         storedMaterials.put(InfusedFeedstock.PHASE.itemId(), 30);
         Item item = plate();
         assertTrue(ChartForge.verdict(run, ForgeSite.DERELICT_FORGE, biomeInfuse, item, materials).allowed());
-        assertTrue(ChartForge.run(run, ForgeSite.DERELICT_FORGE, biomeInfuse, item, ForgeChoice.WHOLE_ITEM, materials, new Random(1L)));
+        assertNotNull(ChartForge.run(run, ForgeSite.DERELICT_FORGE, biomeInfuse, item, ForgeChoice.WHOLE_ITEM, materials, new Random(1L)));
         assertEquals("ui.forge.refused.biome_infuse.present", ChartForge.verdict(run, ForgeSite.DERELICT_FORGE, biomeInfuse, item, materials).refusalKey());
     }
 
@@ -162,7 +167,7 @@ class ChartForgeTest {
         Item item = plate();
         RolledModifier notOnTheItem = plate().explicits().get(0).asImmutable();
 
-        assertFalse(ChartForge.run(run, ForgeSite.DERELICT_FORGE, excise, item, ForgeChoice.modifier(notOnTheItem), materials, new Random(1L)));
+        assertNull(ChartForge.run(run, ForgeSite.DERELICT_FORGE, excise, item, ForgeChoice.modifier(notOnTheItem), materials, new Random(1L)));
 
         assertEquals(1, ForgeStates.runsLeft(run, ForgeSite.DERELICT_FORGE));
         assertEquals(2, item.explicits().size());
@@ -181,6 +186,29 @@ class ChartForgeTest {
         assertSame(ChartForge.DARK, ChartForge.verdict(null, ForgeSite.DERELICT_FORGE, excise, plate(), materials));
         ChartRun bothPrograms = liveForgeRun(List.of(excise, subroutineGraft), 1);
         assertSame(ChartForge.ITEM_TYPE, ChartForge.verdict(bothPrograms, ForgeSite.DERELICT_FORGE, subroutineGraft, plate(), materials));
+    }
+
+    @Test
+    void twiceCorruptionOnlyTakesAnItemCorruptedOnceAndRecordsWhatHappened() {
+        ForgePrograms.Program twiceCorrupt = ForgePrograms.byId("twice_corrupt");
+        ChartRun run = liveForgeRun(List.of(twiceCorrupt), 3);
+        owns(50, 0);
+        Item item = ItemStore.get().add(ItemDefinitions.get(PLATE), 1L);
+
+        assertEquals("ui.forge.refused.notCorrupted", ChartForge.verdict(run, ForgeSite.DERELICT_FORGE, twiceCorrupt, item, materials).refusalKey());
+        assertFalse(twiceCorrupt.operation().picksAChoice());
+        item.corrupt(CorruptionOutcome.NOTHING);
+        assertTrue(ChartForge.verdict(run, ForgeSite.DERELICT_FORGE, twiceCorrupt, item, materials).allowed());
+
+        ForgeResult result = ChartForge.run(run, ForgeSite.DERELICT_FORGE, twiceCorrupt, item, ForgeChoice.WHOLE_ITEM, materials, new Random(3L));
+
+        assertNotNull(result);
+        assertTrue(CorruptionOutcome.TWICE_CORRUPTION_OUTCOMES.contains(result.twiceCorruption()));
+        assertEquals(result.twiceCorruption() == CorruptionOutcome.DESTROYED, result.destroyed());
+        assertEquals(result.destroyed(), ItemStore.get().find(item.id()) == null);
+        assertEquals(40, materials.count(ChartForge.FEEDSTOCK_ITEM_ID));
+        assertEquals("ui.forge.refused.twiceCorrupted",
+                ChartForge.verdict(run, ForgeSite.DERELICT_FORGE, twiceCorrupt, result.item(), materials).refusalKey());
     }
 
     @Test

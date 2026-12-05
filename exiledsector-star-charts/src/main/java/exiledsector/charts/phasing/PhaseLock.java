@@ -21,7 +21,6 @@ import exiledsector.charts.run.ChartRuns;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 public final class PhaseLock {
 
@@ -44,14 +43,18 @@ public final class PhaseLock {
     }
 
     public static boolean isEligible(SectorEntityToken target) {
-        if (!(target instanceof PlanetAPI planet) || planet.isStar() || planet.getMarket() == null) {
-            return false;
-        }
-        if (planet.hasTag(ChartIds.CONTENT_TAG) || planet.hasTag(Tags.NON_CLICKABLE)) {
+        if (!(target instanceof PlanetAPI planet) || !isLockablePlanet(planet)) {
             return false;
         }
         ChartRun run = ChartRuns.liveIn(planet.getContainingLocation());
-        return run != null && ExcavationStates.standingAt(run, planet.getId()) == null && ChartAnomalies.dialogFor(planet) == null;
+        return run != null && ExcavationStates.standingAt(run, planet.getId()) == null;
+    }
+
+    static boolean isLockablePlanet(PlanetAPI planet) {
+        if (planet.isStar() || planet.getMarket() == null || planet.hasTag(ChartIds.CONTENT_TAG) || planet.hasTag(Tags.NON_CLICKABLE)) {
+            return false;
+        }
+        return ChartAnomalies.dialogFor(planet) == null;
     }
 
     public static Offer offerFor(SectorAPI sector, SectorEntityToken target) {
@@ -95,8 +98,8 @@ public final class PhaseLock {
     static PhasedPlanetRecord recordOf(PlanetAPI planet, ChartRun run, String regionId) {
         StarSystemAPI system = planet.getStarSystem();
         String texture = planet.getSpec() == null ? null : planet.getSpec().getTexture();
-        Random random = Seeds.random(TRAIT_SEED_PREFIX + run.runId() + "|" + planet.getId());
-        List<String> traits = PhasedPlanetTraits.roll(run.tier(), regionId, run.anomalyIds(), random);
+        List<String> traits = ChartPlanetTraits.seededIn(system) ? ChartPlanetTraits.traitsOn(planet.getMarket())
+                : PhasedPlanetTraits.roll(run.tier(), regionId, run.anomalyIds(), Seeds.random(TRAIT_SEED_PREFIX + run.runId() + "|" + planet.getId()));
         return new PhasedPlanetRecord(run.runId(), planet.getId(), planet.getName(), planet.getTypeId(), planet.getRadius(), texture,
                 keptConditions(planet.getMarket()), system == null ? null : system.getBaseName(), regionId, run.anomalyIds(), run.tier(),
                 traits);
@@ -106,7 +109,7 @@ public final class PhaseLock {
         List<String> kept = new ArrayList<>();
         for (MarketConditionAPI condition : market.getConditions()) {
             MarketConditionSpecAPI spec = condition.getSpec();
-            if (spec != null && !spec.isDecivRemove() && !kept.contains(condition.getId())) {
+            if (spec != null && !spec.isDecivRemove() && !PhasedPlanetTraits.isTraitCondition(condition.getId()) && !kept.contains(condition.getId())) {
                 kept.add(condition.getId());
             }
         }

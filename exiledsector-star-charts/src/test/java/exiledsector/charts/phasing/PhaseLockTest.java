@@ -39,6 +39,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class PhaseLockTest {
@@ -101,6 +102,7 @@ class PhaseLockTest {
         when(memory.getFloat(anyString())).thenAnswer(invocation -> values.get(invocation.<String>getArgument(0)) instanceof Number number
                 ? number.floatValue() : 0f);
         when(memory.contains(anyString())).thenAnswer(invocation -> values.containsKey(invocation.<String>getArgument(0)));
+        when(memory.getBoolean(anyString())).thenAnswer(invocation -> Boolean.TRUE.equals(values.get(invocation.<String>getArgument(0))));
         return memory;
     }
 
@@ -178,6 +180,31 @@ class PhaseLockTest {
         PhaseGateState.clearJob(gateMarket);
         StarChartSettings.setEnabledForTests(false);
         assertNull(PhaseLock.offerFor(mockSector.sector, planet));
+    }
+
+    @Test
+    void aSeededPlanetHidesItsTraitsUntilSurveyedAndLocksWithThem() {
+        String throatId = "exiledSector_residual_wormhole_throat";
+        MemoryAPI systemMemory = mapMemory(new HashMap<>());
+        when(chartSystem.getMemoryWithoutUpdate()).thenReturn(systemMemory);
+        when(chartSystem.getPlanets()).thenReturn(List.of(planet));
+        List<MarketConditionAPI> conditions = new ArrayList<>(planetMarket.getConditions());
+        when(planetMarket.getConditions()).thenReturn(conditions);
+        when(planetMarket.addCondition(anyString())).thenAnswer(invocation -> {
+            conditions.add(condition(invocation.getArgument(0), false));
+            return invocation.getArgument(0);
+        });
+        PhasedPlanetTraits.use(List.of(new PhasedPlanetTrait("throat", throatId, 0f, Map.of(), Map.of(), Set.of(), Set.of("black_hole"), Set.of())));
+
+        ChartPlanetTraits.seed(chartSystem, run, null);
+
+        MarketConditionAPI throat = conditions.get(conditions.size() - 1);
+        assertEquals(throatId, throat.getId());
+        verify(throat).setSurveyed(false);
+        PhasedPlanetRecord lock = PhaseLock.lock(mockSector.sector, planet);
+        assertNotNull(lock);
+        assertEquals(List.of(throatId), lock.traitConditionIds());
+        assertEquals(List.of("cold", "ore_moderate"), lock.conditionIds());
     }
 
     @Test

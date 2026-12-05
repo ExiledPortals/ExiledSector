@@ -39,7 +39,7 @@ public interface BenchTrayContext {
 
     void confirmCraft(String title, StyledText body, Set<CraftingInhibitor> spentInhibitors, Runnable confirmed);
 
-    void crafted(Item selectedAfter, Color flash, String notice, Set<CraftingInhibitor> spentInhibitors);
+    void crafted(Item selectedAfter, Color flash, Set<CraftingInhibitor> spentInhibitors);
 
     void notice(String text);
 }

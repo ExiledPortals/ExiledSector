@@ -2,7 +2,6 @@ package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import exiledsector.skills.skilleffect.ArcDischarge;
 import exiledsector.skills.skilleffect.Chance;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.TickTimer;
@@ -15,14 +14,18 @@ final class EntropyProjectorListener extends AuraSourceListener implements Advan
     static final String ARC_COUNT_KEY = "exiledSector_entropyProjectorArcs";
     static final String CHAIN_CHANCE_KEY = "exiledSector_entropyProjectorChainChance";
     static final float CHARGE_SECONDS = 10f;
-    static final float RANGE = 1000f;
+    static final float BASE_RANGE = 1000f;
     static final float ENERGY_DAMAGE = 300f;
     static final float EMP_DAMAGE = 400f;
     static final float TARGET_SEARCH_SECONDS = 0.5f;
+    static final float CHARGED_SPARK_SECONDS = 0.5f;
+    static final int SPARKS_PER_CRACKLE = 2;
 
     private final Random random;
     private TickTimer targetSearch = TickTimer.dueOnFirstAdvance(TARGET_SEARCH_SECONDS);
+    private TickTimer chargedCrackle = TickTimer.dueOnFirstAdvance(CHARGED_SPARK_SECONDS);
     private float chargedSeconds;
+    private int strikesFired;
 
     EntropyProjectorListener(ShipAPI ownerShip) {
         this(ownerShip, new Random());
@@ -38,7 +41,7 @@ final class EntropyProjectorListener extends AuraSourceListener implements Advan
     }
 
     float range() {
-        return auraRange(RANGE);
+        return auraRange(BASE_RANGE);
     }
 
     @Override
@@ -46,32 +49,49 @@ final class EntropyProjectorListener extends AuraSourceListener implements Advan
         if (amount <= 0f || !ownerIsAliveNotHulk()) {
             return;
         }
+        int strikeCount = Math.round(magnitude(ARC_COUNT_KEY));
+        if (strikeCount <= 0) {
+            return;
+        }
         chargedSeconds = Math.min(CHARGE_SECONDS, chargedSeconds + amount);
-        int arcCount = Math.round(magnitude(ARC_COUNT_KEY));
-        if (chargedSeconds < CHARGE_SECONDS || arcCount <= 0 || ownerShip.isPhased() || !targetSearch.advance(amount)) {
+        if (chargedSeconds < CHARGE_SECONDS) {
             return;
         }
-        ShipAPI target = nearestEnemyTo(ownerShip, null, range());
-        if (target == null) {
-            return;
-        }
-        float chainChance = magnitude(CHAIN_CHANCE_KEY);
-        float damageMult = auraEffectMult();
-        for (int arc = 0; arc < arcCount; arc++) {
-            ArcDischarge.dischargeAt(ownerShip, target, 1, ENERGY_DAMAGE * damageMult, EMP_DAMAGE * damageMult);
-            if (Chance.roll(random, chainChance)) {
-                chain(target, damageMult);
+        boolean phased = ownerShip.isPhased();
+        if (!phased && (strikesFired > 0 || targetSearch.advance(amount))) {
+            ShipAPI target = nearestEnemyTo(ownerShip, null, range());
+            if (target != null) {
+                strike(target);
             }
         }
-        chargedSeconds = 0f;
-        targetSearch = TickTimer.dueOnFirstAdvance(TARGET_SEARCH_SECONDS);
+        if (strikesFired >= strikeCount && !phased) {
+            recharge();
+        } else if (chargedCrackle.advance(amount)) {
+            for (int spark = 0; spark < SPARKS_PER_CRACKLE; spark++) {
+                EntropyProjectorArcs.sparkOverHull(ownerShip, abyssal());
+            }
+        }
     }
 
-    private void chain(ShipAPI struckShip, float damageMult) {
-        ShipAPI nextTarget = nearestEnemyTo(struckShip, struckShip, RANGE);
-        if (nextTarget != null) {
-            ArcDischarge.chainFrom(ownerShip, struckShip, nextTarget, ENERGY_DAMAGE * damageMult, EMP_DAMAGE * damageMult);
+    private void strike(ShipAPI target) {
+        float damageMult = auraEffectMult();
+        ShipAPI chainTarget = Chance.roll(random, magnitude(CHAIN_CHANCE_KEY)) ? nearestEnemyTo(target, target, BASE_RANGE) : null;
+        EntropyProjectorArcs.strike(ownerShip, target, chainTarget, ENERGY_DAMAGE * damageMult, EMP_DAMAGE * damageMult, range(), abyssal());
+        if (strikesFired == 0) {
+            EntropyProjectorArcs.flash(ownerShip, abyssal());
         }
+        strikesFired++;
+    }
+
+    private void recharge() {
+        chargedSeconds = 0f;
+        strikesFired = 0;
+        targetSearch = TickTimer.dueOnFirstAdvance(TARGET_SEARCH_SECONDS);
+        chargedCrackle = TickTimer.dueOnFirstAdvance(CHARGED_SPARK_SECONDS);
+    }
+
+    private boolean abyssal() {
+        return magnitude(CHAIN_CHANCE_KEY) > 0f;
     }
 
     private ShipAPI nearestEnemyTo(ShipAPI centre, ShipAPI excluded, float radius) {

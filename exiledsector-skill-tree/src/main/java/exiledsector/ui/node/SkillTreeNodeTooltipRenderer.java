@@ -13,6 +13,7 @@ import exiledsector.skills.IntegrationLines;
 import exiledsector.skills.ResearchStationAccess;
 import exiledsector.skills.ShipFacts;
 import exiledsector.effects.ModuleShareSetting;
+import exiledsector.effects.ModuleTrees;
 import exiledsector.effects.PlayerShipFacts;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.skills.AllocationCheck;
@@ -163,9 +164,14 @@ final class SkillTreeNodeTooltipRenderer {
             }
         });
         TextLabel body = body(tooltipBodies, node.getId(), signature,
-                () -> withTrailingLines(withLeadingLines(withLeadingLines(withCostLine(withGrantLine(withRadiusLine(withDoctrineLines(describe(node, skillData,
-                        effectiveType, hidden, showChoiceHint, socketed, socketGrantStatuses, expanded), rewrite), radiusLine), grantingItem), costLine),
-                        logistics == null ? List.of() : logistics.lines()), station.leadingLines()), station.trailingLines()),
+                () -> describe(node, skillData, effectiveType, hidden, showChoiceHint, socketed, socketGrantStatuses, expanded)
+                        .withEffects(doctrineLines(rewrite))
+                        .withEffect(radiusLine)
+                        .withEffect(grantLine(grantingItem))
+                        .withLeadingEffect(costText(costLine))
+                        .withLeadingEffects(logistics == null ? List.of() : logistics.lines())
+                        .withLeadingEffects(station.leadingLines())
+                        .withEffects(station.trailingLines()),
                 () -> previewsIntegration ? IntegrationLines.preview(effectiveType, fleetMember.getHullSpec().getHullSize(), integration) : List.of(),
                 expanded, tooltipWarning != null ? tooltipWarning : refusalReason);
         TextLabel affinitySection = showsAffinity(effectiveType, hidden, showChoiceHint, socketed)
@@ -193,8 +199,11 @@ final class SkillTreeNodeTooltipRenderer {
                 label -> label.setWrapped(type.getDisplayName(), tooltipText.nodeMaxTextWidth(), TOOLTIP_MAX_TEXT_HEIGHT));
         TextLabel body = body(typeTooltipBodies, type.getId(), List.of(type.getId(), expanded, refusalReason == null ? "" : refusalReason,
                         costLine == null ? "" : costLine),
-                () -> withCostLine(withModCreditLine(withThemeTagLine(withModuleShareLine(SkillNode.describeMechanics(type,
-                        fleetMember.getHullSpec().getHullSize(), false, this::listsConflictingHullMod), type), type), type), costLine),
+                () -> SkillNode.describeMechanics(type, fleetMember.getHullSpec().getHullSize(), false, this::listsConflictingHullMod)
+                        .withDetail(moduleShareLine(type, false))
+                        .withDetail(ThemeTagLine.of(type.getTags()))
+                        .withDetail(modCreditLine(type))
+                        .withLeadingEffect(costText(costLine)),
                 List::of, expanded, refusalReason);
 
         panelStyle.drawTitleBodyTooltip(title, flavourFor(type), body, List.of(), tablesFor(type, allocation.statsRevision()), null,
@@ -298,13 +307,8 @@ final class SkillTreeNodeTooltipRenderer {
         return ItemStore.lookup(skillData.getSocketedItem(grantingSocketId));
     }
 
-    private static NodeDescription withGrantLine(NodeDescription description, Item grantingItem) {
-        if (grantingItem == null) {
-            return description;
-        }
-        List<DescriptionLine> effects = new ArrayList<>(description.effects());
-        effects.add(new DescriptionLine(Translation.msg("subroutine.grant.grantedBy").arg("item", grantingItem.name()).styled(), false));
-        return new NodeDescription(effects, description.details());
+    private static StyledText grantLine(Item grantingItem) {
+        return grantingItem == null ? null : Translation.msg("subroutine.grant.grantedBy").arg("item", grantingItem.name()).styled();
     }
 
     void endHover() {
@@ -351,67 +355,17 @@ final class SkillTreeNodeTooltipRenderer {
         return block != null && block.kind() == NodeEligibility.Kind.ITEM_COST ? null : refusalReason;
     }
 
-    private static NodeDescription withTrailingLines(NodeDescription description, List<DescriptionLine> trailingLines) {
-        if (trailingLines.isEmpty()) {
-            return description;
-        }
-        List<DescriptionLine> effects = new ArrayList<>(description.effects());
-        effects.addAll(trailingLines);
-        return new NodeDescription(effects, description.details());
-    }
-
     private ResearchStationAccess stationAccess(ShipSkillData skillData) {
         return ResearchStationAccess.of(fleetMember.getVariant(), skillData);
     }
 
-    private static NodeDescription withLeadingLines(NodeDescription description, List<StyledText> leadingLines) {
-        if (leadingLines.isEmpty()) {
-            return description;
-        }
-        List<DescriptionLine> effects = new ArrayList<>(description.effects().size() + leadingLines.size());
-        leadingLines.forEach(line -> effects.add(new DescriptionLine(line, false)));
-        effects.addAll(description.effects());
-        return new NodeDescription(effects, description.details());
+    private static StyledText costText(ItemCostLine costLine) {
+        return costLine == null ? null : costLine.text();
     }
 
-    private static NodeDescription withCostLine(NodeDescription description, ItemCostLine costLine) {
-        if (costLine == null) {
-            return description;
-        }
-        List<DescriptionLine> effects = new ArrayList<>(description.effects().size() + 1);
-        effects.add(new DescriptionLine(costLine.text(), false));
-        effects.addAll(description.effects());
-        return new NodeDescription(effects, description.details());
-    }
-
-    private NodeDescription withModuleShareLine(NodeDescription description, SkillType type) {
-        StyledText moduleShareLine = moduleShareLine(type, false);
-        if (moduleShareLine == null) {
-            return description;
-        }
-        List<DescriptionLine> details = new ArrayList<>(description.details());
-        details.add(new DescriptionLine(moduleShareLine, false));
-        return new NodeDescription(description.effects(), details);
-    }
-
-    static NodeDescription withThemeTagLine(NodeDescription description, SkillType type) {
-        StyledText themeTagLine = ThemeTagLine.of(type.getTags());
-        if (themeTagLine == null) {
-            return description;
-        }
-        List<DescriptionLine> details = new ArrayList<>(description.details());
-        details.add(new DescriptionLine(themeTagLine, false));
-        return new NodeDescription(description.effects(), details);
-    }
-
-    private static NodeDescription withModCreditLine(NodeDescription description, SkillType type) {
+    private static StyledText modCreditLine(SkillType type) {
         ModCredit credit = SkillTree.modCredit(type.getId());
-        if (credit == null) {
-            return description;
-        }
-        List<DescriptionLine> details = new ArrayList<>(description.details());
-        details.add(new DescriptionLine(credit.line(), false));
-        return new NodeDescription(description.effects(), details);
+        return credit == null ? null : credit.line();
     }
 
     private IntegrationLines.State integrationState(ShipSkillData skillData, SkillNode node) {
@@ -421,7 +375,7 @@ final class SkillTreeNodeTooltipRenderer {
 
     private StyledText moduleShareLine(SkillType type, boolean integrated) {
         ShipHullSpecAPI hullSpec = fleetMember.getHullSpec();
-        if (!ShipFacts.hasModuleSlots(hullSpec)) {
+        if (!ShipFacts.hasModuleSlots(hullSpec) || ModuleTrees.active()) {
             return null;
         }
         return moduleShareLine(type.moduleShareExtent(hullSpec.getHullSize(), integrated), ModuleShareSetting.percentFor(fleetMember.isStation()));
@@ -432,8 +386,10 @@ final class SkillTreeNodeTooltipRenderer {
             return null;
         }
         return switch (sharePercent == 0 ? ModuleShareExtent.NONE : extent) {
-            case ALL -> Translation.msg("node.moduleShare.all").arg("percent", sharePercent).styled();
-            case SOME -> Translation.msg("node.moduleShare.some").arg("percent", sharePercent).styled();
+            case ALL -> sharePercent >= ModuleShareSetting.MAX_PERCENT ? Translation.styled("node.moduleShare.allFull")
+                    : Translation.msg("node.moduleShare.all").arg("percent", sharePercent).styled();
+            case SOME -> sharePercent >= ModuleShareSetting.MAX_PERCENT ? Translation.styled("node.moduleShare.someFull")
+                    : Translation.msg("node.moduleShare.some").arg("percent", sharePercent).styled();
             case NONE -> Translation.styled("node.moduleShare.none");
         };
     }
@@ -486,7 +442,9 @@ final class SkillTreeNodeTooltipRenderer {
         if (allocatedSocket) {
             effects.add(plainLine("ui.node.socket.installHint"));
         }
-        return withModCreditLine(withThemeTagLine(new NodeDescription(effects, details), effectiveType), effectiveType);
+        return new NodeDescription(effects, details)
+                .withDetail(ThemeTagLine.of(effectiveType.getTags()))
+                .withDetail(modCreditLine(effectiveType));
     }
 
     private boolean listsConflictingHullMod(String hullModId) {
@@ -502,11 +460,11 @@ final class SkillTreeNodeTooltipRenderer {
         return AffinityTooltipLines.forType(effectiveType, shipContributions, fleetMember.getHullSpec().getHullSize());
     }
 
-    private NodeDescription withDoctrineLines(NodeDescription description, DoctrineRewrite rewrite) {
+    private List<DescriptionLine> doctrineLines(DoctrineRewrite rewrite) {
         if (rewrite == null) {
-            return description;
+            return List.of();
         }
-        List<DescriptionLine> effects = new ArrayList<>(description.effects());
+        List<DescriptionLine> effects = new ArrayList<>();
         HullSize hullSize = fleetMember.getHullSpec().getHullSize();
         for (SkillTypeEffect effect : rewrite.addedEffects(hullSize)) {
             StyledText line = effect.effect().description(effect.magnitude(), hullSize);
@@ -519,16 +477,7 @@ final class SkillTreeNodeTooltipRenderer {
                     .styled(), false));
         }
         effects.add(new DescriptionLine(DoctrineText.rewrittenBy(rewrite), false));
-        return new NodeDescription(effects, description.details());
-    }
-
-    private static NodeDescription withRadiusLine(NodeDescription description, StyledText radiusLine) {
-        if (radiusLine == null) {
-            return description;
-        }
-        List<DescriptionLine> effects = new ArrayList<>(description.effects());
-        effects.add(new DescriptionLine(radiusLine, false));
-        return new NodeDescription(effects, description.details());
+        return effects;
     }
 
     private static DescriptionLine plainLine(String key) {

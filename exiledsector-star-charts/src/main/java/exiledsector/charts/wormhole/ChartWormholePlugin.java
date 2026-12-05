@@ -6,8 +6,6 @@ import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.impl.campaign.BaseCustomEntityPlugin;
 import org.apache.log4j.Logger;
 
-import java.io.IOException;
-
 public class ChartWormholePlugin extends BaseCustomEntityPlugin {
 
     private static final Logger LOG = Logger.getLogger(ChartWormholePlugin.class);
@@ -58,7 +56,7 @@ public class ChartWormholePlugin extends BaseCustomEntityPlugin {
         }
         try {
             visual = ChartWormholeVisual.create(entity, newlyCreated);
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             LOG.warn("[ExiledSector] The Star Chart wormhole sprites could not be loaded; the wormhole draws nothing", e);
             visual = null;
         }

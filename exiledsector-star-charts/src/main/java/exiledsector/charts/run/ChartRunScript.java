@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.characters.AbilityPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Abilities;
+import exiledsector.PlayerFleet;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.ChartAnomalies;
@@ -18,6 +19,7 @@ import exiledsector.charts.run.cleanup.ChartLoadSweep;
 import exiledsector.charts.run.cleanup.ChartRunCloser;
 import exiledsector.compat.DiyPlanetsCompat;
 import exiledsector.compat.FirstFailureLog;
+import exiledsector.skills.skilleffect.TickTimer;
 import org.apache.log4j.Logger;
 
 public class ChartRunScript implements EveryFrameScript {
@@ -28,7 +30,7 @@ public class ChartRunScript implements EveryFrameScript {
     private String cachedRunId;
     private StarSystemAPI cachedSystem;
     private boolean closeArmed;
-    private float secondsSinceObjectiveCheck;
+    private final TickTimer objectiveCheckTimer = new TickTimer(OBJECTIVE_CHECK_SECONDS);
     private boolean effectsApplied;
     private transient ChartGenContext appliedContext;
     private transient Boolean stationModeInside;
@@ -51,10 +53,10 @@ public class ChartRunScript implements EveryFrameScript {
         ChartRun run = ChartRuns.currentOrNull();
         if (run == null) {
             if (hasEffectsToLift()) {
-                liftRunEffects(Global.getSector().getPlayerFleet());
+                liftRunEffects(PlayerFleet.orNull());
             }
             if (transverseJumpSwapped) {
-                restoreTransverseJump(Global.getSector().getPlayerFleet());
+                restoreTransverseJump(PlayerFleet.orNull());
             }
             forget();
             return;
@@ -69,11 +71,9 @@ public class ChartRunScript implements EveryFrameScript {
     }
 
     void checkObjective(SectorAPI sector, ChartRun run, StarSystemAPI system, float amount) {
-        secondsSinceObjectiveCheck += amount;
-        if (secondsSinceObjectiveCheck < OBJECTIVE_CHECK_SECONDS) {
+        if (!objectiveCheckTimer.advance(amount)) {
             return;
         }
-        secondsSinceObjectiveCheck = 0f;
         if (run.runState() == ChartRunState.INSIDE && !run.isObjectiveComplete() && run.hasBoss()) {
             ChartObjectives.reconcile(sector);
         }
@@ -163,7 +163,7 @@ public class ChartRunScript implements EveryFrameScript {
     private StarSystemAPI systemFor(SectorAPI sector, ChartRun run) {
         if (!run.runId().equals(cachedRunId)) {
             cachedRunId = run.runId();
-            cachedSystem = sector.getStarSystem(run.systemId());
+            cachedSystem = run.system(sector);
             closeArmed = false;
             stationModeInside = null;
         }

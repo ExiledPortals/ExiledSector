@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ExiledSector;
+import exiledsector.FleetMembers;
 import exiledsector.i18n.Translation;
 
 import java.util.Comparator;
@@ -20,10 +21,7 @@ public final class TowLines {
     }
 
     public static void apply(CampaignFleetAPI fleet) {
-        if (fleet == null || fleet.getFleetData() == null) {
-            return;
-        }
-        apply(fleet.getFleetData().getMembersListCopy());
+        apply(FleetMembers.of(fleet));
     }
 
     static void apply(List<FleetMemberAPI> members) {

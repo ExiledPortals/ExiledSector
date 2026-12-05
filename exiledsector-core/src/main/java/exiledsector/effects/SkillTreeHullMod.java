@@ -12,7 +12,6 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
-import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.AffinitySteps;
 import exiledsector.skills.DiminishingReturns;
@@ -233,7 +232,7 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
 
     @Override
     public String getCanNotBeInstalledNowReason(ShipAPI ship, MarketAPI marketOrNull, CoreUITradeMode mode) {
-        return I18n.forGameText(() -> Translation.text("hullmod.exiledSector_core.locked"));
+        return Translation.gameText("hullmod.exiledSector_core.locked");
     }
 
     @Override

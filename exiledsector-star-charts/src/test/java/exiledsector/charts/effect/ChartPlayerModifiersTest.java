@@ -14,6 +14,8 @@ import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.charts.generation.ChartGenContext;
+import exiledsector.skills.skilleffect.weapon.CriticalHits;
+import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -305,5 +307,44 @@ class ChartPlayerModifiersTest {
             when(stats.getMissileWeaponRangeBonus()).thenReturn(missileRange);
             when(stats.getMissileAmmoBonus()).thenReturn(missileAmmo);
         }
+    }
+
+    @Test
+    void auraRollsReduceTheEffectAndAreaOfTheAurasOfShipsInYourFleet() {
+        ChartGenContext context = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_AURA_EFFECT_PERCENT, -40f),
+                new AppliedEffect(ChartModifier.CHART_AURA_AREA_OF_EFFECT_PERCENT, -30f)));
+        ChartPlayerModifiers.set(context.fleetStatMults(), playerFleet);
+        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
+        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
+        StatBonus effect = new StatBonus();
+        StatBonus area = new StatBonus();
+        when(stats.getFleetMember()).thenReturn(playerMember);
+        when(stats.getDynamic()).thenReturn(dynamic);
+        when(dynamic.getMod("exiledSector_auraEffectPercent")).thenReturn(effect);
+        when(dynamic.getMod("exiledSector_auraAreaOfEffectPercent")).thenReturn(area);
+
+        ChartPlayerModifiers.applyToShip(stats);
+
+        assertEquals(-40f, effect.getFlatBonus(), 0.001f);
+        assertEquals(-30f, area.getFlatBonus(), 0.001f);
+        assertTrue(ChartModifier.CHART_AURA_EFFECT_PERCENT.description(-40f).plain().contains("40% reduced effect"));
+    }
+
+    @Test
+    void bluntedGivesShipsInYourFleetLessCriticalStrikeMultiplier() {
+        ChartGenContext context = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_CRITICAL_STRIKE_MULTIPLIER_MULT, -20f)));
+        ChartPlayerModifiers.set(context.fleetStatMults(), playerFleet);
+        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
+        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
+        StatBonus multiplier = new StatBonus();
+        when(stats.getFleetMember()).thenReturn(playerMember);
+        when(stats.getDynamic()).thenReturn(dynamic);
+        when(dynamic.getMod(CriticalHits.Stat.DAMAGE_BONUS.key(WeaponScope.ALL))).thenReturn(multiplier);
+
+        ChartPlayerModifiers.applyToShip(stats);
+
+        assertEquals(0.8f, multiplier.getMult(), 0.001f);
+        assertEquals("Ships in your fleet have 20% less critical strike multiplier in the system",
+                ChartModifier.CHART_CRITICAL_STRIKE_MULTIPLIER_MULT.description(-20f).plain());
     }
 }

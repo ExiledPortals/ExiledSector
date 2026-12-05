@@ -35,6 +35,11 @@ public final class AllocatedNode implements PlacedNode {
         return effectiveType.getId();
     }
 
+    @Override
+    public boolean notable() {
+        return effectiveType.getTier() == SkillTier.NOTABLE;
+    }
+
     public static List<AllocatedNode> of(ShipSkillData data) {
         List<AllocatedNode> allocated = new ArrayList<>();
         for (String nodeId : data.getAllocatedNodeIds()) {

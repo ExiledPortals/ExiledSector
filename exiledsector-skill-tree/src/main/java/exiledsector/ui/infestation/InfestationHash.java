@@ -2,17 +2,7 @@ package exiledsector.ui.infestation;
 
 public final class InfestationHash {
 
-    public static final float TWO_PI = (float) (Math.PI * 2);
-
     private InfestationHash() {
-    }
-
-    public static float between(float low, float high, float share) {
-        return low + (high - low) * share;
-    }
-
-    public static float fraction(float value) {
-        return value - (float) Math.floor(value);
     }
 
     public static float direction(float share) {

@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.econ.CommoditySpecAPI;
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
+import com.fs.starfarer.api.loading.IndustrySpecAPI;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.StatMods;
 
@@ -101,28 +102,34 @@ public sealed interface TraitEffect {
         }
     }
 
-    record Supply(String commodityId, int amount, List<String> industryIds) implements TraitEffect {
+    record Supply(String commodityId, int amount, List<String> industryTags) implements TraitEffect {
         public Supply {
-            industryIds = List.copyOf(industryIds);
+            industryTags = List.copyOf(industryTags);
         }
 
         public void apply(MarketAPI market, String modId, String source) {
-            for (String industryId : industryIds) {
-                Industry industry = market.getIndustry(industryId);
-                if (industry == null) {
-                    continue;
-                }
+            for (Industry industry : taggedIndustries(market)) {
                 StatMods.setFlat(industry.getSupply(commodityId).getQuantity(), modId, industry.isFunctional() ? amount : 0f, source);
             }
         }
 
         public void unapply(MarketAPI market, String modId) {
-            for (String industryId : industryIds) {
-                Industry industry = market.getIndustry(industryId);
-                if (industry != null) {
-                    industry.getSupply(commodityId).getQuantity().unmodifyFlat(modId);
-                }
+            for (Industry industry : taggedIndustries(market)) {
+                industry.getSupply(commodityId).getQuantity().unmodifyFlat(modId);
             }
+        }
+
+        List<Industry> taggedIndustries(MarketAPI market) {
+            List<Industry> industries = market.getIndustries();
+            if (industries == null) {
+                return List.of();
+            }
+            return industries.stream().filter(this::hasIndustryTag).toList();
+        }
+
+        private boolean hasIndustryTag(Industry industry) {
+            IndustrySpecAPI spec = industry == null ? null : industry.getSpec();
+            return spec != null && industryTags.stream().anyMatch(spec::hasTag);
         }
 
         public String line() {

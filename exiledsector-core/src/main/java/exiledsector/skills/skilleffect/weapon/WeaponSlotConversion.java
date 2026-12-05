@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.VariantSource;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
+import exiledsector.compat.FirstFailureLog;
 import exiledsector.skills.skilleffect.HullSpecCopies;
 import exiledsector.skills.skilleffect.PublicMethodHandles;
 import org.apache.log4j.Logger;
@@ -24,10 +25,9 @@ public final class WeaponSlotConversion {
     static final String SLOT_TAG_PREFIX = HULL_TAG + ":";
     static final char ORIGINAL_TYPE_SEPARATOR = ':';
     static final String SET_WEAPON_TYPE = "setWeaponType";
-    private static final Logger LOG = Logger.getLogger(WeaponSlotConversion.class);
+    private static final FirstFailureLog FAILURES = FirstFailureLog.warnings(Logger.getLogger(WeaponSlotConversion.class));
     private static final PublicMethodHandles TYPE_SETTERS = new PublicMethodHandles(SET_WEAPON_TYPE,
             MethodType.methodType(void.class, WeaponType.class));
-    private static boolean failureReported;
 
     public record Rule(WeaponType fromType, WeaponSize slotSize, WeaponType toType) {
 
@@ -222,10 +222,6 @@ public final class WeaponSlotConversion {
     }
 
     private static void reportFailure(String reason, Throwable cause) {
-        if (failureReported) {
-            return;
-        }
-        failureReported = true;
-        LOG.warn("Weapon slots can't change type (" + reason + "); ships keep their original slots", cause);
+        FAILURES.report("Weapon slots can't change type (" + reason + "); ships keep their original slots", cause);
     }
 }

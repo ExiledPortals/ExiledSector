@@ -6,7 +6,7 @@ public final class TaniaCompat {
 
     public static final String MOD_ID = "navarchy_of_tania";
     public static final String FACTION_ID = "navarchy_of_tania";
-    public static final List<String> TESTED_VERSIONS = List.of("1.3.0", "1.3.1");
+    public static final List<String> TESTED_VERSIONS = List.of("1.3.0", "1.3.1", "1.4.0");
     public static final CompatTarget TARGET = new CompatTarget("Navarchy of Tania volume", List.of(MOD_ID), TESTED_VERSIONS, TaniaCompat::missingFeatures);
 
     private TaniaCompat() {

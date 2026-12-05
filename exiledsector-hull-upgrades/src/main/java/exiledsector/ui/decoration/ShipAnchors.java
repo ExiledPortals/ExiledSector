@@ -1,5 +1,6 @@
 package exiledsector.ui.decoration;
 
+import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
@@ -44,7 +45,7 @@ public final class ShipAnchors {
         anchors.put(ShipSection.REACTOR, new HullPoint(-rearExtent * 0.25f, 0f));
         anchors.put(ShipSection.ARMOR_PLATING, new HullPoint(frontExtent * 0.3f, halfBeam * 0.85f));
         anchors.put(ShipSection.PHASE_COIL, new HullPoint(-rearExtent * 0.05f, -halfBeam * 0.35f));
-        anchors.put(ShipSection.ENGINE_ROOM, engineAnchor(visuals, rearExtent));
+        anchors.put(ShipSection.ENGINE_ROOM, engineAnchor(visuals.flames(), rearExtent));
         anchors.put(ShipSection.WEAPON_MOUNT, weaponAnchor(weaponSlots, frontExtent));
         anchors.put(ShipSection.FLIGHT_DECK, launchBayAnchor(weaponSlots, halfBeam));
         anchors.put(ShipSection.SHIELD_GENERATOR, shieldAnchor(hullSpec, frontExtent, halfBeam));
@@ -63,18 +64,25 @@ public final class ShipAnchors {
         return armorEdge == null ? fallback : scaled(armorEdge, ARMOR_EDGE_INSET);
     }
 
-    private static HullPoint engineAnchor(FleetHullVisuals visuals, float rearExtent) {
-        List<FleetHullVisuals.EngineFlame> flames = visuals.flames();
-        if (flames.isEmpty()) {
-            return new HullPoint(-rearExtent * 0.8f, 0f);
-        }
-        float forwardTotal = 0f;
-        float leftTotal = 0f;
+    static HullPoint engineAnchor(List<FleetHullVisuals.EngineFlame> flames, float rearExtent) {
+        FleetHullVisuals.EngineFlame mainFlame = null;
         for (FleetHullVisuals.EngineFlame flame : flames) {
-            forwardTotal += flame.forwardOffset();
-            leftTotal += flame.leftOffset();
+            if (mainFlame == null || beatsAsMainFlame(flame, mainFlame)) {
+                mainFlame = flame;
+            }
         }
-        return new HullPoint(forwardTotal / flames.size() * 0.9f, leftTotal / flames.size());
+        return mainFlame == null ? new HullPoint(-rearExtent * 0.8f, 0f)
+                : new HullPoint(mainFlame.forwardOffset() * 0.9f, mainFlame.leftOffset());
+    }
+
+    private static boolean beatsAsMainFlame(FleetHullVisuals.EngineFlame flame, FleetHullVisuals.EngineFlame mainFlame) {
+        if (flame.width() != mainFlame.width()) {
+            return flame.width() > mainFlame.width();
+        }
+        if (Math.abs(flame.leftOffset()) != Math.abs(mainFlame.leftOffset())) {
+            return Math.abs(flame.leftOffset()) < Math.abs(mainFlame.leftOffset());
+        }
+        return flame.leftOffset() > mainFlame.leftOffset();
     }
 
     private static HullPoint weaponAnchor(List<WeaponSlotAPI> weaponSlots, float frontExtent) {
@@ -93,26 +101,40 @@ public final class ShipAnchors {
                 && !slot.isStationModule() && slot.getWeaponType() != WeaponType.LAUNCH_BAY;
     }
 
-    private static HullPoint launchBayAnchor(List<WeaponSlotAPI> weaponSlots, float halfBeam) {
-        float forwardTotal = 0f;
-        float leftTotal = 0f;
-        int bayCount = 0;
+    static HullPoint launchBayAnchor(List<WeaponSlotAPI> weaponSlots, float halfBeam) {
+        Vector2f innermostBay = null;
         for (WeaponSlotAPI slot : weaponSlots) {
-            if (slot.getWeaponType() == WeaponType.LAUNCH_BAY && slot.getLocation() != null) {
-                forwardTotal += slot.getLocation().x;
-                leftTotal += slot.getLocation().y;
-                bayCount++;
+            Vector2f bay = slot.getLocation();
+            if (slot.getWeaponType() == WeaponType.LAUNCH_BAY && bay != null && (innermostBay == null || beatsAsInnermostBay(bay, innermostBay))) {
+                innermostBay = bay;
             }
         }
-        return bayCount == 0 ? new HullPoint(0f, -halfBeam * 0.45f) : new HullPoint(forwardTotal / bayCount, leftTotal / bayCount);
+        return innermostBay == null ? new HullPoint(0f, -halfBeam * 0.45f) : anchorAt(innermostBay);
     }
 
-    private static HullPoint shieldAnchor(ShipHullSpecAPI hullSpec, float frontExtent, float halfBeam) {
+    private static boolean beatsAsInnermostBay(Vector2f bay, Vector2f innermostBay) {
+        float distanceSquared = bay.lengthSquared();
+        float innermostDistanceSquared = innermostBay.lengthSquared();
+        if (distanceSquared != innermostDistanceSquared) {
+            return distanceSquared < innermostDistanceSquared;
+        }
+        if (bay.x != innermostBay.x) {
+            return bay.x > innermostBay.x;
+        }
+        return bay.y > innermostBay.y;
+    }
+
+    static HullPoint shieldAnchor(ShipHullSpecAPI hullSpec, float frontExtent, float halfBeam) {
         ShipHullSpecAPI.ShieldSpecAPI shieldSpec = hullSpec == null ? null : hullSpec.getShieldSpec();
-        if (shieldSpec != null && (shieldSpec.getCenterX() != 0f || shieldSpec.getCenterY() != 0f)) {
+        if (shieldSpec != null && hasShield(hullSpec)) {
             return new HullPoint(shieldSpec.getCenterX(), shieldSpec.getCenterY());
         }
         return new HullPoint(frontExtent * 0.15f, -halfBeam * 0.2f);
+    }
+
+    private static boolean hasShield(ShipHullSpecAPI hullSpec) {
+        ShieldType shieldType = hullSpec.getShieldType();
+        return shieldType == ShieldType.FRONT || shieldType == ShieldType.OMNI;
     }
 
     static boolean contains(List<HullPoint> outline, HullPoint point) {

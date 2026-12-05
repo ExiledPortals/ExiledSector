@@ -6,11 +6,8 @@ import exiledsector.i18n.Translation;
 import exiledsector.skills.AffinitySteps;
 import exiledsector.skills.BallisticEnergyMirror;
 import exiledsector.skills.EffectContribution;
-import exiledsector.skills.SocketedItem;
 import exiledsector.compat.SecondInCommandCompat;
 import exiledsector.effects.ResolvedTree;
-import exiledsector.items.Item;
-import exiledsector.items.ItemStore;
 import exiledsector.items.subroutine.RadiusLineOrigin;
 import exiledsector.items.subroutine.SubroutineOrigin;
 import exiledsector.skills.AllocatedNode;
@@ -43,10 +40,12 @@ final class StatSources {
             "coord_maneuvers_bonus", "coordinated_maneuvers");
     private static final Map<String, String> LOADED_SOURCE_NAMES = new HashMap<>();
 
+    private final ResolvedTree resolvedTree;
     private final Map<String, ResolvedTree.AppliedModifier> appliedModifiers;
     private final ShipSkillData skillData;
 
     StatSources(ResolvedTree resolvedTree, ShipSkillData skillData) {
+        this.resolvedTree = resolvedTree;
         this.appliedModifiers = resolvedTree == null ? Map.of() : resolvedTree.appliedModifiers();
         this.skillData = skillData;
     }
@@ -67,26 +66,14 @@ final class StatSources {
     }
 
     String originName(Object origin) {
-        if (origin instanceof AllocatedNode node) {
-            return node.effectiveType().getDisplayName();
-        }
-        if (origin instanceof SubroutineOrigin subroutine) {
-            return itemName(socketedItemId(subroutine.socket().node().getId()), subroutine.socket().effectiveType().getDisplayName());
-        }
-        if (origin instanceof RadiusLineOrigin radiusLine) {
-            return radiusLine.node().effectiveType().getDisplayName();
-        }
         if (origin instanceof BallisticEnergyMirror.Origin mirror) {
             return originName(mirror.mirroredOrigin());
         }
         if (origin instanceof AffinitySteps.Origin || origin instanceof AffinitySteps.ScaledOrigin) {
             return Translation.text("ui.stats.source.affinity");
         }
-        if (origin instanceof SocketedItem item && SocketedItem.HULL_ITEM.equals(item.category())) {
-            String itemId = skillData == null ? null : skillData.getSectionItems().get(item.slotId());
-            return itemName(itemId, Translation.text("ui.stats.source.hullItem"));
-        }
-        return Translation.text("ui.stats.source.exiledSector");
+        String sourceName = resolvedTree == null ? null : resolvedTree.originName(origin, skillData);
+        return sourceName != null ? sourceName : Translation.text("ui.stats.source.exiledSector");
     }
 
     static Set<String> nodeIds(Object origin) {
@@ -164,15 +151,6 @@ final class StatSources {
     private static String shorterPrefix(String id) {
         int lastSeparator = id.lastIndexOf('_');
         return lastSeparator > 0 ? id.substring(0, lastSeparator) : null;
-    }
-
-    private String socketedItemId(String socketNodeId) {
-        return skillData == null ? null : skillData.getSocketedItems().get(socketNodeId);
-    }
-
-    private static String itemName(String itemId, String fallback) {
-        Item item = itemId == null ? null : ItemStore.lookup(itemId);
-        return item != null ? item.name() : fallback;
     }
 
     private static String loadedHullModName(String modId) {

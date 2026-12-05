@@ -6,6 +6,7 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import exiledsector.i18n.Translation;
 import exiledsector.persistence.ShipSkillDataManager;
+import exiledsector.skills.ShipTrees;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.ShipLevelSystem;
 import exiledsector.skills.progression.ShipOpBudget;
@@ -87,7 +88,7 @@ final class SkillTreeChrome {
         ordnancePointsBar.advance(amount, canvasPosition, budget.usedOp, budget.totalOp, mouseX, mouseY, readoutsLive);
         levelBar.advance(amount, canvasPosition, mouseX, mouseY, readoutsLive);
         nodesBar.setPlanned(templateUi.plannedNodeSlots());
-        nodesBar.advance(amount, canvasPosition, ShipSkillDataManager.get(member.getId()).usedNodeSlots(), maxAllocatedNodes, mouseX,
+        nodesBar.advance(amount, canvasPosition, ShipTrees.usedNodeSlots(ShipSkillDataManager.get(member.getId())), maxAllocatedNodes, mouseX,
                 mouseY, readoutsLive);
     }
 
@@ -233,6 +234,10 @@ final class SkillTreeChrome {
                     SkillTreeRefitButton.SHIP_CARD_ICON_SIZE + SHIP_CARD_FRAME_OUTSET * 2f, shipCardHeight + SHIP_CARD_FRAME_OUTSET * 2f);
         }
         return shipCardFrame;
+    }
+
+    ScreenRect bottomLeftBounds(PositionAPI canvasPosition) {
+        return shipCardFrame(canvasPosition).union(socketPlacement.buttonBounds()).union(schematicButtons.bounds());
     }
 
     ScreenRect readoutBounds(PositionAPI canvasPosition) {

@@ -15,39 +15,6 @@ public record ShipFacts(HullSize hullSize, ShieldType hullShieldType, boolean ph
                         boolean limitedSystemCharges, Predicate<String> hasHullMod, boolean onlyBuiltInWings, String hullId,
                         Predicate<String> hasFixedHullMod, boolean hasModules, boolean concordShift) {
 
-    public ShipFacts(HullSize hullSize, ShieldType hullShieldType, boolean phaseHull, float baseArmor,
-                     boolean limitedSystemCharges, Predicate<String> hasHullMod, boolean onlyBuiltInWings, String hullId,
-                     Predicate<String> hasFixedHullMod, boolean hasModules) {
-        this(hullSize, hullShieldType, phaseHull, baseArmor, limitedSystemCharges, hasHullMod, onlyBuiltInWings, hullId, hasFixedHullMod,
-                hasModules, false);
-    }
-
-    public ShipFacts(HullSize hullSize, ShieldType hullShieldType, boolean phaseHull, float baseArmor,
-                     boolean limitedSystemCharges, Predicate<String> hasHullMod, boolean onlyBuiltInWings, String hullId,
-                     Predicate<String> hasFixedHullMod) {
-        this(hullSize, hullShieldType, phaseHull, baseArmor, limitedSystemCharges, hasHullMod, onlyBuiltInWings, hullId, hasFixedHullMod, false);
-    }
-
-    public ShipFacts(HullSize hullSize, ShieldType hullShieldType, boolean phaseHull, float baseArmor,
-                     boolean limitedSystemCharges, Predicate<String> hasHullMod, boolean onlyBuiltInWings, String hullId) {
-        this(hullSize, hullShieldType, phaseHull, baseArmor, limitedSystemCharges, hasHullMod, onlyBuiltInWings, hullId, hasHullMod);
-    }
-
-    public ShipFacts(HullSize hullSize, ShieldType hullShieldType, boolean phaseHull, float baseArmor,
-                     boolean limitedSystemCharges, Predicate<String> hasHullMod, boolean onlyBuiltInWings) {
-        this(hullSize, hullShieldType, phaseHull, baseArmor, limitedSystemCharges, hasHullMod, onlyBuiltInWings, null);
-    }
-
-    public ShipFacts(HullSize hullSize, ShieldType hullShieldType, boolean phaseHull, float baseArmor,
-                     Predicate<String> hasHullMod) {
-        this(hullSize, hullShieldType, phaseHull, baseArmor, false, hasHullMod);
-    }
-
-    public ShipFacts(HullSize hullSize, ShieldType hullShieldType, boolean phaseHull, float baseArmor,
-                     boolean limitedSystemCharges, Predicate<String> hasHullMod) {
-        this(hullSize, hullShieldType, phaseHull, baseArmor, limitedSystemCharges, hasHullMod, false);
-    }
-
     public static ShipFacts of(ShipHullSpecAPI hullSpec, Predicate<String> hasHullMod) {
         return of(hullSpec, hasHullMod, hasHullMod);
     }

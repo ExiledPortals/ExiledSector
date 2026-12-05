@@ -57,6 +57,22 @@ class RefitModuleTabsTest {
     }
 
     @Test
+    void aModuleWithItsOwnModuleTreeIsNotADockedShip() {
+        FleetMemberAPI moduleTab = moduleTab();
+        String moduleRecordId = ShipRecords.moduleRecordId("parent-1", "WS0001");
+        ShipVariantAPI moduleVariant = taggedVariant(moduleRecordId);
+
+        try (MockedStatic<ShipSkillDataManager> records = Mockito.mockStatic(ShipSkillDataManager.class)) {
+            records.when(() -> ShipSkillDataManager.find(moduleRecordId)).thenReturn(new ShipSkillData());
+
+            assertFalse(RefitModuleTabs.showsDockedShip(moduleTab, moduleVariant));
+            RefitModuleTabs.adoptDockedShip(moduleTab, moduleVariant);
+        }
+
+        verify(moduleTab, never()).setId(anyString());
+    }
+
+    @Test
     void aPlainModuleATagWithoutATreeOrAShipInTheFleetKeepsItsId() {
         FleetMemberAPI plainModule = moduleTab();
         FleetMemberAPI untreedModule = moduleTab();

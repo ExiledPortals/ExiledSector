@@ -7,6 +7,7 @@ import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.characters.SkillSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Skills;
+import exiledsector.FleetMembers;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,10 +22,10 @@ final class ChartOfficerLevels {
     }
 
     static void grantFleetEliteSkills(CampaignFleetAPI fleet, int officerLevelBonus, Random random) {
-        if (fleet == null || officerLevelBonus <= 0 || fleet.getFleetData() == null) {
+        if (officerLevelBonus <= 0) {
             return;
         }
-        for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
+        for (FleetMemberAPI member : FleetMembers.of(fleet)) {
             PersonAPI captain = member.getCaptain();
             if (captain != null && !captain.isDefault()) {
                 grantBonusEliteSkills(captain, officerLevelBonus, random);

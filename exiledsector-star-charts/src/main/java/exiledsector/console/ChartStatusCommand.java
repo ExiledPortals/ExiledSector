@@ -28,7 +28,7 @@ public class ChartStatusCommand extends CampaignCommand {
         if (run == null) {
             return "No Star Chart run is open.";
         }
-        StarSystemAPI system = sector.getStarSystem(run.systemId());
+        StarSystemAPI system = run.system(sector);
         boolean outerExists = sector.getEntityById(run.outerWormholeId()) != null;
         return "Star Chart run " + run.runId() + ": " + run.runState() + ", entries used " + run.entriesUsed() + " of " + run.entriesAllowed()
                 + ", system " + (system != null ? "exists" : "missing") + ", outer wormhole " + (outerExists ? "exists" : "gone")

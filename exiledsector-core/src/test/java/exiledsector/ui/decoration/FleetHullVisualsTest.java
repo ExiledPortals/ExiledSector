@@ -46,4 +46,27 @@ class FleetHullVisualsTest {
         when(hull.getBaseHullId()).thenReturn(baseHullId);
         return hull;
     }
+
+    @Test
+    void aHullIsReadFromTheFileTheGameLoadedItFromEvenWhenItsNameDiffers() throws Exception {
+        SettingsAPI settings = mock(SettingsAPI.class);
+        when(settings.loadJSON("data/hulls/visuals_test_renamed_file.ship")).thenReturn(new JSONObject("{\"center\":[56,78]}"));
+        FiledHullSpec hull = mock(FiledHullSpec.class);
+        when(hull.getHullId()).thenReturn("visuals_test_renamed");
+        when(hull.getBaseHullId()).thenReturn("visuals_test_renamed");
+        when(hull.getShipFilePath()).thenReturn("data\\hulls\\visuals_test_renamed_file.ship");
+        try (MockedStatic<Global> global = mockStatic(Global.class)) {
+            global.when(Global::getSettings).thenReturn(settings);
+
+            FleetHullVisuals visuals = FleetHullVisuals.of(hull);
+
+            assertEquals(56f, visuals.centerX());
+            assertEquals(78f, visuals.centerY());
+        }
+    }
+
+    public abstract static class FiledHullSpec implements ShipHullSpecAPI {
+
+        public abstract String getShipFilePath();
+    }
 }

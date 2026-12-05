@@ -120,7 +120,8 @@ final class NpcFleetStep extends CampaignStep {
         NpcHullMods hullMods = NpcHullMods.of(member.getVariant());
         NpcBuildRequest request = new NpcBuildRequest(ShipProfile.of(member), member.getHullSpec().getManufacturer(), factionVolume, hullMods,
                 NpcFreedOp.of(member, hullMods), options.nodes(), NpcItems.anchorFor(factionVolume), SkillTypeUnlockStatus.lockedFor(null),
-                member.getHullSpec().getHullId(), NpcFocus.of(options.factionId(), member.getHullSpec().getShipSystemId(), member.getHullSpec().getShipDefenseId()))
+                member.getHullSpec().getHullId(), NpcFocus.of(options.factionId(), member.getHullSpec().getShipSystemId(), member.getHullSpec().getShipDefenseId()),
+                List.of())
                 .withFleetBuild(NpcWeaponShare.of(member.getVariant()), Map.of())
                 .withPersonality(Personalities.RECKLESS);
         NpcTreeBuild treeBuild = NpcSkillTreeBuilder.generate(request, random);

@@ -1,7 +1,7 @@
 package exiledsector.harness;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
+import exiledsector.CurrentDialog;
 
 final class CloseDialogStep extends CampaignStep {
 
@@ -12,7 +12,7 @@ final class CloseDialogStep extends CampaignStep {
 
     @Override
     protected StepOutcome advanceInCampaign(StepContext context) {
-        InteractionDialogAPI dialog = Global.getSector().getCampaignUI().getCurrentInteractionDialog();
+        InteractionDialogAPI dialog = CurrentDialog.orNull();
         if (context.firstFrame()) {
             if (dialog == null) {
                 return StepOutcome.failed("no interaction dialog is open");

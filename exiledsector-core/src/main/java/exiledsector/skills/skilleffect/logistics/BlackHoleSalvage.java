@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.logistics;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.FleetMembers;
 
 import java.util.List;
 
@@ -13,7 +14,7 @@ public final class BlackHoleSalvage {
     }
 
     public static float hullItemPercent(CampaignFleetAPI fleet) {
-        return fleet == null || fleet.getFleetData() == null ? 0f : hullItemPercent(fleet.getFleetData().getMembersListCopy());
+        return hullItemPercent(FleetMembers.of(fleet));
     }
 
     static float hullItemPercent(List<FleetMemberAPI> members) {

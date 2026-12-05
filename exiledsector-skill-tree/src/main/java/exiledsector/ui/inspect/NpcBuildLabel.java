@@ -21,11 +21,13 @@ final class NpcBuildLabel {
     }
 
     static String name(String roleId, List<String> themes) {
+        String roleName = roleName(roleId);
+        return roleName != null ? roleName : name(themes);
+    }
+
+    static String roleName(String roleId) {
         String roleKey = roleId == null ? null : ROLE_KEY_PREFIX + roleId;
-        if (roleKey != null && Translation.has(roleKey)) {
-            return Translation.text(roleKey);
-        }
-        return name(themes);
+        return roleKey != null && Translation.has(roleKey) ? Translation.text(roleKey) : null;
     }
 
     static String name(List<String> themes) {
@@ -37,10 +39,14 @@ final class NpcBuildLabel {
     }
 
     static List<String> mainThemes(ShipSkillData skillData) {
-        if (skillData == null) {
-            return List.of();
-        }
+        return ranked(themeCounts(skillData), THEMES_SHOWN);
+    }
+
+    static Map<String, Integer> themeCounts(ShipSkillData skillData) {
         Map<String, Integer> themeCounts = new HashMap<>();
+        if (skillData == null) {
+            return themeCounts;
+        }
         for (String nodeId : skillData.getAllocatedNodeIds()) {
             SkillNode node = SkillTree.get(nodeId);
             if (node == null || node.getType().isChoice() || node.getType().getTier() == SkillTier.ROOT) {
@@ -52,11 +58,16 @@ final class NpcBuildLabel {
                 }
             }
         }
+        return themeCounts;
+    }
+
+    static <N extends Number> List<String> ranked(Map<String, N> weightByTheme, int shown) {
         List<String> themeOrder = ThemeTags.ids();
-        List<String> rankedThemes = new ArrayList<>(themeCounts.keySet());
-        rankedThemes.sort((a, b) -> themeCounts.get(a).equals(themeCounts.get(b))
-                ? Integer.compare(themeOrder.indexOf(a), themeOrder.indexOf(b))
-                : Integer.compare(themeCounts.get(b), themeCounts.get(a)));
-        return List.copyOf(rankedThemes.subList(0, Math.min(THEMES_SHOWN, rankedThemes.size())));
+        List<String> rankedThemes = new ArrayList<>(weightByTheme.keySet());
+        rankedThemes.sort((a, b) -> {
+            int byWeight = Double.compare(weightByTheme.get(b).doubleValue(), weightByTheme.get(a).doubleValue());
+            return byWeight != 0 ? byWeight : Integer.compare(themeOrder.indexOf(a), themeOrder.indexOf(b));
+        });
+        return List.copyOf(rankedThemes.subList(0, Math.min(shown, rankedThemes.size())));
     }
 }

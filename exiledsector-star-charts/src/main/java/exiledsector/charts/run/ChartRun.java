@@ -1,5 +1,7 @@
 package exiledsector.charts.run;
 
+import com.fs.starfarer.api.campaign.SectorAPI;
+import com.fs.starfarer.api.campaign.StarSystemAPI;
 import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.ChartIds;
@@ -80,6 +82,10 @@ public final class ChartRun {
 
     public String systemId() {
         return systemId;
+    }
+
+    public StarSystemAPI system(SectorAPI sector) {
+        return sector.getStarSystem(systemId);
     }
 
     public String outerWormholeId() {

@@ -30,6 +30,7 @@ import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.effects.AlphaSiteOmegaCache;
 import exiledsector.effects.CombatXpAward;
 import exiledsector.effects.GateRewardAnchors;
+import exiledsector.effects.ModuleTrees;
 import exiledsector.effects.HyperNavBeaconGrant;
 import exiledsector.effects.SkillTreeSchematicLootSource;
 import exiledsector.effects.NpcBonusScale;
@@ -57,6 +58,7 @@ import exiledsector.items.subroutine.doctrine.ConvertedAnchorRelease;
 import exiledsector.items.subroutine.doctrine.DoctrineArchives;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 import exiledsector.items.anchor.FactionlessAnchors;
+import exiledsector.items.blueprint.NodeBlueprintStock;
 import exiledsector.items.ItemDataRules;
 import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.subroutine.ModspecCaches;
@@ -224,6 +226,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     public void onGameLoad(boolean newGame, List<CargoAPI> savedCargoes) {
         SkillTree.applyDisabledVolumes(VolumeToggles.disabledVolumes());
         SkillDataResolver.clearCache();
+        ModuleTrees.clearCache();
         DoctrineOverrides.clearCache();
         RadiusUniques.clearCache();
         NodeGrantLinks.refresh();
@@ -258,6 +261,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         SectorAPI sector = Global.getSector();
         sector.addTransientListener(new GateBattleListener());
         sector.getListenerManager().addListener(new AlphaSiteOmegaCache(), true);
+        sector.getListenerManager().addListener(new NodeBlueprintStock(), true);
         if (LostSectorCompat.isModEnabled()) {
             sector.getListenerManager().addListener(new LostSectorUnlocks.LocationListener(), true);
         }

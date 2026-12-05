@@ -3,12 +3,7 @@ package exiledsector.skills;
 import java.util.List;
 
 public record EffectContribution(Object origin, String modIdPrefix, List<SkillTypeEffect> effects, Float temporarySeconds,
-                                 String vanillaHullModId, boolean countsTowardBonusScale, boolean bonusScaled, boolean separateMultipliers) {
-
-    public EffectContribution(Object origin, String modIdPrefix, List<SkillTypeEffect> effects, Float temporarySeconds,
-                              String vanillaHullModId, boolean countsTowardBonusScale, boolean bonusScaled) {
-        this(origin, modIdPrefix, effects, temporarySeconds, vanillaHullModId, countsTowardBonusScale, bonusScaled, false);
-    }
+                                 String vanillaHullModId, boolean countsTowardBonusScale, boolean bonusScaled) {
 
     public static EffectContribution scaledPermanent(Object origin, String modIdPrefix, List<SkillTypeEffect> effects) {
         return new EffectContribution(origin, modIdPrefix, effects, null, null, true, true);
@@ -18,8 +13,7 @@ public record EffectContribution(Object origin, String modIdPrefix, List<SkillTy
         return temporarySeconds == null;
     }
 
-    EffectContribution withEffects(List<SkillTypeEffect> resolvedEffects) {
-        return new EffectContribution(origin, modIdPrefix, resolvedEffects, temporarySeconds, vanillaHullModId, countsTowardBonusScale, bonusScaled,
-                separateMultipliers);
+    public EffectContribution withEffects(List<SkillTypeEffect> resolvedEffects) {
+        return new EffectContribution(origin, modIdPrefix, resolvedEffects, temporarySeconds, vanillaHullModId, countsTowardBonusScale, bonusScaled);
     }
 }

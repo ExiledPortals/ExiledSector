@@ -6,7 +6,7 @@ public final class ModuleShareSetting {
 
     public static final String FIELD_ID = "exiledSector_moduleTreeShare";
     public static final String STATION_FIELD_ID = "exiledSector_stationModuleTreeShare";
-    public static final int DEFAULT_PERCENT = 50;
+    public static final int DEFAULT_PERCENT = 100;
     public static final int DEFAULT_STATION_PERCENT = 100;
     public static final int MAX_PERCENT = ModSettings.MAX_PERCENT;
 

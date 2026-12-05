@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.PlanetSpecAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.PlanetSpecs;
 import exiledsector.skills.skilleffect.render.CategorySprite;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.skills.decoration.Star;
 import exiledsector.ui.SmoothZoom;
@@ -59,7 +60,7 @@ public class SkillTreeStarRenderer implements DecorationRenderer {
         if (starIdsHiddenOnMap.contains(star.getId())) {
             return star.getRadius();
         }
-        return star.getRadius() + (mapRadius - star.getRadius()) * mapAmount;
+        return Fade.lerp(star.getRadius(), mapRadius, mapAmount);
     }
 
     private float alphaOf(Star star, float alphaMult) {

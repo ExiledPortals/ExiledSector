@@ -1,10 +1,7 @@
 package exiledsector.charts.officer.scar;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.loading.VariantSource;
-import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.charts.effect.ChartFleetMembers;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -38,28 +35,9 @@ public final class Scars {
     }
 
     public static void reinstall(CampaignFleetAPI fleet) {
-        if (fleet == null || fleet.getFleetData() == null) {
-            return;
+        if (fleet != null && !ScarMemory.fleetScars(fleet.getMemoryWithoutUpdate()).isEmpty()) {
+            ChartFleetMembers.installSkillTreeHullMod(fleet);
         }
-        if (ScarMemory.fleetScars(fleet.getMemoryWithoutUpdate()).isEmpty()) {
-            return;
-        }
-        for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
-            installHullMod(member);
-        }
-    }
-
-    private static void installHullMod(FleetMemberAPI member) {
-        ShipVariantAPI variant = member.getVariant();
-        if (variant == null || variant.hasHullMod(SkillTreeHullMod.ID)) {
-            return;
-        }
-        if (variant.getSource() != VariantSource.REFIT) {
-            variant = variant.clone();
-            variant.setSource(VariantSource.REFIT);
-            member.setVariant(variant, false, true);
-        }
-        variant.addMod(SkillTreeHullMod.ID);
     }
 
     public static Map<String, Integer> scarsOf(CampaignFleetAPI fleet) {

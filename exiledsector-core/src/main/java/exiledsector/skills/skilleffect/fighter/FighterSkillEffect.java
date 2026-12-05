@@ -9,6 +9,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.impl.hullmods.ConvertedHangar;
 import com.fs.starfarer.api.loading.WingRole;
+import exiledsector.compat.EmergentThreatsSubsystems;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.CombatGate;
@@ -28,6 +29,7 @@ import exiledsector.skills.skilleffect.defense.ArmorCells;
 import exiledsector.skills.skilleffect.logistics.LogisticsSkillEffect;
 import exiledsector.skills.skilleffect.onhit.RiftStrike;
 import exiledsector.skills.skilleffect.onhit.RiftStrikeListener;
+import exiledsector.skills.skilleffect.weapon.CriticalHits;
 import exiledsector.skills.skilleffect.weapon.RiftExplosionDamageListener;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
@@ -146,6 +148,9 @@ public enum FighterSkillEffect implements BackedSkillEffect {
     },
     FIGHTER_ARMOR_PERCENT(RoleStat.ARMOR),
     FIGHTER_SHIELD_DAMAGE_TAKEN_PERCENT(RoleStat.SHIELD_DAMAGE_TAKEN),
+    FIGHTER_CRITICAL_STRIKE_CHANCE_FLAT(new StrikecraftCritical(StatMode.FLAT, CriticalHits.Stat.CHANCE)),
+    FIGHTER_CRITICAL_STRIKE_CHANCE_PERCENT(new StrikecraftCritical(StatMode.PERCENT, CriticalHits.Stat.CHANCE)),
+    FIGHTER_CRITICAL_STRIKE_MULTIPLIER_FLAT(new StrikecraftCritical(StatMode.FLAT, CriticalHits.Stat.DAMAGE_BONUS)),
     FIGHTER_DAMAGE_TAKEN_MULT(RoleStat.DAMAGE_TAKEN),
     STRIKECRAFT_GAIN_AFFINITY_BONUSES {
         @Override
@@ -250,6 +255,21 @@ public enum FighterSkillEffect implements BackedSkillEffect {
         @Override
         public StyledText deallocationWarning(float magnitude) {
             return FIGHTER_BAYS_FLAT.deallocationWarning(magnitude);
+        }
+    },
+    MAX_COMBAT_READINESS_WITH_CREWED_WINGS_FLAT {
+        @Override
+        public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
+            if (EmergentThreatsSubsystems.hasCrewedWing(stats.getVariant())) {
+                stats.getMaxCombatReadiness().modifyFlat(modId, magnitude / 100f, Translation.gameText("modifier.shipSkillTree"));
+            } else {
+                stats.getMaxCombatReadiness().unmodifyFlat(modId);
+            }
+        }
+
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.signed(this, magnitude).styled();
         }
     },
     STRIKECRAFT_OP_DEPLOYMENT_COST_FLAT {

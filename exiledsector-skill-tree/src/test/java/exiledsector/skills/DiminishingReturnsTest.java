@@ -140,12 +140,12 @@ class DiminishingReturnsTest {
     }
 
     @Test
-    void pooledMultipliersShrinkWithTheirStat() {
+    void eachNodesMultiplierShrinksWithItsStatBeforeTheyCompound() {
         SkillType.Builder flux = small("flux", new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 40f));
         allocate("flux_1", flux);
         allocate("flux_2", flux);
 
-        assertEquals(65f, totals(HALF_PAST_FIFTY).pooledMultipliers().get(FluxSkillEffect.FLUX_CAPACITY_MULT), 0.001f);
+        assertEquals((1.325f * 1.325f - 1f) * 100f, totals(HALF_PAST_FIFTY).pooledMultipliers().get(FluxSkillEffect.FLUX_CAPACITY_MULT), 0.001f);
     }
 
     @Test

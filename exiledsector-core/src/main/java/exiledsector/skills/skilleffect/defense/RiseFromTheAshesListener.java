@@ -8,12 +8,12 @@ import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.impl.campaign.skills.NeuralLinkScript;
 import exiledsector.compat.CombatGlow;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.Countdown;
 import exiledsector.skills.skilleffect.PlayerStatus;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.StatTarget;
+import exiledsector.skills.skilleffect.TimedBonus;
 import exiledsector.skills.skilleffect.special.LethalHitArbiter;
 
 import java.awt.Color;
@@ -35,16 +35,17 @@ final class RiseFromTheAshesListener extends ShipCombatListener implements Letha
             StatMode.MULT, 1f));
 
     private final PlayerStatus status;
-    private final Countdown riseTimer = new Countdown();
+    private final TimedBonus riseBonus;
 
     RiseFromTheAshesListener(ShipAPI ownerShip) {
         super(ownerShip, MOD_ID_PREFIX);
         status = new PlayerStatus(modId, STATUS_ICON, "combat.riseFromTheAshes");
+        riseBonus = new TimedBonus(DAMAGE_TAKEN, ownerShip.getMutableStats(), modId);
         LethalHitArbiter.addSaver(ownerShip, LethalHitArbiter.RISE_FROM_THE_ASHES_PRIORITY, this);
     }
 
     boolean rising() {
-        return riseTimer.isRunning();
+        return riseBonus.isRunning();
     }
 
     @Override
@@ -68,8 +69,7 @@ final class RiseFromTheAshesListener extends ShipCombatListener implements Letha
     private void rise(CombatEngineAPI engine) {
         ownerShip.setHitpoints(Math.max(1f, ownerShip.getMaxHitpoints() * magnitude(HULL_PERCENT_KEY) / 100f));
         restoreArmor(magnitude(ARMOR_RESTORE_PERCENT_KEY));
-        DAMAGE_TAKEN.apply(ownerShip.getMutableStats(), modId, 1f);
-        riseTimer.start(DURATION_SECONDS);
+        riseBonus.start(DURATION_SECONDS);
         RISE_GLOW.play(ownerShip.getLocation(), ownerShip, ownerShip.getVelocity(), ownerShip.getCollisionRadius());
         if (ownerShip.getFluxTracker() != null && ownerShip.getFluxTracker().showFloaty()) {
             engine.addFloatingTextAlways(ownerShip.getLocation(), Translation.gameText("combat.riseFromTheAshes"),
@@ -82,9 +82,7 @@ final class RiseFromTheAshesListener extends ShipCombatListener implements Letha
         if (percent <= 0f || grid == null) {
             return;
         }
-        float max = grid.getMaxArmorInCell();
-        float restored = max * percent / 100f;
-        ArmorCells.update(grid, current -> Math.max(current, Math.min(max, current + restored)));
+        ArmorCells.restore(grid, grid.getMaxArmorInCell() * percent / 100f);
         ownerShip.syncWithArmorGridState();
     }
 
@@ -93,13 +91,12 @@ final class RiseFromTheAshesListener extends ShipCombatListener implements Letha
         if (!rising()) {
             return;
         }
-        riseTimer.advance(amount);
+        riseBonus.advance(amount);
         if (!rising() || !ownerIsAliveNotHulk()) {
-            riseTimer.stop();
-            DAMAGE_TAKEN.remove(ownerShip.getMutableStats(), modId);
+            riseBonus.stop();
             return;
         }
-        ownerShip.setJitterUnder(this, JITTER_COLOR, riseTimer.share(), 6, 0f, ownerShip.getCollisionRadius() * 0.15f);
+        ownerShip.setJitterUnder(this, JITTER_COLOR, riseBonus.share(), 6, 0f, ownerShip.getCollisionRadius() * 0.15f);
         status.showIfPlayer(ownerShip, false, () -> Translation.text("combat.riseFromTheAshes.status"));
     }
 }

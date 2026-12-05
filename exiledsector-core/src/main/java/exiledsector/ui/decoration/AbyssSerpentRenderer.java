@@ -1,5 +1,6 @@
 package exiledsector.ui.decoration;
 
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.skills.decoration.AbyssSerpent;
 import exiledsector.skills.decoration.Orbit;
@@ -101,8 +102,8 @@ public final class AbyssSerpentRenderer implements DecorationRenderer {
                 walked += stepLength;
             }
             float backtrack = stepLength <= 0f ? 0f : (walked - target) / stepLength;
-            float partX = x + (previousX - x) * backtrack;
-            float partY = y + (previousY - y) * backtrack;
+            float partX = Fade.lerp(x, previousX, backtrack);
+            float partY = Fade.lerp(y, previousY, backtrack);
             poses[index] = new Pose(partX, partY, facingDeg(serpent, angle, x, y));
         }
         return poses;

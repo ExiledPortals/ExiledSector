@@ -54,11 +54,16 @@ public final class SpriteDraw {
 
     public static void drawAtPivot(SpriteCache cache, String path, float pivotScreenX, float pivotScreenY, float width, float height,
                                    float pivotOffsetX, float pivotOffsetY, Color tint, float alphaMult, float angleDeg) {
+        drawAtPivot(cache, path, pivotScreenX, pivotScreenY, width, height, pivotOffsetX, pivotOffsetY, tint, alphaMult, angleDeg, false);
+    }
+
+    public static void drawAtPivot(SpriteCache cache, String path, float pivotScreenX, float pivotScreenY, float width, float height,
+                                   float pivotOffsetX, float pivotOffsetY, Color tint, float alphaMult, float angleDeg, boolean additive) {
         SpriteAPI sprite = cache.sprite(path);
         if (sprite == null) return;
         sprite.setSize(width, height);
         sprite.setCenter(pivotOffsetX, pivotOffsetY);
-        style(sprite, tint, alphaMult, angleDeg, false);
+        style(sprite, tint, alphaMult, angleDeg, additive);
         sprite.renderAtCenter(pivotScreenX, pivotScreenY);
     }
 
@@ -70,6 +75,16 @@ public final class SpriteDraw {
     public static void drawAdditiveAtCenter(SpriteCache cache, String path, float cx, float cy, float width, float height,
                                             Color tint, float alphaMult, float angleDeg) {
         draw(cache.sprite(path), cx, cy, width, height, tint, alphaMult, angleDeg, true);
+    }
+
+    public static void drawAdditiveAtCenter(SpriteAPI sprite, float cx, float cy, float width, float height,
+                                            Color tint, float alphaMult) {
+        draw(sprite, cx, cy, width, height, tint, alphaMult, 0f, true);
+    }
+
+    public static void drawAdditiveAtCenter(SpriteAPI sprite, float cx, float cy, float width, float height,
+                                            Color tint, float alphaMult, float angleDeg) {
+        draw(sprite, cx, cy, width, height, tint, alphaMult, angleDeg, true);
     }
 
     public static void drawCellAtCenter(SpriteAPI sheet, int columns, int rows, int cell, float cx, float cy, float width, float height,

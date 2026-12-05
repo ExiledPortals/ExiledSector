@@ -2,12 +2,14 @@ package exiledsector.ui.inspect;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.effects.ModuleShareSetting;
+import exiledsector.effects.ModuleTrees;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Style;
@@ -22,6 +24,7 @@ import exiledsector.skills.ShipFacts;
 import exiledsector.skills.SkillTreeBonusSummary;
 import exiledsector.skills.SkillTreeBonusSummary.Summary;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.skilleffect.aura.FluxReservation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.ui.VanillaText;
@@ -58,17 +61,31 @@ public final class ShipTreeSummaryRenderer {
         FleetMemberAPI member = SkillTreeHullMod.memberOf(ship);
         ShipStatSheet sheet = I18n.forGameText(() -> ShipStatSheets.build(new ShipStatSheets.Input(ship.getMutableStats(), ship.getHullSpec(),
                 member, shipTree.skillData(), SkillTreeHullMod.resolvedTree(member, ship.getVariant()), null, ShipStatSheet.Detail.FULL)));
-        I18n.forGameText(() -> renderSummary(tooltip, shipTree, hullSize, moduleSharePercent(ship.getHullSpec(), ship.isStation()),
+        I18n.forGameText(() -> renderSummary(tooltip, shipTree, hullSize, moduleSharePercent(ship.getHullSpec(), ship.isStation(), ship.getVariant()),
                 HULL_MOD_TOOLTIP_PAD, MAX_HULL_MOD_BONUS_LINES, sheet));
     }
 
     public static void render(TooltipMakerAPI info, FleetMemberAPI member, ShipTreeLookup.ShipTree shipTree, float pad) {
-        render(info, shipTree, member.getHullSpec().getHullSize(), moduleSharePercent(member.getHullSpec(), member.isStation()), pad,
+        render(info, shipTree, member.getHullSpec().getHullSize(), moduleSharePercent(member.getHullSpec(), member.isStation(), member.getVariant()), pad,
                 Integer.MAX_VALUE);
     }
 
-    private static int moduleSharePercent(ShipHullSpecAPI hullSpec, boolean station) {
-        return hullSpec != null && ShipFacts.hasModuleSlots(hullSpec) ? ModuleShareSetting.percentFor(station) : 0;
+    private static void renderSocketedItems(TooltipMakerAPI info, ShipTreeLookup.ShipTree shipTree) {
+    List<StyledText> socketedNames = new ArrayList<>();
+    for (String itemId : shipTree.skillData().getSocketedItems().values()) {
+        Item item = ItemStore.lookup(itemId);
+        if (item != null) {
+            socketedNames.add(StyledText.styled(item.name(), Style.HIGHLIGHT));
+        }
+    }
+    if (!socketedNames.isEmpty()) {
+        VanillaText.addPara(info, Translation.msg("summary.sockets").arg("names", Translation.list(socketedNames)).styled(), LINE_PAD,
+                Misc.getTextColor());
+    }
+    }
+
+    private static int moduleSharePercent(ShipHullSpecAPI hullSpec, boolean station, ShipVariantAPI variant) {
+        return hullSpec != null && ShipFacts.hasModuleSlots(hullSpec) && !ModuleTrees.hasOwnTrees(variant) ? ModuleShareSetting.percentFor(station) : 0;
     }
 
     public static void render(TooltipMakerAPI info, ShipTreeLookup.ShipTree shipTree, HullSize hullSize, int moduleSharePercent, float pad,
@@ -109,20 +126,13 @@ public final class ShipTreeSummaryRenderer {
                     Misc.getTextColor());
         }
 
-        List<StyledText> socketedNames = new ArrayList<>();
-        for (String itemId : shipTree.skillData().getSocketedItems().values()) {
-            Item item = ItemStore.lookup(itemId);
-            if (item != null) {
-                socketedNames.add(StyledText.styled(item.name(), Style.HIGHLIGHT));
-            }
-        }
-        if (!socketedNames.isEmpty()) {
-            VanillaText.addPara(info, Translation.msg("summary.sockets").arg("names", Translation.list(socketedNames)).styled(), LINE_PAD,
-                    Misc.getTextColor());
+        if (!shipTree.skillData().isNpcBuild()) {
+            renderSocketedItems(info, shipTree);
         }
         renderPartLines(info, shipTree);
         renderModuleShare(info, moduleSharePercent);
-        renderFluxReserved(info, bonusSummary.fluxReservedPercent());
+        renderFluxReserved(info, bonusSummary.fluxReservedPercent(),
+                FluxReservation.reservesFragments(bonusSummary.permanentTotals(), shipTree.variant()));
         renderSlotConflicts(info, shipTree);
 
         boolean sheetShown = sheet != null && StatSheetPanelPlugin.addTo(info, sheet, HULL_MOD_SHEET_WIDTH, HULL_MOD_SHEET_COLUMNS, SECTION_PAD);
@@ -149,16 +159,18 @@ public final class ShipTreeSummaryRenderer {
     }
 
     private static void renderModuleShare(TooltipMakerAPI info, int moduleSharePercent) {
-        if (moduleSharePercent > 0) {
+        if (moduleSharePercent >= ModuleShareSetting.MAX_PERCENT) {
+            VanillaText.addPara(info, Translation.styled("summary.moduleShareFull"), LINE_PAD, Misc.getTextColor());
+        } else if (moduleSharePercent > 0) {
             VanillaText.addPara(info, Translation.msg("summary.moduleShare").arg("percent", moduleSharePercent).styled(), LINE_PAD,
                     Misc.getTextColor());
         }
     }
 
-    private static void renderFluxReserved(TooltipMakerAPI info, float fluxReservedPercent) {
+    private static void renderFluxReserved(TooltipMakerAPI info, float fluxReservedPercent, boolean reservesFragments) {
         float shownPercent = Math.round(fluxReservedPercent * 10f) / 10f;
         if (shownPercent > 0f) {
-            VanillaText.addPara(info, Translation.msg("summary.fluxReserved").arg("percent", shownPercent).styled(), LINE_PAD,
+            VanillaText.addPara(info, Translation.msg(reservesFragments ? "summary.fragmentsReserved" : "summary.fluxReserved").arg("percent", shownPercent).styled(), LINE_PAD,
                     Misc.getTextColor());
         }
     }

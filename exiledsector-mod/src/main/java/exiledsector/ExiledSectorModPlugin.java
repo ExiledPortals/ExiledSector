@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.thoughtworks.xstream.XStream;
 import exiledsector.compat.CompatTarget;
+import exiledsector.compat.OptionalApi;
 import exiledsector.compat.GraphicsLibCompat;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.LanguageSetting;
@@ -26,6 +27,7 @@ import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.effects.ItemLootListener;
 import exiledsector.effects.ItemSalvageListener;
 import exiledsector.effects.MarketItemStock;
+import exiledsector.effects.ModuleHullMod;
 import exiledsector.effects.PlayerEngagementPipeline;
 import exiledsector.effects.ResolvedTree;
 import exiledsector.effects.SkillTreeHullMod;
@@ -75,7 +77,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
 
     public static final String LIGHT_DATA_PATH = "data/lights/exiledsector_lights.csv";
     static final String SHIP_SKILL_DATA_ALIAS = "exiledSector.ShipSkillData";
-    public static final List<String> LOCALISED_HULLMODS = List.of(SkillTreeHullMod.ID);
+    public static final List<String> LOCALISED_HULLMODS = List.of(SkillTreeHullMod.ID, ModuleHullMod.ID);
     public static final List<ExiledSectorDomain> DOMAINS;
 
     static {
@@ -159,6 +161,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
     public void onGameLoad(boolean newGame) {
         SectorAPI sector = Global.getSector();
         ResolvedTree.clearCache();
+        OptionalApi.resetAll();
         DamageTypeMults.restoreDefaults();
         FleetCrewLedger.discardPending();
         List<CargoAPI> savedCargoes = SavedCargo.cargoes(sector);

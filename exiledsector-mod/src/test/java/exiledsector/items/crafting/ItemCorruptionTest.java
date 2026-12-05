@@ -9,9 +9,11 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.hull.HullItem;
 import exiledsector.items.modifier.AffixLayout;
+import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRarity;
+import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.ItemNames;
 import exiledsector.items.subroutine.Subroutine;
@@ -19,15 +21,18 @@ import exiledsector.items.subroutine.SubroutineImplicits;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
+import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -44,23 +49,31 @@ class ItemCorruptionTest {
 
     private static final String PLATE = "plate";
     private static final String RELIC = "plate_relic";
+    private static final String OTHER_RELIC = "plate_heirloom";
     private static final String DOCTRINE = "doctrine_test";
     private static final String SUBROUTINE_IMPLICIT = "SENSOR_STRENGTH_PERCENT_SUBROUTINE_IMPLICIT";
     private static final String HULL_CORRUPTION_IMPLICIT = "CARGO_CAPACITY_PERCENT_CORRUPTION_IMPLICIT";
+    private static final String RANGED_HULL_CORRUPTION_IMPLICIT = "FLUX_CAPACITY_PERCENT_CORRUPTION_IMPLICIT";
     private final ItemStore store = new ItemStore();
 
     @BeforeEach
     void setUp() throws Exception {
         ItemModifiers.register(new JSONArray()
-                .put(HullItemRows.modifierRow(SUBROUTINE_IMPLICIT, "implicit", "subroutine", "SENSOR_STRENGTH_PERCENT:5:10", "")));
+                .put(HullItemRows.modifierRow(SUBROUTINE_IMPLICIT, "implicit", "subroutine", "SENSOR_STRENGTH_PERCENT:5:10", ""))
+                .put(HullItemRows.modifierRow(HULL_CORRUPTION_IMPLICIT, "implicit", "hull_item", "CARGO_CAPACITY_PERCENT:7:7", ""))
+                .put(HullItemRows.modifierRow(RANGED_HULL_CORRUPTION_IMPLICIT, "implicit", "hull_item", "FLUX_CAPACITY_PERCENT:10:20", "")));
         ItemDefinitions.register(new JSONArray()
                 .put(HullItemRows.row(PLATE, "armor_plating", "HULL_MULT:4:6; FLUX_CAPACITY_MULT:4:6; FLUX_DISSIPATION_MULT:4:6",
                         "ARMOR_PERCENT:10:20; SHIELD_DAMAGE_TAKEN_MULT:-15:-10; BEAM_WEAPON_DAMAGE_PERCENT:10:15"))
                 .put(HullItemRows.row(RELIC, "armor_plating", "HULL_MULT:8:8; ARMOR_PERCENT:25:25").put("unique", "true"))
+                .put(HullItemRows.row(OTHER_RELIC, "armor_plating", "HULL_MULT:6:10; FLUX_CAPACITY_MULT:5:5").put("unique", "true"))
                 .put(ItemFixtures.subroutineRow(DOCTRINE, SubroutineKind.DOCTRINE)));
         ItemImplicits.register(new JSONArray()
                 .put(new JSONObject().put("section", "armor_plating").put("implicits", "ARMOR_PERCENT:10:20"))
                 .put(new JSONObject().put("section", "reactor").put("implicits", "FLUX_DISSIPATION_PERCENT:10:20")));
+        ItemImplicits.registerCorruptionPool(new JSONArray()
+                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + HULL_CORRUPTION_IMPLICIT))
+                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + RANGED_HULL_CORRUPTION_IMPLICIT)));
         SubroutineImplicits.register(new JSONArray().put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + SUBROUTINE_IMPLICIT)));
     }
 
@@ -83,9 +96,9 @@ class ItemCorruptionTest {
 
     @Test
     void onlyUniqueHullItemsCanRollTheRareOutcome() {
-        assertEquals(CorruptionOutcome.UNIQUE_HULL_ITEM_OUTCOMES, ItemCrafting.corruptionOutcomes(relic(1L)));
-        assertEquals(CorruptionOutcome.NANOSWARM_OUTCOMES, ItemCrafting.corruptionOutcomes(plate(1L)));
-        assertNull(ItemCrafting.reforgeAsRareBase(store, plate(2L), new Random(2L)));
+        assertEquals(CorruptionOutcome.UNIQUE_HULL_ITEM_OUTCOMES, ItemCorruption.corruptionOdds(relic(1L)).sharedOutcomes());
+        assertEquals(CorruptionOutcome.NANOSWARM_OUTCOMES, ItemCorruption.corruptionOdds(plate(1L)).sharedOutcomes());
+        assertNull(ItemCorruption.reforgeAsRareBase(store, plate(2L), new Random(2L)));
     }
 
     @Test
@@ -110,7 +123,7 @@ class ItemCorruptionTest {
             Item relic = relic(seed);
             List<RolledModifier> implicitsBefore = relic.implicits();
 
-            Item reforged = ItemCrafting.reforgeAsRareBase(store, relic, new Random(seed));
+            Item reforged = ItemCorruption.reforgeAsRareBase(store, relic, new Random(seed));
 
             assertNotNull(reforged);
             assertEquals(PLATE, reforged.definitionId());
@@ -128,7 +141,7 @@ class ItemCorruptionTest {
         boolean reforged = false;
         Random random = new Random(11L);
         for (long seed = 0; seed < 60 && !reforged; seed++) {
-            Item corrupted = ItemCrafting.corrupt(store, relic(seed), random, definition -> true);
+            Item corrupted = ItemCorruption.corrupt(store, relic(seed), random, definition -> true);
             if (corrupted.corruption() == CorruptionOutcome.BECAME_RARE) {
                 reforged = true;
                 assertEquals(PLATE, corrupted.definitionId());
@@ -146,7 +159,7 @@ class ItemCorruptionTest {
         for (long seed = 0; seed < 80; seed++) {
             Item subroutine = store.add(ItemDefinitions.get(DOCTRINE), seed);
 
-            Item corrupted = ItemCrafting.corrupt(store, subroutine, random, definition -> true);
+            Item corrupted = ItemCorruption.corrupt(store, subroutine, random, definition -> true);
 
             assertSame(subroutine, corrupted);
             assertEquals(DOCTRINE, corrupted.definitionId());
@@ -154,7 +167,7 @@ class ItemCorruptionTest {
             assertNotEquals(ItemRarity.RARE, corrupted.rarity());
             seen.add(corrupted.corruption());
             if (corrupted.corruption() == CorruptionOutcome.IMPLICIT_ADDED) {
-                assertEquals(List.of(SUBROUTINE_IMPLICIT), corrupted.implicits().stream().map(RolledModifier::modifierId).toList());
+                assertEquals(List.of("SENSOR_STRENGTH_PERCENT"), corrupted.implicits().stream().flatMap(rolled -> rolled.effectNames().stream()).toList());
                 assertEquals(1, corrupted.implicitLines(false).size());
                 assertTrue(corrupted.skillEffects().stream().anyMatch(effect -> effect.effect().name().equals("SENSOR_STRENGTH_PERCENT")));
                 assertEquals(corrupted.implicits(), new Subroutine(corrupted).implicits(), "the added implicit survives a reload");
@@ -172,7 +185,7 @@ class ItemCorruptionTest {
         Random random = new Random(7L);
         for (long seed = 0; seed < 60; seed++) {
             Item item = plate(seed);
-            Item corrupted = ItemCrafting.corrupt(store, item, random, definition -> true);
+            Item corrupted = ItemCorruption.corrupt(store, item, random, definition -> true);
             assertTrue(corrupted.corrupted());
             seen.add(corrupted.corruption());
             for (Nanoswarm craftingItem : Nanoswarm.values()) {
@@ -183,36 +196,55 @@ class ItemCorruptionTest {
     }
 
     @Test
-    void aReplacedImplicitComesFromAnotherSectionAndKeepsItsRangeAfterLoading() {
-        Item item = plate(3L);
+    void aReplacedImplicitComesFromTheCorruptionPoolAndKeepsItsRangeAfterLoading() {
+        Set<String> poolIds = ItemImplicits.corruptionPool().stream().map(Modifier::id).collect(Collectors.toSet());
+        boolean rangedSeen = false;
+        Random random = new Random(1L);
+        for (long seed = 0; seed < 40; seed++) {
+            Item item = plate(seed);
+            assertTrue(ItemCorruption.replaceImplicit(item, random));
+            item.corrupt(CorruptionOutcome.IMPLICIT_REPLACED);
 
-        assertTrue(ItemCrafting.replaceImplicit(item, new Random(1L)));
-        item.corrupt(CorruptionOutcome.IMPLICIT_REPLACED);
-
-        assertEquals("FLUX_DISSIPATION_PERCENT", item.implicits().get(0).modifierId());
-        float magnitude = item.implicits().get(0).lines().get(0).magnitude();
-        assertTrue(magnitude >= 10f && magnitude <= 20f);
-        assertTrue(item.skillEffects().stream().anyMatch(effect -> effect.effect().name().equals("FLUX_DISSIPATION_PERCENT")));
-        Item reloaded = new HullItem(item);
-        assertEquals("FLUX_DISSIPATION_PERCENT", reloaded.implicits().get(0).modifierId(), "a corrupted implicit is never remapped back");
-        assertTrue(reloaded.headerLines().stream().anyMatch(line -> line.plain().equals("Corrupted")));
+            RolledModifier replaced = item.implicits().get(0);
+            assertTrue(poolIds.contains(replaced.modifierId()), replaced.modifierId() + " must come from the corruption pool");
+            ModifierLine range = ItemImplicits.anyById(replaced.modifierId()).line();
+            float magnitude = replaced.lines().get(0).magnitude();
+            assertTrue(magnitude >= range.min() && magnitude <= range.max(), replaced.toString());
+            rangedSeen |= replaced.modifierId().equals(RANGED_HULL_CORRUPTION_IMPLICIT);
+            Item reloaded = new HullItem(item);
+            assertEquals(replaced, reloaded.implicits().get(0), "a corrupted implicit is never remapped back");
+            assertTrue(reloaded.headerLines().stream().anyMatch(line -> line.plain().equals("Corrupted")));
+        }
+        assertTrue(rangedSeen);
     }
 
     @Test
-    void aReplacedHullItemImplicitCanComeFromTheCorruptionOnlyPool() throws Exception {
-        ItemModifiers.register(new JSONArray()
-                .put(HullItemRows.modifierRow(SUBROUTINE_IMPLICIT, "implicit", "subroutine", "SENSOR_STRENGTH_PERCENT:5:10", ""))
-                .put(HullItemRows.modifierRow(HULL_CORRUPTION_IMPLICIT, "implicit", "hull_item", "CARGO_CAPACITY_PERCENT:7:7", "")));
-        ItemImplicits.registerCorruptionPool(new JSONArray().put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + HULL_CORRUPTION_IMPLICIT)));
+    void theHullItemCorruptionPoolLeavesOutEverySectionsOwnImplicit() {
+        assertEquals(Set.of(HULL_CORRUPTION_IMPLICIT, HULL_CORRUPTION_IMPLICIT + "_TIER_2", HULL_CORRUPTION_IMPLICIT + "_TIER_3",
+                        RANGED_HULL_CORRUPTION_IMPLICIT, RANGED_HULL_CORRUPTION_IMPLICIT + "_TIER_2", RANGED_HULL_CORRUPTION_IMPLICIT + "_TIER_3"),
+                ItemImplicits.corruptionPool().stream().map(Modifier::id).collect(Collectors.toSet()));
+    }
 
-        assertEquals(Set.of(HULL_CORRUPTION_IMPLICIT, "FLUX_DISSIPATION_PERCENT", "ARMOR_PERCENT"),
-                ItemImplicits.corruptionPool().stream().map(Modifier::id).collect(Collectors.toSet()),
-                "the corruption-only implicits join every section's implicits");
+    @Test
+    void anotherSectionsImplicitFromAnOlderSaveStillLoads() {
+        Item item = plate(3L);
+        item.replaceImplicits(List.of(new RolledModifier("FLUX_DISSIPATION_PERCENT", ModifierSlot.IMPLICIT, List.of(new RolledLine("FLUX_DISSIPATION_PERCENT", 15f)))));
+        item.corrupt(CorruptionOutcome.IMPLICIT_REPLACED);
+
+        Item reloaded = new HullItem(item);
+
+        assertEquals("FLUX_DISSIPATION_PERCENT", reloaded.implicits().get(0).modifierId());
+        assertEquals(1, reloaded.implicitLines(false).size());
+        assertTrue(reloaded.skillEffects().stream().anyMatch(effect -> effect.effect().name().equals("FLUX_DISSIPATION_PERCENT")));
+    }
+
+    @Test
+    void aReplacedHullItemImplicitCanComeFromTheCorruptionOnlyPool() {
         Item item = null;
         Random random = new Random(9L);
         for (long seed = 0; seed < 40 && item == null; seed++) {
             Item candidate = plate(seed);
-            assertTrue(ItemCrafting.replaceImplicit(candidate, random));
+            assertTrue(ItemCorruption.replaceImplicit(candidate, random));
             if (candidate.implicits().get(0).modifierId().equals(HULL_CORRUPTION_IMPLICIT)) {
                 item = candidate;
             }
@@ -232,11 +264,11 @@ class ItemCorruptionTest {
         boolean beyondRange = false;
         for (long seed = 0; seed < 80; seed++) {
             Item item = plate(seed);
-            ItemCrafting.randomiseValues(item, new Random(seed));
+            ItemCorruption.randomiseValues(item, new Random(seed));
             for (RolledModifier rolled : item.explicits()) {
                 ModifierLine line = item.definition().poolEntryFor(rolled.modifierId()).modifier().line();
                 float magnitude = rolled.lines().get(0).magnitude();
-                ModifierLine widened = line.widened(ItemCrafting.CORRUPTION_RANGE_STRETCH);
+                ModifierLine widened = line.widened(ItemCorruption.CORRUPTION_RANGE_STRETCH);
                 assertTrue(magnitude >= widened.min() && magnitude <= widened.max(), rolled.toString());
                 beyondRange |= magnitude < line.min() || magnitude > line.max();
             }
@@ -283,5 +315,228 @@ class ItemCorruptionTest {
             assertTrue(item.explicits().stream().filter(modifier -> modifier.slot() == locked.slot()).count() <= AffixLayout.MAX_PER_SIDE);
             assertFalse(before.equals(new HashSet<>(after)) && after.size() > 1, "the effects change");
         }
+    }
+
+    @Test
+    void anOutcomeThatCannotHappenSharesItsChanceWithTheOthers() {
+        CorruptionOdds odds = CorruptionOdds.shared(List.of(CorruptionOutcome.NOTHING, CorruptionOutcome.IMPLICIT_ADDED, CorruptionOutcome.BECAME_RARE));
+        Item item = plate(1L);
+        Map<CorruptionOutcome, Integer> counts = new EnumMap<>(CorruptionOutcome.class);
+        Random random = new Random(4L);
+        int trials = 30_000;
+        for (int trial = 0; trial < trials; trial++) {
+            ItemCorruption.Result result = ItemCorruption.roll(odds, random, outcome -> outcome == CorruptionOutcome.BECAME_RARE ? null : item);
+            counts.merge(result.outcome(), 1, Integer::sum);
+        }
+        assertNull(counts.get(CorruptionOutcome.BECAME_RARE));
+        assertEquals(0.5, counts.get(CorruptionOutcome.NOTHING) / (double) trials, 0.01);
+        assertEquals(0.5, counts.get(CorruptionOutcome.IMPLICIT_ADDED) / (double) trials, 0.01);
+        assertNull(ItemCorruption.roll(odds, random, outcome -> null), "nothing applies when every outcome fails");
+    }
+
+    @Test
+    void aFixedChanceKeepsItsShareAndHandsItToTheSharedOutcomesWhenItCannotHappen() {
+        CorruptionOdds odds = CorruptionOdds.shared(List.of(CorruptionOutcome.NOTHING, CorruptionOutcome.IMPLICIT_ADDED))
+                .withFixedChance(CorruptionOutcome.NODE_ADDED, 0.3f);
+        Item item = plate(1L);
+        Random random = new Random(6L);
+        int trials = 30_000;
+        int nodes = 0;
+        int nothing = 0;
+        for (int trial = 0; trial < trials; trial++) {
+            CorruptionOutcome outcome = ItemCorruption.roll(odds, random, tried -> item).outcome();
+            nodes += outcome == CorruptionOutcome.NODE_ADDED ? 1 : 0;
+            nothing += outcome == CorruptionOutcome.NOTHING ? 1 : 0;
+        }
+        assertEquals(0.3, nodes / (double) trials, 0.01);
+        assertEquals(0.35, nothing / (double) trials, 0.01);
+
+        nothing = 0;
+        for (int trial = 0; trial < trials; trial++) {
+            CorruptionOutcome outcome = ItemCorruption.roll(odds, random, tried -> tried == CorruptionOutcome.NODE_ADDED ? null : item).outcome();
+            assertNotEquals(CorruptionOutcome.NODE_ADDED, outcome);
+            nothing += outcome == CorruptionOutcome.NOTHING ? 1 : 0;
+        }
+        assertEquals(0.5, nothing / (double) trials, 0.01);
+    }
+
+    @Test
+    void onlyAnItemCorruptedOnceCanBeTwiceCorrupted() {
+        Item item = plate(2L);
+        assertFalse(ItemCorruption.canTwiceCorrupt(item));
+        assertNull(ItemCorruption.twiceCorrupt(store, item, new Random(1L), definition -> true));
+        assertNull(item.twiceCorruption());
+
+        item.corrupt(CorruptionOutcome.NOTHING);
+        assertTrue(ItemCorruption.canTwiceCorrupt(item));
+        ItemCorruption.Result result = ItemCorruption.twiceCorrupt(store, item, new Random(1L), definition -> true);
+
+        assertNotNull(result);
+        assertTrue(result.item().twiceCorrupted());
+        assertFalse(ItemCorruption.canTwiceCorrupt(result.item()));
+        assertNull(ItemCorruption.twiceCorrupt(store, result.item(), new Random(2L), definition -> true));
+    }
+
+    @Test
+    void everyTwiceCorruptionOutcomeCanHappenAndTheItemStaysCorrupted() {
+        Set<CorruptionOutcome> seen = EnumSet.noneOf(CorruptionOutcome.class);
+        Random random = new Random(12L);
+        for (long seed = 0; seed < 200; seed++) {
+            Item relic = relic(seed);
+            relic.corrupt(CorruptionOutcome.IMPLICIT_REPLACED);
+
+            ItemCorruption.Result result = ItemCorruption.twiceCorrupt(store, relic, random, definition -> true);
+
+            assertNotNull(result);
+            seen.add(result.outcome());
+            Item twice = result.item();
+            assertEquals(result.outcome(), twice.twiceCorruption());
+            assertEquals(CorruptionOutcome.IMPLICIT_REPLACED, twice.corruption(), "the first corruption stays on the item");
+            assertEquals(Nanoswarm.CORRUPTION.color(), twice.frameColor());
+            switch (result.outcome()) {
+                case DESTROYED -> assertNull(store.find(relic.id()));
+                case BECAME_RARE -> {
+                    assertEquals(PLATE, twice.definitionId());
+                    assertSame(twice, store.find(relic.id()));
+                }
+                case BECAME_UNIQUE -> {
+                    assertEquals(OTHER_RELIC, twice.definitionId());
+                    assertSame(twice, store.find(relic.id()));
+                }
+                default -> assertSame(relic, twice);
+            }
+        }
+        assertEquals(EnumSet.copyOf(CorruptionOutcome.TWICE_CORRUPTION_OUTCOMES), seen);
+    }
+
+    @Test
+    void twoCorruptedImplicitsReplaceAllOfTheItemsImplicits() {
+        for (long seed = 0; seed < 30; seed++) {
+            Item item = plate(seed);
+
+            assertTrue(ItemCorruption.replaceImplicitsWithTwo(item, new Random(seed)));
+            item.corrupt(CorruptionOutcome.NOTHING);
+            item.twiceCorrupt(CorruptionOutcome.TWO_IMPLICITS);
+
+            List<String> ids = item.implicits().stream().map(RolledModifier::modifierId).toList();
+            assertEquals(Set.of("CARGO_CAPACITY_PERCENT", "FLUX_CAPACITY_PERCENT"),
+                    item.implicits().stream().flatMap(rolled -> rolled.effectNames().stream()).collect(Collectors.toSet()));
+            Item reloaded = new HullItem(item);
+            assertEquals(ids, reloaded.implicits().stream().map(RolledModifier::modifierId).toList(), "the two implicits are never remapped back");
+        }
+    }
+
+    @Test
+    void twoImplicitsCannotHappenWithoutTwoDifferentEffectsToRoll() {
+        Item subroutine = store.add(ItemDefinitions.get(DOCTRINE), 1L);
+
+        assertFalse(ItemCorruption.replaceImplicitsWithTwo(subroutine, new Random(1L)));
+        assertTrue(subroutine.implicits().isEmpty());
+    }
+
+    @Test
+    void twiceCorruptedValuesCanLandHalfPastTheirUsualRange() {
+        boolean beyondOnceCorrupted = false;
+        for (long seed = 0; seed < 120; seed++) {
+            Item item = plate(seed);
+            assertSame(item, ItemCorruption.randomiseValues(item, new Random(seed), ItemCorruption.TWICE_CORRUPTION_RANGE_STRETCH));
+            for (RolledModifier rolled : item.explicits()) {
+                ModifierLine line = item.definition().poolEntryFor(rolled.modifierId()).modifier().line();
+                float magnitude = rolled.lines().get(0).magnitude();
+                ModifierLine widened = line.widened(ItemCorruption.TWICE_CORRUPTION_RANGE_STRETCH);
+                ModifierLine onceWidened = line.widened(ItemCorruption.CORRUPTION_RANGE_STRETCH);
+                assertTrue(magnitude >= widened.min() && magnitude <= widened.max(), rolled.toString());
+                beyondOnceCorrupted |= magnitude < onceWidened.min() || magnitude > onceWidened.max();
+            }
+        }
+        assertTrue(beyondOnceCorrupted);
+    }
+
+    @Test
+    void aTwiceCorruptedItemKeepsBothCorruptionsThroughItemData() {
+        Item plate = plate(5L);
+        plate.corrupt(CorruptionOutcome.VALUES_RANDOMISED);
+        plate.twiceCorrupt(CorruptionOutcome.BECAME_RARE);
+
+        Item decoded = ItemData.parse(ItemData.of(plate).encode()).create("copy");
+
+        assertEquals(CorruptionOutcome.VALUES_RANDOMISED, decoded.corruption());
+        assertEquals(CorruptionOutcome.BECAME_RARE, decoded.twiceCorruption());
+        assertTrue(new HullItem(plate).twiceCorrupted());
+    }
+
+    @Test
+    void aRowStartingAtALaterTierOnlyJoinsThatTierAndTheOnesAboveIt() throws Exception {
+        String tierTwoAura = "AURA_AREA_OF_EFFECT_PERCENT_CORRUPTION_IMPLICIT_TIER_2";
+        String tierThreeAura = "AURA_AREA_OF_EFFECT_PERCENT_CORRUPTION_IMPLICIT_TIER_3";
+        String tierThreeOnly = "AURA_EFFECT_PERCENT_CORRUPTION_IMPLICIT_TIER_3";
+        ItemModifiers.register(new JSONArray()
+                .put(HullItemRows.modifierRow(HULL_CORRUPTION_IMPLICIT, "implicit", "hull_item", "CARGO_CAPACITY_PERCENT:7:7", ""))
+                .put(HullItemRows.modifierRow(tierTwoAura, "implicit", "hull_item", "AURA_AREA_OF_EFFECT_PERCENT:10:10", ""))
+                .put(HullItemRows.modifierRow(tierThreeAura, "implicit", "hull_item", "AURA_AREA_OF_EFFECT_PERCENT:15:15", ""))
+                .put(HullItemRows.modifierRow(tierThreeOnly, "implicit", "hull_item", "AURA_EFFECT_PERCENT:10:10", "")));
+        ItemImplicits.registerCorruptionPool(new JSONArray()
+                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + HULL_CORRUPTION_IMPLICIT))
+                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + tierTwoAura).put(CorruptionTier.FIRST_TIER_COLUMN, "2")
+                        .put(CorruptionTier.THIRD.overrideColumn(), "@" + tierThreeAura))
+                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + tierThreeOnly).put(CorruptionTier.FIRST_TIER_COLUMN, "3")));
+
+        assertEquals(Set.of(HULL_CORRUPTION_IMPLICIT, HULL_CORRUPTION_IMPLICIT + "_TIER_2", HULL_CORRUPTION_IMPLICIT + "_TIER_3", tierTwoAura, tierThreeAura, tierThreeOnly),
+                ItemImplicits.corruptionPool().stream().map(Modifier::id).collect(Collectors.toSet()));
+        assertEquals(CorruptionTier.SECOND, ItemImplicits.corruptionTier(tierTwoAura));
+        assertEquals(CorruptionTier.THIRD, ItemImplicits.corruptionTier(tierThreeAura));
+        assertEquals(CorruptionTier.THIRD, ItemImplicits.corruptionTier(tierThreeOnly));
+
+        Map<CorruptionTier, Set<String>> rolledByTier = new EnumMap<>(CorruptionTier.class);
+        Random random = new Random(3L);
+        Item item = plate(1L);
+        List<RolledModifier> implicits = item.implicits();
+        for (int trial = 0; trial < 4_000; trial++) {
+            assertTrue(ItemCorruption.addImplicit(item, random));
+            String added = item.implicits().get(item.implicits().size() - 1).modifierId();
+            rolledByTier.computeIfAbsent(item.implicitCorruptionTier(added), tier -> new HashSet<>()).add(added);
+            item.replaceImplicits(implicits);
+        }
+        assertEquals(Set.of(HULL_CORRUPTION_IMPLICIT), rolledByTier.get(CorruptionTier.FIRST));
+        assertEquals(Set.of(HULL_CORRUPTION_IMPLICIT + "_TIER_2", tierTwoAura), rolledByTier.get(CorruptionTier.SECOND));
+        assertEquals(Set.of(HULL_CORRUPTION_IMPLICIT + "_TIER_3", tierThreeAura, tierThreeOnly), rolledByTier.get(CorruptionTier.THIRD));
+    }
+
+    @Test
+    void rarerCorruptionImplicitTiersRollLessOften() throws Exception {
+        String firstTier = "CARGO_CAPACITY_PERCENT_CORRUPTION_IMPLICIT";
+        String secondTier = "CARGO_CAPACITY_PERCENT_CORRUPTION_IMPLICIT_TIER_2";
+        String handMadeThirdTier = "CARGO_CAPACITY_PERCENT_CORRUPTION_IMPLICIT_HAND_MADE";
+        ItemModifiers.register(new JSONArray()
+                .put(HullItemRows.modifierRow(firstTier, "implicit", "hull_item", "CARGO_CAPACITY_PERCENT:5:5", ""))
+                .put(HullItemRows.modifierRow(handMadeThirdTier, "implicit", "hull_item", "CARGO_CAPACITY_PERCENT:12:12", "")));
+        ItemImplicits.registerCorruptionPool(new JSONArray()
+                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + firstTier).put(CorruptionTier.THIRD.overrideColumn(), "@" + handMadeThirdTier)));
+        assertEquals(CorruptionTier.FIRST, ItemImplicits.corruptionTier(firstTier));
+        assertEquals(CorruptionTier.SECOND, ItemImplicits.corruptionTier(secondTier));
+        assertEquals(CorruptionTier.THIRD, ItemImplicits.corruptionTier(handMadeThirdTier));
+        assertEquals(List.of(ModifierLine.range("CARGO_CAPACITY_PERCENT", 8f, 8f)), ItemImplicits.anyById(secondTier).lines(), "tier 2 is generated at 1.5x");
+        assertNull(ItemImplicits.anyById(firstTier + "_TIER_3"), "a hand-made row replaces the generated tier");
+
+        Map<CorruptionTier, Integer> counts = new EnumMap<>(CorruptionTier.class);
+        Random random = new Random(8L);
+        int trials = 20_000;
+        Item item = plate(1L);
+        List<RolledModifier> implicits = item.implicits();
+        for (int trial = 0; trial < trials; trial++) {
+            assertTrue(ItemCorruption.addImplicit(item, random));
+            counts.merge(item.implicitCorruptionTier(item.implicits().get(item.implicits().size() - 1).modifierId()), 1, Integer::sum);
+            item.replaceImplicits(implicits);
+        }
+        assertEquals(0.70, counts.get(CorruptionTier.FIRST) / (double) trials, 0.015);
+        assertEquals(0.25, counts.get(CorruptionTier.SECOND) / (double) trials, 0.015);
+        assertEquals(0.05, counts.get(CorruptionTier.THIRD) / (double) trials, 0.008);
+
+        Item corrupted = plate(2L);
+        corrupted.replaceImplicits(List.of(new RolledModifier(secondTier, ModifierSlot.IMPLICIT, List.of(new RolledLine("CARGO_CAPACITY_PERCENT", 8f)))));
+        corrupted.corrupt(CorruptionOutcome.IMPLICIT_REPLACED);
+        Item reloaded = new HullItem(corrupted);
+        assertEquals(secondTier, reloaded.implicits().get(0).modifierId());
+        assertEquals(1, reloaded.implicitLines(false).size(), "a generated tier resolves after a reload");
     }
 }
