@@ -18,8 +18,6 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
-import exiledsector.items.Item;
-import exiledsector.items.ItemStore;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.ui.ShipCardClickTarget;
@@ -77,7 +75,7 @@ public class NpcFleetInspectDialog implements CustomVisualDialogDelegate {
 
         TooltipMakerAPI contentElement = dialogPanel.createUIElement(panelWidth, panelHeight - BUTTON_HEIGHT - PAD * 2f, true);
         for (CampaignFleetAPI fleet : fleets) {
-            addFleet(dialogPanel, contentElement, fleet, panelWidth - SCROLLBAR_ALLOWANCE, playerAverageLevel);
+            addFleet(contentElement, fleet, panelWidth - SCROLLBAR_ALLOWANCE, playerAverageLevel);
         }
         dialogPanel.addUIElement(contentElement).inTL(0f, 0f);
         ScrollPanelAPI scroller = contentElement.getExternalScroller();
@@ -91,7 +89,7 @@ public class NpcFleetInspectDialog implements CustomVisualDialogDelegate {
         dialogPanel.addUIElement(buttonsElement).inBL((panelWidth - BUTTON_WIDTH) / 2f, PAD);
     }
 
-    private void addFleet(CustomPanelAPI dialogPanel, TooltipMakerAPI contentElement, CampaignFleetAPI fleet, float contentWidth,
+    private void addFleet(TooltipMakerAPI contentElement, CampaignFleetAPI fleet, float contentWidth,
                           Integer playerAverageLevel) {
         List<FleetMemberAPI> allMembers = fleet.getFleetData().getMembersListCopy();
         List<ShipEntry> shipEntries = new ArrayList<>();
@@ -112,7 +110,6 @@ public class NpcFleetInspectDialog implements CustomVisualDialogDelegate {
         if (unassessed > 0) {
             VanillaText.addPara(contentElement, Translation.msg("inspect.unassessed").count(unassessed).styled(), LINE_PAD, Misc.getGrayColor());
         }
-        addItems(dialogPanel, contentElement, shipEntries, contentWidth);
         if (shipEntries.isEmpty()) {
             return;
         }
@@ -189,34 +186,7 @@ public class NpcFleetInspectDialog implements CustomVisualDialogDelegate {
         return Math.min(shipTree.skillData().getLevel(), ShipLevelConfig.maxLevel());
     }
 
-    private static void addItems(CustomPanelAPI dialogPanel, TooltipMakerAPI contentElement, List<ShipEntry> shipEntries,
-                                 float stripWidth) {
-        List<ItemIconStrip.Entry> stripEntries = new ArrayList<>();
-        for (ShipEntry shipEntry : shipEntries) {
-            List<StyledText> footer = List.of(Translation.msg("inspect.socketable.installedIn").arg("ship", shipTitle(shipEntry.member())).styled(),
-                    Translation.styled("inspect.socketable.drops"));
-            for (String itemId : shipEntry.shipTree().skillData().getInstalledItemIds()) {
-                Item item = ItemStore.lookup(itemId);
-                if (item != null) {
-                    stripEntries.add(new ItemIconStrip.Entry(item, shipEntry.member().getHullSpec().getHullSize(), footer));
-                }
-            }
-        }
-        if (stripEntries.isEmpty()) {
-            return;
-        }
-        VanillaText.plainPara(contentElement, Translation.text("inspect.socketables"), PAD, Misc.getBasePlayerColor());
-        contentElement.addCustom(ItemIconStrip.create(dialogPanel, stripWidth, stripEntries), PAD / 2f);
-    }
-
     private record ShipEntry(FleetMemberAPI member, ShipTreeLookup.ShipTree shipTree, int level) {
-    }
-
-    private static String shipTitle(FleetMemberAPI member) {
-        String hullName = member.getHullSpec().getHullNameWithDashClass();
-        String shipName = member.getShipName();
-        return shipName == null || shipName.isBlank() ? hullName
-                : Translation.msg("inspect.shipTitle").arg("name", shipName).arg("hull", hullName).text();
     }
 
     @Override

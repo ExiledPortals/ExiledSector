@@ -12,10 +12,6 @@
 
     "inspect.close": "Close",
     "inspect.levelledShips": "<hl>{levelled}</hl> of <hl>{total}</hl> ships have Exiled Sector skill trees.",
-    "inspect.shipTitle": "{name}, {hull}",
-    "inspect.socketables": "Installed in Subroutine Sockets",
-    "inspect.socketable.installedIn": "Installed in <hl>{ship}</hl>.",
-    "inspect.socketable.drops": "Drops as post-battle salvage if this ship is destroyed or disabled and you do not recover it. Recover the ship to keep it installed.",
     "inspect.doctrine": "Doctrine: {role}",
     "inspect.roles": "Roles: {roles}",
     "inspect.roleCount": "<hl>{count}</hl> {role}",

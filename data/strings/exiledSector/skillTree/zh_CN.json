@@ -11,10 +11,6 @@
 
     "inspect.close": "关闭",
     "inspect.levelledShips": "<hl>{total}</hl>艘舰船中有<hl>{levelled}</hl>艘拥有 Exiled Sector 技能树。",
-    "inspect.shipTitle": "{name}，{hull}",
-    "inspect.socketables": "已安装于子程序插槽",
-    "inspect.socketable.installedIn": "安装于<hl>{ship}</hl>。",
-    "inspect.socketable.drops": "若此舰被摧毁或瘫痪且未被你回收，它会出现在战后打捞物品中。回收该舰即可保留其安装。",
     "inspect.doctrine": "舰队方针：{role}",
     "inspect.roles": "定位：{roles}",
     "inspect.roleCount": "<hl>{count}</hl>艘{role}",

@@ -70,6 +70,20 @@ public final class ShipTreeSummaryRenderer {
                 Integer.MAX_VALUE);
     }
 
+    private static void renderSocketedItems(TooltipMakerAPI info, ShipTreeLookup.ShipTree shipTree) {
+    List<StyledText> socketedNames = new ArrayList<>();
+    for (String itemId : shipTree.skillData().getSocketedItems().values()) {
+        Item item = ItemStore.lookup(itemId);
+        if (item != null) {
+            socketedNames.add(StyledText.styled(item.name(), Style.HIGHLIGHT));
+        }
+    }
+    if (!socketedNames.isEmpty()) {
+        VanillaText.addPara(info, Translation.msg("summary.sockets").arg("names", Translation.list(socketedNames)).styled(), LINE_PAD,
+                Misc.getTextColor());
+    }
+    }
+
     private static int moduleSharePercent(ShipHullSpecAPI hullSpec, boolean station, ShipVariantAPI variant) {
         return hullSpec != null && ShipFacts.hasModuleSlots(hullSpec) && !ModuleTrees.hasOwnTrees(variant) ? ModuleShareSetting.percentFor(station) : 0;
     }
@@ -112,16 +126,8 @@ public final class ShipTreeSummaryRenderer {
                     Misc.getTextColor());
         }
 
-        List<StyledText> socketedNames = new ArrayList<>();
-        for (String itemId : shipTree.skillData().getSocketedItems().values()) {
-            Item item = ItemStore.lookup(itemId);
-            if (item != null) {
-                socketedNames.add(StyledText.styled(item.name(), Style.HIGHLIGHT));
-            }
-        }
-        if (!socketedNames.isEmpty()) {
-            VanillaText.addPara(info, Translation.msg("summary.sockets").arg("names", Translation.list(socketedNames)).styled(), LINE_PAD,
-                    Misc.getTextColor());
+        if (!shipTree.skillData().isNpcBuild()) {
+            renderSocketedItems(info, shipTree);
         }
         renderPartLines(info, shipTree);
         renderModuleShare(info, moduleSharePercent);
