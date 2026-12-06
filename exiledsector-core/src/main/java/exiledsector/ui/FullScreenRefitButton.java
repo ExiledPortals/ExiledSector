@@ -32,8 +32,16 @@ public abstract class FullScreenRefitButton extends BaseRefitButton {
     }
 
     protected static boolean openScreen(Class<? extends FullScreenRefitButton> buttonClass, InputEventAPI event) {
-        return RefitPanelLauncher.open(buttonClass, event,
-                context -> ((FullScreenRefitButton) context.button()).createScreen(context.member(), context.variant()));
+        return RefitPanelLauncher.open(buttonClass, event, FullScreenRefitButton::screenFor);
+    }
+
+    protected static boolean openScreenOnModuleTabParent(Class<? extends FullScreenRefitButton> buttonClass) {
+        return RefitShipSwitch.toModuleTabParent(parent ->
+                RefitPanelLauncher.open(buttonClass, null, parent.member(), parent.variant(), FullScreenRefitButton::screenFor));
+    }
+
+    private static RefitPanelLauncher.Background screenFor(RefitPanelLauncher.Context context) {
+        return ((FullScreenRefitButton) context.button()).createScreen(context.member(), context.variant());
     }
 
     @Override

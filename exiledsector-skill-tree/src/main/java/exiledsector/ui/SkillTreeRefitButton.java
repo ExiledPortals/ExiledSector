@@ -72,16 +72,8 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
 
     private static boolean openThroughParent(ShipVariantAPI moduleTabVariant) {
         FleetMemberAPI parent = RefitFleetList.selectedMember();
-        if (parent == null || RefitModuleTabs.isModuleTab(parent)) {
-            return false;
-        }
-        String fleetVariantSlot = ModuleTrees.active() ? ModuleTrees.slotHolding(parent.getId(), parent.getVariant(), moduleTabVariant) : null;
-        Global.getSector().addTransientScript(RefitShipSwitch.to(parent, shown -> {
-            if (shown != null && shown.member() == parent && sameHull(shown.variant(), parent)) {
-                openOnPart(shown, moduleTabVariant, fleetVariantSlot);
-            }
-        }));
-        return true;
+        String fleetVariantSlot = parent != null && ModuleTrees.active() ? ModuleTrees.slotHolding(parent.getId(), parent.getVariant(), moduleTabVariant) : null;
+        return RefitShipSwitch.toModuleTabParent(shown -> openOnPart(shown, moduleTabVariant, fleetVariantSlot));
     }
 
     private static void openOnPart(RefitFleetList.Shown parentShown, ShipVariantAPI moduleTabVariant, String fleetVariantSlot) {
@@ -104,11 +96,6 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
         }
     }
 
-    private static boolean sameHull(ShipVariantAPI shownVariant, FleetMemberAPI parent) {
-        ShipVariantAPI parentVariant = parent.getVariant();
-        return shownVariant != null && parentVariant != null && shownVariant.getHullSpec() != null && parentVariant.getHullSpec() != null
-                && shownVariant.getHullSpec().getHullId().equals(parentVariant.getHullSpec().getHullId());
-    }
 
     @Override
     protected String buttonKey() {

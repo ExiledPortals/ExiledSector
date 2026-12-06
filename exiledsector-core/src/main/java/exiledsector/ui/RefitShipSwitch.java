@@ -1,8 +1,11 @@
 package exiledsector.ui;
 
 import com.fs.starfarer.api.EveryFrameScript;
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ui.refit.RefitFleetList;
+import exiledsector.ui.refit.RefitModuleTabs;
 import lunalib.backend.ui.refit.RefitButtonAdder;
 
 import java.util.function.BooleanSupplier;
@@ -30,6 +33,24 @@ final class RefitShipSwitch implements EveryFrameScript {
 
     static RefitShipSwitch to(FleetMemberAPI target, Consumer<RefitFleetList.Shown> switched) {
         return new RefitShipSwitch(target, RefitButtonAdder::getRequiresVariantUpdate, RefitFleetList::select, switched);
+    }
+
+    static boolean toModuleTabParent(Consumer<RefitFleetList.Shown> parentShown) {
+        FleetMemberAPI parent = RefitFleetList.selectedMember();
+        if (parent == null || RefitModuleTabs.isModuleTab(parent)) {
+            return false;
+        }
+        Global.getSector().addTransientScript(to(parent, shown -> {
+            if (shown != null && shown.member() == parent && sameHull(shown.variant(), parent.getVariant())) {
+                parentShown.accept(shown);
+            }
+        }));
+        return true;
+    }
+
+    static boolean sameHull(ShipVariantAPI shownVariant, ShipVariantAPI parentVariant) {
+        return shownVariant != null && parentVariant != null && shownVariant.getHullSpec() != null && parentVariant.getHullSpec() != null
+                && shownVariant.getHullSpec().getHullId().equals(parentVariant.getHullSpec().getHullId());
     }
 
     @Override

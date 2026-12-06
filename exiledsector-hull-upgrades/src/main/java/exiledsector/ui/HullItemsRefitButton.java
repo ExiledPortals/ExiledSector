@@ -10,6 +10,7 @@ import exiledsector.ui.refit.RefitButtonColumn;
 import exiledsector.ui.refit.RefitButtonConfig;
 import exiledsector.ui.refit.RefitModuleTabs;
 import exiledsector.ui.refit.RefitScreenLayout;
+import lunalib.backend.ui.refit.RefitButtonAdder;
 import lunalib.lunaRefit.LunaRefitManager;
 
 public class HullItemsRefitButton extends FullScreenRefitButton {
@@ -24,7 +25,14 @@ public class HullItemsRefitButton extends FullScreenRefitButton {
     }
 
     public static boolean openPanel(InputEventAPI event) {
-        return HullUpgradesSetting.enabled() && openScreen(HullItemsRefitButton.class, event);
+        if (!HullUpgradesSetting.enabled()) {
+            return false;
+        }
+        RefitButtonAdder adder = RefitPanelLauncher.refitButtonAdder();
+        if (adder != null && opensOnParent(adder.getMember(), adder.getVariant())) {
+            return openScreenOnModuleTabParent(HullItemsRefitButton.class);
+        }
+        return openScreen(HullItemsRefitButton.class, event);
     }
 
     @Override
@@ -48,8 +56,24 @@ public class HullItemsRefitButton extends FullScreenRefitButton {
     }
 
     @Override
+    public boolean shouldShow(FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market) {
+        return !RefitButtonConfig.buttonUnderHullMods() && enabled();
+    }
+
+    @Override
+    public void onClick(FleetMemberAPI member, ShipVariantAPI variant, InputEventAPI event, MarketAPI market) {
+        if (enabled() && opensOnParent(member, variant)) {
+            openScreenOnModuleTabParent(HullItemsRefitButton.class);
+        }
+    }
+
+    @Override
     protected boolean opensOnModuleTab(FleetMemberAPI member, ShipVariantAPI variant) {
         return holdsHullItems(member, variant);
+    }
+
+    static boolean opensOnParent(FleetMemberAPI member, ShipVariantAPI variant) {
+        return member != null && !holdsHullItems(member, variant);
     }
 
     static boolean holdsHullItems(FleetMemberAPI member, ShipVariantAPI variant) {
