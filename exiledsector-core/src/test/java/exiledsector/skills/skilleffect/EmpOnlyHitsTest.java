@@ -1,5 +1,7 @@
 package exiledsector.skills.skilleffect;
 
+import com.fs.starfarer.api.GameState;
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
@@ -316,6 +318,7 @@ class EmpOnlyHitsTest {
     @Test
     void registeringOutsideCombatAddsNoRecorder() {
         ShipAPI ship = dealerWith(resolvers);
+        game.global().when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
 
         EmpOnlyHits.register(ship);
 

@@ -58,7 +58,7 @@ public final class SkillDataResolver {
         if (member == null || variant == null) {
             return;
         }
-        String wanted = ShipSkillDataManager.find(member.getId()) == null ? null : ShipRecords.SHIP_TAG_PREFIX + member.getId();
+        String wanted = ShipSkillDataManager.hasRecordOrModuleRecords(member.getId()) ? ShipRecords.SHIP_TAG_PREFIX + member.getId() : null;
         List<String> stale = null;
         for (String tag : variant.getTags()) {
             if (tag.startsWith(ShipRecords.SHIP_TAG_PREFIX) && !tag.equals(wanted)) {

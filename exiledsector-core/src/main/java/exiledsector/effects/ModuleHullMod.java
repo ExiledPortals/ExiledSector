@@ -84,6 +84,7 @@ public class ModuleHullMod extends BaseHullMod {
         String modIdPrefix = modIdPrefix(parent);
         moduleTotals(parent, module.getVariant(), sources)
                 .forEach((effect, magnitude) -> effect.applyToFighterSpawnedByShip(fighter, module, modIdPrefix + effect.name(), magnitude));
+        sources.forEach(source -> source.applyToModuleFighter(parent.context(), fighter, module));
     }
 
     private static void finishModule(ShipAPI module, Map<SkillEffect, Float> totals, String modIdPrefix, Predicate<SkillEffect> inThisPass) {

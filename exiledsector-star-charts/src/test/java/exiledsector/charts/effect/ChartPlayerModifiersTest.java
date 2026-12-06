@@ -240,6 +240,30 @@ class ChartPlayerModifiersTest {
     }
 
     @Test
+    void drawbacksAndBattleRulesReachTheModulesOfPlayerFleetShipsOnly() {
+        ChartPlayerModifiers.set(Map.of(ChartFleetStat.TOP_SPEED, 0.8f), playerFleet);
+        ChartPlayerModifiers.setBattleRules(new ChartBattleRules(0, true, false, 0f, 0f, 0f));
+        MutableShipStatsAPI playerModuleStats = TestStats.create();
+        MutableShipStatsAPI otherModuleStats = TestStats.create();
+        ShipAPI playerModule = TestShip.ship().stats(playerModuleStats).build();
+        ShipAPI otherModule = TestShip.ship().stats(otherModuleStats).build();
+        FleetMemberAPI otherParent = mock(FleetMemberAPI.class);
+
+        ChartPlayerModifiers.applyToModule(playerMember, playerModuleStats);
+        ChartPlayerModifiers.applyToModule(otherParent, otherModuleStats);
+        ChartPlayerModifiers.afterModuleCreation(playerMember, playerModule);
+        ChartPlayerModifiers.afterModuleCreation(otherParent, otherModule);
+        ShipAPI fighter = TestShip.fighter().build();
+        ChartPlayerModifiers.applyToModuleFighter(playerMember, fighter, playerModule);
+
+        assertEquals(0.8f, playerModuleStats.getMaxSpeed().getMultStatMod(ChartPlayerModifiers.MOD_ID).getValue(), 0.0001f);
+        assertNull(otherModuleStats.getMaxSpeed().getMultStatMod(ChartPlayerModifiers.MOD_ID));
+        verify(playerModule).setShipSystemDisabled(true);
+        verify(otherModule, never()).setShipSystemDisabled(true);
+        assertEquals(0.8f, fighter.getMutableStats().getMaxSpeed().getMultStatMod(ChartPlayerModifiers.MOD_ID).getValue(), 0.0001f);
+    }
+
+    @Test
     void nothingIsTouchedWhileNoConditionsAreActive() {
         MutableShipStatsAPI stats = statsOf(playerMember);
 

@@ -212,7 +212,7 @@ class ChartEnemyShipEffectsTest {
     }
 
     @Test
-    void aGrantedShipsModulesGetItsShipRulesAndDamageListener() {
+    void aGrantedShipsModulesAndTheirFightersGetItsShipRulesAndDamageListener() {
         ShipVariantAPI variant = TestVariant.create();
         FleetMemberAPI member = memberWith(variant);
         ChartEnemyShipEffects.grant(fleetWith(member), enemyRules());
@@ -223,9 +223,12 @@ class ChartEnemyShipEffectsTest {
 
         ChartEnemyShipEffects.INSTANCE.applyToModule(parentContext, moduleStats);
         ChartEnemyShipEffects.INSTANCE.afterModuleCreation(parentContext, module);
+        ShipAPI moduleFighter = TestShip.fighter().build();
+        ChartEnemyShipEffects.INSTANCE.applyToModuleFighter(parentContext, moduleFighter, module);
 
         assertEquals(1.5f, captureRate.getModifiedValue(), TOLERANCE);
         verify(module).addListener(any(ChartEnemyDamageListener.class));
+        verify(moduleFighter).addListener(any(ChartEnemyDamageListener.class));
     }
 
     @Test
@@ -236,7 +239,8 @@ class ChartEnemyShipEffectsTest {
         when(parentTree.contributions()).thenReturn(List.of(
                 EffectContribution.scaledPermanent(new GrantedNodeOrigin("hullbreacher_rounds_1"), "granted_", List.of(fluxCapacity)),
                 EffectContribution.scaledPermanent("tree node", "tree_", List.of(fluxCapacity))));
-        List<EffectContribution> moduleNodes = List.of(EffectContribution.scaledPermanent("granted", "granted_", List.of(fluxCapacity, fluxCapacity)),
+        SkillTypeEffect malfunctionAura = new SkillTypeEffect(SkillEffect.byName("MALFUNCTION_AURA_PERCENT"), 5f);
+        List<EffectContribution> moduleNodes = List.of(EffectContribution.scaledPermanent("granted", "granted_", List.of(fluxCapacity, fluxCapacity, malfunctionAura)),
                 new EffectContribution("burst", "burst_", List.of(fluxCapacity), 30f, null, true, true));
         ShipEffectContext parentContext = new ShipEffectContext(new ShipSkillData(), memberWith(mock(ShipVariantAPI.class)), null, HullSize.CAPITAL_SHIP);
 
@@ -348,7 +352,7 @@ class ChartEnemyShipEffectsTest {
     }
 
     @Test
-    void criticalStrikeAndAuraAreaRollsReachEnemyShipsAndTheirModulesAsSkillEffects() {
+    void criticalStrikeAndAuraAreaRollsReachEnemyShipsAndOnlyCriticalStrikeRollsTheirModules() {
         ShipVariantAPI variant = TestVariant.create();
         FleetMemberAPI member = memberWith(variant);
         ChartEnemyShipEffects.grant(fleetWith(member), criticalStrikeAndAuraRules());
@@ -364,7 +368,9 @@ class ChartEnemyShipEffectsTest {
         assertEquals(1, contributions.size());
         assertEquals(ChartEnemyShipEffects.EFFECT_MOD_ID_PREFIX, contributions.get(0).modIdPrefix());
         assertEquals(expected, magnitudes(contributions.get(0).effects()));
-        assertEquals(expected, moduleTotals);
+        Map<SkillEffect, Float> expectedOnModules = new HashMap<>(expected);
+        expectedOnModules.remove(SkillEffect.byName("AURA_AREA_OF_EFFECT_PERCENT"));
+        assertEquals(expectedOnModules, moduleTotals);
         assertEquals(Map.of(ChartFleetStat.ENEMY_CRITICAL_STRIKE_DAMAGE_TAKEN, 0.6f), ChartEnemyShipEffects.grantedTo(member).statMults());
     }
 

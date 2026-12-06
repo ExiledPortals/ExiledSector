@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.skills.AffinitySteps;
 import exiledsector.skills.AllocatedSkillEffects;
 import exiledsector.skills.DamageTakenCaps;
+import exiledsector.skills.EffectContribution;
 import exiledsector.skills.EffectTotals;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillType;
@@ -16,6 +17,7 @@ import exiledsector.skills.skilleffect.stationmodule.StationModuleSkillEffect;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.InstalledHullMods;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -27,6 +29,7 @@ import java.util.function.BiFunction;
 final class ModuleTreeShare {
 
     private static final Object AFFINITY_BONUS_RATIOS_KEY = new Object();
+    private static final Object MODULE_AFFINITY_ORIGIN = new Object();
     private static final Map<StationModuleSkillEffect, SkillEffect> MODULE_BONUS_TARGETS = Map.of(
             StationModuleSkillEffect.MODULE_HULL_PERCENT, DefenseSkillEffect.HULL_PERCENT,
             StationModuleSkillEffect.MODULE_ARMOR_PERCENT, DefenseSkillEffect.ARMOR_PERCENT);
@@ -138,23 +141,23 @@ final class ModuleTreeShare {
                                                 HullSize hullSize, ShipVariantAPI moduleVariant,
                                                 Map<String, Map<SkillEffect, Float>> flatScales, float share) {
         Map<SkillEffect, Float> sums = new LinkedHashMap<>();
-        Map<SkillEffect, Float> affinityTotals = new LinkedHashMap<>();
+        List<SkillTypeEffect> affinityFeeders = new ArrayList<>();
         for (SkillTreeEffectSource.NodeEffects node : nodeEffects) {
             String nodeId = node.node().node().getId();
             boolean integrated = integratedNodeIds.contains(nodeId);
-            if (!node.node().effectiveType().sharesWithModules(hullSize, integrated) || hasOwnCopy(moduleVariant, node.node())) {
-                continue;
-            }
+            boolean nodeShares = node.node().effectiveType().sharesWithModules(hullSize, integrated) && !hasOwnCopy(moduleVariant, node.node());
             Map<SkillEffect, Float> nodeFlatScales = flatScales.getOrDefault(nodeId, Map.of());
-            for (SkillTypeEffect effect : node.effects()) {
+            for (SkillTypeEffect effect : nodeShares ? node.effects() : node.socketedEffects()) {
                 if (effect.effect().moduleShare().isShared()) {
                     sums.merge(effect.effect(), effect.magnitude() * nodeFlatScales.getOrDefault(effect.effect(), 1f),
                             (total, magnitude) -> EffectTotals.combined(effect.effect(), total, magnitude));
-                } else if (AffinitySteps.isAffinity(effect.effect())) {
-                    affinityTotals.merge(effect.effect(), effect.magnitude(), Float::sum);
+                } else if (AffinitySteps.feedsAffinityTotals(effect.effect())) {
+                    affinityFeeders.add(effect);
                 }
             }
         }
+        Map<SkillEffect, Float> affinityTotals = AffinitySteps.totals(
+                List.of(EffectContribution.scaledPermanent(MODULE_AFFINITY_ORIGIN, "", affinityFeeders)));
         for (SkillTypeEffect bonus : AffinitySteps.bonuses(affinityTotals)) {
             if (bonus.effect().moduleShare().isShared()) {
                 sums.merge(bonus.effect(), bonus.magnitude() * affinityBonusRatios.getOrDefault(bonus.effect(), 1f),

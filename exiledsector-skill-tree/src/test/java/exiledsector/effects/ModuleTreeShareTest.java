@@ -240,6 +240,32 @@ class ModuleTreeShareTest {
         assertEquals(6f, total(totals(node(effect("LOW_TECH_AFFINITY_FLAT", 30f))), "HULL_MULT"), 1e-4f);
     }
 
+    @Test
+    void increasedAffinityOnTheParentRaisesTheModulesAffinityBonuses() {
+        float doubled = total(totals(node(effect("LOW_TECH_AFFINITY_FLAT", 30f), effect("LOW_TECH_AFFINITY_PERCENT", 100f))), "HULL_MULT");
+
+        assertEquals(total(totals(node(effect("LOW_TECH_AFFINITY_FLAT", 60f))), "HULL_MULT"), doubled, 1e-4f);
+    }
+
+    @Test
+    void aSocketsSubroutineLinesReachTheModuleOneByOne() {
+        SkillType socketType = type("subroutine_socket").effects(List.of()).build();
+        AllocatedNode socket = new AllocatedNode(TestTrees.unregistered(socketType.getId(), socketType), socketType);
+        List<SkillTypeEffect> subroutineLines = List.of(effect("FLUX_CAPACITY_PERCENT", 20f), effect("MALFUNCTION_AURA_PERCENT", 5f));
+
+        Map<SkillEffect, Float> totals = totals(new SkillTreeEffectSource.NodeEffects(socket, subroutineLines, subroutineLines));
+
+        assertEquals(Map.of(SkillEffect.byName("FLUX_CAPACITY_PERCENT"), 10f), totals);
+    }
+
+    @Test
+    void otherLinesFiledUnderASocketStayOnTheParent() {
+        SkillType socketType = type("subroutine_socket").effects(List.of()).build();
+        AllocatedNode socket = new AllocatedNode(TestTrees.unregistered(socketType.getId(), socketType), socketType);
+
+        assertTrue(totals(new SkillTreeEffectSource.NodeEffects(socket, List.of(effect("FLUX_CAPACITY_PERCENT", 20f)))).isEmpty());
+    }
+
     private static void registerParent(boolean station, SkillTreeEffectSource.NodeEffects... nodes) {
         ShipVariantAPI parentVariant = TestVariant.variant().hullSize(HullSize.CRUISER).module("WS0001", TestVariant.of(HullSize.CRUISER)).build();
         TestMember parentMember = TestMember.member("parent");

@@ -1,10 +1,13 @@
 package exiledsector.effects;
 
+import com.fs.starfarer.api.GameState;
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.testkit.TestGame;
@@ -105,6 +108,33 @@ class ModuleParentsTest {
         assertNull(ModuleParents.find(null, linked));
         assertNull(ModuleParents.find(ejectedMember, ejectedShip));
         assertNull(ModuleParents.find(member("stand-in", linked, fleetData), linked));
+    }
+
+    @Test
+    void anEngineLeftOverFromAnEarlierBattleIsIgnoredOutsideCombat() {
+        CombatEngineAPI staleEngine = game.engine();
+        game.global().when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
+
+        ModuleParents.register(parentContext("parent"), mock(ResolvedTree.class));
+
+        assertNull(staleEngine.getCustomData().get(ModuleParents.COMBAT_REGISTRY_KEY));
+    }
+
+    @Test
+    void aModuleWithItsOwnTreeFindsItsPlayerParentByRecordOrByTheDockedShipItHolds() {
+        ShipVariantAPI moduleTree = TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + ShipRecords.moduleRecordId("parent", "WS0001")).build();
+        ShipVariantAPI dockedShip = TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + "docked").build();
+        ShipVariantAPI strayModuleTree = TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + ShipRecords.moduleRecordId("gone", "WS0001")).build();
+        FleetMemberAPI parentMember = member("parent", parentOf(dockedShip), game.playerFleetData());
+        ShipVariantAPI ownShip = TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + "own").build();
+        FleetMemberAPI ownMember = member("own", ownShip, game.playerFleetData());
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(ownMember, parentMember));
+
+        assertSame(parentMember, ModuleParents.playerParentOfOwnTree(moduleTree));
+        assertSame(parentMember, ModuleParents.playerParentOfOwnTree(dockedShip));
+        assertNull(ModuleParents.playerParentOfOwnTree(strayModuleTree));
+        assertNull(ModuleParents.playerParentOfOwnTree(ownShip));
+        assertNull(ModuleParents.playerParentOfOwnTree(TestVariant.create()));
     }
 
     @Test

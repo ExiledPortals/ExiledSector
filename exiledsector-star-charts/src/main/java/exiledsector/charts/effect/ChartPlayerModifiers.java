@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.charts.ChartIds;
+import exiledsector.effects.ModuleParents;
 import exiledsector.effects.PlayerFleetStats;
 import exiledsector.effects.SkillTreeHullMod;
 
@@ -63,8 +64,19 @@ public final class ChartPlayerModifiers {
     }
 
     public static void afterShipCreation(ShipAPI ship) {
-        if (!battleRules.shipSystemsDisabled() && battleRules.damagePercentPerSMod() == 0f || ship == null
-                || !isPlayerFleetMember(SkillTreeHullMod.memberOf(ship))) {
+        if (ship != null && ownedByPlayer(SkillTreeHullMod.memberOf(ship), ship.getVariant())) {
+            applyBattleRules(ship);
+        }
+    }
+
+    public static void afterModuleCreation(FleetMemberAPI parent, ShipAPI module) {
+        if (module != null && isPlayerFleetMember(parent)) {
+            applyBattleRules(module);
+        }
+    }
+
+    private static void applyBattleRules(ShipAPI ship) {
+        if (!battleRules.shipSystemsDisabled() && battleRules.damagePercentPerSMod() == 0f) {
             return;
         }
         if (battleRules.shipSystemsDisabled()) {
@@ -74,15 +86,31 @@ public final class ChartPlayerModifiers {
     }
 
     public static void applyToShip(MutableShipStatsAPI stats) {
-        if (activeMults.isEmpty() || stats == null || !isPlayerFleetMember(stats.getFleetMember())) {
-            return;
+        if (!activeMults.isEmpty() && stats != null && ownedByPlayer(stats.getFleetMember(), stats.getVariant())) {
+            apply(stats);
         }
-        apply(stats);
+    }
+
+    public static void applyToModule(FleetMemberAPI parent, MutableShipStatsAPI moduleStats) {
+        if (!activeMults.isEmpty() && moduleStats != null && isPlayerFleetMember(parent)) {
+            apply(moduleStats);
+        }
     }
 
     public static void applyToFighter(ShipAPI fighter, ShipAPI ship) {
-        if (activeMults.isEmpty() && battleRules.damagePercentPerSMod() == 0f || fighter == null || ship == null
-                || !isPlayerFleetMember(ship.getMutableStats().getFleetMember())) {
+        if (fighter != null && ship != null && ownedByPlayer(ship.getMutableStats().getFleetMember(), ship.getVariant())) {
+            applyFighterRules(fighter, ship);
+        }
+    }
+
+    public static void applyToModuleFighter(FleetMemberAPI parent, ShipAPI fighter, ShipAPI module) {
+        if (fighter != null && module != null && isPlayerFleetMember(parent)) {
+            applyFighterRules(fighter, module);
+        }
+    }
+
+    private static void applyFighterRules(ShipAPI fighter, ShipAPI ship) {
+        if (activeMults.isEmpty() && battleRules.damagePercentPerSMod() == 0f) {
             return;
         }
         if (!activeMults.isEmpty()) {
@@ -104,6 +132,10 @@ public final class ChartPlayerModifiers {
                 entry.getKey().applyToShip(stats, MOD_ID, entry.getValue());
             }
         }
+    }
+
+    static boolean ownedByPlayer(FleetMemberAPI member, ShipVariantAPI variant) {
+        return isPlayerFleetMember(member) || ModuleParents.playerParentOfOwnTree(variant) != null;
     }
 
     static boolean isPlayerFleetMember(FleetMemberAPI member) {

@@ -29,6 +29,18 @@ public class ShipSkillDataManager {
         return getStore().get(shipId);
     }
 
+    public static boolean hasRecordOrModuleRecords(String shipId) {
+        if (getStore().containsKey(shipId)) {
+            return true;
+        }
+        for (String recordId : getStore().keySet()) {
+            if (shipId.equals(ShipRecords.moduleParentId(recordId))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static boolean hasProgress(String shipId) {
         ShipSkillData shipData = find(shipId);
         return shipData != null && !shipData.isBlank();

@@ -17,6 +17,7 @@ import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.items.subroutine.RadiusLineOrigin;
 import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.subroutine.SubroutineOrigin;
+import exiledsector.persistence.ShipRecords;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.AllocatedSkillEffects;
 import exiledsector.skills.EffectContribution;
@@ -51,10 +52,14 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
     private static final Object ALLOCATED_KEY = new Object();
     private static final Object PHANTOM_HULL_MOD_IDS_KEY = new Object();
 
-    public record NodeEffects(AllocatedNode node, List<SkillTypeEffect> effects) {
+    public record NodeEffects(AllocatedNode node, List<SkillTypeEffect> effects, List<SkillTypeEffect> socketedEffects) {
+
+        public NodeEffects(AllocatedNode node, List<SkillTypeEffect> effects) {
+            this(node, effects, List.of());
+        }
     }
 
-    private record CacheKey(DoctrineLayer doctrineLayer, boolean treeOpen, Set<String> formHullModIds) {
+    private record CacheKey(DoctrineLayer doctrineLayer, boolean treeOpen, Set<String> formHullModIds, boolean moduleTreeDormant) {
     }
 
     private SkillTreeEffectSource() {
@@ -68,15 +73,21 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
     @Override
     public Object cacheKey(ShipEffectContext context) {
         Set<String> formHullModIds = HullForms.bindHull(context.shipData(), context.variant());
-        return new CacheKey(DoctrineOverrides.layer(context.shipData()), MasterSchematic.treeOpen(context.shipData()), formHullModIds);
+        return new CacheKey(DoctrineOverrides.layer(context.shipData()), MasterSchematic.treeOpen(context.shipData()), formHullModIds,
+                moduleTreeDormant(context));
     }
 
     @Override
     public List<EffectContribution> contributions(ShipEffectContext context) {
-        if (!MasterSchematic.treeOpen(context.shipData())) {
+        if (!MasterSchematic.treeOpen(context.shipData()) || moduleTreeDormant(context)) {
             return List.of();
         }
         return contributions(context.shipData(), context.hullSize());
+    }
+
+    static boolean moduleTreeDormant(ShipEffectContext context) {
+        String recordId = context.member() == null ? null : context.member().getId();
+        return ShipRecords.isModuleRecordId(recordId) && !recordId.equals(ShipRecords.taggedShipId(context.variant()));
     }
 
     public static List<EffectContribution> contributions(ShipSkillData shipData, HullSize hullSize) {
@@ -186,6 +197,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
     static List<NodeEffects> nodeEffectsOf(List<EffectContribution> contributions) {
         Map<String, AllocatedNode> nodesById = new LinkedHashMap<>();
         Map<String, List<SkillTypeEffect>> effectsById = new HashMap<>();
+        Map<String, List<SkillTypeEffect>> socketedById = new HashMap<>();
         for (EffectContribution contribution : contributions) {
             AllocatedNode node = nodeOf(contribution.origin());
             if (node != null) {
@@ -194,10 +206,14 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
                     nodesById.putIfAbsent(nodeId, node);
                 }
                 effectsById.computeIfAbsent(nodeId, id -> new ArrayList<>()).addAll(contribution.effects());
+                if (contribution.origin() instanceof SubroutineOrigin) {
+                    socketedById.computeIfAbsent(nodeId, id -> new ArrayList<>()).addAll(contribution.effects());
+                }
             }
         }
         List<NodeEffects> nodeEffects = new ArrayList<>(nodesById.size());
-        nodesById.forEach((nodeId, node) -> nodeEffects.add(new NodeEffects(node, List.copyOf(effectsById.get(nodeId)))));
+        nodesById.forEach((nodeId, node) -> nodeEffects.add(new NodeEffects(node, List.copyOf(effectsById.get(nodeId)),
+                List.copyOf(socketedById.getOrDefault(nodeId, List.of())))));
         return List.copyOf(nodeEffects);
     }
 

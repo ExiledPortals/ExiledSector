@@ -19,14 +19,10 @@ class LiveCombatTest {
     @Test
     void theEngineIsOnlyGivenOutWhileTheGameIsInCombat() {
         CombatEngineAPI engine = game.engine();
-        assertNull(LiveCombat.engineOrNull());
+        assertSame(engine, LiveCombat.engineOrNull());
 
-        game.settings();
         game.global().when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
         assertNull(LiveCombat.engineOrNull());
-
-        game.global().when(Global::getCurrentState).thenReturn(GameState.COMBAT);
-        assertSame(engine, LiveCombat.engineOrNull());
     }
 
     @Test

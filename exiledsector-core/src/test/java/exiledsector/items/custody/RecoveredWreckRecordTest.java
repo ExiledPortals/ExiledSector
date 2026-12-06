@@ -60,6 +60,20 @@ class RecoveredWreckRecordTest {
     }
 
     @Test
+    void aRecoveredWreckTakesOverItsModulesRecordsEvenWhenTheShipItselfHadNone() {
+        ShipSkillData moduleRecord = new ShipSkillData();
+        ShipSkillDataManager.put(ShipRecords.moduleRecordId("lost-ship", "WS0001"), moduleRecord);
+        lostInCombat().add("lost-ship");
+
+        SocketCustody.recordRecovered(List.of(member("wreck", "lost-ship")));
+
+        assertSame(moduleRecord, ShipSkillDataManager.find(ShipRecords.moduleRecordId("wreck", "WS0001")));
+        assertNull(ShipSkillDataManager.find(ShipRecords.moduleRecordId("lost-ship", "WS0001")));
+        assertNull(ShipSkillDataManager.find("wreck"));
+        assertNull(ShipSkillDataManager.find("lost-ship"));
+    }
+
+    @Test
     void aShipLostForGoodTakesItsModulesTreesWithIt() {
         String moduleRecordId = ShipRecords.moduleRecordId("lost-ship", "WS0001");
         Map<String, ShipSkillData> shipDataById = Map.of("lost-ship", new ShipSkillData(), moduleRecordId, new ShipSkillData(),

@@ -1,5 +1,6 @@
 package exiledsector.testkit;
 
+import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ModManagerAPI;
 import com.fs.starfarer.api.SettingsAPI;
@@ -247,6 +248,8 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
         if (combat == null) {
             combat = new TestCombat();
             global.when(Global::getCombatEngine).thenReturn(combat.engine());
+            global.when(Global::getCurrentState).thenReturn(GameState.COMBAT);
+            settings();
         }
         return combat;
     }

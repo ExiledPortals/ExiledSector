@@ -3,6 +3,7 @@ package exiledsector.items.hull;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.effects.AuraOverflow;
 import exiledsector.effects.AuraSwitchOff;
 import exiledsector.effects.ModuleLinks;
 import exiledsector.effects.ResolvedTree;
@@ -65,7 +66,8 @@ public final class HullUpgradeEffectSource implements ShipEffectSource {
         SectionSource source = sectionSource(context);
         List<ShipSections.UnlockedSection> sections = source.sections();
         List<String> targets = sections.stream().map(unlocked -> String.valueOf(new HullItemOrigin(unlocked).targetSlotId())).toList();
-        return Arrays.asList(sections, targets, source.sModCount(), HullPatternClones.stampFor(source.shipData()));
+        Object parentRevision = source.parentsItems() && source.shipData() != null ? source.shipData().revision() : null;
+        return Arrays.asList(sections, targets, source.sModCount(), HullPatternClones.stampFor(source.shipData()), parentRevision);
     }
 
     @Override
@@ -88,9 +90,6 @@ public final class HullUpgradeEffectSource implements ShipEffectSource {
     static List<EffectContribution> withoutEffectsModulesCannotUse(List<EffectContribution> contributions) {
         List<EffectContribution> usable = new ArrayList<>(contributions.size());
         for (EffectContribution contribution : contributions) {
-            if (holdsAnAura(contribution)) {
-                continue;
-            }
             List<SkillTypeEffect> effects = contribution.effects().stream()
                     .filter(effect -> modulesCanUse(effect.effect())).toList();
             if (!effects.isEmpty()) {
@@ -100,14 +99,11 @@ public final class HullUpgradeEffectSource implements ShipEffectSource {
         return usable;
     }
 
-    private static boolean holdsAnAura(EffectContribution contribution) {
-        return contribution.effects().stream().anyMatch(effect -> Aura.withMainEffect(effect.effect()) != null);
-    }
 
     private static boolean modulesCanUse(SkillEffect effect) {
         AffinityScaling scaling = effect.affinityScaling();
         SkillEffect landsAs = scaling == null ? effect : scaling.target();
-        return AffinitySteps.feedsAffinityTotals(effect) || landsAs.moduleShare() != ModuleShare.EXCLUDE;
+        return AffinitySteps.feedsAffinityTotals(effect) || landsAs.moduleShare() != ModuleShare.EXCLUDE && !Aura.isAuraEffect(landsAs);
     }
 
     static SectionSource sectionSource(ShipEffectContext context) {
@@ -152,7 +148,7 @@ public final class HullUpgradeEffectSource implements ShipEffectSource {
         if (contributions.isEmpty()) {
             return Map.of();
         }
-        EffectTotals totals = EffectTotals.of(contributions, 1f, baseline, diminishing);
+        EffectTotals totals = AuraOverflow.withinLimit(INSTANCE, contributions, remaining -> EffectTotals.of(remaining, 1f, baseline, diminishing));
         for (EffectTotals.Group group : totals.groups()) {
             if (group.temporarySeconds() == null) {
                 Map<SkillEffect, Float> moduleTotals = new LinkedHashMap<>(group.totals());
@@ -169,9 +165,7 @@ public final class HullUpgradeEffectSource implements ShipEffectSource {
         List<EffectContribution> otherContributions = new ArrayList<>();
         for (EffectContribution contribution : parentContributions) {
             if (contribution.permanent() && contribution.origin() instanceof HullItemOrigin) {
-                if (!holdsAnAura(contribution)) {
-                    hullItemContributions.add(contribution);
-                }
+                hullItemContributions.add(contribution);
             } else {
                 otherContributions.add(contribution);
             }
@@ -193,7 +187,7 @@ public final class HullUpgradeEffectSource implements ShipEffectSource {
         addSteppedAffinityGain(sums, parentContributions, affinityTotals, AffinitySteps.totals(otherContributions));
         AffinitySteps.scaledBonuses(hullItemContributions, affinityTotals, AffinitySteps.equalTolerance(parentContributions))
                 .forEach(bonus -> add(sums, bonus.effect(), bonus.magnitude()));
-        sums.keySet().removeIf(effect -> effect.moduleShare() == ModuleShare.EXCLUDE);
+        sums.keySet().removeIf(effect -> effect.moduleShare() == ModuleShare.EXCLUDE || Aura.isAuraEffect(effect));
         return EffectTotals.permanentTotals(sums);
     }
 

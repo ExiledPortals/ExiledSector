@@ -19,8 +19,11 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.StatBaseline;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.aura.AuraReservations;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -174,7 +177,7 @@ class HullUpgradeModuleShareTest {
     }
 
     @Test
-    void aModuleNeverInheritsAnAuraHullItemButKeepsOneSocketedOnItself() {
+    void aModuleInheritsEverythingButTheAuraLineOfAnAuraHullItemAndKeepsAnAuraSocketedOnItself() {
         EffectContribution auraItem = hullItem(ShipSection.BRIDGE, effect("ELECTRONIC_WARFARE", 1f), effect("MALFUNCTION_AURA_PERCENT", 5f));
         EffectContribution armorItem = hullItem(ShipSection.ARMOR_PLATING, effect("HULL_PERCENT", 20f));
 
@@ -182,10 +185,36 @@ class HullUpgradeModuleShareTest {
         Map<SkillEffect, Float> ownTotals = HullUpgradeEffectSource.ownModuleTotals(List.of(auraItem, armorItem), StatBaseline.NONE, DiminishingReturns.OFF);
         List<EffectContribution> moduleTree = HullUpgradeEffectSource.withoutEffectsModulesCannotUse(List.of(auraItem, armorItem));
 
-        assertEquals(Map.of(SkillEffect.byName("HULL_PERCENT"), 20f), sharedTotals);
-        assertEquals(List.of(armorItem), moduleTree);
+        assertEquals(Map.of(SkillEffect.byName("HULL_PERCENT"), 20f, SkillEffect.byName("ELECTRONIC_WARFARE"), 1f), sharedTotals);
+        assertEquals(List.of(List.of(effect("ELECTRONIC_WARFARE", 1f)), List.of(effect("HULL_PERCENT", 20f))),
+                moduleTree.stream().map(EffectContribution::effects).toList());
         assertEquals(Map.of(SkillEffect.byName("HULL_PERCENT"), 20f, SkillEffect.byName("ELECTRONIC_WARFARE"), 1f,
                 SkillEffect.byName("MALFUNCTION_AURA_PERCENT"), 5f), ownTotals);
+    }
+
+    @Test
+    void anAuraLineModulesWouldOtherwiseSkipStillNeverReachesThem() {
+        EffectContribution auraItem = hullItem(ShipSection.BRIDGE, effect("ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT", 10f), effect("HULL_PERCENT", 20f));
+
+        Map<SkillEffect, Float> sharedTotals = HullUpgradeEffectSource.moduleTotals(resolved(auraItem), HullSize.CRUISER, HullSize.CRUISER);
+        List<EffectContribution> moduleTree = HullUpgradeEffectSource.withoutEffectsModulesCannotUse(List.of(auraItem));
+
+        assertEquals(Map.of(SkillEffect.byName("HULL_PERCENT"), 20f), sharedTotals);
+        assertEquals(List.of(List.of(effect("HULL_PERCENT", 20f))), moduleTree.stream().map(EffectContribution::effects).toList());
+    }
+
+    @Test
+    void aModulesOwnAuraItemsSwitchOffPastTheReservationLimitLikeTheParents() throws Exception {
+        AuraReservations.register(new JSONArray()
+                .put(new JSONObject().put("aura", "malfunction").put("percent", "60"))
+                .put(new JSONObject().put("aura", "rate_of_fire").put("percent", "60")));
+        EffectContribution malfunctionItem = hullItem(ShipSection.BRIDGE, effect("MALFUNCTION_AURA_PERCENT", 5f));
+        EffectContribution rateOfFireItem = hullItem(ShipSection.ARMOR_PLATING, effect("RATE_OF_FIRE_AURA_MULT", 5f));
+
+        Map<SkillEffect, Float> ownTotals = HullUpgradeEffectSource.ownModuleTotals(List.of(malfunctionItem, rateOfFireItem),
+                StatBaseline.NONE, DiminishingReturns.OFF);
+
+        assertEquals(Map.of(SkillEffect.byName("MALFUNCTION_AURA_PERCENT"), 5f), ownTotals);
     }
 
     @Test

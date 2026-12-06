@@ -23,6 +23,8 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
+import exiledsector.skills.skilleffect.aura.Aura;
+import exiledsector.skills.skilleffect.stationmodule.ModuleShare;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
@@ -256,15 +258,15 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
             return Map.of();
         }
         Map<SkillEffect, Float> sums = new LinkedHashMap<>(effects);
-        if (nodeIds.isEmpty()) {
-            return EffectTotals.permanentTotals(sums);
-        }
-        ShipEffectContext moduleContext = new ShipEffectContext(new ShipSkillData(), null, moduleVariant, moduleVariant.getHullSize());
-        for (EffectContribution contribution : GrantedNodes.withoutTree(nodeIds, moduleContext, NODE_MOD_ID_PREFIX)) {
-            if (contribution.permanent()) {
-                contribution.effects().forEach(effect -> sums.merge(effect.effect(), effect.magnitude(), Float::sum));
+        if (!nodeIds.isEmpty()) {
+            ShipEffectContext moduleContext = new ShipEffectContext(new ShipSkillData(), null, moduleVariant, moduleVariant.getHullSize());
+            for (EffectContribution contribution : GrantedNodes.withoutTree(nodeIds, moduleContext, NODE_MOD_ID_PREFIX)) {
+                if (contribution.permanent()) {
+                    contribution.effects().forEach(effect -> sums.merge(effect.effect(), effect.magnitude(), Float::sum));
+                }
             }
         }
+        sums.keySet().removeIf(effect -> effect.moduleShare() == ModuleShare.EXCLUDE || Aura.isAuraEffect(effect));
         return EffectTotals.permanentTotals(sums);
     }
 
@@ -276,6 +278,13 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
     @Override
     public void afterModuleCreation(ShipEffectContext parentContext, ShipAPI module) {
         addDamageListener(module, grantedTo(parentContext.member()));
+    }
+
+    @Override
+    public void applyToModuleFighter(ShipEffectContext parentContext, ShipAPI fighter, ShipAPI module) {
+        if (fighter != null) {
+            applyToFighter(fighter, grantedTo(parentContext.member()));
+        }
     }
 
     static List<String> nodeIdsGrantedWithoutTree(ResolvedTree resolvedTree) {
@@ -294,13 +303,16 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
     @Override
     public void applyToFighter(ShipAPI fighter, ShipAPI ship) {
         if (fighter != null && ship != null) {
-            Granted granted = grantedTo(ship.getFleetMember());
-            MutableShipStatsAPI fighterStats = fighter.getMutableStats();
-            if (fighterStats != null) {
-                granted.statMults().forEach((stat, mult) -> stat.applyToShip(fighterStats, MOD_ID_PREFIX, mult));
-            }
-            addDamageListener(fighter, granted);
+            applyToFighter(fighter, grantedTo(ship.getFleetMember()));
         }
+    }
+
+    private static void applyToFighter(ShipAPI fighter, Granted granted) {
+        MutableShipStatsAPI fighterStats = fighter.getMutableStats();
+        if (fighterStats != null) {
+            granted.statMults().forEach((stat, mult) -> stat.applyToShip(fighterStats, MOD_ID_PREFIX, mult));
+        }
+        addDamageListener(fighter, granted);
     }
 
     private static void addDamageListener(ShipAPI ship, Granted granted) {

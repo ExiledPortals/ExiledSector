@@ -60,7 +60,7 @@ public final class ShipRecords {
     }
 
     public static boolean savedTreeOutOfReach(FleetMemberAPI member, ShipVariantAPI variant) {
-        return member != null && member.getId().equals(taggedShipId(variant)) && ShipSkillDataManager.find(member.getId()) == null;
+        return member != null && member.getId().equals(taggedShipId(variant)) && !ShipSkillDataManager.hasRecordOrModuleRecords(member.getId());
     }
 
     public static boolean isOutsideFleet(FleetMemberAPI member) {
