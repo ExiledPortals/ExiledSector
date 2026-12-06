@@ -9,6 +9,9 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
+import static exiledsector.skills.skilleffect.special.BorrowedGraceListener.DAMAGE_PER_STACK;
+import static exiledsector.skills.skilleffect.special.BorrowedGraceListener.PERCENT_PER_STACK;
+import static exiledsector.skills.skilleffect.special.BorrowedGraceListener.SLOW_DAMAGE_PER_STACK;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
@@ -31,7 +34,7 @@ class BorrowedGraceListenerTest {
 
     private static int stacks(ShipAPI ship) {
         MutableStat.StatMod speed = ship.getMutableStats().getMaxSpeed().getPercentStatMod(GRACE_MOD_ID);
-        return speed == null ? 0 : Math.round(speed.getValue() / BorrowedGraceListener.PERCENT_PER_STACK);
+        return speed == null ? 0 : Math.round(speed.getValue() / PERCENT_PER_STACK);
     }
 
     private static ShipAPI graceShip(float maxStacks) {
@@ -47,28 +50,28 @@ class BorrowedGraceListenerTest {
         grace.reportDamageApplied(null, mock(ShipAPI.class), hit(500f, 500f));
         assertEquals(0, stacks(ship));
 
-        grace.reportDamageApplied(null, ship, hit(90f, 60f));
+        grace.reportDamageApplied(null, ship, hit(0.9f * DAMAGE_PER_STACK, 0.6f * DAMAGE_PER_STACK));
         assertEquals(1, stacks(ship));
-        assertEquals(1f, stats.getMaxSpeed().getPercentStatMod(GRACE_MOD_ID).getValue(), 1e-4f);
-        assertEquals(-1f, stats.getHullDamageTakenMult().getPercentStatMod(GRACE_MOD_ID).getValue(), 1e-4f);
-        assertEquals(-1f, stats.getEnergyWeaponFluxCostMod().getPercentBonus(GRACE_MOD_ID).getValue(), 1e-4f);
+        assertEquals(PERCENT_PER_STACK, stats.getMaxSpeed().getPercentStatMod(GRACE_MOD_ID).getValue(), 1e-4f);
+        assertEquals(-PERCENT_PER_STACK, stats.getHullDamageTakenMult().getPercentStatMod(GRACE_MOD_ID).getValue(), 1e-4f);
+        assertEquals(-PERCENT_PER_STACK, stats.getEnergyWeaponFluxCostMod().getPercentBonus(GRACE_MOD_ID).getValue(), 1e-4f);
 
-        grace.reportDamageApplied(null, ship, hit(0f, 60f));
+        grace.reportDamageApplied(null, ship, hit(0f, 0.6f * DAMAGE_PER_STACK));
         assertEquals(2, stacks(ship));
-        assertEquals(2f, stats.getFluxDissipation().getPercentStatMod(GRACE_MOD_ID).getValue(), 1e-4f);
+        assertEquals(2f * PERCENT_PER_STACK, stats.getFluxDissipation().getPercentStatMod(GRACE_MOD_ID).getValue(), 1e-4f);
     }
 
     @Test
-    void slowStacksAloneComeEvery150DamageWithTheFullStackEffect() {
+    void slowStacksAloneComeAtTheSlowerRateWithTheFullStackEffect() {
         ShipAPI ship = ship("grace", 0, Map.of(BorrowedGraceListener.SLOW_MAX_STACKS_KEY, 10f));
         BorrowedGraceListener grace = new BorrowedGraceListener(ship);
 
-        grace.reportDamageApplied(null, ship, hit(0f, 100f));
+        grace.reportDamageApplied(null, ship, hit(0f, DAMAGE_PER_STACK));
         assertEquals(0, stacks(ship));
 
-        grace.reportDamageApplied(null, ship, hit(50f, 0f));
+        grace.reportDamageApplied(null, ship, hit(SLOW_DAMAGE_PER_STACK - DAMAGE_PER_STACK, 0f));
         assertEquals(1, stacks(ship));
-        assertEquals(BorrowedGraceListener.PERCENT_PER_STACK, ship.getMutableStats().getMaxSpeed().getPercentStatMod(GRACE_MOD_ID).getValue(), 1e-4f);
+        assertEquals(PERCENT_PER_STACK, ship.getMutableStats().getMaxSpeed().getPercentStatMod(GRACE_MOD_ID).getValue(), 1e-4f);
     }
 
     @Test
@@ -77,8 +80,8 @@ class BorrowedGraceListenerTest {
         BorrowedGraceListener grace = new BorrowedGraceListener(ship);
 
         assertEquals(3, grace.maxStacks());
-        assertEquals(BorrowedGraceListener.DAMAGE_PER_STACK, grace.damagePerStack());
-        grace.reportDamageApplied(null, ship, hit(0f, 400f));
+        assertEquals(DAMAGE_PER_STACK, grace.damagePerStack());
+        grace.reportDamageApplied(null, ship, hit(0f, 4f * DAMAGE_PER_STACK));
         assertEquals(3, stacks(ship));
     }
 
@@ -87,7 +90,7 @@ class BorrowedGraceListenerTest {
         ShipAPI ship = graceShip(20f);
         BorrowedGraceListener grace = new BorrowedGraceListener(ship);
 
-        grace.reportDamageApplied(null, ship, hit(0f, 100f));
+        grace.reportDamageApplied(null, ship, hit(0f, DAMAGE_PER_STACK));
         when(ship.isPhased()).thenReturn(true);
         grace.advance(BorrowedGraceListener.STACK_DURATION_SECONDS * 2f);
         assertEquals(1, stacks(ship));
@@ -103,9 +106,9 @@ class BorrowedGraceListenerTest {
         ShipAPI ship = graceShip(2f);
         BorrowedGraceListener grace = new BorrowedGraceListener(ship);
 
-        grace.reportDamageApplied(null, ship, hit(0f, 100f));
+        grace.reportDamageApplied(null, ship, hit(0f, DAMAGE_PER_STACK));
         grace.advance(10f);
-        grace.reportDamageApplied(null, ship, hit(0f, 200f));
+        grace.reportDamageApplied(null, ship, hit(0f, 2f * DAMAGE_PER_STACK));
         assertEquals(2, stacks(ship));
 
         grace.advance(BorrowedGraceListener.STACK_DURATION_SECONDS - 1f);

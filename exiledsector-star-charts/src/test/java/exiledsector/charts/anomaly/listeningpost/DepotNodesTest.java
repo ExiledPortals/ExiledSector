@@ -13,6 +13,7 @@ import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
+import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.testkit.TestFleet;
@@ -209,11 +210,13 @@ class DepotNodesTest {
 
     @Test
     void fallbackStationsFollowTheBossStationTierBands() {
-        assertEquals("station1_midline_Standard", ArmedPost.fallbackVariant(1));
-        assertEquals("station1_midline_Standard", ArmedPost.fallbackVariant(5));
-        assertEquals("station2_midline_Standard", ArmedPost.fallbackVariant(6));
-        assertEquals("station3_midline_Standard", ArmedPost.fallbackVariant(11));
-        assertEquals("station3_midline_Standard", ArmedPost.fallbackVariant(16));
+        String[] bands = ArmedPost.FALLBACK_VARIANTS;
+        int band = ArmedPost.TIERS_PER_FALLBACK_VARIANT;
+        assertEquals(bands[0], ArmedPost.fallbackVariant(1));
+        assertEquals(bands[0], ArmedPost.fallbackVariant(band));
+        assertEquals(bands[1], ArmedPost.fallbackVariant(band + 1));
+        assertEquals(bands[bands.length - 1], ArmedPost.fallbackVariant(2 * band + 1));
+        assertEquals(bands[bands.length - 1], ArmedPost.fallbackVariant(ChartTiers.HIGHEST_TIER));
     }
 
     @Test

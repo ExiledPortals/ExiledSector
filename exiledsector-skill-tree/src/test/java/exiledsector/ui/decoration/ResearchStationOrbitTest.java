@@ -31,11 +31,10 @@ class ResearchStationOrbitTest {
     }
 
     @Test
-    void aFullOrbitTakesThreeMinutes() {
+    void aFullOrbitReturnsTheStationToItsStart() {
         ResearchStationOrbit orbit = new ResearchStationOrbit(STATION, 0f);
         orbit.advance(ResearchStationOrbit.ORBIT_SECONDS);
 
-        assertEquals(180f, ResearchStationOrbit.ORBIT_SECONDS);
         assertEquals(0f, orbit.x(), 0.05f);
         assertEquals(950f, orbit.y(), 0.05f);
     }

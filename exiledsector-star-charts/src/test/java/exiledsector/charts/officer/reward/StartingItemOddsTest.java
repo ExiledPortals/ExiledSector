@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -94,7 +96,7 @@ class StartingItemOddsTest {
             counts.add(OfficerRewardPool.startingItem(pool(), craftingOnly, odds, random).baseCount());
         }
 
-        assertEquals(Set.of(1, 2, 3, 4, 5, 6, 7), counts);
+        assertEquals(IntStream.rangeClosed(1, CraftingTier.LOW.maxCount()).boxed().collect(Collectors.toSet()), counts);
     }
 
     @Test

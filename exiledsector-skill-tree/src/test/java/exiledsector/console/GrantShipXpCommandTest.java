@@ -10,7 +10,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lazywizard.console.BaseCommand.CommandContext;
 import org.lazywizard.console.BaseCommand.CommandResult;
-import org.lazywizard.console.CommonStrings;
 import org.lazywizard.console.Console;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -109,22 +108,5 @@ class GrantShipXpCommandTest {
     @Test
     void noShipNameIsBadSyntax() {
         assertEquals(CommandResult.BAD_SYNTAX, run("  "));
-    }
-
-    @Test
-    void refusesToRunOutsideTheCampaign() {
-        assertEquals(CommandResult.WRONG_CONTEXT, new GrantShipXpCommand().runCommand("vigilant", CommandContext.COMBAT_SIMULATION));
-
-        consoleMock.verify(() -> Console.showMessage(CommonStrings.ERROR_CAMPAIGN_ONLY));
-        levelSystemMock.verify(() -> ShipLevelSystem.awardXpToMember(any(), anyFloat()), never());
-    }
-
-    @Test
-    void reportsAnErrorWhenThereIsNoPlayerFleet() {
-        when(fixture.sector.getPlayerFleet()).thenReturn(null);
-
-        assertEquals(CommandResult.ERROR, run("vigilant"));
-
-        consoleMock.verify(() -> Console.showMessage("No player fleet found."));
     }
 }

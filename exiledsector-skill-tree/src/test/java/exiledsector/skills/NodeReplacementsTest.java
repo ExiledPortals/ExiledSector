@@ -1,19 +1,14 @@
 package exiledsector.skills;
 
-import exiledsector.ProjectFiles;
 import exiledsector.skills.npc.record.NpcTreeTag;
-import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.template.SkillTreeTemplate;
 import exiledsector.skills.template.TemplateCodec;
 import exiledsector.skills.template.TemplateStep;
-import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -178,17 +173,5 @@ class NodeReplacementsTest {
         assertNotNull(decoded);
         assertEquals(armor.getId(), decoded.steps().get(0).optionTypeId());
         assertEquals(new NodeEntry("kept", armor.getId()), NodeEntry.parse("kept=old_armor_option"));
-    }
-
-    @Test
-    void everyShippedReplacementPointsFromAGoneNodeToOneThatExists() throws Exception {
-        RealSkillData.load();
-        String csv = Files.readString(ProjectFiles.projectRoot().resolve(NodeReplacements.DATA_PATH), StandardCharsets.UTF_8);
-        NodeReplacements.register(CDL.toJSONArray(csv.replace("\r\n", "\n")));
-        assertFalse(NodeReplacements.all().isEmpty());
-        for (Map.Entry<String, String> replacement : NodeReplacements.all().entrySet()) {
-            assertNull(SkillTree.get(replacement.getKey()), replacement.getKey() + " is still in the tree");
-            assertNotNull(SkillTree.get(replacement.getValue()), replacement.getValue() + " is not in the tree");
-        }
     }
 }

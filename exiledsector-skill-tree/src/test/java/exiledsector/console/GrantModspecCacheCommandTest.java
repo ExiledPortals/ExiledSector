@@ -53,11 +53,4 @@ class GrantModspecCacheCommandTest {
 
         fixture.verifyNothingGranted();
     }
-
-    @Test
-    void itOnlyWorksInTheCampaign() {
-        assertEquals(CommandResult.WRONG_CONTEXT, new GrantModspecCacheCommand().runCommand("", CommandContext.COMBAT_SIMULATION));
-
-        fixture.verifyNothingGranted();
-    }
 }

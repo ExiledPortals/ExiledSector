@@ -44,18 +44,6 @@ class PrototypeImplicitsTest {
     }
 
     @Test
-    void everyShippedBaseIsARepeatableHullItemWithItsOwnPool() {
-        assertFalse(PrototypeImplicits.bases().isEmpty());
-        for (String baseId : PrototypeImplicits.bases()) {
-            ItemDefinition base = ItemDefinitions.get(baseId);
-            assertNotNull(base, baseId);
-            assertEquals(ItemType.HULL_ITEM, base.type(), baseId);
-            assertFalse(base.unique(), baseId);
-            assertFalse(PrototypeImplicits.forBase(baseId).isEmpty(), baseId);
-        }
-    }
-
-    @Test
     void aPrototypeReplacesItsBaseImplicitsWithOneFromItsBasePool() {
         Item item = prototype(EMITTER, 11L).preview();
         RolledModifier added = PrototypeImplicits.prototypeImplicit(item);

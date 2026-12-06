@@ -3,21 +3,17 @@ package exiledsector.skills.skilleffect.onhit;
 import com.fs.starfarer.api.combat.ArmorGridAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.ArgumentCaptor;
 
-import java.util.List;
-
+import static exiledsector.skills.skilleffect.onhit.ArmorDecayTargets.armoredTarget;
+import static exiledsector.skills.skilleffect.onhit.ArmorDecayTargets.decay;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -28,21 +24,6 @@ class ArmorBurnListenerTest {
 
     private static ShipAPI burningShip() {
         return TestShip.ship().dynamic(ArmorBurnListener.BURN_PERCENT_KEY, 5f).owner(0).build();
-    }
-
-    private static ShipAPI target(ArmorGridAPI grid, Vector2f point, int owner) {
-        ShipAPI target = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat armorTaken = mock(MutableStat.class);
-        when(armorTaken.getModifiedValue()).thenReturn(1f);
-        when(stats.getArmorDamageTakenMult()).thenReturn(armorTaken);
-        when(target.getMutableStats()).thenReturn(stats);
-        when(target.getOwner()).thenReturn(owner);
-        when(target.getArmorGrid()).thenReturn(grid);
-        when(grid.getGrid()).thenReturn(new float[5][5]);
-        when(grid.getCellAtLocation(point)).thenReturn(new int[]{2, 2});
-        when(grid.getArmorValue(anyInt(), anyInt())).thenReturn(100f);
-        return target;
     }
 
     private static DamagingProjectileAPI shot() {
@@ -57,19 +38,11 @@ class ArmorBurnListenerTest {
         return damage;
     }
 
-    private static ArmorDecay decay(ShipAPI target) {
-        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
-        verify(target).addListener(captor.capture());
-        ArmorDecay armorDecay = (ArmorDecay) captor.getValue();
-        when(target.getListeners(ArmorDecay.class)).thenReturn(List.of(armorDecay));
-        return armorDecay;
-    }
-
     @Test
     void aWeaponHitBurnsOnlyTheStruckCellOverThreeSecondsAndBurnsAddUp() {
         Vector2f point = new Vector2f();
         ArmorGridAPI grid = mock(ArmorGridAPI.class);
-        ShipAPI enemy = target(grid, point, 1);
+        ShipAPI enemy = armoredTarget(grid, point, 1);
         ArmorBurnListener listener = new ArmorBurnListener(burningShip());
 
         assertNull(listener.modifyDamageDealt(shot(), enemy, damage(300f), point, false));
@@ -85,8 +58,8 @@ class ArmorBurnListenerTest {
     void shieldHitsAlliesAndHitsWithoutAWeaponNeverBurn() {
         Vector2f point = new Vector2f();
         ArmorGridAPI grid = mock(ArmorGridAPI.class);
-        ShipAPI enemy = target(grid, point, 1);
-        ShipAPI ally = target(grid, point, 0);
+        ShipAPI enemy = armoredTarget(grid, point, 1);
+        ShipAPI ally = armoredTarget(grid, point, 0);
         ArmorBurnListener listener = new ArmorBurnListener(burningShip());
 
         listener.modifyDamageDealt(shot(), enemy, damage(300f), point, true);

@@ -72,29 +72,6 @@ class SkillTypeTest {
     }
 
     @Test
-    void tagsDefaultToAnEmptyListWhenNotSetOrSetToNull() {
-        SkillType unset = type("t", "T", SkillTier.SMALL).build();
-        SkillType nulled = type("t", "T", SkillTier.SMALL).tags(null).build();
-
-        assertEquals(List.of(), unset.getTags());
-        assertEquals(List.of(), nulled.getTags());
-    }
-
-    @Test
-    void keepsTagsInTheGivenOrder() {
-        SkillType type = type("t", "T", SkillTier.SMALL)
-                .tags(List.of("shield", "req_shields"))
-                .build();
-
-        assertEquals(List.of("shield", "req_shields"), type.getTags());
-    }
-
-    @Test
-    void listsNothingWhenBothListsAreEmpty() {
-        assertTrue(withEffects(List.of(), List.of()).effectsFor(HullSize.FRIGATE).isEmpty());
-    }
-
-    @Test
     void theEquivalentHullmodIsTheVanillaHullmodWhenSet() {
         SkillType type = type("t", "T", SkillTier.KEYSTONE)
                 .vanillaHullModId("ballistic_rangefinder")

@@ -3,7 +3,6 @@ package exiledsector.loot;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -17,14 +16,6 @@ class FleetLootRulesTest {
         assertEquals(1f, FleetLootRules.ownLedger(LootMultipliers.NONE).itemShare(LEVEL_SCALED_SHARE), 1e-6f);
         assertEquals(0f, FleetLootRules.FEEDSTOCK_ONLY.itemShare(LEVEL_SCALED_SHARE), 1e-6f);
         assertEquals(0f, FleetLootRules.SPENT.itemShare(LEVEL_SCALED_SHARE), 1e-6f);
-    }
-
-    @Test
-    void onlyLevelScaledFleetsRollBattleCraftingItems() {
-        assertTrue(FleetLootRules.Kind.LEVEL_SCALED.rollsBattleCraftingItems());
-        assertFalse(FleetLootRules.Kind.OWN_LEDGER.rollsBattleCraftingItems());
-        assertFalse(FleetLootRules.Kind.FEEDSTOCK_ONLY.rollsBattleCraftingItems());
-        assertFalse(FleetLootRules.Kind.SPENT.rollsBattleCraftingItems());
     }
 
     @Test

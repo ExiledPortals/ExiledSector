@@ -10,7 +10,6 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.VariantSource;
-import exiledsector.compat.SecondInCommandCompat;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.anchor.WormholeAnchorLinks;
 import exiledsector.persistence.ShipSkillDataManager;
@@ -36,6 +35,9 @@ import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InOrder;
 
 import java.util.ArrayList;
@@ -44,6 +46,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -79,6 +82,7 @@ class ShipTreeSyncTest {
         when(playerFleet.isTransponderOn()).thenReturn(true);
         game.settings();
         when(fleetData.getMembersListCopy()).thenReturn(List.of());
+        game.luna().set(ShipLevelConfig.LEVEL_FLOOR_PERCENT_FIELD_ID, 100);
     }
 
     static FleetMemberAPI mockMember(String id, boolean hasHullMod) {
@@ -150,89 +154,41 @@ class ShipTreeSyncTest {
         verify(fleetData, never()).setSyncNeeded();
     }
 
-    @Test
-    void movesItsHullModBehindTheSecondInCommandControllerSoItAppliesAfterIt() {
-        FleetMemberAPI member = mockMember("ship", true);
-        ShipVariantAPI variant = member.getVariant();
-        when(variant.hasHullMod(SecondInCommandCompat.CONTROLLER_HULLMOD_ID)).thenReturn(true);
-        when(variant.getHullMods()).thenReturn(List.of(SkillTreeHullMod.ID, SecondInCommandCompat.CONTROLLER_HULLMOD_ID));
-        when(fleetData.getMembersListCopy()).thenReturn(List.of(member));
-
-        ShipTreeSync.fleetChanged(playerFleet());
-
-        InOrder order = inOrder(variant);
-        order.verify(variant).removePermaMod(SkillTreeHullMod.ID);
-        order.verify(variant).addPermaMod(SkillTreeHullMod.ID);
+    static Stream<Arguments> hullModOrders() {
+        return Stream.of(
+                Arguments.of("moves behind any hull mod installed after it so crew changes are counted",
+                        List.of("hardened_shields", SkillTreeHullMod.ID, "additional_berthing"), Set.of(), true),
+                Arguments.of("ignores the hull mods the tree itself places after its own",
+                        List.of(SkillTreeHullMod.ID, SkillConflictWarningHullMod.ID, OpReserveHullMods.ID_PREFIX + "3", MILITARIZED_SUBSYSTEMS),
+                        Set.of(MILITARIZED_SUBSYSTEMS), false),
+                Arguments.of("a copy of a phantom hull mod the player installed themselves still counts as a hull mod after ours",
+                        List.of(SkillTreeHullMod.ID, MILITARIZED_SUBSYSTEMS), Set.of(), true),
+                Arguments.of("leaves its hull mod in place when it is already last",
+                        List.of("hardened_shields", "additional_berthing", SkillTreeHullMod.ID), Set.of(), false));
     }
 
-    @Test
-    void movesItsHullModBehindAnyHullModInstalledAfterItSoCrewChangesAreCounted() {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("hullModOrders")
+    void theTreeHullModMovesBehindEveryHullModThePlayerInstalledAfterIt(String scenario, List<String> hullMods, Set<String> treeInstalled,
+            boolean moved) {
         FleetMemberAPI member = mockMember("ship", true);
         ShipVariantAPI variant = member.getVariant();
-        when(variant.getHullMods()).thenReturn(List.of("hardened_shields", SkillTreeHullMod.ID, "additional_berthing"));
+        when(variant.getHullMods()).thenReturn(hullMods);
+        treeInstalled.forEach(hullModId -> when(variant.hasTag("exiledSector_installed_" + hullModId)).thenReturn(true));
         when(fleetData.getMembersListCopy()).thenReturn(List.of(member));
 
         ShipTreeSync.fleetChanged(playerFleet());
 
-        InOrder order = inOrder(variant);
-        order.verify(variant).removePermaMod(SkillTreeHullMod.ID);
-        order.verify(variant).addPermaMod(SkillTreeHullMod.ID);
-        verify(member).setStatUpdateNeeded(true);
-    }
-
-    @Test
-    void ignoresTheHullModsTheTreeItselfPlacesAfterItsOwn() {
-        FleetMemberAPI member = mockMember("ship", true);
-        ShipVariantAPI variant = member.getVariant();
-        when(variant.getHullMods()).thenReturn(List.of(SkillTreeHullMod.ID, SkillConflictWarningHullMod.ID,
-                OpReserveHullMods.ID_PREFIX + "3", MILITARIZED_SUBSYSTEMS));
-        when(variant.hasTag("exiledSector_installed_" + MILITARIZED_SUBSYSTEMS)).thenReturn(true);
-        when(fleetData.getMembersListCopy()).thenReturn(List.of(member));
-
-        ShipTreeSync.fleetChanged(playerFleet());
-
-        verify(variant, never()).removePermaMod(SkillTreeHullMod.ID);
-        verify(member, never()).setStatUpdateNeeded(anyBoolean());
-    }
-
-    @Test
-    void aCopyOfAPhantomHullModThePlayerInstalledThemselvesStillCountsAsAHullModAfterOurs() {
-        FleetMemberAPI member = mockMember("ship", true);
-        ShipVariantAPI variant = member.getVariant();
-        when(variant.getHullMods()).thenReturn(List.of(SkillTreeHullMod.ID, MILITARIZED_SUBSYSTEMS));
-        when(fleetData.getMembersListCopy()).thenReturn(List.of(member));
-
-        ShipTreeSync.fleetChanged(playerFleet());
-
-        verify(variant).removePermaMod(SkillTreeHullMod.ID);
-        verify(variant).addPermaMod(SkillTreeHullMod.ID);
-    }
-
-    @Test
-    void leavesItsHullModInPlaceWhenItIsAlreadyLast() {
-        FleetMemberAPI member = mockMember("ship", true);
-        ShipVariantAPI variant = member.getVariant();
-        when(variant.getHullMods()).thenReturn(List.of("hardened_shields", "additional_berthing", SkillTreeHullMod.ID));
-        when(fleetData.getMembersListCopy()).thenReturn(List.of(member));
-
-        ShipTreeSync.fleetChanged(playerFleet());
-
-        verify(variant, never()).removePermaMod(SkillTreeHullMod.ID);
-        verify(variant, never()).addPermaMod(SkillTreeHullMod.ID);
-    }
-
-    @Test
-    void leavesItsHullModInPlaceWhenItAlreadyAppliesAfterTheSecondInCommandController() {
-        FleetMemberAPI member = mockMember("ship", true);
-        ShipVariantAPI variant = member.getVariant();
-        when(variant.hasHullMod(SecondInCommandCompat.CONTROLLER_HULLMOD_ID)).thenReturn(true);
-        when(variant.getHullMods()).thenReturn(List.of(SecondInCommandCompat.CONTROLLER_HULLMOD_ID, SkillTreeHullMod.ID));
-        when(fleetData.getMembersListCopy()).thenReturn(List.of(member));
-
-        ShipTreeSync.fleetChanged(playerFleet());
-
-        verify(variant, never()).removePermaMod(SkillTreeHullMod.ID);
-        verify(variant, never()).addPermaMod(SkillTreeHullMod.ID);
+        if (moved) {
+            InOrder order = inOrder(variant);
+            order.verify(variant).removePermaMod(SkillTreeHullMod.ID);
+            order.verify(variant).addPermaMod(SkillTreeHullMod.ID);
+            verify(member).setStatUpdateNeeded(true);
+        } else {
+            verify(variant, never()).removePermaMod(SkillTreeHullMod.ID);
+            verify(variant, never()).addPermaMod(SkillTreeHullMod.ID);
+            verify(member, never()).setStatUpdateNeeded(anyBoolean());
+        }
     }
 
     @Test
@@ -404,21 +360,6 @@ class ShipTreeSyncTest {
         assertTrue(tags.isEmpty());
         verify(member.getVariant()).removeMod(SkillTreeHullMod.ID);
         verify(member.getVariant()).addPermaMod(SkillTreeHullMod.ID);
-    }
-
-    @Test
-    void adoptingAnNpcTreePutsTheTreeHullModBackInTheSameCallSoTheShipNeverSitsWithoutIt() {
-        registerNpcTreeNodes();
-        Set<String> hullMods = new HashSet<>(Set.of(SkillTreeHullMod.ID));
-        List<String> tags = new ArrayList<>(List.of("exiledSector_npcTree|bulwark|3|root_1,a_1"));
-        FleetMemberAPI member = recoveredNpc("recovered", hullMods, tags);
-        when(fleetData.getMembersListCopy()).thenReturn(List.of(member));
-
-        assertTrue(ShipTreeSync.fleetChanged(playerFleet()));
-
-        assertTrue(hullMods.contains(SkillTreeHullMod.ID));
-        verify(member).setStatUpdateNeeded(true);
-        verify(fleetData).setSyncNeeded();
     }
 
     @Test

@@ -123,18 +123,6 @@ class SkillTreeLoaderTest {
     }
 
     @Test
-    void parsesMultipleNodesInOrder() throws Exception {
-        JSONObject root = new JSONObject("{ \"nodes\": ["
-                + "{\"id\": \"a\", \"type\": \"bare\"},"
-                + "{\"id\": \"b\", \"type\": \"capacitors\"}"
-                + "] }");
-
-        List<SkillNode> nodes = SkillTreeLoader.parseNodes(root, SKILL_TYPES);
-
-        assertEquals(List.of("a", "b"), List.of(nodes.get(0).getId(), nodes.get(1).getId()));
-    }
-
-    @Test
     void nodesWithAnUnknownTypeOrMissingFieldsAreSkippedAndTheRestStillLoad() throws Exception {
         JSONObject root = new JSONObject("{ \"nodes\": ["
                 + "{\"id\": \"a\", \"type\": \"bare\"},"

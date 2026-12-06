@@ -2,13 +2,20 @@ package exiledsector.charts.layout;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
+import com.fs.starfarer.api.impl.campaign.terrain.BaseTerrain;
 import com.fs.starfarer.api.impl.campaign.terrain.FlareManager;
 import com.fs.starfarer.api.impl.campaign.terrain.StarCoronaTerrainPlugin;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.lang.reflect.Field;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.Mockito.atLeastOnce;
@@ -21,48 +28,38 @@ import static org.mockito.Mockito.when;
 
 class ChartNeutronTerrainTest {
 
-    @Test
-    void thePulsarBeamLeavesEveryFleetButThePlayersAlone() {
-        ChartPulsarBeamTerrainPlugin beam = spy(new ChartPulsarBeamTerrainPlugin());
-        doReturn(1f).when(beam).getIntensityAtPoint(any());
+    private interface IntensityRead {
+        void verifyReadAt(BaseTerrain terrain, Vector2f point);
+    }
+
+    static Stream<Arguments> neutronTerrains() {
+        return Stream.of(
+                arguments("pulsar beam", (Function<Float, BaseTerrain>) ChartNeutronTerrainTest::beam,
+                        (IntensityRead) (terrain, point) -> verify((ChartPulsarBeamTerrainPlugin) terrain).getIntensityAtPoint(point)),
+                arguments("neutron corona", (Function<Float, BaseTerrain>) ChartNeutronTerrainTest::corona,
+                        (IntensityRead) (terrain, point) -> verify((ChartCoronaTerrainPlugin) terrain, atLeastOnce()).getIntensityAtPoint(point)));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("neutronTerrains")
+    void theTerrainLeavesEveryFleetButThePlayersAlone(String name, Function<Float, BaseTerrain> terrainAt, IntensityRead intensityRead) {
         CampaignFleetAPI enemy = fleet(false);
 
-        beam.applyEffect(enemy, 1f);
+        terrainAt.apply(1f).applyEffect(enemy, 1f);
 
         verify(enemy, never()).getFleetData();
         verify(enemy, never()).setVelocity(anyFloat(), anyFloat());
     }
 
-    @Test
-    void thePulsarBeamStillReachesThePlayerFleet() {
-        ChartPulsarBeamTerrainPlugin beam = spy(new ChartPulsarBeamTerrainPlugin());
-        doReturn(0f).when(beam).getIntensityAtPoint(any());
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("neutronTerrains")
+    void theTerrainStillReachesThePlayerFleet(String name, Function<Float, BaseTerrain> terrainAt, IntensityRead intensityRead) {
+        BaseTerrain terrain = terrainAt.apply(0f);
         CampaignFleetAPI player = fleet(true);
 
-        beam.applyEffect(player, 1f);
+        terrain.applyEffect(player, 1f);
 
-        verify(beam).getIntensityAtPoint(player.getLocation());
-    }
-
-    @Test
-    void theNeutronCoronaLeavesEveryFleetButThePlayersAlone() throws ReflectiveOperationException {
-        ChartCoronaTerrainPlugin corona = corona(1f);
-        CampaignFleetAPI enemy = fleet(false);
-
-        corona.applyEffect(enemy, 1f);
-
-        verify(enemy, never()).getFleetData();
-        verify(enemy, never()).setVelocity(anyFloat(), anyFloat());
-    }
-
-    @Test
-    void theNeutronCoronaStillReachesThePlayerFleet() throws ReflectiveOperationException {
-        ChartCoronaTerrainPlugin corona = corona(0f);
-        CampaignFleetAPI player = fleet(true);
-
-        corona.applyEffect(player, 1f);
-
-        verify(corona, atLeastOnce()).getIntensityAtPoint(player.getLocation());
+        intensityRead.verifyReadAt(terrain, player.getLocation());
     }
 
     @Test
@@ -74,11 +71,21 @@ class ChartNeutronTerrainTest {
         verify(beam, never()).getIntensityAtPoint(any());
     }
 
-    private static ChartCoronaTerrainPlugin corona(float intensity) throws ReflectiveOperationException {
+    private static ChartPulsarBeamTerrainPlugin beam(float intensity) {
+        ChartPulsarBeamTerrainPlugin beam = spy(new ChartPulsarBeamTerrainPlugin());
+        doReturn(intensity).when(beam).getIntensityAtPoint(any());
+        return beam;
+    }
+
+    private static ChartCoronaTerrainPlugin corona(float intensity) {
         ChartCoronaTerrainPlugin corona = spy(new ChartCoronaTerrainPlugin());
-        Field flares = StarCoronaTerrainPlugin.class.getDeclaredField("flareManager");
-        flares.setAccessible(true);
-        flares.set(corona, mock(FlareManager.class));
+        try {
+            Field flares = StarCoronaTerrainPlugin.class.getDeclaredField("flareManager");
+            flares.setAccessible(true);
+            flares.set(corona, mock(FlareManager.class));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
         doReturn(intensity).when(corona).getIntensityAtPoint(any());
         return corona;
     }

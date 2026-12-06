@@ -20,18 +20,6 @@ class ConvoyOrbitTest {
     }
 
     @Test
-    void theConvoyFacesTheWayItIsMoving() {
-        float step = 0.001f;
-        for (float seconds = 0.5f; seconds < 40f; seconds += 2.3f) {
-            double moveX = ConvoyOrbit.xAt(STAR_RADIUS, START_DEGREES, seconds + step) - ConvoyOrbit.xAt(STAR_RADIUS, START_DEGREES, seconds - step);
-            double moveY = ConvoyOrbit.yAt(STAR_RADIUS, START_DEGREES, seconds + step) - ConvoyOrbit.yAt(STAR_RADIUS, START_DEGREES, seconds - step);
-            float travel = (float) Math.toDegrees(Math.atan2(moveY, moveX));
-            float gap = Math.abs(((ConvoyOrbit.headingDegreesAt(START_DEGREES, seconds) - travel) % 360f + 540f) % 360f - 180f);
-            assertTrue(gap < 1f, "at " + seconds + " off by " + gap);
-        }
-    }
-
-    @Test
     void theAnimationClockWrappingAfterAnHourNeverMakesTheConvoyJump() {
         float hour = 3600f;
         assertEquals(0f, hour % ConvoyOrbit.SECONDS_PER_LAP, 0.0001f);

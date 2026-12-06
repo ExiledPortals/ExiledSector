@@ -77,10 +77,18 @@ class ChartColonyItemsTest {
             use(game.settings(), rows);
         }
 
-        assertEquals(0.25f, ceiling(), 1e-6f);
-        Set<String> picked = pickedItems();
-        assertEquals(14, picked.size());
-        assertTrue(picked.contains("pristine_nanoforge"));
+        Set<String> shippedItems = new HashSet<>();
+        float shippedCeiling = ChartColonyItems.DEFAULT_CEILING;
+        for (int i = 0; i < rows.length(); i++) {
+            JSONObject row = rows.getJSONObject(i);
+            if (ChartColonyItems.CEILING_ID.equals(row.getString(ChartColonyItems.ID_COLUMN))) {
+                shippedCeiling = (float) row.getDouble("value");
+            } else {
+                shippedItems.add(row.getString(ChartColonyItems.ID_COLUMN));
+            }
+        }
+        assertEquals(shippedCeiling, ceiling(), 1e-6f);
+        assertEquals(shippedItems, pickedItems());
     }
 
     @Test
@@ -133,6 +141,6 @@ class ChartColonyItemsTest {
         assertEquals(1, listed);
         String chartPools = Files.readString(exiledsector.ProjectFiles.projectRoot().resolve("data/config/exiledSector/star_charts.csv"),
                 StandardCharsets.UTF_8);
-        assertTrue(chartPools.contains("@CHART_COLONY_ITEM_PERCENT:3;"), "the colony item suffix rolls from its tier groups, with no tier gate");
+        assertTrue(chartPools.matches("(?s).*@CHART_COLONY_ITEM_PERCENT:[0-9.]+[;,\"].*"), "the colony item suffix rolls from its tier groups, with no tier gate");
     }
 }

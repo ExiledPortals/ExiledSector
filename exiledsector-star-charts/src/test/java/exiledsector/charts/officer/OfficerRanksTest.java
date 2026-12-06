@@ -3,7 +3,6 @@ package exiledsector.charts.officer;
 import exiledsector.TestCsv;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.generation.ChartTiers;
-import exiledsector.charts.officer.reward.StartingItemOdds;
 import exiledsector.i18n.Translation;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -48,16 +47,14 @@ class OfficerRanksTest {
     }
 
     @Test
-    void startingOddsRiseFromLieutenantToAdmiralAndAnUnknownRankUsesTheLowest() {
-        assertEquals(new StartingItemOdds(2f, 70f, 25f, 5f), OfficerRanks.startingOdds("lieutenant"));
-        assertEquals(new StartingItemOdds(15f, 10f, 45f, 45f), OfficerRanks.startingOdds("admiral"));
-        assertEquals(OfficerRanks.startingOdds("lieutenant"), OfficerRanks.startingOdds("grand_marshal"));
+    void anUnknownRankUsesTheLowestRanksStartingOdds() {
+        assertEquals(OfficerRanks.startingOdds(OfficerRanks.lowest().id()), OfficerRanks.startingOdds("grand_marshal"));
     }
 
     @Test
     void everyRankHasATranslatedName() {
         for (OfficerRank rank : OfficerRanks.DEFAULTS) {
-            assertEquals(Translation.text("chart.officer.rank." + rank.id()), rank.displayName());
+            assertTrue(Translation.has("chart.officer.rank." + rank.id()), rank.id());
         }
     }
 
@@ -74,7 +71,8 @@ class OfficerRanksTest {
     @Test
     void ranksAreOrderedLowestFirstAndAnUnknownRankFallsBackToTheLowest() {
         assertEquals("lieutenant", OfficerRanks.lowest().id());
-        assertEquals(4, OfficerRanks.order("admiral"));
+        OfficerRank highest = OfficerRanks.all().get(OfficerRanks.all().size() - 1);
+        assertEquals(OfficerRanks.all().size() - 1, OfficerRanks.order(highest.id()));
         assertEquals(0, OfficerRanks.order("grand_marshal"));
         assertEquals(OfficerRanks.lowest(), OfficerRanks.rank("grand_marshal"));
     }

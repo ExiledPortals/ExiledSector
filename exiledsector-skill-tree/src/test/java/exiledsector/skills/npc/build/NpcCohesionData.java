@@ -15,12 +15,12 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
-final class NpcCohesionData {
+public final class NpcCohesionData {
 
     private NpcCohesionData() {
     }
 
-    static void load() throws IOException, JSONException {
+    public static void load() throws IOException, JSONException {
         try (TestGame game = TestGame.open()) {
             TestCsv.serve(game.settings(), "type", NpcNodeTags.DATA_PATH, rows(NpcNodeTags.DATA_PATH));
             TestCsv.serve(game.settings(), "from", NpcSynergies.DATA_PATH, rows(NpcSynergies.DATA_PATH));
@@ -33,7 +33,7 @@ final class NpcCohesionData {
         }
     }
 
-    static JSONArray rows(String path) throws IOException, JSONException {
+    public static JSONArray rows(String path) throws IOException, JSONException {
         String csv = Files.readString(ProjectFiles.projectRoot().resolve(path), StandardCharsets.UTF_8);
         return CDL.toJSONArray(csv.replace("\r\n", "\n"));
     }

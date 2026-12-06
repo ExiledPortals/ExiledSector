@@ -19,16 +19,11 @@ import exiledsector.loot.DropType;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootMultipliers;
 import exiledsector.testkit.TestGame;
-import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -175,32 +170,6 @@ class SalvageSiteDropsTest {
     }
 
     @Test
-    void theShippedTableGivesTheAgreedChances() throws Exception {
-        String csv = Files.readString(ProjectFiles.projectRoot().resolve(SalvageSiteDrops.DATA_PATH), StandardCharsets.UTF_8);
-        JSONArray rows = CDL.toJSONArray(csv.replace("\r\n", "\n"));
-        SalvageSiteDrops.register(rows);
-
-        assertEquals(rows.length(), countRules(rows));
-        Map<String, Float> firstChances = Map.of("derelict_probe", 0.5f, "derelict_survey_ship", 0.8f, "derelict_mothership", 1f,
-                "station_research", 1f, "station_mining", 1f, "orbital_habitat", 1f, SalvageSiteDrops.TECH_MINING_FIRST_FIND, 0.8f,
-                "weapons_cache", 0.4f, "wreck", 0.1f);
-        for (int i = 0; i < rows.length(); i++) {
-            JSONObject row = rows.getJSONObject(i);
-            String site = row.getString("site");
-            float first = Float.parseFloat(row.getString("chances").split(";")[0]);
-            float hullItemUnique = Float.parseFloat(row.getString("hullItemUniqueChance"));
-            float subroutineUnique = Float.parseFloat(row.getString("subroutineUniqueChance"));
-            assertTrue(first >= 0f && first <= 1f && hullItemUnique >= 0f && hullItemUnique <= 1f && subroutineUnique >= 0f && subroutineUnique <= 1f, site);
-            if (firstChances.containsKey(site)) {
-                assertEquals(firstChances.get(site), first, 1e-6f, site);
-            }
-            if (site.contains("derelict") || site.contains("probe") || site.contains("cache") || site.equals("wreck")) {
-                assertEquals(0f, hullItemUnique + subroutineUnique, site + " should never drop uniques");
-            }
-        }
-    }
-
-    @Test
     void otherModSitesOnlyDropWhileTheSettingIsOnAndNeverOverrideOurOwnRows() throws Exception {
         SalvageSiteDrops.registerOtherMod(new JSONArray()
                 .put(new JSONObject().put("site", "rat_abyss_research").put("chances", "1").put("hullItemUniqueChance", "0"))
@@ -217,44 +186,6 @@ class SalvageSiteDropsTest {
             assertTrue(rollHullItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().isEmpty());
             assertTrue(SalvageSiteDrops.hasRule("probe"));
         }
-    }
-
-    @Test
-    void everyCompatFileBelongsToAListedModAndOnlyNamesSitesOutsideTheVanillaTable() throws Exception {
-        Path folder = ProjectFiles.projectRoot().resolve("data/config/exiledSector/compat/salvage");
-        Set<String> files = new HashSet<>();
-        try (var listing = Files.list(folder)) {
-            listing.forEach(path -> files.add(path.getFileName().toString()));
-        }
-        Set<String> expected = new HashSet<>();
-        SalvageSiteCompat.SOURCES.forEach(source -> expected.add(source.modId() + ".csv"));
-        assertEquals(expected, files);
-
-        String base = Files.readString(ProjectFiles.projectRoot().resolve(SalvageSiteDrops.DATA_PATH), StandardCharsets.UTF_8);
-        Set<String> vanillaSites = new HashSet<>();
-        JSONArray baseRows = CDL.toJSONArray(base.replace("\r\n", "\n"));
-        for (int i = 0; i < baseRows.length(); i++) {
-            vanillaSites.add(baseRows.getJSONObject(i).getString("site"));
-        }
-        for (String file : files) {
-            JSONArray rows = CDL.toJSONArray(Files.readString(folder.resolve(file), StandardCharsets.UTF_8).replace("\r\n", "\n"));
-            assertTrue(rows.length() > 0, file);
-            for (int i = 0; i < rows.length(); i++) {
-                String site = rows.getJSONObject(i).getString("site");
-                assertFalse(vanillaSites.contains(site), site + " in " + file + " is a vanilla site");
-                Float.parseFloat(rows.getJSONObject(i).getString("chances").split(";")[0]);
-            }
-        }
-    }
-
-    private static int countRules(JSONArray rows) throws Exception {
-        int count = 0;
-        for (int i = 0; i < rows.length(); i++) {
-            if (SalvageSiteDrops.hasRule(rows.getJSONObject(i).getString("site"))) {
-                count++;
-            }
-        }
-        return count;
     }
 
     private static List<Map<String, Integer>> materials(String site, float mult) {

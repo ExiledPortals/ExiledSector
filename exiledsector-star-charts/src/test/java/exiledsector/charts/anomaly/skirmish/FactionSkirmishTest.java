@@ -1,9 +1,6 @@
 package exiledsector.charts.anomaly.skirmish;
 
-import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.ChartAnomalies;
-import exiledsector.charts.atlas.AtlasAnomalyCandidate;
-import exiledsector.charts.atlas.AtlasData;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasOpening;
 import exiledsector.charts.atlas.AtlasRegion;
@@ -94,16 +91,5 @@ class FactionSkirmishTest {
         assertFalse(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.DROPPED, false));
         assertTrue(state.declaredIntents().isEmpty());
         assertEquals(border.defender().commandCentre(), state.commandCentreOf(border.contested()));
-    }
-
-    @Test
-    void theAtlasNeverRollsASkirmishOnItsOwn() throws Exception {
-        ChartTables.loadAnomalies();
-        AtlasAnomalyCandidate candidate = AtlasData.rules().anomalies().stream()
-                .filter(anomaly -> anomaly.id().equals(FactionSkirmish.ANOMALY_ID)).findFirst().orElseThrow();
-
-        assertEquals(0f, candidate.weighting().weightFor(traits("hegemony"), 1f));
-        assertEquals(0f, ChartAnomalies.definitions().stream().filter(definition -> definition.id().equals(FactionSkirmish.ANOMALY_ID))
-                .findFirst().orElseThrow().openingChance());
     }
 }

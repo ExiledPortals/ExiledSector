@@ -1,24 +1,68 @@
 package exiledsector.ui;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
+import static exiledsector.ui.CanvasMode.Chrome.READOUTS;
+import static exiledsector.ui.CanvasMode.Chrome.SCHEMATIC_BUTTONS;
+import static exiledsector.ui.CanvasMode.Chrome.STATS_TOGGLE;
+import static exiledsector.ui.CanvasMode.Chrome.STORAGE_BUTTON;
+import static exiledsector.ui.CanvasMode.Chrome.TEMPLATE_BAR;
+import static exiledsector.ui.CanvasModeTest.Flag.CHROME_TOOLTIPS;
+import static exiledsector.ui.CanvasModeTest.Flag.CLOSES_STORAGE;
+import static exiledsector.ui.CanvasModeTest.Flag.FOLLOWS_A_VIEW;
+import static exiledsector.ui.CanvasModeTest.Flag.HIDES_CHROME_THROUGH_TRANSITION;
+import static exiledsector.ui.CanvasModeTest.Flag.HOVERS_TREE;
+import static exiledsector.ui.CanvasModeTest.Flag.SCROLLS_OUT_INTO_HYPERSPACE;
+import static exiledsector.ui.CanvasModeTest.Flag.SWITCHES_SHIPS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CanvasModeTest {
 
-    @Test
-    void rootChoiceOutranksEveryOtherMode() {
-        assertEquals(CanvasMode.ROOT_CHOICE, CanvasMode.resolve(true, true, true, true, true, true));
+    enum Flag {
+        HOVERS_TREE(CanvasMode::hoversTree),
+        CHROME_TOOLTIPS(CanvasMode::showsChromeTooltips),
+        CLOSES_STORAGE(CanvasMode::closesStorage),
+        SWITCHES_SHIPS(CanvasMode::switchesShips),
+        SCROLLS_OUT_INTO_HYPERSPACE(CanvasMode::entersHyperspaceOnScrollOut),
+        HIDES_CHROME_THROUGH_TRANSITION(CanvasMode::hidesChromeThroughTransition),
+        FOLLOWS_A_VIEW(CanvasMode::followsAView);
+
+        private final Predicate<CanvasMode> check;
+
+        Flag(Predicate<CanvasMode> check) {
+            this.check = check;
+        }
+    }
+
+    private static final Set<CanvasMode.Chrome> ALL_CHROME = EnumSet.allOf(CanvasMode.Chrome.class);
+    private static final Set<CanvasMode.Chrome> VIEW_CHROME = EnumSet.of(STATS_TOGGLE, READOUTS, STORAGE_BUTTON, SCHEMATIC_BUTTONS);
+
+    static Stream<Arguments> modes() {
+        return Stream.of(
+                Arguments.of(CanvasMode.ROOT_CHOICE, EnumSet.of(STATS_TOGGLE, READOUTS), EnumSet.of(STATS_TOGGLE, READOUTS, TEMPLATE_BAR),
+                        EnumSet.of(HOVERS_TREE, CHROME_TOOLTIPS, CLOSES_STORAGE, SWITCHES_SHIPS)),
+                Arguments.of(CanvasMode.MODAL, EnumSet.noneOf(CanvasMode.Chrome.class), ALL_CHROME, EnumSet.of(CLOSES_STORAGE)),
+                Arguments.of(CanvasMode.CRAFTING_BENCH, EnumSet.of(STORAGE_BUTTON), ALL_CHROME, EnumSet.noneOf(Flag.class)),
+                Arguments.of(CanvasMode.HYPERSPACE, EnumSet.of(READOUTS), EnumSet.of(READOUTS),
+                        EnumSet.of(CHROME_TOOLTIPS, CLOSES_STORAGE, HIDES_CHROME_THROUGH_TRANSITION)),
+                Arguments.of(CanvasMode.EXOSHIP_VIEW, VIEW_CHROME, VIEW_CHROME, EnumSet.of(HOVERS_TREE, CHROME_TOOLTIPS, SWITCHES_SHIPS, FOLLOWS_A_VIEW)),
+                Arguments.of(CanvasMode.RESEARCH_STATION_VIEW, VIEW_CHROME, VIEW_CHROME,
+                        EnumSet.of(HOVERS_TREE, CHROME_TOOLTIPS, SWITCHES_SHIPS, FOLLOWS_A_VIEW)),
+                Arguments.of(CanvasMode.TREE, ALL_CHROME, ALL_CHROME, EnumSet.of(HOVERS_TREE, CHROME_TOOLTIPS, SWITCHES_SHIPS, SCROLLS_OUT_INTO_HYPERSPACE)));
     }
 
     @Test
     void modesResolveInPriorityOrder() {
+        assertEquals(CanvasMode.ROOT_CHOICE, CanvasMode.resolve(true, true, true, true, true, true));
         assertEquals(CanvasMode.MODAL, CanvasMode.resolve(false, true, true, true, true, true));
         assertEquals(CanvasMode.CRAFTING_BENCH, CanvasMode.resolve(false, false, true, true, true, true));
         assertEquals(CanvasMode.HYPERSPACE, CanvasMode.resolve(false, false, false, true, true, true));
@@ -27,131 +71,37 @@ class CanvasModeTest {
         assertEquals(CanvasMode.TREE, CanvasMode.resolve(false, false, false, false, false, false));
     }
 
-    @Test
-    void theStatsToggleWorksWhileChoosingARoot() {
-        assertEquals(EnumSet.of(CanvasMode.Chrome.STATS_TOGGLE, CanvasMode.Chrome.READOUTS), enabledIn(CanvasMode.ROOT_CHOICE));
-    }
-
-    @Test
-    void theTreeEnablesAllChrome() {
-        assertEquals(EnumSet.allOf(CanvasMode.Chrome.class), enabledIn(CanvasMode.TREE));
-    }
-
-    @Test
-    void blockingModesLeaveOnlyTheirOwnChromeLive() {
-        assertEquals(EnumSet.noneOf(CanvasMode.Chrome.class), enabledIn(CanvasMode.MODAL));
-        assertEquals(EnumSet.of(CanvasMode.Chrome.STORAGE_BUTTON), enabledIn(CanvasMode.CRAFTING_BENCH));
-        assertEquals(EnumSet.of(CanvasMode.Chrome.READOUTS), enabledIn(CanvasMode.HYPERSPACE));
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("modes")
+    void eachModeEnablesShowsAndAllowsItsOwnChromeAndActions(CanvasMode mode, Set<CanvasMode.Chrome> enabled, Set<CanvasMode.Chrome> shown,
+                                                            Set<Flag> flags) {
+        assertEquals(enabled, chromeWhere(mode::enables));
+        assertEquals(shown, chromeWhere(mode::shows));
+        Set<Flag> actualFlags = EnumSet.noneOf(Flag.class);
+        for (Flag flag : Flag.values()) {
+            if (flag.check.test(mode)) {
+                actualFlags.add(flag);
+            }
+        }
+        assertEquals(flags, actualFlags);
     }
 
     @Test
     void everyEnabledChromeElementIsAlsoShown() {
         for (CanvasMode mode : CanvasMode.values()) {
-            for (CanvasMode.Chrome chrome : enabledIn(mode)) {
+            for (CanvasMode.Chrome chrome : chromeWhere(mode::enables)) {
                 assertTrue(mode.shows(chrome), mode + " enables hidden " + chrome);
             }
         }
     }
 
-    @Test
-    void hyperspaceAndRootChoiceHideTheSearchBar() {
-        assertFalse(CanvasMode.HYPERSPACE.shows(CanvasMode.Chrome.SEARCH));
-        assertFalse(CanvasMode.ROOT_CHOICE.shows(CanvasMode.Chrome.SEARCH));
-        assertTrue(CanvasMode.CRAFTING_BENCH.shows(CanvasMode.Chrome.SEARCH));
-        assertTrue(CanvasMode.MODAL.shows(CanvasMode.Chrome.READOUTS));
-    }
-
-    @Test
-    void theStorageButtonIsHiddenWhileChoosingARoot() {
-        assertFalse(CanvasMode.ROOT_CHOICE.shows(CanvasMode.Chrome.STORAGE_BUTTON));
-        assertTrue(CanvasMode.TREE.shows(CanvasMode.Chrome.STORAGE_BUTTON));
-    }
-
-    @Test
-    void onlyHyperspaceHidesChromeThroughItsOwnTransition() {
-        assertEquals(EnumSet.of(CanvasMode.HYPERSPACE), matching(CanvasMode::hidesChromeThroughTransition));
-    }
-
-    @Test
-    void onlyTreeLikeModesHoverNodes() {
-        assertTrue(CanvasMode.TREE.hoversTree());
-        assertTrue(CanvasMode.ROOT_CHOICE.hoversTree());
-        assertFalse(CanvasMode.MODAL.hoversTree());
-        assertFalse(CanvasMode.CRAFTING_BENCH.hoversTree());
-        assertFalse(CanvasMode.HYPERSPACE.hoversTree());
-    }
-
-    @Test
-    void chromeTooltipsAreHiddenUnderModalsAndTheCraftingBench() {
-        assertFalse(CanvasMode.MODAL.showsChromeTooltips());
-        assertFalse(CanvasMode.CRAFTING_BENCH.showsChromeTooltips());
-        assertTrue(CanvasMode.HYPERSPACE.showsChromeTooltips());
-        assertTrue(CanvasMode.ROOT_CHOICE.showsChromeTooltips());
-    }
-
-    @Test
-    void storageClosesWhenTheTreeIsUnreachable() {
-        assertEquals(EnumSet.of(CanvasMode.ROOT_CHOICE, CanvasMode.MODAL, CanvasMode.HYPERSPACE),
-                matching(CanvasMode::closesStorage));
-    }
-
-    @Test
-    void theFleetShipListOpensWheneverTheTreeIsReachable() {
-        assertEquals(EnumSet.of(CanvasMode.TREE, CanvasMode.ROOT_CHOICE, CanvasMode.EXOSHIP_VIEW,
-                CanvasMode.RESEARCH_STATION_VIEW), matching(CanvasMode::switchesShips));
-    }
-
-    @Test
-    void onlyTheIdleTreeScrollsOutIntoHyperspace() {
-        assertEquals(EnumSet.of(CanvasMode.TREE), matching(CanvasMode::entersHyperspaceOnScrollOut));
-    }
-
-    @Test
-    void viewingTheExoshipHidesTheTemplateBarAndSearchButKeepsStorageAndSchematics() {
-        assertEquals(EnumSet.of(CanvasMode.Chrome.STATS_TOGGLE, CanvasMode.Chrome.READOUTS, CanvasMode.Chrome.STORAGE_BUTTON,
-                        CanvasMode.Chrome.SCHEMATIC_BUTTONS),
-                enabledIn(CanvasMode.EXOSHIP_VIEW));
-        assertFalse(CanvasMode.EXOSHIP_VIEW.shows(CanvasMode.Chrome.TEMPLATE_BAR));
-        assertFalse(CanvasMode.EXOSHIP_VIEW.shows(CanvasMode.Chrome.SEARCH));
-        assertTrue(CanvasMode.EXOSHIP_VIEW.shows(CanvasMode.Chrome.STORAGE_BUTTON));
-        assertTrue(CanvasMode.EXOSHIP_VIEW.hoversTree());
-    }
-
-    @Test
-    void viewingTheResearchStationEnablesTheSameChromeAsTheExoship() {
-        assertEquals(enabledIn(CanvasMode.EXOSHIP_VIEW), enabledIn(CanvasMode.RESEARCH_STATION_VIEW));
-        assertTrue(CanvasMode.RESEARCH_STATION_VIEW.hoversTree());
-        assertTrue(CanvasMode.RESEARCH_STATION_VIEW.followsAView());
-        assertFalse(CanvasMode.TREE.followsAView());
-    }
-
-    @Test
-    void theTutorialButtonWorksOnlyOnTheIdleTree() {
-        Set<CanvasMode> enabling = matching(mode -> mode.enables(CanvasMode.Chrome.TUTORIAL_BUTTON));
-
-        assertEquals(EnumSet.of(CanvasMode.TREE), enabling);
-        assertFalse(CanvasMode.ROOT_CHOICE.shows(CanvasMode.Chrome.TUTORIAL_BUTTON));
-        assertFalse(CanvasMode.HYPERSPACE.shows(CanvasMode.Chrome.TUTORIAL_BUTTON));
-        assertFalse(CanvasMode.EXOSHIP_VIEW.shows(CanvasMode.Chrome.TUTORIAL_BUTTON));
-    }
-
-    private static Set<CanvasMode.Chrome> enabledIn(CanvasMode mode) {
-        Set<CanvasMode.Chrome> enabled = EnumSet.noneOf(CanvasMode.Chrome.class);
+    private static Set<CanvasMode.Chrome> chromeWhere(Predicate<CanvasMode.Chrome> predicate) {
+        Set<CanvasMode.Chrome> matching = EnumSet.noneOf(CanvasMode.Chrome.class);
         for (CanvasMode.Chrome chrome : CanvasMode.Chrome.values()) {
-            if (mode.enables(chrome)) {
-                enabled.add(chrome);
+            if (predicate.test(chrome)) {
+                matching.add(chrome);
             }
         }
-        return enabled;
-    }
-
-    private static Set<CanvasMode> matching(Predicate<CanvasMode> predicate) {
-        Set<CanvasMode> modes = EnumSet.noneOf(CanvasMode.class);
-        for (CanvasMode mode : CanvasMode.values()) {
-            if (predicate.test(mode)) {
-                modes.add(mode);
-            }
-        }
-        return modes;
+        return matching;
     }
 }

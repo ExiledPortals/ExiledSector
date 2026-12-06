@@ -133,13 +133,12 @@ class AtlasSceneryTest {
     }
 
     @Test
-    void fleetsDrawnAtDoubleSizeStillCircleTheirSystems() {
+    void fleetsDrawnAtTheirFleetScaleStillCircleTheirSystems() {
         List<LaneFleetTraffic.Port> ports = AtlasFleetTraffic.ports(canvas());
         List<LaneFleetTraffic.Port> scaled = AtlasFleetTraffic.fleetSpace(ports);
         TreeViewport view = unboundedView(640f, 360f, 0.25f);
         TreeViewport fleetView = unboundedView(640f, 360f, 0.25f * AtlasFleetTraffic.FLEET_SCALE);
 
-        assertEquals(2f, AtlasFleetTraffic.FLEET_SCALE);
         for (int index = 0; index < ports.size(); index++) {
             LaneFleetTraffic.Port port = ports.get(index);
             LaneFleetTraffic.Port fleetPort = scaled.get(index);

@@ -1,6 +1,7 @@
 package exiledsector.effects;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.skills.DamageTakenCaps;
 import exiledsector.skills.NpcBonusScaling;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.layout.SkillNodeDecoration;
@@ -103,7 +104,7 @@ class NpcBonusScalingTest {
 
         Map<String, Float> magnitudes = magnitudesByModId(ResolvedTrees.of(shipData, HullSize.CRUISER, 3f), DefenseSkillEffect.ENERGY_DAMAGE_TAKEN_PERCENT);
 
-        assertEquals(Map.of("exiledSector_skillCapped_ENERGY_DAMAGE_TAKEN_PERCENT", -80f), magnitudes);
+        assertEquals(Map.of("exiledSector_skillCapped_ENERGY_DAMAGE_TAKEN_PERCENT", -DamageTakenCaps.MAX_REDUCTION_PERCENT), magnitudes);
     }
 
     @Test

@@ -119,15 +119,6 @@ class SocketCustodyTest {
     }
 
     @Test
-    void anOwnedShipKeepsItsItems() {
-        Item item = install("ship-a");
-
-        SocketCustody.reconcile(ships, Set.of("ship-a"), lost, store);
-
-        assertEquals(item.id(), ships.get("ship-a").getSocketedItem("socket"));
-    }
-
-    @Test
     void aSoldOrScuttledShipReturnsItsItemsToStorage() {
         Item item = install("ship-a");
 

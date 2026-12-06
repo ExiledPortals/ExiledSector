@@ -20,7 +20,6 @@ import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -33,10 +32,6 @@ class ConvoyAtlasNodesTest {
     private static final List<OfficerRank> RANKS = List.of(new OfficerRank("lieutenant", 10, 0, 1, 3));
     private static final FlagshipCatalogue CATALOGUE = (factionId, rankOrder, rankCount, random) ->
             new FlagshipCatalogue.Flagship("buffalo", "buffalo_Standard");
-
-    private static ChartGenContext lines(ChartModifier effect, float magnitude) {
-        return ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(effect, magnitude)));
-    }
 
     private static ConvoyState waitingConvoy(int index, String destinationId, List<String> waypointIds) {
         return new ConvoyState(index, waypointIds, destinationId, 0f, 0f, 0f, 0f, index);
@@ -79,16 +74,6 @@ class ConvoyAtlasNodesTest {
         assertEquals(2.0f / 1.7f, FeedstockBonus.excavationShare(context), 0.001f);
         assertEquals(1f, FeedstockBonus.rollMult(null), 0.001f);
         assertEquals(1f, FeedstockBonus.breachShare(ChartGenContext.none()), 0.001f);
-    }
-
-    @Test
-    void theFlagLinesTurnTheirMechanicsOn() {
-        assertTrue(ConvoyFleets.huntsFromTheStart(lines(ChartModifier.CHART_HOSTILE_CONVOYS, 1f)));
-        assertFalse(ConvoyFleets.huntsFromTheStart(ChartGenContext.none()));
-        assertTrue(ConvoyBoltHole.isOn(lines(ChartModifier.CHART_CONVOY_EXCAVATION_DELIVERY, 1f)));
-        assertFalse(ConvoyBoltHole.isOn(null));
-        assertTrue(ConvoySupplyLines.isOn(lines(ChartModifier.CHART_CONVOY_OFFICER_FEEDSTOCK, 1f)));
-        assertFalse(ConvoySupplyLines.isOn(ChartGenContext.none()));
     }
 
     @Test

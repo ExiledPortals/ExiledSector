@@ -1,6 +1,5 @@
 package exiledsector.skills.skilleffect.shipsystem;
 
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.impl.combat.threat.RoilingSwarmEffect;
 import com.fs.starfarer.api.impl.combat.threat.RoilingSwarmEffect.SwarmMember;
 import com.fs.starfarer.api.util.FaderUtil;
@@ -90,15 +89,5 @@ class FragmentSwarmsTest {
         assertFalse(FragmentSwarms.isBelow(swarm(10, 5, 0), 0.5f));
         assertFalse(FragmentSwarms.isBelow(swarm(0, 0, 0), 0.5f));
         assertFalse(FragmentSwarms.isBelow(null, 0.5f));
-    }
-
-    @Test
-    void aShipHasASwarmWhenItsVariantCarriesTheFragmentSwarmHullMod() {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.hasHullMod(FragmentSwarms.HULL_MOD_ID)).thenReturn(true);
-
-        assertTrue(FragmentSwarms.hasSwarmHullMod(variant));
-        assertFalse(FragmentSwarms.hasSwarmHullMod(mock(ShipVariantAPI.class)));
-        assertFalse(FragmentSwarms.hasSwarmHullMod(null));
     }
 }

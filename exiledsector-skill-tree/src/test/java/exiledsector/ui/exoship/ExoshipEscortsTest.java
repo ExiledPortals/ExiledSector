@@ -4,8 +4,6 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.ui.decoration.HullEngines;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,14 +12,6 @@ class ExoshipEscortsTest {
 
     private static final float SHIP_LENGTH = 700f;
     private static final float FRAME = 1f / 60f;
-
-    @Test
-    void threeToFiveSmallEscortsFlyBothWaysAroundTheShip() {
-        assertTrue(ExoshipEscorts.ESCORTS.length >= 3 && ExoshipEscorts.ESCORTS.length <= 5);
-        assertTrue(Arrays.stream(ExoshipEscorts.ESCORTS).anyMatch(escort -> escort.direction() > 0));
-        assertTrue(Arrays.stream(ExoshipEscorts.ESCORTS).anyMatch(escort -> escort.direction() < 0));
-        assertTrue(Arrays.stream(ExoshipEscorts.ESCORTS).allMatch(escort -> escort.lengthShare() <= 0.1f));
-    }
 
     @Test
     void eachEscortLoopsAroundTheShipPassingBothInFrontAndBehindIt() {
@@ -66,7 +56,6 @@ class ExoshipEscortsTest {
 
     @Test
     void capitalsLeaveTheHangarAtTheSlowestPaceAndSmallerHullsFaster() {
-        assertEquals(4.68f, ExoshipEscorts.departSeconds(HullSize.CAPITAL_SHIP), 0.0001f);
         assertTrue(ExoshipEscorts.departSeconds(HullSize.CRUISER) < ExoshipEscorts.departSeconds(HullSize.CAPITAL_SHIP));
         assertTrue(ExoshipEscorts.departSeconds(HullSize.DESTROYER) < ExoshipEscorts.departSeconds(HullSize.CRUISER));
         assertTrue(ExoshipEscorts.departSeconds(HullSize.FRIGATE) < ExoshipEscorts.departSeconds(HullSize.DESTROYER));

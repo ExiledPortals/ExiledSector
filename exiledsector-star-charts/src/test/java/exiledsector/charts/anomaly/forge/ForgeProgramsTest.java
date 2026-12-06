@@ -61,25 +61,4 @@ class ForgeProgramsTest {
         assertEquals(new ForgeRules.Cost(40, 10), ForgeRules.costFor(graft, 2f));
         assertEquals(new ForgeRules.Cost(0, 0), ForgeRules.costFor(graft, -1f));
     }
-
-    @Test
-    void theShippedProgramsHaveFixedFeedstockCosts() throws Exception {
-        registerShipped();
-
-        assertEquals(new ForgeRules.Cost(300, 0), ForgeRules.costFor(ForgePrograms.of(ForgeOperation.GRAFT), 1f));
-        assertEquals(new ForgeRules.Cost(500, 0), ForgeRules.costFor(ForgePrograms.of(ForgeOperation.EXCISE), 1f));
-        assertEquals(new ForgeRules.Cost(1000, 0), ForgeRules.costFor(ForgePrograms.of(ForgeOperation.PERFECT), 1f));
-        assertEquals(new ForgeRules.Cost(0, 500), ForgeRules.costFor(ForgePrograms.of(ForgeOperation.BIOME_INFUSE), 1f));
-        assertEquals(new ForgeRules.Cost(500, 0), ForgeRules.costFor(ForgePrograms.of(ForgeOperation.INFUSE), 1f));
-    }
-
-    @Test
-    void theRemovedProgramsAreGone() throws Exception {
-        registerShipped();
-
-        assertNull(ForgeOperation.byIdOrNull("anchor_reroll"));
-        assertNull(ForgeOperation.byIdOrNull("retemper"));
-        assertNull(ForgePrograms.byId("anchor_reroll"));
-        assertNull(ForgePrograms.byId("retemper"));
-    }
 }

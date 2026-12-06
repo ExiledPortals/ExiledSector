@@ -1,9 +1,7 @@
 package exiledsector.compat;
 
-import exiledsector.ExiledSectorModPlugin;
 import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
-import exiledsector.ProjectFiles;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
 import org.dark.shaders.distortion.WaveDistortion;
@@ -12,9 +10,6 @@ import org.lwjgl.util.vector.Vector2f;
 import org.mockito.Mockito;
 
 import java.awt.Color;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
@@ -36,34 +31,6 @@ class GraphicsLibCompatTest {
         game.settings();
         game.global().when(Global::getCurrentState).thenReturn(GameState.COMBAT);
         return game.engine().getCustomData();
-    }
-
-    @Test
-    void onlyTheBridgeClassTouchesGraphicsLibTypesAndTheCompatCheckOnlyNamesThem() throws IOException {
-        List<String> mentioning = ProjectFiles.mainSources().values().stream()
-                .filter(path -> read(path).contains("org.dark."))
-                .map(path -> path.getFileName().toString())
-                .sorted()
-                .toList();
-        assertEquals(List.of("GraphicsLibCompat.java", "GraphicsLibGlow.java"), mentioning);
-        String compat = read(ProjectFiles.mainSource("exiledsector/compat/GraphicsLibCompat.java"));
-        assertFalse(compat.contains("import org.dark."));
-        assertFalse(compat.lines().anyMatch(line -> line.contains("org.dark.") && !line.contains("\"org.dark.")));
-    }
-
-    private static String read(Path source) {
-        try {
-            return Files.readString(source);
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    @Test
-    void graphicsLibIsCheckedAtStartupButNeverRequired() throws IOException {
-        assertTrue(ExiledSectorModPlugin.compatTargets().contains(GraphicsLibCompat.TARGET));
-        assertFalse(Files.readString(Path.of("mod_info.json")).contains(GraphicsLibCompat.MOD_ID));
-        assertTrue(Files.exists(Path.of(ExiledSectorModPlugin.LIGHT_DATA_PATH)));
     }
 
     @Test

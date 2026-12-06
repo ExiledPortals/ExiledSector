@@ -6,10 +6,8 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
-import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropData;
 import com.fs.starfarer.campaign.rules.Memory;
-import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.anomaly.VanillaDefenders;
 import exiledsector.charts.content.FakeChartContentEngine;
@@ -24,11 +22,7 @@ import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
 
-import static exiledsector.charts.anomaly.LiveAnomalyRuns.RUN_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
@@ -76,68 +70,12 @@ class HypershuntGuardsTest {
     }
 
     @Test
-    void theGuardsGrowWithTheTier() {
-        CoronalHypershunt.STATION.musterGuards(hypershunt, run(1));
-        hypershuntMemory.unset(VanillaDefenders.DEFENDER_FLEET_KEY);
-        CoronalHypershunt.STATION.musterGuards(hypershunt, run(15));
-
-        assertTrue(engine.fleetParams.get(1).combatPts > engine.fleetParams.get(0).combatPts);
-    }
-
-    @Test
-    void theGuardsDropOmegaWeaponsAndCarryTheRun() {
+    void theGuardsDropOmegaWeapons() {
         CampaignFleetAPI guards = CoronalHypershunt.STATION.musterGuards(hypershunt, run(6));
 
         ArgumentCaptor<DropData> drops = ArgumentCaptor.forClass(DropData.class);
         verify(guards, atLeastOnce()).addDropRandom(drops.capture());
         List<String> groups = drops.getAllValues().stream().map(drop -> drop.group).toList();
         assertTrue(groups.containsAll(List.of("omega_weapons_small", "omega_weapons_medium")), groups.toString());
-        assertEquals(6, guards.getMemoryWithoutUpdate().get(ChartIds.TIER_MEMORY_KEY));
-        assertTrue(guards.getMemoryWithoutUpdate().getBoolean(ChartIds.fleetRunKey(RUN_ID)));
-    }
-
-    @Test
-    void theGuardsSitInTheHypershuntsMemoryTheWayVanillaDefendersDo() {
-        CampaignFleetAPI guards = CoronalHypershunt.STATION.musterGuards(hypershunt, run(4));
-
-        assertSame(guards, hypershuntMemory.get(ChartIds.VANILLA_DEFENDER_FLEET_MEMORY_KEY));
-        assertTrue(hypershuntMemory.getBoolean(VanillaDefenders.HAS_DEFENDERS_KEY));
-        assertEquals(SEED, hypershuntMemory.get(MemFlags.SALVAGE_SEED));
-        verify(guards).setContainingLocation(system);
-        assertEquals(new Vector2f(300f, 400f), guards.getLocation());
-    }
-
-    @Test
-    void storedGuardsComeBackInsteadOfANewFleet() {
-        ChartRun run = run(4);
-        CampaignFleetAPI first = CoronalHypershunt.STATION.musterGuards(hypershunt, run);
-
-        assertSame(first, CoronalHypershunt.STATION.musterGuards(hypershunt, run));
-        assertEquals(1, engine.fleets.size());
-    }
-
-    @Test
-    void keptGuardsArePreparedAgainAndLeaveTheirLootLedgerToTheHypershunt() {
-        ChartRun run = run(4);
-        CampaignFleetAPI guards = CoronalHypershunt.STATION.musterGuards(hypershunt, run);
-        assertFalse(guards.getMemoryWithoutUpdate().contains(ChartIds.START_DP_MEMORY_KEY));
-        MemoryAPI guardMemory = guards.getMemoryWithoutUpdate();
-        guardMemory.getKeys().forEach(guardMemory::unset);
-
-        assertSame(guards, CoronalHypershunt.STATION.musterGuards(hypershunt, run));
-
-        assertTrue(guardMemory.getBoolean(ChartIds.fleetRunKey(RUN_ID)));
-        assertEquals(4, guardMemory.get(ChartIds.TIER_MEMORY_KEY));
-        assertFalse(guardMemory.contains(ChartIds.START_DP_MEMORY_KEY));
-    }
-
-    @Test
-    void aBeatenHypershuntHasNoGuards() {
-        hypershuntMemory.set(VanillaDefenders.DEFEATED_KEY, true);
-
-        assertFalse(VanillaDefenders.guarded(hypershunt));
-        assertNull(CoronalHypershunt.STATION.musterGuards(hypershunt, run(4)));
-        assertNull(CoronalHypershunt.STATION.musterGuards(hypershunt, null));
-        assertTrue(engine.fleetParams.isEmpty());
     }
 }

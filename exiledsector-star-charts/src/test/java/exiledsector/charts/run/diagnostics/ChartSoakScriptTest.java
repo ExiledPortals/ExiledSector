@@ -29,6 +29,8 @@ import org.mockito.Mockito;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
+import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -115,7 +117,11 @@ class ChartSoakScriptTest {
         assertTrue(reports.get(0).contains("finished, 3 of 3"), reports.get(0));
         assertTrue(reports.get(0).contains("Layouts: 3 generated, 0 fell back"), reports.get(0));
         assertTrue(reports.get(0).contains("Unchanged before vs after"), reports.get(0));
-        assertTrue(reports.get(0).contains("[BINARY_CLOSE, BINARY_FAR, SINGLE]"), reports.get(0));
+        Set<String> soakedTypes = new TreeSet<>();
+        for (int iteration = 0; iteration < 3; iteration++) {
+            soakedTypes.add(ChartSoakScript.typeForIteration(iteration).name());
+        }
+        assertTrue(reports.get(0).contains(soakedTypes.toString()), reports.get(0));
         assertTrue(starSystems.isEmpty());
         assertNull(ChartRuns.currentOrNull());
         verify(sector, Mockito.times(3)).createStarSystem(ChartIds.SYSTEM_BASE_NAME);

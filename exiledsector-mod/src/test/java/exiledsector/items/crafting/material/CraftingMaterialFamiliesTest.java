@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -105,7 +104,7 @@ class CraftingMaterialFamiliesTest {
         when(cargo.getQuantity(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(itemId))).thenReturn(quantity);
     }
 
-    private record Expected(String itemId, String key, int feedstockCost, MaterialTier tier, boolean growable) {
+    private record Expected(String itemId, String key, boolean growable) {
     }
 
     @Test
@@ -129,19 +128,19 @@ class CraftingMaterialFamiliesTest {
     @Test
     void everyBuiltInCraftingItemIsRegisteredCommonestFirstWithItsValues() {
         List<Expected> expected = List.of(
-                new Expected("exiledSector_augmentation_nanoswarm", "augmentation", 10, MaterialTier.COMMON, true),
-                new Expected("exiledSector_fundamental_nanoswarm", "fundamental", 15, MaterialTier.COMMON, true),
-                new Expected("exiledSector_reshaping_nanoswarm", "reshaping", 20, MaterialTier.COMMON, true),
-                new Expected("exiledSector_corrupted_nanoswarm", "corruption", 50, MaterialTier.RARE, true),
-                new Expected("exiledSector_metamorph_nanoswarm", "metamorph", 150, MaterialTier.RARE, true),
-                new Expected("exiledSector_annulment_nanoswarm", "annulment", 200, MaterialTier.UNIQUE, true),
-                new Expected("exiledSector_tuning_nanoswarm", "tuning", 200, MaterialTier.UNIQUE, true),
-                new Expected("exiledSector_immutable_nanoswarm", "immutable", 300, MaterialTier.UNIQUE, true),
-                new Expected("exiledSector_replicator_nanoseed", "replication", 0, MaterialTier.MYTHIC, false));
+                new Expected("exiledSector_augmentation_nanoswarm", "augmentation", true),
+                new Expected("exiledSector_fundamental_nanoswarm", "fundamental", true),
+                new Expected("exiledSector_reshaping_nanoswarm", "reshaping", true),
+                new Expected("exiledSector_corrupted_nanoswarm", "corruption", true),
+                new Expected("exiledSector_metamorph_nanoswarm", "metamorph", true),
+                new Expected("exiledSector_annulment_nanoswarm", "annulment", true),
+                new Expected("exiledSector_tuning_nanoswarm", "tuning", true),
+                new Expected("exiledSector_immutable_nanoswarm", "immutable", true),
+                new Expected("exiledSector_replicator_nanoseed", "replication", false));
 
         assertEquals(Arrays.asList(Nanoswarm.values()), CraftingMaterialFamilies.all());
-        assertEquals(expected, CraftingMaterialFamilies.all().stream().map(craftingItem -> new Expected(craftingItem.itemId(), craftingItem.key(),
-                craftingItem.feedstockCost(), craftingItem.tier(), craftingItem.growable())).toList());
+        assertEquals(expected, CraftingMaterialFamilies.all().stream()
+                .map(craftingItem -> new Expected(craftingItem.itemId(), craftingItem.key(), craftingItem.growable())).toList());
         for (Nanoswarm craftingItem : Nanoswarm.values()) {
             assertSame(craftingItem, CraftingMaterialFamilies.byItemId(craftingItem.itemId()));
             assertEquals(craftingItem.name().toLowerCase(java.util.Locale.ROOT), craftingItem.key());
@@ -151,29 +150,6 @@ class CraftingMaterialFamiliesTest {
         assertEquals(List.of(), CraftingMaterialFamilies.forType(null));
         assertNull(CraftingMaterialFamilies.byItemId(ItemDisassembly.FEEDSTOCK_ITEM_ID));
         assertNull(CraftingMaterialFamilies.byItemId(null));
-    }
-
-    @Test
-    void theBuiltInsKeepTheirWardAndCopyRules() {
-        Set<Nanoswarm> respectsInhibitors = EnumSet.noneOf(Nanoswarm.class);
-        Set<Nanoswarm> createsCopy = EnumSet.noneOf(Nanoswarm.class);
-        Set<Nanoswarm> mayChangeDefinition = EnumSet.noneOf(Nanoswarm.class);
-        for (Nanoswarm craftingItem : Nanoswarm.values()) {
-            if (craftingItem.respectsInhibitors()) {
-                respectsInhibitors.add(craftingItem);
-            }
-            if (craftingItem.createsCopy()) {
-                createsCopy.add(craftingItem);
-            }
-            if (craftingItem.mayChangeDefinition()) {
-                mayChangeDefinition.add(craftingItem);
-            }
-        }
-
-        assertEquals(EnumSet.of(Nanoswarm.TUNING, Nanoswarm.RESHAPING, Nanoswarm.ANNULMENT,
-                Nanoswarm.IMMUTABLE), respectsInhibitors);
-        assertEquals(EnumSet.of(Nanoswarm.REPLICATION), createsCopy);
-        assertEquals(EnumSet.of(Nanoswarm.METAMORPH, Nanoswarm.CORRUPTION), mayChangeDefinition);
     }
 
     @Test

@@ -7,17 +7,12 @@ import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
-import exiledsector.items.ItemType;
 import exiledsector.items.TestItems;
-import exiledsector.items.hull.HullItem;
-import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.modifier.ModifierIdAliases;
-import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.items.subroutine.SubroutineDefinitions;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,9 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import static exiledsector.ProjectFiles.csvRows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -176,23 +169,5 @@ class ItemNamesTest {
         assertEquals(List.of("HULL_MULT", "ARMOR_PERCENT", "FLUX_CAPACITY_MULT"), RolledModifier.lines(modifiers).stream().map(RolledLine::effectName).toList());
         ItemName name = ItemNames.render(relic, relic.kind(), modifiers, ItemNames.freeze(relic, 3L, modifiers));
         assertEquals(new ItemName("Omega Shard", "Reactor", ItemRarity.UNIQUE), name);
-    }
-
-    @Test
-    void everyShippedPoolModifierHasANameAndEveryCommonHullItemHasRareNameWords() throws Exception {
-        ItemModifiers.register(csvRows(ItemModifiers.dataPath()));
-        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
-        JSONObject words = new JSONObject(Files.readString(ProjectFiles.projectRoot().resolve(NAMES), StandardCharsets.UTF_8));
-        for (ItemDefinition definition : ItemDefinitions.all()) {
-            if (definition.unique() || definition.type() == ItemType.SUBROUTINE) {
-                continue;
-            }
-            assertTrue(words.has(definition.id()), definition.id() + " has no rare name words");
-            for (PoolEntry entry : definition.pool()) {
-                assertTrue(TestItemNames.hasName(definition, entry.modifier().id(), entry.slot()), entry.modifier().id() + " has no name");
-                assertFalse(name(definition.id(), 1L, List.of(new RolledLine(entry.effectName(), 1f),
-                        new RolledLine(entry.effectName(), 1f))).title().contains("  "));
-            }
-        }
     }
 }

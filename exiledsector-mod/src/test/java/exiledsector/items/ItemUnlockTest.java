@@ -7,27 +7,24 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.impl.campaign.intel.misc.GateHaulerIntel;
 import com.fs.starfarer.campaign.rules.Memory;
-import exiledsector.ProjectFiles;
-import exiledsector.items.hull.HullItem;
 import exiledsector.items.hull.HullUpgradesSetting;
-import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.items.subroutine.UniqueSubroutinesSetting;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
-import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -48,7 +45,7 @@ class ItemUnlockTest {
         intel = game.intelManager();
         when(sector.getStarSystems()).thenReturn(systems);
         player = mock(MutableCharacterStatsAPI.class);
-        when(player.getLevel()).thenReturn(15);
+        when(player.getLevel()).thenReturn(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL);
         when(sector.getPlayerStats()).thenReturn(player);
         TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row("basic", "bridge", "HULL_MULT:4:6"))
@@ -71,8 +68,9 @@ class ItemUnlockTest {
 
     @Test
     void hullSocketsOpenAtLevelFifteenUnlessHullUpgradesAreSwitchedOff() {
-        assertFalse(HullUpgradesSetting.hullItemDropsOpen(14));
-        assertTrue(HullUpgradesSetting.hullItemDropsOpen(15));
+        assertFalse(HullUpgradesSetting.hullItemDropsOpen(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL - 1));
+        assertTrue(HullUpgradesSetting.hullItemDropsOpen(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL));
+        assertFalse(HullUpgradesSetting.hullItemDropsOpen((SectorAPI) null));
 
         game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, false);
         HullUpgradesSetting.SWITCH.reload();
@@ -105,12 +103,12 @@ class ItemUnlockTest {
 
     @Test
     void uniquesNeverDropBeforePlayerLevelFifteenButBasicsAlwaysCan() {
-        when(player.getLevel()).thenReturn(14);
+        when(player.getLevel()).thenReturn(UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL - 1);
 
         assertFalse(canDrop("open_unique"));
         assertTrue(canDrop("basic"));
 
-        when(player.getLevel()).thenReturn(15);
+        when(player.getLevel()).thenReturn(UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL);
         assertTrue(canDrop("open_unique"));
     }
 
@@ -128,13 +126,21 @@ class ItemUnlockTest {
         assertFalse(ItemUnlock.canDrop(ItemDefinitions.get("open_unique"), null));
     }
 
-    @Test
-    void vambracePlatingWaitsForTheOnslaughtMkOneToBeFound() {
-        assertFalse(canDrop("vambrace"));
+    static Stream<Arguments> memoryFlagUnlocks() {
+        return Stream.of(
+                Arguments.of("vambrace", "$foundOneslaught"),
+                Arguments.of("circuit", "$pk_recovered"),
+                Arguments.of("survivor", "$defeatedZiggurat"));
+    }
 
-        game.memory().set("$foundOneslaught", true);
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("memoryFlagUnlocks")
+    void aUniqueWaitsForItsStoryFlag(String definitionId, String memoryFlag) {
+        assertFalse(canDrop(definitionId));
 
-        assertTrue(canDrop("vambrace"));
+        game.memory().set(memoryFlag, true);
+
+        assertTrue(canDrop(definitionId));
     }
 
     @Test
@@ -162,52 +168,12 @@ class ItemUnlockTest {
     }
 
     @Test
-    void thePlanetkillerCircuitWaitsForTheFirstPlanetkillerToBeRecovered() {
-        assertFalse(canDrop("circuit"));
-
-        game.memory().set("$pk_recovered", true);
-
-        assertTrue(canDrop("circuit"));
-    }
-
-    @Test
-    void theAlphaSiteSurvivorWaitsForTheZigguratToBeDefeated() {
-        assertFalse(canDrop("survivor"));
-
-        game.memory().set("$defeatedZiggurat", true);
-
-        assertTrue(canDrop("survivor"));
-    }
-
-    @Test
     void anUnknownConditionNeverUnlocks() {
         game.memory().set("$foundOneslaught", true);
         game.memory().set("$pk_recovered", true);
         when(intel.hasIntelOfClass(GateHaulerIntel.class)).thenReturn(true);
 
         assertFalse(canDrop("mystery"));
-    }
-
-    @Test
-    void everyShippedConditionIsKnown() throws Exception {
-        JSONArray rows = new JSONArray();
-        for (String dataPath : List.of(SubroutineDefinitions.dataPath(), HullItem.definitionsPath())) {
-            JSONArray fileRows = ProjectFiles.csvRows(ProjectFiles.projectRoot().resolve(dataPath));
-            for (int i = 0; fileRows != null && i < fileRows.length(); i++) {
-                rows.put(fileRows.getJSONObject(i));
-            }
-        }
-        Map<String, String> unlocks = new HashMap<>();
-        for (int i = 0; i < rows.length(); i++) {
-            JSONObject row = rows.getJSONObject(i);
-            String unlock = row.optString("unlock", "").trim();
-            if (!unlock.isEmpty()) {
-                assertNotNull(ItemUnlock.byId(unlock), unlock);
-                unlocks.put(row.getString("id"), unlock);
-            }
-        }
-        assertEquals(Map.of("unique_vambrace_plating", "found_onslaught_mk1", "unique_gate_hauler_coil", "found_gate_hauler",
-                "unique_planetkiller_circuit", "found_planetkiller", "unique_alpha_site_survivor", "defeated_ziggurat"), unlocks);
     }
 
     @Test

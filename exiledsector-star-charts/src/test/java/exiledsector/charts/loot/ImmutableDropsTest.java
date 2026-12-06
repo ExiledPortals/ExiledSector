@@ -85,14 +85,6 @@ class ImmutableDropsTest {
     }
 
     @Test
-    void aSingleModifierDropIsFilledToFourAndLocked() {
-        ItemData locked = ImmutableDrops.withChance(dropped(BRIDGE, 3L, 1), 1f);
-
-        assertEquals(4, locked.explicits().size());
-        assertEquals(1L, immutableCount(locked));
-    }
-
-    @Test
     void anUnlockedDropKeepsItsModifierCount() {
         for (long seed = 0L; seed < 50L; seed++) {
             ItemData item = dropped(BRIDGE, seed, 2);

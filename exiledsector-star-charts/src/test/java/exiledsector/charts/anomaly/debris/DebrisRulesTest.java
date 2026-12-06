@@ -49,11 +49,11 @@ class DebrisRulesTest {
     }
 
     @Test
-    void anUncorruptedAnomalousFleetIsHalfTheBossFleetOnEveryTier() {
+    void anUncorruptedAnomalousFleetIsItsShareOfTheBossFleetOnEveryTier() {
         for (int tier = ChartTiers.LOWEST_TIER; tier <= ChartTiers.HIGHEST_TIER; tier++) {
             ChartTier chartTier = ChartGenContext.none().adjust(ChartTiers.forTier(tier));
             float bossSize = Math.max(chartTier.bossSize(), chartTier.fleetSize());
-            assertEquals(bossSize * 0.5f, DebrisRules.fleetSize(chartTier, 0, 0f), 0.001f, "tier " + tier);
+            assertEquals(bossSize * DebrisRules.BOSS_SHARE, DebrisRules.fleetSize(chartTier, 0, 0f), 0.001f, "tier " + tier);
             PlannedFleet boss = ChartContentPlanner.plannedBoss(chartTier, ChartContentPlanner.NO_POI, ChartBossType.FLEET);
             assertTrue(DebrisRules.fleetPoints(chartTier, 0, 0f) < boss.strength().combatPoints(), "tier " + tier);
             assertTrue(DebrisRules.quality(chartTier, 0) >= Math.min(1f, boss.strength().quality()), "tier " + tier);
@@ -84,7 +84,7 @@ class DebrisRulesTest {
         ChartTier tier = ChartTier.fallback(4);
         float base = DebrisRules.fleetSize(tier, 0, 0f);
         assertEquals(base * 2f, DebrisRules.fleetSize(tier, 0, 100f), 0.001f);
-        assertEquals(base * 1.5f * 1.3f, DebrisRules.fleetSize(tier, 1, 30f), 0.001f);
+        assertEquals(base * DebrisRules.CORRUPTED_SIZE_MULT * 1.3f, DebrisRules.fleetSize(tier, 1, 30f), 0.001f);
         assertEquals(0f, DebrisRules.fleetSize(tier, 0, -150f), 0.001f);
     }
 

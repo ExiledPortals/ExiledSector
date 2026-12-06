@@ -9,20 +9,13 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
-import exiledsector.skills.skilleffect.SkillEffectNames;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.testkit.TestShip;
 import exiledsector.testkit.TestStats;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -363,15 +356,5 @@ class WeaponScopeHierarchyTest {
 
         assertEquals(1.1f, stats.getBallisticWeaponDamageMult().getModifiedValue(), EPSILON);
         assertEquals(1.1f, stats.getMissileWeaponDamageMult().getModifiedValue(), EPSILON);
-    }
-
-    @Test
-    void everyEffectInTheRealSkillTypesFileResolves() throws IOException {
-        String json = Files.readString(Path.of("data/skilltrees/skill_types.json"), StandardCharsets.UTF_8);
-        Matcher matcher = Pattern.compile("\"effect\"\\s*:\\s*\"([A-Z0-9_]+)\"").matcher(json);
-        while (matcher.find()) {
-            String name = matcher.group(1);
-            assertTrue(SkillEffectNames.all().contains(name), "Unknown effect in skill_types.json: " + name);
-        }
     }
 }

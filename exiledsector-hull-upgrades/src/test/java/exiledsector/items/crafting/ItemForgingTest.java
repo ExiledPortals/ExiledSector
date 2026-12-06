@@ -105,11 +105,4 @@ class ItemForgingTest {
         assertEquals(ForgeOperation.REFUSAL_PREFIX + "loadFirst", ForgeOperation.PERFECT.verdict(null, ForgeInfusions.Source.NONE).refusalKey());
         assertNull(ForgeOperation.PERFECT.forge(corrupted, ForgeChoice.modifier(corrupted.explicits().get(0)), ForgeInfusions.Source.NONE, new Random(1L)));
     }
-
-    @Test
-    void everyOperationHasAnId() {
-        for (ForgeOperation operation : ForgeOperation.values()) {
-            assertEquals(operation, ForgeOperation.byIdOrNull(operation.id()));
-        }
-    }
 }

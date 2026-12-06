@@ -11,13 +11,15 @@ import static org.mockito.Mockito.when;
 
 class OutsideChartShareTest {
 
+    private static final float HALFWAY_SHARE = (OutsideChartShare.SHARE_AT_LEVEL_ONE + 1f) / 2f;
+
     @Test
-    void theShareRisesFromHalfAtLevelOneToFullAtTheLevelCap() {
-        assertEquals(0.5f, OutsideChartShare.at(1, 15), 1e-6f);
-        assertEquals(0.75f, OutsideChartShare.at(8, 15), 1e-6f);
+    void theShareRisesFromTheLevelOneShareToFullAtTheLevelCap() {
+        assertEquals(OutsideChartShare.SHARE_AT_LEVEL_ONE, OutsideChartShare.at(1, 15), 1e-6f);
+        assertEquals(HALFWAY_SHARE, OutsideChartShare.at(8, 15), 1e-6f);
         assertEquals(1f, OutsideChartShare.at(15, 15), 1e-6f);
         assertEquals(1f, OutsideChartShare.at(30, 15), 1e-6f);
-        assertEquals(0.5f, OutsideChartShare.at(0, 15), 1e-6f);
+        assertEquals(OutsideChartShare.SHARE_AT_LEVEL_ONE, OutsideChartShare.at(0, 15), 1e-6f);
         assertEquals(1f, OutsideChartShare.at(1, 1), 1e-6f);
     }
 
@@ -31,7 +33,7 @@ class OutsideChartShareTest {
             when(levelupPlugin.getMaxLevel()).thenReturn(21);
             when(game.settings().getLevelupPlugin()).thenReturn(levelupPlugin);
 
-            assertEquals(0.75f, OutsideChartShare.current(), 1e-6f);
+            assertEquals(HALFWAY_SHARE, OutsideChartShare.current(), 1e-6f);
         }
     }
 

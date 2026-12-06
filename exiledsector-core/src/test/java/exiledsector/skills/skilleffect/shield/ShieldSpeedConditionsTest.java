@@ -19,20 +19,26 @@ class ShieldSpeedConditionsTest {
         return ship;
     }
 
+    private static float diagonal(float speed) {
+        return speed / (float) Math.sqrt(2.0);
+    }
+
     @Test
     void movingFasterThanTheShareOfUnboostedTopSpeedCountsInAnyDirection() {
-        assertTrue(ShieldSkillEffect.isMovingFast(moving(80f, 0f, 100f)));
-        assertTrue(ShieldSkillEffect.isMovingFast(moving(-60f, -60f, 100f)));
-        assertFalse(ShieldSkillEffect.isMovingFast(moving(75f, 0f, 100f)));
-        assertFalse(ShieldSkillEffect.isMovingFast(moving(10f, 10f, 100f)));
+        float fastSpeed = ShieldSkillEffect.FAST_TOP_SPEED_SHARE * 100f;
+        assertTrue(ShieldSkillEffect.isMovingFast(moving(fastSpeed + 5f, 0f, 100f)));
+        assertTrue(ShieldSkillEffect.isMovingFast(moving(-diagonal(fastSpeed + 10f), -diagonal(fastSpeed + 10f), 100f)));
+        assertFalse(ShieldSkillEffect.isMovingFast(moving(fastSpeed, 0f, 100f)));
+        assertFalse(ShieldSkillEffect.isMovingFast(moving(diagonal(fastSpeed * 0.2f), diagonal(fastSpeed * 0.2f), 100f)));
     }
 
     @Test
     void movingSlowerThanTheShareOfUnboostedTopSpeedCountsInAnyDirection() {
-        assertTrue(ShieldSkillEffect.isMovingSlowly(moving(5f, 0f, 100f)));
-        assertTrue(ShieldSkillEffect.isMovingSlowly(moving(-6f, 6f, 100f)));
-        assertFalse(ShieldSkillEffect.isMovingSlowly(moving(10f, 0f, 100f)));
-        assertFalse(ShieldSkillEffect.isMovingSlowly(moving(0f, -40f, 100f)));
+        float slowSpeed = ShieldSkillEffect.SLOW_TOP_SPEED_SHARE * 100f;
+        assertTrue(ShieldSkillEffect.isMovingSlowly(moving(slowSpeed / 2f, 0f, 100f)));
+        assertTrue(ShieldSkillEffect.isMovingSlowly(moving(-diagonal(slowSpeed * 0.85f), diagonal(slowSpeed * 0.85f), 100f)));
+        assertFalse(ShieldSkillEffect.isMovingSlowly(moving(slowSpeed, 0f, 100f)));
+        assertFalse(ShieldSkillEffect.isMovingSlowly(moving(0f, -slowSpeed * 4f, 100f)));
     }
 
     @Test

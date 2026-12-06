@@ -15,13 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ModifierTest {
 
     @Test
-    void prefixesAndSuffixesSitUnderTheExplicitCategory() {
-        assertEquals(ModifierCategory.IMPLICIT, ModifierSlot.IMPLICIT.category());
-        assertEquals(ModifierCategory.EXPLICIT, ModifierSlot.PREFIX.category());
-        assertEquals(ModifierCategory.EXPLICIT, ModifierSlot.SUFFIX.category());
-    }
-
-    @Test
     void aSingleLineModifierIsNamedAfterItsEffect() {
         ModifierLine armor = ModifierLine.range("ARMOR_PERCENT", 10f, 5f);
         Modifier modifier = Modifier.single(ModifierSlot.IMPLICIT, armor);

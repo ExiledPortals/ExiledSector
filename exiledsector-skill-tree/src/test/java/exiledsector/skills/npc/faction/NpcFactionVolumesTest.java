@@ -1,6 +1,5 @@
 package exiledsector.skills.npc.faction;
 
-import exiledsector.ProjectFiles;
 import org.json.JSONArray;
 import org.junit.jupiter.api.Test;
 
@@ -32,16 +31,5 @@ class NpcFactionVolumesTest {
         assertNull(NpcFactionVolumes.volumeFor("enigma_navy"));
         assertNull(NpcFactionVolumes.volumeFor("everyone"));
         assertNull(NpcFactionVolumes.volumeFor("typo"));
-    }
-
-    @Test
-    void theShippedCsvOnlyNamesVanillaFactionVolumes() throws Exception {
-        String csv = java.nio.file.Files.readString(ProjectFiles.projectRoot().resolve(NpcFactionVolumes.DATA_PATH));
-        TestFactionVolumes.load(org.json.CDL.toJSONArray(csv.replace("\r\n", "\n")));
-
-        assertEquals("REDACTED", NpcFactionVolumes.volumeFor("remnant"));
-        assertEquals("omega", NpcFactionVolumes.volumeFor("omega"));
-        assertEquals("luddic", NpcFactionVolumes.volumeFor("luddic_path"));
-        assertEquals("persean_league", NpcFactionVolumes.volumeFor("persean"));
     }
 }

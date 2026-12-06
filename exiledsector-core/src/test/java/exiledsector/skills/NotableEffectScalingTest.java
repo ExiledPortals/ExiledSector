@@ -12,7 +12,6 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NotableEffectScalingTest {
 
@@ -48,9 +47,14 @@ class NotableEffectScalingTest {
     }
 
     @Test
-    void threeOfFiveNotablesGetTheBoostWhileSmallNodesAndTheBoostItselfStayAsTheyAre() {
+    void theChosenNotablesGetTheBoostWhileOtherNotablesSmallNodesAndTheBoostItselfStayAsTheyAre() {
+        int chosenCount = ((NotableEffectScaling) SpecialSkillEffect.CHOSEN_NOTABLES_EFFECT_PERCENT.backing()).notables();
+        List<String> notableIds = new ArrayList<>();
+        for (int index = 0; index < chosenCount + 2; index++) {
+            notableIds.add("n" + index);
+        }
         List<EffectContribution> contributions = new ArrayList<>();
-        for (String nodeId : List.of("n1", "n2", "n3", "n4", "n5")) {
+        for (String nodeId : notableIds) {
             contributions.add(node(nodeId, true, 10f));
         }
         contributions.add(node("small", false, 4f));
@@ -58,9 +62,9 @@ class NotableEffectScalingTest {
 
         List<EffectContribution> scaled = NotableEffectScaling.withScaledNotables(contributions);
 
-        long boosted = List.of("n1", "n2", "n3", "n4", "n5").stream().filter(nodeId -> hullOf(scaled, nodeId) == 20f).count();
-        long untouched = List.of("n1", "n2", "n3", "n4", "n5").stream().filter(nodeId -> hullOf(scaled, nodeId) == 10f).count();
-        assertEquals(3, boosted);
+        long boosted = notableIds.stream().filter(nodeId -> hullOf(scaled, nodeId) == 20f).count();
+        long untouched = notableIds.stream().filter(nodeId -> hullOf(scaled, nodeId) == 10f).count();
+        assertEquals(chosenCount, boosted);
         assertEquals(2, untouched);
         assertEquals(4f, hullOf(scaled, "small"));
         assertEquals(100f, scaled.get(scaled.size() - 1).effects().get(0).magnitude());
@@ -81,13 +85,6 @@ class NotableEffectScalingTest {
         List<EffectContribution> twoNotables = NotableEffectScaling.withScaledNotables(List.of(node("a", true, 10f), node("b", true, 6f), boost(50f)));
         assertEquals(15f, hullOf(twoNotables, "a"));
         assertEquals(9f, hullOf(twoNotables, "b"));
-    }
-
-    @Test
-    void theBoostDescribesHowManyNotablesItRaises() {
-        SkillEffect effect = SpecialSkillEffect.CHOSEN_NOTABLES_EFFECT_PERCENT;
-
-        assertTrue(effect.description(100f).plain().contains("3"), effect.description(100f).plain());
     }
 
     @Test

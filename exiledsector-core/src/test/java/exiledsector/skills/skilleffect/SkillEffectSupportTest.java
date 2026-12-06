@@ -7,7 +7,6 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
-import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestStats;
 import exiledsector.testkit.TestVariant;
@@ -100,10 +99,11 @@ class SkillEffectSupportTest {
     }
 
     @Test
-    void perDModMultipliersCountAtMostFiveDMods() {
-        assertEquals(5, SkillEffectSupport.MAX_COUNTED_DMODS);
-        assertEquals((float) Math.pow(1.02, 5), compoundMultWithDMods(7, 2f), 0.0001f);
-        assertEquals((float) Math.pow(0.98, 5), compoundMultWithDMods(7, -2f), 0.0001f);
+    void perDModMultipliersStopCountingAtTheCap() {
+        int cap = SkillEffectSupport.MAX_COUNTED_DMODS;
+
+        assertEquals((float) Math.pow(1.02, cap), compoundMultWithDMods(cap + 2, 2f), 0.0001f);
+        assertEquals((float) Math.pow(0.98, cap), compoundMultWithDMods(cap + 2, -2f), 0.0001f);
     }
 
     @Test
@@ -114,14 +114,5 @@ class SkillEffectSupportTest {
     @Test
     void pctMoreDescribesANegativeMagnitudeAsLess() {
         assertEquals("<bad>20%</bad> less flux dissipation.", StatMode.MULT.description(-20f, "flux dissipation").toMarkup());
-    }
-
-    @Test
-    void multAndPercentEffectsOnTheSameStatDescribeThemselvesDifferently() {
-        String percentText = FluxSkillEffect.FLUX_DISSIPATION_PERCENT.description(30f).plain();
-        String multText = FluxSkillEffect.FLUX_DISSIPATION_MULT.description(30f).plain();
-
-        assertEquals("30% increased flux dissipation.", percentText);
-        assertEquals("30% more flux dissipation.", multText);
     }
 }

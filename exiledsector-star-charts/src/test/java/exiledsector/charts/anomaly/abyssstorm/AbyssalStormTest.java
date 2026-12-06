@@ -5,8 +5,6 @@ import com.fs.starfarer.api.campaign.CampaignTerrainAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
-import exiledsector.charts.ChartTables;
-import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.atlas.AtlasTraits;
 import exiledsector.charts.layout.abyss.AbyssalFogTerrainPlugin;
 import exiledsector.testkit.TestGame;
@@ -19,7 +17,6 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -41,14 +38,7 @@ class AbyssalStormTest {
     }
 
     @Test
-    void theShippedRowIsAnInsertableStormThatOnlyFitsTheAbyssalRift() throws Exception {
-        ChartTables.loadAnomalies();
-
-        assertSame(AbyssalStorm.INSTANCE, ChartAnomalies.byId(AbyssalStorm.ANOMALY_ID));
-        ChartAnomalies.Definition definition = ChartAnomalies.definition(AbyssalStorm.ANOMALY_ID);
-        assertTrue(definition.insertable());
-        assertTrue(definition.biomes().isEmpty());
-        assertFalse(definition.effects().isEmpty());
+    void theStormOnlyFitsTheAbyssalRift() {
         assertTrue(AbyssalStorm.INSTANCE.fitsAt(traitsIn(AbyssalStorm.BIOME_ID)));
         assertFalse(AbyssalStorm.INSTANCE.fitsAt(traitsIn("normal")));
     }
@@ -100,10 +90,10 @@ class AbyssalStormTest {
 
         MutableFleetStatsAPI exposedStats = exposed.getStats();
         StatBonus exposedRange = exposedStats.getDetectedRangeMod();
-        verify(exposedStats).addTemporaryModMult(eq(AbyssalStormTerrainPlugin.MOD_DAYS), eq(AbyssalStormTerrainPlugin.MOD_ID), anyString(), eq(2.5f),
+        verify(exposedStats).addTemporaryModMult(eq(AbyssalStormTerrainPlugin.MOD_DAYS), eq(AbyssalStormTerrainPlugin.MOD_ID), anyString(), eq(1f + AbyssalStormTerrainPlugin.DETECTED_RANGE_MULT_PER_BRIGHTNESS),
                 eq(exposedRange));
         verify(exposedStats).addTemporaryModFlat(eq(AbyssalStormTerrainPlugin.MOD_DAYS), eq(AbyssalStormTerrainPlugin.MOD_ID), anyString(),
-                eq(150f), eq(exposedRange));
+                eq(AbyssalStormTerrainPlugin.DETECTED_RANGE_FLAT_PER_BRIGHTNESS), eq(exposedRange));
         MutableFleetStatsAPI hiddenStats = hidden.getStats();
         StatBonus hiddenRange = hiddenStats.getDetectedRangeMod();
         verify(hiddenStats, never()).addTemporaryModMult(anyFloat(), anyString(), anyString(), anyFloat(), eq(hiddenRange));

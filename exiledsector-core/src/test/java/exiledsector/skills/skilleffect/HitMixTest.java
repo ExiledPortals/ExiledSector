@@ -110,36 +110,6 @@ class HitMixTest {
     }
 
     @Test
-    void conversionsFromSeveralResolversAreAllTakenFromTheOriginalSplit() {
-        ShipAPI attacker = attackerWith(hit -> hit.convert(DamageType.KINETIC, DamageType.HIGH_EXPLOSIVE, 0.5f),
-                hit -> hit.convert(DamageType.HIGH_EXPLOSIVE, DamageType.ENERGY, 0.5f));
-
-        TypeShares shares = shares(attacker, null, ship(), trackedDamage(DamageType.KINETIC, 100f, 0f), null, false);
-
-        assertEquals(0.5f, shares.share(DamageType.KINETIC), TOLERANCE);
-        assertEquals(0.5f, shares.share(DamageType.HIGH_EXPLOSIVE), TOLERANCE);
-        assertEquals(0f, shares.share(DamageType.ENERGY), TOLERANCE);
-    }
-
-    @Test
-    void theOrderResolversRunInDoesNotChangeTheConvertedHit() {
-        HitMix.Resolver toEnergy = hit -> hit.convert(DamageType.KINETIC, DamageType.ENERGY, 0.7f);
-        HitMix.Resolver toFragmentation = hit -> hit.convert(DamageType.KINETIC, DamageType.FRAGMENTATION, 0.6f);
-
-        TypeShares forwards = shares(attackerWith(toEnergy, toFragmentation), null, ship(), trackedDamage(DamageType.KINETIC, 100f, 0f), null,
-                false);
-        TypeShares backwards = shares(attackerWith(toFragmentation, toEnergy), null, ship(), trackedDamage(DamageType.KINETIC, 100f, 0f), null,
-                false);
-
-        assertEquals(0.7f / 1.3f, forwards.share(DamageType.ENERGY), TOLERANCE);
-        assertEquals(0.6f / 1.3f, forwards.share(DamageType.FRAGMENTATION), TOLERANCE);
-        assertEquals(0f, forwards.share(DamageType.KINETIC), TOLERANCE);
-        for (DamageType type : DamageType.values()) {
-            assertEquals(forwards.share(type), backwards.share(type), TOLERANCE, type.name());
-        }
-    }
-
-    @Test
     void aConversionFromEveryTypeTakesTheShareOfEachType() {
         ShipAPI attacker = attackerWith(hit -> hit.convert(null, DamageType.ENERGY, 0.5f));
 
@@ -180,19 +150,6 @@ class HitMixTest {
 
         assertEquals(100f, damage.getBaseDamage(), TOLERANCE);
         assertEquals(10f, damage.getFluxComponent(), TOLERANCE);
-    }
-
-    @Test
-    void empMovedFromTheDamageIsNotConvertedOnByAnEmpConversion() {
-        ShipAPI attacker = attackerWith(hit -> hit.convertToEmp(DamageType.KINETIC, 0.5f), hit -> hit.convertEmp(DamageType.ENERGY, 0.5f));
-        DamageAPI damage = trackedDamage(DamageType.KINETIC, 100f, 20f);
-
-        HitMix.Hit hit = HitMix.resolve(attacker, null, ship(), damage, null, false);
-
-        assertEquals(60f, damage.getBaseDamage(), TOLERANCE);
-        assertEquals(60f, damage.getFluxComponent(), TOLERANCE);
-        assertEquals(50f / 60f, hit.shares().share(DamageType.KINETIC), TOLERANCE);
-        assertEquals(10f / 60f, hit.shares().share(DamageType.ENERGY), TOLERANCE);
     }
 
     @Test

@@ -71,9 +71,11 @@ class ResonatorPayloadListenerTest {
     }
 
     @Test
-    void riftDamageIsATenthOfTheMissilesBaseDamageUpToTheMaximum() {
-        assertEquals(25f, ResonatorPayloadListener.riftDamage(spec(250f)), 0.001f);
-        assertEquals(100f, ResonatorPayloadListener.riftDamage(spec(4000f)), 0.001f);
+    void riftDamageIsAShareOfTheMissilesBaseDamageUpToTheMaximum() {
+        float uncappedBase = ResonatorPayloadListener.MAX_DAMAGE * 50f / ResonatorPayloadListener.DAMAGE_SHARE_PERCENT;
+
+        assertEquals(ResonatorPayloadListener.MAX_DAMAGE / 2f, ResonatorPayloadListener.riftDamage(spec(uncappedBase)), 0.001f);
+        assertEquals(ResonatorPayloadListener.MAX_DAMAGE, ResonatorPayloadListener.riftDamage(spec(uncappedBase * 4f)), 0.001f);
     }
 
     @Test
@@ -95,7 +97,7 @@ class ResonatorPayloadListenerTest {
         for (Vector2f riftPoint : riftPoints.getAllValues()) {
             assertTrue(Vector2f.sub(riftPoint, impact, null).length() <= ResonatorPayloadListener.SCATTER_RADIUS + 0.001f);
         }
-        verify(rift.getDamage(), times(ResonatorPayloadListener.RIFTS_PER_SERIES)).setDamage(75f);
+        verify(rift.getDamage(), times(ResonatorPayloadListener.RIFTS_PER_SERIES)).setDamage(750f * ResonatorPayloadListener.DAMAGE_SHARE_PERCENT / 100f);
 
         listener.advance(1f);
         verify(engine, times(ResonatorPayloadListener.RIFTS_PER_SERIES)).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());

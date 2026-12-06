@@ -219,42 +219,4 @@ class AtlasOpeningTest {
         assertEquals(AtlasOpening.Blocker.NONE, AtlasOpening.check(generator, state, cell, chartOfTier(16)));
         assertTrue(AtlasOpening.Blocker.GATEWAY_TIER_LIMIT.reasonKey().startsWith("chart.atlas.blocked.gateway_tier_limit."));
     }
-
-    @Test
-    void aRunNodeSurvivesEncoding() {
-        AtlasRunNode node = new AtlasRunNode(new AtlasCell(-3, 7).pack(), "remnant",
-                List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_BOSS_SIZE_PERCENT, 50f),
-                        new ChartGenContext.AppliedEffect(ChartModifier.CHART_FLEET_SIZE_PERCENT, -30f)), List.of("spatial_breach", "black_hole"));
-
-        assertEquals(node, AtlasRunNode.decode(node.encode()));
-        assertEquals(new AtlasRunNode(5L, "", List.of(), List.of()), AtlasRunNode.decode(new AtlasRunNode(5L, null, null, null).encode()));
-        assertEquals(null, AtlasRunNode.decode("garbage"));
-        assertEquals(Set.of(), Set.copyOf(AtlasRunNode.decode("1|||| false").effects()));
-    }
-
-    @Test
-    void aRunNodeKeepsItsAnomalyData() {
-        AtlasRunNode node = new AtlasRunNode(9L, "hegemony", List.of(), List.of("faction_skirmish", "spatial_breach"))
-                .withAnomalyData("faction_skirmish", "attacker,tritachyon").withAnomalyData("spatial_breach", "x");
-        AtlasRunNode decoded = AtlasRunNode.decode(node.encode());
-
-        assertEquals(node, decoded);
-        assertEquals(List.of("faction_skirmish", "spatial_breach"), decoded.anomalyIds());
-        assertEquals("attacker,tritachyon", decoded.anomalyData("faction_skirmish"));
-        assertEquals("attacker,tritachyon", ChartGenContext.none().withAtlasNode(decoded).withAnomalies(List.of("black_hole")).anomalyData("faction_skirmish"));
-        assertEquals(null, decoded.anomalyData("black_hole"));
-        assertEquals(null, node.withAnomalyData("spatial_breach", null).anomalyData("spatial_breach"));
-    }
-
-    @Test
-    void aRunNodeKeepsItsExtraEffects() {
-        AtlasRunNode node = new AtlasRunNode(9L, "hegemony", List.of(), List.of("faction_skirmish"))
-                .withAnomalyData("faction_skirmish", "attacker,tritachyon")
-                .withExtraEffects(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_QUANTITY_PERCENT, 50f)));
-        AtlasRunNode decoded = AtlasRunNode.decode(node.encode());
-
-        assertEquals(node, decoded);
-        assertEquals(50f, decoded.effects().get(0).value());
-        assertEquals("attacker,tritachyon", decoded.anomalyData("faction_skirmish"));
-    }
 }

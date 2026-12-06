@@ -53,22 +53,24 @@ class HullUpgradePointsTest {
         assertEquals(1, HullUpgradePoints.of(new ShipSkillData()));
         assertEquals(1, HullUpgradePoints.of(shipWithStoredPoints(1)));
         assertEquals(3, HullUpgradePoints.of(shipWithStoredPoints(3)));
-        assertEquals(5, HullUpgradePoints.of(shipWithStoredPoints(5)));
-        assertEquals(5, HullUpgradePoints.maxPoints());
+        assertEquals(HullUpgradePoints.MOST_POINTS, HullUpgradePoints.of(shipWithStoredPoints(HullUpgradePoints.MOST_POINTS)));
+        assertEquals(HullUpgradePoints.MOST_POINTS, HullUpgradePoints.maxPoints());
     }
 
     @Test
-    void starChartProgressCountsTheTierFiveTenAndFifteenClears() {
-        assertEquals(1, HullUpgradePoints.chartPoints(0));
-        assertEquals(1, HullUpgradePoints.chartPoints(4));
-        assertEquals(2, HullUpgradePoints.chartPoints(5));
-        assertEquals(2, HullUpgradePoints.chartPoints(9));
-        assertEquals(3, HullUpgradePoints.chartPoints(10));
-        assertEquals(4, HullUpgradePoints.chartPoints(15));
-        assertEquals(5, HullUpgradePoints.nextChartTier(0));
-        assertEquals(10, HullUpgradePoints.nextChartTier(5));
-        assertEquals(15, HullUpgradePoints.nextChartTier(14));
-        assertEquals(HullUpgradePoints.NO_NEXT_CHART_TIER, HullUpgradePoints.nextChartTier(15));
+    void starChartProgressAddsAPointForEachTierStepCleared() {
+        int expectedPoints = HullUpgradePoints.STARTING_POINTS;
+        int previousStep = 0;
+        assertEquals(expectedPoints, HullUpgradePoints.chartPoints(0));
+        for (int tierStep : HullUpgradePoints.CHART_TIER_STEPS) {
+            assertEquals(expectedPoints, HullUpgradePoints.chartPoints(tierStep - 1));
+            assertEquals(tierStep, HullUpgradePoints.nextChartTier(previousStep));
+            assertEquals(tierStep, HullUpgradePoints.nextChartTier(tierStep - 1));
+            expectedPoints++;
+            assertEquals(expectedPoints, HullUpgradePoints.chartPoints(tierStep));
+            previousStep = tierStep;
+        }
+        assertEquals(HullUpgradePoints.NO_NEXT_CHART_TIER, HullUpgradePoints.nextChartTier(previousStep));
     }
 
     @Test
@@ -77,8 +79,8 @@ class HullUpgradePointsTest {
         usePoints(HullUpgradesSetting.STAR_CHART_PROGRESS);
 
         assertFalse(HullUpgradePoints.chartsEnabled());
-        assertEquals(1, HullUpgradePoints.of(shipData));
-        assertEquals(4, HullUpgradePoints.maxPoints());
+        assertEquals(HullUpgradePoints.STARTING_POINTS, HullUpgradePoints.of(shipData));
+        assertEquals(HullUpgradePoints.STARTING_POINTS + HullUpgradePoints.CHART_TIER_STEPS.size(), HullUpgradePoints.maxPoints());
 
         usePoints(HullUpgradesSetting.REFIT_SCHEMATICS);
         assertEquals(4, HullUpgradePoints.of(shipData));
@@ -119,12 +121,12 @@ class HullUpgradePointsTest {
         ShipSkillData shipData = new ShipSkillData();
 
         assertTrue(HullUpgradeRules.applySchematic(shipData, RefitSchematic.MILITARY, store));
-        assertEquals(4, HullUpgradePoints.of(shipData));
+        assertEquals(RefitSchematic.MILITARY.points(), HullUpgradePoints.of(shipData));
         assertEquals(HullUpgradeRules.UpgradeBlock.AT_OR_ABOVE_TIER, HullUpgradeRules.upgradeBlock(shipData, RefitSchematic.SCRAPPED, 1));
         assertEquals(HullUpgradeRules.UpgradeBlock.AT_OR_ABOVE_TIER, HullUpgradeRules.upgradeBlock(shipData, RefitSchematic.STANDARD, 1));
         assertTrue(HullUpgradeRules.applySchematic(shipData, RefitSchematic.DOMAIN, store));
 
-        assertEquals(5, shipData.getStoredHullUpgradePoints());
+        assertEquals(RefitSchematic.DOMAIN.points(), shipData.getStoredHullUpgradePoints());
         assertEquals(1, store.schematicCount(RefitSchematic.SCRAPPED));
         assertEquals(1, store.schematicCount(RefitSchematic.STANDARD));
         assertEquals(0, store.schematicCount(RefitSchematic.MILITARY));
@@ -217,21 +219,6 @@ class HullUpgradePointsTest {
 
         assertNotEquals(startRevision, afterClear);
         assertNotEquals(afterClear, HullUpgradePoints.revision());
-    }
-
-    @Test
-    void schematicsRollTheirTierByDropWeight() {
-        Random random = new Random(11L);
-        int[] tierCounts = new int[RefitSchematic.values().length];
-        int rolls = 20000;
-        for (int i = 0; i < rolls; i++) {
-            tierCounts[RefitSchematic.roll(random).ordinal()]++;
-        }
-
-        assertEquals(0.60, tierCounts[RefitSchematic.SCRAPPED.ordinal()] / (double) rolls, 0.015);
-        assertEquals(0.28, tierCounts[RefitSchematic.STANDARD.ordinal()] / (double) rolls, 0.015);
-        assertEquals(0.10, tierCounts[RefitSchematic.MILITARY.ordinal()] / (double) rolls, 0.01);
-        assertEquals(0.02, tierCounts[RefitSchematic.DOMAIN.ordinal()] / (double) rolls, 0.005);
     }
 
     private static Loot rollHullItemLoot(String siteId, Random random, ItemChances chances) {

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -68,7 +69,9 @@ class FlagshipPaceListenerTest {
         game.combat().add(escort, flagship);
 
         new FlagshipPaceListener(escort).advance(FlagshipPaceListener.SCAN_INTERVAL_SECONDS);
-        assertEquals(75f, escort.getMutableStats().getMaxSpeed().getModifiedValue(), EPSILON);
+        float capitalCap = Float.parseFloat(FlagshipPaceListener.speedBonusCap(ShipAPI.HullSize.CAPITAL_SHIP));
+        assertTrue(capitalCap < 50f);
+        assertEquals(60f + capitalCap, escort.getMutableStats().getMaxSpeed().getModifiedValue(), EPSILON);
     }
 
     @Test

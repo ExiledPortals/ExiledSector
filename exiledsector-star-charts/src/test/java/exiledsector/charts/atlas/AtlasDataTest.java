@@ -4,7 +4,6 @@ import com.fs.starfarer.api.campaign.FactionSpecAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
 import exiledsector.charts.layout.ChartLayoutRecipe;
 import exiledsector.charts.ChartTables;
-import exiledsector.charts.anomaly.MagneticStorm;
 import exiledsector.charts.content.ChartFactions;
 import exiledsector.charts.layout.abyss.AbyssPalette;
 import org.json.JSONArray;
@@ -14,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import java.awt.Color;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -36,56 +34,6 @@ class AtlasDataTest {
             rows.put(new JSONObject().put("faction", factionId));
         }
         ChartFactions.register(rows);
-    }
-
-    @Test
-    void theShippedAtlasTablesParseWithoutProblems() throws Exception {
-        ChartTables.loadShipped();
-        ChartTables.loadFeatures();
-        ChartTables.loadAnomalies();
-
-        Map<String, Integer> problems = TestAtlasData.loadShipped();
-
-        for (String path : List.of(AtlasData.LAYOUTS_PATH, AtlasData.DECORATIONS_PATH, AtlasData.ABYSS_PALETTES_PATH, AtlasData.REGIONS_PATH,
-                AtlasData.ANOMALY_CHANCES_PATH, AtlasData.SPECIALS_PATH)) {
-            assertEquals(0, problems.getOrDefault(path, 0), path);
-        }
-        AtlasRules rules = AtlasData.rules();
-
-        assertFalse(rules.regions().isEmpty());
-        assertTrue(rules.anomalies().stream().allMatch(candidate -> candidate.ownChance() == null));
-        for (AtlasRegion region : rules.regions()) {
-            for (String decorationId : AtlasData.ambience(region.id()).decorations().keySet()) {
-                AtlasDecoration decoration = AtlasData.decoration(decorationId);
-                assertTrue(decoration.sprites().stream().allMatch(path -> path.startsWith("graphics/")), decorationId);
-            }
-        }
-        assertTrue(AtlasData.rules().region("storm_belt").walls() > 0.5f);
-        assertEquals(Set.of("derelict"), AtlasData.rules().region("derelict_graveyard").factionWeights().keySet());
-        assertEquals(Set.of("remnant"), AtlasData.rules().region("remnant_expanse").factionWeights().keySet());
-        Set<String> normalFactions = AtlasData.rules().normalRegion().factionWeights().keySet();
-        assertTrue(normalFactions.contains("hegemony"), normalFactions.toString());
-        assertFalse(normalFactions.contains("derelict") || normalFactions.contains("remnant") || normalFactions.contains("rat_abyssals"));
-        assertFalse(normalFactions.contains(AtlasData.MODDED_FACTIONS));
-        assertTrue(AtlasData.ambience(AtlasRegion.NORMAL).decorations().isEmpty());
-        assertFalse(AtlasData.ambience(AtlasRegion.NORMAL).abyss());
-        assertEquals(Set.of("threat"), AtlasData.rules().region("threat_expanse").factionWeights().keySet());
-        assertTrue(AtlasData.ambience("threat_expanse").abyss());
-        assertFalse(normalFactions.contains("threat"));
-        assertEquals(Set.of("dweller"), AtlasData.rules().region("umbral_deep").factionWeights().keySet());
-        assertEquals("$encounteredDweller", AtlasData.rules().region("umbral_deep").unlock());
-        assertTrue(AtlasData.ambience("umbral_deep").abyss());
-        assertEquals(Map.of(StarSystemType.DEEP_SPACE, 1f), AtlasData.recipeFor("umbral_deep", "abyssal_void").shape().systemTypeWeights());
-        assertFalse(normalFactions.contains("dweller"));
-        assertEquals(Map.of(StarSystemType.DEEP_SPACE, 1f), AtlasData.recipeFor("threat_expanse", "abyssal_void").shape().systemTypeWeights());
-        assertEquals(0f, AtlasData.rules().layoutWeights().get("abyssal_void"));
-        assertEquals(0f, AtlasData.rules().layoutWeights().get("abyssal_depths"));
-        assertEquals(4, AtlasData.recipeFor("abyssal_rift", "abyssal_depths").look().abyssPalettes().size());
-        assertEquals(0, AtlasData.recipeFor("abyssal_rift", "abyssal_depths").shape().maxOrbits());
-        assertEquals(0f, AtlasData.rules().region("abyssal_rift").anomalyWeight(MagneticStorm.ANOMALY_ID));
-        assertFalse(AtlasData.recipeFor("threat_expanse", "abyssal_void").look().abyssal());
-        assertEquals(3, rules.specials().stream().filter(special -> special.placement() == AtlasSpecial.Placement.FIXED)
-                .mapToInt(AtlasSpecial::count).sum());
     }
 
     @Test

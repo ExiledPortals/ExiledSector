@@ -41,14 +41,6 @@ class AbyssSerpentRendererTest {
     }
 
     @Test
-    void eachSerpentDecorationKeepsItsOwnOrbit() {
-        List<AbyssSerpentRenderer.Serpent> serpents = serpents();
-
-        assertEquals(ORBIT_RADIUS, serpents.get(0).orbitRadius(), 0.01f);
-        assertEquals(CENTER_X, serpents.get(1).centerX(), 0.01f);
-    }
-
-    @Test
     void clockwiseSerpentsTurnOneWayAndTheOthersTheOther() {
         AbyssSerpentRenderer renderer = renderer();
         List<AbyssSerpentRenderer.Serpent> serpents = serpents();

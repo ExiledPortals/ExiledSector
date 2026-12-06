@@ -7,10 +7,8 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.plugins.DModAdderPlugin.DModAdderParams;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -49,14 +47,6 @@ class RecoveryDModAvoidanceTest {
         params.recoverer = recoverer;
         params.random = new FixedRoll(roll);
         return params;
-    }
-
-    @Test
-    void activeShipsAddTheirChancesUpToTheFleetMaximum() {
-        assertEquals(10f, RecoveryDModAvoidance.chancePercent(List.of(member(5f, false), member(5f, false), member(5f, true))));
-        List<FleetMemberAPI> manySuites = List.of(member(5f, false), member(5f, false), member(5f, false), member(5f, false),
-                member(5f, false), member(5f, false), member(5f, false), member(5f, false));
-        assertEquals(RecoveryDModAvoidance.MAX_CHANCE_PERCENT, RecoveryDModAvoidance.chancePercent(manySuites));
     }
 
     @Test

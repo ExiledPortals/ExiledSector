@@ -1,8 +1,6 @@
 package exiledsector.items.crafting.material;
 
-import exiledsector.ProjectFiles;
 import com.fs.starfarer.api.campaign.CargoAPI;
-import exiledsector.TestCsv;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
@@ -15,8 +13,6 @@ import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.crafting.ItemCorruption;
 import exiledsector.items.crafting.TestCorruption;
 import exiledsector.items.crafting.ItemCrafting;
-import exiledsector.items.crafting.ItemCraftingCosts;
-import exiledsector.items.drop.CraftingDrops;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.TestImplicits;
@@ -229,6 +225,7 @@ class StarChartCipherTest {
 
     @Test
     void corruptedValuesStretchUpToThirtyFivePercentPastTheTierGroup() {
+        float stretch = ItemCorruption.CORRUPTION_RANGE_STRETCH;
         boolean beyondGroup = false;
         for (long seed = 0; seed < 300; seed++) {
             StarChart chart = StarChartFixtures.chart(SINGLE, seed, 6);
@@ -243,11 +240,11 @@ class StarChartCipherTest {
                     continue;
                 }
                 float position = roll.roll().magnitude();
-                assertTrue(position >= -35f && position <= 135f, "position " + position);
+                assertTrue(position >= -100f * stretch && position <= 100f + 100f * stretch, "position " + position);
                 ModifierLine group = line.rangeFor(context);
                 float value = line.valueFor(position, context);
-                float lowest = Math.round(group.min() - Math.abs(group.min()) * 0.35f) - 1f;
-                float highest = Math.round(group.max() + Math.abs(group.max()) * 0.35f) + 1f;
+                float lowest = Math.round(group.min() - Math.abs(group.min()) * stretch) - 1f;
+                float highest = Math.round(group.max() + Math.abs(group.max()) * stretch) + 1f;
                 assertTrue(value >= lowest && value <= highest, line.effectName() + " " + value + " outside " + group);
                 beyondGroup |= value < group.min() || value > group.max();
             }
@@ -266,8 +263,8 @@ class StarChartCipherTest {
         assertNull(TestCorruption.stretchedForCorruption(fixed));
         assertNull(TestCorruption.stretchedForCorruption(null));
         ModifierLine tierGroup = ModifierLine.parse("FLEET_POWER:low=10-15/mid=10-15/high=10-15").line();
-        assertEquals(-35f, TestCorruption.stretchedForCorruption(tierGroup).min());
-        assertEquals(135f, TestCorruption.stretchedForCorruption(tierGroup).max());
+        assertEquals(-100f * ItemCorruption.CORRUPTION_RANGE_STRETCH, TestCorruption.stretchedForCorruption(tierGroup).min(), 1e-4f);
+        assertEquals(100f + 100f * ItemCorruption.CORRUPTION_RANGE_STRETCH, TestCorruption.stretchedForCorruption(tierGroup).max(), 1e-4f);
     }
 
     @Test
@@ -380,7 +377,8 @@ class StarChartCipherTest {
         ModifierLine line = ItemDefinitions.get(SINGLE).poolEntryFor(BOSS_SIZE).modifier().line(bossSize.lines().get(0).effectName());
         float position = bossSize.lines().get(0).magnitude();
         float tierFiveValue = line.valueFor(position, chart.scaleContext(null));
-        assertTrue(tierFiveValue >= 15f && tierFiveValue <= 22f);
+        ModifierLine tierFiveBand = line.rangeFor(chart.scaleContext(null));
+        assertTrue(tierFiveValue >= tierFiveBand.min() && tierFiveValue <= tierFiveBand.max(), "value " + tierFiveValue);
 
         assertSame(chart, use(StarChartCipher.CARTOGRAPHY, chart, 1L));
 
@@ -388,7 +386,9 @@ class StarChartCipherTest {
         RolledModifier after = chart.explicits().stream().filter(rolled -> rolled.modifierId().equals(BOSS_SIZE)).findFirst().orElseThrow();
         assertEquals(position, after.lines().get(0).magnitude());
         float tierSixValue = line.valueFor(position, chart.scaleContext(null));
-        assertTrue(tierSixValue >= 45f && tierSixValue <= 60f, "value " + tierSixValue);
+        ModifierLine tierSixBand = line.rangeFor(chart.scaleContext(null));
+        assertTrue(tierSixValue >= tierSixBand.min() && tierSixValue <= tierSixBand.max(), "value " + tierSixValue);
+        assertNotEquals(tierFiveBand, tierSixBand);
         StarChart reloaded = (StarChart) ItemData.of(chart).preview();
         assertEquals(6, reloaded.tier());
     }
@@ -415,28 +415,5 @@ class StarChartCipherTest {
 
         verify(cargo, times(1)).removeItems(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(StarChartCipher.CARTOGRAPHY.itemId()), 1);
         verify(cargo, never()).removeItems(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(StarChartCipher.REFORGE.itemId()), 1);
-    }
-
-    @Test
-    void theShippedCostsMatchTheDefaultsAndTheCraftingItemsCanBeGrown() throws Exception {
-        assertEquals(List.of(30, 40, 120), Arrays.stream(StarChartCipher.values()).map(StarChartCipher::feedstockCost).toList());
-        TestCsv.load("item", ItemCraftingCosts.dataPath(), HullItemRows.shippedRows(ItemCraftingCosts.dataPath()), ItemCraftingCosts::load);
-        assertEquals(List.of(30, 40, 120), Arrays.stream(StarChartCipher.values()).map(StarChartCipher::feedstockCost).toList());
-        for (StarChartCipher craftingItem : StarChartCipher.values()) {
-            assertTrue(craftingItem.growable());
-        }
-    }
-
-    @Test
-    void theShippedCraftingDropTableGivesCiphersOnlyInsideChartsAndNanoswarmsEverywhere() throws Exception {
-        TestCsv.load("item", CraftingDrops.DATA_PATH, ProjectFiles.csvRows(CraftingDrops.DATA_PATH), CraftingDrops::load);
-        for (StarChartCipher craftingItem : StarChartCipher.values()) {
-            assertTrue(CraftingDrops.weight(craftingItem.itemId()) > 0f, craftingItem.name());
-            assertTrue(CraftingDrops.chartOnly(craftingItem.itemId()), craftingItem.name());
-        }
-        for (Nanoswarm kernel : Nanoswarm.values()) {
-            assertTrue(CraftingDrops.weight(kernel.itemId()) > 0f, kernel.name());
-            assertFalse(CraftingDrops.chartOnly(kernel.itemId()), kernel.name());
-        }
     }
 }

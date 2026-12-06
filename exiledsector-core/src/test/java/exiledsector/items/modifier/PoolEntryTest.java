@@ -7,6 +7,8 @@ import exiledsector.modifiers.ScaleContext;
 import exiledsector.skills.tags.TagWeights;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.List;
 import java.util.Map;
@@ -52,23 +54,22 @@ class PoolEntryTest {
         assertEquals(halfStep, Math.round(halfStep * 10f) / 10f, 0.0001f);
     }
 
-    @Test
-    void theStepCountMatchesWhatARollCanLandOn() {
-        assertEquals(3, range(4f, 6f).line().stepCount());
-        assertEquals(11, range(0.15f, 0.25f).line().stepCount());
-        assertEquals(3, range(0.01f, 0.03f).line().stepCount());
-        assertEquals(6, range(4f, 4.5f).line().stepCount());
-        assertEquals(11, range(-12.5f, -11.5f).line().stepCount());
-        assertEquals(1, range(1f, 1f).line().stepCount());
-    }
+    @ParameterizedTest(name = "{0} to {1}")
+    @CsvSource({
+            "4, 6, 3",
+            "0.15, 0.25, 11",
+            "0.01, 0.03, 3",
+            "4, 4.5, 6",
+            "-12.5, -11.5, 11",
+            "1.5, 2, 6",
+            "1, 1, 1",
+            "-2.5, -2.5, 1"
+    })
+    void theStepCountMatchesWhatARollCanLandOnAndAnyRangeWithTwoStepsCanVary(float min, float max, int expectedSteps) {
+        ModifierLine line = range(min, max).line();
 
-    @Test
-    void decimalRangesThatStayBetweenTwoWholeNumbersCanStillVary() {
-        assertTrue(range(0.15f, 0.25f).line().canVary());
-        assertTrue(range(0.01f, 0.03f).line().canVary());
-        assertTrue(range(1.5f, 2f).line().canVary());
-        assertFalse(range(1f, 1f).line().canVary());
-        assertFalse(range(-2.5f, -2.5f).line().canVary());
+        assertEquals(expectedSteps, line.stepCount());
+        assertEquals(expectedSteps > 1, line.canVary());
     }
 
     @Test

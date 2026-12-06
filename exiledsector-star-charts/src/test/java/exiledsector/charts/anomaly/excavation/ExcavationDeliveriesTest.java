@@ -18,16 +18,21 @@ import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -121,17 +126,22 @@ class ExcavationDeliveriesTest {
         assertEquals(List.of(frigate), ExcavationDeliveries.takeShaftShips(convoyFleet, ExcavationRules.FRIGATES_ONLY_SHIP_SIZE));
     }
 
-    @Test
-    void aTwinShaftSiteGivesTheOpenShaftsGuardiansTheLootLineAndHardensTheCollapsedShaftsRaid() {
+    static Stream<Arguments> deliveredAccesses() {
+        return Stream.of(arguments(ExcavationSite.Access.BOTH, 2f), arguments(ExcavationSite.Access.OPEN, 1f));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("deliveredAccesses")
+    void aDeliveryGivesTheOpenShaftsGuardiansTheLootLineAndHardensOnlyACollapsedShaftsRaid(ExcavationSite.Access access, float raidDifficultyMult) {
         game.sector();
         ChartRun run = LiveAnomalyRuns.run(4, ExcavationSites.ANOMALY_ID);
-        ExcavationStates.record(ExcavationStates.of(run), new ExcavationSite(0, "rock", ExcavationSite.Access.BOTH, 1L, false));
+        ExcavationStates.record(ExcavationStates.of(run), new ExcavationSite(0, "rock", access, 1L, false));
         MemoryAPI planetMemory = new Memory();
         SectorEntityToken planet = planetWith(planetMemory);
         when(planet.getId()).thenReturn("rock");
         when(planet.getLocation()).thenReturn(new Vector2f());
         CampaignFleetAPI guardians = TestFleet.of();
-        MemoryAPI guardianMemory = guardians.getMemoryWithoutUpdate();
+        guardians.getMemoryWithoutUpdate();
         planetMemory.set(ExcavationFleets.SITE_FLEET_KEY, guardians);
 
         assertTrue(ExcavationDeliveries.accepts(run, planet));
@@ -139,26 +149,7 @@ class ExcavationDeliveriesTest {
 
         assertEquals(30f, ExcavationDeliveries.lootPercent(guardians), 0.001f);
         assertEquals(30f, ExcavationDeliveries.lootPercent(planet), 0.001f);
-        assertEquals(2f, ExcavationDeliveries.raidDifficultyMult(planet), 0.001f);
-    }
-
-    @Test
-    void anOpenShaftDeliveryLeavesNoRaidToHarden() {
-        game.sector();
-        ChartRun run = LiveAnomalyRuns.run(4, ExcavationSites.ANOMALY_ID);
-        ExcavationStates.record(ExcavationStates.of(run), new ExcavationSite(0, "rock", ExcavationSite.Access.OPEN, 1L, false));
-        MemoryAPI planetMemory = new Memory();
-        SectorEntityToken planet = planetWith(planetMemory);
-        when(planet.getId()).thenReturn("rock");
-        when(planet.getLocation()).thenReturn(new Vector2f());
-        CampaignFleetAPI guardians = TestFleet.of();
-        MemoryAPI guardianMemory = guardians.getMemoryWithoutUpdate();
-        planetMemory.set(ExcavationFleets.SITE_FLEET_KEY, guardians);
-
-        ExcavationDeliveries.deliverCache(run, planet, null, 100f, 30f);
-
-        assertEquals(30f, ExcavationDeliveries.lootPercent(guardians), 0.001f);
-        assertEquals(1f, ExcavationDeliveries.raidDifficultyMult(planet), 0.001f);
+        assertEquals(raidDifficultyMult, ExcavationDeliveries.raidDifficultyMult(planet), 0.001f);
     }
 
     @Test

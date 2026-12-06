@@ -18,7 +18,7 @@ class NpcTreeConfigTest {
         assertTrue(NpcTreeConfig.isEnabled());
         assertTrue(NpcTreeConfig.levelsOfficeredShips());
         assertTrue(NpcTreeConfig.levelsFlagship());
-        assertEquals(0.3f, NpcTreeConfig.otherShipChance(), 0.0001f);
+        assertEquals(NpcTreeConfig.DEFAULT_OTHER_SHIP_CHANCE_PERCENT / 100f, NpcTreeConfig.otherShipChance(), 0.0001f);
         assertTrue(NpcTreeConfig.levelsStations());
     }
 

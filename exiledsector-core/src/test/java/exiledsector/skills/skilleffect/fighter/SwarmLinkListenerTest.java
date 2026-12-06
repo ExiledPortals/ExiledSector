@@ -105,9 +105,9 @@ class SwarmLinkListenerTest {
     void onlyAlliedStrikecraftWithinRangeCountNeverDronesShipsEnemiesWrecksOrAfterimages() {
         ShipAPI fighter = craft(0, 0f);
         ships.add(fighter);
-        ships.add(craft(0, 400f));
-        ships.add(craft(0, 450f));
-        ships.add(craft(0, 600f));
+        ships.add(craft(0, SwarmLinkListener.RANGE * 0.8f));
+        ships.add(craft(0, SwarmLinkListener.RANGE * 0.9f));
+        ships.add(craft(0, SwarmLinkListener.RANGE * 1.2f));
         ships.add(craft(1, 100f));
         ShipAPI drone = craft(0, 100f);
         when(drone.isDrone()).thenReturn(true);
@@ -133,8 +133,8 @@ class SwarmLinkListenerTest {
     @Test
     void everyLinkedFighterCountsTheSwarmAroundItself() {
         ShipAPI left = craft(0, 0f);
-        ShipAPI middle = craft(0, 400f);
-        ShipAPI right = craft(0, 800f);
+        ShipAPI middle = craft(0, SwarmLinkListener.RANGE * 0.8f);
+        ShipAPI right = craft(0, SwarmLinkListener.RANGE * 1.6f);
         ships.addAll(List.of(left, middle, right));
         link(left, carrier(2f));
         link(middle, carrier(2f));

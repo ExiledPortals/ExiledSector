@@ -92,13 +92,6 @@ class CatalogueTest {
     }
 
     @Test
-    void englishAndThePseudoLocaleLeaveTheFontSettingsToTheCodeDefaults() {
-        for (Catalogue catalogue : List.of(RealCatalogue.english(), RealCatalogue.of(PseudoLocale.LOCALE))) {
-            assertFalse(catalogue.has("meta.font"));
-        }
-    }
-
-    @Test
     void numbersFormatTheSameInEveryLocale() {
         Catalogue catalogue = Catalogue.layered("zh_CN", List.of(Map.of("value", "{value}")));
         I18n.install(catalogue, catalogue);

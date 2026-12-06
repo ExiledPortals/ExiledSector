@@ -9,7 +9,6 @@ import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.skills.skilleffect.HullLoss;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
@@ -194,7 +193,6 @@ class OverloadHullDamageListenerTest {
 
         advanceOneFrame();
 
-        assertEquals(HullLoss.KILLING_BLOW_HULL_LEFT, ship.getHitpoints(), 0.001f);
         verify(engine).applyDamage(same(ship), any(Vector2f.class), anyFloat(), any(DamageType.class), anyFloat(), anyBoolean(), anyBoolean(),
                 same(lastEnemy));
     }

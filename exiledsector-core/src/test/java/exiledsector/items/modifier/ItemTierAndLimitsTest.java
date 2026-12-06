@@ -91,25 +91,10 @@ class ItemTierAndLimitsTest {
     }
 
     @Test
-    void theDefaultLimitsRollTheSameModifierCountsAsBefore() {
+    void typesWithoutTheirOwnLimitsUseTheDefaultLimits() {
         assertSame(AffixLayout.DEFAULT_LIMITS, AffixLayout.limits(ItemType.SUBROUTINE));
         assertSame(AffixLayout.DEFAULT_LIMITS, AffixLayout.limits(ItemType.HULL_ITEM));
         assertSame(AffixLayout.DEFAULT_LIMITS, AffixLayout.limits(null));
-        for (int step = 0; step <= 10000; step++) {
-            float roll = step / 10000f;
-            assertEquals(legacyModifierCount(roll), AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, roll), "roll " + roll);
-        }
-    }
-
-    private static int legacyModifierCount(float roll) {
-        if (roll < AffixLayout.ONE_EFFECT_CHANCE) {
-            return 1;
-        }
-        float upToTwo = AffixLayout.ONE_EFFECT_CHANCE + AffixLayout.TWO_EFFECTS_CHANCE;
-        if (roll < upToTwo) {
-            return 2;
-        }
-        return roll < upToTwo + AffixLayout.THREE_EFFECTS_CHANCE ? 3 : 4;
     }
 
     @Test

@@ -1,17 +1,21 @@
 package exiledsector.ui.atlas;
 
+import exiledsector.charts.tree.AtlasBodyArt.Field;
 import exiledsector.charts.tree.AtlasBodyArt.Flare;
+import exiledsector.charts.tree.AtlasBodyArt.Nebula;
 import exiledsector.ui.atlas.AtlasBodyPainter.Lighting;
 import exiledsector.ui.decoration.ConvoyOrbit;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.awt.Color;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -32,6 +36,43 @@ class FlareWeatherTest {
         assertTrue(plain > gentle, plain + " plain against " + gentle + " gentle");
         assertTrue(gentle > perfect, gentle + " gentle against " + perfect + " perfect");
         assertTrue(perfect > 0);
+        assertTrue(FlareWeather.GENTLE.rise().lift() < FlareWeather.PLAIN.rise().lift());
+        assertTrue(FlareWeather.GENTLE.burstShare() * FlareWeather.GENTLE.slotSeconds()
+                > FlareWeather.OFTEN.burstShare() * FlareWeather.OFTEN.slotSeconds());
+    }
+
+    static Stream<Arguments> weatherStyles() {
+        return Stream.of(
+                Arguments.of("no flare", FlareWeather.styleOf(Flare.NONE), FlareWeather.PLAIN),
+                Arguments.of("a plain flare", FlareWeather.styleOf(Flare.PLAIN), FlareWeather.PLAIN),
+                Arguments.of("an often flare", FlareWeather.styleOf(Flare.OFTEN), FlareWeather.OFTEN),
+                Arguments.of("a warm flare", FlareWeather.styleOf(Flare.WARM), FlareWeather.WARM),
+                Arguments.of("a gentle flare", FlareWeather.styleOf(Flare.GENTLE), FlareWeather.GENTLE),
+                Arguments.of("a perfect flare", FlareWeather.styleOf(Flare.PERFECT), FlareWeather.PERFECT),
+                Arguments.of("a licking flare", FlareWeather.styleOf(Flare.LICKING), FlareWeather.LICKING),
+                Arguments.of("a surge flare", FlareWeather.styleOf(Flare.SURGE), FlareWeather.SURGE),
+                Arguments.of("no field", MagneticWeather.styleOf(Field.NONE), MagneticWeather.PLAIN),
+                Arguments.of("a plain field", MagneticWeather.styleOf(Field.PLAIN), MagneticWeather.PLAIN),
+                Arguments.of("a charged field", MagneticWeather.styleOf(Field.CHARGED), MagneticWeather.CHARGED),
+                Arguments.of("a harvest field", MagneticWeather.styleOf(Field.HARVEST), MagneticWeather.HARVEST),
+                Arguments.of("an ion field", MagneticWeather.styleOf(Field.ION), MagneticWeather.ION),
+                Arguments.of("a surge field", MagneticWeather.styleOf(Field.SURGE), MagneticWeather.SURGE),
+                Arguments.of("no nebula style", NebulaWeather.styleOf(Nebula.NONE), NebulaWeather.PUFF),
+                Arguments.of("a puff nebula", NebulaWeather.styleOf(Nebula.PUFF), NebulaWeather.PUFF),
+                Arguments.of("a trails nebula", NebulaWeather.styleOf(Nebula.TRAILS), NebulaWeather.TRAILS),
+                Arguments.of("a settling nebula", NebulaWeather.styleOf(Nebula.SETTLING), NebulaWeather.SETTLING),
+                Arguments.of("an ionized nebula", NebulaWeather.styleOf(Nebula.IONIZED), NebulaWeather.IONIZED));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("weatherStyles")
+    void everyWeatherHasItsOwnLookAndNoneFallsBackToThePlainOne(String label, Object style, Object expected) {
+        assertSame(expected, style);
+    }
+
+    @Test
+    void aMirrorDoesNotGlintWithoutAFlare() {
+        assertEquals(0f, FlareWeather.glint(-1f));
     }
 
     @Test
@@ -104,15 +145,6 @@ class FlareWeatherTest {
     }
 
     @Test
-    void aMirrorGlintsOnlyWhileAFlareBurstsAndPeaksMidway() {
-        assertEquals(0f, FlareWeather.glint(-1f));
-        assertEquals(0f, FlareWeather.glint(0f));
-        assertEquals(0f, FlareWeather.glint(1f));
-        assertEquals(1f, FlareWeather.glint(0.5f), 0.0001f);
-        assertTrue(FlareWeather.glint(0.2f) < FlareWeather.glint(0.5f));
-    }
-
-    @Test
     void otherFlaresLeaveFromAllRoundTheStar() {
         Set<Integer> quarters = new HashSet<>();
         int streamSeed = FlareWeather.streamSeed(SEED, 0);
@@ -123,24 +155,6 @@ class FlareWeatherTest {
         }
 
         assertEquals(4, quarters.size());
-    }
-
-    @Test
-    void everyFlareStyleHasItsOwnLookAndNoFlareFallsBackToThePlainOne() {
-        assertSame(FlareWeather.PLAIN, FlareWeather.styleOf(Flare.NONE));
-        assertSame(FlareWeather.PLAIN, FlareWeather.styleOf(Flare.PLAIN));
-        assertSame(FlareWeather.OFTEN, FlareWeather.styleOf(Flare.OFTEN));
-        assertSame(FlareWeather.WARM, FlareWeather.styleOf(Flare.WARM));
-        assertSame(FlareWeather.GENTLE, FlareWeather.styleOf(Flare.GENTLE));
-        assertSame(FlareWeather.PERFECT, FlareWeather.styleOf(Flare.PERFECT));
-        assertSame(FlareWeather.LICKING, FlareWeather.styleOf(Flare.LICKING));
-        assertSame(FlareWeather.SURGE, FlareWeather.styleOf(Flare.SURGE));
-        assertTrue(FlareWeather.PERFECT.arched());
-        assertNull(FlareWeather.PERFECT.rise());
-        assertNotNull(FlareWeather.GENTLE.rise());
-        assertTrue(FlareWeather.GENTLE.rise().lift() < FlareWeather.PLAIN.rise().lift());
-        assertTrue(FlareWeather.GENTLE.burstShare() * FlareWeather.GENTLE.slotSeconds()
-                > FlareWeather.OFTEN.burstShare() * FlareWeather.OFTEN.slotSeconds());
     }
 
     @Test

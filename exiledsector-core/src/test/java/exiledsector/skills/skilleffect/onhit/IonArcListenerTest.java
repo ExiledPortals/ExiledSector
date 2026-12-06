@@ -81,7 +81,7 @@ class IonArcListenerTest {
                 anyString(), anyFloat(), any(), any());
 
         ion.modifyDamageDealt(shot, target, damage, new Vector2f(), true);
-        verify(engine).spawnEmpArcPierceShields(eq(ship), any(), eq(target), eq(target), eq(DamageType.ENERGY), eq(50f), eq(100f),
+        verify(engine).spawnEmpArcPierceShields(eq(ship), any(), eq(target), eq(target), eq(DamageType.ENERGY), eq(200f * IonArcListener.ARC_DAMAGE_FRACTION), eq(200f * IonArcListener.ARC_EMP_FRACTION),
                 anyFloat(), anyString(), anyFloat(), any(), any());
     }
 
@@ -107,7 +107,7 @@ class IonArcListenerTest {
 
         ship.getMutableStats().getDynamic().getMod(BallisticAsEnergy.KEY).modifyFlat("test", 1f);
         ion.modifyDamageDealt(shot, target, damage, new Vector2f(), true);
-        verify(engine).spawnEmpArcPierceShields(eq(ship), any(), eq(target), eq(target), eq(DamageType.ENERGY), eq(50f), eq(100f),
+        verify(engine).spawnEmpArcPierceShields(eq(ship), any(), eq(target), eq(target), eq(DamageType.ENERGY), eq(200f * IonArcListener.ARC_DAMAGE_FRACTION), eq(200f * IonArcListener.ARC_EMP_FRACTION),
                 anyFloat(), anyString(), anyFloat(), any(), any());
     }
 }

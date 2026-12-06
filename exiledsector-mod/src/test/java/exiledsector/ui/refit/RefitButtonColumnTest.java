@@ -4,10 +4,8 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ModManagerAPI;
 import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
 import com.fs.starfarer.api.campaign.SectorAPI;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
-import com.fs.starfarer.api.ui.CutStyle;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
@@ -48,6 +46,9 @@ import static org.mockito.Mockito.withSettings;
 
 class RefitButtonColumnTest {
 
+    private static final float BUILD_IN_WIDTH = 150f;
+    private static final float BUILD_IN_HEIGHT = 25f;
+
     public abstract static class ModWidget implements UIPanelAPI {
         public final List<Object> children = new ArrayList<>();
         public ButtonAPI perm;
@@ -87,8 +88,8 @@ class RefitButtonColumnTest {
         widget = mock(ModWidget.class, withSettings().useConstructor().defaultAnswer(CALLS_REAL_METHODS));
         buildIn = mock(ButtonAPI.class);
         PositionAPI buildInPosition = mock(PositionAPI.class);
-        when(buildInPosition.getWidth()).thenReturn(150f);
-        when(buildInPosition.getHeight()).thenReturn(25f);
+        when(buildInPosition.getWidth()).thenReturn(BUILD_IN_WIDTH);
+        when(buildInPosition.getHeight()).thenReturn(BUILD_IN_HEIGHT);
         when(buildIn.getPosition()).thenReturn(buildInPosition);
         widget.perm = buildIn;
         placement = mock(PositionAPI.class, Mockito.RETURNS_SELF);
@@ -147,7 +148,7 @@ class RefitButtonColumnTest {
     void theButtonSitsOneSlotBelowBuildInWithBuildInsSizeAndTheKHotkey() {
         RefitButtonColumn.attach(widget);
 
-        verify(container).createUIElement(150f, 25f, false);
+        verify(container).createUIElement(BUILD_IN_WIDTH, BUILD_IN_HEIGHT, false);
         verify(button).setShortcut(Keyboard.KEY_K, true);
         verify(placement).belowMid(buildIn, RefitButtonColumn.GAP_BELOW_BUILD_IN);
         verify(placement).setXAlignOffset(RefitButtonColumn.X_ALIGN_OFFSET);
@@ -161,18 +162,8 @@ class RefitButtonColumnTest {
 
         RefitButtonColumn.attach(widget);
 
-        verify(placement).belowMid(buildIn, 31f);
+        verify(placement).belowMid(buildIn, RefitButtonColumn.GAP_BELOW_BUILD_IN + BUILD_IN_HEIGHT + RefitButtonColumn.GAP_BELOW_BUILD_IN);
         verify(placement).setXAlignOffset(RefitButtonColumn.X_ALIGN_OFFSET);
-    }
-
-    @Test
-    void theButtonIsStyledLikeTheOtherHullModButtons() {
-        TooltipMakerAPI element = container.createUIElement(150f, 25f, false);
-        RefitButtonColumn.attach(widget);
-
-        verify(element).setButtonFontOrbitron20();
-        verify(element).addButton(any(), eq(SkillTreeRefitButton.COLUMN_BUTTON.id()), any(), any(), eq(Alignment.MID), eq(CutStyle.BOTTOM),
-                eq(150f), eq(25f), eq(0f));
     }
 
     @Test
@@ -255,7 +246,7 @@ class RefitButtonColumnTest {
     void theHullUpgradesButtonSitsRightBelowTheSkillTreeButtonWithTheLHotkey() {
         RefitButtonColumn.attach(widget);
 
-        verify(hullUpgradesContainer).createUIElement(150f, 25f, false);
+        verify(hullUpgradesContainer).createUIElement(BUILD_IN_WIDTH, BUILD_IN_HEIGHT, false);
         verify(hullUpgradesButton).setShortcut(Keyboard.KEY_L, true);
         verify(placement).belowMid(container, RefitButtonColumn.GAP_BETWEEN_BUTTONS);
     }
@@ -312,7 +303,7 @@ class RefitButtonColumnTest {
     void theCraftingBenchButtonSitsRightBelowTheHullItemsButtonWithNoHotkeyByDefault() {
         RefitButtonColumn.attach(widget);
 
-        verify(benchContainer).createUIElement(150f, 25f, false);
+        verify(benchContainer).createUIElement(BUILD_IN_WIDTH, BUILD_IN_HEIGHT, false);
         verify(benchButton, never()).setShortcut(anyInt(), anyBoolean());
         verify(placement).belowMid(hullUpgradesContainer, RefitButtonColumn.GAP_BETWEEN_BUTTONS);
     }

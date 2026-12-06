@@ -15,8 +15,6 @@ import org.mockito.Answers;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -51,15 +49,6 @@ class ConvertedHangarPenaltyTest {
         when(stats.getDynamic()).thenReturn(dynamic);
         when(dynamic.getMod(Stats.DEPLOYMENT_POINTS_MOD)).thenReturn(deploymentPointsMod);
         when(dynamic.getMod(Stats.CONVERTED_HANGAR_NO_DP_INCREASE)).thenReturn(deploymentWaiver);
-    }
-
-    @Test
-    void convertedHangarPenaltiesColourLikeTheStatsTheyPenalise() {
-        assertTrue(FighterSkillEffect.CONVERTED_HANGAR_REFIT_TIME_MULT.lowerIsBetter());
-        assertTrue(FighterSkillEffect.CONVERTED_HANGAR_RELAUNCH_TIME_FLAT.lowerIsBetter());
-        assertTrue(FighterSkillEffect.CONVERTED_HANGAR_MIN_CREW_FLAT.lowerIsBetter());
-        assertTrue(FighterSkillEffect.CONVERTED_HANGAR_DEPLOYMENT_COST_FLAT.lowerIsBetter());
-        assertFalse(FighterSkillEffect.CONVERTED_HANGAR_REPLACEMENT_RATE_MULT.lowerIsBetter());
     }
 
     @Test

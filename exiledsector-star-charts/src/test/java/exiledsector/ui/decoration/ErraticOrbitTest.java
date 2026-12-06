@@ -1,8 +1,13 @@
 package exiledsector.ui.decoration;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Random;
+import java.util.function.DoubleUnaryOperator;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,6 +16,32 @@ class ErraticOrbitTest {
 
     private static final float PLANET_RADIUS = 150f;
     private static final float STEP_SECONDS = 0.05f;
+    private static final float STAR_RADIUS = 45f;
+    private static final float CONVOY_START_DEGREES = -30f;
+
+    static Stream<Arguments> orbits() {
+        ErraticOrbit erratic = ErraticOrbit.around(PLANET_RADIUS, new Random(5), false);
+        return Stream.of(
+                Arguments.of("a convoy", (DoubleUnaryOperator) seconds -> ConvoyOrbit.xAt(STAR_RADIUS, CONVOY_START_DEGREES, (float) seconds),
+                        (DoubleUnaryOperator) seconds -> ConvoyOrbit.yAt(STAR_RADIUS, CONVOY_START_DEGREES, (float) seconds),
+                        (DoubleUnaryOperator) seconds -> ConvoyOrbit.headingDegreesAt(CONVOY_START_DEGREES, (float) seconds), 1f),
+                Arguments.of("an erratic orbit", (DoubleUnaryOperator) seconds -> erratic.xAt((float) seconds),
+                        (DoubleUnaryOperator) seconds -> erratic.yAt((float) seconds),
+                        (DoubleUnaryOperator) seconds -> erratic.headingDegreesAt((float) seconds), 2f));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("orbits")
+    void theShipFacesTheWayItIsMoving(String label, DoubleUnaryOperator x, DoubleUnaryOperator y, DoubleUnaryOperator heading, float toleranceDegrees) {
+        float step = 0.001f;
+        for (float seconds = 0.5f; seconds < 40f; seconds += 2.3f) {
+            double moveX = x.applyAsDouble(seconds + step) - x.applyAsDouble(seconds - step);
+            double moveY = y.applyAsDouble(seconds + step) - y.applyAsDouble(seconds - step);
+            float travel = (float) Math.toDegrees(Math.atan2(moveY, moveX));
+            float gap = Math.abs((((float) heading.applyAsDouble(seconds) - travel) % 360f + 540f) % 360f - 180f);
+            assertTrue(gap < toleranceDegrees, "at " + seconds + " off by " + gap);
+        }
+    }
 
     @Test
     void aShipStaysOutsideThePlanetAndWithinItsTrackWhileItsRadiusWobbles() {
@@ -51,19 +82,6 @@ class ErraticOrbitTest {
         for (float seconds = 0.5f; seconds < 30f; seconds += 1.7f) {
             float measured = (orbit.angleAt(seconds + step) - orbit.angleAt(seconds - step)) / (2f * step);
             assertEquals(orbit.angularSpeedAt(seconds), measured, 0.01f);
-        }
-    }
-
-    @Test
-    void theShipFacesTheWayItIsMoving() {
-        ErraticOrbit orbit = ErraticOrbit.around(PLANET_RADIUS, new Random(5), false);
-        float step = 0.001f;
-        for (float seconds = 0.5f; seconds < 40f; seconds += 2.3f) {
-            double moveX = orbit.xAt(seconds + step) - orbit.xAt(seconds - step);
-            double moveY = orbit.yAt(seconds + step) - orbit.yAt(seconds - step);
-            float travel = (float) Math.toDegrees(Math.atan2(moveY, moveX));
-            float gap = Math.abs(((orbit.headingDegreesAt(seconds) - travel) % 360f + 540f) % 360f - 180f);
-            assertTrue(gap < 2f, "at " + seconds + " off by " + gap);
         }
     }
 

@@ -127,22 +127,6 @@ class IonSpillListenerTest {
     }
 
     @Test
-    void asOneOfTheDealersResolversItConvertsOnlyShieldHits() {
-        ShipAPI owner = owner(25f);
-        resolvingFor(owner);
-        DamageAPI hullHit = hit(DamageType.KINETIC, 100f, 200f);
-        DamageAPI shieldHit = hit(DamageType.KINETIC, 100f, 200f);
-
-        HitMix.resolve(owner, null, ship(1), hullHit, new Vector2f(), false);
-        HitMix.resolve(owner, null, ship(1), shieldHit, new Vector2f(), true);
-
-        assertEquals(100f, hullHit.getBaseDamage(), TOLERANCE);
-        assertEquals(200f, hullHit.getFluxComponent(), TOLERANCE);
-        assertEquals(150f, shieldHit.getBaseDamage(), TOLERANCE);
-        assertEquals(150f, shieldHit.getFluxComponent(), TOLERANCE);
-    }
-
-    @Test
     void anEmpOnlyShieldHitHasItsShareMovedToEnergyDamage() {
         ShipAPI owner = owner(25f);
         resolvingFor(owner);

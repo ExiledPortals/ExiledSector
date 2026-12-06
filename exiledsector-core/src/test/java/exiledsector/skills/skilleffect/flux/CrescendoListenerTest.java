@@ -8,10 +8,11 @@ class CrescendoListenerTest {
 
     @Test
     void aStackBuildsForEveryIntervalUpToTheMaximum() {
-        assertEquals(0, CrescendoListener.stacks(4.9f));
-        assertEquals(1, CrescendoListener.stacks(CrescendoListener.SECONDS_PER_STACK));
-        assertEquals(3, CrescendoListener.stacks(17f));
-        assertEquals(CrescendoListener.MAX_STACKS, CrescendoListener.stacks(1000f));
+        float interval = CrescendoListener.SECONDS_PER_STACK;
+        assertEquals(0, CrescendoListener.stacks(interval * 0.98f));
+        assertEquals(1, CrescendoListener.stacks(interval));
+        assertEquals(3, CrescendoListener.stacks(interval * 3.4f));
+        assertEquals(CrescendoListener.MAX_STACKS, CrescendoListener.stacks(interval * (CrescendoListener.MAX_STACKS + 5)));
         assertEquals(0, CrescendoListener.stacks(-1f));
     }
 }

@@ -1,13 +1,11 @@
 package exiledsector.skills.skilleffect.logistics;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
-import exiledsector.testkit.TestStats;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -54,15 +52,6 @@ class AlwaysCountingSensorStrengthTest {
                 new float[]{30, 100, 30, 90, 80, 70, 60}, new boolean[]{true, false, true, false, false, false, false}, 5);
 
         assertEquals(60f, extra);
-    }
-
-    @Test
-    void theEffectMarksTheShipForTheFleetCalculation() {
-        MutableShipStatsAPI stats = TestStats.create();
-
-        LogisticsSkillEffect.SENSOR_STRENGTH_ALWAYS_COUNTS.apply(stats, "mod_id", 0f);
-
-        assertEquals(1f, stats.getDynamic().getMod(FleetWideEffects.SENSOR_STRENGTH_ALWAYS_COUNTS_KEY).getFlatBonus());
     }
 
     private static FleetMemberAPI member(float sensorStrength, boolean alwaysCounts, boolean mothballed) {

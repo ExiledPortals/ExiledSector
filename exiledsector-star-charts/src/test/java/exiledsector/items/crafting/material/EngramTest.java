@@ -209,11 +209,6 @@ class EngramTest {
     }
 
     @Test
-    void theStarChartsDomainOffersItsEngramsThroughTheEngramTray() {
-        assertTrue(new exiledsector.charts.StarChartsDomain().hullCraftingBenchTrays().contains(exiledsector.ui.socket.EngramTray.INSTANCE));
-    }
-
-    @Test
     void laterCraftingNeverAddsASecondModifierOfTheGrantedEffect() {
         Item item = common();
         craftingItem(REVENANT).use(item, new CraftingContext(store, definition -> true, Set.of()), new Random(5L));
@@ -320,7 +315,6 @@ class EngramTest {
     @Test
     void theCraftingItemsAreNotInTheCraftingDropTableAndReserveTheirModifiers() throws Exception {
         TestCsv.load("item", CraftingDrops.DATA_PATH, ProjectFiles.csvRows(CraftingDrops.DATA_PATH), CraftingDrops::load);
-        assertTrue(CraftingDrops.weight(Nanoswarm.AUGMENTATION.itemId()) > 0f);
         assertEquals(0f, CraftingDrops.weight(craftingItem(REVENANT).itemId()));
         assertFalse(craftingItem(REVENANT).growable());
         assertTrue(ModifierSources.isReserved(GRANTED_PREFIX));

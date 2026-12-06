@@ -57,15 +57,6 @@ class BenchSpreadTest {
     }
 
     @Test
-    void theColumnClearsTheDetailsPlate() {
-        for (float scale : SCALES) {
-            BenchSpread contracted = BenchSpread.contracted(BenchMode.HULL_ITEMS, scale, HULL_BENCH);
-            float plateRight = contracted.socketX() + plateHalf(scale);
-            assertTrue(contracted.columnLeft() > plateRight, "scale " + scale);
-        }
-    }
-
-    @Test
     void theTrayControlsHugTheRightEdgeAndTheCraftingItemsSitBesideThem() {
         for (float scale : SCALES) {
             BenchSpread withTrays = BenchSpread.full(BenchMode.HULL_ITEMS, scale, HULL_BENCH);

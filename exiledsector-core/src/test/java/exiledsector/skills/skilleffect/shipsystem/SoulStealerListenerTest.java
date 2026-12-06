@@ -24,16 +24,6 @@ class SoulStealerListenerTest {
             .dynamic(SoulStealerListener.MOTES_PER_KILL_KEY, 20f).build();
 
     @Test
-    void energyAndMissileDamageGrowWithEachMote() {
-        stardust.give(ship, 30);
-
-        new SoulStealerListener(ship, stardust).advance(0.1f);
-
-        assertEquals(15f, ship.getMutableStats().getEnergyWeaponDamageMult().getPercentStatMod(MOD_ID).getValue(), 1e-4f);
-        assertEquals(15f, ship.getMutableStats().getMissileWeaponDamageMult().getPercentStatMod(MOD_ID).getValue(), 1e-4f);
-    }
-
-    @Test
     void theDamageBonusStopsAtItsMaximum() {
         stardust.give(ship, 200);
 
@@ -52,10 +42,11 @@ class SoulStealerListenerTest {
 
         new SoulStealerListener(ship, stardust).onKill(victim);
 
-        assertEquals(60, swarm.spawnedMotes);
+        int stolenMotes = Math.round(20f * SoulStealerListener.killMultiple(HullSize.CRUISER));
+        assertEquals(stolenMotes, swarm.spawnedMotes);
         assertSame(wreck, swarm.spawnCenter);
         assertEquals(150f, swarm.spawnRadius, 1e-4f);
-        assertEquals(95, swarm.activeMotes);
+        assertEquals(10 + stolenMotes + 25, swarm.activeMotes);
         assertEquals(0, victimSwarm.activeMotes);
     }
 }

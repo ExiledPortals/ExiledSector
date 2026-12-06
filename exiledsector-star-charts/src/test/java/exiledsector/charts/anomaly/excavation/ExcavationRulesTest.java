@@ -54,7 +54,6 @@ class ExcavationRulesTest {
         assertTrue(ExcavationRules.holdsAbove(HullSize.CAPITAL_SHIP, max));
         assertFalse(ExcavationRules.holdsAbove(HullSize.DESTROYER, max));
         assertFalse(ExcavationRules.holdsAbove(HullSize.FIGHTER, max));
-        assertEquals(2, ExcavationRules.MAX_SHIP_SIZE);
         assertEquals(max, ExcavationRules.maxShipSize(ExcavationTuning.NONE));
     }
 
@@ -74,7 +73,7 @@ class ExcavationRulesTest {
         assertTrue(ExcavationRules.fitsExcavation(HullSize.CRUISER, 3));
         assertFalse(ExcavationRules.fitsExcavation(HullSize.CAPITAL_SHIP, 3));
         assertTrue(ExcavationRules.holdsAbove(HullSize.CAPITAL_SHIP, 3));
-        assertEquals(4f, ExcavationRules.guardianInhibitors(ExcavationGuardians.FIRST_CAVERN, both), 0.0001f);
+        assertEquals(ExcavationRules.INHIBITORS_PER_GUARDIAN_FLEET + 3f, ExcavationRules.guardianInhibitors(ExcavationGuardians.FIRST_CAVERN, both), 0.0001f);
     }
 
     @Test
@@ -103,12 +102,13 @@ class ExcavationRulesTest {
                 line(ChartModifier.CHART_EXCAVATION_CORRUPTED_GUARDIAN_INHIBITORS, 1f), line(ChartModifier.CHART_EXCAVATION_OPEN_SHAFT_INHIBITOR_PERCENT, 50f),
                 line(ChartModifier.CHART_EXCAVATION_INHIBITOR_PERCENT_PER_DUST, 30f));
 
-        assertEquals(1f, ExcavationRules.guardianInhibitors(ExcavationGuardians.FIRST_CAVERN, ExcavationTuning.NONE), 0.0001f);
-        assertEquals(2f, ExcavationRules.raidInhibitors(ExcavationTuning.NONE), 0.0001f);
-        assertEquals(2f, ExcavationRules.guardianInhibitors(ExcavationGuardians.FIRST_CAVERN, tuning), 0.0001f);
-        assertEquals(4f, ExcavationRules.guardianInhibitors(new ExcavationGuardians(true, false), tuning), 0.0001f);
-        assertEquals(5f, ExcavationRules.guardianInhibitors(new ExcavationGuardians(true, true), tuning), 0.0001f);
-        assertEquals(3f, ExcavationRules.raidInhibitors(tuning), 0.0001f);
+        float guardianBase = ExcavationRules.INHIBITORS_PER_GUARDIAN_FLEET;
+        assertEquals(guardianBase, ExcavationRules.guardianInhibitors(ExcavationGuardians.FIRST_CAVERN, ExcavationTuning.NONE), 0.0001f);
+        assertEquals(ExcavationRules.INHIBITORS_PER_RAID, ExcavationRules.raidInhibitors(ExcavationTuning.NONE), 0.0001f);
+        assertEquals(guardianBase + 1f, ExcavationRules.guardianInhibitors(ExcavationGuardians.FIRST_CAVERN, tuning), 0.0001f);
+        assertEquals(guardianBase + 1f + 2f, ExcavationRules.guardianInhibitors(new ExcavationGuardians(true, false), tuning), 0.0001f);
+        assertEquals(guardianBase + 1f + 2f + 1f, ExcavationRules.guardianInhibitors(new ExcavationGuardians(true, true), tuning), 0.0001f);
+        assertEquals(ExcavationRules.INHIBITORS_PER_RAID + 1f, ExcavationRules.raidInhibitors(tuning), 0.0001f);
         assertEquals(50f, ExcavationRules.inhibitorQuantityPercent(tuning, true, 0), 0.0001f);
         assertEquals(90f, ExcavationRules.inhibitorQuantityPercent(tuning, false, 3), 0.0001f);
         assertEquals(140f, ExcavationRules.inhibitorQuantityPercent(tuning, true, 3), 0.0001f);
@@ -125,8 +125,8 @@ class ExcavationRulesTest {
         assertTrue(tuning.secondCavern());
         assertEquals(base, ExcavationRules.guardianFleetSize(chartTier, ExcavationGuardians.FIRST_CAVERN, tuning), 0.0001f);
         assertEquals(base * 1.5f, ExcavationRules.guardianFleetSize(chartTier, new ExcavationGuardians(true, false), tuning), 0.0001f);
-        assertEquals(base * 1.5f, ExcavationRules.guardianFleetSize(chartTier, ExcavationGuardians.FIRST_CAVERN.asCorrupted(), tuning), 0.0001f);
-        assertEquals(base * 2.25f, ExcavationRules.guardianFleetSize(chartTier, new ExcavationGuardians(true, true), tuning), 0.0001f);
+        assertEquals(base * ExcavationRules.CORRUPTED_SIZE_MULT, ExcavationRules.guardianFleetSize(chartTier, ExcavationGuardians.FIRST_CAVERN.asCorrupted(), tuning), 0.0001f);
+        assertEquals(base * 1.5f * ExcavationRules.CORRUPTED_SIZE_MULT, ExcavationRules.guardianFleetSize(chartTier, new ExcavationGuardians(true, true), tuning), 0.0001f);
         assertEquals(ExcavationRules.strengthBonus(base, false) + ExcavationRules.CORRUPTED_STRENGTH_BONUS_PERCENT,
                 ExcavationRules.strengthBonus(base, true));
     }
@@ -162,12 +162,9 @@ class ExcavationRulesTest {
     }
 
     @Test
-    void theTuningLinesAddSitesAndRaiseTheSiteQuantity() {
-        ChartGenContext context = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_EXTRA_EXCAVATION_SITES, 2f),
-                new ChartGenContext.AppliedEffect(ChartModifier.CHART_EXTRA_EXCAVATION_SITES, 1f),
-                new ChartGenContext.AppliedEffect(ChartModifier.CHART_EXCAVATION_LOOT_QUANTITY_PERCENT, 50f)));
+    void theSiteQuantityLineRaisesTheSiteQuantity() {
+        ChartGenContext context = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_EXCAVATION_LOOT_QUANTITY_PERCENT, 50f)));
 
-        assertEquals(3, Math.round(context.anomalyPercent(ExcavationSites.EXTRA_KEY)));
         assertEquals(1.5f, ExcavationLoot.quantityMult(new ChartLootContext(context, ChartTiers.LOWEST_TIER), 0f), 0.0001f);
         assertEquals(1f, ExcavationLoot.quantityMult(ChartLootContext.of(null), 0f), 0.0001f);
         assertEquals(1f, ExcavationLoot.quantityMult(new ChartLootContext(null, ChartTiers.LOWEST_TIER), 0f), 0.0001f);
@@ -177,8 +174,6 @@ class ExcavationRulesTest {
     void shaftsDropTagInhibitorsScaledByTheirShareAndTheSiteQuantity() throws Exception {
         ChartGenContext context = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_EXCAVATION_LOOT_QUANTITY_PERCENT, 100f)));
         float perShaft = ExcavationRules.INHIBITORS_PER_RAID;
-        assertEquals(2f, perShaft, 0.0001f);
-        assertEquals(1f, ExcavationRules.INHIBITORS_PER_GUARDIAN_FLEET, 0.0001f);
         ChartLootContext boosted = new ChartLootContext(context, ChartTiers.LOWEST_TIER);
         assertEquals(perShaft, ExcavationLoot.expectedInhibitors(ExcavationRules.INHIBITORS_PER_RAID, boosted, 0f, 0.5f), 0.0001f);
         assertEquals(perShaft * 0.5f, ExcavationLoot.expectedInhibitors(ExcavationRules.INHIBITORS_PER_RAID, ChartLootContext.of(null), 0f, 0.5f),
@@ -213,7 +208,7 @@ class ExcavationRulesTest {
 
         assertEquals(3f, ExcavationLoot.quantityMult(loot, 0f), 0.0001f);
         assertEquals(3.5f, ExcavationLoot.quantityMult(loot, 50f), 0.0001f);
-        assertEquals(6f, ExcavationLoot.expectedInhibitors(ExcavationRules.INHIBITORS_PER_RAID, loot, 0f, 1f), 0.0001f);
+        assertEquals(ExcavationRules.INHIBITORS_PER_RAID * 3f, ExcavationLoot.expectedInhibitors(ExcavationRules.INHIBITORS_PER_RAID, loot, 0f, 1f), 0.0001f);
     }
 
     @Test
@@ -244,6 +239,5 @@ class ExcavationRulesTest {
             assertEquals(ChartContentPlanner.overflowStrength(bossSize * ExcavationRules.BOSS_SIZE_SHARE, ChartContentPlanner.BOSS_SIZE_CAP),
                     ExcavationRules.strengthBonus(ExcavationRules.fleetSize(chartTier), false), "tier " + tier);
         }
-        assertEquals(0.8f, ExcavationRules.BOSS_SIZE_SHARE, 0.0001f);
     }
 }

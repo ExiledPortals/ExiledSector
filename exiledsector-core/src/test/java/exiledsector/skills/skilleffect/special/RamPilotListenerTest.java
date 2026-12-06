@@ -14,12 +14,10 @@ import com.fs.starfarer.api.combat.ShipwideAIFlags.AIFlags;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.testkit.TestGame;
-import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
@@ -27,7 +25,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -97,17 +94,6 @@ class RamPilotListenerTest {
         when(segment.getP1()).thenReturn(start);
         when(segment.getP2()).thenReturn(end);
         return segment;
-    }
-
-    @Test
-    void theNodeAttachesTheRamPilot() {
-        ShipAPI ship = TestShip.ship().build();
-
-        SpecialSkillEffect.RAM_BIGGEST_ENEMY.applyAfterShipCreation(ship, "mod_id", 0f);
-
-        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
-        verify(ship).addListener(captor.capture());
-        assertInstanceOf(RamPilotListener.class, captor.getValue());
     }
 
     @Test

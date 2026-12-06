@@ -72,19 +72,6 @@ class ArmorCellsTest {
     }
 
     @Test
-    void aFreshTallyStartsAFreshCap() {
-        float[][] cells = {{0f, 0f}};
-        ArmorGridAPI armorGrid = grid(100f, cells);
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getArmorGrid()).thenReturn(armorGrid);
-        DeploymentRepairTally firstDeployment = new DeploymentRepairTally();
-        ArmorCells.repairWithinCap(ship, firstDeployment, 20f, 15f);
-
-        assertEquals(30f, ArmorCells.repairWithinCap(ship, new DeploymentRepairTally(), 20f, 15f), 0.001f);
-        assertArrayEquals(new float[]{30f, 30f}, cells[0], 0.001f);
-    }
-
-    @Test
     void withoutABudgetEveryCellRepairsItsFullShare() {
         float[][] cells = {{0f, 95f, 120f}};
 

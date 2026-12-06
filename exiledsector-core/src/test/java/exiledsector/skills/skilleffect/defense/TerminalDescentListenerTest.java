@@ -26,12 +26,15 @@ class TerminalDescentListenerTest {
     }
 
     @Test
-    void terminalDescentEntersBelowAQuarterHullAndLeavesOnlyAboveFortyPercent() {
-        assertFalse(TerminalDescentListener.nextDescentState(false, 0.3f));
-        assertTrue(TerminalDescentListener.nextDescentState(false, 0.2f));
-        assertTrue(TerminalDescentListener.nextDescentState(true, 0.35f));
-        assertTrue(TerminalDescentListener.nextDescentState(true, 0.4f));
-        assertFalse(TerminalDescentListener.nextDescentState(true, 0.41f));
+    void terminalDescentEntersBelowTheEntryHullLevelAndLeavesOnlyAboveTheHigherExitLevel() {
+        float enter = TerminalDescentListener.ENTER_BELOW_HULL_FRACTION;
+        float leave = TerminalDescentListener.LEAVE_ABOVE_HULL_FRACTION;
+        float between = (enter + leave) / 2f;
+        assertFalse(TerminalDescentListener.nextDescentState(false, between));
+        assertTrue(TerminalDescentListener.nextDescentState(false, enter - 0.05f));
+        assertTrue(TerminalDescentListener.nextDescentState(true, between));
+        assertTrue(TerminalDescentListener.nextDescentState(true, leave));
+        assertFalse(TerminalDescentListener.nextDescentState(true, leave + 0.01f));
     }
 
     @Test

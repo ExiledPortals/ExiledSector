@@ -61,8 +61,15 @@ class HullUpgradeModuleShareTest {
 
         Map<SkillEffect, Float> moduleTotals = HullUpgradeEffectSource.moduleTotals(parent, HullSize.CRUISER, HullSize.CRUISER);
 
-        assertEquals(2f, moduleTotals.get(SkillEffect.byName("HULL_MULT")), 1e-4f);
+        float addedOnTopOfTheTree = steppedHullMult(6f) - steppedHullMult(3f);
+        assertTrue(addedOnTopOfTheTree > 0f);
+        assertEquals(addedOnTopOfTheTree, moduleTotals.get(SkillEffect.byName("HULL_MULT")), 1e-4f);
         assertFalse(moduleTotals.containsKey(SkillEffect.byName("LOW_TECH_AFFINITY_FLAT")));
+    }
+
+    private static float steppedHullMult(float lowTechAffinity) {
+        return AffinitySteps.bonuses(Map.of(SkillEffect.byName("LOW_TECH_AFFINITY_FLAT"), lowTechAffinity)).stream()
+                .filter(bonus -> bonus.effect() == SkillEffect.byName("HULL_MULT")).map(SkillTypeEffect::magnitude).reduce(0f, Float::sum);
     }
 
     @Test
@@ -98,7 +105,7 @@ class HullUpgradeModuleShareTest {
         Map<SkillEffect, Float> moduleTotals = HullUpgradeEffectSource.ownModuleTotals(moduleItems, StatBaseline.NONE, DiminishingReturns.OFF);
 
         assertEquals(20f, moduleTotals.get(SkillEffect.byName("HULL_PERCENT")), 1e-4f);
-        assertEquals(2f, moduleTotals.get(SkillEffect.byName("HULL_MULT")), 1e-4f);
+        assertEquals(steppedHullMult(5f), moduleTotals.get(SkillEffect.byName("HULL_MULT")), 1e-4f);
         assertFalse(moduleTotals.containsKey(SkillEffect.byName("VENT_RATE_PERCENT")));
         assertFalse(moduleTotals.containsKey(SkillEffect.byName("LOW_TECH_AFFINITY_FLAT")));
     }

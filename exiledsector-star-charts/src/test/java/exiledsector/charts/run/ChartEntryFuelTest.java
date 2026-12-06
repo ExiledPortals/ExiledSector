@@ -16,10 +16,11 @@ import static org.mockito.Mockito.when;
 class ChartEntryFuelTest {
 
     @Test
-    void costStartsAtAThousandAndRisesAHundredPerTier() {
-        assertEquals(1000, ChartEntryFuel.cost(ChartTiers.LOWEST_TIER));
-        assertEquals(1100, ChartEntryFuel.cost(ChartTiers.LOWEST_TIER + 1));
-        assertEquals(2500, ChartEntryFuel.cost(ChartTiers.HIGHEST_TIER));
+    void costStartsAtTheLowestTiersFuelAndRisesByTheSameAmountPerTier() {
+        assertEquals(ChartEntryFuel.LOWEST_TIER_FUEL, ChartEntryFuel.cost(ChartTiers.LOWEST_TIER));
+        assertEquals(ChartEntryFuel.LOWEST_TIER_FUEL + ChartEntryFuel.FUEL_PER_TIER, ChartEntryFuel.cost(ChartTiers.LOWEST_TIER + 1));
+        assertEquals(ChartEntryFuel.LOWEST_TIER_FUEL + (ChartTiers.HIGHEST_TIER - ChartTiers.LOWEST_TIER) * ChartEntryFuel.FUEL_PER_TIER,
+                ChartEntryFuel.cost(ChartTiers.HIGHEST_TIER));
     }
 
     @Test

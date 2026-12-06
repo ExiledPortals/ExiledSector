@@ -32,8 +32,6 @@ class ChartBossesTest {
         Definition station = ChartBosses.definition(ChartBossType.STATION);
         assertTrue(station.fleetShare() > 0f && station.fleetShare() < 1f);
         assertEquals(1f, ChartBosses.definition(ChartBossType.FLEET).fleetShare());
-        assertEquals(List.of("station1_hightech_Standard"), variants(ChartBosses.stationsFor("tritachyon", 3)));
-        assertEquals(List.of("station3_midline_Standard"), variants(ChartBosses.stationsFor("independent", 12)));
         for (int tier = ChartTiers.LOWEST_TIER; tier <= ChartTiers.HIGHEST_DROP_TIER; tier++) {
             for (String factionId : List.of("pirates", "independent", "some_mod_faction")) {
                 assertFalse(ChartBosses.stationsFor(factionId, tier).isEmpty(), factionId + " at tier " + tier);
@@ -115,15 +113,10 @@ class ChartBossesTest {
     }
 
     @Test
-    void everyBossTypeHasATableKeyAndAnObjectiveDescriptionInEveryCatalogue() throws Exception {
+    void everyBossTypeRoundTripsThroughItsTableKey() {
         for (ChartBossType type : ChartBossType.values()) {
             assertEquals(type, ChartBossType.byKey(type.key()));
             assertEquals(type, ChartBossType.parse(type.name()));
-            for (String catalogue : List.of("en.json", "zh_CN.json")) {
-                String text = Files.readString(ProjectFiles.projectRoot().resolve("data/strings/exiledSector/starCharts/" + catalogue),
-                        StandardCharsets.UTF_8);
-                assertTrue(text.contains("\"chart.objective.boss." + type.key() + ".description\""), type + " in " + catalogue);
-            }
         }
         assertEquals(ChartBossType.FLEET, ChartBossType.parse(null));
     }

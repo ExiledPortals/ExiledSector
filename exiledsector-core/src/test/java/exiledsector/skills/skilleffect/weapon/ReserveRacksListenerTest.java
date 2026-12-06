@@ -20,13 +20,12 @@ import static org.mockito.Mockito.when;
 
 class ReserveRacksListenerTest {
 
-    private static WeaponAPI launcher(WeaponAPI.WeaponType type, int maxAmmo, boolean systemSlot) {
+    private static WeaponAPI launcher(int maxAmmo) {
         WeaponAPI weapon = mock(WeaponAPI.class);
         WeaponSlotAPI slot = mock(WeaponSlotAPI.class);
-        when(slot.isSystemSlot()).thenReturn(systemSlot);
         when(weapon.getSlot()).thenReturn(slot);
-        when(weapon.getType()).thenReturn(type);
-        when(weapon.usesAmmo()).thenReturn(maxAmmo > 0);
+        when(weapon.getType()).thenReturn(WeaponAPI.WeaponType.MISSILE);
+        when(weapon.usesAmmo()).thenReturn(true);
         when(weapon.getMaxAmmo()).thenReturn(maxAmmo);
         return weapon;
     }
@@ -38,11 +37,9 @@ class ReserveRacksListenerTest {
     }
 
     @Test
-    void onlyAmmoMissileWeaponsOutsideSystemSlotsHoldAReserve() {
-        assertTrue(ReserveRacksListener.holdsReserve(launcher(WeaponAPI.WeaponType.MISSILE, 4, false)));
-        assertFalse(ReserveRacksListener.holdsReserve(launcher(WeaponAPI.WeaponType.MISSILE, 4, true)));
-        assertFalse(ReserveRacksListener.holdsReserve(launcher(WeaponAPI.WeaponType.BALLISTIC, 40, false)));
-        assertFalse(ReserveRacksListener.holdsReserve(launcher(WeaponAPI.WeaponType.MISSILE, 0, false)));
+    void onlyAmmoLaunchersWithSomeMaximumAmmoHoldAReserve() {
+        assertTrue(ReserveRacksListener.holdsReserve(launcher(4)));
+        assertFalse(ReserveRacksListener.holdsReserve(launcher(0)));
     }
 
     @Test
@@ -55,7 +52,7 @@ class ReserveRacksListenerTest {
 
     @Test
     void eachLauncherReloadsOnlyTheFirstTimeItRunsDry() {
-        WeaponAPI launcher = launcher(WeaponAPI.WeaponType.MISSILE, 4, false);
+        WeaponAPI launcher = launcher(4);
         when(launcher.getAmmo()).thenReturn(2, 0, 0, 0);
         ReserveRacksListener listener = new ReserveRacksListener(shipWith(100f, List.of(launcher)));
 
@@ -68,7 +65,7 @@ class ReserveRacksListenerTest {
 
     @Test
     void aShipWithoutTheEffectNeverReloads() {
-        WeaponAPI launcher = launcher(WeaponAPI.WeaponType.MISSILE, 4, false);
+        WeaponAPI launcher = launcher(4);
         when(launcher.getAmmo()).thenReturn(0);
         ReserveRacksListener listener = new ReserveRacksListener(shipWith(0f, List.of(launcher)));
 

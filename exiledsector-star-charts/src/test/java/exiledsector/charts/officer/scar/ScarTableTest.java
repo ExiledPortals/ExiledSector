@@ -17,23 +17,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ScarTableTest {
 
-    private static final int SHIPPED_SCARS = 49;
-
     @Test
     void theShippedTableLoadsEveryScar() throws Exception {
         ScarFixtures.loadShipped();
-        assertEquals(SHIPPED_SCARS, ScarTable.rows().size());
         assertTrue(ScarTable.exists(ScarTable.FALLBACK_SCAR_ID));
         assertNull(ScarTable.row(ScarTable.FALLBACK_SCAR_ID).detector());
     }
 
     @Test
     void rowsKeepTheTableOrder() throws Exception {
-        ScarFixtures.loadShipped();
-        List<ScarRow> rows = ScarTable.rows();
-        assertEquals("flak_scarred", rows.get(0).id());
-        assertEquals("torpedo_burned", rows.get(1).id());
-        assertEquals(ScarTable.FALLBACK_SCAR_ID, rows.get(rows.size() - 1).id());
+        ScarFixtures.load(new JSONArray()
+                .put(new JSONObject().put("id", "second_by_name"))
+                .put(new JSONObject().put("id", "first_by_name"))
+                .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID)));
+        assertEquals(List.of("second_by_name", "first_by_name", ScarTable.FALLBACK_SCAR_ID), ScarTable.rows().stream().map(ScarRow::id).toList());
     }
 
     @Test
@@ -90,7 +87,9 @@ class ScarTableTest {
 
     @Test
     void theRandomDModEntryIsNotAnId() throws Exception {
-        ScarFixtures.loadShipped();
-        assertEquals(List.of("faulty_auto"), ScarTable.row("core_hunter").dModIds());
+        ScarFixtures.load(new JSONArray()
+                .put(new JSONObject().put("id", "picky").put("dmods", "faulty_auto; random"))
+                .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID)));
+        assertEquals(List.of("faulty_auto"), ScarTable.row("picky").dModIds());
     }
 }

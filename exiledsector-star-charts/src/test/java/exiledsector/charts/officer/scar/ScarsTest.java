@@ -10,6 +10,8 @@ import exiledsector.charts.officer.scar.ScarEvidence.FiredAs;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestMember;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -18,8 +20,6 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -73,11 +73,14 @@ class ScarsTest {
     }
 
     @Test
-    void publishedEvidenceIsTakenOnce() {
+    void publishedEvidenceIsTakenOnce() throws Exception {
+        ScarFixtures.load(new JSONArray()
+                .put(new JSONObject().put("id", "energy_scar").put("detector", "energy_share").put("threshold", "0.4"))
+                .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID)));
         ScarEvidence evidence = new ScarEvidence();
         evidence.addFired(1000f, EnumSet.of(FiredAs.PROJECTILE, FiredAs.ENERGY));
         ScarBattleResults.publish("flagship-id", evidence);
-        assertEquals("sun_scorched", Scars.pickAfterBattle("flagship-id", Map.of(), ScarFixtures.SHIELDED_WARSHIP));
+        assertEquals("energy_scar", Scars.pickAfterBattle("flagship-id", Map.of(), ScarFixtures.SHIELDED_WARSHIP));
         assertEquals(ScarTable.FALLBACK_SCAR_ID, Scars.pickAfterBattle("flagship-id", Map.of(), ScarFixtures.SHIELDED_WARSHIP));
     }
 
@@ -137,14 +140,15 @@ class ScarsTest {
     }
 
     @Test
-    void scarsWithEffectsLeaveOutTheFallbackAndThoseWithNothingForTheHull() {
-        List<String> shielded = Scars.withEffectsOn(ScarFixtures.SHIELDED_WARSHIP);
+    void scarsWithEffectsLeaveOutTheFallbackAndThoseWithNothingForTheHull() throws Exception {
+        ScarFixtures.load(new JSONArray()
+                .put(new JSONObject().put("id", "fitting").put("effects", "shields:SCAR_SHIELD_DAMAGE_TAKEN_PERCENT:-3"))
+                .put(new JSONObject().put("id", "effectless"))
+                .put(new JSONObject().put("id", "unfitting").put("effects", "no_shields:SCAR_KINETIC_DAMAGE_TAKEN_PERCENT:-3"))
+                .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID).put("effects", "any:SCAR_HULL_PERCENT:1")));
 
-        assertFalse(shielded.contains(ScarTable.FALLBACK_SCAR_ID));
-        assertFalse(shielded.contains("humbled"));
-        assertTrue(shielded.contains("flak_scarred"));
-        assertTrue(shielded.stream().allMatch(scarId -> !ScarTable.row(scarId).fittingEffects(ScarFixtures.SHIELDED_WARSHIP).isEmpty()));
-        assertTrue(Scars.withEffectsOn(null).containsAll(shielded));
+        assertEquals(List.of("fitting"), Scars.withEffectsOn(ScarFixtures.SHIELDED_WARSHIP));
+        assertEquals(List.of("fitting", "unfitting"), Scars.withEffectsOn(null));
     }
 
     private FleetMemberAPI memberOf(FleetMemberAPI member) {

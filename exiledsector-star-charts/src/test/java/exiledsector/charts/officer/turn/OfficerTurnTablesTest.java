@@ -18,10 +18,7 @@ class OfficerTurnTablesTest {
         assertEquals(List.of(), OfficerTurnTables.registerRules(ChartTables.csvRows(OfficerTurnTables.RULES_PATH)));
         assertEquals(List.of(), OfficerTurnTables.registerIntents(ChartTables.csvRows(OfficerTurnTables.INTENTS_PATH)));
 
-        TurnRules rules = OfficerTurnTables.rules();
-        assertEquals(OfficerTurnTables.DEFAULTS, rules.withIntentWeights(Map.of()));
-        assertEquals(9f, rules.intentWeight("admiral", "reckless", IntentKind.CHALLENGE));
-        assertEquals(2f, rules.intentWeight("lieutenant", "steady", IntentKind.DEFEND));
+        assertEquals(OfficerTurnTables.DEFAULTS, OfficerTurnTables.rules().withIntentWeights(Map.of()));
     }
 
     @Test

@@ -9,6 +9,7 @@ import exiledsector.loot.FleetLoss;
 import exiledsector.loot.FleetLootRules;
 import exiledsector.loot.LootCurve;
 import exiledsector.loot.LootMultipliers;
+import exiledsector.skills.IntegratedNodes;
 import exiledsector.skills.LogisticsNodes;
 import exiledsector.skills.ShipSkillData;
 import org.junit.jupiter.api.Test;
@@ -74,9 +75,10 @@ class SkillTreeSchematicTest {
     void aDeintegrationSchematicRemovesEveryIntegrationAndRefundsWhatTheyCost() {
         CargoAPI cargo = cargoHolding(1f);
         ShipSkillData shipData = withIntegrations("a_1", "b_1", "c_1");
-        assertEquals(7, DeintegrationSchematic.refundFor(shipData));
+        int refund = IntegratedNodes.costOfLast(3, 3);
+        assertEquals(refund, DeintegrationSchematic.refundFor(shipData));
 
-        assertEquals(7, DeintegrationSchematic.useOn(cargo, shipData));
+        assertEquals(refund, DeintegrationSchematic.useOn(cargo, shipData));
 
         verify(cargo).removeItems(CargoAPI.CargoItemType.SPECIAL, DeintegrationSchematic.INSTANCE.toSpecialItem(), 1f);
         assertEquals(Set.of(), shipData.getIntegratedNodeIds());
@@ -98,9 +100,8 @@ class SkillTreeSchematicTest {
     }
 
     @Test
-    void siteFindsMatchTheMilitaryRefitSchematicShare() {
-        assertEquals(0.1f, SkillTreeSchematicDrops.matchedTierShare(), 1e-6f);
-        assertEquals(0.05f, SkillTreeSchematicDrops.siteFindChance(0.5f, 1f), 1e-6f);
+    void siteFindsScaleTheChanceByTheMatchedRefitSchematicShare() {
+        assertEquals(0.5f * SkillTreeSchematicDrops.matchedTierShare(), SkillTreeSchematicDrops.siteFindChance(0.5f, 1f), 1e-6f);
     }
 
     @Test

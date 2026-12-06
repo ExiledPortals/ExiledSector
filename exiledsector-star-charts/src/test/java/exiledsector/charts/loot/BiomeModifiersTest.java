@@ -1,7 +1,5 @@
 package exiledsector.charts.loot;
 
-import exiledsector.charts.ChartTables;
-import exiledsector.i18n.RealCatalogue;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
@@ -17,12 +15,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
@@ -175,23 +169,6 @@ class BiomeModifiersTest {
 
         assertEquals(RIFT, BiomeModifiers.biomeOf(Item.create("rift", BRIDGE, seed, BiomeModifiers.onDrop(plain, RIFT).explicits())));
         assertNull(BiomeModifiers.biomeOf(Item.create("plain", BRIDGE, seed, plain.explicits())));
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"en", "zh_CN"})
-    void everyBiomeWithModifiersHasAOneWordHeader(String language) throws Exception {
-        Map<String, String> catalogue = RealCatalogue.entries(language);
-        JSONArray rows = ChartTables.csvRows(BiomeModifiers.PATH);
-        List<String> problems = new ArrayList<>();
-        for (int index = 0; index < rows.length(); index++) {
-            String headerKey = BiomeModifiers.headerKey(rows.getJSONObject(index).getString("biome"));
-            String header = catalogue.get(headerKey);
-            if (header == null || header.replaceAll("<[^>]+>", "").isBlank() || header.replaceAll("<[^>]+>", "").contains(" ")) {
-                problems.add(headerKey + " = " + header);
-            }
-        }
-
-        assertEquals(List.of(), problems);
     }
 
     @Test

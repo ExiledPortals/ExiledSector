@@ -51,19 +51,6 @@ final class AtlasTreeFixtures {
         }
     }
 
-    static boolean followsTheStarRing(AtlasTreeBodies bodies, AtlasTreeBodies.Link link) {
-        AtlasTreeBodies.Body star = bodies.star();
-        AtlasTreeBodies.Body first = bodies.bodies().get(link.first());
-        double ring = Math.hypot(first.x() - star.x(), first.y() - star.y());
-        AtlasLinkPath path = link.path();
-        for (int point = 0; point < path.size(); point++) {
-            if (Math.abs(Math.hypot(path.x(point) - star.x(), path.y(point) - star.y()) - ring) > 0.01) {
-                return false;
-            }
-        }
-        return path.size() > 2;
-    }
-
     static AtlasTreeData parse(String typesJson, String treeJson) {
         try {
             return AtlasTreeData.parse(new JSONObject(typesJson), new JSONObject(treeJson), null);

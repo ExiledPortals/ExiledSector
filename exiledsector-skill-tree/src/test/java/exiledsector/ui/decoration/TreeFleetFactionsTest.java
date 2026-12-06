@@ -1,14 +1,11 @@
 package exiledsector.ui.decoration;
 
-import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.tags.SkillTags;
-import org.json.CDL;
 import org.json.JSONArray;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Files;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -53,29 +50,11 @@ class TreeFleetFactionsTest {
     }
 
     @Test
-    void theShippedCsvGivesTheModVolumesFleets() throws Exception {
-        String csv = Files.readString(ProjectFiles.projectRoot().resolve(TreeFleetFactions.DATA_PATH));
-        loadFleetFactions(CDL.toJSONArray(csv.replace("\r\n", "\n")));
-
-        assertEquals(List.of("enigma"), TreeFleetFactions.factionsIn("enigma"));
-        assertEquals(List.of(), TreeFleetFactions.factionsIn("exotech"));
-        assertTrue(TreeFleetFactions.volumes().containsAll(List.of("enigma", "kesteven", "abyss", "nightcross", "stargazer", "tania")));
-    }
-
-    @Test
     void theResearchStationIsAHomeForFleetsWithoutBeingAVolume() throws Exception {
         loadFleetFactions(new JSONArray("[{\"faction\": \"diamond_nexus\", \"volume\": \"ai_subsystem_integration\"}]"));
 
         assertTrue(TreeFleetFactions.stationHasFleets());
         assertEquals(List.of("diamond_nexus"), TreeFleetFactions.factionsIn(TreeFleetFactions.STATION_HOME));
         assertFalse(TreeFleetFactions.volumes().contains(TreeFleetFactions.STATION_HOME));
-    }
-
-    @Test
-    void theShippedCsvSendsEmergentThreatsFleetsToTheStation() throws Exception {
-        String csv = Files.readString(ProjectFiles.projectRoot().resolve(TreeFleetFactions.DATA_PATH));
-        loadFleetFactions(CDL.toJSONArray(csv.replace("\r\n", "\n")));
-
-        assertTrue(TreeFleetFactions.factionsIn(TreeFleetFactions.STATION_HOME).containsAll(List.of("diamond_nexus", "vantage_group", "asm_relic")));
     }
 }

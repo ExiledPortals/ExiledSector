@@ -174,17 +174,4 @@ class CraftingInhibitorTest {
             assertEquals(inhibitor.tier(), MaterialItems.tier(inhibitor.itemId()));
         }
     }
-
-    @Test
-    void slotInhibitorsAreUniqueAndTagInhibitorsCommonOrRare() {
-        assertEquals(MaterialTier.UNIQUE, CraftingInhibitor.PREFIX.tier());
-        assertEquals(MaterialTier.UNIQUE, CraftingInhibitor.SUFFIX.tier());
-        for (CraftingInhibitor inhibitor : List.of(CraftingInhibitor.BEAM, CraftingInhibitor.NON_BEAM_ENERGY, CraftingInhibitor.BALLISTIC,
-                CraftingInhibitor.MISSILE)) {
-            assertEquals(MaterialTier.COMMON, inhibitor.tier(), inhibitor.name());
-        }
-        for (CraftingInhibitor inhibitor : List.of(CraftingInhibitor.SHIELD, CraftingInhibitor.ARMOUR, CraftingInhibitor.PHASE)) {
-            assertEquals(MaterialTier.RARE, inhibitor.tier(), inhibitor.name());
-        }
-    }
 }

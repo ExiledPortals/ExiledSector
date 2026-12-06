@@ -1,12 +1,10 @@
 package exiledsector.charts.atlas;
 
-import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.DenseNebula;
 import exiledsector.charts.anomaly.MagneticStorm;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,19 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class AtlasChanceLineTest {
 
     private static final float TOLERANCE = 0.0001f;
-
-    private static AtlasRules shippedRules() throws Exception {
-        ChartTables.loadShipped();
-        ChartTables.loadFeatures();
-        ChartTables.loadAnomalies();
-        assertEquals(0, TestAtlasData.load(Map.of(AtlasData.ANOMALY_CHANCES_PATH, ChartTables.csvRows(AtlasData.ANOMALY_CHANCES_PATH)))
-                .getOrDefault(AtlasData.ANOMALY_CHANCES_PATH, 0));
-        return AtlasData.rules();
-    }
-
-    private static AtlasAnomalyCandidate candidate(AtlasRules rules, String anomalyId) {
-        return rules.anomalies().stream().filter(candidate -> candidate.id().equals(anomalyId)).findFirst().orElseThrow();
-    }
 
     @Test
     void theDenseNebulaChanceLineCountsOnlyForTheNebula() {
@@ -58,22 +43,5 @@ class AtlasChanceLineTest {
         assertEquals(shared, sharing.chanceRule(shared, AtlasEffects.NONE));
         assertEquals(own, owning.chanceRule(shared, AtlasEffects.NONE));
         assertEquals(shared, other.chanceRule(shared, eight));
-    }
-
-    @Test
-    void theAtlasRaisesOnlyTheDenseNebulasChance() throws Exception {
-        AtlasRules rules = shippedRules();
-        AtlasEffects eight = AtlasEffects.of(List.of(new AtlasEffects.Line(AtlasModifier.ATLAS_DENSE_NEBULA_CHANCE_PERCENT, 8f)));
-
-        AtlasAnomalyChance plainNebula = candidate(rules, DenseNebula.ANOMALY_ID).chanceRule(rules.anomalyRule());
-        AtlasAnomalyChance raisedNebula = candidate(rules, DenseNebula.ANOMALY_ID).chanceRule(rules.anomalyRule(), eight);
-
-        assertEquals(plainNebula.chanceAt(0f) * 1.08f, raisedNebula.chanceAt(0f), TOLERANCE);
-        assertEquals(plainNebula.chanceAt(1000f) * 1.08f, raisedNebula.chanceAt(1000f), TOLERANCE);
-        for (AtlasAnomalyCandidate candidate : rules.anomalies()) {
-            if (!candidate.id().equals(DenseNebula.ANOMALY_ID)) {
-                assertEquals(candidate.chanceRule(rules.anomalyRule()), candidate.chanceRule(rules.anomalyRule(), eight), candidate.id());
-            }
-        }
     }
 }

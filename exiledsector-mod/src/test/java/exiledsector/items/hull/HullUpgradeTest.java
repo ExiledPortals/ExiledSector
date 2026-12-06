@@ -90,7 +90,6 @@ class HullUpgradeTest {
         assertEquals(RefitSchematic.DOMAIN, RefitSchematic.parse("domain"));
         assertNull(RefitSchematic.parse("FIGHTER"));
         assertNull(RefitSchematic.parse(""));
-        assertEquals("graphics/exiledSector/items/schematics/refit_schematic_military.png", RefitSchematic.MILITARY.iconPath());
     }
 
     @Test

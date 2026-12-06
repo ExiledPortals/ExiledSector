@@ -44,8 +44,9 @@ class CyberwarfareCycleTest {
     void onlyTheTakenOverSotfAttacksReadSotfsCooldownAndPenetrationStats() {
         ShipAPI ship = ship(0.5f, 1.3f);
 
-        assertEquals(35f, new CyberwarfareCycle(CyberwarfareAttack.MAKESHIFT_SUITE, ship, 0f).cooldown(ship, 0f), 1e-6f);
-        assertEquals(17.5f, new CyberwarfareCycle(CyberwarfareAttack.SHIP_INTRUSION, ship, 0f).cooldown(ship, 0f), 1e-6f);
+        assertEquals(CyberwarfareAttack.MAKESHIFT_SUITE.baseCooldownSeconds(),
+                new CyberwarfareCycle(CyberwarfareAttack.MAKESHIFT_SUITE, ship, 0f).cooldown(ship, 0f), 1e-6f);
+        assertEquals(CyberwarfareAttack.SHIP_INTRUSION.baseCooldownSeconds() * 0.5f, new CyberwarfareCycle(CyberwarfareAttack.SHIP_INTRUSION, ship, 0f).cooldown(ship, 0f), 1e-6f);
         assertEquals(1f, new CyberwarfareCycle(CyberwarfareAttack.MAKESHIFT_SUITE, ship, 0f).penetration(ship), 1e-6f);
         assertEquals(1.3f, new CyberwarfareCycle(CyberwarfareAttack.SHIP_INTRUSION, ship, 0f).penetration(ship), 1e-6f);
     }
@@ -54,8 +55,9 @@ class CyberwarfareCycleTest {
     void reducedIntrusionCooldownLeavesFighterOverrideAlone() {
         ShipAPI ship = ship(1f);
 
-        assertEquals(28f, new CyberwarfareCycle(CyberwarfareAttack.SHIP_INTRUSION, ship, 20f).cooldown(ship, 20f), 1e-6f);
-        assertEquals(15f, new CyberwarfareCycle(CyberwarfareAttack.FIGHTER_OVERRIDE, ship, 20f).cooldown(ship, 20f), 1e-6f);
+        assertEquals(CyberwarfareAttack.SHIP_INTRUSION.baseCooldownSeconds() * 0.8f,
+                new CyberwarfareCycle(CyberwarfareAttack.SHIP_INTRUSION, ship, 20f).cooldown(ship, 20f), 1e-6f);
+        assertEquals(CyberwarfareAttack.FIGHTER_OVERRIDE.baseCooldownSeconds(), new CyberwarfareCycle(CyberwarfareAttack.FIGHTER_OVERRIDE, ship, 20f).cooldown(ship, 20f), 1e-6f);
     }
 
     @Test
@@ -63,7 +65,7 @@ class CyberwarfareCycleTest {
         ShipAPI ship = ship(1f);
         CyberwarfareCycle cycle = new CyberwarfareCycle(CyberwarfareAttack.FIGHTER_OVERRIDE, ship, 0f);
 
-        cycle.countDown(100f);
+        cycle.countDown(CyberwarfareAttack.FIGHTER_OVERRIDE.baseCooldownSeconds());
         assertTrue(cycle.ready());
         assertEquals(1f, cycle.chargedShare(ship, 0f), 1e-6f);
 

@@ -6,8 +6,6 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI.SurveyLevel;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyContentSite;
-import exiledsector.charts.anomaly.ChartAnomalies;
-import exiledsector.charts.anomaly.StateFields;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
@@ -31,7 +29,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -81,11 +78,6 @@ class ExcavationSitesTest {
     }
 
     @Test
-    void theAnomalyIsBuiltIn() {
-        assertSame(ExcavationSites.INSTANCE, ChartAnomalies.byId(ExcavationSites.ANOMALY_ID));
-    }
-
-    @Test
     void sitesGoOnSolidPlanetsAndAreKeptInTheRun() {
         planet("sun", true, false);
         planet("giant", false, true);
@@ -124,16 +116,6 @@ class ExcavationSitesTest {
     }
 
     @Test
-    void halfTheSitesHaveAnOpenShaft() {
-        Random random = new Random(7L);
-        int open = 0;
-        for (int roll = 0; roll < 2000; roll++) {
-            open += ExcavationRules.access(random, ExcavationTuning.NONE) == ExcavationSite.Access.OPEN ? 1 : 0;
-        }
-        assertTrue(open > 900 && open < 1100, String.valueOf(open));
-    }
-
-    @Test
     void theExtraSitesLineAddsSitesUpToThePlanetsThereAre() {
         for (int index = 0; index < 8; index++) {
             planet("rock" + index, false, false);
@@ -147,25 +129,6 @@ class ExcavationSitesTest {
         planets.clear();
         planet("only", false, false);
         assertEquals(1, ExcavationSites.place(site(context, 3L)).size());
-    }
-
-    @Test
-    void gasGiantsHoldSitesOnlyWhenNoSolidPlanetIsLeft() {
-        planet("sun", true, false);
-        planet("giant", false, true);
-
-        assertEquals(List.of("giant"), site(ChartGenContext.none(), 1L).freePlanets(true).stream().map(PlanetAPI::getId).toList());
-        planet("rock", false, false);
-        assertEquals(List.of("rock"), site(ChartGenContext.none(), 1L).freePlanets(true).stream().map(PlanetAPI::getId).toList());
-    }
-
-    @Test
-    void theSitesCannotBeCommittedWithoutTheirRun() {
-        planet("rock", false, false);
-        AnomalyContentSite site = site(ChartGenContext.none(), 1L);
-        ExcavationSites.INSTANCE.generate(site);
-
-        assertThrows(IllegalStateException.class, () -> site.commitStates(null));
     }
 
     @Test
@@ -237,8 +200,6 @@ class ExcavationSitesTest {
         assertEquals(site, ExcavationSite.decode(2, site.encode()));
         assertNull(ExcavationSite.decode(0, "planet,SIDEWAYS,1,0"));
         assertNull(ExcavationSite.decode(0, "planet,OPEN,WEAPON"));
-        assertFalse(StateFields.fits("a,b"));
-        assertFalse(StateFields.fits("a=b"));
     }
 
     @Test

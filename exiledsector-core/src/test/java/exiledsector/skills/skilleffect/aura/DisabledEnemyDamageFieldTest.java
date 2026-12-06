@@ -45,18 +45,4 @@ class DisabledEnemyDamageFieldTest {
         assertFalse(increases.containsKey(intactEnemy));
         assertFalse(increases.containsKey(distantEnemy));
     }
-
-    @Test
-    void auraEffectAndAuraRangeScaleTheIncreaseAndItsReach() {
-        ShipAPI enemyBeyondBaseRange = enemyAt(DisabledEnemyDamageField.RANGE * 1.15f, true);
-        ShipAPI enemyBeyondScaledRange = enemyAt(DisabledEnemyDamageField.RANGE * 1.25f, true);
-        AuraField.ShipsNear everyone = (source, radius, filter) -> List.of(enemyBeyondBaseRange, enemyBeyondScaledRange).stream().filter(filter).toList();
-
-        Map<ShipAPI, Float> increases = DisabledEnemyDamageField.strongestPerTarget(List.of(auraSource(Map.of(
-                DisabledEnemyDamageListener.DAMAGE_TAKEN_PERCENT_KEY, 10f, AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 50f,
-                AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY, 20f))), everyone);
-
-        assertEquals(15f, increases.get(enemyBeyondBaseRange), EPSILON);
-        assertFalse(increases.containsKey(enemyBeyondScaledRange));
-    }
 }

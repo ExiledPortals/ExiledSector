@@ -1,7 +1,6 @@
 package exiledsector.items.drop;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.SectorAPI;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,7 +11,6 @@ import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemUnlock;
-import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.loot.DropType;
 import exiledsector.loot.Loot;
 import java.util.HashMap;
@@ -41,13 +39,6 @@ class HullItemDropsTest {
         SalvageSiteDrops.register(new JSONArray()
                 .put(new JSONObject().put("site", "station").put("chances", "1;0.5").put("hullItemUniqueChance", "0"))
                 .put(new JSONObject().put("site", "empty").put("chances", "").put("hullItemUniqueChance", "0.5")));
-    }
-
-    @Test
-    void hullItemsOpenAtPlayerLevelFifteen() {
-        assertFalse(HullUpgradesSetting.hullItemDropsOpen(14));
-        assertTrue(HullUpgradesSetting.hullItemDropsOpen(15));
-        assertFalse(HullUpgradesSetting.hullItemDropsOpen((SectorAPI) null));
     }
 
     @Test

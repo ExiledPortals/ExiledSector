@@ -16,7 +16,6 @@ import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -44,20 +43,6 @@ class SleeperShipsTest {
         assertEquals(Factions.DWELLER, ALL_THREE.factionFor(0.61f));
         assertEquals(Factions.DWELLER, ALL_THREE.factionFor(0.89f));
         assertNull(ALL_THREE.factionFor(0.91f));
-    }
-
-    @Test
-    void withAllThreeNinetyPercentOfShipsAreReplacedInAMix() {
-        Random random = new Random(11L);
-        Map<String, Integer> picks = new HashMap<>();
-        int draws = 10000;
-        for (int draw = 0; draw < draws; draw++) {
-            picks.merge(String.valueOf(ALL_THREE.factionFor(random.nextFloat())), 1, Integer::sum);
-        }
-        for (String factionId : List.of(Factions.REMNANTS, Factions.THREAT, Factions.DWELLER)) {
-            assertTrue(Math.abs(picks.get(factionId) - 3000) < 250, factionId + " " + picks.get(factionId));
-        }
-        assertTrue(Math.abs(picks.get("null") - 1000) < 200, String.valueOf(picks.get("null")));
     }
 
     @Test

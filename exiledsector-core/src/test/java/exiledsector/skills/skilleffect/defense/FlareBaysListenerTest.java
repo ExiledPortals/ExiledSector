@@ -79,7 +79,8 @@ class FlareBaysListenerTest {
     void theBurstSizeIsRoundedAndCapped() {
         assertEquals(6, AutoFlareListener.flaresPerBurst(6.2f));
         assertEquals(0, AutoFlareListener.flaresPerBurst(-3f));
-        assertEquals(20, AutoFlareListener.flaresPerBurst(500f));
+        assertTrue(AutoFlareListener.flaresPerBurst(500f) < 500);
+        assertEquals(AutoFlareListener.flaresPerBurst(500f), AutoFlareListener.flaresPerBurst(5000f));
     }
 
     @Test

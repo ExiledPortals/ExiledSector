@@ -15,6 +15,12 @@ import static org.mockito.Mockito.when;
 
 class FieldRepairNanitesListenerTest {
 
+    private static final float CR_AFTER_ONE_STEP = 0.7f - FieldRepairNanitesListener.CR_LOST_PERCENT / 100f;
+
+    private static float secondsPerStep(float hullPerCrBonus) {
+        return FieldRepairNanitesListener.hullPercentPerCrLost(hullPerCrBonus);
+    }
+
     private static ShipAPI ship(float maxHitpoints, float hullPerCrBonus) {
         ShipAPI ship = TestShip.ship("nanites")
                 .dynamic(Map.of(FieldRepairNanitesListener.REGEN_PERCENT_KEY, 1f,
@@ -27,8 +33,9 @@ class FieldRepairNanitesListenerTest {
 
     @Test
     void theStepGrowsByTheBonus() {
-        assertEquals(3f, FieldRepairNanitesListener.hullPercentPerCrLost(0f), 1e-5f);
-        assertEquals(5f, FieldRepairNanitesListener.hullPercentPerCrLost(2f), 1e-5f);
+        float baseStep = FieldRepairNanitesListener.BASE_HULL_PERCENT_PER_CR_LOST;
+        assertEquals(baseStep, FieldRepairNanitesListener.hullPercentPerCrLost(0f), 1e-5f);
+        assertEquals(baseStep + 2f, FieldRepairNanitesListener.hullPercentPerCrLost(2f), 1e-5f);
     }
 
     @Test
@@ -48,7 +55,7 @@ class FieldRepairNanitesListenerTest {
 
         new FieldRepairNanitesListener(ship).advance(1f);
 
-        verify(ship).setHitpoints(1100f);
+        verify(ship).setHitpoints(1000f + FieldRepairNanitesListener.MAX_HULL_PER_SECOND);
     }
 
     @Test
@@ -57,11 +64,11 @@ class FieldRepairNanitesListenerTest {
         when(ship.getHitpoints()).thenReturn(500f);
         FieldRepairNanitesListener listener = new FieldRepairNanitesListener(ship);
 
-        listener.advance(2f);
+        listener.advance(secondsPerStep(0f) - 1f);
         verify(ship, never()).setCurrentCR(anyFloat());
 
         listener.advance(1f);
-        verify(ship).setCurrentCR(eq(0.69f, 1e-5f));
+        verify(ship).setCurrentCR(eq(CR_AFTER_ONE_STEP, 1e-5f));
     }
 
     @Test
@@ -70,18 +77,18 @@ class FieldRepairNanitesListenerTest {
         when(ship.getHitpoints()).thenReturn(500f);
         FieldRepairNanitesListener listener = new FieldRepairNanitesListener(ship);
 
-        listener.advance(4f);
+        listener.advance(secondsPerStep(2f) - 1f);
         verify(ship, never()).setCurrentCR(anyFloat());
 
         listener.advance(1f);
-        verify(ship).setCurrentCR(eq(0.69f, 1e-5f));
+        verify(ship).setCurrentCR(eq(CR_AFTER_ONE_STEP, 1e-5f));
     }
 
     @Test
     void stopsAtOrBelowTheCombatReadinessFloor() {
         ShipAPI ship = ship(1000f, 0f);
         when(ship.getHitpoints()).thenReturn(500f);
-        when(ship.getCurrentCR()).thenReturn(0.15f);
+        when(ship.getCurrentCR()).thenReturn(FieldRepairNanitesListener.MIN_CR_PERCENT / 100f);
 
         new FieldRepairNanitesListener(ship).advance(1f);
 

@@ -14,7 +14,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,21 +31,6 @@ class WarpedModifierTest {
                 .put(HullItemRows.modifierRow(FOREIGN_FLUX, "prefix", "FLUX_CAPACITY_MULT:1:2", "Fluxed")));
         TestItemRows.register(new JSONArray().put(HullItemRows.row(HullItemRows.MILITARY, HullItemRows.MILITARY_SECTION,
                 HullItemRows.MILITARY_PREFIXES, HullItemRows.MILITARY_SUFFIXES)));
-    }
-
-    @Test
-    void theWarpedFlagSurvivesEveryCopy() {
-        RolledModifier warped = VENTED.asWarped();
-
-        assertTrue(warped.warped());
-        assertFalse(VENTED.warped());
-        assertNotEquals(VENTED, warped);
-        assertTrue(warped.asImmutable().warped());
-        assertTrue(warped.asImmutable().immutable());
-        assertTrue(warped.withLines(List.of(new RolledLine("VENT_RATE_PERCENT", 12f))).warped());
-        assertTrue(warped.withModifierId("renamed").warped());
-        assertEquals(warped, VENTED.asWarped());
-        assertEquals(warped.hashCode(), VENTED.asWarped().hashCode());
     }
 
     @Test

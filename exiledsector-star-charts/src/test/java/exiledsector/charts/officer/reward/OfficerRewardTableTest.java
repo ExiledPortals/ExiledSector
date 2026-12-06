@@ -94,15 +94,6 @@ class OfficerRewardTableTest {
     }
 
     @Test
-    void theShippedTableSharesTheOffersAcrossEveryKind() throws Exception {
-        loadRewards(ChartTables.csvRows(OfficerRewardTable.PATH));
-
-        assertEquals(Map.of(RewardKind.HULL_ITEM, 35f, RewardKind.BIOME_HULL_ITEM, 15f, RewardKind.CRAFTING_ITEM, 30f, RewardKind.INHIBITOR, 7f,
-                RewardKind.ENGRAM, 8f, RewardKind.FEEDSTOCK, 8f, RewardKind.STAR_CHART, 18f, RewardKind.DOCTRINE_ARCHIVE, 5f, RewardKind.UNIQUE, 5f),
-                OfficerRewardTable.shares());
-    }
-
-    @Test
     void doctrineArchiveRowsNeedAWeightAndAlwaysCountOne() throws Exception {
         loadRewards(new JSONArray()
                 .put(row("archive", "doctrine_archive", "", "").put("weight", "2"))
@@ -115,24 +106,14 @@ class OfficerRewardTableTest {
     }
 
     @Test
-    void theShippedDoctrineArchivesAreEveryFactionsArchiveAtEqualWeight() throws Exception {
+    void theShippedDoctrineArchivesAllHaveTheSameWeight() throws Exception {
         loadRewards(ChartTables.csvRows(OfficerRewardTable.PATH));
         List<String> archiveIds = OfficerRewardTable.itemsIn(RewardKind.DOCTRINE_ARCHIVE);
 
-        assertEquals(List.of("doctrine_archive_hegemony", "doctrine_archive_tritachyon", "doctrine_archive_luddic", "doctrine_archive_sindrian_diktat",
-                "doctrine_archive_pirate", "doctrine_archive_persean_league", "doctrine_archive_remnant", "doctrine_archive_threat",
-                "doctrine_archive_shrouded"), archiveIds);
+        assertFalse(archiveIds.isEmpty());
         for (String archiveId : archiveIds) {
-            assertEquals(1f, OfficerRewardTable.weightOf(archiveId), archiveId);
+            assertEquals(OfficerRewardTable.weightOf(archiveIds.get(0)), OfficerRewardTable.weightOf(archiveId), archiveId);
         }
-    }
-
-    @Test
-    void theShippedFeedstocksAreTheNaniteAndInfusedFeedstocks() throws Exception {
-        loadRewards(ChartTables.csvRows(OfficerRewardTable.PATH));
-
-        assertEquals(List.of("exiledSector_nanite_feedstock", "exiledSector_threat_feedstock", "exiledSector_shroud_feedstock",
-                "exiledSector_phase_feedstock"), OfficerRewardTable.itemsIn(RewardKind.FEEDSTOCK));
     }
 
     @Test

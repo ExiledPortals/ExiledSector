@@ -74,7 +74,7 @@ class AtlasTreeBodiesTest {
         AtlasTreeBodies bodies = data().bodies();
 
         assertEquals(Set.of("a1-a2", "a2-a3", "b1-b2"),
-                bodies.links().stream().filter(link -> AtlasTreeFixtures.followsTheStarRing(bodies, link)).map(link -> describe(bodies, link)).collect(Collectors.toSet()));
+                bodies.links().stream().filter(link -> ShippedAtlasTree.followsTheStarRing(bodies, link)).map(link -> describe(bodies, link)).collect(Collectors.toSet()));
         assertTrue(bulges(linkBetween(bodies, "a1-root")));
         assertTrue(bulges(linkBetween(bodies, "a1-b2")));
     }

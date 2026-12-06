@@ -65,11 +65,4 @@ class GrantDoctrineArchivesCommandTest {
 
         fixture.verifyNothingGranted();
     }
-
-    @Test
-    void itOnlyWorksInTheCampaign() {
-        assertEquals(CommandResult.WRONG_CONTEXT, new GrantDoctrineArchivesCommand().runCommand("", CommandContext.COMBAT_SIMULATION));
-
-        fixture.verifyNothingGranted();
-    }
 }

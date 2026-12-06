@@ -27,6 +27,10 @@ class StardustNebulaListenerTest {
         return ship;
     }
 
+    private static final float AUTOMATED_REGENERATION_PER_SECOND = 2f;
+    private static final float CREWED_MULT = 1f - StardustNebulaListener.CREWED_REGENERATION_LESS_PERCENT / 100f;
+    private static final float PHASED_MULT = 1f - StardustNebulaListener.PHASED_REGENERATION_LESS_PERCENT / 100f;
+
     private static void automate(ShipAPI ship) {
         ship.getVariant().addMod("automated");
     }
@@ -40,7 +44,7 @@ class StardustNebulaListenerTest {
 
         FakeStardust.Swarm swarm = stardust.swarmOf(ship);
         assertEquals(45, swarm.maintainedMotes);
-        assertEquals(2f, swarm.regenerationPerSecond, 1e-4f);
+        assertEquals(AUTOMATED_REGENERATION_PER_SECOND, swarm.regenerationPerSecond, 1e-4f);
     }
 
     @Test
@@ -49,7 +53,7 @@ class StardustNebulaListenerTest {
 
         new StardustNebulaListener(ship, stardust).advance(0.1f);
 
-        assertEquals(1f, stardust.swarmOf(ship).regenerationPerSecond, 1e-4f);
+        assertEquals(AUTOMATED_REGENERATION_PER_SECOND * CREWED_MULT, stardust.swarmOf(ship).regenerationPerSecond, 1e-4f);
     }
 
     @Test
@@ -59,13 +63,12 @@ class StardustNebulaListenerTest {
 
         new StardustNebulaListener(ship, stardust).advance(0.1f);
 
-        assertEquals(0.5f, stardust.swarmOf(ship).regenerationPerSecond, 1e-4f);
+        assertEquals(AUTOMATED_REGENERATION_PER_SECOND * CREWED_MULT * PHASED_MULT, stardust.swarmOf(ship).regenerationPerSecond, 1e-4f);
     }
 
     @Test
     void anAutomatedShipLosesOnlyThePhasedShare() {
-        assertEquals(0.5f, StardustNebulaListener.regenerationMult(false, true), 1e-4f);
-        assertEquals(1f, StardustNebulaListener.regenerationMult(false, false), 1e-4f);
+        assertEquals(PHASED_MULT, StardustNebulaListener.regenerationMult(false, true), 1e-4f);
     }
 
     @Test

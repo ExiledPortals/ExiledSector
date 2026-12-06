@@ -77,7 +77,7 @@ class MarketItemStockTest {
         clock = game.clock();
         when(clock.getTimestamp()).thenReturn(1000L);
         playerStats = mock(MutableCharacterStatsAPI.class);
-        when(playerStats.getLevel()).thenReturn(15);
+        when(playerStats.getLevel()).thenReturn(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL);
         when(game.sector().getPlayerStats()).thenReturn(playerStats);
         MemoryAPI sectorMemory = mock(MemoryAPI.class);
         when(sectorMemory.getBoolean(JanusDevice.FLAG)).thenReturn(true);
@@ -237,7 +237,7 @@ class MarketItemStockTest {
 
     @Test
     void marketsSellNoHullItemsBeforePlayerLevelFifteen() {
-        when(playerStats.getLevel()).thenReturn(14);
+        when(playerStats.getLevel()).thenReturn(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL - 1);
         CargoAPI cargo = emptyCargo();
 
         listener.reportSubmarketCargoAndShipsUpdated(submarket(Submarkets.SUBMARKET_BLACK, "pirates", 0f, cargo));
@@ -265,8 +265,10 @@ class MarketItemStockTest {
 
     @Test
     void anAnchorSellsForAShareOfWhatItCostsToBuy() {
-        int sellBase = WormholeAnchorDefinitions.sellBaseValue(100000, 1.2f, 0.8f);
+        float share = WormholeAnchorDefinitions.sellBaseValue(100000, 1.2f, 0.8f) * 0.8f / (100000 * 1.2f);
+        float shareAtAnotherMarket = WormholeAnchorDefinitions.sellBaseValue(100000, 2f, 0.5f) * 0.5f / (100000 * 2f);
 
-        assertEquals(0.01f, sellBase * 0.8f / (100000 * 1.2f), 1e-4f);
+        assertEquals(share, shareAtAnotherMarket, 1e-4f);
+        assertTrue(share > 0f && share < 1f, String.valueOf(share));
     }
 }

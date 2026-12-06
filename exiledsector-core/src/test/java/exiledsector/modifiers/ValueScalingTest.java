@@ -16,13 +16,8 @@ class ValueScalingTest {
 
     private static final List<Float> HULL_VALUES = List.of(5f, 10f, 15f, 20f);
 
-    private static float legacyHullValue(List<Float> hullValues, float rolledMagnitude, HullSize hullSize) {
-        boolean hasHullValue = !hullValues.isEmpty() && ShipHullSizes.isShipSize(hullSize);
-        return hasHullValue ? hullValues.get(ShipHullSizes.ORDER.indexOf(hullSize)) : rolledMagnitude;
-    }
-
     @Test
-    void aHullSizeLineReadsExactlyAsTheOldHullValueListDid() {
+    void aHullSizeLineReadsItsValueForEachShipSizeAndTheRollOtherwise() {
         ModifierLine parsed = ModifierLine.parse("ARMOR_FLAT:5/10/15/20").line();
         List<HullSize> contexts = new java.util.ArrayList<>(List.of(HullSize.values()));
         contexts.add(null);
@@ -35,7 +30,8 @@ class ValueScalingTest {
         assertEquals(5f, parsed.max());
         for (HullSize hullSize : contexts) {
             boolean hasHullValue = ShipHullSizes.isShipSize(hullSize);
-            assertEquals(legacyHullValue(HULL_VALUES, 3f, hullSize), parsed.valueFor(3f, hullSize), String.valueOf(hullSize));
+            float expected = hasHullValue ? HULL_VALUES.get(ShipHullSizes.ORDER.indexOf(hullSize)) : 3f;
+            assertEquals(expected, parsed.valueFor(3f, hullSize), String.valueOf(hullSize));
             assertEquals(hasHullValue, parsed.hasValueFor(ScaleContext.ofHullSize(hullSize)), String.valueOf(hullSize));
             assertEquals(!hasHullValue, parsed.listsEveryValueFor(ScaleContext.ofHullSize(hullSize)), String.valueOf(hullSize));
             assertEquals(parsed.valueFor(3f, hullSize), parsed.valueFor(3f, ScaleContext.ofHullSize(hullSize)), String.valueOf(hullSize));

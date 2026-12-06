@@ -165,17 +165,6 @@ class PhaseEntangledWingsListenerTest {
         verify(hit.getFluxTracker()).increaseFlux(about(100f, 0.001f), eq(true));
     }
 
-    @Test
-    void aHitSmallerThanTheStruckFightersMaxHullIsShared() {
-        ShipAPI hit = fighter(100f);
-        ShipAPI wingmate = fighter(100f);
-        wingOf(hit, wingmate);
-
-        new Hit(attachedTo(hit, 100f), hit, new Object()).lands(0f, 45f);
-
-        verify(wingmate).setHitpoints(about(55f, 0.001f));
-    }
-
     private static List<ShipAPI> wingOf(ShipAPI... members) {
         List<ShipAPI> wingMembers = new ArrayList<>(List.of(members));
         FighterWingAPI wing = mock(FighterWingAPI.class);

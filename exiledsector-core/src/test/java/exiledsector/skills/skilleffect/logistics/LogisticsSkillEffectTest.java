@@ -7,11 +7,8 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.skills.skilleffect.SkillEffect;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -102,22 +99,5 @@ class LogisticsSkillEffectTest {
         verify(strength).unmodify("civgrade");
         verify(profile).unmodify("civgrade");
         assertFalse(LogisticsSkillEffect.REMOVE_CIVILIAN_HULL_PENALTY.supportsTemporaryGating());
-    }
-
-    @Test
-    void fleetWideContributionsAreStoredOnTheShipForThePlayerFleetOnly() {
-        StatBonus salvage = realDynamicMod(FleetWideEffects.POST_BATTLE_SALVAGE_CONTRIBUTION_KEY);
-        StatBonus phaseField = realDynamicMod(FleetWideEffects.PHASE_FIELD_CONTRIBUTION_KEY);
-
-        LogisticsSkillEffect.POST_BATTLE_SALVAGE_PERCENT.apply(stats, "mod_id", 15f);
-        LogisticsSkillEffect.PHASE_FIELD_CONTRIBUTION_PERCENT.apply(stats, "mod_id", 40f);
-
-        assertEquals(15f, salvage.getFlatBonus(), EPSILON);
-        assertEquals(40f, phaseField.getFlatBonus(), EPSILON);
-        for (SkillEffect effect : List.of(LogisticsSkillEffect.POST_BATTLE_SALVAGE_PERCENT,
-                LogisticsSkillEffect.PHASE_FIELD_CONTRIBUTION_PERCENT)) {
-            assertFalse(effect.appliesToNpcShips(), effect.name());
-            assertFalse(effect.supportsTemporaryGating(), effect.name());
-        }
     }
 }

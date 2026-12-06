@@ -5,14 +5,19 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
+import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.testkit.TestShip;
 import exiledsector.testkit.TestStats;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Random;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -65,6 +70,48 @@ class CriticalHitsTest {
 
         assertEquals(0f, CriticalHits.chancePercent(stats, weapon, null), 1e-4f);
         assertEquals(CriticalHits.BASE_DAMAGE_BONUS_PERCENT, CriticalHits.damageBonusPercent(stats, weapon), 1e-4f);
+        assertEquals(0f, CriticalHits.empSharePercent(stats, weapon), 1e-4f);
+    }
+
+    private interface CritStat {
+        float read(MutableShipStatsAPI stats, WeaponAPI weapon);
+    }
+
+    private static final float CHANCE_SOURCE = 20f;
+    private static final CritStat CHANCE = (stats, weapon) -> CriticalHits.chancePercent(stats, weapon, null);
+    private static final CritStat DAMAGE_BONUS = CriticalHits::damageBonusPercent;
+    private static final CritStat EMP_SHARE = CriticalHits::empSharePercent;
+
+    static Stream<Arguments> critEffects() {
+        float base = CriticalHits.BASE_DAMAGE_BONUS_PERCENT;
+        return Stream.of(
+                Arguments.of(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_PERCENT, -30f, CHANCE, weapon(WeaponType.MISSILE, false), CHANCE_SOURCE * 0.7f, null),
+                Arguments.of(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_FLAT, 4f, CHANCE, weapon(WeaponType.ENERGY, false), CHANCE_SOURCE + 4f, null),
+                Arguments.of(WeaponSkillEffect.BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT, 3f, CHANCE, weapon(WeaponType.ENERGY, true), CHANCE_SOURCE + 3f,
+                        weapon(WeaponType.ENERGY, false)),
+                Arguments.of(WeaponSkillEffect.CRITICAL_STRIKE_MULTIPLIER_PERCENT, 80f, DAMAGE_BONUS, weapon(WeaponType.MISSILE, false), base * 1.8f, null),
+                Arguments.of(WeaponSkillEffect.CRITICAL_STRIKE_MULTIPLIER_FLAT, 8f, DAMAGE_BONUS, weapon(WeaponType.MISSILE, false), base + 8f, null),
+                Arguments.of(WeaponSkillEffect.BEAM_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT, 6f, DAMAGE_BONUS, weapon(WeaponType.ENERGY, true), base + 6f,
+                        weapon(WeaponType.ENERGY, false)),
+                Arguments.of(WeaponSkillEffect.NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT, 5f, DAMAGE_BONUS, weapon(WeaponType.ENERGY, false),
+                        base + 5f, weapon(WeaponType.ENERGY, true)),
+                Arguments.of(OnHitSkillEffect.CRITICAL_STRIKE_EMP_PERCENT, 15f, EMP_SHARE, weapon(WeaponType.BALLISTIC, false), 15f, null));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("critEffects")
+    void eachCritEffectChangesItsStatForItsOwnWeapons(SkillEffect effect, float magnitude, CritStat stat, WeaponAPI affected, float expected,
+                                                      WeaponAPI unaffected) {
+        MutableShipStatsAPI stats = TestStats.create();
+        CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.ALL).modifyFlat("source", CHANCE_SOURCE);
+        float unaffectedBefore = unaffected == null ? 0f : stat.read(stats, unaffected);
+
+        effect.apply(stats, "node", magnitude);
+
+        assertEquals(expected, stat.read(stats, affected), 1e-4f);
+        if (unaffected != null) {
+            assertEquals(unaffectedBefore, stat.read(stats, unaffected), 1e-4f);
+        }
     }
 
     @Test
@@ -85,18 +132,6 @@ class CriticalHitsTest {
         CriticalHits.Stat.DAMAGE_BONUS.bonus(stats, WeaponScope.ALL).modifyPercent("reduced", -300f);
 
         assertEquals(0f, CriticalHits.damageBonusPercent(stats, weapon(WeaponType.BALLISTIC, false)), 1e-4f);
-    }
-
-    @Test
-    void theCritEffectsReduceTheChanceAndIncreaseTheBaseMultiplier() {
-        MutableShipStatsAPI stats = TestStats.create();
-        CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.ALL).modifyFlat("source", 20f);
-        WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_PERCENT.apply(stats, "fallacy", -30f);
-        WeaponSkillEffect.CRITICAL_STRIKE_MULTIPLIER_PERCENT.apply(stats, "fallacy", 80f);
-
-        WeaponAPI weapon = weapon(WeaponType.MISSILE, false);
-        assertEquals(14f, CriticalHits.chancePercent(stats, weapon, null), 1e-4f);
-        assertEquals(CriticalHits.BASE_DAMAGE_BONUS_PERCENT * 1.8f, CriticalHits.damageBonusPercent(stats, weapon), 1e-4f);
     }
 
     @Test
@@ -133,46 +168,6 @@ class CriticalHitsTest {
         assertEquals(15f, CriticalHits.chancePercent(stats, weapon, targetShip(TestStats.create(), false)), 1e-4f);
         assertEquals(24f, CriticalHits.chancePercent(stats, weapon, targetShip(TestStats.create(), true)), 1e-4f);
         assertEquals(15f, CriticalHits.chancePercent(stats, weapon, null), 1e-4f);
-    }
-
-    @Test
-    void theFlatChanceEffectsAddToTheirOwnWeaponTypes() {
-        MutableShipStatsAPI stats = TestStats.create();
-        WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_FLAT.apply(stats, "implicit", 4f);
-        WeaponSkillEffect.BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT.apply(stats, "lockOn", 3f);
-
-        assertEquals(7f, CriticalHits.chancePercent(stats, weapon(WeaponType.ENERGY, true), null), 1e-4f);
-        assertEquals(4f, CriticalHits.chancePercent(stats, weapon(WeaponType.ENERGY, false), null), 1e-4f);
-    }
-
-    @Test
-    void theFlatMultiplierEffectAddsToTheBaseDamageBonus() {
-        MutableShipStatsAPI stats = TestStats.create();
-        WeaponSkillEffect.CRITICAL_STRIKE_MULTIPLIER_FLAT.apply(stats, "lethality", 8f);
-
-        assertEquals(CriticalHits.BASE_DAMAGE_BONUS_PERCENT + 8f, CriticalHits.damageBonusPercent(stats, weapon(WeaponType.MISSILE, false)), 1e-4f);
-    }
-
-    @Test
-    void theEnergyMultiplierEffectsAddOnlyToTheirOwnWeaponTypes() {
-        MutableShipStatsAPI stats = TestStats.create();
-        WeaponSkillEffect.BEAM_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT.apply(stats, "beam", 6f);
-        WeaponSkillEffect.NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT.apply(stats, "pulse", 5f);
-
-        assertEquals(CriticalHits.BASE_DAMAGE_BONUS_PERCENT + 6f, CriticalHits.damageBonusPercent(stats, weapon(WeaponType.ENERGY, true)), 1e-4f);
-        assertEquals(CriticalHits.BASE_DAMAGE_BONUS_PERCENT + 5f, CriticalHits.damageBonusPercent(stats, weapon(WeaponType.ENERGY, false)), 1e-4f);
-        assertEquals(CriticalHits.BASE_DAMAGE_BONUS_PERCENT, CriticalHits.damageBonusPercent(stats, weapon(WeaponType.BALLISTIC, false)), 1e-4f);
-    }
-
-    @Test
-    void theEmpShareStartsAtNothingAndSumsItsSources() {
-        MutableShipStatsAPI stats = TestStats.create();
-        WeaponAPI weapon = weapon(WeaponType.BALLISTIC, false);
-        assertEquals(0f, CriticalHits.empSharePercent(stats, weapon), 1e-4f);
-
-        OnHitSkillEffect.CRITICAL_STRIKE_EMP_PERCENT.apply(stats, "arcing", 15f);
-
-        assertEquals(15f, CriticalHits.empSharePercent(stats, weapon), 1e-4f);
     }
 
     @Test

@@ -141,15 +141,6 @@ class NightcrossUnlocksTest {
     }
 
     @Test
-    void withoutNightcrossInstalledEveryNightcrossGateIsOpen() {
-        when(game.modManager().isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(false);
-
-        assertFalse(SkillTypeUnlockStatus.isLocked(PASCAL_GATE, null));
-        assertFalse(SkillTypeUnlockStatus.isLocked(EXISTENTIAL_THREAT_GATE, null));
-        assertFalse(SkillTypeUnlockStatus.isLocked(PROTOTYPE_GATE, null));
-    }
-
-    @Test
     void discoveringAPrototypeWreckReopensARelockedGate() {
         sectorMemory.set(NightcrossUnlocks.PROTOTYPE_FOUND_FLAG, true);
         RelockedGates.relock(sector, List.of(UnlockConditionType.NIGHTCROSS_ANCIENT_PROTOTYPE_FOUND));

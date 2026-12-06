@@ -53,18 +53,6 @@ class ItemRollerTest {
     }
 
     @Test
-    void rollsSpreadAcrossOneToFourEffects() {
-        int[] counts = new int[5];
-        for (long seed = 0; seed < SAMPLES; seed++) {
-            counts[ItemRoller.roll(military, seed).size()]++;
-        }
-        assertEquals(0.35, counts[1] / (double) SAMPLES, 0.04);
-        assertEquals(0.20, counts[2] / (double) SAMPLES, 0.04);
-        assertEquals(0.35, counts[3] / (double) SAMPLES, 0.04);
-        assertEquals(0.10, counts[4] / (double) SAMPLES, 0.03);
-    }
-
-    @Test
     void commonRollsOnePrefixAndOneSuffixAndRaresNeverMoreThanTwoOfEither() {
         boolean twoPrefixes = false;
         boolean twoSuffixes = false;

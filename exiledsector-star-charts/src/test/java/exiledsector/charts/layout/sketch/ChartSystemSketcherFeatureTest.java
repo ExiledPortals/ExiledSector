@@ -121,12 +121,4 @@ class ChartSystemSketcherFeatureTest {
             assertTrue(sketch.planetRings().isEmpty());
         }
     }
-
-    @Test
-    void theFeatureSketchIsTheSameForTheSameSeed() {
-        ChartLayoutRecipe recipe = featuring(RingedGiant.FEATURE_ID);
-        for (long seed = 0; seed < 20; seed++) {
-            assertEquals(ChartSystemSketcher.sketch(seed, recipe, List.of(), PALETTE), ChartSystemSketcher.sketch(seed, recipe, List.of(), PALETTE));
-        }
-    }
 }

@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
@@ -123,14 +122,5 @@ class MissileReloaderTest {
         }
 
         assertEquals(4, ammo.get());
-    }
-
-    @Test
-    void decorativeAndSystemSlotsNeverReload() {
-        weapon(WeaponType.MISSILE, 20, 20, 0, 0f);
-        WeaponAPI systemLauncher = weapons.get(0);
-        when(systemLauncher.getSlot().isSystemSlot()).thenReturn(true);
-
-        assertFalse(MissileReloader.reloads(systemLauncher));
     }
 }

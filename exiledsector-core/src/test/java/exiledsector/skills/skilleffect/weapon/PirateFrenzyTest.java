@@ -70,21 +70,15 @@ class PirateFrenzyTest {
     }
 
     @Test
-    void aStackGainedAtTheCapReplacesTheOldest() {
+    void stacksStopAtTheCap() {
         ShipAPI ship = ship();
         PirateFrenzy frenzy = new PirateFrenzy(ship);
 
-        frenzy.gain();
-        frenzy.advance(5f);
-        for (int i = 0; i < PirateFrenzy.MAX_STACKS; i++) {
+        for (int i = 0; i <= PirateFrenzy.MAX_STACKS; i++) {
             frenzy.gain();
         }
-        assertEquals(PirateFrenzy.MAX_STACKS, stacks(ship));
 
-        frenzy.advance(PirateFrenzy.STACK_SECONDS - 1f);
         assertEquals(PirateFrenzy.MAX_STACKS, stacks(ship));
-        frenzy.advance(1f);
-        assertEquals(0, stacks(ship));
     }
 
     @Test

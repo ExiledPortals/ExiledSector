@@ -36,9 +36,9 @@ class HoldFireShieldListenerTest {
 
     @Test
     void theLevelClimbsAndFallsOverTheTaperBothWays() {
-        assertEquals(0.5f, HoldFireShieldListener.nextHoldFireLevel(0f, true, 1.5f), 0.0001f);
+        assertEquals(0.5f, HoldFireShieldListener.nextHoldFireLevel(0f, true, HoldFireShieldListener.TAPER_SECONDS / 2f), 0.0001f);
         assertEquals(1f, HoldFireShieldListener.nextHoldFireLevel(0.9f, true, 1f));
-        assertEquals(0.5f, HoldFireShieldListener.nextHoldFireLevel(1f, false, 1.5f), 0.0001f);
+        assertEquals(0.5f, HoldFireShieldListener.nextHoldFireLevel(1f, false, HoldFireShieldListener.TAPER_SECONDS / 2f), 0.0001f);
         assertEquals(0f, HoldFireShieldListener.nextHoldFireLevel(0.2f, false, 1f));
     }
 
@@ -66,7 +66,7 @@ class HoldFireShieldListenerTest {
         ShipAPI ship = ship(decoration);
         HoldFireShieldListener listener = new HoldFireShieldListener(ship);
 
-        advanceSeconds(listener, 1.5f);
+        advanceSeconds(listener, HoldFireShieldListener.TAPER_SECONDS / 2f);
 
         verify(ship.getMutableStats().getShieldDamageTakenMult(), atLeastOnce()).modifyPercent(eq(MOD_ID), AdditionalMatchers.eq(-5f, 0.01f));
     }

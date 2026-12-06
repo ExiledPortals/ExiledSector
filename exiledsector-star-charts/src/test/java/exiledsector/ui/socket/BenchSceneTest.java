@@ -61,7 +61,6 @@ class BenchSceneTest {
 
     @Test
     void theDetailsPlateStartsJustUnderTheSocketGraphicInEveryModeAndFitsTheArt() {
-        assertEquals(87.7f, BenchScene.detailsTop(BenchMode.HULL_ITEMS), 0.1f, "the hull bench plate starts high to leave room for long items");
         for (BenchMode mode : BenchMode.values()) {
             float gap = BenchScene.detailsTop(mode) - (mode.socketY() + BenchScene.SLOT_RADIUS * 1.05f);
             assertTrue(gap > 0f && gap < 3f, mode + " plate does not start just under its socket graphic");

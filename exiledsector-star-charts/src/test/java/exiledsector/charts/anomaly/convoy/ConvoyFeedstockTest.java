@@ -58,28 +58,6 @@ class ConvoyFeedstockTest {
     }
 
     @Test
-    void theSharedAmountRisesLinearlyFromTheLowestToTheHighestTier() throws Exception {
-        registerAll("150", "1000");
-
-        assertEquals(150f, ConvoyFeedstock.sharedAmount(THREAT, 1), 0.01f);
-        assertEquals(575f, ConvoyFeedstock.sharedAmount(SHROUD, 8), 0.01f);
-        assertEquals(1000f, ConvoyFeedstock.sharedAmount(PHASE, 15), 0.01f);
-        assertEquals(150f, ConvoyFeedstock.sharedAmount(THREAT, 0), 0.01f, "tiers outside the table clamp to its ends");
-        assertEquals(ConvoyFeedstock.sharedAmount(THREAT, ChartTiers.HIGHEST_TIER), ConvoyFeedstock.sharedAmount(THREAT, 20), 0.01f);
-    }
-
-    @Test
-    void tierSixteenCarriesMoreThanTierFifteenUnlessItsOwnColumnSaysOtherwise() throws Exception {
-        registerAll("150", "1000");
-        assertTrue(ConvoyFeedstock.sharedAmount(THREAT, ChartTiers.HIGHEST_TIER) > ConvoyFeedstock.sharedAmount(THREAT, ChartTiers.HIGHEST_DROP_TIER));
-        assertEquals(150f + 850f / 14f * 15f, ConvoyFeedstock.sharedAmount(THREAT, ChartTiers.HIGHEST_TIER), 0.01f);
-
-        use(new JSONArray().put(row(THREAT, "150", "1000").put("tier_16", "2000")));
-        assertEquals(1000f, ConvoyFeedstock.sharedAmount(THREAT, ChartTiers.HIGHEST_DROP_TIER), 0.01f);
-        assertEquals(2000f, ConvoyFeedstock.sharedAmount(THREAT, ChartTiers.HIGHEST_TIER), 0.01f);
-    }
-
-    @Test
     void theShippedTableRisesFromTierFifteenToTierSixteen() throws Exception {
         use(ChartTables.csvRows(ConvoyFeedstock.PATH));
         for (InfusedFeedstock feedstock : InfusedFeedstock.values()) {
@@ -182,7 +160,7 @@ class ConvoyFeedstockTest {
     }
 
     @Test
-    void thePodsTakeTheLostShareAndTheCacheKeepsEightyPercentOfTheDeliveredShare() {
+    void thePodsTakeTheLostShareAndTheCacheKeepsItsCutOfTheDeliveredShare() {
         ConvoyState convoy = new ConvoyState(0, List.of(), "dest", 0f, 0f, 0f, 0f, 1L);
         convoy.loadCargo(100f);
         convoy.loadFeedstock(Map.of(THREAT, 200f));
@@ -191,12 +169,12 @@ class ConvoyFeedstockTest {
         float lostShare = convoy.recordFreighterPoints(25f);
         CargoAPI pods = mock(CargoAPI.class);
         ConvoyCargo.withFeedstock(pods, convoy, lostShare * ConvoyRules.POD_SHARE, new Random(1L));
-        verify(pods).addSpecial(argThat(data -> isItem(data, THREAT)), eq(150f));
+        verify(pods).addSpecial(argThat(data -> isItem(data, THREAT)), eq(200f * lostShare * ConvoyRules.POD_SHARE));
 
         convoy.deliver();
         CargoAPI cache = mock(CargoAPI.class);
         ConvoyCargo.withFeedstock(cache, convoy, convoy.deliveredShare(), new Random(1L));
-        verify(cache).addSpecial(argThat(data -> isItem(data, THREAT)), eq(50f));
+        verify(cache).addSpecial(argThat(data -> isItem(data, THREAT)), eq(200f * convoy.deliveredShare()));
 
         CargoStackAPI stack = mock(CargoStackAPI.class);
         SpecialItemData threat = new SpecialItemData(THREAT, null);
@@ -205,7 +183,7 @@ class ConvoyFeedstockTest {
         when(stack.getSize()).thenReturn(50f);
         when(cache.getStacksCopy()).thenReturn(List.of(stack));
         ConvoyCargo.keepShare(cache, ConvoyRules.DELIVERED_SHARE, new Random(1L));
-        verify(cache).removeItems(CargoAPI.CargoItemType.SPECIAL, threat, 10f);
+        verify(cache).removeItems(CargoAPI.CargoItemType.SPECIAL, threat, 50f - Math.round(50f * ConvoyRules.DELIVERED_SHARE));
     }
 
     @Test

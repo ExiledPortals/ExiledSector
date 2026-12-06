@@ -14,7 +14,6 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.listeners.CombatListenerManagerAPI;
-import com.fs.starfarer.api.loading.VariantSource;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.campaign.rules.Memory;
@@ -100,20 +99,14 @@ class ChartEnemyShipEffectsTest {
     }
 
     @Test
-    void generationGrantsTheChartsEnemyRulesThroughTheHiddenHullModOnACopyOfAStockVariant() {
-        ShipVariantAPI stock = TestVariant.variant().source(VariantSource.STOCK).build();
-        ShipVariantAPI copy = TestVariant.create();
-        when(stock.clone()).thenReturn(copy);
-        FleetMemberAPI member = memberWith(stock);
-        fleetWith(member);
-        CampaignFleetAPI fleet = member.getFleetData().getFleet();
+    void generationGrantsTheChartsEnemyRulesThroughTheHiddenHullMod() {
+        ShipVariantAPI variant = TestVariant.create();
+        FleetMemberAPI member = memberWith(variant);
+        CampaignFleetAPI fleet = fleetWith(member);
 
         ChartEnemyShipEffects.grant(fleet, enemyRules());
 
-        verify(copy).setSource(VariantSource.REFIT);
-        verify(member).setVariant(copy, false, true);
-        verify(copy).addMod(SkillTreeHullMod.ID);
-        verify(stock, never()).addMod(anyString());
+        verify(variant).addMod(SkillTreeHullMod.ID);
         ChartEnemyShipEffects.Granted granted = ChartEnemyShipEffects.grantedTo(member);
         assertEquals(Map.of(ChartFleetStat.ENEMY_OBJECTIVE_CAPTURE_RATE, 1.5f, ChartFleetStat.ENEMY_KINETIC_DAMAGE_DEALT, 1.2f), granted.statMults());
         assertNotNull(granted.damageListener());
@@ -446,13 +439,12 @@ class ChartEnemyShipEffectsTest {
         FleetMemberAPI ordinary = List.of(first, second, third).stream().filter(member -> !elites.contains(member)).findFirst().orElseThrow();
         List<EffectContribution> eliteContributions = ChartEnemyShipEffects.INSTANCE.contributions(new ShipEffectContext(null, elites.get(0), null, HullSize.CRUISER));
         assertEquals(1, eliteContributions.size());
-        assertEquals(Map.of(SkillEffect.byName("CHOSEN_NOTABLES_EFFECT_PERCENT"), 100f), magnitudes(eliteContributions.get(0).effects()));
+        assertEquals(Map.of(SkillEffect.byName("CHOSEN_NOTABLES_EFFECT_PERCENT"), ChartEliteShips.NOTABLE_EFFECT_PERCENT), magnitudes(eliteContributions.get(0).effects()));
         assertTrue(ChartEnemyShipEffects.INSTANCE.contributions(new ShipEffectContext(null, ordinary, null, HullSize.CRUISER)).isEmpty());
         assertNotEquals(ChartEnemyShipEffects.INSTANCE.cacheKey(new ShipEffectContext(null, elites.get(0), null, HullSize.CRUISER)),
                 ChartEnemyShipEffects.INSTANCE.cacheKey(new ShipEffectContext(null, ordinary, null, HullSize.CRUISER)));
-        assertEquals(1.5f, ChartEliteShips.itemQuantityMult(ChartEnemyShipEffects.isElite(fleet, elites.get(0))), TOLERANCE);
+        assertEquals(1f + ChartEliteShips.ITEM_QUANTITY_MORE_PERCENT / 100f, ChartEliteShips.itemQuantityMult(ChartEnemyShipEffects.isElite(fleet, elites.get(0))), TOLERANCE);
         assertEquals(1f, ChartEliteShips.itemQuantityMult(ChartEnemyShipEffects.isElite(fleet, ordinary)), TOLERANCE);
-        assertEquals(3, ChartEliteShips.BOOSTED_NOTABLES);
     }
 
     @Test

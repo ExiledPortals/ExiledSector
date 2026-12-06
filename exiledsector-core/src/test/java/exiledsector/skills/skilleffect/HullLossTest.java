@@ -57,7 +57,7 @@ class HullLossTest {
         ship.getMutableStats().getHullDamageTakenMult().setBaseValue(0.5f);
         ship.getMutableStats().getEnergyDamageTakenMult().setBaseValue(0.5f);
 
-        assertEquals(3f * 40f / 0.25f, HullLoss.killingBlowDamage(ship), 0.01f);
+        assertEquals(HullLoss.KILLING_BLOW_MULTIPLE * 40f / 0.25f, HullLoss.killingBlowDamage(ship), 0.01f);
     }
 
     @Test
@@ -68,7 +68,7 @@ class HullLossTest {
         when(ship.getArmorGrid()).thenReturn(armor);
         ship.getMutableStats().getArmorDamageTakenMult().setBaseValue(0.5f);
 
-        assertEquals(3f * (10f + 100f / 0.5f), HullLoss.killingBlowDamage(ship), 0.01f);
+        assertEquals(HullLoss.KILLING_BLOW_MULTIPLE * (10f + 100f / 0.5f), HullLoss.killingBlowDamage(ship), 0.01f);
     }
 
     @Test
@@ -76,6 +76,6 @@ class HullLossTest {
         ShipAPI ship = damagedShip(10f);
         ship.getMutableStats().getEnergyDamageTakenMult().setBaseValue(0f);
 
-        assertEquals(30f, HullLoss.killingBlowDamage(ship), 0.01f);
+        assertEquals(HullLoss.KILLING_BLOW_MULTIPLE * 10f, HullLoss.killingBlowDamage(ship), 0.01f);
     }
 }

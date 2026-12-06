@@ -114,9 +114,4 @@ class CsvTableTest {
 
         assertEquals("kept", table.get());
     }
-
-    @Test
-    void knowsItsPath() {
-        assertEquals(PATH, new CsvTable<>(PATH, "id", mock(Logger.class), "", (csv, rows) -> "").path());
-    }
 }

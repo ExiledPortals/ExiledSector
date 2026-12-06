@@ -91,7 +91,7 @@ class RootConduitsTest {
         assertEquals(conduit.conduitAffinity(), found.affinity());
         assertEquals(8, found.path().size());
         assertEquals(6, found.nodesBetween());
-        assertEquals(30f, found.affinityGranted(), 1e-4f);
+        assertEquals(6 * RootConduits.AFFINITY_PER_NODE, found.affinityGranted(), 1e-4f);
         assertTrue(found.connectorKeys().contains(SkillTree.curveKey("link_5", "socket")));
         assertFalse(found.path().contains(shortcut.getId()));
         assertEquals(Set.copyOf(found.path()).size(), found.path().size());
@@ -106,7 +106,7 @@ class RootConduitsTest {
         float granted = AllocatedSkillEffects.treeEffects(data, AllocatedNode.of(data), HullSize.CRUISER).stream()
                 .filter(effect -> effect.effect() == conduit.conduitAffinity()).map(SkillTypeEffect::magnitude).reduce(0f, Float::sum);
 
-        assertEquals(30f, granted, 1e-4f);
+        assertEquals(6 * RootConduits.AFFINITY_PER_NODE, granted, 1e-4f);
         assertNull(RootConduits.of(new ShipSkillData()));
     }
 
@@ -116,7 +116,7 @@ class RootConduitsTest {
         RootConduits.Conduit unreached = RootConduits.of(shipWithConduit(rolledConduit(), chain.subList(0, 3)));
 
         assertEquals(List.of("socket", "shortcut", "root"), viaShortcut.path());
-        assertEquals(5f, viaShortcut.affinityGranted(), 1e-4f);
+        assertEquals(RootConduits.AFFINITY_PER_NODE, viaShortcut.affinityGranted(), 1e-4f);
         assertEquals(List.of(), unreached.path());
         assertEquals(0f, unreached.affinityGranted(), 1e-4f);
     }

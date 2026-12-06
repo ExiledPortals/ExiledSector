@@ -23,8 +23,8 @@ class HullUpgradesSettingTest {
     void bothUnlockLevelsDefaultToFifteen() {
         configure(null, null);
 
-        assertEquals(15, HullUpgradesSetting.unlockLevel());
-        assertEquals(15, UniqueSubroutinesSetting.unlockLevel());
+        assertEquals(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL, HullUpgradesSetting.unlockLevel());
+        assertEquals(UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL, UniqueSubroutinesSetting.unlockLevel());
     }
 
     @Test

@@ -50,19 +50,6 @@ class CorridorSearchTest {
     }
 
     @Test
-    void routesStartAndEndOutsideTheViewAndCrossIt() {
-        CorridorGrid grid = CorridorGrid.covering(VIEW, WIDTH);
-        SlipstreamRoute route = CorridorSearch.route(grid, VIEW, WIDTH, new Random(3));
-
-        assertNotNull(route);
-        Vector2f start = route.pointAt(0f);
-        Vector2f end = route.pointAt(route.length());
-        assertFalse(VIEW.contains(start.x, start.y));
-        assertFalse(VIEW.contains(end.x, end.y));
-        assertTrue(route.firstDistanceInside(VIEW) > 0f);
-    }
-
-    @Test
     void routesComeFromFarOffScreenAndLeaveFarOffScreen() {
         float farOff = Math.max(VIEW.width(), VIEW.height()) * 2.5f;
         ViewWindow nearView = VIEW.expanded(farOff);
@@ -73,6 +60,7 @@ class CorridorSearchTest {
             Vector2f end = route.pointAt(route.length());
             assertFalse(nearView.contains(start.x, start.y), "started at " + start);
             assertFalse(nearView.contains(end.x, end.y), "ended at " + end);
+            assertTrue(route.firstDistanceInside(VIEW) > 0f, "seed " + seed + " never crosses the view");
         }
     }
 

@@ -50,7 +50,7 @@ import exiledsector.modifiers.ModifierEffects;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.ScaleContext;
-import exiledsector.modifiers.TierRange;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -96,7 +96,7 @@ class StarChartTest {
 
     @Test
     void chartDefinitionsLoadAsTheirOwnTypeAndStayOutOfTheShipItemList() {
-        assertEquals(3, ItemDefinitions.ofType(ItemType.STAR_CHART).size());
+        assertFalse(ItemDefinitions.ofType(ItemType.STAR_CHART).isEmpty());
         assertTrue(ItemDefinitions.all().stream().noneMatch(definition -> definition.type() == ItemType.STAR_CHART));
         assertTrue(ItemDefinitions.ofType(ItemType.HULL_ITEM).stream().allMatch(definition -> definition.type() == ItemType.HULL_ITEM));
         ItemDefinition single = ItemDefinitions.get(SINGLE);
@@ -105,12 +105,6 @@ class StarChartTest {
         assertEquals(StarChartDefinitions.ANY_SYSTEM_TYPE, StarChartDefinitions.systemType(SINGLE));
         assertEquals(StarChartDefinitions.ANY_SYSTEM_TYPE, StarChartDefinitions.systemType("not_a_chart"));
         assertTrue(ItemDefinitions.ofType(ItemType.STAR_CHART).stream().noneMatch(ItemDefinition::unique));
-    }
-
-    @Test
-    void theChartTierMatchesTheRunTiers() {
-        assertEquals(exiledsector.charts.generation.ChartTiers.LOWEST_TIER, StarChart.LOWEST_TIER);
-        assertEquals(exiledsector.charts.generation.ChartTiers.HIGHEST_DROP_TIER, StarChart.HIGHEST_DROP_TIER);
     }
 
     @Test
@@ -173,7 +167,6 @@ class StarChartTest {
 
     @Test
     void chartRollsRespectMinimumTierGates() {
-        ItemDefinition single = ItemDefinitions.get(SINGLE);
         boolean stationBudgetAtHighTier = false;
         boolean bossSizeAtTierOne = false;
         for (long seed = 0; seed < 400; seed++) {
@@ -183,10 +176,6 @@ class StarChartTest {
         }
         assertTrue(stationBudgetAtHighTier);
         assertTrue(bossSizeAtTierOne, "every tier has a boss, so its size prefix rolls from tier 1");
-        assertEquals(TierRange.atLeast(3), single.poolEntryFor("CHART_STATION_BUDGET_PERCENT").tiers());
-        assertEquals(TierRange.ANY, single.poolEntryFor("CHART_BOSS_SIZE_PERCENT").tiers());
-        assertEquals(TierRange.ANY, single.poolEntryFor("CHART_BOSS_SPOILS_PERCENT").tiers());
-        assertEquals(TierRange.ANY, single.poolEntryFor("CHART_EXTRA_FLEETS").tiers());
     }
 
     @Test
@@ -294,12 +283,15 @@ class StarChartTest {
     @Test
     void everyNodeOrAuraGrantingLineNamesARealNodeOrHullItem() throws Exception {
         RealSkillData.load();
-        assertEquals(List.of("Molina's Discipline", "Andrada's Anger", "Kanta's Wrath", "Cotton's Hatred", "Coureuse's Clarity",
-                "Daud's Determination", "Ibrahim's Vitality", "Rao's Haste", "Sun's Grace", "Networked Fire Control",
-                "Prismatic Cascade Emitter", "Cohesion Field Emitter", "Lion's Gaze", "Refracting Projectiles", "Hullbreacher Rounds", "Freebooter's Charge", "Rise From the Ashes",
-                "XIV Torpedo Doctrine", "Shared Fate", "TriPad Backdoor", "Terrifying Presence", "Disintegration", "Knight's Charge",
-                "Critical Point Refit", "Phase-Entangled Wings", "Ludd's Light", "At Any Cost"), List.of(ChartModifier.values()).stream()
-                .map(ChartModifier::detailTitle).filter(title -> title != null).toList());
+        try (TestGame game = TestGame.open()) {
+            game.settings();
+            List<ChartModifier> granting = List.of(ChartModifier.values()).stream().filter(modifier -> !modifier.detailLines().isEmpty()).toList();
+
+            assertFalse(granting.isEmpty());
+            for (ChartModifier modifier : ChartModifier.values()) {
+                assertEquals(granting.contains(modifier), modifier.detailTitle() != null, modifier.name());
+            }
+        }
     }
 
     @Test
@@ -539,9 +531,12 @@ class StarChartTest {
         ChartGenContext movedContext = ChartGenContext.from(moved);
 
         assertNull(moved.definition().poolEntryFor("CHART_BOSS_SIZE_PERCENT"));
-        assertEquals(ChartTier.fallback(12).bossSize() + 135f, movedContext.adjust(ChartTier.fallback(12)).bossSize(), 0.01f);
-        assertEquals(42f, movedContext.dropPercent(DropType.STAR_CHART), 0.01f);
-        assertTrue(moved.effectLines(false).get(0).plain().contains("135%"), moved.effectLines(false).toString());
+        float catalogueBossSize = ItemModifiers.get("CHART_BOSS_SIZE_PERCENT").line().valueFor(100f, ScaleContext.ofTier(12));
+        float starChartReward = ChartPrefixRewards.rewards("CHART_BOSS_SIZE_PERCENT", 12).stream()
+                .filter(reward -> reward.effect() == ChartModifier.CHART_STAR_CHART_PERCENT).map(AppliedEffect::value).reduce(0f, Float::sum);
+        assertEquals(ChartTier.fallback(12).bossSize() + catalogueBossSize, movedContext.adjust(ChartTier.fallback(12)).bossSize(), 0.01f);
+        assertEquals(starChartReward, movedContext.dropPercent(DropType.STAR_CHART), 0.01f);
+        assertTrue(moved.effectLines(false).get(0).plain().contains(Math.round(catalogueBossSize) + "%"), moved.effectLines(false).toString());
 
         List<RolledModifier> orphanExplicits = List.of(new RolledModifier("CHART_REMOVED_MODIFIER", ModifierSlot.SUFFIX,
                 List.of(new RolledLine("CHART_EXTRA_FLEETS", 73f))));

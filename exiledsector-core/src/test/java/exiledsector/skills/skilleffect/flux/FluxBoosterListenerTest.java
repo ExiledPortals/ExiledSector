@@ -32,10 +32,12 @@ class FluxBoosterListenerTest {
         when(flux.getCurrFlux()).thenReturn(500f);
         when(flux.getFluxLevel()).thenReturn(0.5f);
         listener.advance(0.1f);
-        assertEquals(81f, stats.getMaxSpeed().getPercentStatMod(modId).getValue(), 1e-4f);
-        assertEquals(81f, stats.getMaxTurnRate().getPercentStatMod(modId).getValue(), 1e-4f);
-        assertEquals(161f, stats.getAcceleration().getPercentStatMod(modId).getValue(), 1e-4f);
-        assertEquals(161f, stats.getTurnAcceleration().getPercentStatMod(modId).getValue(), 1e-4f);
+        float speedPercent = FluxBoosterListener.BASE_BOOST_PERCENT + 100f * 0.8f;
+        float accelerationPercent = FluxBoosterListener.BASE_BOOST_PERCENT + 100f * FluxBoosterListener.ACCELERATION_SHARE * 0.8f;
+        assertEquals(speedPercent, stats.getMaxSpeed().getPercentStatMod(modId).getValue(), 1e-4f);
+        assertEquals(speedPercent, stats.getMaxTurnRate().getPercentStatMod(modId).getValue(), 1e-4f);
+        assertEquals(accelerationPercent, stats.getAcceleration().getPercentStatMod(modId).getValue(), 1e-4f);
+        assertEquals(accelerationPercent, stats.getTurnAcceleration().getPercentStatMod(modId).getValue(), 1e-4f);
 
         listener.advance(3f);
         listener.advance(0.1f);

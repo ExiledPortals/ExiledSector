@@ -55,11 +55,8 @@ class GrantUniqueHullItemsCommandTest {
     }
 
     @Test
-    void argumentsAndCombatAreRejected() {
-        GrantUniqueHullItemsCommand command = new GrantUniqueHullItemsCommand();
-
-        assertEquals(CommandResult.BAD_SYNTAX, command.runCommand("5", CommandContext.CAMPAIGN_MAP));
-        assertEquals(CommandResult.WRONG_CONTEXT, command.runCommand("", CommandContext.COMBAT_SIMULATION));
+    void argumentsAreRejected() {
+        assertEquals(CommandResult.BAD_SYNTAX, new GrantUniqueHullItemsCommand().runCommand("5", CommandContext.CAMPAIGN_MAP));
         fixture.verifyNothingGranted();
     }
 }

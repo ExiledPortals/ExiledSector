@@ -15,12 +15,12 @@ class SkillNodeOpCostTest {
 
     @Test
     void fallsBackToTheDocumentedDefaultsWhenNoSettingIsConfigured() {
-        assertEquals(1, SkillNodeOpCost.perNode(HullSize.FRIGATE));
-        assertEquals(2, SkillNodeOpCost.perNode(HullSize.DESTROYER));
-        assertEquals(3, SkillNodeOpCost.perNode(HullSize.CRUISER));
-        assertEquals(5, SkillNodeOpCost.perNode(HullSize.CAPITAL_SHIP));
-        assertEquals(5, SkillNodeOpCost.perNode(HullSize.FIGHTER));
-        assertEquals(5, SkillNodeOpCost.perNode((HullSize) null));
+        assertEquals(SkillNodeOpCost.DEFAULT_FRIGATE, SkillNodeOpCost.perNode(HullSize.FRIGATE));
+        assertEquals(SkillNodeOpCost.DEFAULT_DESTROYER, SkillNodeOpCost.perNode(HullSize.DESTROYER));
+        assertEquals(SkillNodeOpCost.DEFAULT_CRUISER, SkillNodeOpCost.perNode(HullSize.CRUISER));
+        assertEquals(SkillNodeOpCost.DEFAULT_CAPITAL, SkillNodeOpCost.perNode(HullSize.CAPITAL_SHIP));
+        assertEquals(SkillNodeOpCost.DEFAULT_UNDEFINED, SkillNodeOpCost.perNode(HullSize.FIGHTER));
+        assertEquals(SkillNodeOpCost.DEFAULT_UNDEFINED, SkillNodeOpCost.perNode((HullSize) null));
     }
 
     @Test
@@ -33,6 +33,6 @@ class SkillNodeOpCostTest {
 
     @Test
     void resolvesTheCostFromAHullSpecsHullSize() {
-        assertEquals(3, SkillNodeOpCost.perNode(TestHullSpec.of(HullSize.CRUISER)));
+        assertEquals(SkillNodeOpCost.DEFAULT_CRUISER, SkillNodeOpCost.perNode(TestHullSpec.of(HullSize.CRUISER)));
     }
 }

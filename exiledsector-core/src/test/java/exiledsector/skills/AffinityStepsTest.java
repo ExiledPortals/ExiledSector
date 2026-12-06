@@ -1,21 +1,18 @@
 package exiledsector.skills;
 
 import exiledsector.skills.skilleffect.SkillEffect;
-import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
-import exiledsector.skills.skilleffect.battle.BattleSkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
-import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
-import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
-import exiledsector.skills.skilleffect.logistics.LogisticsSkillEffect;
-import exiledsector.skills.skilleffect.movement.MovementSkillEffect;
-import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
-import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -44,55 +41,83 @@ class AffinityStepsTest {
         return bonuses;
     }
 
-    @Test
-    void anAffinityScaledEffectAddsItsTargetStatOncePerWholeStepOfItsAffinities() {
-        EffectContribution item = EffectContribution.scaledPermanent("item", "item_", List.of(
-                new SkillTypeEffect(SpecialSkillEffect.ARMOR_PERCENT_PER_LOW_TECH_AFFINITY, 1f),
-                new SkillTypeEffect(SpecialSkillEffect.FIGHTER_DAMAGE_TAKEN_MULT_PER_AFFINITY, -1f)));
+    static Stream<Arguments> affinitySteps() {
+        return AffinitySteps.affinities().stream().flatMap(affinity -> AffinitySteps.stepsFor(affinity).stream()
+                .map(step -> Arguments.of(affinity.name() + " " + step.effect().name(), affinity, step)));
+    }
 
-        assertEquals(Map.of(DefenseSkillEffect.ARMOR_PERCENT, 2f, FighterSkillEffect.FIGHTER_DAMAGE_TAKEN_MULT, -2f),
-                scaled(List.of(item, node(LOW_TECH, 25f), node(HIGH_TECH, 9f))));
-        assertEquals(Map.of(FighterSkillEffect.FIGHTER_DAMAGE_TAKEN_MULT, -1f), scaled(List.of(item, node(HIGH_TECH, 9f), node(MIDLINE, 6f))));
-        assertEquals(Map.of(), scaled(List.of(item, node(LOW_TECH, 9f))));
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("affinitySteps")
+    void anAffinityGrantsEachStepsBonusOncePerWholeStep(String row, SkillEffect affinity, AffinitySteps.Step step) {
+        assertEquals(Map.of(), bonuses(affinity, 0f));
+        assertNull(bonuses(affinity, step.size() - 1f).get(step.effect()));
+        assertEquals(step.bonusPerStep(), bonuses(affinity, step.size()).get(step.effect()));
+        assertEquals(step.bonusPerStep(), bonuses(affinity, 2f * step.size() - 1f).get(step.effect()));
+        assertEquals((float) Math.floor(100f / step.size()) * step.bonusPerStep(), bonuses(affinity, 100f).get(step.effect()));
     }
 
     @Test
-    void theGoldenRuleTradesNonPointDefenseDamageForReservationEfficiencyEveryFiveMidlineAffinity() {
-        EffectContribution item = EffectContribution.scaledPermanent("item", "item_", List.of(
-                new SkillTypeEffect(SpecialSkillEffect.FLUX_RESERVATION_EFFICIENCY_PERCENT_PER_MIDLINE_AFFINITY, 1f),
-                new SkillTypeEffect(SpecialSkillEffect.NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT_PER_MIDLINE_AFFINITY, -1f)));
+    void differentAffinitiesStackTheirSharedBonuses() {
+        Map<SkillEffect, Float> totals = new LinkedHashMap<>();
+        totals.put(LOW_TECH, 5f);
+        totals.put(MIDLINE, 5f);
+        Map<SkillEffect, Float> stacked = new LinkedHashMap<>();
+        AffinitySteps.bonuses(totals).forEach(bonus -> stacked.put(bonus.effect(), bonus.magnitude()));
 
-        assertEquals(Map.of(AuraSkillEffect.FLUX_RESERVATION_EFFICIENCY_PERCENT, 7f, WeaponSkillEffect.NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT, -7f),
-                scaled(List.of(item, node(MIDLINE, 37f), node(LOW_TECH, 40f))));
-        assertEquals(Map.of(), scaled(List.of(item, node(MIDLINE, 4f))));
+        assertEquals(bonuses(LOW_TECH, 5f).get(DefenseSkillEffect.HULL_MULT) + bonuses(MIDLINE, 5f).get(DefenseSkillEffect.HULL_MULT),
+                stacked.get(DefenseSkillEffect.HULL_MULT));
     }
 
     @Test
-    void aHighestAffinityScaledEffectCountsOnlyTheHighestAffinity() {
-        EffectContribution notable = EffectContribution.scaledPermanent("notable", "notable_", List.of(
-                new SkillTypeEffect(SpecialSkillEffect.MISSILE_HIT_RIFT_SERIES_CHANCE_PERCENT_PER_HIGHEST_AFFINITY, 1f)));
+    void effectTotalsSeeTheSteppedBonusesNextToTheAffinityItself() {
+        EffectTotals totals = EffectTotals.of(List.of(node(LOW_TECH, 15f), node(HIGH_TECH, 4f)), 1f);
+        Map<SkillEffect, Float> permanent = totals.groups().get(0).totals();
+        Map<SkillEffect, Float> stepped = new LinkedHashMap<>();
+        AffinitySteps.bonuses(Map.of(LOW_TECH, 15f, HIGH_TECH, 4f)).forEach(bonus -> stepped.put(bonus.effect(), bonus.magnitude()));
 
-        assertEquals(Map.of(OnHitSkillEffect.MISSILE_HIT_RIFT_SERIES_CHANCE_PERCENT, 4f),
-                scaled(List.of(notable, node(LOW_TECH, 14f), node(HIGH_TECH, 21f), node(MIDLINE, 19f))));
-        assertEquals(Map.of(), scaled(List.of(notable, node(LOW_TECH, 4f), node(MIDLINE, 4f))));
+        assertEquals(15f, permanent.get(LOW_TECH));
+        assertEquals(4f, permanent.get(HIGH_TECH));
+        assertEquals(stepped, totals.pooledMultipliers());
+        assertTrue(totals.contributions().stream().anyMatch(contribution -> contribution.origin() instanceof AffinitySteps.Origin));
     }
 
-    @Test
-    void navRatingPerHighTechAffinityAddsFleetNavRatingEveryFiftyHighTechAffinity() {
-        EffectContribution phaseCoil = EffectContribution.scaledPermanent("item", "item_", List.of(
-                new SkillTypeEffect(SpecialSkillEffect.NAV_RATING_PER_HIGH_TECH_AFFINITY, 1f)));
-
-        assertEquals(Map.of(BattleSkillEffect.NAV_RATING, 2f), scaled(List.of(phaseCoil, node(HIGH_TECH, 35f), node(HIGH_TECH, 70f))));
-        assertEquals(Map.of(), scaled(List.of(phaseCoil, node(HIGH_TECH, 49f), node(LOW_TECH, 60f))));
+    static Stream<Arguments> affinityScaledEffects() {
+        return Stream.of(
+                Arguments.of(SpecialSkillEffect.ARMOR_PERCENT_PER_LOW_TECH_AFFINITY, 1f, List.of(node(LOW_TECH, 25f), node(HIGH_TECH, 9f)), 25f),
+                Arguments.of(SpecialSkillEffect.ARMOR_PERCENT_PER_LOW_TECH_AFFINITY, 1f, List.of(node(HIGH_TECH, 9f), node(MIDLINE, 6f)), 0f),
+                Arguments.of(SpecialSkillEffect.ARMOR_PERCENT_PER_LOW_TECH_AFFINITY, 1f, List.of(node(LOW_TECH, 9f)), 9f),
+                Arguments.of(SpecialSkillEffect.FIGHTER_DAMAGE_TAKEN_MULT_PER_AFFINITY, -1f, List.of(node(LOW_TECH, 25f), node(HIGH_TECH, 9f)), 34f),
+                Arguments.of(SpecialSkillEffect.FIGHTER_DAMAGE_TAKEN_MULT_PER_AFFINITY, -1f, List.of(node(HIGH_TECH, 9f), node(MIDLINE, 6f)), 15f),
+                Arguments.of(SpecialSkillEffect.FIGHTER_DAMAGE_TAKEN_MULT_PER_AFFINITY, -1f, List.of(node(LOW_TECH, 9f)), 9f),
+                Arguments.of(SpecialSkillEffect.FLUX_RESERVATION_EFFICIENCY_PERCENT_PER_MIDLINE_AFFINITY, 1f,
+                        List.of(node(MIDLINE, 37f), node(LOW_TECH, 40f)), 37f),
+                Arguments.of(SpecialSkillEffect.FLUX_RESERVATION_EFFICIENCY_PERCENT_PER_MIDLINE_AFFINITY, 1f, List.of(node(MIDLINE, 4f)), 4f),
+                Arguments.of(SpecialSkillEffect.NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT_PER_MIDLINE_AFFINITY, -1f,
+                        List.of(node(MIDLINE, 37f), node(LOW_TECH, 40f)), 37f),
+                Arguments.of(SpecialSkillEffect.NON_POINT_DEFENSE_WEAPON_DAMAGE_PERCENT_PER_MIDLINE_AFFINITY, -1f, List.of(node(MIDLINE, 4f)), 4f),
+                Arguments.of(SpecialSkillEffect.MISSILE_HIT_RIFT_SERIES_CHANCE_PERCENT_PER_HIGHEST_AFFINITY, 1f,
+                        List.of(node(LOW_TECH, 14f), node(HIGH_TECH, 21f), node(MIDLINE, 19f)), 21f),
+                Arguments.of(SpecialSkillEffect.MISSILE_HIT_RIFT_SERIES_CHANCE_PERCENT_PER_HIGHEST_AFFINITY, 1f,
+                        List.of(node(LOW_TECH, 4f), node(MIDLINE, 4f)), 4f),
+                Arguments.of(SpecialSkillEffect.NAV_RATING_PER_HIGH_TECH_AFFINITY, 1f, List.of(node(HIGH_TECH, 35f), node(HIGH_TECH, 70f)), 105f),
+                Arguments.of(SpecialSkillEffect.NAV_RATING_PER_HIGH_TECH_AFFINITY, 1f, List.of(node(HIGH_TECH, 49f), node(LOW_TECH, 60f)), 49f),
+                Arguments.of(SpecialSkillEffect.ADAPTIVE_DAMAGE_TYPE_CHANCE_PERCENT_PER_HIGH_TECH_AFFINITY, 1f,
+                        List.of(node(HIGH_TECH, 24f), node(LOW_TECH, 30f)), 24f),
+                Arguments.of(SpecialSkillEffect.ADAPTIVE_DAMAGE_TYPE_CHANCE_PERCENT_PER_HIGH_TECH_AFFINITY, 1f, List.of(node(HIGH_TECH, 4f)), 4f),
+                Arguments.of(SpecialSkillEffect.ARMOR_PERCENT_PER_HIGH_TECH_AFFINITY, 1f, List.of(node(HIGH_TECH, 35f), node(LOW_TECH, 40f)), 35f),
+                Arguments.of(SpecialSkillEffect.ARMOR_PERCENT_PER_HIGH_TECH_AFFINITY, 1f, List.of(node(LOW_TECH, 40f)), 0f));
     }
 
-    @Test
-    void adaptiveDamageTypeChanceGrowsForEveryFiveHighTechAffinity() {
-        EffectContribution notable = EffectContribution.scaledPermanent("notable", "notable_", List.of(
-                new SkillTypeEffect(SpecialSkillEffect.ADAPTIVE_DAMAGE_TYPE_CHANCE_PERCENT_PER_HIGH_TECH_AFFINITY, 1f)));
+    @ParameterizedTest(name = "{0} counting {3} affinity")
+    @MethodSource("affinityScaledEffects")
+    void anAffinityScaledEffectAddsItsTargetOncePerWholeStepOfTheAffinityItCounts(SpecialSkillEffect effect, float perStep,
+            List<EffectContribution> nodes, float countedAffinity) {
+        EffectContribution item = EffectContribution.scaledPermanent("item", "item_", List.of(new SkillTypeEffect(effect, perStep)));
+        List<EffectContribution> contributions = new ArrayList<>(nodes);
+        contributions.add(0, item);
+        int steps = (int) Math.floor(countedAffinity / effect.affinityScaling().stepSize());
 
-        assertEquals(Map.of(OnHitSkillEffect.ADAPTIVE_DAMAGE_TYPE_CHANCE_PERCENT, 4f), scaled(List.of(notable, node(HIGH_TECH, 24f), node(LOW_TECH, 30f))));
-        assertEquals(Map.of(), scaled(List.of(notable, node(HIGH_TECH, 4f))));
+        assertEquals(steps == 0 ? Map.of() : Map.of(effect.affinityScaling().target(), perStep * steps), scaled(contributions));
     }
 
     @Test
@@ -121,15 +146,6 @@ class AffinityStepsTest {
         assertEquals(Map.of(weaponDamage, 20f), scaled(List.of(integratedNotable, node(LOW_TECH, 15f), node(HIGH_TECH, 10f), node(MIDLINE, 12f))));
         assertEquals(Map.of(), scaled(List.of(integratedNotable, node(LOW_TECH, 15f), node(HIGH_TECH, 9f), node(MIDLINE, 12f))));
         assertEquals(Map.of(), scaled(List.of(integratedNotable, node(LOW_TECH, 10f), node(HIGH_TECH, 5f), node(MIDLINE, 15f))));
-    }
-
-    @Test
-    void highTechArmorScalingCountsOnlyHighTechAffinity() {
-        EffectContribution item = EffectContribution.scaledPermanent("item", "item_", List.of(
-                new SkillTypeEffect(SpecialSkillEffect.ARMOR_PERCENT_PER_HIGH_TECH_AFFINITY, 1f)));
-
-        assertEquals(Map.of(DefenseSkillEffect.ARMOR_PERCENT, 3f), scaled(List.of(item, node(HIGH_TECH, 35f), node(LOW_TECH, 40f))));
-        assertEquals(Map.of(), scaled(List.of(item, node(LOW_TECH, 40f))));
     }
 
     @Test
@@ -192,35 +208,6 @@ class AffinityStepsTest {
     }
 
     @Test
-    void lowTechCountsWholeStepsOfFiveFifteenAndTwenty() {
-        assertEquals(Map.of(), bonuses(LOW_TECH, 0f));
-        assertEquals(Map.of(), bonuses(LOW_TECH, 4f));
-        assertEquals(Map.of(DefenseSkillEffect.HULL_MULT, 2f, LogisticsSkillEffect.FUEL_CAPACITY_MULT, 1f), bonuses(LOW_TECH, 5f));
-        assertEquals(bonuses(LOW_TECH, 5f), bonuses(LOW_TECH, 9f));
-        assertEquals(Map.of(DefenseSkillEffect.HULL_MULT, 4f, LogisticsSkillEffect.FUEL_CAPACITY_MULT, 2f), bonuses(LOW_TECH, 10f));
-        assertEquals(Map.of(DefenseSkillEffect.HULL_MULT, 6f, DefenseSkillEffect.ARMOR_MULT, 1f, LogisticsSkillEffect.FUEL_CAPACITY_MULT, 3f),
-                bonuses(LOW_TECH, 15f));
-        assertEquals(bonuses(LOW_TECH, 10f), bonuses(LOW_TECH, 14f));
-        assertEquals(1f, bonuses(LOW_TECH, 20f).get(MovementSkillEffect.TOP_SPEED_MULT));
-        assertNull(bonuses(LOW_TECH, 19f).get(MovementSkillEffect.TOP_SPEED_MULT));
-        assertEquals(Map.of(DefenseSkillEffect.HULL_MULT, 40f, DefenseSkillEffect.ARMOR_MULT, 6f, MovementSkillEffect.TOP_SPEED_MULT, 5f,
-                        LogisticsSkillEffect.FUEL_CAPACITY_MULT, 20f),
-                bonuses(LOW_TECH, 100f));
-    }
-
-    @Test
-    void highTechAndMidlineFollowTheirOwnTables() {
-        assertEquals(Map.of(FluxSkillEffect.FLUX_CAPACITY_MULT, 4f, FluxSkillEffect.FLUX_DISSIPATION_MULT, 1f, LogisticsSkillEffect.CREW_CAPACITY_MULT, 2f),
-                bonuses(HIGH_TECH, 14f));
-        assertEquals(Map.of(FluxSkillEffect.FLUX_CAPACITY_MULT, 2f, DefenseSkillEffect.HULL_MULT, 1f, LogisticsSkillEffect.CARGO_CAPACITY_MULT, 1f),
-                bonuses(MIDLINE, 9f));
-        assertEquals(Map.of(FluxSkillEffect.FLUX_CAPACITY_MULT, 6f, DefenseSkillEffect.HULL_MULT, 3f, LogisticsSkillEffect.CARGO_CAPACITY_MULT, 3f),
-                bonuses(MIDLINE, 19f));
-        assertEquals(Map.of(FluxSkillEffect.FLUX_CAPACITY_MULT, 8f, DefenseSkillEffect.HULL_MULT, 4f, DefenseSkillEffect.ARMOR_MULT, 1f,
-                FluxSkillEffect.FLUX_DISSIPATION_MULT, 1f, LogisticsSkillEffect.CARGO_CAPACITY_MULT, 4f), bonuses(MIDLINE, 20f));
-    }
-
-    @Test
     void affinityFromSeveralSourcesIsSummedBeforeStepping() {
         List<EffectContribution> twoNodes = List.of(node(LOW_TECH, 5f), node(LOW_TECH, 5f));
         List<EffectContribution> oneSource = List.of(node(LOW_TECH, 10f));
@@ -229,42 +216,6 @@ class AffinityStepsTest {
         assertEquals(AffinitySteps.bonuses(AffinitySteps.totals(oneSource)), AffinitySteps.bonuses(AffinitySteps.totals(twoNodes)));
     }
 
-    @Test
-    void differentAffinitiesStackTheirSharedBonuses() {
-        Map<SkillEffect, Float> totals = new LinkedHashMap<>();
-        totals.put(LOW_TECH, 5f);
-        totals.put(MIDLINE, 5f);
-        Map<SkillEffect, Float> bonuses = new LinkedHashMap<>();
-        AffinitySteps.bonuses(totals).forEach(bonus -> bonuses.put(bonus.effect(), bonus.magnitude()));
-
-        assertEquals(3f, bonuses.get(DefenseSkillEffect.HULL_MULT));
-    }
-
-    @Test
-    void eachLogisticsBonusBelongsToOneAffinity() {
-        assertEquals(Map.of(LogisticsSkillEffect.FUEL_CAPACITY_MULT, 1f), logistics(LOW_TECH));
-        assertEquals(Map.of(LogisticsSkillEffect.CARGO_CAPACITY_MULT, 1f), logistics(MIDLINE));
-        assertEquals(Map.of(LogisticsSkillEffect.CREW_CAPACITY_MULT, 1f), logistics(HIGH_TECH));
-    }
-
-    private static Map<SkillEffect, Float> logistics(SkillEffect affinity) {
-        Map<SkillEffect, Float> logistics = new LinkedHashMap<>(bonuses(affinity, 5f));
-        logistics.keySet().removeIf(effect -> !(effect instanceof LogisticsSkillEffect));
-        return logistics;
-    }
-
-    @Test
-    void effectTotalsSeeTheSteppedBonusesNextToTheAffinityItself() {
-        EffectTotals totals = EffectTotals.of(List.of(node(LOW_TECH, 15f), node(HIGH_TECH, 4f)), 1f);
-        Map<SkillEffect, Float> permanent = totals.groups().get(0).totals();
-
-        assertEquals(15f, permanent.get(LOW_TECH));
-        assertEquals(4f, permanent.get(HIGH_TECH));
-        assertEquals(6f, totals.pooledMultipliers().get(DefenseSkillEffect.HULL_MULT));
-        assertEquals(1f, totals.pooledMultipliers().get(DefenseSkillEffect.ARMOR_MULT));
-        assertNull(totals.pooledMultipliers().get(FluxSkillEffect.FLUX_CAPACITY_MULT));
-        assertTrue(totals.contributions().stream().anyMatch(contribution -> contribution.origin() instanceof AffinitySteps.Origin));
-    }
 
     @Test
     void temporaryAffinityAndShipsWithoutAffinityAddNothing() {

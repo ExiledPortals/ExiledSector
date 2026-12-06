@@ -21,13 +21,13 @@ class FluxGeneratorListenerTest {
     }
 
     @Test
-    void fluxIsGeneratedAtTwiceDissipationUpToTheCap() {
+    void fluxIsGeneratedAtAMultipleOfDissipationUpToTheCap() {
         FluxTrackerAPI flux = mock(FluxTrackerAPI.class);
         FluxGeneratorListener listener = new FluxGeneratorListener(generatorShip(flux));
 
         when(flux.getCurrFlux()).thenReturn(100f);
         listener.advance(1f);
-        verify(flux).setCurrFlux(300f);
+        verify(flux).setCurrFlux(100f + 100f * FluxGeneratorListener.DISSIPATION_MULTIPLE);
 
         when(flux.getCurrFlux()).thenReturn(450f);
         listener.advance(1f);

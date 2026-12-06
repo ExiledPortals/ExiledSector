@@ -4,7 +4,6 @@ import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.landmark.DomainMothership;
 import exiledsector.charts.anomaly.landmark.RemnantNexusStation;
-import org.json.JSONArray;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -208,22 +207,6 @@ class AtlasBiomeAnomaliesTest {
                 .filter(ChartAnomalies::usable)
                 .filter(id -> !present.contains(id)).findFirst().orElseThrow();
         assertEquals(AtlasAnomalies.InsertCheck.FULL, AtlasAnomalies.canInsert(generator, state, holder, absent, null));
-    }
-
-    @Test
-    void everyShippedBiomesEntryNamesAnAtlasRegion() throws Exception {
-        ChartTables.loadAnomalies();
-        JSONArray rows = ChartTables.csvRows(AtlasData.REGIONS_PATH);
-        Set<String> regionIds = new HashSet<>();
-        for (int index = 0; index < rows.length(); index++) {
-            regionIds.add(rows.getJSONObject(index).getString("id"));
-        }
-
-        assertEquals(Set.of(EXPANSE), ChartAnomalies.definition(NEXUS).biomes());
-        assertEquals(Set.of(GRAVEYARD), ChartAnomalies.definition(MOTHERSHIP).biomes());
-        for (ChartAnomalies.Definition definition : ChartAnomalies.definitions()) {
-            assertTrue(regionIds.containsAll(definition.biomes()), definition.id());
-        }
     }
 
     @Test

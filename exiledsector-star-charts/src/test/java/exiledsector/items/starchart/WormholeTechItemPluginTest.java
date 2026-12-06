@@ -10,6 +10,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -67,8 +69,8 @@ class WormholeTechItemPluginTest {
         assertTrue(blueprint.hasRightClickAction());
         blueprint.performRightClickAction();
         assertTrue(WormholeGateway.isUnlocked(game.sector()));
-        assertEquals("Right-click to unlock the Outer Reach Atlas ability.",
-                Translation.text(WormholeTechItemPlugin.usageKey(WormholeTechItems.BLUEPRINT, false, true)));
+        assertEquals("wormholeTech.tooltip.blueprint.atlas", WormholeTechItemPlugin.usageKey(WormholeTechItems.BLUEPRINT, false, true));
+        assertTrue(Translation.has(WormholeTechItemPlugin.usageKey(WormholeTechItems.BLUEPRINT, false, true)));
         assertEquals(WormholeTechItemPlugin.usageKey(WormholeTechItems.UPGRADE_ARRAY, false),
                 WormholeTechItemPlugin.usageKey(WormholeTechItems.UPGRADE_ARRAY, false, true));
     }
@@ -81,14 +83,15 @@ class WormholeTechItemPluginTest {
 
     @Test
     void theUsageLineFollowsWhetherVaultsOfKnowledgeIsOn() {
-        assertEquals("Right-click to unlock the Wormhole Gateway structure.",
-                Translation.text(WormholeTechItemPlugin.usageKey(WormholeTechItems.BLUEPRINT, false)));
-        assertEquals("Store in a Research Facility to research the Wormhole Gateway.",
-                Translation.text(WormholeTechItemPlugin.usageKey(WormholeTechItems.BLUEPRINT, true)));
-        assertEquals("Store in a Research Facility to research the Gateway Array, then upgrade your gateway.",
-                Translation.text(WormholeTechItemPlugin.usageKey(WormholeTechItems.UPGRADE_ARRAY, true)));
-        assertEquals("Store in a Research Facility to research the Gateway Nexus, then upgrade your gateway.",
-                Translation.text(WormholeTechItemPlugin.usageKey(WormholeTechItems.UPGRADE_NEXUS, true)));
-        assertTrue(Translation.has(WormholeTechItemPlugin.usageKey(WormholeTechItems.UPGRADE_NEXUS, false)));
+        assertEquals("wormholeTech.tooltip.blueprint.rightClick", WormholeTechItemPlugin.usageKey(WormholeTechItems.BLUEPRINT, false));
+        assertEquals("wormholeTech.tooltip.blueprint.research", WormholeTechItemPlugin.usageKey(WormholeTechItems.BLUEPRINT, true));
+        assertEquals("wormholeTech.tooltip.upgrade.advanced", WormholeTechItemPlugin.usageKey(WormholeTechItems.UPGRADE_ARRAY, true));
+        assertEquals("wormholeTech.tooltip.upgrade.perfected", WormholeTechItemPlugin.usageKey(WormholeTechItems.UPGRADE_NEXUS, true));
+        assertEquals("wormholeTech.tooltip.upgrade.noResearch", WormholeTechItemPlugin.usageKey(WormholeTechItems.UPGRADE_NEXUS, false));
+        for (String itemId : List.of(WormholeTechItems.BLUEPRINT, WormholeTechItems.UPGRADE_ARRAY, WormholeTechItems.UPGRADE_NEXUS)) {
+            for (boolean researchMod : new boolean[] {false, true}) {
+                assertTrue(Translation.has(WormholeTechItemPlugin.usageKey(itemId, researchMod)), itemId + " " + researchMod);
+            }
+        }
     }
 }

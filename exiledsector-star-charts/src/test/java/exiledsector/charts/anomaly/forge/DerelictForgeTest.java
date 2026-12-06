@@ -10,7 +10,6 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyContentSite;
-import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.anomaly.VanillaDefenders;
 import exiledsector.charts.content.ChartSpot;
@@ -41,7 +40,6 @@ import static exiledsector.charts.anomaly.LiveAnomalyRuns.run;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -226,10 +224,5 @@ class DerelictForgeTest {
         for (ForgeOperation operation : ForgeOperation.values()) {
             assertTrue(Translation.has(ForgeTexts.routeKey(ForgePrograms.of(operation))), operation.id());
         }
-    }
-
-    @Test
-    void theForgeIsABuiltInAnomaly() {
-        assertSame(DerelictForge.INSTANCE, ChartAnomalies.byId(DerelictForge.ANOMALY_ID));
     }
 }

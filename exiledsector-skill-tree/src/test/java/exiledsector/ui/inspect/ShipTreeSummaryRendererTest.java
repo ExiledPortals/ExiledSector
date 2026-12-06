@@ -26,6 +26,7 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -112,10 +113,14 @@ class ShipTreeSummaryRendererTest {
 
     @Test
     void shipsWithoutModuleSlotsNeverShowTheModuleShare() {
+        when(member.getHullSpec().getAllWeaponSlotsCopy()).thenReturn(List.of());
+        game.luna().set(ModuleShareSetting.FIELD_ID, 30);
         ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of(), 1f), 5f);
 
-        verify(info, Mockito.never()).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(),
-                eq("This ship's modules share its weapon, flux and defense bonuses."));
+        game.luna().set(ModuleShareSetting.FIELD_ID, ModuleShareSetting.MAX_PERCENT);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of(), 1f), 5f);
+
+        verify(info, Mockito.never()).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(), contains("This ship's modules"));
     }
 
     @Test

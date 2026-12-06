@@ -108,8 +108,10 @@ class NpcShipSelectorTest {
 
     @Test
     void otherShipsAreChosenByTheChanceRoll() {
-        assertTrue(NpcShipSelector.isChosen(member(false, false), rolling(0.29f), NpcTreeConfig.otherShipChance()));
-        assertFalse(NpcShipSelector.isChosen(member(false, false), rolling(0.30f), NpcTreeConfig.otherShipChance()));
+        float defaultChance = NpcTreeConfig.DEFAULT_OTHER_SHIP_CHANCE_PERCENT / 100f;
+
+        assertTrue(NpcShipSelector.isChosen(member(false, false), rolling(defaultChance - 0.01f), NpcTreeConfig.otherShipChance()));
+        assertFalse(NpcShipSelector.isChosen(member(false, false), rolling(defaultChance), NpcTreeConfig.otherShipChance()));
     }
 
     @Test

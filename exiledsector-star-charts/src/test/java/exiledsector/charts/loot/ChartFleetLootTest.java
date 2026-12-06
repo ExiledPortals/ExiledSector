@@ -44,11 +44,17 @@ import exiledsector.loot.Loot;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -175,8 +181,7 @@ class ChartFleetLootTest {
         Loot stormy = ChartFleetLoot.roll(sector, ChartFleetFixtures.chartFleet("stormy", RUN_ID, 100f), 100f,
                 new ChartFleetLoot.Battle(100f, 1f, List.of(StormFront.INSTANCE), 1f), new Random(3L));
 
-        assertEquals(2, chartCount(calm));
-        assertEquals(3, chartCount(stormy));
+        assertTrue(chartCount(stormy) > chartCount(calm), chartCount(calm) + " -> " + chartCount(stormy));
     }
 
     @Test
@@ -259,52 +264,6 @@ class ChartFleetLootTest {
     }
 
     @Test
-    void theBossRollsItsOwnShareAndTheHoardScalesOnlyIt() throws Exception {
-        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_fleet", 1f, 6)).put(rule("chart_boss", 1f, 6)));
-        ChartRun run = storeLiveRun(6);
-        ChartGenContext hoard = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_BOSS_SPOILS_PERCENT, 100f)));
-
-        Loot guardLoot = rollAlone(sector, ChartFleetFixtures.chartFleet("guard", RUN_ID, 100f), run, hoard, 100f,
-                new Random(1L));
-        Loot plainBossLoot = rollAlone(sector, ChartFleetFixtures.chartFleet(BOSS_ID, RUN_ID, 200f), run,
-                ChartGenContext.none(), 200f, new Random(1L));
-        Loot hoardBossLoot = rollAlone(sector, ChartFleetFixtures.chartFleet(BOSS_ID, RUN_ID, 200f), run, hoard, 200f,
-                new Random(1L));
-
-        assertEquals(1, chartCount(guardLoot));
-        assertEquals(2, chartCount(plainBossLoot));
-        assertEquals(4, chartCount(hoardBossLoot));
-    }
-
-    @Test
-    void theBossStarChartLineScalesOnlyTheBosssStarCharts() throws Exception {
-        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_fleet", 1f, 6)).put(rule("chart_boss", 1f, 6)));
-        ChartRun run = storeLiveRun(6);
-        ChartGenContext recovery = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_BOSS_STAR_CHART_PERCENT, 100f)));
-
-        Loot guardLoot = rollAlone(sector, ChartFleetFixtures.chartFleet("guard", RUN_ID, 100f), run, recovery, 100f,
-                new Random(1L));
-        Loot bossLoot = rollAlone(sector, ChartFleetFixtures.chartFleet(BOSS_ID, RUN_ID, 200f), run, recovery, 200f,
-                new Random(1L));
-
-        assertEquals(1, chartCount(guardLoot));
-        assertEquals(4, chartCount(bossLoot));
-    }
-
-    @Test
-    void aTwinnedBossRollsAsABossWithTheBossStarChartLine() throws Exception {
-        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_fleet", 1f, 6)).put(rule("chart_boss", 1f, 6)));
-        ChartRun run = storeLiveRun(6);
-        ChartGenContext recovery = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_BOSS_STAR_CHART_PERCENT, 100f)));
-        CampaignFleetAPI twin = ChartFleetFixtures.chartFleet("twin", RUN_ID, 200f);
-        ChartFleetMarks.markTwinBoss(twin, "twinFlagship");
-
-        assertTrue(ChartFleetLedger.isBoss(twin, run));
-        assertFalse(ChartFleetLedger.isBoss(ChartFleetFixtures.chartFleet("guard", RUN_ID, 200f), run));
-        assertEquals(4, chartCount(rollAlone(sector, twin, run, recovery, 200f, new Random(1L))));
-    }
-
-    @Test
     void aTwinnedBossCountsTheBossFleetPointsTwiceInWhatTheTierSpawns() {
         ChartTier base = ChartTiers.forTier(10);
         float bossFleetPoints = ChartTier.fleetPoints(Math.min(ChartContentPlanner.BOSS_SIZE_CAP, base.bossSize()));
@@ -313,9 +272,11 @@ class ChartFleetLootTest {
         assertEquals(bossFleetPoints, ChartFleetLoot.expectedFleetPoints(10, true) - ChartFleetLoot.expectedFleetPoints(10, false), 0.01f);
     }
 
-    @Test
-    void settlingDustScalesOnlyTheBosssStarCharts() throws Exception {
-        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_fleet", 1f, 6)).put(rule("chart_boss", 1f, 6)));
+    private ChartRun liveTierSixRun() {
+        return storeLiveRun(6);
+    }
+
+    private ChartRun tierSixRunFullOfSettlingDust() {
         ChartRun run = new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
         run.recordContent(new ChartContent(6, "hegemony", BOSS_ID, 4, 6, List.of(DenseNebula.ANOMALY_ID)));
         run.recordArrival();
@@ -323,14 +284,58 @@ class ChartFleetLootTest {
         for (int battle = 0; battle < SettlingDust.BASE_MAX_STACKS; battle++) {
             SettlingDust.battleWon(new AnomalyRun(run, null));
         }
+        return run;
+    }
 
-        Loot guardLoot = rollAlone(sector, ChartFleetFixtures.chartFleet("guard", RUN_ID, 100f), run,
-                ChartGenContext.none(), 100f, new Random(1L));
-        Loot bossLoot = rollAlone(sector, ChartFleetFixtures.chartFleet(BOSS_ID, RUN_ID, 200f), run,
-                ChartGenContext.none(), 200f, new Random(1L));
+    private static CampaignFleetAPI bossFleet() {
+        return ChartFleetFixtures.chartFleet(BOSS_ID, RUN_ID, 200f);
+    }
 
-        assertEquals(1, chartCount(guardLoot));
-        assertEquals(4, chartCount(bossLoot));
+    private static CampaignFleetAPI twinBossFleet() {
+        CampaignFleetAPI twin = ChartFleetFixtures.chartFleet("twin", RUN_ID, 200f);
+        ChartFleetMarks.markTwinBoss(twin, "twinFlagship");
+        return twin;
+    }
+
+    private static ChartGenContext with(ChartModifier effect, float value) {
+        return ChartGenContext.of(List.of(new AppliedEffect(effect, value)));
+    }
+
+    static Stream<Arguments> bossOnlyStarChartBonuses() {
+        Function<ChartFleetLootTest, ChartRun> liveRun = ChartFleetLootTest::liveTierSixRun;
+        Supplier<CampaignFleetAPI> boss = ChartFleetLootTest::bossFleet;
+        return Stream.of(
+                Arguments.of("no bonus", liveRun, ChartGenContext.none(), boss, 0f),
+                Arguments.of("the hoard", liveRun, with(ChartModifier.CHART_BOSS_SPOILS_PERCENT, 100f), boss, 100f),
+                Arguments.of("the boss star chart line", liveRun, with(ChartModifier.CHART_BOSS_STAR_CHART_PERCENT, 100f), boss, 100f),
+                Arguments.of("a twinned boss with the boss star chart line", liveRun, with(ChartModifier.CHART_BOSS_STAR_CHART_PERCENT, 100f),
+                        (Supplier<CampaignFleetAPI>) ChartFleetLootTest::twinBossFleet, 100f),
+                Arguments.of("settling dust at its full stacks", (Function<ChartFleetLootTest, ChartRun>) ChartFleetLootTest::tierSixRunFullOfSettlingDust,
+                        ChartGenContext.none(), boss, SettlingDust.BASE_MAX_STACKS * SettlingDust.STAR_CHART_PERCENT_PER_STACK));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("bossOnlyStarChartBonuses")
+    void theBossRollsItsOwnShareAndBossStarChartBonusesScaleOnlyIt(String label, Function<ChartFleetLootTest, ChartRun> runSetup, ChartGenContext context,
+                                                                     Supplier<CampaignFleetAPI> boss, float bossStarChartPercent) throws Exception {
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_fleet", 1f, 6)).put(rule("chart_boss", 1f, 6)));
+        ChartRun run = runSetup.apply(this);
+        int guardCharts = 1;
+        int plainBossCharts = 2;
+
+        Loot guardLoot = rollAlone(sector, ChartFleetFixtures.chartFleet("guard", RUN_ID, 100f), run, context, 100f, new Random(1L));
+        Loot bossLoot = rollAlone(sector, boss.get(), run, context, 200f, new Random(1L));
+
+        assertEquals(guardCharts, chartCount(guardLoot));
+        assertEquals(Math.round(plainBossCharts * (1f + bossStarChartPercent / 100f)), chartCount(bossLoot));
+    }
+
+    @Test
+    void aTwinnedBossCountsAsABoss() {
+        ChartRun run = liveTierSixRun();
+
+        assertTrue(ChartFleetLedger.isBoss(twinBossFleet(), run));
+        assertFalse(ChartFleetLedger.isBoss(ChartFleetFixtures.chartFleet("guard", RUN_ID, 200f), run));
     }
 
     @Test

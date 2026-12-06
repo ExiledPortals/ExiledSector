@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OpeningAnomaliesTest {
 
@@ -108,27 +107,7 @@ class OpeningAnomaliesTest {
     }
 
     @Test
-    void oneChanceNodeDoublesTheCommonOpeningChance() throws Exception {
-        ChartTables.loadAnomalies();
-        AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = generator(state, Map.of());
-        AtlasCell cell = system(generator);
-        List<AppliedEffect> chanceNode = List.of(new AppliedEffect(ChartModifier.CHART_SPATIAL_BREACH_CHANCE_PERCENT, 8f));
-        int openings = 4000;
-        int breaches = 0;
-
-        for (long chartSeed = 0; chartSeed < openings; chartSeed++) {
-            if (OpeningAnomalies.rolled(generator, state, cell, chartSeed, List.of(), chanceNode).contains(SpatialBreach.ANOMALY_ID)) {
-                breaches++;
-            }
-        }
-
-        float share = breaches / (float) openings;
-        assertTrue(share > 0.13f && share < 0.19f, "breach share " + share);
-    }
-
-    @Test
-    void eachCommonAnomalyRollsAboutEightPercentOfOpeningsAndTheSameChartAlwaysRollsTheSame() throws Exception {
+    void eachCommonAnomalyRollsAboutItsOpeningChanceAndTheSameChartAlwaysRollsTheSame() throws Exception {
         ChartTables.loadAnomalies();
         AtlasState state = new AtlasState(SEED);
         AtlasGenerator generator = generator(state, Map.of());
@@ -143,7 +122,8 @@ class OpeningAnomaliesTest {
         }
 
         float share = breaches / (float) openings;
-        assertTrue(share > 0.06f && share < 0.10f, "breach share " + share);
+        float openingChance = ChartAnomalies.definition(SpatialBreach.ANOMALY_ID).openingChance();
+        assertEquals(openingChance, share, 0.02f, "breach share");
         assertEquals(OpeningAnomalies.rolled(generator, state, cell, CHART_SEED, List.of(), List.of()),
                 OpeningAnomalies.rolled(generator, state, cell, CHART_SEED, List.of(), List.of()));
     }

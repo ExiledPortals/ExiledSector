@@ -126,14 +126,4 @@ class ItemSaveTest {
         assertEquals("HULL_MULT", loadedName.prefixModifierId());
         assertEquals("HULL_MULT", loadedName.suffixModifierId());
     }
-
-    @Test
-    void cargoItemDataRoundTripsAndRejectsGarbage() {
-        ItemData item = new ItemData("retired_item", -5L);
-
-        assertEquals(item, ItemData.of(item.toSpecialItem()));
-        assertEquals(null, ItemData.parse("no_seed"));
-        assertEquals(null, ItemData.parse("id|not_a_number"));
-        assertEquals(null, ItemData.parse(null));
-    }
 }

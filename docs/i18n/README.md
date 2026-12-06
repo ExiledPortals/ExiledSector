@@ -46,7 +46,7 @@ Two characters need care. `settings.*` strings must not contain `%`, because Lun
 `String.format`. And `#` must never be used anywhere, because Starsector's JSON loader treats it as the
 start of a comment.
 
-`CatalogueLintTest` checks every catalogue. Placeholders and tags must match the English, tags must be
+`ModStringCatalogueDataTest` checks every catalogue. Placeholders and tags must match the English, tags must be
 balanced, and every key must correspond to an English key or a data id; the only exception is the
 `meta.*` settings, which have no English counterpart. The test also writes
 `target/i18n/missing-<locale>.txt` listing untranslated strings, and `release.ps1` warns when that file

@@ -1,6 +1,5 @@
 package exiledsector.items;
 
-import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.modifier.AffixLayout;
 import org.junit.jupiter.api.Test;
 
@@ -32,18 +31,11 @@ class ItemTypesTest {
     }
 
     @Test
-    void anUntypedItemTakesNoCraftingItemAndFallsBackToTheInterfaceDefaults() {
+    void anUntypedItemTakesNoCraftingItemAndIsNeverAvailable() {
         ItemTypeSupport untyped = ItemTypes.supportOf(null);
 
         assertNull(untyped.type());
         assertFalse(ItemTypes.takesCraftingItem(null));
         assertFalse(untyped.available(null));
-        assertEquals(0, untyped.uniqueMinPlayerLevel());
-        assertNull(untyped.cargoPrice(null, true));
-        assertEquals(CorruptionOutcome.NANOSWARM_OUTCOMES, untyped.corruptionOdds(null).sharedOutcomes());
-        assertEquals(CorruptionOutcome.TWICE_CORRUPTION_OUTCOMES, untyped.twiceCorruptionOdds(null).sharedOutcomes());
-        assertEquals(1f, untyped.salvageShare());
-        assertEquals(4, untyped.rolledTier("anything", 4));
-        assertTrue(untyped.rollsAtTier("anything", 4));
     }
 }

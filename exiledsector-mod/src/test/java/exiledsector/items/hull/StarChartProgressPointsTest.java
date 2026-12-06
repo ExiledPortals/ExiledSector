@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.awt.Color;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -40,27 +41,31 @@ class StarChartProgressPointsTest {
         ShipSkillData schematicShip = new ShipSkillData();
         schematicShip.setStoredHullUpgradePoints(5);
 
+        List<Integer> tierSteps = HullUpgradePoints.CHART_TIER_STEPS;
+        int startingPoints = HullUpgradePoints.STARTING_POINTS;
+
         assertTrue(HullUpgradePoints.chartsEnabled());
-        assertEquals(1, HullUpgradePoints.of(freshShip));
-        ItemUnlock.recordChartCleared(game.sector(), 9);
-        assertEquals(2, HullUpgradePoints.of(freshShip));
-        assertEquals(2, HullUpgradePoints.of(schematicShip));
-        ItemUnlock.recordChartCleared(game.sector(), 10);
-        assertEquals(3, HullUpgradePoints.of(freshShip));
-        ItemUnlock.recordChartCleared(game.sector(), 15);
-        assertEquals(4, HullUpgradePoints.of(schematicShip));
+        assertEquals(startingPoints, HullUpgradePoints.of(freshShip));
+        ItemUnlock.recordChartCleared(game.sector(), tierSteps.get(1) - 1);
+        assertEquals(startingPoints + 1, HullUpgradePoints.of(freshShip));
+        assertEquals(startingPoints + 1, HullUpgradePoints.of(schematicShip));
+        ItemUnlock.recordChartCleared(game.sector(), tierSteps.get(1));
+        assertEquals(startingPoints + 2, HullUpgradePoints.of(freshShip));
+        ItemUnlock.recordChartCleared(game.sector(), tierSteps.get(2));
+        assertEquals(startingPoints + 3, HullUpgradePoints.of(schematicShip));
         assertEquals(5, schematicShip.getStoredHullUpgradePoints());
     }
 
     @Test
     void aClearThatRaisesThePointsSaysSoAndOneThatDoesNotStaysQuiet() {
-        ItemUnlock.recordChartCleared(game.sector(), 4);
+        List<Integer> tierSteps = HullUpgradePoints.CHART_TIER_STEPS;
+        ItemUnlock.recordChartCleared(game.sector(), tierSteps.get(0) - 1);
         verify(game.campaignUI(), never()).addMessage(anyString(), any(Color.class));
 
-        ItemUnlock.recordChartCleared(game.sector(), 5);
-        verify(game.campaignUI(), times(1)).addMessage(contains("2"), any(Color.class));
+        ItemUnlock.recordChartCleared(game.sector(), tierSteps.get(0));
+        verify(game.campaignUI(), times(1)).addMessage(contains(String.valueOf(HullUpgradePoints.STARTING_POINTS + 1)), any(Color.class));
 
-        ItemUnlock.recordChartCleared(game.sector(), 7);
+        ItemUnlock.recordChartCleared(game.sector(), (tierSteps.get(0) + tierSteps.get(1)) / 2);
         verify(game.campaignUI(), times(1)).addMessage(anyString(), any(Color.class));
     }
 

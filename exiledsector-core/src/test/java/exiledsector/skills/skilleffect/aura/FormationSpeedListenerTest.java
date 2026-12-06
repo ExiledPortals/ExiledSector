@@ -58,8 +58,8 @@ class FormationSpeedListenerTest {
     @Test
     void onlyAlliedShipsWithinRangeCountNeverStrikecraftModulesOrEnemies() {
         ShipAPI owner = owner();
-        gridShips.add(ship("ally", 0, 900f));
-        gridShips.add(ship("farAlly", 0, 1200f));
+        gridShips.add(ship("ally", 0, FormationSpeedListener.RANGE * 0.9f));
+        gridShips.add(ship("farAlly", 0, FormationSpeedListener.RANGE * 1.2f));
         gridShips.add(ship("enemy", 1, 100f));
         ShipAPI fighter = ship("fighter", 0, 100f);
         when(fighter.isFighter()).thenReturn(true);

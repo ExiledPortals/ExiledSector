@@ -5,9 +5,11 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class AuraHullScaleTest {
 
@@ -19,11 +21,11 @@ class AuraHullScaleTest {
     }
 
     @Test
-    void strengthScalesOneTwoThreeFourByTheSourceShipsHullSize() {
-        assertEquals(6f, new RateOfFireAuraListener(ship(HullSize.FRIGATE)).hullScaledStrength(RateOfFireAuraListener.RATE_OF_FIRE_PERCENT_KEY), EPSILON);
-        assertEquals(12f, new RateOfFireAuraListener(ship(HullSize.DESTROYER)).hullScaledStrength(RateOfFireAuraListener.RATE_OF_FIRE_PERCENT_KEY), EPSILON);
-        assertEquals(18f, new RateOfFireAuraListener(ship(HullSize.CRUISER)).hullScaledStrength(RateOfFireAuraListener.RATE_OF_FIRE_PERCENT_KEY), EPSILON);
-        assertEquals(24f, new RateOfFireAuraListener(ship(HullSize.CAPITAL_SHIP)).hullScaledStrength(RateOfFireAuraListener.RATE_OF_FIRE_PERCENT_KEY), EPSILON);
+    void strengthScalesByTheSourceShipsHullSize() {
+        for (HullSize hullSize : List.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER, HullSize.CAPITAL_SHIP)) {
+            assertEquals(6f * AuraHullScale.MULTS.of(hullSize),
+                    new RateOfFireAuraListener(ship(hullSize)).hullScaledStrength(RateOfFireAuraListener.RATE_OF_FIRE_PERCENT_KEY), EPSILON, hullSize.name());
+        }
     }
 
     @Test
@@ -33,9 +35,16 @@ class AuraHullScaleTest {
     }
 
     @Test
-    void tooltipValuesListFrigateDestroyerCruiserAndCapital() {
-        assertEquals("3/6/9/12", AuraHullScale.values(3f));
-        assertEquals("0.6/1.2/1.8/2.4", AuraHullScale.values(0.6f));
-        assertEquals("0.5/1/1.5/2", AuraHullScale.values(0.5f));
+    void tooltipValuesListFrigateDestroyerCruiserAndCapitalWithoutTrailingZeros() {
+        List<Float> mults = List.of(AuraHullScale.MULTS.frigate(), AuraHullScale.MULTS.destroyer(), AuraHullScale.MULTS.cruiser(),
+                AuraHullScale.MULTS.capital());
+        for (float frigateValue : List.of(3f, 0.6f, 0.5f)) {
+            String[] shown = AuraHullScale.values(frigateValue).split("/");
+            assertEquals(mults.size(), shown.length);
+            for (int index = 0; index < shown.length; index++) {
+                assertEquals(frigateValue * mults.get(index), Float.parseFloat(shown[index]), EPSILON);
+                assertFalse(shown[index].endsWith(".0"), shown[index]);
+            }
+        }
     }
 }

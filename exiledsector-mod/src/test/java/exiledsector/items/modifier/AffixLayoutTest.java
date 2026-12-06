@@ -71,13 +71,16 @@ class AffixLayoutTest {
 
     @Test
     void theModifierCountThresholdsFollowTheProposedOdds() {
+        float oneEffectEnd = AffixLayout.ONE_EFFECT_CHANCE;
+        float twoEffectsEnd = oneEffectEnd + AffixLayout.TWO_EFFECTS_CHANCE;
+        float threeEffectsEnd = twoEffectsEnd + AffixLayout.THREE_EFFECTS_CHANCE;
         assertEquals(1, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, 0f));
-        assertEquals(1, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, 0.349f));
-        assertEquals(2, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, 0.35f));
-        assertEquals(2, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, 0.549f));
-        assertEquals(3, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, 0.55f));
-        assertEquals(3, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, 0.899f));
-        assertEquals(4, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, 0.9f));
+        assertEquals(1, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, oneEffectEnd - 0.001f));
+        assertEquals(2, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, oneEffectEnd));
+        assertEquals(2, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, twoEffectsEnd - 0.001f));
+        assertEquals(3, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, twoEffectsEnd));
+        assertEquals(3, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, threeEffectsEnd - 0.001f));
+        assertEquals(AffixLayout.MAX_EFFECTS, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, threeEffectsEnd));
     }
 
     @Test

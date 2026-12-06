@@ -147,6 +147,7 @@ class WingScrambleListenerTest {
         verify(engine).removeEntity(spare);
         verify(engine, never()).removeEntity(leader);
         verify(fleetManager).removeDeployed(spawnedWing, false);
+        assertFalse(DeploymentRecordPruner.forget(fleetManager, wingMember));
         verify(leader).setWing(hostWing);
         verify(hostWing).addMember(leader);
         verify(readiness).applyCRToStats(eq(0.6f), any(), any());
@@ -366,20 +367,6 @@ class WingScrambleListenerTest {
         assertNull(new WingScrambleListener(carrier).launchCopy(engine, GUN_PLATFORM, hostBay));
 
         assertEquals(List.of(carrierDeployment), deploymentRecord);
-    }
-
-    @Test
-    void aFleetManagerWithoutAReachableDeploymentRecordStillGetsItsCopy() {
-        ShipAPI leader = fighter();
-        FighterWingAPI spawnedWing = spawnedWingOf(leader);
-        when(fleetManager.spawnFleetMember(eq(wingMember), any(Vector2f.class), anyFloat(), eq(0f))).thenReturn(leader);
-
-        ShipAPI copy = new WingScrambleListener(carrier).launchCopy(engine, GUN_PLATFORM, hostBay);
-
-        assertSame(leader, copy);
-        verify(fleetManager).removeDeployed(spawnedWing, false);
-        verify(hostWing).addMember(leader);
-        assertFalse(DeploymentRecordPruner.forget(fleetManager, wingMember));
     }
 
     @Test

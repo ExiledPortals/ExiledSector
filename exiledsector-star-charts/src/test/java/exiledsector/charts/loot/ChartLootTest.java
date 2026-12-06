@@ -237,17 +237,6 @@ class ChartLootTest {
     }
 
     @Test
-    void quantityNeverReachesUnmappedColonyItemGroups() throws Exception {
-        registerTable();
-        SectorEntityToken site = mock(SectorEntityToken.class);
-
-        ChartVanillaLoot.addToSite(site, ChartPoi.Kind.DOMAIN, new ChartVanillaLoot.SiteDrops(List.of(drop("rare_tech", 1, -1)), List.of()),
-                context(ChartModifier.CHART_QUANTITY_PERCENT, 200f), 15, new Random(1L));
-
-        verify(site, never()).addDropRandom(any(DropData.class));
-    }
-
-    @Test
     void aSitesOwnEntriesSuchAsAWrecksHullSizedValueAreScaledToo() throws Exception {
         registerTable();
         SectorEntityToken wreck = mock(SectorEntityToken.class);

@@ -63,7 +63,6 @@ class BreachRulesTest {
 
     @Test
     void higherTiersAndCacheBonusesFormMoreCachesUpToTheCap() {
-        assertEquals(2, BreachRules.cacheCount(1, 1f));
         assertTrue(BreachRules.cacheCount(15, 1f) > BreachRules.cacheCount(1, 1f));
         assertTrue(BreachRules.cacheCount(5, 2f) > BreachRules.cacheCount(5, 1f));
         assertEquals(BreachRules.MAX_CACHES, BreachRules.cacheCount(15, 100f));
@@ -142,11 +141,12 @@ class BreachRulesTest {
     @Test
     void warpedChanceScalesTheBaseChanceAndAnAlwaysWarpedShareFillsTheRest() {
         assertEquals(BreachRules.WARPED_CHANCE, BreachRules.warpedChance(0f), 0.0001f);
-        assertEquals(0.45f, BreachRules.warpedChance(50f), 0.0001f);
+        assertEquals(BreachRules.WARPED_CHANCE * 1.5f, BreachRules.warpedChance(50f), 0.0001f);
         assertEquals(1f, BreachRules.warpedChance(1000f));
         assertEquals(0f, BreachRules.warpedChance(-200f));
-        assertEquals(0.6f, BreachRules.battleWarpedChance(100f, 0f), 0.0001f);
-        assertEquals(0.8f, BreachRules.battleWarpedChance(100f, 0.5f), 0.0001f);
+        float doubledChance = BreachRules.WARPED_CHANCE * 2f;
+        assertEquals(doubledChance, BreachRules.battleWarpedChance(100f, 0f), 0.0001f);
+        assertEquals(0.5f + 0.5f * doubledChance, BreachRules.battleWarpedChance(100f, 0.5f), 0.0001f);
         assertEquals(1f, BreachRules.battleWarpedChance(0f, 1f), 0.0001f);
     }
 

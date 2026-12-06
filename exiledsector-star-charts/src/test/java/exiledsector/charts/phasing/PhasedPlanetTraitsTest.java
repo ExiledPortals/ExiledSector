@@ -71,13 +71,13 @@ class PhasedPlanetTraitsTest {
     @Test
     void higherTiersRollMoreTraits() {
         assertEquals(0, PhasedPlanetTraits.fewestFor(1));
-        assertEquals(0, PhasedPlanetTraits.fewestFor(5));
-        assertEquals(1, PhasedPlanetTraits.fewestFor(6));
-        assertEquals(1, PhasedPlanetTraits.fewestFor(10));
-        assertEquals(2, PhasedPlanetTraits.fewestFor(11));
+        assertEquals(0, PhasedPlanetTraits.fewestFor(PhasedPlanetTraits.FIRST_MIDDLE_TIER - 1));
+        assertEquals(1, PhasedPlanetTraits.fewestFor(PhasedPlanetTraits.FIRST_MIDDLE_TIER));
+        assertEquals(1, PhasedPlanetTraits.fewestFor(PhasedPlanetTraits.FIRST_HIGH_TIER - 1));
+        assertEquals(2, PhasedPlanetTraits.fewestFor(PhasedPlanetTraits.FIRST_HIGH_TIER));
         Random random = new Random(3);
         for (int roll = 0; roll < 50; roll++) {
-            int count = PhasedPlanetTraits.countFor(12, random);
+            int count = PhasedPlanetTraits.countFor(PhasedPlanetTraits.FIRST_HIGH_TIER + 1, random);
             assertTrue(count == 2 || count == 3);
         }
     }

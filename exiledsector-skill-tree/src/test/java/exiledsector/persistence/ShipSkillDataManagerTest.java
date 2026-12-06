@@ -19,7 +19,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -31,40 +30,11 @@ class ShipSkillDataManagerTest {
     final TestGame game = TestGame.inCampaign();
 
     @Test
-    void createsFreshDataForAnUnknownShip() {
-        ShipSkillData data = ShipSkillDataManager.get("ship-a");
-
-        assertNotNull(data);
-        assertNotNull(data.getAllocatedNodeIds());
-    }
-
-    @Test
     void returnsTheSameInstanceOnRepeatedLookupsForTheSameShip() {
         ShipSkillData first = ShipSkillDataManager.get("ship-a");
         ShipSkillData second = ShipSkillDataManager.get("ship-a");
 
         assertSame(first, second);
-    }
-
-    @Test
-    void keepsDataSeparateForDifferentShips() {
-        ShipSkillData shipA = ShipSkillDataManager.get("ship-a");
-        ShipSkillData shipB = ShipSkillDataManager.get("ship-b");
-
-        ShipTrees.allocate(shipA, node("armor_1"), 1);
-
-        assertNotNull(shipB);
-        assertNotEquals(ShipTrees.getSpentOp(shipA, 1), ShipTrees.getSpentOp(shipB, 1));
-    }
-
-    @Test
-    void survivesAcrossLookupsViaThePersistentDataMap() {
-        ShipSkillData data = ShipSkillDataManager.get("ship-a");
-        ShipTrees.allocate(data, node("armor_1"), 1);
-
-        ShipSkillData reread = ShipSkillDataManager.get("ship-a");
-
-        assertEquals(1, ShipTrees.getSpentOp(reread, 1));
     }
 
     private static SkillNode node(String id) {

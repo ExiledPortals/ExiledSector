@@ -8,6 +8,7 @@ import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import data.scripts.campaign.plugins.amemory.SotfAMemoryFEContext;
 import exiledsector.TestCsv;
+import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.drop.CraftingDrops;
 import exiledsector.charts.content.ChartContent;
@@ -46,6 +47,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import exiledsector.items.crafting.ItemDisassembly;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
@@ -266,28 +269,22 @@ class ItemLootListenerTest {
         return flashback;
     }
 
-    @Test
-    void aSecretsOfTheFrontierFlashbackFightDropsNothingOnItsLootScreen() {
+    @ParameterizedTest(name = "loot screen shown: {0}")
+    @ValueSource(booleans = {true, false})
+    void aSecretsOfTheFrontierFlashbackFightDropsNothing(boolean lootScreenShown) {
         ItemLootListener luckyListener = new ItemLootListener(alwaysLucky());
         BattleAPI battle = mock(BattleAPI.class);
         SotfAMemoryFEContext flashback = showFlashbackFight(battle);
         luckyListener.holdLoot(PlayerEngagement.of(engagement(battle, List.of(factionShip(battle, "wrecked")), List.of()), 1f));
-        CargoAPI loot = mock(CargoAPI.class);
+        CargoAPI lootScreen = mock(CargoAPI.class);
 
-        luckyListener.reportEncounterLootGenerated(flashback, loot);
+        if (lootScreenShown) {
+            luckyListener.reportEncounterLootGenerated(flashback, lootScreen);
+        } else {
+            luckyListener.reportBattleFinished(null, battle);
+        }
 
-        verify(loot, never()).addSpecial(any(), anyFloat());
-    }
-
-    @Test
-    void aSecretsOfTheFrontierFlashbackFightWithNoLootScreenPutsNothingInTheCargo() {
-        ItemLootListener luckyListener = new ItemLootListener(alwaysLucky());
-        BattleAPI battle = mock(BattleAPI.class);
-        showFlashbackFight(battle);
-        luckyListener.holdLoot(PlayerEngagement.of(engagement(battle, List.of(factionShip(battle, "wrecked")), List.of()), 1f));
-
-        luckyListener.reportBattleFinished(null, battle);
-
+        verify(lootScreen, never()).addSpecial(any(), anyFloat());
         verify(playerCargo, never()).addSpecial(any(), anyFloat());
     }
 
@@ -477,8 +474,8 @@ class ItemLootListenerTest {
             throws Exception {
         String thirtyNodeTree = "exiledSector_npcTree|generated|30|root" + ",n".repeat(30);
 
-        assertEquals(2, battleHullItems(15, null).size(), "a single-prefix bridge drops only the one-modifier share");
-        assertEquals(1, battleHullItems(15, thirtyNodeTree).size());
-        assertEquals(0, battleHullItems(14, thirtyNodeTree).size());
+        assertEquals(2, battleHullItems(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL, null).size(), "a single-prefix bridge drops only the one-modifier share");
+        assertEquals(1, battleHullItems(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL, thirtyNodeTree).size());
+        assertEquals(0, battleHullItems(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL - 1, thirtyNodeTree).size());
     }
 }

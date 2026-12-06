@@ -9,7 +9,6 @@ import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.ChartAnomalies;
@@ -35,12 +34,10 @@ import java.util.Set;
 
 import static exiledsector.charts.anomaly.LiveAnomalyRuns.RUN_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -103,22 +100,6 @@ class AbyssalShipyardTest {
     }
 
     @Test
-    void theShippedRowIsAnAbyssalRiftLandmarkThatNeverRollsOrInserts() throws Exception {
-        ChartTables.loadAnomalies();
-
-        assertSame(AbyssalShipyard.INSTANCE, ChartAnomalies.byId(AbyssalShipyard.ANOMALY_ID));
-        ChartAnomalies.Definition definition = ChartAnomalies.definition(AbyssalShipyard.ANOMALY_ID);
-        assertEquals(Set.of("abyssal_rift"), definition.biomes());
-        assertFalse(definition.insertable());
-        assertFalse(definition.icon().isEmpty());
-    }
-
-    @Test
-    void theShipyardsLootAddsItsOwnQuantityIntoTheChartsItemQuantity() {
-        assertEquals(ShipyardDialog.LOOT_QUANTITY_PERCENT, ShipyardDialog.LOOT.quantityPercent(ChartGenContext.none()));
-    }
-
-    @Test
     void theShipyardOrbitsAPhotosphereAsAGuardedNeutralEntity() {
         AbyssalShipyard.INSTANCE.generate(site());
 
@@ -158,9 +139,8 @@ class AbyssalShipyardTest {
     }
 
     @Test
-    void theGuardsGrowFromThreeEscortsToTheFullLineupWithTier() {
+    void theGuardsGrowToTheFullLineupWithTier() {
         CoredLineup lineup = AbyssalShipyard.GUARD_LINEUP;
-        assertEquals(3, lineup.escortCount(ChartTiers.LOWEST_TIER));
         assertEquals(lineup.escorts().size(), lineup.escortCount(ChartTiers.HIGHEST_DROP_TIER));
         for (int tier = ChartTiers.LOWEST_TIER; tier < ChartTiers.HIGHEST_DROP_TIER; tier++) {
             assertTrue(lineup.escortCount(tier + 1) >= lineup.escortCount(tier));

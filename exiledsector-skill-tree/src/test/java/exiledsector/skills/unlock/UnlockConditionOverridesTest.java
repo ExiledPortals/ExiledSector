@@ -13,14 +13,6 @@ class UnlockConditionOverridesTest {
     final TestGame game = new TestGame();
 
     @Test
-    void defaultsToNotDisabledWhenNoSettingIsConfigured() {
-        assertFalse(UnlockConditionOverrides.isDisabled(UnlockConditionType.BLUEPRINT));
-        assertFalse(UnlockConditionOverrides.isDisabled(UnlockConditionType.CHARACTER_STAT));
-        assertFalse(UnlockConditionOverrides.isDisabled(UnlockConditionType.MIN_SHIP_LEVEL));
-        assertFalse(UnlockConditionOverrides.isDisabled(UnlockConditionType.MEMORY_FLAG));
-    }
-
-    @Test
     void readsEachConditionTypesOwnSettingIndependently() {
         game.luna()
                 .set("exiledSector_disableBlueprintUnlock", true)

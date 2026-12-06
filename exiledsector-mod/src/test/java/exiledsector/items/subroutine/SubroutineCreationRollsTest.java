@@ -99,18 +99,6 @@ class SubroutineCreationRollsTest {
     }
 
     @Test
-    void kindPropertiesMatchThePlan() {
-        assertTrue(!SubroutineKind.MODSPEC_CACHE.bornCorrupted() && SubroutineKind.MODSPEC_CACHE.rollsNode());
-        assertTrue(SubroutineKind.BYPASS.bornCorrupted() && SubroutineKind.BYPASS.rollsNode());
-        assertFalse(SubroutineKind.DOCTRINE.bornCorrupted() || SubroutineKind.DOCTRINE.rollsNode());
-        assertFalse(SubroutineKind.UNIQUE.bornCorrupted() || SubroutineKind.UNIQUE.rollsNode());
-        assertEquals(1, SubroutineKind.DOCTRINE.socketLimitPerShip());
-        assertEquals(1, SubroutineKind.BYPASS.socketLimitPerShip());
-        assertFalse(SubroutineKind.MODSPEC_CACHE.limitsSocketsPerShip());
-        assertFalse(SubroutineKind.UNIQUE.limitsSocketsPerShip());
-    }
-
-    @Test
     void doctrineArchivesAreUniqueAndShowTheirPerShipLimit() {
         Item doctrine = stored(DOCTRINE, 3L);
         Item volume = stored(VOLUME, 3L);

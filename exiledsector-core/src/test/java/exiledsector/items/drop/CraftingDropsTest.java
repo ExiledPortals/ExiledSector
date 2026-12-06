@@ -1,6 +1,5 @@
 package exiledsector.items.drop;
 
-import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.data.RandomRounding;
 import exiledsector.data.WeightedPick;
@@ -261,20 +260,5 @@ class CraftingDropsTest {
 
         assertEquals(6f, craftingRate.expectedAtDifficulty(400f, 400f, 3f), 1e-5f);
         assertEquals(0f, craftingRate.expectedAtDifficulty(-10f, 400f, 3f), 1e-6f);
-    }
-
-    @Test
-    void theShippedTableCoversEveryCoreCraftingItemAndMarksTagInhibitorsChartOnly() throws Exception {
-        loadTable(ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
-
-        for (Nanoswarm nanoswarm : Nanoswarm.values()) {
-            assertTrue(CraftingDrops.weight(nanoswarm.itemId()) > 0f, nanoswarm.name());
-            assertFalse(CraftingDrops.chartOnly(nanoswarm.itemId()), nanoswarm.name());
-        }
-        for (CraftingInhibitor inhibitor : CraftingInhibitor.values()) {
-            assertTrue(CraftingDrops.weight(inhibitor.itemId()) > 0f, inhibitor.name());
-            assertEquals(CraftingInhibitor.inhibitedSlots(List.of(inhibitor)).isEmpty(), CraftingDrops.chartOnly(inhibitor.itemId()), inhibitor.name());
-        }
-        assertTrue(CraftingDrops.weight(Nanoswarm.AUGMENTATION.itemId()) > CraftingDrops.weight(Nanoswarm.IMMUTABLE.itemId()) * 10f);
     }
 }

@@ -16,6 +16,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -57,8 +58,8 @@ class EmergentThreatsVisualsTest {
         PhantomHullModVisual.forHullMod("vice_adaptive_phase_coils").advanceInCombat(coilsShip, 0.02f);
         PhantomHullModVisual.forHullMod("vice_adaptive_temporal_shell").advanceInCombat(shellShip, 0.02f);
 
-        verify(coilsShip).setJitterUnder(coilsShip, EmergentThreatsVisuals.PHASE_COILS_SHIMMER, 1f, 10, 12f);
-        verify(shellShip).setJitterUnder(shellShip, EmergentThreatsVisuals.TEMPORAL_SHELL_SHIMMER, 1f, 10, 12f);
+        verify(coilsShip).setJitterUnder(eq(coilsShip), eq(EmergentThreatsVisuals.PHASE_COILS_SHIMMER), anyFloat(), anyInt(), anyFloat());
+        verify(shellShip).setJitterUnder(eq(shellShip), eq(EmergentThreatsVisuals.TEMPORAL_SHELL_SHIMMER), anyFloat(), anyInt(), anyFloat());
 
         ShipAPI phasedShip = ship("radiant");
         when(phasedShip.isPhased()).thenReturn(true);

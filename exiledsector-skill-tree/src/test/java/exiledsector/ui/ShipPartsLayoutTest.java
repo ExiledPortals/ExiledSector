@@ -23,17 +23,19 @@ class ShipPartsLayoutTest {
         ShipPartsLayout layout = expanded(CORE, SIDE, REAR);
 
         assertEquals(0, layout.indexOfSlot(null));
-        assertEquals(14f, explodeX(layout, 1), TOLERANCE);
+        assertEquals(ShipPartsLayout.EXPLODE_GAP, leftEdge(layout, 1, SIDE) - CORE.spriteWidth() / 2f, TOLERANCE);
         assertEquals(0f, explodeY(layout, 1), TOLERANCE);
         assertEquals(0f, explodeX(layout, 2), TOLERANCE);
-        assertEquals(-74f, explodeY(layout, 2), TOLERANCE);
+        assertEquals(ShipPartsLayout.EXPLODE_GAP, -CORE.spriteHeight() / 2f - topEdge(layout, 2, REAR), TOLERANCE);
     }
 
     @Test
     void aModuleCentredOnThePivotSlidesOutTheWayItsSlotFaces() {
         ShipPartsLayout layout = expanded(CORE, CROSSWAYS);
+        float turnedRightEdge = relativeX(layout, 1) + CROSSWAYS.spriteHeight() / 2f;
 
-        assertEquals(-124f, explodeX(layout, 1), TOLERANCE);
+        assertTrue(explodeX(layout, 1) < 0f);
+        assertEquals(ShipPartsLayout.EXPLODE_GAP, -CORE.spriteWidth() / 2f - turnedRightEdge, TOLERANCE);
         assertEquals(0f, explodeY(layout, 1), TOLERANCE);
     }
 
@@ -42,7 +44,7 @@ class ShipPartsLayoutTest {
         ShipPartsLayout layout = expanded(SIDE, CORE, REAR);
 
         assertEquals(0f, explodeX(layout, 2), TOLERANCE);
-        assertEquals(-74f, explodeY(layout, 2), TOLERANCE);
+        assertEquals(ShipPartsLayout.EXPLODE_GAP, -CORE.spriteHeight() / 2f - topEdge(layout, 2, REAR), TOLERANCE);
         assertEquals(1, layout.indexOfSlot(null));
         assertEquals(2, layout.indexOfSlot("WS0002"));
         assertEquals(ShipPartsLayout.NO_PART, layout.indexOfSlot("WS9999"));
@@ -70,10 +72,12 @@ class ShipPartsLayoutTest {
 
     @Test
     void whenTheCentreIsCrowdedTheDisplayMovesIntoTheFreeGapOrHidesWhenThereIsNone() {
-        ShipPartsLayout.Boxes shifted = ShipPartsLayout.boxes(new ScreenRect(0f, 0f, 1000f, 900f), 480f, 900f);
+        float gapLeft = 480f;
+        float gapRight = 900f;
+        ShipPartsLayout.Boxes shifted = ShipPartsLayout.boxes(new ScreenRect(0f, 0f, 1000f, 900f), gapLeft, gapRight);
         ShipPartsLayout.Boxes none = ShipPartsLayout.boxes(new ScreenRect(0f, 0f, 1000f, 900f), 880f, 900f);
 
-        assertEquals(690f, shifted.collapsed().centreX(), TOLERANCE);
+        assertEquals((gapLeft + gapRight) / 2f, shifted.collapsed().centreX(), TOLERANCE);
         assertEquals(ShipPartsLayout.COLLAPSED_MAX_WIDTH, shifted.collapsed().width(), TOLERANCE);
         assertSame(ShipPartsLayout.Boxes.NONE, none);
     }
@@ -103,10 +107,11 @@ class ShipPartsLayoutTest {
 
         assertEquals(ShipPartsLayout.EXPANDED_MAX_SCALE, layout.scale(), TOLERANCE);
         assertEquals(ChromeMetrics.EDGE_MARGIN, layout.bounds().bottom(), TOLERANCE);
-        assertEquals(284f * ShipPartsLayout.EXPANDED_MAX_SCALE, layout.bounds().height(), TOLERANCE);
-        assertEquals(layout.pivotScreenX(0) + 94f * layout.scale(), layout.pivotScreenX(1), TOLERANCE);
-        assertEquals(layout.pivotScreenY(0) - 154f * layout.scale(), layout.pivotScreenY(2), TOLERANCE);
-        assertEquals(layout.pivotScreenY(1) + 60f * layout.scale(), layout.partTop(1), TOLERANCE);
+        assertEquals(layout.partTop(0), layout.bounds().top(), TOLERANCE);
+        assertEquals(layout.partTop(2) - REAR.spriteHeight() * layout.scale(), layout.bounds().bottom(), TOLERANCE);
+        assertTrue(relativeX(layout, 1) > SIDE.offsetX());
+        assertTrue(relativeY(layout, 2) < REAR.offsetY());
+        assertEquals(layout.pivotScreenY(1) + SIDE.spriteHeight() / 2f * layout.scale(), layout.partTop(1), TOLERANCE);
         assertEquals(layout.pivotScreenX(1), layout.partCentreX(1), TOLERANCE);
     }
 
@@ -154,13 +159,27 @@ class ShipPartsLayoutTest {
         return layout;
     }
 
+    private static float relativeX(ShipPartsLayout layout, int part) {
+        return (layout.pivotScreenX(part) - layout.pivotScreenX(layout.indexOfSlot(null))) / layout.scale();
+    }
+
+    private static float relativeY(ShipPartsLayout layout, int part) {
+        return (layout.pivotScreenY(part) - layout.pivotScreenY(layout.indexOfSlot(null))) / layout.scale();
+    }
+
+    private static float leftEdge(ShipPartsLayout layout, int part, ShipPart unturned) {
+        return relativeX(layout, part) - unturned.spriteWidth() / 2f;
+    }
+
+    private static float topEdge(ShipPartsLayout layout, int part, ShipPart unturned) {
+        return relativeY(layout, part) + unturned.spriteHeight() / 2f;
+    }
+
     private static float explodeX(ShipPartsLayout layout, int part) {
-        int core = layout.indexOfSlot(null);
-        return (layout.pivotScreenX(part) - layout.pivotScreenX(core)) / layout.scale() - layout.parts().get(part).offsetX();
+        return relativeX(layout, part) - layout.parts().get(part).offsetX();
     }
 
     private static float explodeY(ShipPartsLayout layout, int part) {
-        int core = layout.indexOfSlot(null);
-        return (layout.pivotScreenY(part) - layout.pivotScreenY(core)) / layout.scale() - layout.parts().get(part).offsetY();
+        return relativeY(layout, part) - layout.parts().get(part).offsetY();
     }
 }

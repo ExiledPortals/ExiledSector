@@ -82,15 +82,6 @@ class TerrifyingPresenceFieldTest {
     }
 
     @Test
-    void aRetreatingSourceTerrifiesNoOne() {
-        TerrifyingPresenceListener retreating = source(25f);
-        when(retreating.source().isRetreating()).thenReturn(true);
-        ShipAPI enemy = shipAt(new Vector2f(500f, 0f), 1, mock(MutableStat.class));
-
-        assertTrue(TerrifyingPresenceField.penaltyPerTarget(List.of(retreating), among(List.of(enemy))).isEmpty());
-    }
-
-    @Test
     void theFieldLowersEnemyAccuracyAndRestoresItWhenTheyLeave() {
         Vector2f enemyLocation = new Vector2f(500f, 0f);
         MutableStat accuracy = mock(MutableStat.class);

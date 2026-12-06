@@ -110,10 +110,9 @@ class ConvoyCargoTest {
 
         ConvoyCargo.keepShare(cargo, ConvoyRules.DELIVERED_SHARE, new Random(1L));
 
-        verify(cargo).removeItems(CargoAPI.CargoItemType.RESOURCES, "supplies", 2f);
-        verify(cargo).removeItems(CargoAPI.CargoItemType.SPECIAL, "item", 1f);
+        verify(cargo).removeItems(CargoAPI.CargoItemType.RESOURCES, "supplies", 10f - Math.round(10f * ConvoyRules.DELIVERED_SHARE));
+        verify(cargo).removeItems(CargoAPI.CargoItemType.SPECIAL, "item", 5f - Math.round(5f * ConvoyRules.DELIVERED_SHARE));
         verify(cargo).removeEmptyStacks();
-        assertEquals(0.8f, ConvoyRules.DELIVERED_SHARE, 0.001f);
     }
 
     private static CargoStackAPI stack(CargoAPI.CargoItemType type, Object data, float size) {

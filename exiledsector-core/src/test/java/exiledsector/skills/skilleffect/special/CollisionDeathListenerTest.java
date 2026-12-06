@@ -5,12 +5,9 @@ import com.fs.starfarer.api.combat.CollisionClass;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageType;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
@@ -24,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -132,19 +128,6 @@ class CollisionDeathListenerTest {
 
         listener.advance(0.1f);
         assertDestroyedByCollision(ship, 1);
-    }
-
-    @Test
-    void theLargeEnemyRuleSwitchesItselfOnWhateverItsMagnitude() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        StatBonus largeEnemiesOnly = new StatBonus();
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getMod(CollisionDeathListener.LARGE_ENEMIES_ONLY_KEY)).thenReturn(largeEnemiesOnly);
-
-        SpecialSkillEffect.DEATH_ON_COLLISION_WITH_LARGE_ENEMY.apply(stats, "mod_id", 0f);
-
-        assertEquals(1f, largeEnemiesOnly.getFlatBonus(), 1e-4f);
     }
 
     @Test

@@ -15,10 +15,15 @@ class NpcEliteTest {
 
     @Test
     void theTreeSizeRangeMovesFromTheRegularRangeToTheEliteRangeWithTheShare() {
-        assertEquals(new NpcTreeSize.PercentRange(80, 120), NpcElite.treeSizeRange(0f));
-        assertEquals(new NpcTreeSize.PercentRange(95, 130), NpcElite.treeSizeRange(0.5f));
-        assertEquals(new NpcTreeSize.PercentRange(110, 140), NpcElite.treeSizeRange(1f));
-        assertEquals(new NpcTreeSize.PercentRange(110, 140), NpcElite.treeSizeRange(3f));
+        NpcTreeSize.PercentRange regularRange = new NpcTreeSize.PercentRange(NpcTreeSize.DEFAULT_MIN_PERCENT, NpcTreeSize.DEFAULT_MAX_PERCENT);
+        NpcTreeSize.PercentRange eliteRange = new NpcTreeSize.PercentRange(NpcElite.DEFAULT_TREE_SIZE_MIN_PERCENT, NpcElite.DEFAULT_TREE_SIZE_MAX_PERCENT);
+        NpcTreeSize.PercentRange halfwayRange = new NpcTreeSize.PercentRange(Math.round((regularRange.min() + eliteRange.min()) / 2f),
+                Math.round((regularRange.max() + eliteRange.max()) / 2f));
+
+        assertEquals(regularRange, NpcElite.treeSizeRange(0f));
+        assertEquals(halfwayRange, NpcElite.treeSizeRange(0.5f));
+        assertEquals(eliteRange, NpcElite.treeSizeRange(1f));
+        assertEquals(eliteRange, NpcElite.treeSizeRange(3f));
     }
 
     @Test
@@ -30,17 +35,22 @@ class NpcEliteTest {
 
     @Test
     void theOtherShipChanceMovesFromTheRegularChanceToTheEliteChance() {
-        assertEquals(0.3f, NpcElite.otherShipChance(0f), TOLERANCE);
-        assertEquals(0.65f, NpcElite.otherShipChance(0.5f), TOLERANCE);
-        assertEquals(1f, NpcElite.otherShipChance(1f), TOLERANCE);
+        float regularChance = NpcTreeConfig.DEFAULT_OTHER_SHIP_CHANCE_PERCENT / 100f;
+        float eliteChance = NpcElite.DEFAULT_OTHER_SHIP_CHANCE_PERCENT / 100f;
+
+        assertEquals(regularChance, NpcElite.otherShipChance(0f), TOLERANCE);
+        assertEquals((regularChance + eliteChance) / 2f, NpcElite.otherShipChance(0.5f), TOLERANCE);
+        assertEquals(eliteChance, NpcElite.otherShipChance(1f), TOLERANCE);
     }
 
     @Test
     void theBonusMultiplierMovesFromOneToTheEliteMultiplierAndNeverDropsBelowOne() {
-        assertEquals(1f, NpcElite.bonusMultiplier(0f, 1.3f), TOLERANCE);
-        assertEquals(1.15f, NpcElite.bonusMultiplier(0.5f, 1.3f), TOLERANCE);
-        assertEquals(1.3f, NpcElite.bonusMultiplier(1f, 1.3f), TOLERANCE);
-        assertEquals(1.3f, NpcElite.configuredBonusMultiplier(), TOLERANCE);
+        float eliteMultiplier = 1.4f;
+
+        assertEquals(1f, NpcElite.bonusMultiplier(0f, eliteMultiplier), TOLERANCE);
+        assertEquals((1f + eliteMultiplier) / 2f, NpcElite.bonusMultiplier(0.5f, eliteMultiplier), TOLERANCE);
+        assertEquals(eliteMultiplier, NpcElite.bonusMultiplier(1f, eliteMultiplier), TOLERANCE);
+        assertEquals(NpcElite.DEFAULT_BONUS_MULTIPLIER, NpcElite.configuredBonusMultiplier(), TOLERANCE);
         game.luna().set(NpcElite.BONUS_MULTIPLIER_FIELD_ID, 0.5f);
         assertEquals(1f, NpcElite.configuredBonusMultiplier(), TOLERANCE);
     }

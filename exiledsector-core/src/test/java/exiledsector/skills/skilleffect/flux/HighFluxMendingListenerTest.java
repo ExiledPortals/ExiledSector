@@ -37,14 +37,15 @@ class HighFluxMendingListenerTest {
     }
 
     @Test
-    void repairsOnlyAboveHalfFlux() {
+    void repairsOnlyAboveTheFluxThreshold() {
         HighFluxMendingListener listener = new HighFluxMendingListener(deployment());
+        float threshold = HighFluxMendingListener.FLUX_LEVEL_THRESHOLD_PERCENT / 100f;
 
-        when(flux.getFluxLevel()).thenReturn(0.5f);
+        when(flux.getFluxLevel()).thenReturn(threshold);
         listener.advance(1f);
         assertEquals(500f, hitpoints[0], 0.001f);
 
-        when(flux.getFluxLevel()).thenReturn(0.6f);
+        when(flux.getFluxLevel()).thenReturn(threshold + 0.1f);
         listener.advance(1f);
         assertEquals(510f, hitpoints[0], 0.001f);
     }

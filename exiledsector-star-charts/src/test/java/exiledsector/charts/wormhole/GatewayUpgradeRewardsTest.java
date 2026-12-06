@@ -55,17 +55,17 @@ class GatewayUpgradeRewardsTest {
     }
 
     @Test
-    void aTierFourRunGrantsNothing() {
-        assertEquals(List.of(), GatewayUpgradeRewards.completed(game.sector(), 4));
+    void aRunBelowTheArrayTierGrantsNothing() {
+        assertEquals(List.of(), GatewayUpgradeRewards.completed(game.sector(), GatewayUpgradeRewards.ARRAY_EARNED_TIER - 1));
 
         verify(cargo, never()).addSpecial(any(), anyFloat());
         verify(game.sector(), never()).addTransientScript(any());
     }
 
     @Test
-    void aTierFiveRunGrantsTheArrayUpgradeOnceAndQueuesThePopup() {
-        assertEquals(List.of(WormholeTechItems.UPGRADE_ARRAY), GatewayUpgradeRewards.completed(game.sector(), 5));
-        assertEquals(List.of(), GatewayUpgradeRewards.completed(game.sector(), 7));
+    void aRunAtTheArrayTierGrantsTheArrayUpgradeOnceAndQueuesThePopup() {
+        assertEquals(List.of(WormholeTechItems.UPGRADE_ARRAY), GatewayUpgradeRewards.completed(game.sector(), GatewayUpgradeRewards.ARRAY_EARNED_TIER));
+        assertEquals(List.of(), GatewayUpgradeRewards.completed(game.sector(), GatewayUpgradeRewards.NEXUS_EARNED_TIER - 1));
 
         verify(cargo, times(1)).addSpecial(item(WormholeTechItems.UPGRADE_ARRAY), eq(1f));
         assertEquals(List.of(WormholeTechItems.UPGRADE_ARRAY), GatewayUpgradeRewards.pending(game.sector()));
@@ -73,9 +73,9 @@ class GatewayUpgradeRewardsTest {
     }
 
     @Test
-    void aTierTenRunOnAFreshSaveGrantsBoth() {
+    void aRunAtTheNexusTierOnAFreshSaveGrantsBoth() {
         assertEquals(List.of(WormholeTechItems.UPGRADE_ARRAY, WormholeTechItems.UPGRADE_NEXUS),
-                GatewayUpgradeRewards.completed(game.sector(), 10));
+                GatewayUpgradeRewards.completed(game.sector(), GatewayUpgradeRewards.NEXUS_EARNED_TIER));
 
         verify(cargo).addSpecial(item(WormholeTechItems.UPGRADE_ARRAY), eq(1f));
         verify(cargo).addSpecial(item(WormholeTechItems.UPGRADE_NEXUS), eq(1f));
@@ -96,8 +96,8 @@ class GatewayUpgradeRewardsTest {
     @Test
     void loadingASaveThatAlreadyClearedHighTiersGrantsTheMissingUpgrades() {
         AtlasState state = new AtlasState(1L);
-        state.clearTier(3);
-        state.clearTier(11);
+        state.clearTier(GatewayUpgradeRewards.ARRAY_EARNED_TIER - 1);
+        state.clearTier(GatewayUpgradeRewards.NEXUS_EARNED_TIER + 1);
         game.persistentData().put(AtlasState.PERSISTENT_KEY, state);
         sectorMemory.set(GatewayUpgradeRewards.ARRAY_GRANTED, true);
 

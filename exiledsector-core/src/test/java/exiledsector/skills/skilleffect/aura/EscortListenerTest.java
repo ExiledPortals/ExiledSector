@@ -131,10 +131,13 @@ class EscortListenerTest {
     }
 
     @Test
-    void theBonusesFadeOutOverFiveHundredSuPastTheSevenHundredSuEscortRange() {
+    void theBonusesFadeOutOverTheFadeDistancePastTheEscortRange() {
         ShipAPI escort = escortAt(0f, HullSize.FRIGATE);
+        when(escort.getShieldRadiusEvenIfNoShield()).thenReturn(0f);
         EscortStats stats = escortStats(escort);
-        deploy(escort, friendlyAt(1100f, HullSize.CRUISER));
+        ShipAPI cruiser = friendlyAt(EscortListener.ESCORT_RANGE + EscortListener.PROXIMITY_FADE_DISTANCE / 2f, HullSize.CRUISER);
+        when(cruiser.getShieldRadiusEvenIfNoShield()).thenReturn(0f);
+        deploy(escort, cruiser);
         AdvanceableListener listener = attachedListener(AuraSkillEffect.ESCORT_MANEUVER_BONUS_PERCENT, escort, AdvanceableListener.class);
 
         listener.advance(2f);

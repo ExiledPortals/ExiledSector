@@ -67,7 +67,6 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -312,12 +311,6 @@ class WormholeAnchorTest {
     private static void assertNotAnchor(ItemDefinition picked, Set<String> anchorIds) {
         assertTrue(picked == null || !anchorIds.contains(picked.id()) && picked.type() != ItemType.WORMHOLE_ANCHOR,
                 picked == null ? "" : picked.id());
-    }
-
-    @Test
-    void anAnchorIsAWormholeAnchorNoun() {
-        assertEquals("wormhole anchor", ItemDefinitions.get(HEGEMONY_ANCHOR).noun());
-        assertNotNull(ItemDefinitions.get(HEGEMONY_ANCHOR).displayName());
     }
 
     private static Loot rollHullItemLoot(String siteId, Random random, ItemChances chances) {

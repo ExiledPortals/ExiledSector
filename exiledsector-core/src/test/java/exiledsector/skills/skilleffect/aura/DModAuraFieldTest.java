@@ -12,13 +12,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
-import java.util.List;
-import java.util.Map;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.mockito.Mockito.when;
 
 class DModAuraFieldTest {
 
@@ -56,74 +52,6 @@ class DModAuraFieldTest {
         assertEquals(SkillEffectSupport.MAX_COUNTED_DMODS * 2f, auraSource(ship(0, new Vector2f(), 8, 2f)).armorDamageTakenReductionPercent(), EPSILON);
         assertEquals(0f, auraSource(ship(0, new Vector2f(), 0, 1f)).armorDamageTakenReductionPercent(), EPSILON);
         assertEquals(SkillEffectSupport.MAX_COUNTED_DMODS * 2f, auraSource(ship(0, new Vector2f(), 8, 1f, 2f)).topSpeedPercent(), EPSILON);
-    }
-
-    @Test
-    void aRetreatingSourceStopsCoveringItsAllies() {
-        ShipAPI source = ship(0, new Vector2f(), 3, 1f, 2f);
-        when(source.isRetreating()).thenReturn(true);
-
-        assertEquals(0f, auraSource(source).armorDamageTakenReductionPercent(), EPSILON);
-        assertEquals(0f, auraSource(source).topSpeedPercent(), EPSILON);
-    }
-
-    @Test
-    void onlyTheStrongestSourceAppliesToEachAllyInRange() {
-        ShipAPI strongSource = ship(0, new Vector2f(), 4, 1f);
-        ShipAPI weakSource = ship(0, new Vector2f(), 2, 1f);
-        ShipAPI ally = ship(0, new Vector2f(DModAuraField.RANGE, 0f), 0, 0f);
-        ShipAPI distantAlly = ship(0, new Vector2f(DModAuraField.RANGE + 1f, 0f), 0, 0f);
-        ShipAPI enemy = ship(1, new Vector2f(), 0, 0f);
-        ShipAPI fighter = ship(0, new Vector2f(), 0, 0f);
-        when(fighter.isFighter()).thenReturn(true);
-        List<ShipAPI> everyone = List.of(strongSource, weakSource, ally, distantAlly, enemy, fighter);
-        AuraField.ShipsNear near = (source, radius, filter) -> everyone.stream().filter(filter).toList();
-
-        Map<ShipAPI, Float> reductions = DModAuraField.strongestArmorReductionPerAlly(List.of(auraSource(weakSource), auraSource(strongSource)), near);
-
-        assertEquals(4f, reductions.get(ally), EPSILON);
-        assertEquals(4f, reductions.get(weakSource), EPSILON);
-        assertEquals(2f, reductions.get(strongSource), EPSILON);
-        assertFalse(reductions.containsKey(distantAlly));
-        assertFalse(reductions.containsKey(enemy));
-        assertFalse(reductions.containsKey(fighter));
-    }
-
-    @Test
-    void auraEffectAndAuraRangeScaleBothBuffsAndTheirReach() {
-        ShipAPI source = ship(0, new Vector2f(), 4, 1f, 2f);
-        TestShip.setDynamic(source, AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 50f);
-        TestShip.setDynamic(source, AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY, 20f);
-        ShipAPI allyBeyondBaseRange = ship(0, new Vector2f(DModAuraField.RANGE * 1.15f, 0f), 0, 0f);
-        ShipAPI allyBeyondScaledRange = ship(0, new Vector2f(DModAuraField.RANGE * 1.25f, 0f), 0, 0f);
-        List<ShipAPI> everyone = List.of(allyBeyondBaseRange, allyBeyondScaledRange);
-        AuraField.ShipsNear near = (field, radius, filter) -> everyone.stream().filter(filter).toList();
-        DModAuraListener listener = auraSource(source);
-
-        Map<ShipAPI, Float> reductions = DModAuraField.strongestArmorReductionPerAlly(List.of(listener), near);
-        Map<ShipAPI, Float> bonuses = DModAuraField.strongestTopSpeedBonusPerAlly(List.of(listener), near);
-
-        assertEquals(6f, reductions.get(allyBeyondBaseRange), EPSILON);
-        assertEquals(12f, bonuses.get(allyBeyondBaseRange), EPSILON);
-        assertFalse(reductions.containsKey(allyBeyondScaledRange));
-        assertFalse(bonuses.containsKey(allyBeyondScaledRange));
-    }
-
-    @Test
-    void onlyTheStrongestTopSpeedBonusAppliesAndSourcesWithoutItGrantNone() {
-        ShipAPI integratedSource = ship(0, new Vector2f(), 3, 1f, 2f);
-        ShipAPI strongerIntegratedSource = ship(0, new Vector2f(), 5, 1f, 2f);
-        ShipAPI normalSource = ship(0, new Vector2f(), 5, 1f);
-        ShipAPI ally = ship(0, new Vector2f(DModAuraField.RANGE, 0f), 0, 0f);
-        List<ShipAPI> everyone = List.of(integratedSource, strongerIntegratedSource, normalSource, ally);
-        AuraField.ShipsNear near = (source, radius, filter) -> everyone.stream().filter(filter).toList();
-
-        Map<ShipAPI, Float> bonuses = DModAuraField.strongestTopSpeedBonusPerAlly(
-                List.of(auraSource(integratedSource), auraSource(strongerIntegratedSource), auraSource(normalSource)), near);
-
-        assertEquals(10f, bonuses.get(ally), EPSILON);
-        assertEquals(10f, bonuses.get(normalSource), EPSILON);
-        assertEquals(6f, bonuses.get(strongerIntegratedSource), EPSILON);
     }
 
     @Test

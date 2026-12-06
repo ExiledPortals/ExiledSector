@@ -31,6 +31,8 @@ import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -161,9 +163,9 @@ class OfficerRewardPoolTest {
             float mid = shares.get(RewardGroup.MID_CRAFTING);
             float high = shares.get(RewardGroup.HIGH_CRAFTING);
             assertTrue(low > mid && mid > high && high > 0f, tier + ": " + shares);
-            assertEquals(30f, low + mid + high, 0.001f);
-            assertEquals(8f, shares.get(RewardGroup.FEEDSTOCK), 0.001f);
-            assertEquals(7f, shares.get(RewardGroup.INHIBITOR), 0.001f);
+            assertEquals(OfficerRewardTable.shares().get(RewardKind.CRAFTING_ITEM), low + mid + high, 0.001f);
+            assertEquals(OfficerRewardTable.shares().get(RewardKind.FEEDSTOCK), shares.get(RewardGroup.FEEDSTOCK), 0.001f);
+            assertEquals(OfficerRewardTable.shares().get(RewardKind.INHIBITOR), shares.get(RewardGroup.INHIBITOR), 0.001f);
         }
     }
 
@@ -186,15 +188,16 @@ class OfficerRewardPoolTest {
 
     @Test
     void pickingAFeedstockRollsItsCountFromItsRow() throws Exception {
-        loadRewards(ChartTables.csvRows(OfficerRewardTable.PATH));
+        loadRewards(new JSONArray().put(new JSONObject().put("id", "test_feedstock").put("category", "feedstock").put("weight", "1")
+                .put("min_count", "4").put("max_count", "9")));
         Random random = new Random(23L);
         TreeSet<Integer> counts = new TreeSet<>();
         for (int pick = 0; pick < 2000; pick++) {
-            counts.add(OfficerRewardPool.picked(CarriedItem.of(RewardKind.FEEDSTOCK, "exiledSector_nanite_feedstock"), random).baseCount());
+            counts.add(OfficerRewardPool.picked(CarriedItem.of(RewardKind.FEEDSTOCK, "test_feedstock"), random).baseCount());
         }
 
-        assertEquals(30, counts.first());
-        assertEquals(90, counts.last());
+        assertEquals(4, counts.first());
+        assertEquals(9, counts.last());
         assertEquals(1, OfficerRewardPool.picked(CarriedItem.of(RewardKind.STAR_CHART, "some_chart").withCount(3), random).baseCount());
     }
 
@@ -288,9 +291,13 @@ class OfficerRewardPoolTest {
             highCounts.add(OfficerRewardPool.picked(CarriedItem.of(RewardKind.CRAFTING_ITEM, "exiledSector_replicator_nanoseed"), random).baseCount());
         }
 
-        assertEquals(Set.of(1, 2, 3, 4, 5, 6, 7), lowCounts);
-        assertEquals(Set.of(1, 2, 3), inhibitorCounts);
-        assertEquals(Set.of(1), highCounts);
+        assertEquals(countsUpTo(OfficerRewardTable.tierOf("exiledSector_augmentation_nanoswarm")), lowCounts);
+        assertEquals(countsUpTo(OfficerRewardTable.tierOf("exiledSector_prefix_inhibitor")), inhibitorCounts);
+        assertEquals(countsUpTo(OfficerRewardTable.tierOf("exiledSector_replicator_nanoseed")), highCounts);
+    }
+
+    private static Set<Integer> countsUpTo(CraftingTier tier) {
+        return IntStream.rangeClosed(1, tier.maxCount()).boxed().collect(Collectors.toSet());
     }
 
     @Test

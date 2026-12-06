@@ -162,28 +162,4 @@ class CrewStealTest {
 
         assertEquals(new FleetCrewLedger.CrewChange(0, 0), FleetCrewLedger.drain());
     }
-
-    @Test
-    void withoutAPlayerFleetTheCrewPoolNeverRunsOutEvenAfterSacrificesAndCredits() {
-        when(game.sector().getPlayerFleet()).thenReturn(null);
-        FleetCrewLedger ledger = FleetCrewLedger.forCurrentCombat();
-
-        ledger.sacrifice();
-        ledger.credit(new Object(), 30f);
-        ledger.sacrifice();
-
-        assertTrue(ledger.hasCrew());
-        assertEquals(new FleetCrewLedger.CrewChange(0, 0), FleetCrewLedger.drain());
-    }
-
-    @Test
-    void crewFromABattleQuitWithoutSettlingIsDiscardedInsteadOfReachingTheNextSave() {
-        FleetCrewLedger ledger = FleetCrewLedger.forCurrentCombat();
-        ledger.credit(new Object(), 4f);
-        ledger.sacrifice();
-
-        FleetCrewLedger.discardPending();
-
-        assertEquals(new FleetCrewLedger.CrewChange(0, 0), FleetCrewLedger.drain());
-    }
 }

@@ -29,9 +29,10 @@ class HullfoamListenerTest {
 
     @Test
     void theRepairCapFallsToHalfHullAsTheFoamRunsOut() {
+        float emptyPoolLevel = 1f - HullfoamListener.EMPTY_POOL_HULL_LEVEL_PERCENT / 100f;
         assertEquals(1f, HullfoamListener.repairCapLevel(0f), 1e-5f);
-        assertEquals(0.75f, HullfoamListener.repairCapLevel(0.5f), 1e-5f);
-        assertEquals(0.5f, HullfoamListener.repairCapLevel(1f), 1e-5f);
+        assertEquals((1f + emptyPoolLevel) / 2f, HullfoamListener.repairCapLevel(0.5f), 1e-5f);
+        assertEquals(emptyPoolLevel, HullfoamListener.repairCapLevel(1f), 1e-5f);
     }
 
     @Test
@@ -45,7 +46,7 @@ class HullfoamListenerTest {
 
         when(ship.getHitpoints()).thenReturn(990f);
         listener.advance(1f);
-        verify(ship).setHitpoints(995f);
+        verify(ship).setHitpoints(1000f * HullfoamListener.repairCapLevel(10f / 1000f));
     }
 
     @Test

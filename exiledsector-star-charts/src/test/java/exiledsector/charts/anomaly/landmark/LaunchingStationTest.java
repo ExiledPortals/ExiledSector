@@ -37,7 +37,6 @@ import org.lwjgl.util.vector.Vector2f;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
 
 import static exiledsector.charts.anomaly.LiveAnomalyRuns.RUN_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -45,7 +44,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -264,21 +262,8 @@ class LaunchingStationTest {
     }
 
     @Test
-    void neitherStationAnomalyIsInsertableNorCanACatalystCarryIt() throws Exception {
+    void neitherACatalystNorAnInsertableRowCanCarryAStation() throws Exception {
         ChartTables.loadAnomalies();
-
-        for (String id : List.of(RemnantNexusStation.ANOMALY_ID, DomainMothership.ANOMALY_ID)) {
-            ChartAnomalies.Definition definition = ChartAnomalies.definition(id);
-            assertNotNull(definition, id);
-            assertFalse(definition.insertable(), id);
-            assertTrue(definition.perBiome(), id);
-            assertTrue(definition.keptWhenSpent(), id);
-            assertFalse(definition.icon().isEmpty(), id);
-        }
-        assertEquals(Set.of("remnant_expanse"), ChartAnomalies.definition(RemnantNexusStation.ANOMALY_ID).biomes());
-        assertEquals(Set.of("derelict_graveyard"), ChartAnomalies.definition(DomainMothership.ANOMALY_ID).biomes());
-        assertSame(RemnantNexusStation.INSTANCE, ChartAnomalies.byId(RemnantNexusStation.ANOMALY_ID));
-        assertSame(DomainMothership.INSTANCE, ChartAnomalies.byId(DomainMothership.ANOMALY_ID));
 
         List<String> problems = AtlasCatalysts.register(new JSONArray()
                 .put(new JSONObject().put("id", "nexus_orders").put("anomaly", RemnantNexusStation.ANOMALY_ID).put("family", "orders").put("effect", "anomaly"))

@@ -6,7 +6,6 @@ import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.content.ChartContentPlan.FleetRole;
 import exiledsector.charts.content.ChartContentPlan.PlannedFleet;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
-import exiledsector.i18n.RealCatalogue;
 import exiledsector.i18n.StyledText;
 import exiledsector.charts.content.ChartContentPlan;
 import exiledsector.charts.content.ChartBossType;
@@ -36,10 +35,14 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -47,6 +50,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 class ChartGenContextTest {
 
@@ -83,6 +87,30 @@ class ChartGenContextTest {
         assertTrue(context.anomalyOn(raised.anomalyTuningKey()));
         assertFalse(ChartGenContext.none().anomalyOn(raised));
         assertEquals(0, ChartGenContext.none().anomalyCount(halfway));
+    }
+
+    static Stream<Arguments> anomalyTuningLines() {
+        return Stream.of(
+                arguments(ChartModifier.CHART_BREACH_GROWTH_PERCENT, List.of(40f)),
+                arguments(ChartModifier.CHART_BREACH_CACHE_PERCENT, List.of(50f)),
+                arguments(ChartModifier.CHART_BREACH_CACHE_ITEM_PERCENT, List.of(25f)),
+                arguments(ChartModifier.CHART_ANOMALOUS_DEBRIS_CRAFTING_ITEM_QUANTITY_PERCENT, List.of(50f)),
+                arguments(ChartModifier.CHART_STORM_STRIKE_FREQUENCY_PERCENT, List.of(100f)),
+                arguments(ChartModifier.CHART_STORM_FRONT_SIZE_PERCENT, List.of(50f)),
+                arguments(ChartModifier.CHART_EXTRA_EXCAVATION_SITES, List.of(2f, 1f)),
+                arguments(ChartModifier.CHART_EXTRA_ANOMALOUS_DEBRIS, List.of(2f, 1f)));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("anomalyTuningLines")
+    void eachAnomalyTuningLineAddsUpUnderItsAnomalysKey(ChartModifier line, List<Float> magnitudes) {
+        ChartGenContext context = ChartGenContext.of(magnitudes.stream().map(magnitude -> new AppliedEffect(line, magnitude)).toList());
+        float total = magnitudes.stream().reduce(0f, Float::sum);
+
+        assertEquals(total, context.anomalyPercent(line.anomalyTuningKey()), TOLERANCE);
+        assertEquals(1f + total / 100f, context.anomalyMult(line.anomalyTuningKey()), TOLERANCE);
+        assertEquals(Math.round(total), context.anomalyCount(line));
+        assertEquals(1f, ChartGenContext.none().anomalyMult(line.anomalyTuningKey()), TOLERANCE);
     }
 
     private static ChartGenContext with(ChartModifier effect, float value) {
@@ -249,17 +277,7 @@ class ChartGenContextTest {
     }
 
     @Test
-    void everyEffectDescribesItselfInEnglishAndChinese() throws Exception {
-        JSONObject english = new JSONObject(RealCatalogue.entries("en"));
-        JSONObject chinese = new JSONObject(RealCatalogue.entries("zh_CN"));
-        for (ChartModifier effect : ChartModifier.values()) {
-            String key = effect.key();
-            assertTrue(english.has(key) || english.has(key + ".other") && english.has(key + ".one"), key);
-            assertTrue(chinese.has(key) || chinese.has(key + ".other"), key);
-            String description = effect.description(3f).plain();
-            assertTrue(description.contains("3") != effect.isFlag() && !description.contains(key), description);
-            assertFalse(effect.description(3f).spans().isEmpty(), key);
-        }
+    void aNegativeEffectValueReadsAsItsSize() {
         assertTrue(ChartModifier.CHART_SENSOR_RANGE_PERCENT.description(-30f).plain().contains("30%"));
         assertFalse(ChartModifier.CHART_SENSOR_RANGE_PERCENT.description(-30f).plain().contains("-30"));
     }
@@ -442,15 +460,6 @@ class ChartGenContextTest {
         assertEquals(1.2f, context.siteBudgetMult(ChartPoi.Kind.DERELICT), TOLERANCE);
         assertEquals(0f, with(ChartModifier.CHART_CACHE_BUDGET_PERCENT, -150f).siteBudgetMult(ChartPoi.Kind.CACHE), TOLERANCE);
         assertTrue(context.describe().contains("site budgets cache x1.20 domain x1.60 station x1.20 derelict x1.20"), context.describe());
-    }
-
-    @Test
-    void quantityDoesNotRaiseTheSiteBudgets() {
-        ChartGenContext context = with(ChartModifier.CHART_QUANTITY_PERCENT, 40f);
-        for (ChartPoi.Kind kind : ChartPoi.Kind.values()) {
-            assertEquals(1f, context.siteBudgetMult(kind), TOLERANCE, kind.name());
-        }
-        assertEquals(poiBudget(BASE), poiBudget(context.adjust(BASE)), TOLERANCE);
     }
     @Test
     void itemRarityAddsUpAtTheRootAndOnlyShiftsTheRarityOfItemChances() {

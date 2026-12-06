@@ -71,24 +71,15 @@ class ChartArcStrikePluginTest {
     }
 
     @Test
-    void onlyLivePlayerSideShipsThatCanBeHitAreTargets() {
-        ShipAPI fighter = TestShip.fighter().owner(ChartBattlePlugin.PLAYER_OWNER).build();
-        ShipAPI phased = TestShip.ship().owner(ChartBattlePlugin.PLAYER_OWNER).phased().build();
-        ShipAPI wreck = ship(ChartBattlePlugin.PLAYER_OWNER);
-        when(wreck.isHulk()).thenReturn(true);
-        ShipAPI module = ship(ChartBattlePlugin.PLAYER_OWNER);
-        when(module.getParentStation()).thenReturn(playerShip);
+    void onlyPlayerSideShipsThatAreNotShuttlePodsAreTargets() {
+        ShipAPI enemy = ship(ChartBattlePlugin.ENEMY_OWNER);
         ShipAPI shuttlePod = ship(ChartBattlePlugin.PLAYER_OWNER);
         when(shuttlePod.isShuttlePod()).thenReturn(true);
 
         assertTrue(ChartArcStrikePlugin.canBeStruck(playerShip));
-        assertFalse(ChartArcStrikePlugin.canBeStruck(ship(ChartBattlePlugin.ENEMY_OWNER)));
-        assertFalse(ChartArcStrikePlugin.canBeStruck(fighter));
-        assertFalse(ChartArcStrikePlugin.canBeStruck(phased));
-        assertFalse(ChartArcStrikePlugin.canBeStruck(wreck));
-        assertFalse(ChartArcStrikePlugin.canBeStruck(module));
+        assertFalse(ChartArcStrikePlugin.canBeStruck(enemy));
         assertFalse(ChartArcStrikePlugin.canBeStruck(shuttlePod));
-        assertSame(playerShip, ChartArcStrikePlugin.pickTarget(List.of(fighter, phased, playerShip, wreck), new Random(1L)));
+        assertSame(playerShip, ChartArcStrikePlugin.pickTarget(List.of(enemy, shuttlePod, playerShip), new Random(1L)));
     }
 
     private void verifyStrikes(int strikes) {

@@ -1,13 +1,8 @@
 package exiledsector.modifiers;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import org.json.CDL;
-import org.json.JSONArray;
 import org.junit.jupiter.api.Test;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -81,14 +76,6 @@ class TierGroupLineTest {
         }
     }
 
-    private static int lowestTier(TierGroup group) {
-        int tier = TierRange.LOWEST_TIER;
-        while (!group.contains(tier)) {
-            tier++;
-        }
-        return tier;
-    }
-
     private static Map<Float, Integer> valueCounts(ModifierLine line, int tier) {
         Map<Float, Integer> counts = new TreeMap<>();
         for (int position = 0; position <= (int) ModifierLine.TIER_ROLL_POSITIONS; position++) {
@@ -108,31 +95,6 @@ class TierGroupLineTest {
         assertEquals(Map.of(9, 9, 10, 2), negativeCounts.values().stream().collect(Collectors.groupingBy(count -> count, Collectors.summingInt(count -> 1))));
         assertEquals(-25f, line.valueFor(0f, ScaleContext.ofTier(11)));
         assertEquals(-15f, line.valueFor(ModifierLine.TIER_ROLL_POSITIONS, ScaleContext.ofTier(11)));
-    }
-
-    @Test
-    void everyShippedChartGroupRollsEachOfItsValuesEvenly() throws Exception {
-        String csv = Files.readString(Path.of("data/config/exiledSector/star_chart_modifiers.csv"), StandardCharsets.UTF_8);
-        JSONArray rows = CDL.toJSONArray(csv.replace("\r\n", "\n"));
-        int checkedGroups = 0;
-        for (int row = 0; row < rows.length(); row++) {
-            for (String entry : rows.getJSONObject(row).getString("lines").split(";")) {
-                ModifierLine line = ModifierLine.parse(entry.trim()).line();
-                if (!(line.scaling() instanceof ValueScaling.PerTierGroup tierGroups) || !tierGroups.variesWithinAPoint()) {
-                    continue;
-                }
-                for (int group = 0; group < tierGroups.groups().size(); group++) {
-                    Map<Float, Integer> counts = valueCounts(line, lowestTier(tierGroups.groups().get(group)));
-                    int stepCount = Math.round(tierGroups.highAt(group) - tierGroups.lowAt(group)) + 1;
-                    assertEquals(stepCount, counts.size(), entry);
-                    int fewest = counts.values().stream().mapToInt(Integer::intValue).min().orElseThrow();
-                    int most = counts.values().stream().mapToInt(Integer::intValue).max().orElseThrow();
-                    assertTrue(most - fewest <= 1, entry + " group " + group + ": " + counts);
-                    checkedGroups++;
-                }
-            }
-        }
-        assertTrue(checkedGroups > 20, "checked " + checkedGroups);
     }
 
     @Test

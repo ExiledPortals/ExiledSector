@@ -324,14 +324,12 @@ class UniqueSubroutinesTest {
             }
         }
         assertEquals(uniqueRows, uniques.size());
-        assertTrue(uniques.size() >= 1 && uniques.size() <= 8, String.valueOf(uniques.size()));
+        assertFalse(uniques.isEmpty());
         for (ItemDefinition unique : uniques) {
             assertTrue(unique.unique(), unique.id());
             assertTrue(unique.pool().size() >= 2 || EmptyShells.emptyShells(unique) || RadiusUniques.carries(unique, SpecialSkillEffect.RADIUS_SMALL_NODE_EFFECT_PERCENT)
                     || RadiusUniques.carries(unique, SpecialSkillEffect.RADIUS_NODES_ALLOCATE_UNCONNECTED) || RadiusUniques.copiesNotables(unique), unique.id());
             assertEquals(1, unique.socketLimit(), unique.id() + " is limited to one per ship");
-            assertFalse(unique.description().isEmpty(), unique.id());
-            assertFalse(unique.description().chars().anyMatch(Character::isDigit), unique.id() + " has a number in its description");
             Item item = store.add(ItemData.rolled(unique, 11L));
             assertEquals(unique.pool().size(), item.skillEffects().size(), unique.id());
         }

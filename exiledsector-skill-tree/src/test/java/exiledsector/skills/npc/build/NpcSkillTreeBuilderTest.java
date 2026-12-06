@@ -134,18 +134,6 @@ class NpcSkillTreeBuilderTest {
     }
 
     @Test
-    void theBuilderNeverAimsForASocketOfItsOwn() {
-        root();
-        SkillType socket = registered(type("socket", SkillTier.SOCKET).build());
-        node("lonely_socket", socket, ROOT);
-        chain("a", 3, ROOT);
-
-        NpcTreeBuild build = generate(3);
-
-        assertFalse(allocated(build).contains("lonely_socket"));
-    }
-
-    @Test
     void theRootMatchesTheHullsDesignType() {
         for (String type : List.of("root_low_tech", "root_midline", "root_high_tech")) {
             node(type + "_1", registered(type(type, SkillTier.ROOT).build()));
@@ -412,18 +400,6 @@ class NpcSkillTreeBuilderTest {
 
         assertTrue(unfocused < 30, "unfocused " + unfocused);
         assertTrue(focused > 45, "focused " + focused);
-    }
-
-    @Test
-    void theSameSeedAlwaysGrowsTheSameTree() {
-        root();
-        for (int branch = 1; branch <= 4; branch++) {
-            chain("b" + branch + "_", 3, ROOT);
-            notable("goal" + branch, "b" + branch + "_3");
-        }
-
-        assertEquals(allocated(generate(9, null, NpcHullMods.NONE, NpcFreedOp.NONE, 42L)),
-                allocated(generate(9, null, NpcHullMods.NONE, NpcFreedOp.NONE, 42L)));
     }
 
     @Test

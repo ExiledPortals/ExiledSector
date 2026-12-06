@@ -25,15 +25,20 @@ class OfficerBoardGeneratorTest {
     }
 
     @Test
-    void theDefaultBoardIsAPyramidOfThirtyOneWaitingOfficers() {
+    void theBoardDealsEveryPlaceOfEveryRankAsAWaitingOfficer() {
         List<AtlasOfficer> board = board(SEED);
+        Map<String, Long> placesPerRank = new LinkedHashMap<>();
+        for (OfficerRank rank : OfficerRanks.DEFAULTS) {
+            placesPerRank.put(rank.id(), (long) rank.places());
+        }
+        int places = OfficerRanks.DEFAULTS.stream().mapToInt(OfficerRank::places).sum();
 
-        assertEquals(31, board.size());
+        assertEquals(places, board.size());
         Map<String, Long> perRank = board.stream().collect(Collectors.groupingBy(AtlasOfficer::rankId, LinkedHashMap::new, Collectors.counting()));
-        assertEquals(Map.of("lieutenant", 16L, "commander", 8L, "captain", 4L, "commodore", 2L, "admiral", 1L), perRank);
-        assertEquals(List.of("lieutenant", "commander", "captain", "commodore", "admiral"), new ArrayList<>(perRank.keySet()));
+        assertEquals(placesPerRank, perRank);
+        assertEquals(new ArrayList<>(placesPerRank.keySet()), new ArrayList<>(perRank.keySet()));
         assertTrue(board.stream().allMatch(AtlasOfficer::neverPlaced));
-        assertEquals(IntStream.rangeClosed(1, 31).boxed().toList(), board.stream().map(AtlasOfficer::recordId).toList());
+        assertEquals(IntStream.rangeClosed(1, places).boxed().toList(), board.stream().map(AtlasOfficer::recordId).toList());
     }
 
     @Test

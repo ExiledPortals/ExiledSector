@@ -81,7 +81,7 @@ class AuraHitDamageListenerTest {
 
         new AuraHitDamageListener(ally).resolve(hit);
 
-        verify(hit).addDamage(DamageType.HIGH_EXPLOSIVE, 40f);
+        verify(hit).addDamage(DamageType.HIGH_EXPLOSIVE, 20f * AuraHitDamageListener.MAX_SECONDS_PER_SHOT);
     }
 
     @Test
@@ -107,7 +107,7 @@ class AuraHitDamageListenerTest {
         new AuraHitDamageListener(ally, rolling(0f)).resolve(lowHit);
         new AuraHitDamageListener(ally, rolling(1f)).resolve(highHit);
 
-        verify(lowHit).addDamage(eq(DamageType.KINETIC), floatNear(1f));
+        verify(lowHit).addDamage(eq(DamageType.KINETIC), floatNear(AuraHitDamageListener.KINETIC_LOW_PER_SECOND));
         verify(highHit).addDamage(eq(DamageType.KINETIC), floatNear(30f));
     }
 

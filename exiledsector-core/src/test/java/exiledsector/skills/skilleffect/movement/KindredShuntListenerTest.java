@@ -28,7 +28,7 @@ class KindredShuntListenerTest {
 
     @Test
     void arrivalFluxNeverOverloadsTheShip() {
-        assertEquals(300f, KindredShuntListener.hardFluxToBuild(1000f, 0f), EPSILON);
+        assertEquals(1000f * KindredShuntListener.HARD_FLUX_PERCENT / 100f, KindredShuntListener.hardFluxToBuild(1000f, 0f), EPSILON);
         assertEquals(99f, KindredShuntListener.hardFluxToBuild(1000f, 900f), EPSILON);
         assertEquals(0f, KindredShuntListener.hardFluxToBuild(1000f, 1000f), EPSILON);
     }

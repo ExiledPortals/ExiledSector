@@ -49,8 +49,8 @@ class RetaliatoryRoutinesTest {
     @Test
     void onlyAlliedShipsLostInRangeAddStacksAndTheBonusScalesWithThem() {
         ShipAPI balanced = balancedShip(5f);
-        ShipAPI nearAlly = ship(800f, PLAYER);
-        ShipAPI farAlly = ship(1600f, PLAYER);
+        ShipAPI nearAlly = ship(RetaliatoryRoutinesListener.RANGE * 0.5f, PLAYER);
+        ShipAPI farAlly = ship(RetaliatoryRoutinesListener.RANGE * 1.1f, PLAYER);
         ShipAPI nearEnemy = ship(400f, ENEMY);
         ShipAPI allyFighter = ship(200f, PLAYER);
         when(allyFighter.isFighter()).thenReturn(true);

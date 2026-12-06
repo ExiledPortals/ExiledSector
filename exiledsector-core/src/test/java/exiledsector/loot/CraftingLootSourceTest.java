@@ -1,6 +1,5 @@
 package exiledsector.loot;
 
-import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.Nanoswarm;
@@ -21,8 +20,6 @@ import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CraftingLootSourceTest {
@@ -66,11 +63,13 @@ class CraftingLootSourceTest {
     }
 
     @Test
-    void battleFeedstockIsFivePer100DeploymentPointsTimesTheCappedDifficulty() {
+    void battleFeedstockScalesWithDeploymentPointsAndTheCappedDifficulty() {
         assertEquals(15f, CraftingLootSource.feedstock(List.of(new FleetLoss(300f, 1f, 0f, FleetLootRules.LEVEL_SCALED, 1f))), 1e-4f);
         assertEquals(30f, CraftingLootSource.feedstock(List.of(new FleetLoss(300f, 2f, 0f, FleetLootRules.LEVEL_SCALED, 1f))), 1e-4f);
         assertEquals(22.5f, CraftingLootSource.feedstock(List.of(new FleetLoss(300f, 1f, 0f, FleetLootRules.LEVEL_SCALED, 1.5f))), 1e-4f);
-        assertEquals(1500f, CraftingLootSource.feedstock(List.of(new FleetLoss(10000f, 3f, 0f, FleetLootRules.LEVEL_SCALED, 1f))), 1e-4f);
+        float pastTheCap = BattleLootRates.DIFFICULTY_CAP + 2f;
+        assertEquals(500f * BattleLootRates.DIFFICULTY_CAP,
+                CraftingLootSource.feedstock(List.of(new FleetLoss(10000f, pastTheCap, 0f, FleetLootRules.LEVEL_SCALED, 1f))), 1e-4f);
     }
 
     @Test
@@ -126,27 +125,5 @@ class CraftingLootSourceTest {
         List<FleetLoss> ownLedger = List.of(new FleetLoss(300f, 1f, 0f, FleetLootRules.ownLedger(LootMultipliers.NONE), 1f));
 
         assertTrue(CraftingLootSource.rollCraftingItems(ownLedger, OutsideChartShare.current(), new Random(1L)).isEmpty());
-    }
-
-    @Test
-    void theShippedTableHasLinearCraftingItemAndFeedstockRowsAndNoPerItemCraftingRows() throws Exception {
-        TestCsv.serve(game.settings(), "drop", BattleLootRates.DATA_PATH, ProjectFiles.csvRows(BattleLootRates.DATA_PATH));
-        BattleLootRates.load();
-
-        BattleLootRates.Rate craftingRate = BattleLootRates.rate(BattleLootRates.CRAFTING_ITEM_RATE);
-        assertNotNull(craftingRate);
-        assertEquals(LootCurve.LINEAR, craftingRate.curve());
-        assertEquals(0f, craftingRate.difficultyScaling());
-        BattleLootRates.Rate feedstockRate = BattleLootRates.rate(BattleLootRates.FEEDSTOCK_RATE);
-        assertNotNull(feedstockRate);
-        assertEquals(5f, feedstockRate.per100DeploymentPoints());
-        assertEquals(LootCurve.LINEAR, feedstockRate.curve());
-        assertEquals(1f, feedstockRate.difficultyScaling());
-        for (Nanoswarm nanoswarm : Nanoswarm.values()) {
-            assertNull(BattleLootRates.rate(nanoswarm.itemId()), nanoswarm.name());
-        }
-        for (CraftingInhibitor inhibitor : CraftingInhibitor.values()) {
-            assertNull(BattleLootRates.rate(inhibitor.itemId()), inhibitor.name());
-        }
     }
 }

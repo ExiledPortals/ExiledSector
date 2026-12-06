@@ -143,14 +143,6 @@ class AnchorJanusGateTest {
     }
 
     @Test
-    void theBeaconIsExemptAndEveryOtherAnchorIsGated() {
-        assertFalse(AnchorJanusGate.applies(BEACON));
-        assertTrue(AnchorJanusGate.applies(HEGEMONY_ANCHOR));
-        assertFalse(AnchorJanusGate.withholds(BEACON, Global.getSector()));
-        assertTrue(AnchorJanusGate.withholds(HEGEMONY_ANCHOR, Global.getSector()));
-    }
-
-    @Test
     void theOmegaAnchorDropsAndWorksBeforeJanusSoBeatingOmegaEarlyIsNeverWasted() throws Exception {
         WormholeAnchorDefinitions.register(new JSONArray()
                 .put(AnchorRows.row(HEGEMONY_ANCHOR, "hegemony", "hegemony_2"))

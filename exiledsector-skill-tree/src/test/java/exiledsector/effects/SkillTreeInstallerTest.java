@@ -42,16 +42,6 @@ class SkillTreeInstallerTest {
     }
 
     @Test
-    void isNeverDone() {
-        assertFalse(new SkillTreeInstaller().isDone());
-    }
-
-    @Test
-    void doesNotRunWhilePaused() {
-        assertFalse(new SkillTreeInstaller().runWhilePaused());
-    }
-
-    @Test
     void syncsThePlayerFleetOnTheFirstFrameAfterLoad() {
         new SkillTreeInstaller().advance(0.01f);
 

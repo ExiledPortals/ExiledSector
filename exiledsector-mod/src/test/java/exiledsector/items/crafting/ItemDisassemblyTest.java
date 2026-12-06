@@ -7,7 +7,6 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.material.TestCraftingMaterials;
 import exiledsector.items.crafting.material.MaterialItems;
-import exiledsector.items.modifier.ItemRarity;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import org.mockito.Mockito;
@@ -40,13 +39,6 @@ class ItemDisassemblyTest {
     @BeforeEach
     void setUp() throws Exception {
         HullItemRows.registerMilitary();
-    }
-
-    @Test
-    void partsScaleWithRarity() {
-        assertEquals(3, ItemRarity.COMMON.disassemblyFeedstock());
-        assertEquals(5, ItemRarity.RARE.disassemblyFeedstock());
-        assertEquals(10, ItemRarity.UNIQUE.disassemblyFeedstock());
     }
 
     @Test

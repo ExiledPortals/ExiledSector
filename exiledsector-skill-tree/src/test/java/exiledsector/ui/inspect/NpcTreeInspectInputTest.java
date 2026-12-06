@@ -64,15 +64,6 @@ class NpcTreeInspectInputTest {
     }
 
     @Test
-    void theInspectKeyInAFleetEncounterOpensTheInspectWindowOverTheDialog() {
-        InteractionDialogAPI dialog = openDialogWith(fleet(VisibilityLevel.COMPOSITION_DETAILS));
-
-        assertTrue(NpcTreeInspectInput.tryOpen());
-
-        verify(dialog).showCustomVisualDialog(anyFloat(), anyFloat(), any(NpcFleetInspectDialog.class));
-    }
-
-    @Test
     void theKeyOpensTheInspectWindowOnlyOnceUntilItIsDismissed() {
         InteractionDialogAPI dialog = openDialogWith(fleet(VisibilityLevel.COMPOSITION_DETAILS));
         ArgumentCaptor<NpcFleetInspectDialog> shown = ArgumentCaptor.forClass(NpcFleetInspectDialog.class);

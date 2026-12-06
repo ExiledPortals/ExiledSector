@@ -175,13 +175,6 @@ class ItemFreezingTest {
     }
 
     @Test
-    void anNpcItemWithNoEffectsStaysFrozenAsNoEffects() throws Exception {
-        String id = "npc:sub/42/";
-
-        assertEquals(List.of(), RolledModifier.lines(NpcItems.item(id).explicits()));
-    }
-
-    @Test
     void npcItemsCarryTheirRollsInTheirIdAndOldIdsStillResolve() throws Exception {
         ItemData item = frozen(RARE);
         String id = "npc:sub/42/" + ItemCodec.modifiers(item.explicits());

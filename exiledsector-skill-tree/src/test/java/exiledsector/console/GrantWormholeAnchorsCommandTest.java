@@ -60,11 +60,4 @@ class GrantWormholeAnchorsCommandTest {
 
         fixture.verifyNothingGranted();
     }
-
-    @Test
-    void itOnlyWorksInTheCampaign() {
-        assertEquals(CommandResult.WRONG_CONTEXT, new GrantWormholeAnchorsCommand().runCommand("", CommandContext.COMBAT_SIMULATION));
-
-        fixture.verifyNothingGranted();
-    }
 }

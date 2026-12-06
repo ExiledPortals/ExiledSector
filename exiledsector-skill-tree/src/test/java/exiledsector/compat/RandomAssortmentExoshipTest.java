@@ -88,13 +88,6 @@ class RandomAssortmentExoshipTest {
     }
 
     @Test
-    void withoutRatInstalledTheExoshipIsNeverGated() {
-        when(game.modManager().isModEnabled(RandomAssortmentCompat.MOD_ID)).thenReturn(false);
-
-        assertFalse(SkillTypeUnlockStatus.isLocked(EXOSHIP, null));
-    }
-
-    @Test
     void ifRatChangesItsExotechDataTheExoshipStaysLockedAndTheCompatCheckSaysWhy() {
         when(settings.getScriptClassLoader()).thenReturn(new ClassLoader(null) {
         });
@@ -102,13 +95,6 @@ class RandomAssortmentExoshipTest {
         assertFalse(RandomAssortmentCompat.exoshipConfirmedRecovered());
         assertTrue(SkillTypeUnlockStatus.isLocked(EXOSHIP, null));
         assertTrue(RandomAssortmentCompat.missingFeatures().stream().anyMatch(feature -> feature.contains("ExoData")));
-    }
-
-    @Test
-    void theGameStateOverrideAlsoUnlocksTheExoship() {
-        game.luna().set("exiledSector", "exiledSector_disableMemoryFlagUnlock", true);
-
-        assertFalse(SkillTypeUnlockStatus.isLocked(EXOSHIP, null));
     }
 
     @Test

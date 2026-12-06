@@ -40,6 +40,16 @@ class EditorDescriberTest {
         headlessGameText.close();
     }
 
+    private static JSONObject savedType(String typeId) throws Exception {
+        JSONArray types = savedTypes.getJSONArray("skillTypes");
+        for (int i = 0; i < types.length(); i++) {
+            if (typeId.equals(types.getJSONObject(i).getString("id"))) {
+                return types.getJSONObject(i);
+            }
+        }
+        throw new AssertionError("no saved type " + typeId);
+    }
+
     private static JSONObject request(JSONObject types, String typeId, String hullSize) throws Exception {
         return new JSONObject().put("types", types).put("typeId", typeId).put("hullSize", hullSize == null ? JSONObject.NULL : hullSize);
     }
@@ -119,8 +129,10 @@ class EditorDescriberTest {
         JSONObject response = new JSONObject(new EditorDescriber().respond(request(savedTypes, "heavy_ballistics_integration", "CRUISER").toString()));
 
         JSONArray integration = response.getJSONArray("integration");
+        JSONArray integratedEffects = savedType("heavy_ballistics_integration").getJSONObject("integrated").getJSONArray("effects");
+        int addedMagnitude = integratedEffects.getJSONObject(integratedEffects.length() - 1).getInt("magnitude");
         assertTrue(integration.length() > 1, integration.toString());
-        assertTrue(integration.toString().contains("-2"), integration.toString());
+        assertTrue(integration.toString().contains(String.valueOf(addedMagnitude)), integration.toString());
         assertEquals(0, new JSONObject(new EditorDescriber().respond(request(savedTypes, "flux_capacity", "CRUISER").toString()))
                 .getJSONArray("integration").length());
     }
@@ -129,7 +141,7 @@ class EditorDescriberTest {
     void aTypeShowsItsFlavourAndThemeTags() throws Exception {
         JSONObject response = new JSONObject(new EditorDescriber().respond(request(savedTypes, "heavy_ballistics_integration", null).toString()));
 
-        assertTrue(response.getString("flavour").startsWith("On the Onslaughts that come to the Agreus"), response.toString());
+        assertEquals(savedType("heavy_ballistics_integration").getString("flavour"), response.getString("flavour"));
         String details = response.getJSONArray("details").toString();
         assertTrue(details.toLowerCase().contains("ballistic"), details);
     }

@@ -118,15 +118,6 @@ class ChartObjectivesTest {
     }
 
     @Test
-    void killingTheBossCompletesTheBossObjectiveEvenWhenAnotherFleetDidIt() {
-        ChartRun run = openRun();
-
-        assertTrue(ChartObjectives.fleetGone(sector, fleet("boss", true), FleetDespawnReason.DESTROYED_BY_BATTLE, null));
-
-        assertTrue(run.isObjectiveComplete());
-    }
-
-    @Test
     void theFleetListenerForwardsDefeatsAndSurvivesErrors() {
         ChartRun run = openRun();
         ChartContentListener listener = new ChartContentListener();

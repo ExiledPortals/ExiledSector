@@ -13,6 +13,7 @@ import exiledsector.ExiledSector;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
 import exiledsector.domain.ExiledSectorDomain;
+import exiledsector.i18n.Translation;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -147,7 +148,7 @@ class WormholeGatewayTest {
         WormholeGateway gateway = gatewayOn(colony("Home"));
 
         assertFalse(gateway.isAvailableToBuild());
-        assertEquals("Requires the Wormhole Tech Blueprint.", gateway.getUnavailableReason());
+        assertEquals(Translation.gameText("chart.gateway.unavailable.blueprint"), gateway.getUnavailableReason());
 
         when(sectorMemory.getBoolean(WormholeGateway.UNLOCKED_FLAG)).thenReturn(true);
         assertTrue(gateway.isAvailableToBuild());
@@ -187,7 +188,7 @@ class WormholeGatewayTest {
         try (MockedStatic<VaultsOfKnowledgeCompat> ignored = vaults(false, false)) {
             WormholeGateway advanced = gatewayOn(colony, WormholeGateway.ARRAY_INDUSTRY_ID);
             assertFalse(advanced.isAvailableToBuild());
-            assertEquals("Requires the Gateway Array research.", advanced.getUnavailableReason());
+            assertEquals(Translation.gameText("chart.gateway.unavailable.researchAdvanced"), advanced.getUnavailableReason());
         }
         try (MockedStatic<VaultsOfKnowledgeCompat> ignored = vaults(true, true)) {
             assertTrue(gatewayOn(colony, WormholeGateway.ARRAY_INDUSTRY_ID).isAvailableToBuild());
@@ -268,14 +269,6 @@ class WormholeGatewayTest {
         assertFalse(gateway.showWhenUnavailable());
         assertNotNull(gateway.getUnavailableReason());
         assertNull(WormholeGateway.otherGatewayOf(null));
-    }
-
-    @Test
-    void takesNoAiCoresAndCannotBeImproved() {
-        WormholeGateway gateway = gatewayOn(colony("Home"));
-
-        assertFalse(gateway.canInstallAICores());
-        assertFalse(gateway.canImprove());
     }
 
     @Test

@@ -26,6 +26,8 @@ class StardustFromHullDamageListenerTest {
         when(ship.getCollisionRadius()).thenReturn(80f);
     }
 
+    private static final float HULL_PER_STEP = 1000f * StardustFromHullDamageListener.HULL_PERCENT_PER_STEP / 100f;
+
     private static ApplyDamageResultAPI hullHit(float damage) {
         ApplyDamageResultAPI result = mock(ApplyDamageResultAPI.class);
         when(result.getDamageToHull()).thenReturn(damage);
@@ -37,15 +39,15 @@ class StardustFromHullDamageListenerTest {
         FakeStardust.Swarm swarm = stardust.give(ship, 10);
         StardustFromHullDamageListener listener = new StardustFromHullDamageListener(ship, stardust);
 
-        listener.reportDamageApplied(null, ship, hullHit(30f));
+        listener.reportDamageApplied(null, ship, hullHit(0.75f * HULL_PER_STEP));
         assertEquals(0, swarm.spawnedMotes);
 
-        listener.reportDamageApplied(null, ship, hullHit(15f));
+        listener.reportDamageApplied(null, ship, hullHit(0.375f * HULL_PER_STEP));
         assertEquals(2, swarm.spawnedMotes);
         assertSame(location, swarm.spawnCenter);
         assertEquals(80f, swarm.spawnRadius, 1e-4f);
 
-        listener.reportDamageApplied(null, ship, hullHit(75f));
+        listener.reportDamageApplied(null, ship, hullHit(1.875f * HULL_PER_STEP));
         assertEquals(6, swarm.spawnedMotes);
     }
 
@@ -55,11 +57,11 @@ class StardustFromHullDamageListenerTest {
         FakeStardust.Swarm swarm = stardust.give(ship, 10);
         StardustFromHullDamageListener listener = new StardustFromHullDamageListener(ship, stardust);
 
-        listener.reportDamageApplied(null, ship, hullHit(40f));
+        listener.reportDamageApplied(null, ship, hullHit(HULL_PER_STEP));
         assertEquals(2, swarm.spawnedMotes);
 
         TestShip.setDynamic(ship, StardustFromHullDamageListener.MOTES_KEY, 0.4f);
-        listener.reportDamageApplied(null, ship, hullHit(40f));
+        listener.reportDamageApplied(null, ship, hullHit(HULL_PER_STEP));
         assertEquals(2, swarm.spawnedMotes);
     }
 

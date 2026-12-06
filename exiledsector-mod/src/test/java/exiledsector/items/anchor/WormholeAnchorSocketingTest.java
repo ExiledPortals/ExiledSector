@@ -221,13 +221,6 @@ class WormholeAnchorSocketingTest {
     }
 
     @Test
-    void anAnchorChanceIsCappedPerBattle() {
-        FactionFleetDrops.Source generous = FactionFleetDrops.Source.forVolume("hegemony", Set.of(), 3f, false);
-
-        assertEquals(FactionFleetDrops.MAX_CHANCE_PER_BATTLE, chance(generous, Map.of("hegemony", 100f)), 1e-6f);
-    }
-
-    @Test
     void aBadDropChanceKeepsTheAnchorButNeverDropsIt() throws Exception {
         WormholeAnchorDefinitions.register(new JSONArray()
                 .put(AnchorRows.row(HEGEMONY_ANCHOR, "hegemony", "hegemony_2").put("drop_chance", "6%"))

@@ -89,19 +89,6 @@ class ItemCodecTest {
     }
 
     @Test
-    void immutableAndOverchargedModifiersCarryTheirFlagsAfterTheSlotLetter() {
-        List<RolledModifier> flagged = List.of(prefix("FIGHTER_ARMOR_PERCENT", 18.75f).asImmutable(),
-                HYBRID.get(0).overchargedWith(List.of(new RolledLine("ARMOR_PERCENT", 6.25f), new RolledLine("HULL_MULT", 3.75f))).asImmutable(),
-                suffix("HULL_MULT", 7.5f).overchargedWith(List.of(new RolledLine("HULL_MULT", 7.5f))));
-
-        String encoded = ItemCodec.modifiers(flagged);
-
-        assertEquals("Pi=FIGHTER_ARMOR_PERCENT:18.75;Pio=plated_frame=ARMOR_PERCENT:6.25+HULL_MULT:3.75;So=HULL_MULT:7.5", encoded);
-        assertEquals(flagged, ItemCodec.decodeModifiers(encoded, "sub"));
-        assertEquals(COMMON, ItemCodec.decodeModifiers(COMMON_TEXT, "sub"));
-    }
-
-    @Test
     void everyFlagCombinationInTheSavedEncodingDecodesAndIsWrittenBackUnchanged() {
         Map<String, ModifierFlags> flagsBySavedCode = Map.of(
                 "", new ModifierFlags(false, false, false, false),
@@ -123,6 +110,10 @@ class ItemCodecTest {
             assertEquals(List.of(expectedFlags, expectedFlags), decoded.stream().map(RolledModifier::flags).toList(), savedCode);
             assertEquals(saved, ItemCodec.modifiers(decoded), savedCode);
         });
+        assertEquals(List.of(prefix("FIGHTER_ARMOR_PERCENT", 12f)), ItemCodec.decodeModifiers("Px=FIGHTER_ARMOR_PERCENT:12", "sub"));
+        assertEquals(List.of(prefix("FIGHTER_ARMOR_PERCENT", 12f)), ItemCodec.decodeModifiers("Pz=FIGHTER_ARMOR_PERCENT:12", "sub"));
+        assertNull(ItemCodec.decodeModifiers("=FIGHTER_ARMOR_PERCENT:12", "sub"));
+        assertNull(ItemCodec.decodeModifiers("Xw=FIGHTER_ARMOR_PERCENT:12", "sub"));
     }
 
     @Test
@@ -228,37 +219,9 @@ class ItemCodecTest {
     }
 
     @Test
-    void anImmutableModifierKeepsItsLockThroughCargo() {
-        List<RolledModifier> locked = List.of(prefix("FIGHTER_ARMOR_PERCENT", 12f).asImmutable(), HYBRID.get(0).asImmutable(), suffix("HULL_MULT", 5f));
-        String lockedText = "Pi=FIGHTER_ARMOR_PERCENT:12;Pi=plated_frame=ARMOR_PERCENT:5+HULL_MULT:3;S=HULL_MULT:5";
-        ItemData lockedItem = new ItemData("sub", 42L, locked, new FrozenName("FIGHTER_ARMOR_PERCENT", "HULL_MULT", null, null));
-
-        assertEquals(lockedText, ItemCodec.modifiers(locked));
-        assertEquals(locked, ItemCodec.decodeModifiers(lockedText, "sub"));
-        assertEquals(lockedItem, ItemData.parse(lockedItem.toSpecialItem().getData()));
-        assertEquals(List.of(prefix("FIGHTER_ARMOR_PERCENT", 12f)), ItemCodec.decodeModifiers("Px=FIGHTER_ARMOR_PERCENT:12", "sub"));
-        assertNull(ItemCodec.decodeModifiers("=FIGHTER_ARMOR_PERCENT:12", "sub"));
-    }
-
-    @Test
     void aSavedItemWithARenamedEffectDecodesToTheCurrentName() throws Exception {
         TestCsv.load("alias", EffectAliases.dataPath(), new JSONArray().put(new JSONObject().put("alias", "OLD_HULL_MULT").put("effect", "HULL_MULT")), EffectAliases::load);
         assertEquals(COMMON_ITEM, ItemCodec.decode(COMMON_CARGO.replace("HULL_MULT", "OLD_HULL_MULT")));
         assertEquals(List.of(suffix("HULL_MULT", 5f)), ItemCodec.decodeModifiers("S=OLD_HULL_MULT=OLD_HULL_MULT:5", "sub"));
-    }
-
-    @Test
-    void aWarpedModifierKeepsItsMarkThroughEveryForm() {
-        List<RolledModifier> warped = List.of(prefix("FIGHTER_ARMOR_PERCENT", 12f).asWarped(), HYBRID.get(0).asWarped(), suffix("HULL_MULT", 5f));
-        ItemData item = new ItemData("sub", 5L, warped, new FrozenName("FIGHTER_ARMOR_PERCENT", "HULL_MULT", null, null));
-        String text = "Pw=FIGHTER_ARMOR_PERCENT:12;Pw=plated_frame=ARMOR_PERCENT:5+HULL_MULT:3;S=HULL_MULT:5";
-
-        assertEquals(text, ItemCodec.modifiers(warped));
-        assertEquals(warped, ItemCodec.decodeModifiers(text, "sub"));
-        assertEquals(item, ItemData.of(item.toSpecialItem()));
-        assertEquals(npcItem(item), NpcItems.item("npc:sub/5/" + text));
-        assertTrue(ItemData.of(item.toSpecialItem()).explicits().get(0).warped());
-        assertNull(ItemCodec.decodeModifiers("Xw=FIGHTER_ARMOR_PERCENT:12", "sub"));
-        assertFalse(ItemCodec.decodeModifiers("Pz=FIGHTER_ARMOR_PERCENT:12", "sub").get(0).warped());
     }
 }

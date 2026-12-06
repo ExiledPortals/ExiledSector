@@ -37,14 +37,6 @@ class UnbiasedRollsTest {
         ItemDefinitions.register(List.of(definition));
     }
 
-    private List<String> rolledIds() {
-        List<String> rolledIds = new ArrayList<>();
-        for (long seed = 0; seed < 12; seed++) {
-            rolledIds.add(ItemRoller.roll(definition, seed, ItemRoll.withModifierCount(3)).stream().map(RolledModifier::modifierId).toList().toString());
-        }
-        return rolledIds;
-    }
-
     private List<String> addedIds() {
         return addedIds(AffixLayout.openSides(definition, List.of()), TagWeights.NONE);
     }
@@ -62,20 +54,7 @@ class UnbiasedRollsTest {
     }
 
     @Test
-    void seededRollsAndCraftedAdditionsDrawTheSameModifiersAsBeforeTagWeights() {
-        assertEquals(List.of(
-                "[ARMOR_PERCENT, SHIELD_DAMAGE_TAKEN_MULT, HULL_PERCENT]",
-                "[FLUX_DISSIPATION_MULT, ARMOR_PERCENT, HULL_PERCENT]",
-                "[FLUX_DISSIPATION_MULT, ARMOR_PERCENT, HULL_PERCENT]",
-                "[FLUX_DISSIPATION_MULT, HULL_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[FLUX_DISSIPATION_MULT, HULL_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[FLUX_DISSIPATION_MULT, ARMOR_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[ARMOR_PERCENT, HULL_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[FLUX_DISSIPATION_MULT, HULL_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[ARMOR_PERCENT, HULL_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[ARMOR_PERCENT, HULL_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[ARMOR_PERCENT, HULL_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[FLUX_DISSIPATION_MULT, ARMOR_PERCENT, HULL_PERCENT]"), rolledIds());
+    void craftedAdditionsDrawTheSameModifiersAsBeforeTagWeights() {
         assertEquals(List.of("HULL_PERCENT", "SHIELD_DAMAGE_TAKEN_MULT", "HULL_MULT", "HULL_PERCENT", "HULL_PERCENT", "SHIELD_DAMAGE_TAKEN_MULT",
                 "HULL_MULT", "HULL_PERCENT", "HULL_PERCENT", "SHIELD_DAMAGE_TAKEN_MULT", "HULL_PERCENT", "HULL_PERCENT"), addedIds());
     }

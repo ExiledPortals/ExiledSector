@@ -14,14 +14,22 @@ import org.json.CDL;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.Mockito;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -33,7 +41,6 @@ class PhasedTraitConditionTest {
 
     private static final String MOD_ID = "furnace_mod";
     private static final String FURNACE_HEART_ID = "exiledSector_trait_furnace_heart";
-    private static final String ABYSSAL_BLOOM_ID = "exiledSector_trait_abyssal_bloom";
 
     private final MutableStat hazard = new MutableStat(0f);
     private final Map<Industry, Map<String, MutableStat>> supplyByIndustry = new HashMap<>();
@@ -44,7 +51,7 @@ class PhasedTraitConditionTest {
 
     @BeforeEach
     void setUp() {
-        market = mock(MarketAPI.class);
+        market = mock(MarketAPI.class, Mockito.RETURNS_DEEP_STUBS);
         when(market.getHazard()).thenReturn(hazard);
         when(market.getIndustries()).thenReturn(industries);
         mining = industry("mining", "industry", "industrial");
@@ -86,24 +93,44 @@ class PhasedTraitConditionTest {
         return quantity == null ? 0f : quantity.getModifiedValue();
     }
 
-    @Test
-    void aTraitAddsItsHazardAndMiningOutput() {
-        furnaceHeart.apply(MOD_ID);
-
-        assertEquals(0.25f, hazard.getModifiedValue(), 0.0001f);
-        assertEquals(2f, supplied(Commodities.ORE));
-        assertEquals(1f, supplied(Commodities.RARE_ORE));
+    private static float hazardOf(String conditionId) {
+        float points = 0f;
+        for (TraitEffect effect : PhasedTraitCondition.EFFECTS_BY_CONDITION.get(conditionId)) {
+            if (effect instanceof TraitEffect.Hazard hazardEffect) {
+                points += hazardEffect.points();
+            }
+        }
+        return points;
     }
 
-    @Test
-    void aModdedIndustryWithTheMiningTagGetsTheMiningOutput() {
+    static Stream<Arguments> hazardOrSupplyConditions() {
+        List<Arguments> rows = new ArrayList<>();
+        new TreeMap<>(PhasedTraitCondition.EFFECTS_BY_CONDITION).forEach((conditionId, effects) -> {
+            if (effects.stream().anyMatch(effect -> effect instanceof TraitEffect.Hazard || effect instanceof TraitEffect.Supply)) {
+                rows.add(Arguments.of(conditionId, (Supplier<PhasedTraitCondition>) PhasedTraitCondition::new, conditionId));
+            }
+        });
+        rows.add(Arguments.of("saved FurnaceHeart class", (Supplier<PhasedTraitCondition>) FurnaceHeart::new, FURNACE_HEART_ID));
+        return rows.stream();
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("hazardOrSupplyConditions")
+    void aTraitAddsItsHazardAndSuppliesIndustriesCarryingAnyOfItsTags(String name, Supplier<PhasedTraitCondition> plugin, String conditionId) {
         industries.clear();
-        Industry megaplex = industry("mining", "industry", "industrial", "lost_tech", "aotd_mining");
+        Map<Industry, TraitEffect.Supply> suppliedIndustries = new LinkedHashMap<>();
+        for (TraitEffect effect : PhasedTraitCondition.EFFECTS_BY_CONDITION.get(conditionId)) {
+            if (effect instanceof TraitEffect.Supply supply) {
+                for (String tag : supply.industryTags()) {
+                    suppliedIndustries.put(industry(tag, "industry", "modded_extra_tag"), supply);
+                }
+            }
+        }
 
-        furnaceHeart.apply(MOD_ID);
+        condition(plugin.get(), conditionId).apply(MOD_ID);
 
-        assertEquals(2f, supplied(megaplex, Commodities.ORE));
-        assertEquals(1f, supplied(megaplex, Commodities.RARE_ORE));
+        assertEquals(hazardOf(conditionId), hazard.getModifiedValue(), 0.0001f);
+        suppliedIndustries.forEach((industry, supply) -> assertEquals((float) supply.amount(), supplied(industry, supply.commodityId()), supply.toString()));
     }
 
     @Test
@@ -113,18 +140,6 @@ class PhasedTraitConditionTest {
         furnaceHeart.apply(MOD_ID);
 
         assertEquals(0f, supplied(refining, Commodities.ORE));
-    }
-
-    @Test
-    void foodGoesToFarmingAndAquacultureTaggedIndustries() {
-        industries.clear();
-        Industry farming = industry("farming", "industry", "rural");
-        Industry fishingHarbour = industry("aquaculture", "industry", "starter");
-
-        condition(new PhasedTraitCondition(), ABYSSAL_BLOOM_ID).apply(MOD_ID);
-
-        assertEquals(1f, supplied(farming, Commodities.FOOD));
-        assertEquals(1f, supplied(fishingHarbour, Commodities.FOOD));
     }
 
     @Test
@@ -149,15 +164,7 @@ class PhasedTraitConditionTest {
         furnaceHeart.apply(MOD_ID);
 
         assertEquals(0f, supplied(Commodities.ORE));
-        assertEquals(0.25f, hazard.getModifiedValue(), 0.0001f);
-    }
-
-    @Test
-    void aSavedTraitClassStillAppliesTheEffectsOfItsCondition() {
-        condition(new FurnaceHeart(), FURNACE_HEART_ID).apply(MOD_ID);
-
-        assertEquals(0.25f, hazard.getModifiedValue(), 0.0001f);
-        assertEquals(2f, supplied(Commodities.ORE));
+        assertEquals(hazardOf(FURNACE_HEART_ID), hazard.getModifiedValue(), 0.0001f);
     }
 
     @Test

@@ -73,9 +73,9 @@ class NearbyDestructionTest {
         FighterLaunchBayAPI wornBay = bay(0.5f);
         FighterLaunchBayAPI nearlyFullBay = bay(0.95f);
         ShipAPI carrier = carrier(10f, List.of(wornBay, nearlyFullBay));
-        ShipAPI near = ship(800f, ENEMY);
-        ShipAPI alsoNear = ship(-1200f, ENEMY);
-        ShipAPI far = ship(2400f, ENEMY);
+        ShipAPI near = ship(WreckReclaimListener.RANGE * 0.5f, ENEMY);
+        ShipAPI alsoNear = ship(-WreckReclaimListener.RANGE * 0.8f, ENEMY);
+        ShipAPI far = ship(WreckReclaimListener.RANGE * 1.6f, ENEMY);
         ShipAPI ally = ship(300f, PLAYER);
         battleShips.addAll(List.of(carrier, near, alsoNear, far, ally));
         new WreckReclaimListener(carrier);
@@ -95,7 +95,9 @@ class NearbyDestructionTest {
         float[][] cells = {{0f, 50f}, {100f, 0f}};
         ArmorGridAPI armorGrid = grid(100f, cells);
         when(plated.getArmorGrid()).thenReturn(armorGrid);
-        List<ShipAPI> enemies = List.of(ship(500f, ENEMY), ship(-500f, ENEMY), ship(0f, ENEMY), ship(1500f, ENEMY));
+        float range = WreckPlatingListener.RANGE;
+        List<ShipAPI> enemies = List.of(ship(range * 0.5f, ENEMY), ship(-range * 0.5f, ENEMY), ship(0f, ENEMY), ship(range * 1.5f, ENEMY));
+        float repairPerWreck = 100f * WreckPlatingListener.REPAIR_PERCENT_PER_WRECK / 100f;
         battleShips.add(plated);
         battleShips.addAll(enemies);
         new WreckPlatingListener(plated);
@@ -104,15 +106,15 @@ class NearbyDestructionTest {
         destroy(enemies.get(0));
         destroy(enemies.get(3));
         destructionWatch.tick();
-        assertArrayEquals(new float[]{5f, 55f}, cells[0], 0.001f);
-        assertArrayEquals(new float[]{100f, 5f}, cells[1], 0.001f);
+        assertArrayEquals(new float[]{repairPerWreck, 50f + repairPerWreck}, cells[0], 0.001f);
+        assertArrayEquals(new float[]{100f, repairPerWreck}, cells[1], 0.001f);
 
         destroy(enemies.get(1));
         destroy(enemies.get(2));
         destructionWatch.tick();
 
         float repaired = cells[0][0] + cells[0][1] + cells[1][0] + cells[1][1] - 150f;
-        assertEquals(40f, repaired, 0.001f);
+        assertEquals(Math.min(400f * 10f / 100f, 3 * 3 * repairPerWreck), repaired, 0.001f);
     }
 
     private static ShipAPI frenziedShip(float range) {

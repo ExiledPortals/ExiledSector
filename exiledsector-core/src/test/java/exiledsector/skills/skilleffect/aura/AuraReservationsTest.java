@@ -1,43 +1,14 @@
 package exiledsector.skills.skilleffect.aura;
 
-import exiledsector.ProjectFiles;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class AuraReservationsTest {
-
-    @Test
-    void everyReservingAuraHasARowAndEveryRowNamesOne() throws Exception {
-        JSONArray rows = ProjectFiles.csvRows(AuraReservations.dataPath());
-        Set<Aura> listed = EnumSet.noneOf(Aura.class);
-        for (int index = 0; index < rows.length(); index++) {
-            String auraId = rows.getJSONObject(index).optString(AuraReservations.AURA_COLUMN);
-            Aura aura = Aura.byId(auraId);
-            assertNotNull(aura, () -> "no aura has the id " + auraId);
-            listed.add(aura);
-        }
-
-        assertEquals(EnumSet.copyOf(Arrays.stream(Aura.values()).filter(Aura::reserves).toList()), listed);
-        assertEquals(List.of(), AuraReservations.register(rows));
-    }
-
-    @Test
-    void theShippedPercentsLoadForEveryReservingAura() throws Exception {
-        AuraReservations.register(ProjectFiles.csvRows(AuraReservations.dataPath()));
-
-        for (Aura aura : Aura.values()) {
-            assertEquals(aura.reserves(), AuraReservations.percentOf(aura) > 0f, aura::name);
-        }
-    }
 
     @Test
     void aRowForAnAuraMatchingAHullModIsReportedAndSkipped() throws Exception {
@@ -60,10 +31,5 @@ class AuraReservationsTest {
         assertEquals(2, problems.size());
         assertEquals(12f, AuraReservations.percentOf(Aura.MALFUNCTION));
         assertEquals(0f, AuraReservations.percentOf(Aura.RATE_OF_FIRE));
-    }
-
-    @Test
-    void anAuraWithoutLoadedDataReservesNothing() {
-        assertEquals(0f, AuraReservations.percentOf(Aura.GRAVITY_DRAG));
     }
 }

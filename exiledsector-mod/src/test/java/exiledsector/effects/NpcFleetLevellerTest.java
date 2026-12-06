@@ -20,6 +20,8 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.loading.VariantSource;
 import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.generation.ChartTier;
+import exiledsector.charts.generation.ChartTiers;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.anchor.WormholeAnchorLinks;
@@ -33,6 +35,7 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.level.NpcLevelCaps;
+import exiledsector.skills.npc.level.NpcLevelCategory;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.TestLevelCaps;
 import exiledsector.skills.npc.record.NpcTreeRecords;
@@ -731,8 +734,9 @@ class NpcFleetLevellerTest {
         int tierFifteen = levelForChartTier(15, false);
         int tierFifteenBoss = levelForChartTier(15, true);
 
-        assertTrue(tierOne >= 26 && tierOne <= 29, "tier 1 rolled level " + tierOne);
-        assertTrue(tierFifteen >= 47 && tierFifteen <= ShipLevelConfig.DEFAULT_MAX_LEVEL, "tier 15 rolled level " + tierFifteen);
+        ChartTier firstTier = ChartTiers.forTier(1);
+        assertTrue(tierOne >= firstTier.levelMin() && tierOne <= firstTier.levelMax(), "tier 1 rolled level " + tierOne);
+        assertTrue(tierFifteen >= ChartTiers.forTier(15).levelMin() && tierFifteen <= ShipLevelConfig.DEFAULT_MAX_LEVEL, "tier 15 rolled level " + tierFifteen);
         assertEquals(tierFifteen + 1, tierFifteenBoss);
         game.luna().set(ShipLevelConfig.MAX_LEVEL_FIELD_ID, 20);
         assertEquals(20, levelForChartTier(15, false));
@@ -768,9 +772,9 @@ class NpcFleetLevellerTest {
         registerLongChain();
         when(playerStats.getLevel()).thenReturn(45);
 
-        assertEquals(15, nodesBesidesRoot(treeForFaction(true, false)));
-        assertEquals(25, nodesBesidesRoot(treeForFaction(false, false)));
-        assertEquals(35, nodesBesidesRoot(treeForFaction(true, true)));
+        assertEquals(NpcLevelCategory.PIRATE.defaultCap(), nodesBesidesRoot(treeForFaction(true, false)));
+        assertEquals(NpcLevelCategory.FACTION.defaultCap(), nodesBesidesRoot(treeForFaction(false, false)));
+        assertEquals(NpcLevelCategory.AI.defaultCap(), nodesBesidesRoot(treeForFaction(true, true)));
     }
 
     @Test
@@ -779,8 +783,8 @@ class NpcFleetLevellerTest {
         registerLongChain();
         when(playerStats.getLevel()).thenReturn(45);
 
-        assertTrue(nodesBesidesRoot(treeForFaction(true, false)) > 15);
-        assertTrue(nodesBesidesRoot(treeForFaction(false, false)) > 25);
+        assertTrue(nodesBesidesRoot(treeForFaction(true, false)) > NpcLevelCategory.PIRATE.defaultCap());
+        assertTrue(nodesBesidesRoot(treeForFaction(false, false)) > NpcLevelCategory.FACTION.defaultCap());
     }
 
     @Test
@@ -840,8 +844,8 @@ class NpcFleetLevellerTest {
         when(combinedFleetData.getFleet()).thenReturn(combinedFleet);
         when(officered.getFleetData()).thenReturn(combinedFleetData);
 
-        assertEquals(15, NpcLevelCaps.capFor(officered, officered.getVariant()));
-        assertEquals(25, NpcLevelCaps.capFor(officered));
+        assertEquals(NpcLevelCategory.PIRATE.defaultCap(), NpcLevelCaps.capFor(officered, officered.getVariant()));
+        assertEquals(NpcLevelCategory.FACTION.defaultCap(), NpcLevelCaps.capFor(officered));
     }
 
     @Test
@@ -857,10 +861,11 @@ class NpcFleetLevellerTest {
 
         NpcFleetLeveller.ensure(bountyFleet);
 
-        assertEquals(28, nodesBesidesRoot(NpcTreeTag.find(flagship.getVariant())));
-        assertEquals(25, nodesBesidesRoot(NpcTreeTag.find(escort.getVariant())));
-        assertEquals(28, NpcLevelCaps.capFor(flagship, flagship.getVariant()));
-        assertEquals(25, NpcLevelCaps.capFor(escort, escort.getVariant()));
+        int flagshipCap = NpcLevelCaps.BOUNTY_TOP_CAP + NpcLevelCaps.BOUNTY_FLAGSHIP_LEVELS;
+        assertEquals(flagshipCap, nodesBesidesRoot(NpcTreeTag.find(flagship.getVariant())));
+        assertEquals(NpcLevelCaps.BOUNTY_TOP_CAP, nodesBesidesRoot(NpcTreeTag.find(escort.getVariant())));
+        assertEquals(flagshipCap, NpcLevelCaps.capFor(flagship, flagship.getVariant()));
+        assertEquals(NpcLevelCaps.BOUNTY_TOP_CAP, NpcLevelCaps.capFor(escort, escort.getVariant()));
     }
 
     @Test
@@ -885,7 +890,7 @@ class NpcFleetLevellerTest {
 
         NpcFleetLeveller.ensure(fleet);
 
-        assertTrue(nodesBesidesRoot(NpcTreeTag.find(officered.getVariant())) > 15);
+        assertTrue(nodesBesidesRoot(NpcTreeTag.find(officered.getVariant())) > NpcLevelCategory.PIRATE.defaultCap());
     }
 
     private static FleetMemberAPI stationMember(String id) {
@@ -934,8 +939,8 @@ class NpcFleetLevellerTest {
         NpcFleetLeveller.ensure(stationFleet(List.of(nexus), true));
         NpcFleetLeveller.ensure(stationFleet(List.of(marketStation), false));
 
-        assertEquals(NpcLevelCaps.TAG_PREFIX + "35", capTag(nexus));
-        assertEquals(NpcLevelCaps.TAG_PREFIX + "25", capTag(marketStation));
+        assertEquals(NpcLevelCaps.TAG_PREFIX + NpcLevelCategory.AI.defaultCap(), capTag(nexus));
+        assertEquals(NpcLevelCaps.TAG_PREFIX + NpcLevelCategory.FACTION.defaultCap(), capTag(marketStation));
     }
 
     @Test

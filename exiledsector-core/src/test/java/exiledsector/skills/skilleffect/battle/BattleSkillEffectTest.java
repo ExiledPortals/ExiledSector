@@ -2,11 +2,9 @@ package exiledsector.skills.skilleffect.battle;
 
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
@@ -15,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -37,25 +34,6 @@ class BattleSkillEffectTest {
         ship = TestShip.create();
         stats = ship.getMutableStats();
         dynamic = stats.getDynamic();
-    }
-
-    @Test
-    void objectiveCaptureRateIsAMultiplierOnTheVanillaStat() {
-        MutableStat captureRate = dynamic.getStat(Stats.SHIP_OBJECTIVE_CAP_RATE_MULT);
-
-        BattleSkillEffect.OBJECTIVE_CAPTURE_RATE_MULT.apply(stats, "mod_id", 50f);
-
-        assertEquals(1.5f, captureRate.getModifiedValue(), EPSILON);
-    }
-
-    @Test
-    void instantNeuralTransferSetsVanillasSModFlagWhateverTheMagnitude() {
-        StatBonus instantTransfer = dynamic.getMod(Stats.INSTANT_NEURAL_TRANSFER_FROM);
-
-        BattleSkillEffect.INSTANT_NEURAL_TRANSFER_FROM.apply(stats, "mod_id", 0f);
-
-        assertEquals(1f, instantTransfer.getFlatBonus(), EPSILON);
-        assertFalse(BattleSkillEffect.INSTANT_NEURAL_TRANSFER_FROM.supportsTemporaryGating());
     }
 
     private float commandPointRecoveryFor(FleetMemberAPI member, PersonAPI captain) {

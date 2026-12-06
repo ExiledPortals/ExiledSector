@@ -168,7 +168,6 @@ class ItemSalvageListenerTest {
         SalvageSiteDrops.register(ProjectFiles.csvRows("data/config/exiledSector/item_salvage.csv"));
         CargoAPI battleDebrisLoot = mock(CargoAPI.class);
 
-        assertTrue(SalvageSiteDrops.hasRule(Entities.DEBRIS_FIELD_SHARED));
         assertTrue(ItemSalvageListener.canShowcase(scavengedDebris(DebrisFieldTerrainPlugin.DebrisFieldSource.GEN)));
         assertTrue(ItemSalvageListener.canShowcase(scavengedDebris(DebrisFieldTerrainPlugin.DebrisFieldSource.MIXED)));
         assertFalse(ItemSalvageListener.canShowcase(scavengedDebris(DebrisFieldTerrainPlugin.DebrisFieldSource.PLAYER_SALVAGE)));

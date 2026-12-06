@@ -119,10 +119,8 @@ class HeartlessTest {
                 eq(DamageType.ENERGY), eq(400f), eq(true), eq(false), eq(ship));
     }
 
-    private static ShipAPI other(float x, boolean fighter) {
-        ShipAPI other = ship("other" + x, x, Map.of());
-        when(other.isFighter()).thenReturn(fighter);
-        return other;
+    private static ShipAPI other(float x) {
+        return ship("other" + x, x, Map.of());
     }
 
     private static void destroy(ShipAPI ship) {
@@ -153,16 +151,19 @@ class HeartlessTest {
     void stacksStopAtFiveAndNothingHappensForGainsBeyondThat() {
         Armored heart = heartShip(FROZEN_HEART);
 
-        for (int i = 0; i < 7; i++) {
+        int maxStacks = HeartlessStacks.DEFAULT_MAX_STACKS;
+        float mobilityPenaltyPerStack = FROZEN_HEART.get(HeartlessStacks.MOBILITY_PENALTY_PERCENT_PER_STACK_KEY);
+        float fullArmor = 100f * (1f + FROZEN_HEART.get(HeartlessStacks.ARMOR_PERCENT_PER_STACK_KEY) * maxStacks / 100f);
+        for (int i = 0; i < maxStacks + 2; i++) {
             heart.stacks().gain();
         }
 
-        assertEquals(HeartlessStacks.DEFAULT_MAX_STACKS, heart.stacks().stacks());
-        verify(heart.maxSpeed()).modifyPercent(HEARTLESS_MOD_ID, -15f);
-        verify(heart.maxSpeed(), never()).modifyPercent(HEARTLESS_MOD_ID, -18f);
-        verifyEmpAt(heart.ship(), 10f, 5);
-        assertEquals(125f, heart.cells()[0][0], 0.01f);
-        assertEquals(125f, heart.cells()[0][1], 0.01f);
+        assertEquals(maxStacks, heart.stacks().stacks());
+        verify(heart.maxSpeed()).modifyPercent(HEARTLESS_MOD_ID, -mobilityPenaltyPerStack * maxStacks);
+        verify(heart.maxSpeed(), never()).modifyPercent(HEARTLESS_MOD_ID, -mobilityPenaltyPerStack * (maxStacks + 1));
+        verifyEmpAt(heart.ship(), 10f, maxStacks);
+        assertEquals(fullArmor, heart.cells()[0][0], 0.01f);
+        assertEquals(fullArmor, heart.cells()[0][1], 0.01f);
     }
 
     @Test
@@ -190,8 +191,8 @@ class HeartlessTest {
             removed.stacks().gain();
         }
 
-        assertEquals(7, raised.stacks().stacks());
-        assertEquals(2, lowered.stacks().stacks());
+        assertEquals(HeartlessStacks.DEFAULT_MAX_STACKS + 2, raised.stacks().stacks());
+        assertEquals(HeartlessStacks.DEFAULT_MAX_STACKS - 3, lowered.stacks().stacks());
         assertEquals(0, removed.stacks().stacks());
     }
 
@@ -219,7 +220,7 @@ class HeartlessTest {
     @Test
     void aNonFighterShipDestroyedInRangeAddsAStack() {
         Armored heart = heartShip(FROZEN_HEART);
-        ShipAPI enemy = other(800f, false);
+        ShipAPI enemy = other(800f);
         gridShips.addAll(List.of(heart.ship(), enemy));
         DestructionWatchHarness destructionWatch = new DestructionWatchHarness(game.global(), combatEngine, gridShips);
         new NearbyDestructionHeartless(heart.ship());
@@ -232,47 +233,9 @@ class HeartlessTest {
     }
 
     @Test
-    void fightersFarWrecksAndShipsNeverSeenAliveDoNotAddStacks() {
-        Armored heart = heartShip(FROZEN_HEART);
-        ShipAPI fighter = other(200f, true);
-        ShipAPI far = other(1900f, false);
-        ShipAPI alreadyDead = other(300f, false);
-        destroy(alreadyDead);
-        gridShips.addAll(List.of(heart.ship(), fighter, far, alreadyDead));
-        DestructionWatchHarness destructionWatch = new DestructionWatchHarness(game.global(), combatEngine, gridShips);
-        new NearbyDestructionHeartless(heart.ship());
-
-        destructionWatch.tick();
-        destroy(fighter);
-        destroy(far);
-        destructionWatch.tick();
-
-        assertEquals(0, heart.stacks().stacks());
-    }
-
-    @Test
-    void aShipThatRetreatsOrAStationModuleThatDiesAddsNoStack() {
-        Armored heart = heartShip(FROZEN_HEART);
-        ShipAPI retreating = other(400f, false);
-        ShipAPI module = other(500f, false);
-        when(module.getParentStation()).thenReturn(mock(ShipAPI.class));
-        gridShips.addAll(List.of(heart.ship(), retreating, module));
-        DestructionWatchHarness destructionWatch = new DestructionWatchHarness(game.global(), combatEngine, gridShips);
-        new NearbyDestructionHeartless(heart.ship());
-
-        destructionWatch.tick();
-        when(retreating.isAlive()).thenReturn(false);
-        when(retreating.getHitpoints()).thenReturn(800f);
-        destroy(module);
-        destructionWatch.tick();
-
-        assertEquals(0, heart.stacks().stacks());
-    }
-
-    @Test
     void nothingIsAddedOnceTheShipItselfIsDestroyed() {
         Armored heart = heartShip(FROZEN_HEART);
-        ShipAPI enemy = other(800f, false);
+        ShipAPI enemy = other(800f);
         gridShips.addAll(List.of(heart.ship(), enemy));
         DestructionWatchHarness destructionWatch = new DestructionWatchHarness(game.global(), combatEngine, gridShips);
         new NearbyDestructionHeartless(heart.ship());

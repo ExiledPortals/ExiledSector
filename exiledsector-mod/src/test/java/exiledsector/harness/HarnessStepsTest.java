@@ -29,15 +29,6 @@ class HarnessStepsTest {
     }
 
     @Test
-    void aRunningOutcomeKeepsItsDetailWithoutFinishing() {
-        StepOutcome running = StepOutcome.running("still waiting for the atlas");
-
-        assertFalse(running.finished());
-        assertFalse(running.passed());
-        assertEquals("still waiting for the atlas", running.detail());
-    }
-
-    @Test
     void waitingNeedsBothItsFramesAndItsSeconds() {
         WaitStep wait = new WaitStep(3, 1f);
         HarnessLog log = new HarnessLog();

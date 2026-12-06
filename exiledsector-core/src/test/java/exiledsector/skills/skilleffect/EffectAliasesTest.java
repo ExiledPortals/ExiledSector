@@ -5,12 +5,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -25,18 +19,6 @@ class EffectAliasesTest {
 
     private static void load(JSONArray rows) {
         TestCsv.load("alias", EffectAliases.dataPath(), rows, EffectAliases::load);
-    }
-
-    @Test
-    void everyShippedAliasNamesAnEffectThatExists() throws IOException {
-        List<String> lines = Files.readAllLines(Path.of("data/config/exiledSector/effect_aliases.csv"), StandardCharsets.UTF_8);
-        List<String> missing = lines.subList(1, lines.size()).stream()
-                .filter(line -> !line.isBlank())
-                .map(line -> line.split(",", -1)[1].trim())
-                .filter(effect -> !SkillEffectRegistry.contains(effect))
-                .toList();
-
-        assertEquals(List.of(), missing);
     }
 
     @Test

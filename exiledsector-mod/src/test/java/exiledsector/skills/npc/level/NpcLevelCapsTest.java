@@ -16,12 +16,16 @@ import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -39,6 +43,12 @@ class NpcLevelCapsTest {
             + "{\"id\": \"ai\", \"category\": \"ai\", \"cap\": \"\"},"
             + "{\"id\": \"remnant\", \"category\": \"ai\", \"cap\": \"\"}]";
 
+    private static final int PIRATE_CAP = NpcLevelCategory.PIRATE.defaultCap();
+    private static final int FACTION_CAP = NpcLevelCategory.FACTION.defaultCap();
+    private static final int AI_CAP = NpcLevelCategory.AI.defaultCap();
+    private static final int BOUNTY_TOP_CAP = NpcLevelCaps.BOUNTY_TOP_CAP;
+    private static final int FLAGSHIP_LEVELS = NpcLevelCaps.BOUNTY_FLAGSHIP_LEVELS;
+
     @RegisterExtension
     final TestGame game = new TestGame();
 
@@ -51,18 +61,35 @@ class NpcLevelCapsTest {
         game.luna().set(NpcTreeConfig.LEVEL_CAPS_FIELD_ID, on);
     }
 
-    @Test
-    void thePirateFlagAndAnAiCoreCommanderPickTheCategoryAndEverythingElseIsAFaction() throws Exception {
+    private static NpcLevelLimit bountyLimitWithTopCap(int bountyCap) {
+        return new NpcLevelLimit(bountyCap, bountyCap + FLAGSHIP_LEVELS, FLAGSHIP_LEVELS);
+    }
+
+    static Stream<Arguments> fleetCategories() {
+        return Stream.of(
+                Arguments.of("pirate flag", "modded_raiders", true, false, NpcLevelCategory.PIRATE),
+                Arguments.of("AI core commander beats the pirate flag", "modded_raiders", true, true, NpcLevelCategory.AI),
+                Arguments.of("AI core commander", "modded_ai", false, true, NpcLevelCategory.AI),
+                Arguments.of("AI faction row", "remnant", false, false, NpcLevelCategory.AI),
+                Arguments.of("player faction", Factions.PLAYER, false, false, NpcLevelCategory.FACTION),
+                Arguments.of("any other faction", "hegemony", false, false, NpcLevelCategory.FACTION));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("fleetCategories")
+    void theFactionFlagAndCommanderPickTheCategoryAndItsCap(String situation, String factionId, boolean pirateBehavior, boolean aiCommander,
+                                                           NpcLevelCategory expected) throws Exception {
         TestLevelCaps.load(game.settings(), new JSONArray(VANILLA_ROWS));
 
-        assertEquals(NpcLevelCategory.PIRATE, NpcLevelCaps.categoryFor("modded_raiders", true, false));
-        assertEquals(NpcLevelCategory.AI, NpcLevelCaps.categoryFor("modded_raiders", true, true));
-        assertEquals(NpcLevelCategory.AI, NpcLevelCaps.categoryFor("remnant", false, false));
-        assertEquals(NpcLevelCategory.FACTION, NpcLevelCaps.categoryFor(Factions.PLAYER, false, false));
+        assertEquals(expected, NpcLevelCaps.categoryFor(factionId, pirateBehavior, aiCommander));
+        assertEquals(expected.defaultCap(), NpcLevelCaps.capFor(factionId, pirateBehavior, aiCommander));
+        assertEquals(expected.defaultCap(), NpcLevelCaps.limitFor(fleet(factionId, pirateBehavior, aiCommander)).cap());
+    }
+
+    @Test
+    void noFactionOrNoFleetCountsAsAFaction() {
         assertEquals(NpcLevelCategory.FACTION, NpcLevelCaps.categoryFor(null, false, false));
-        assertEquals(15, NpcLevelCaps.capFor("modded_raiders", true, false));
-        assertEquals(25, NpcLevelCaps.capFor("hegemony", false, false));
-        assertEquals(35, NpcLevelCaps.capFor("remnant", false, false));
+        assertEquals(FACTION_CAP, NpcLevelCaps.limitFor(null).cap());
     }
 
     @Test
@@ -72,7 +99,7 @@ class NpcLevelCapsTest {
         game.luna().set(NpcLevelCategory.AI.capFieldId(), 20);
 
         assertEquals(10, NpcLevelCaps.capOf(NpcLevelCategory.PIRATE));
-        assertEquals(25, NpcLevelCaps.capOf(NpcLevelCategory.FACTION));
+        assertEquals(FACTION_CAP, NpcLevelCaps.capOf(NpcLevelCategory.FACTION));
         assertEquals(40, NpcLevelCaps.capOf(NpcLevelCategory.AI));
     }
 
@@ -88,7 +115,7 @@ class NpcLevelCapsTest {
         assertEquals(NpcLevelLimit.of(maxLevelCap), NpcLevelCaps.limitFor(fleet("pirates", true, false)));
         assertEquals(NpcLevelLimit.of(maxLevelCap), NpcLevelCaps.limitFor(fleet("remnant", false, false)));
         assertEquals(NpcLevelLimit.of(maxLevelCap), NpcLevelCaps.limitFor((CampaignFleetAPI) null));
-        assertEquals(new NpcLevelLimit(maxLevelCap, maxLevelCap, 3), NpcLevelCaps.limitFor(pirateBounty));
+        assertEquals(new NpcLevelLimit(maxLevelCap, maxLevelCap, FLAGSHIP_LEVELS), NpcLevelCaps.limitFor(pirateBounty));
         assertEquals(new NpcLevelLimit(30, 30, 0, 20), NpcLevelCaps.limitFor(fleet("elite_guard", false, false)));
     }
 
@@ -105,13 +132,13 @@ class NpcLevelCapsTest {
         assertEquals(12, NpcLevelCaps.capOf(NpcLevelCategory.PIRATE));
         assertEquals(12, NpcLevelCaps.capFor("raiders", true, false));
         assertEquals(NpcLevelCategory.FACTION, NpcLevelCaps.categoryFor("wrongly_flagged", true, true));
-        assertEquals(25, NpcLevelCaps.capFor("wrongly_flagged", true, true));
+        assertEquals(FACTION_CAP, NpcLevelCaps.capFor("wrongly_flagged", true, true));
         assertEquals(30, NpcLevelCaps.capFor("elite_guard", false, false));
         assertEquals(NpcLevelCategory.PIRATE, NpcLevelCaps.categoryFor("elite_raiders", false, false));
         assertEquals(20, NpcLevelCaps.capFor("elite_raiders", false, false));
         assertEquals(12, NpcLevelCaps.capFor("typo", true, false));
-        assertEquals(25, NpcLevelCaps.capFor("bad_cap", false, false));
-        assertEquals(25, NpcLevelCaps.capFor("empty", false, false));
+        assertEquals(FACTION_CAP, NpcLevelCaps.capFor("bad_cap", false, false));
+        assertEquals(FACTION_CAP, NpcLevelCaps.capFor("empty", false, false));
     }
 
     @Test
@@ -122,14 +149,15 @@ class NpcLevelCapsTest {
 
         assertEquals(new NpcLevelLimit(15, 15, 0, 5), NpcLevelCaps.limitFor(fleet("pirates", true, false)));
         assertEquals(new NpcLevelLimit(30, 30, 0, 20), NpcLevelCaps.limitFor(fleet("elite_guard", false, false)));
-        assertEquals(NpcLevelLimit.of(15), NpcLevelCaps.limitFor(fleet("scaled_raiders", false, false)));
-        assertEquals(NpcLevelLimit.of(25), NpcLevelCaps.limitFor(fleet("hegemony", false, false)));
+        assertEquals(NpcLevelLimit.of(PIRATE_CAP), NpcLevelCaps.limitFor(fleet("scaled_raiders", false, false)));
+        assertEquals(NpcLevelLimit.of(FACTION_CAP), NpcLevelCaps.limitFor(fleet("hegemony", false, false)));
 
         game.luna().set(NpcTreeConfig.LEVEL_MODE_FIELD_ID, NpcTreeConfig.FIXED_RANGE);
-        assertEquals(new NpcLevelLimit(25, 25, 0, 13), NpcLevelCaps.limitFor(fleet("hegemony", false, false)));
-        assertEquals(NpcLevelLimit.of(15), NpcLevelCaps.limitFor(fleet("scaled_raiders", false, false)));
+        int defaultMinimum = Math.round(FACTION_CAP * NpcTreeConfig.DEFAULT_FIXED_MIN_PERCENT / 100f);
+        assertEquals(new NpcLevelLimit(FACTION_CAP, FACTION_CAP, 0, defaultMinimum), NpcLevelCaps.limitFor(fleet("hegemony", false, false)));
+        assertEquals(NpcLevelLimit.of(PIRATE_CAP), NpcLevelCaps.limitFor(fleet("scaled_raiders", false, false)));
         game.luna().set(NpcTreeConfig.FIXED_MIN_PERCENT_FIELD_ID, 100);
-        assertEquals(new NpcLevelLimit(25, 25, 0, 25), NpcLevelCaps.limitFor(fleet("hegemony", false, false)));
+        assertEquals(new NpcLevelLimit(FACTION_CAP, FACTION_CAP, 0, FACTION_CAP), NpcLevelCaps.limitFor(fleet("hegemony", false, false)));
     }
 
     @Test
@@ -140,7 +168,7 @@ class NpcLevelCapsTest {
         when(pirateBounty.hasTag(NpcBounties.MAGICLIB_TARGET_TAG)).thenReturn(true);
 
         assertEquals(new NpcLevelLimit(10, 10, 0, 10), NpcLevelCaps.limitFor(fleet("backwards", false, false)));
-        assertEquals(new NpcLevelLimit(25, 28, 3, 5), NpcLevelCaps.limitFor(pirateBounty));
+        assertEquals(new NpcLevelLimit(BOUNTY_TOP_CAP, BOUNTY_TOP_CAP + FLAGSHIP_LEVELS, FLAGSHIP_LEVELS, 5), NpcLevelCaps.limitFor(pirateBounty));
     }
 
     @Test
@@ -162,9 +190,9 @@ class NpcLevelCapsTest {
                 + "{\"id\": \"bad_keep\", \"category\": \"\", \"cap\": \"5\", \"keep_tree\": \"yes\"},"
                 + "{\"id\": \"bad_min\", \"category\": \"\", \"cap\": \"5\", \"min\": \"some\"}]"));
 
-        assertEquals(25, NpcLevelCaps.capFor("bad_mode", false, false));
-        assertEquals(25, NpcLevelCaps.capFor("bad_keep", false, false));
-        assertEquals(25, NpcLevelCaps.capFor("bad_min", false, false));
+        assertEquals(FACTION_CAP, NpcLevelCaps.capFor("bad_mode", false, false));
+        assertEquals(FACTION_CAP, NpcLevelCaps.capFor("bad_keep", false, false));
+        assertEquals(FACTION_CAP, NpcLevelCaps.capFor("bad_min", false, false));
     }
 
     @Test
@@ -193,11 +221,12 @@ class NpcLevelCapsTest {
     @Test
     void capsNeverExceedTheMaxLevelSetting() throws Exception {
         TestLevelCaps.load(game.settings(), new JSONArray(VANILLA_ROWS));
-        game.luna().set(ShipLevelConfig.MAX_LEVEL_FIELD_ID, 20);
+        int maxLevel = (PIRATE_CAP + FACTION_CAP) / 2;
+        game.luna().set(ShipLevelConfig.MAX_LEVEL_FIELD_ID, maxLevel);
 
-        assertEquals(15, NpcLevelCaps.capOf(NpcLevelCategory.PIRATE));
-        assertEquals(20, NpcLevelCaps.capOf(NpcLevelCategory.FACTION));
-        assertEquals(20, NpcLevelCaps.capFor("remnant", false, false));
+        assertEquals(PIRATE_CAP, NpcLevelCaps.capOf(NpcLevelCategory.PIRATE));
+        assertEquals(maxLevel, NpcLevelCaps.capOf(NpcLevelCategory.FACTION));
+        assertEquals(maxLevel, NpcLevelCaps.capFor("remnant", false, false));
     }
 
     @Test
@@ -209,14 +238,6 @@ class NpcLevelCapsTest {
     }
 
     @Test
-    void fleetsAreReadFromTheirFactionFlagAndCommander() {
-        assertEquals(15, NpcLevelCaps.limitFor(fleet("pirates", true, false)).cap());
-        assertEquals(35, NpcLevelCaps.limitFor(fleet("modded_ai", false, true)).cap());
-        assertEquals(25, NpcLevelCaps.limitFor(fleet("hegemony", false, false)).cap());
-        assertEquals(25, NpcLevelCaps.limitFor(null).cap());
-    }
-
-    @Test
     void membersUseTheirFleetsCapAndFallBackToTheFactionCap() {
         CampaignFleetAPI pirateFleet = fleet("pirates", true, false);
         FleetMemberAPI member = mock(FleetMemberAPI.class);
@@ -224,9 +245,9 @@ class NpcLevelCapsTest {
         when(fleetData.getFleet()).thenReturn(pirateFleet);
         when(member.getFleetData()).thenReturn(fleetData);
 
-        assertEquals(15, NpcLevelCaps.capFor(member));
-        assertEquals(25, NpcLevelCaps.capFor(mock(FleetMemberAPI.class)));
-        assertEquals(25, NpcLevelCaps.capFor(null));
+        assertEquals(PIRATE_CAP, NpcLevelCaps.capFor(member));
+        assertEquals(FACTION_CAP, NpcLevelCaps.capFor(mock(FleetMemberAPI.class)));
+        assertEquals(FACTION_CAP, NpcLevelCaps.capFor(null));
     }
 
     @Test
@@ -237,7 +258,7 @@ class NpcLevelCapsTest {
         doAnswer(invocation -> tags.add(invocation.getArgument(0))).when(variant).addTag(anyString());
         doAnswer(invocation -> tags.remove((String) invocation.getArgument(0))).when(variant).removeTag(anyString());
 
-        assertEquals(25, NpcLevelCaps.capFor(null, variant));
+        assertEquals(FACTION_CAP, NpcLevelCaps.capFor(null, variant));
         NpcLevelCaps.tag(variant, 35);
         NpcLevelCaps.tag(variant, 15);
         NpcLevelCaps.tag(variant, 15);
@@ -252,18 +273,18 @@ class NpcLevelCapsTest {
 
     @Test
     void bountyCapsRiseFromTheCategoryCapToTwentyFiveWithDifficultyAndTheFlagshipGetsThreeMore() {
-        assertEquals(new NpcLevelLimit(15, 18, 3), NpcLevelCaps.bountyLimit(15, 0f));
-        assertEquals(new NpcLevelLimit(20, 23, 3), NpcLevelCaps.bountyLimit(15, 0.5f));
-        assertEquals(new NpcLevelLimit(25, 28, 3), NpcLevelCaps.bountyLimit(15, 1f));
-        assertEquals(new NpcLevelLimit(25, 28, 3), NpcLevelCaps.bountyLimit(25, 0f));
-        assertEquals(new NpcLevelLimit(35, 38, 3), NpcLevelCaps.bountyLimit(35, 1f));
+        assertEquals(bountyLimitWithTopCap(PIRATE_CAP), NpcLevelCaps.bountyLimit(PIRATE_CAP, 0f));
+        assertEquals(bountyLimitWithTopCap(Math.round((PIRATE_CAP + BOUNTY_TOP_CAP) / 2f)), NpcLevelCaps.bountyLimit(PIRATE_CAP, 0.5f));
+        assertEquals(bountyLimitWithTopCap(BOUNTY_TOP_CAP), NpcLevelCaps.bountyLimit(PIRATE_CAP, 1f));
+        assertEquals(bountyLimitWithTopCap(BOUNTY_TOP_CAP), NpcLevelCaps.bountyLimit(BOUNTY_TOP_CAP, 0f));
+        assertEquals(bountyLimitWithTopCap(AI_CAP), NpcLevelCaps.bountyLimit(AI_CAP, 1f));
     }
 
     @Test
     void bountyCapsStayWithinTheMaxLevel() {
         game.luna().set(ShipLevelConfig.MAX_LEVEL_FIELD_ID, 20);
 
-        assertEquals(new NpcLevelLimit(20, 20, 3), NpcLevelCaps.bountyLimit(15, 1f));
+        assertEquals(new NpcLevelLimit(20, 20, FLAGSHIP_LEVELS), NpcLevelCaps.bountyLimit(PIRATE_CAP, 1f));
     }
 
     @Test
@@ -282,8 +303,8 @@ class NpcLevelCapsTest {
         CampaignFleetAPI pirateBounty = fleet("pirates", true, false);
         when(pirateBounty.hasTag(NpcBounties.MAGICLIB_TARGET_TAG)).thenReturn(true);
 
-        assertEquals(new NpcLevelLimit(25, 28, 3), NpcLevelCaps.limitFor(pirateBounty));
-        assertEquals(NpcLevelLimit.of(15), NpcLevelCaps.limitFor(fleet("pirates", true, false)));
+        assertEquals(bountyLimitWithTopCap(BOUNTY_TOP_CAP), NpcLevelCaps.limitFor(pirateBounty));
+        assertEquals(NpcLevelLimit.of(PIRATE_CAP), NpcLevelCaps.limitFor(fleet("pirates", true, false)));
     }
 
     @Test
@@ -298,8 +319,8 @@ class NpcLevelCapsTest {
         when(fleetData.getFleet()).thenReturn(neutralBounty);
         when(flagship.getFleetData()).thenReturn(fleetData);
 
-        assertEquals(new NpcLevelLimit(15, 18, 3), NpcLevelCaps.limitFor(neutralBounty));
-        assertEquals(18, NpcLevelCaps.capFor(flagship));
+        assertEquals(bountyLimitWithTopCap(PIRATE_CAP), NpcLevelCaps.limitFor(neutralBounty));
+        assertEquals(PIRATE_CAP + FLAGSHIP_LEVELS, NpcLevelCaps.capFor(flagship));
     }
 
     @Test

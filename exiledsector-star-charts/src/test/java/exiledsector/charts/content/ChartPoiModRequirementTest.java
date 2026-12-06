@@ -10,9 +10,13 @@ import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.List;
 import java.util.Random;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -69,48 +73,34 @@ class ChartPoiModRequirementTest {
         assertEquals("IndEvo_arsenalStation", arsenal.entityType());
         assertEquals("IndEvo_arsenalStation", arsenal.specForSalvage());
         assertEquals(ChartPoi.Kind.STATION, arsenal.kind());
-        assertEquals(5, arsenal.minTier());
         assertTrue(ChartPois.all().stream().filter(poi -> !poi.id().equals(ARSENAL_ID) && poi.biomes().isEmpty())
                 .allMatch(poi -> poi.requiredMod().isEmpty()));
     }
 
-    @Test
-    void theArsenalIsNeverPlacedWithoutIndustrialEvolution() {
-        configure(false, true, true);
+    static Stream<Arguments> industrialEvolutionSettings() {
+        return Stream.of(
+                Arguments.of("without Industrial Evolution", false, true, true, false),
+                Arguments.of("Industrial Evolution turns derelicts off", true, false, true, false),
+                Arguments.of("Industrial Evolution turns derelict stations off", true, true, false, false),
+                Arguments.of("both settings on", true, true, true, true),
+                Arguments.of("unset settings count as on", true, null, null, true));
+    }
 
-        assertFalse(eligible());
-        assertFalse(plannedInAnyOf(200));
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("industrialEvolutionSettings")
+    void theArsenalIsOnlyEligibleWithIndustrialEvolutionAndItsDerelictStations(String label, boolean indEvoEnabled, Boolean derelicts,
+                                                                               Boolean derelictStations, boolean eligible) {
+        configure(indEvoEnabled, derelicts, derelictStations);
+
+        assertEquals(eligible, eligible());
     }
 
     @Test
-    void theArsenalIsNeverPlacedWhenIndustrialEvolutionTurnsDerelictsOff() {
+    void theArsenalIsPlannedOnlyWhileItIsEligible() {
         configure(true, false, true);
-
-        assertFalse(eligible());
         assertFalse(plannedInAnyOf(200));
-    }
 
-    @Test
-    void theArsenalIsNeverPlacedWhenIndustrialEvolutionTurnsDerelictStationsOff() {
-        configure(true, true, false);
-
-        assertFalse(eligible());
-        assertFalse(plannedInAnyOf(200));
-    }
-
-    @Test
-    void theArsenalIsPlacedWhenBothSettingsAreOn() {
-        configure(true, true, true);
-
-        assertTrue(eligible());
-        assertTrue(plannedInAnyOf(200));
-    }
-
-    @Test
-    void unsetSettingsCountAsOn() {
-        configure(true, null, null);
-
-        assertTrue(eligible());
+        game.luna().set(IndustrialEvolutionCompat.MOD_ID, DERELICTS_FIELD_ID, true);
         assertTrue(plannedInAnyOf(200));
     }
 

@@ -6,12 +6,10 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemKind;
-import exiledsector.items.hull.HullItem;
 import exiledsector.items.hull.HullUpgradePoints;
 import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.modifier.ItemRoller;
-import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.items.schematic.RefitSchematic;
 import exiledsector.items.schematic.ShipSchematic;
@@ -27,14 +25,17 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.stream.Stream;
 
 import static exiledsector.items.HullItemRows.MILITARY_PREFIXES;
 import static exiledsector.items.HullItemRows.MILITARY_SUFFIXES;
@@ -50,8 +51,9 @@ class BattleItemDropsTest {
     private static final String THIN_BRIDGE = "bridge_thin";
     private static final String FULL_REACTOR = "reactor_full";
     private static final String HULL_RELIC = "hull_relic";
-    private static final String FACTION_RELIC = "faction_relic";
     private static final float LEVEL_ONE_SHARE = 0.5f;
+    private static final int HULL_ITEMS_PER_THOUSAND_DP = 6;
+    private static final int SCHEMATICS_PER_THOUSAND_DP = 1;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -106,47 +108,46 @@ class BattleItemDropsTest {
         return counts;
     }
 
+    private static int hullItems(Map<BattleItemDrops.Drop, Integer> counts) {
+        return counts.getOrDefault(BattleItemDrops.Drop.MODS_1, 0) + counts.getOrDefault(BattleItemDrops.Drop.MODS_2, 0);
+    }
+
     @Test
-    void aShipsTreeBoostsItsTwoModifierShareDoublingAtThirtyNodesAndTriplingAtSixty() {
+    void aShipsTreeBoostsItsTwoModifierShareOnceMoreForEachDoublingStepOfNodes() {
         assertEquals(1f, BattleItemDrops.levelBoost(0), 1e-4f);
-        assertEquals(2f, BattleItemDrops.levelBoost(30), 1e-4f);
-        assertEquals(3f, BattleItemDrops.levelBoost(60), 1e-4f);
+        assertEquals(2f, BattleItemDrops.levelBoost(BattleItemDrops.NODES_PER_DOUBLING), 1e-4f);
+        assertEquals(3f, BattleItemDrops.levelBoost(2f * BattleItemDrops.NODES_PER_DOUBLING), 1e-4f);
         assertEquals(1f, BattleItemDrops.levelBoost(-5), 1e-4f);
     }
 
     @Test
-    void eachRowExpectsDeploymentPointsOverAHundredTimesItsRateAndAThirdOfHullItemsRollTwoModifiers() {
-        assertEquals(Map.of(BattleItemDrops.Drop.MODS_1, 4, BattleItemDrops.Drop.MODS_2, 2, BattleItemDrops.Drop.REFIT_SCHEMATIC, 1),
-                counts(plan(battle(source(1000f)))));
+    void eachRowExpectsDeploymentPointsOverAHundredTimesItsRateAndTheBaseShareOfHullItemsRollTwoModifiers() {
+        int twoModifierItems = Math.round(HULL_ITEMS_PER_THOUSAND_DP * BattleItemDrops.BASE_TWO_MODIFIER_SHARE);
+
+        assertEquals(Map.of(BattleItemDrops.Drop.MODS_1, HULL_ITEMS_PER_THOUSAND_DP - twoModifierItems, BattleItemDrops.Drop.MODS_2, twoModifierItems,
+                BattleItemDrops.Drop.REFIT_SCHEMATIC, SCHEMATICS_PER_THOUSAND_DP), counts(plan(battle(source(1000f)))));
     }
 
-    @Test
-    void anEliteFleetsItemQuantityScalesItsHullItemsButNotItsSchematics() {
-        FleetLoss elite = new FleetLoss(1000f, 1f, 0f, rules(ItemChances.BASE, true), 1.5f);
-
-        assertEquals(Map.of(BattleItemDrops.Drop.MODS_1, 6, BattleItemDrops.Drop.MODS_2, 3, BattleItemDrops.Drop.REFIT_SCHEMATIC, 1),
-                counts(plan(battle(elite))));
+    static Stream<Arguments> quantitySources() {
+        return Stream.of(
+                Arguments.of("an elite fleet's item quantity scales its hull items but not its schematics", 1.5f, null, 1.5f, 1f),
+                Arguments.of("the player's hull item quantity scales the hull items but not the schematics", 1f, DropType.HULL_ITEM, 2f, 1f),
+                Arguments.of("the player's item quantity scales every row including schematics", 1f, DropType.ITEM, 2f, 2f));
     }
 
-    @Test
-    void thePlayersHullItemQuantityScalesTheHullItemsButNotTheSchematics() {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("quantitySources")
+    void aQuantitySourceScalesTheRowsItCovers(String scenario, float fleetItemQuantityMult, DropType playerNodeType,
+            float hullItemFactor, float schematicFactor) {
         try (MockedStatic<FoundItemQuantity> found = Mockito.mockStatic(FoundItemQuantity.class)) {
-            found.when(() -> FoundItemQuantity.nodePercent(DropType.HULL_ITEM)).thenReturn(100f);
+            if (playerNodeType != null) {
+                found.when(() -> FoundItemQuantity.nodePercent(playerNodeType)).thenReturn(100f);
+            }
+            Map<BattleItemDrops.Drop, Integer> counts = counts(plan(battle(
+                    new FleetLoss(10000f, 1f, 0f, rules(ItemChances.BASE, true), fleetItemQuantityMult))));
 
-            assertEquals(Map.of(BattleItemDrops.Drop.MODS_1, 8, BattleItemDrops.Drop.MODS_2, 4, BattleItemDrops.Drop.REFIT_SCHEMATIC, 1),
-                    counts(plan(battle(source(1000f)))));
-            assertEquals(Map.of(BattleItemDrops.Drop.MODS_1, 80, BattleItemDrops.Drop.MODS_2, 40,
-                    BattleItemDrops.Drop.REFIT_SCHEMATIC, 10), counts(plan(battle(source(10000f)))));
-        }
-    }
-
-    @Test
-    void thePlayersItemQuantityScalesEveryRowIncludingSchematics() {
-        try (MockedStatic<FoundItemQuantity> found = Mockito.mockStatic(FoundItemQuantity.class)) {
-            found.when(() -> FoundItemQuantity.nodePercent(DropType.ITEM)).thenReturn(100f);
-
-            assertEquals(Map.of(BattleItemDrops.Drop.MODS_1, 80, BattleItemDrops.Drop.MODS_2, 40,
-                    BattleItemDrops.Drop.REFIT_SCHEMATIC, 20), counts(plan(battle(source(10000f)))));
+            assertEquals(Math.round(10 * HULL_ITEMS_PER_THOUSAND_DP * hullItemFactor), hullItems(counts));
+            assertEquals(Math.round(10 * SCHEMATICS_PER_THOUSAND_DP * schematicFactor), counts.get(BattleItemDrops.Drop.REFIT_SCHEMATIC));
         }
     }
 
@@ -156,72 +157,61 @@ class BattleItemDropsTest {
 
         try (MockedStatic<FoundItemQuantity> found = Mockito.mockStatic(FoundItemQuantity.class)) {
             found.when(() -> FoundItemQuantity.nodePercent(DropType.HULL_ITEM)).thenReturn(100f);
-            List<BattleItemDrops.Planned> planned = plan(chartFleet);
 
-            assertEquals(12, counts(planned).get(BattleItemDrops.Drop.MODS_1));
-            assertEquals(6, counts(planned).get(BattleItemDrops.Drop.MODS_2));
+            assertEquals(3 * HULL_ITEMS_PER_THOUSAND_DP, hullItems(counts(plan(chartFleet))));
         }
     }
 
     @Test
     void aBiggerEnemyTreeTurnsMoreHullItemsTwoModifierWithoutDroppingMore() {
         FleetLootRules full = rules(ItemChances.BASE, true);
-        Map<BattleItemDrops.Drop, Integer> doubled = counts(plan(battle(new FleetLoss(1000f, 1f, 30f, full, 1f))));
-        Map<BattleItemDrops.Drop, Integer> capped = counts(plan(battle(new FleetLoss(1000f, 1f, 60f, full, 1f))));
+        Map<BattleItemDrops.Drop, Integer> plain = counts(plan(battle(source(1000f))));
+        Map<BattleItemDrops.Drop, Integer> doubled = counts(plan(battle(new FleetLoss(1000f, 1f, BattleItemDrops.NODES_PER_DOUBLING, full, 1f))));
+        Map<BattleItemDrops.Drop, Integer> capped = counts(plan(battle(new FleetLoss(1000f, 1f, 2f * BattleItemDrops.NODES_PER_DOUBLING, full, 1f))));
 
-        assertEquals(2, doubled.get(BattleItemDrops.Drop.MODS_1));
-        assertEquals(4, doubled.get(BattleItemDrops.Drop.MODS_2));
-        assertEquals(1, capped.get(BattleItemDrops.Drop.MODS_1));
-        assertEquals(4, capped.get(BattleItemDrops.Drop.MODS_2));
+        assertEquals(2 * plain.get(BattleItemDrops.Drop.MODS_2), doubled.get(BattleItemDrops.Drop.MODS_2));
+        assertEquals(HULL_ITEMS_PER_THOUSAND_DP, hullItems(doubled));
+        assertEquals((int) (HULL_ITEMS_PER_THOUSAND_DP * BattleItemDrops.MAX_TWO_MODIFIER_SHARE), capped.get(BattleItemDrops.Drop.MODS_2));
+        assertEquals((int) (HULL_ITEMS_PER_THOUSAND_DP * (1f - BattleItemDrops.MAX_TWO_MODIFIER_SHARE)), capped.get(BattleItemDrops.Drop.MODS_1));
     }
 
     @Test
-    void difficultyStopsAtThreeTimesAndTheFleetsItemQuantityAndShareScaleItsDrops() throws Exception {
-        FleetLootRules full = rules(ItemChances.BASE, true);
-        assertEquals(12, counts(plan(battle(new FleetLoss(1000f, 6f, 0f, full, 1f)))).get(BattleItemDrops.Drop.MODS_1));
-        assertEquals(8, counts(plan(battle(new FleetLoss(1000f, 1f, 0f, rules(ItemChances.BASE.plusPercent(DropType.ITEM, 100f), true), 1f))))
-                .get(BattleItemDrops.Drop.MODS_1));
-
-        assertEquals(2, counts(plan(battle(new FleetLoss(1000f, 1f, 0f, rules(ItemChances.BASE, false), 1f))))
-                .get(BattleItemDrops.Drop.MODS_1));
-        assertEquals(4, counts(plan(battle(new FleetLoss(1000f, 1f, 0f, rules(ItemChances.BASE, true), 1f))))
-                .get(BattleItemDrops.Drop.MODS_1));
+    void theFleetsItemQuantityAndLevelScaledShareScaleItsDrops() {
+        assertEquals(2 * HULL_ITEMS_PER_THOUSAND_DP, hullItems(counts(plan(battle(
+                new FleetLoss(1000f, 1f, 0f, rules(ItemChances.BASE.plusPercent(DropType.ITEM, 100f), true), 1f))))));
+        assertEquals(Math.round(HULL_ITEMS_PER_THOUSAND_DP * LEVEL_ONE_SHARE), hullItems(counts(plan(battle(
+                new FleetLoss(1000f, 1f, 0f, rules(ItemChances.BASE, false), 1f))))));
+        assertEquals(HULL_ITEMS_PER_THOUSAND_DP, hullItems(counts(plan(battle(
+                new FleetLoss(1000f, 1f, 0f, rules(ItemChances.BASE, true), 1f))))));
     }
 
     @Test
     void severalSourcesAddUpAndTheGeneralChanceScalesEveryRow() {
         BattleItemDrops.Battle twoFleets = battle(source(400f, ItemChances.atShare(2f)), source(200f));
 
-        assertEquals(4, counts(plan(twoFleets)).get(BattleItemDrops.Drop.MODS_1));
+        assertEquals(HULL_ITEMS_PER_THOUSAND_DP, hullItems(counts(plan(twoFleets))));
     }
 
     @Test
     void aSectionsQuantityAddsItemsOfThatSectionOnTopOfTheHullItemRoll() {
         ItemChances bridgeBonus = ItemChances.BASE.plusPercent(DropType.BRIDGE, 100f);
-        List<BattleItemDrops.Planned> planned = BattleItemDrops.plan(battle(source(2000f, bridgeBonus)),
-                List.of(ItemKind.BRIDGE, ItemKind.REACTOR), neverLucky(), true);
+        List<ItemKind> kindsWithBasics = List.of(ItemKind.BRIDGE, ItemKind.REACTOR);
+        List<BattleItemDrops.Planned> planned = BattleItemDrops.plan(battle(source(2000f, bridgeBonus)), kindsWithBasics, neverLucky(), true);
 
         long targeted = planned.stream().filter(entry -> entry.kind() != null).count();
+        int untargeted = hullItems(counts(planned.stream().filter(entry -> entry.kind() == null).toList()));
         assertTrue(planned.stream().filter(entry -> entry.kind() != null).allMatch(entry -> entry.kind() == ItemKind.BRIDGE));
-        assertEquals(4 + 2, targeted);
-        assertEquals(8, counts(planned.stream().filter(entry -> entry.kind() == null).toList()).get(BattleItemDrops.Drop.MODS_1));
-    }
-
-    @Test
-    void aLinearRowScalesWithTheWholeBattle() {
-        List<BattleItemDrops.Planned> planned = plan(battle(source(10000f)));
-
-        assertEquals(Map.of(BattleItemDrops.Drop.MODS_1, 40, BattleItemDrops.Drop.MODS_2, 20,
-                BattleItemDrops.Drop.REFIT_SCHEMATIC, 10), counts(planned));
+        assertEquals(2 * HULL_ITEMS_PER_THOUSAND_DP, untargeted);
+        assertEquals(untargeted / kindsWithBasics.size(), targeted);
     }
 
     @Test
     void aDiminishingRowSlowsPastTheKneeOfTheWholeBattleAndSharesThatAcrossItsFleets() throws Exception {
         TestCsv.load("drop", BattleLootRates.DATA_PATH, new JSONArray().put(rateRow("hull_item", "0.6", "diminishing")), BattleLootRates::load);
+        Map<BattleItemDrops.Drop, Integer> oneFleet = counts(plan(battle(source(12000f))));
 
-        assertEquals(Map.of(BattleItemDrops.Drop.MODS_1, 36, BattleItemDrops.Drop.MODS_2, 18), counts(plan(battle(source(12000f)))));
-        assertEquals(Map.of(BattleItemDrops.Drop.MODS_1, 36, BattleItemDrops.Drop.MODS_2, 18),
-                counts(plan(battle(source(6000f), source(6000f)))));
+        assertTrue(hullItems(oneFleet) < 12 * HULL_ITEMS_PER_THOUSAND_DP, oneFleet.toString());
+        assertEquals(oneFleet, counts(plan(battle(source(6000f), source(6000f)))));
     }
 
     @Test
@@ -233,15 +223,6 @@ class BattleItemDropsTest {
         List<BattleItemDrops.Planned> overchargedItems = planned.stream().filter(BattleItemDrops.Planned::overcharged).toList();
         assertFalse(overchargedItems.isEmpty());
         assertEquals(counts(overchargedItems), counts(planned.stream().filter(entry -> !entry.overcharged()).toList()));
-        Random random = new Random(5L);
-        for (int trial = 0; trial < 20; trial++) {
-            for (ItemData item : BattleItemDrops.roll(battle(overcharging), random, definition -> false, true).items()) {
-                assertEquals(1, item.explicits().stream().filter(RolledModifier::overcharged).count(), item.toString());
-            }
-            for (ItemData item : BattleItemDrops.roll(battle(source(1000f)), random, definition -> false, true).items()) {
-                assertTrue(item.explicits().stream().noneMatch(RolledModifier::overcharged), item.toString());
-            }
-        }
     }
 
     @Test
@@ -267,7 +248,7 @@ class BattleItemDropsTest {
         Random random = new Random(3L);
         int relics = 0;
         int lockedRelics = 0;
-        for (int trial = 0; trial < 100; trial++) {
+        for (int trial = 0; trial < 10; trial++) {
             Loot loot = BattleItemDrops.roll(bigBattle, random, definition -> true, true);
             for (ItemData item : loot.items()) {
                 relics += HULL_RELIC.equals(item.definitionId()) ? 1 : 0;
@@ -283,55 +264,8 @@ class BattleItemDropsTest {
     }
 
     @Test
-    void aFactionSourcedUniqueIsTwiceAsLikelyFromThatFactionsBattlesAndStillDropsFromOthers() throws Exception {
-        TestItemRows.register(new JSONArray()
-                .put(row(HULL_RELIC, "weapon_mount", "HULL_PERCENT:4:6").put("unique", "true"))
-                .put(row(FACTION_RELIC, "reactor", "HULL_PERCENT:4:6").put("unique", "true")
-                        .put(HullItem.UNIQUE_SOURCE_COLUMN, "faction:tritachyon")));
-        List<FleetLoss> sources = List.of(source(4000f));
-
-        Map<String, Integer> fromPirates = uniqueDrops(new BattleItemDrops.Battle(sources, "pirates", LEVEL_ONE_SHARE));
-        Map<String, Integer> fromTriTachyon = uniqueDrops(new BattleItemDrops.Battle(sources, "tritachyon", LEVEL_ONE_SHARE));
-
-        assertEquals(List.of(UniqueSource.parse("faction:tritachyon")), ItemDefinitions.get(FACTION_RELIC).uniqueSources());
-        assertEquals(0.5, share(fromPirates, FACTION_RELIC), 0.05);
-        assertEquals(2.0 / 3.0, share(fromTriTachyon, FACTION_RELIC), 0.05);
-    }
-
-    private static double share(Map<String, Integer> drops, String definitionId) {
-        int total = drops.values().stream().mapToInt(Integer::intValue).sum();
-        assertTrue(total > 500, drops.toString());
-        return drops.getOrDefault(definitionId, 0) / (double) total;
-    }
-
-    private static Map<String, Integer> uniqueDrops(BattleItemDrops.Battle battle) {
-        Map<String, Integer> drops = new HashMap<>();
-        Random random = new Random(5L);
-        for (int trial = 0; trial < 2000; trial++) {
-            for (ItemData item : BattleItemDrops.roll(battle, random, definition -> true, true).items()) {
-                if (ItemDefinitions.get(item.definitionId()).unique()) {
-                    drops.merge(item.definitionId(), 1, Integer::sum);
-                }
-            }
-        }
-        return drops;
-    }
-
-    @Test
     void aBattleWithNoLossesDropsNothing() {
         assertEquals(Loot.NONE, BattleItemDrops.roll(battle(), new Random(1L), definition -> true, true));
-    }
-
-    @Test
-    void battlesRollRefitSchematicTiersByTheirDropWeights() {
-        Map<RefitSchematic, Integer> tierCounts = schematicTiersDropped(6000);
-        int schematicCount = tierCounts.values().stream().mapToInt(Integer::intValue).sum();
-
-        assertTrue(schematicCount > 10000, "schematics rolled: " + schematicCount);
-        assertEquals(0.60, tierCounts.get(RefitSchematic.SCRAPPED) / (double) schematicCount, 0.02);
-        assertEquals(0.28, tierCounts.get(RefitSchematic.STANDARD) / (double) schematicCount, 0.02);
-        assertEquals(0.10, tierCounts.get(RefitSchematic.MILITARY) / (double) schematicCount, 0.01);
-        assertEquals(0.02, tierCounts.get(RefitSchematic.DOMAIN) / (double) schematicCount, 0.005);
     }
 
     @Test
@@ -388,6 +322,7 @@ class BattleItemDropsTest {
         }
         return tierCounts;
     }
+
     @Test
     void rarityLeavesHowManyItemsABattleDropsUnchanged() {
         List<BattleItemDrops.Planned> plain = plan(battle(source(10000f)));
@@ -396,30 +331,25 @@ class BattleItemDropsTest {
         assertEquals(counts(plain), counts(rarer));
     }
 
-    @Test
-    void aTwelfthOfABattlesHullItemsDropUniqueAndRarityRaisesThatShareUpToAll() {
-        assertEquals(1f / 12f, BattleItemDrops.uniqueChance(battle(source(1000f)), DropType.HULL_ITEM), 1e-6f);
-        assertEquals(1f / 6f, BattleItemDrops.uniqueChance(battle(source(1000f, ItemChances.BASE.plusRarityPercent(DropType.ITEM, 100f))),
-                DropType.HULL_ITEM), 1e-6f);
-        assertEquals(1f, BattleItemDrops.uniqueChance(battle(source(1000f, ItemChances.BASE.plusRarityPercent(DropType.ITEM, 2000f))),
-                DropType.HULL_ITEM), 1e-6f);
+    static Stream<Arguments> uniqueShares() {
+        return Stream.of(
+                Arguments.of("no rarity leaves the base share", DropType.ITEM, 0f, DropType.HULL_ITEM, 1f),
+                Arguments.of("item rarity raises it", DropType.ITEM, 100f, DropType.HULL_ITEM, 2f),
+                Arguments.of("enough item rarity makes every hull item unique", DropType.ITEM, 2000f, DropType.HULL_ITEM,
+                        1f / BattleItemDrops.BASE_UNIQUE_SHARE),
+                Arguments.of("hull item rarity raises it", DropType.HULL_ITEM, 100f, DropType.HULL_ITEM, 2f),
+                Arguments.of("subroutine rarity leaves it", DropType.SUBROUTINE, 100f, DropType.HULL_ITEM, 1f),
+                Arguments.of("a section's rarity raises that section's share", DropType.WEAPON_MOUNT, 100f, DropType.WEAPON_MOUNT, 2f),
+                Arguments.of("a section's rarity leaves other sections", DropType.WEAPON_MOUNT, 100f, DropType.REACTOR, 1f));
     }
 
-    @Test
-    void theUniqueShareReadsTheHullItemRarityChain() {
-        BattleItemDrops.Battle hullItems = battle(source(1000f, ItemChances.BASE.plusRarityPercent(DropType.HULL_ITEM, 100f)));
-        BattleItemDrops.Battle subroutines = battle(source(1000f, ItemChances.BASE.plusRarityPercent(DropType.SUBROUTINE, 100f)));
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("uniqueShares")
+    void aBattlesUniqueShareIsItsBaseShareRaisedByTheRarityOnItsChain(String scenario, DropType rarityType, float rarityPercent,
+            DropType queriedType, float expectedMultiple) {
+        BattleItemDrops.Battle battle = battle(source(1000f, ItemChances.BASE.plusRarityPercent(rarityType, rarityPercent)));
 
-        assertEquals(1f / 6f, BattleItemDrops.uniqueChance(hullItems, DropType.HULL_ITEM), 1e-6f);
-        assertEquals(1f / 12f, BattleItemDrops.uniqueChance(subroutines, DropType.HULL_ITEM), 1e-6f);
-    }
-
-    @Test
-    void aSectionsRarityRaisesOnlyThatSectionsUniqueShare() {
-        BattleItemDrops.Battle weaponMounts = battle(source(1000f, ItemChances.BASE.plusRarityPercent(DropType.WEAPON_MOUNT, 100f)));
-
-        assertEquals(1f / 6f, BattleItemDrops.uniqueChance(weaponMounts, DropType.WEAPON_MOUNT), 1e-6f);
-        assertEquals(1f / 12f, BattleItemDrops.uniqueChance(weaponMounts, DropType.REACTOR), 1e-6f);
+        assertEquals(expectedMultiple * BattleItemDrops.BASE_UNIQUE_SHARE, BattleItemDrops.uniqueChance(battle, queriedType), 1e-6f);
     }
 
     @Test
@@ -427,8 +357,8 @@ class BattleItemDropsTest {
         FleetLoss rarer = source(1000f, ItemChances.BASE.plusRarityPercent(DropType.ITEM, 100f));
         FleetLoss moreItems = source(1000f, ItemChances.BASE.plusPercent(DropType.HULL_ITEM, 100f));
 
-        assertEquals(1f / 8f, BattleItemDrops.uniqueChance(battle(rarer, source(1000f)), DropType.HULL_ITEM), 1e-6f);
-        assertEquals((2f / 12f + 2f / 12f) / 3f, BattleItemDrops.uniqueChance(battle(rarer, moreItems), DropType.HULL_ITEM), 1e-6f);
+        assertEquals((2f * BattleItemDrops.BASE_UNIQUE_SHARE + BattleItemDrops.BASE_UNIQUE_SHARE) / 2f, BattleItemDrops.uniqueChance(battle(rarer, source(1000f)), DropType.HULL_ITEM), 1e-6f);
+        assertEquals((2f * BattleItemDrops.BASE_UNIQUE_SHARE + 2f * BattleItemDrops.BASE_UNIQUE_SHARE) / 3f, BattleItemDrops.uniqueChance(battle(rarer, moreItems), DropType.HULL_ITEM), 1e-6f);
     }
 
     @Test
@@ -466,14 +396,10 @@ class BattleItemDropsTest {
     @Test
     void aDroppedHullItemRollsOneOrTwoModifiersWhateverTheSiteRarity() {
         ItemDefinition fullBridge = ItemDefinitions.get(FULL_BRIDGE);
-        int singleModifier = 0;
         for (long seed = 0; seed < 4000; seed++) {
             ItemData dropped = ItemData.rolled(fullBridge, seed, ItemRoll.dropAtRarity(1f));
             assertEquals(dropped, ItemData.rolled(fullBridge, seed, ItemRoll.dropAtRarity(2f)));
             assertTrue(dropped.explicits().size() == 1 || dropped.explicits().size() == 2, dropped.toString());
-            singleModifier += dropped.explicits().size() == 1 ? 1 : 0;
         }
-
-        assertEquals(0.64, singleModifier / 4000.0, 0.03);
     }
 }

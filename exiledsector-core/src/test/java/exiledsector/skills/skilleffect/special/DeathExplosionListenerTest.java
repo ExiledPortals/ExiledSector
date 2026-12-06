@@ -21,6 +21,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -80,9 +81,10 @@ class DeathExplosionListenerTest {
     @Test
     void aLethalHitDetonatesTheFuelWithDamageFallingOffOverTheBlastRadius() {
         ShipAPI ship = explodingShip(200f, 50f);
-        ShipAPI near = ship(150f, 0f, Map.of());
-        ShipAPI outside = ship(400f, 0f, Map.of());
-        ShipAPI hulk = ship(100f, 0f, Map.of());
+        float radius = DeathExplosionListener.blastRadius(50f, 0f);
+        ShipAPI near = ship(radius / 2f, 0f, Map.of());
+        ShipAPI outside = ship(radius + 100f, 0f, Map.of());
+        ShipAPI hulk = ship(radius / 3f, 0f, Map.of());
         when(hulk.isHulk()).thenReturn(true);
         gridShips.addAll(List.of(ship, near, outside, hulk));
         HullDamageAboutToBeTakenListener listener = attachedListener(SpecialSkillEffect.EXPLODE_ON_DEATH, ship,
@@ -99,9 +101,11 @@ class DeathExplosionListenerTest {
 
     @Test
     void anIncreasedAreaWidensTheRadiusByTheSquareRootOfTheAreaGained() {
-        assertEquals(300f, DeathExplosionListener.blastRadius(50f, 0f), 1e-3f);
-        assertEquals(300f * (float) Math.sqrt(2d), DeathExplosionListener.blastRadius(50f, 100f), 1e-3f);
-        assertEquals(400f * (float) Math.sqrt(2d), DeathExplosionListener.blastRadius(100f, 100f), 1e-3f);
+        float doubledAreaRatio = (float) Math.sqrt(2d);
+        assertEquals(doubledAreaRatio, DeathExplosionListener.blastRadius(50f, 100f) / DeathExplosionListener.blastRadius(50f, 0f), 1e-4f);
+        assertEquals(doubledAreaRatio, DeathExplosionListener.blastRadius(1000f, 100f) / DeathExplosionListener.blastRadius(1000f, 0f), 1e-4f);
+        assertEquals(DeathExplosionListener.blastRadius(1f, 0f), DeathExplosionListener.blastRadius(10f, 0f), 1e-3f);
+        assertTrue(DeathExplosionListener.blastRadius(1000f, 0f) > DeathExplosionListener.blastRadius(10f, 0f));
     }
 
     @Test
@@ -112,16 +116,17 @@ class DeathExplosionListenerTest {
         when(ship.getMutableStats().getFleetMember()).thenReturn(member);
         when(ship.getCollisionRadius()).thenReturn(50f);
         when(ship.getHitpoints()).thenReturn(100f);
-        ShipAPI ally = ship(400f, 0f, Map.of());
+        float allyDistance = DeathExplosionListener.blastRadius(50f, 0f) + 100f;
+        ShipAPI ally = ship(allyDistance, 0f, Map.of());
         gridShips.addAll(List.of(ship, ally));
         HullDamageAboutToBeTakenListener listener = attachedListener(SpecialSkillEffect.EXPLODE_ON_DEATH, ship,
                 HullDamageAboutToBeTakenListener.class);
 
         listener.notifyAboutToTakeHullDamage(null, ship, new Vector2f(), 150f);
 
-        float radius = 300f * (float) Math.sqrt(2d);
+        float radius = DeathExplosionListener.blastRadius(50f, 100f);
         Vector2f allyLocation = ally.getLocation();
-        verify(engine).applyDamage(eq(ally), eq(allyLocation), floatThat(dealt -> Math.abs(dealt - 100f * (radius - 400f) / radius) < 1e-3f),
+        verify(engine).applyDamage(eq(ally), eq(allyLocation), floatThat(dealt -> Math.abs(dealt - 100f * (radius - allyDistance) / radius) < 1e-3f),
                 eq(DamageType.HIGH_EXPLOSIVE), eq(0f), eq(true), eq(false), eq(ship));
     }
 

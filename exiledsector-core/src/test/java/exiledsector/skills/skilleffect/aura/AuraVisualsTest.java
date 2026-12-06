@@ -78,18 +78,11 @@ class AuraVisualsTest {
     }
 
     @Test
-    void everyAuraHasAColourAndAnAuraSourceListenerThatProjectsIt() {
+    void everyAuraHasAnAuraSourceListenerThatProjectsIt() {
         for (Aura aura : Aura.values()) {
-            assertNotNull(aura.colour(), aura.name());
             assertNotNull(aura.listenerType(), aura.name());
             assertTrue(AuraSourceListener.class.isAssignableFrom(aura.listenerType()), aura.name());
             assertFalse(aura.magnitudeKeys().isEmpty(), aura.name());
         }
-    }
-
-    @Test
-    void ringThicknessGrowsWithTheRadiusUpToACap() {
-        assertTrue(AuraVisuals.ringThickness(400f) < AuraVisuals.ringThickness(800f));
-        assertEquals(AuraVisuals.ringThickness(2000f), AuraVisuals.ringThickness(4000f), EPSILON);
     }
 }

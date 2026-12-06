@@ -184,11 +184,6 @@ class SecondInCommandCompatTest {
     }
 
     @Test
-    void convertedHangarPenaltiesSupportTemporaryGating() {
-        assertTrue(FighterSkillEffect.CONVERTED_HANGAR_REFIT_TIME_MULT.supportsTemporaryGating());
-    }
-
-    @Test
     void missingSecondInCommandClassesDisableTheChecksInsteadOfThrowing() {
         enableSecondInCommandWith(SecondInCommandCompat.RECONFIGURATION_SKILL_ID);
         when(settings.getScriptClassLoader()).thenReturn(new ClassLoader(null) {

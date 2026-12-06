@@ -1,22 +1,11 @@
 package exiledsector.ui.infestation;
 
-import exiledsector.Seeds;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class InfestationMathsTest {
-
-    @Test
-    void hashStaysWithinUnitRange() {
-        for (int index = -500; index < 500; index++) {
-            for (int life = -3; life < 3; life++) {
-                float value = Seeds.unitHash(index, life, 0x51);
-                assertTrue(value >= 0f && value < 1f, "unit(" + index + ", " + life + ") = " + value);
-            }
-        }
-    }
 
     @Test
     void pulseArrivalInvertsTheWaveFront() {

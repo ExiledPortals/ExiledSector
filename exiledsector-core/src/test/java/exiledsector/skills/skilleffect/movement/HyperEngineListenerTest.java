@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -27,8 +28,12 @@ class HyperEngineListenerTest {
 
     @Test
     void slowerShipsGainMoreZeroFluxSpeed() {
-        assertEquals(60f, HyperEngineListener.speedBonus(20f, 50f, 30f), 1e-4f);
-        assertEquals(-30f, HyperEngineListener.speedBonus(20f, 50f, 300f), 1e-4f);
+        float slowShipBonus = HyperEngineListener.speedBonus(20f, 50f, 30f);
+        float fastShipBonus = HyperEngineListener.speedBonus(20f, 50f, 300f);
+        assertEquals(20f + 50f - 30f * HyperEngineListener.TOP_SPEED_SHARE, slowShipBonus, 1e-4f);
+        assertEquals(20f + 50f - 300f * HyperEngineListener.TOP_SPEED_SHARE, fastShipBonus, 1e-4f);
+        assertTrue(slowShipBonus > 0f);
+        assertTrue(fastShipBonus < 0f);
     }
 
     @Test
@@ -37,28 +42,19 @@ class HyperEngineListenerTest {
         ShipAPI ship = ship(flux, 90f);
         HyperEngineListener listener = new HyperEngineListener(ship);
 
+        float lowFluxLevel = HyperEngineListener.FLUX_LEVEL_PERCENT / 100f;
         when(flux.isEngineBoostActive()).thenReturn(true);
-        when(flux.getFluxLevel()).thenReturn(0.2f);
+        when(flux.getFluxLevel()).thenReturn(lowFluxLevel + 0.15f);
         listener.advance(0.1f);
         assertEquals(50f, zeroFluxBoost(ship).getModifiedValue(), 1e-4f);
 
-        when(flux.getFluxLevel()).thenReturn(0.03f);
+        when(flux.getFluxLevel()).thenReturn(lowFluxLevel * 0.6f);
         listener.advance(0.1f);
-        assertEquals(40f, zeroFluxBoost(ship).getFlatStatMod(MOD_ID).getValue(), 1e-4f);
+        assertEquals(HyperEngineListener.speedBonus(20f, 50f, 90f), zeroFluxBoost(ship).getFlatStatMod(MOD_ID).getValue(), 1e-4f);
 
         when(flux.isEngineBoostActive()).thenReturn(false);
         listener.advance(0.1f);
         assertNull(zeroFluxBoost(ship).getFlatStatMod(MOD_ID));
-    }
-
-    @Test
-    void fastShipsLoseZeroFluxSpeed() {
-        FluxTrackerAPI flux = mock(FluxTrackerAPI.class);
-        ShipAPI ship = ship(flux, 300f);
-        when(flux.isEngineBoostActive()).thenReturn(true);
-        new HyperEngineListener(ship).advance(0.1f);
-
-        assertEquals(-30f, zeroFluxBoost(ship).getFlatStatMod(MOD_ID).getValue(), 1e-4f);
     }
 
     @Test
@@ -72,6 +68,6 @@ class HyperEngineListenerTest {
         ship.getMutableStats().getMaxSpeed().setBaseValue(90f);
         listener.advance(0.1f);
 
-        assertEquals(-160f, zeroFluxBoost(ship).getFlatStatMod(MOD_ID).getValue(), 1e-4f);
+        assertEquals(HyperEngineListener.speedBonus(20f, 50f, 690f), zeroFluxBoost(ship).getFlatStatMod(MOD_ID).getValue(), 1e-4f);
     }
 }

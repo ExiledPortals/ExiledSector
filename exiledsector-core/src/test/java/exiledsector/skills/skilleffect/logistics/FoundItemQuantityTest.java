@@ -22,14 +22,6 @@ class FoundItemQuantityTest {
     }
 
     @Test
-    void theFleetsQuantityPercentsAddTogether() {
-        String key = FoundItemQuantity.HULL_ITEM_PERCENT_KEY;
-
-        assertEquals(25f, FoundItemQuantity.percent(List.of(member(key, 10f), member(key, 15f)), key), 0.001f);
-        assertEquals(0f, FoundItemQuantity.percent(List.of(), key), 0.001f);
-    }
-
-    @Test
     void eachNodeReadsOnlyItsOwnStatSoTheTreeAddsTheRest() {
         FleetMemberAPI member = FleetContributors.member(FoundItemQuantity.ITEM_PERCENT_KEY, 20f);
         when(member.getStats().getDynamic().getValue(FoundItemQuantity.HULL_ITEM_PERCENT_KEY, 0f)).thenReturn(10f);

@@ -17,12 +17,18 @@ import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.TierRange;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -115,136 +121,64 @@ class ItemRollGoldenTest {
         ItemDefinitions.register(DEFINITIONS);
     }
 
+    static Stream<Arguments> goldens() {
+        return Stream.of(
+                golden("a plain roll", () -> modifierRolls((definition, seed) -> ItemRoller.roll(definition, seed)), "35fae2fdec0fd2100ca2105b"),
+                golden("a roll at a raw tier", () -> over(TIERS, tier -> modifierRolls((definition, seed) ->
+                        ItemRoller.rollResolved(definition, seed, ItemRoll.atTier(tier)))), "7d564176578e141dbb64740a"),
+                golden("a roll at a tier", () -> over(TIERS, tier -> modifierRolls((definition, seed) ->
+                        ItemRoller.roll(definition, seed, ItemRoll.atTier(tier)))), "2d8fc6cc9fcf5d441f6ad55c"),
+                golden("a roll at a rarity with drop limits", () -> over(RARITIES, rarity -> modifierRolls((definition, seed) ->
+                        ItemRoller.roll(definition, seed, ItemRoll.dropAtRarity(rarity)))), "47306a99ecc22a6564ba6d56"),
+                golden("a roll at a tier and rarity with affix limits", () -> over(TIERS, tier -> over(RARITIES, rarity -> modifierRolls((definition, seed) ->
+                        ItemRoller.roll(definition, seed, ItemRoll.atTier(tier).withRarity(rarity))))), "0fb677aafffb12a05debfdb9"),
+                golden("a roll with a modifier count", () -> over(MODIFIER_COUNTS, modifierCount -> modifierRolls((definition, seed) ->
+                        ItemRoller.roll(definition, seed, ItemRoll.withModifierCount(modifierCount)))), "b17e56208f98b20dd730b4c7"),
+                golden("a roll past the limits", () -> over(TIERS, tier -> over(List.of(4, 6), modifierCount -> over(List.of(2, 3), maxPerSide ->
+                        modifierRolls((definition, seed) -> ItemRoller.rollPastLimits(definition, seed, tier, modifierCount, maxPerSide))))),
+                        "f9b17485eb52ad0a70f0716c"),
+                golden("a plain item", () -> itemRolls((definition, seed) -> ItemData.rolled(definition, seed)), "77b95d7d258e36fe5902726b"),
+                golden("an item at a rarity with drop limits", () -> over(RARITIES, rarity -> itemRolls((definition, seed) ->
+                        ItemData.rolled(definition, seed, ItemRoll.dropAtRarity(rarity)))), "0e959616f2e1253dd4a5ae5a"),
+                golden("an item with a modifier count", () -> over(MODIFIER_COUNTS, modifierCount -> itemRolls((definition, seed) ->
+                        ItemData.rolled(definition, seed, ItemRoll.withModifierCount(modifierCount)))), "d97e0257300f4f54bcdb6f3e"),
+                golden("an item at a tier", () -> over(TIERS, tier -> itemRolls((definition, seed) ->
+                        ItemData.rolled(definition, seed, ItemRoll.atTier(tier)))), "3a6f4db279144215ca8da8b7"),
+                golden("an item at a tier and rarity with affix limits", () -> over(TIERS, tier -> over(RARITIES, rarity -> itemRolls((definition, seed) ->
+                        ItemData.rolled(definition, seed, ItemRoll.atTier(tier).withRarity(rarity))))), "8316832d35763f7d4d872357"),
+                golden("a saved item without modifiers rerolling them from its seed", () -> itemRolls((definition, seed) ->
+                                ItemData.of(new ItemData(definition.id(), seed).preview()))
+                        .append(over(TIERS, tier -> itemRolls((definition, seed) ->
+                                ItemData.of(new ItemData(definition.id(), seed, null, null, ItemTraits.ofTier(tier)).preview())))),
+                        "360817f5889405eaf55a57ab"));
+    }
+
+    private static Arguments golden(String name, Supplier<CharSequence> rolls, String expectedDigest) {
+        return Arguments.of(name, rolls, expectedDigest);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("goldens")
+    void staysSeedIdentical(String name, Supplier<CharSequence> rolls, String expectedDigest) {
+        assertEquals(expectedDigest, digest(rolls.get()));
+    }
+
     @Test
-    void aPlainRollStaysSeedIdentical() {
+    void seedSevenRollsTheSameModifiersNamesAndTraits() {
+        String plainPlate = "golden_plate#7>P=FLUX_DISSIPATION_MULT:5;P=ARMOR_FLAT:35;S=HULL_PERCENT:7;S=ARMOR_PERCENT:6"
+                + " | FrozenName[null, null, Kite, Works, null, null, product] | none";
+        String tierFiveChart = "minimum_tier_chart#7>P=FLUX_DISSIPATION_MULT:5;P=ARMOR_FLAT:35;P=BEAM_WEAPON_DAMAGE_PERCENT:12;S=ARMOR_PERCENT:6;S=HULL_PERCENT:5;S=HULL_MULT:6"
+                + " | null | tier 5 quantity 0 corruption null implicits I=HULL_MULT:0";
+
         assertEquals("P=FLUX_DISSIPATION_MULT:5;P=ARMOR_FLAT:35;S=HULL_PERCENT:7;S=ARMOR_PERCENT:6", modifiers(ItemRoller.roll(SUBROUTINE, 7L)));
-        assertEquals("35fae2fdec0fd2100ca2105b", digestOfModifiers((definition, seed) -> ItemRoller.roll(definition, seed)));
-    }
-
-    @Test
-    void aRollAtARawTierStaysSeedIdentical() {
-        StringBuilder rolls = new StringBuilder();
-        for (int tier : TIERS) {
-            rolls.append(modifierRolls((definition, seed) -> ItemRoller.rollResolved(definition, seed, ItemRoll.atTier(tier))));
-        }
-        assertEquals("7d564176578e141dbb64740a", digest(rolls));
-    }
-
-    @Test
-    void aRollAtATierStaysSeedIdentical() {
-        StringBuilder rolls = new StringBuilder();
-        for (int tier : TIERS) {
-            rolls.append(modifierRolls((definition, seed) -> ItemRoller.roll(definition, seed, ItemRoll.atTier(tier))));
-        }
-        assertEquals("2d8fc6cc9fcf5d441f6ad55c", digest(rolls));
-    }
-
-    @Test
-    void aRollAtARarityWithDropLimitsStaysSeedIdentical() {
-        StringBuilder rolls = new StringBuilder();
-        for (float rarity : RARITIES) {
-            rolls.append(modifierRolls((definition, seed) -> ItemRoller.roll(definition, seed, ItemRoll.dropAtRarity(rarity))));
-        }
-        assertEquals("47306a99ecc22a6564ba6d56", digest(rolls));
-    }
-
-    @Test
-    void aRollAtATierAndRarityWithAffixLimitsStaysSeedIdentical() {
-        StringBuilder rolls = new StringBuilder();
-        for (int tier : TIERS) {
-            for (float rarity : RARITIES) {
-                rolls.append(modifierRolls((definition, seed) -> ItemRoller.roll(definition, seed, ItemRoll.atTier(tier).withRarity(rarity))));
-            }
-        }
-        assertEquals("0fb677aafffb12a05debfdb9", digest(rolls));
-    }
-
-    @Test
-    void aRollWithAModifierCountStaysSeedIdentical() {
-        StringBuilder rolls = new StringBuilder();
-        for (int modifierCount : MODIFIER_COUNTS) {
-            rolls.append(modifierRolls((definition, seed) -> ItemRoller.roll(definition, seed, ItemRoll.withModifierCount(modifierCount))));
-        }
-        assertEquals("b17e56208f98b20dd730b4c7", digest(rolls));
-    }
-
-    @Test
-    void aRollPastTheLimitsStaysSeedIdentical() {
-        StringBuilder rolls = new StringBuilder();
-        for (int tier : TIERS) {
-            for (int modifierCount : List.of(4, 6)) {
-                for (int maxPerSide : List.of(2, 3)) {
-                    rolls.append(modifierRolls((definition, seed) -> ItemRoller.rollPastLimits(definition, seed, tier, modifierCount,
-                            maxPerSide)));
-                }
-            }
-        }
-        assertEquals("f9b17485eb52ad0a70f0716c", digest(rolls));
-    }
-
-    @Test
-    void aPlainItemStaysSeedIdentical() {
-        assertEquals("golden_plate#7>P=FLUX_DISSIPATION_MULT:5;P=ARMOR_FLAT:35;S=HULL_PERCENT:7;S=ARMOR_PERCENT:6"
-                + " | FrozenName[null, null, Kite, Works, null, null, product] | none", item(ItemData.rolled(HULL_ITEM, 7L)));
-        assertEquals("minimum_tier_chart#7>P=FLUX_DISSIPATION_MULT:5;P=ARMOR_FLAT:35;P=BEAM_WEAPON_DAMAGE_PERCENT:12;S=ARMOR_PERCENT:6;S=HULL_PERCENT:5;S=HULL_MULT:6"
-                + " | null | tier 5 quantity 0 corruption null implicits I=HULL_MULT:0", item(ItemData.rolled(CHART_FROM_TIER_FIVE, 7L)));
-        assertEquals("77b95d7d258e36fe5902726b", digest(itemRolls((definition, seed) -> ItemData.rolled(definition, seed))));
-    }
-
-    @Test
-    void anItemAtARarityWithDropLimitsStaysSeedIdentical() {
-        StringBuilder rolls = new StringBuilder();
-        for (float rarity : RARITIES) {
-            rolls.append(itemRolls((definition, seed) -> ItemData.rolled(definition, seed, ItemRoll.dropAtRarity(rarity))));
-        }
-        assertEquals("0e959616f2e1253dd4a5ae5a", digest(rolls));
-    }
-
-    @Test
-    void anItemWithAModifierCountStaysSeedIdentical() {
+        assertEquals(plainPlate, item(ItemData.rolled(HULL_ITEM, 7L)));
+        assertEquals(tierFiveChart, item(ItemData.rolled(CHART_FROM_TIER_FIVE, 7L)));
         assertEquals("golden_plate#7>P=FLUX_DISSIPATION_MULT:5;S=HULL_PERCENT:8"
                 + " | FrozenName[FLUX_DISSIPATION_MULT, HULL_PERCENT, null, null, null, null] | none", item(ItemData.rolled(HULL_ITEM, 7L, ItemRoll.withModifierCount(2))));
         assertEquals("golden_chart#7>P=FLUX_DISSIPATION_MULT:5;P=ARMOR_FLAT:35;P=BEAM_WEAPON_DAMAGE_PERCENT:12;S=ARMOR_PERCENT:6;S=HULL_PERCENT:5;S=HULL_MULT:6"
                 + " | null | none", item(ItemData.rolled(CHART, 7L, ItemRoll.withModifierCount(2))));
-        StringBuilder rolls = new StringBuilder();
-        for (int modifierCount : MODIFIER_COUNTS) {
-            rolls.append(itemRolls((definition, seed) -> ItemData.rolled(definition, seed, ItemRoll.withModifierCount(modifierCount))));
-        }
-        assertEquals("d97e0257300f4f54bcdb6f3e", digest(rolls));
-    }
-
-    @Test
-    void anItemAtATierStaysSeedIdentical() {
-        assertEquals("minimum_tier_chart#7>P=FLUX_DISSIPATION_MULT:5;P=ARMOR_FLAT:35;P=BEAM_WEAPON_DAMAGE_PERCENT:12;S=ARMOR_PERCENT:6;S=HULL_PERCENT:5;S=HULL_MULT:6"
-                + " | null | tier 5 quantity 0 corruption null implicits I=HULL_MULT:0", item(ItemData.rolled(CHART_FROM_TIER_FIVE, 7L, ItemRoll.atTier(1))));
-        StringBuilder rolls = new StringBuilder();
-        for (int tier : TIERS) {
-            rolls.append(itemRolls((definition, seed) -> ItemData.rolled(definition, seed, ItemRoll.atTier(tier))));
-        }
-        assertEquals("3a6f4db279144215ca8da8b7", digest(rolls));
-    }
-
-    @Test
-    void anItemAtATierAndRarityWithAffixLimitsStaysSeedIdentical() {
-        assertEquals("golden_plate#7>P=FLUX_DISSIPATION_MULT:5;P=ARMOR_FLAT:35;S=HULL_PERCENT:7;S=ARMOR_PERCENT:6"
-                + " | FrozenName[null, null, Kite, Works, null, null, product] | none", item(ItemData.rolled(HULL_ITEM, 7L, ItemRoll.atTier(5).withRarity(4f))));
-        StringBuilder rolls = new StringBuilder();
-        for (int tier : TIERS) {
-            for (float rarity : RARITIES) {
-                rolls.append(itemRolls((definition, seed) -> ItemData.rolled(definition, seed, ItemRoll.atTier(tier).withRarity(rarity))));
-            }
-        }
-        assertEquals("8316832d35763f7d4d872357", digest(rolls));
-    }
-
-    @Test
-    void aSavedItemWithoutModifiersRerollsThemFromItsSeed() {
-        StringBuilder rolls = new StringBuilder();
-        rolls.append(itemRolls((definition, seed) -> ItemData.of(new ItemData(definition.id(), seed).preview())));
-        for (int tier : TIERS) {
-            rolls.append(itemRolls((definition, seed) -> ItemData.of(new ItemData(definition.id(), seed, null, null, ItemTraits.ofTier(tier)).preview())));
-        }
-        assertEquals("360817f5889405eaf55a57ab", digest(rolls));
+        assertEquals(tierFiveChart, item(ItemData.rolled(CHART_FROM_TIER_FIVE, 7L, ItemRoll.atTier(1))));
+        assertEquals(plainPlate, item(ItemData.rolled(HULL_ITEM, 7L, ItemRoll.atTier(5).withRarity(4f))));
     }
 
     @Test
@@ -284,8 +218,12 @@ class ItemRollGoldenTest {
         return rolls;
     }
 
-    private static String digestOfModifiers(ModifierRoll roll) {
-        return digest(modifierRolls(roll));
+    private static <T> StringBuilder over(List<T> values, Function<T, CharSequence> rolls) {
+        StringBuilder joined = new StringBuilder();
+        for (T value : values) {
+            joined.append(rolls.apply(value));
+        }
+        return joined;
     }
 
     private static String modifiers(List<RolledModifier> modifiers) {

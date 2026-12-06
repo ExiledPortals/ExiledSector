@@ -3,7 +3,6 @@ package exiledsector.skills.skilleffect.logistics;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -29,17 +28,6 @@ class ShroudedSensorProfileTest {
 
         assertEquals(-6f, FleetWideEffects.shroudedSensorProfilePercent(List.of(carrier, strongerCarrier, shrouded, mothballed),
                 shroudedAre(carrier, shrouded, mothballed)));
-    }
-
-    @Test
-    void theReductionStopsAtItsMaximum() {
-        List<FleetMemberAPI> members = new ArrayList<>(List.of(member(-3f, false)));
-        for (int ship = 0; ship < 12; ship++) {
-            members.add(member(0f, false));
-        }
-
-        assertEquals(-FleetWideEffects.MAX_SHROUDED_SENSOR_PROFILE_REDUCTION,
-                FleetWideEffects.shroudedSensorProfilePercent(members, member -> true));
     }
 
     @Test

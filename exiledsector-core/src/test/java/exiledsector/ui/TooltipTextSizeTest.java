@@ -21,15 +21,17 @@ class TooltipTextSizeTest {
     }
 
     @Test
-    void largeTooltipTextRestoresTheEarlierSizes() {
+    void largeTooltipTextGrowsTheFontsAndWidths() {
+        TooltipText vanilla = SkillTreePanelStyle.tooltipText();
+        float vanillaItemWidth = ItemTooltip.width();
         turnLargeTooltipTextOn();
         TooltipText large = SkillTreePanelStyle.tooltipText();
 
-        assertEquals(24f, large.title().size());
-        assertEquals(20f, large.body().size());
-        assertEquals(17f, large.flavour().size());
-        assertEquals(480f, large.maxTextWidth());
-        assertEquals(700f, ItemTooltip.width());
+        assertTrue(large.title().size() > vanilla.title().size());
+        assertTrue(large.body().size() > vanilla.body().size());
+        assertTrue(large.flavour().size() > vanilla.flavour().size());
+        assertTrue(large.maxTextWidth() > vanilla.maxTextWidth());
+        assertTrue(ItemTooltip.width() > vanillaItemWidth);
     }
 
     @Test

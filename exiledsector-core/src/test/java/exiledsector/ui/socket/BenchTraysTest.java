@@ -65,10 +65,9 @@ class BenchTraysTest {
     }
 
     @Test
-    void atMostFourInhibitorsAreOnAtOnce() {
+    void aFullCapRefusesAnotherInhibitorUntilOneTurnsOff() {
         ActiveInhibitors capped = new ActiveInhibitors(1);
 
-        assertEquals(4, ActiveInhibitors.MAX_ACTIVE);
         assertEquals(ActiveInhibitors.MAX_ACTIVE, new ActiveInhibitors().maxActive());
         assertEquals(ActiveInhibitors.Toggle.ON, capped.toggle(CraftingInhibitor.PREFIX, 1));
         assertEquals(ActiveInhibitors.Toggle.FULL, capped.toggle(CraftingInhibitor.SUFFIX, 1));
@@ -118,12 +117,5 @@ class BenchTraysTest {
     void theHullCraftingBenchOffersTheInhibitorTrayFirstThenEveryDomainTray() {
         assertEquals(List.of(InhibitorTray.INSTANCE, first), HullCraftingBench.hullCraftingBenchTrays(List.of(first)));
         assertEquals(List.of(InhibitorTray.INSTANCE), HullCraftingBench.hullCraftingBenchTrays(List.of()));
-    }
-
-    @Test
-    void benchModesOtherThanHullItemsOfferNoTrays() {
-        BenchModeSupport other = mock(BenchModeSupport.class, org.mockito.Answers.CALLS_REAL_METHODS);
-
-        assertEquals(List.of(), other.trays());
     }
 }

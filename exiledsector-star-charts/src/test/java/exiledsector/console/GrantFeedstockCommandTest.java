@@ -67,8 +67,8 @@ class GrantFeedstockCommandTest {
     @Test
     void anAmountOutOfRangeShowsTheProblemAndTheUsage() {
         assertEquals(CommandResult.BAD_SYNTAX, new GrantFeedstockCommand().runCommand("threat 0", campaign()));
-        fixture.console.verify(() -> Console.showMessage("The amount must be a whole number from 1 to 100000.\nUsage: ExiledSectorGrantFeedstock"
-                + " <type> <amount>, type one of nanite, threat, shroud, phase, amount 1 to 100000."));
+        String problem = ConsoleArgs.rangeProblem("The amount", 1, GrantFeedstockCommand.MAX_AMOUNT);
+        fixture.console.verify(() -> Console.showMessage(argThat((String message) -> message.startsWith(problem + "\nUsage:"))));
     }
 
     @Test

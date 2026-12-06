@@ -113,20 +113,20 @@ class HullPatternsTest {
     @Test
     void aLinkedShipClonesThePatternItemOnlyInSelectedSocketsItHasUnlocked() {
         HullPattern pattern = patternWithBridgeSelected();
-        feedstock.put(HullPatternRules.FEEDSTOCK_ID, 1000);
+        feedstock.put(HullPatternRules.FEEDSTOCK_ID, 2 * HullPatternRules.FEEDSTOCK_PER_SOCKET);
         assertTrue(HullPatternRules.link(pattern, firstFollower, true, wallet));
 
         ShipSections.UnlockedSection bridge = section("first", ShipSection.BRIDGE);
         assertSame(bridgeItem, bridge.item());
         assertTrue(bridge.cloned());
         assertNull(section("first", ShipSection.ENGINE_ROOM).item());
-        assertEquals(500, feedstockLeft());
+        assertEquals(HullPatternRules.FEEDSTOCK_PER_SOCKET, feedstockLeft());
     }
 
     @Test
     void aShipsOwnItemOverridesTheClone() {
         HullPattern pattern = patternWithBridgeSelected();
-        feedstock.put(HullPatternRules.FEEDSTOCK_ID, 500);
+        feedstock.put(HullPatternRules.FEEDSTOCK_ID, HullPatternRules.FEEDSTOCK_PER_SOCKET);
         HullPatternRules.link(pattern, firstFollower, true, wallet);
         Item ownItem = ItemStore.get().add(ItemDefinitions.get(HullItemRows.MILITARY), 9L);
 
@@ -138,24 +138,25 @@ class HullPatternsTest {
     }
 
     @Test
-    void costsAreFiveHundredPerSocketPerLinkedShipAndNothingIsTakenWhenShort() {
+    void costsAreFeedstockPerSocketPerLinkedShipAndNothingIsTakenWhenShort() {
+        int twoSockets = 2 * HullPatternRules.FEEDSTOCK_PER_SOCKET;
         HullPattern pattern = patternWithBridgeSelected();
-        feedstock.put(HullPatternRules.FEEDSTOCK_ID, 1000);
+        feedstock.put(HullPatternRules.FEEDSTOCK_ID, twoSockets);
         HullPatternRules.link(pattern, firstFollower, true, wallet);
         HullPatternRules.link(pattern, secondFollower, true, wallet);
         assertEquals(0, feedstockLeft());
 
-        feedstock.put(HullPatternRules.FEEDSTOCK_ID, 999);
+        feedstock.put(HullPatternRules.FEEDSTOCK_ID, twoSockets - 1);
         ShipSections.UnlockedSection engine = section("pattern", ShipSection.ENGINE_ROOM);
-        assertEquals(1000, HullPatternRules.selectCost(pattern));
-        assertEquals(HullPatternRules.SelectBlock.CANNOT_AFFORD, HullPatternRules.selectBlock(pattern, engine, 999));
+        assertEquals(twoSockets, HullPatternRules.selectCost(pattern));
+        assertEquals(HullPatternRules.SelectBlock.CANNOT_AFFORD, HullPatternRules.selectBlock(pattern, engine, twoSockets - 1));
         assertFalse(HullPatternRules.select(pattern, engine, wallet));
-        assertEquals(999, feedstockLeft());
+        assertEquals(twoSockets - 1, feedstockLeft());
 
-        feedstock.put(HullPatternRules.FEEDSTOCK_ID, 1000);
+        feedstock.put(HullPatternRules.FEEDSTOCK_ID, twoSockets);
         assertTrue(HullPatternRules.select(pattern, engine, wallet));
         assertEquals(0, feedstockLeft());
-        assertEquals(1000, HullPatternRules.linkCost(pattern));
+        assertEquals(twoSockets, HullPatternRules.linkCost(pattern));
     }
 
     @Test

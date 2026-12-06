@@ -30,13 +30,16 @@ class RageFueledListenerTest {
         return ship;
     }
 
+    private static final float FULL_EFFECT_HULL_LEVEL = RageFueledListener.FULL_EFFECT_HULL_LEVEL_PERCENT / 100f;
+    private static final float HALFWAY_HULL_LEVEL = (1f + FULL_EFFECT_HULL_LEVEL) / 2f;
+
     private static MutableStat regeneration(ShipAPI ship) {
         return ship.getMutableStats().getDynamic().getStat(NightcrossStardust.REGENERATION_STAT);
     }
 
     @Test
     void stardustRegenerationScalesWithFluxLevelAndMissingHull() {
-        ShipAPI ship = ship(0.5f, 0.65f);
+        ShipAPI ship = ship(0.5f, HALFWAY_HULL_LEVEL);
         new RageFueledListener(ship, new FakeStardust(), new Random()).advance(0.1f);
 
         assertEquals(15f, regeneration(ship).getPercentStatMod(MOD_ID + "_fluxLevel").getValue(), 1e-3f);
@@ -53,10 +56,10 @@ class RageFueledListenerTest {
     }
 
     @Test
-    void missingHullReachesItsFullShareAtThirtyPercentHull() {
+    void missingHullReachesItsFullShareAtTheFullEffectHullLevel() {
         assertEquals(0f, RageFueledListener.missingHullShare(1f), 1e-4f);
-        assertEquals(0.5f, RageFueledListener.missingHullShare(0.65f), 1e-4f);
-        assertEquals(1f, RageFueledListener.missingHullShare(0.3f), 1e-4f);
-        assertEquals(1f, RageFueledListener.missingHullShare(0.1f), 1e-4f);
+        assertEquals(0.5f, RageFueledListener.missingHullShare(HALFWAY_HULL_LEVEL), 1e-4f);
+        assertEquals(1f, RageFueledListener.missingHullShare(FULL_EFFECT_HULL_LEVEL), 1e-4f);
+        assertEquals(1f, RageFueledListener.missingHullShare(FULL_EFFECT_HULL_LEVEL / 3f), 1e-4f);
     }
 }

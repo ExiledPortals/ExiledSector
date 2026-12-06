@@ -18,7 +18,6 @@ import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -76,17 +75,5 @@ class PhaseExitArcListenerTest {
         listener.advance(0.1f);
         listener.advance(0.1f);
         verifyArcsAt(enemy, 3);
-    }
-
-    @Test
-    void aShipThatNeverPhasesNeverDischarges() {
-        ShipAPI ship = phaseShip(3f);
-        enemy();
-        PhaseExitArcListener listener = new PhaseExitArcListener(ship);
-
-        listener.advance(0.1f);
-        listener.advance(0.1f);
-
-        verify(engine, never()).spawnEmpArc(any(), any(), any(), any(), any(), anyFloat(), anyFloat(), anyFloat(), any(), anyFloat(), any(), any());
     }
 }

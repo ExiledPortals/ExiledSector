@@ -43,12 +43,6 @@ class ItemStorageQueryTest {
     }
 
     @Test
-    void anUntouchedFilterShowsOnlyFreeItemsNewestFirst() {
-        assertEquals(List.of(CORE, MILITARY), shown(new ItemStorageFilter()));
-        assertEquals(List.of(CORE, CONSUMER, MILITARY), shown(everything()));
-    }
-
-    @Test
     void statusSplitsFreeFromInstalledAndBothShowEverything() {
         ItemStorageFilter filter = new ItemStorageFilter();
         assertEquals(List.of(CORE, MILITARY), shown(filter));

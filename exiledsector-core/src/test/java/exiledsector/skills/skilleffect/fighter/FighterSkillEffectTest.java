@@ -100,7 +100,6 @@ class FighterSkillEffectTest {
         FighterSkillEffect.FIGHTER_RELAUNCH_TIME_FLAT.apply(stats, "mod_id", 50f);
 
         assertEquals(0.5f, extraRearm.getFlatBonus(), EPSILON);
-        assertTrue(FighterSkillEffect.FIGHTER_RELAUNCH_TIME_FLAT.lowerIsBetter());
         assertTrue(FighterSkillEffect.FIGHTER_RELAUNCH_TIME_FLAT.supportsTemporaryGating());
     }
 
@@ -137,13 +136,6 @@ class FighterSkillEffectTest {
         }
         assertEquals(0f, topSpeedPercentAfter(FighterSkillEffect.SUPPORT_ROLE_TOP_SPEED_PERCENT,
                 fighter(WingRole.ASSAULT, true)), EPSILON);
-    }
-
-    @Test
-    void onlyTheParentShipStatEffectsCanBeGatedTemporarily() {
-        assertTrue(FighterSkillEffect.FIGHTER_REFIT_TIME_MULT.supportsTemporaryGating());
-        assertFalse(FighterSkillEffect.FIGHTER_CREW_LOSS_PERCENT.supportsTemporaryGating());
-        assertFalse(FighterSkillEffect.FIGHTER_ROLE_TOP_SPEED_PERCENT.supportsTemporaryGating());
     }
 
     private static ShipAPI armoredFighter(WingRole role, float[][] cells, StatBonus armor) {

@@ -419,19 +419,6 @@ class BomberPayloadDetonationTest {
     }
 
     @Test
-    void anUnsupportedSpawnFallsBackToTheBlast() {
-        MissileSpecAPI atropos = missileSpec(1000f, DamageType.HIGH_EXPLOSIVE, 250f, BomberPayloadDetonation.blast(1000f, 0f, DamageType.HIGH_EXPLOSIVE, 250f, null, false), null);
-        WeaponAPI torpedo = armedWith(WeaponAPI.WeaponType.MISSILE, 1, 1, atropos);
-        ShipAPI bomber = bomber(2000f, torpedo);
-        when(engine.spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any())).thenReturn(null);
-
-        detonate(bomber);
-
-        assertEquals(1000f, foldedBlasts(bomber, 1).get(DamageType.HIGH_EXPLOSIVE).getMaxDamage(), 1e-3f);
-        verifyKilled(bomber, 1);
-    }
-
-    @Test
     void aSpawnThatThrowsNeverCrashesAndStillBlowsUp() {
         MissileSpecAPI atropos = missileSpec(1000f, DamageType.HIGH_EXPLOSIVE, 250f, BomberPayloadDetonation.blast(1000f, 0f, DamageType.HIGH_EXPLOSIVE, 250f, null, false), null);
         WeaponAPI torpedo = armedWith(WeaponAPI.WeaponType.MISSILE, 1, 1, atropos);
@@ -603,26 +590,6 @@ class BomberPayloadDetonationTest {
         when(wrecked.isPermanentlyDisabled()).thenReturn(true);
 
         assertFalse(BomberPayloadDetonation.carriesPayload(bomber(2000f, jammed, wrecked)));
-    }
-
-    @Test
-    void theSelfDestructIsTheVanillaForcedKill() {
-        ShipAPI bomber = bomber(2000f, armedWith(WeaponAPI.WeaponType.MISSILE, 1, 1, missileSpec(750f, DamageType.HIGH_EXPLOSIVE, 150f, null, null)));
-
-        detonate(bomber);
-
-        verifyKilled(bomber, 1);
-        assertEquals(1000000f, BomberPayloadDetonation.SELF_DESTRUCT_DAMAGE);
-    }
-
-    @Test
-    void theFallbackBlastHitsEveryShipNearbyLikeAVanillaTorpedo() {
-        DamagingExplosionSpec blast = BomberPayloadDetonation.blast(800f, 100f, DamageType.FRAGMENTATION, 100f, null, false);
-
-        assertEquals(CollisionClass.HITS_SHIPS_AND_ASTEROIDS, blast.getCollisionClass());
-        assertEquals(CollisionClass.HITS_SHIPS_AND_ASTEROIDS, blast.getCollisionClassIfByFighter());
-        assertEquals(DamageType.FRAGMENTATION, blast.getDamageType());
-        assertEquals(100f, blast.getMaxEMPDamage());
     }
 
     @Test

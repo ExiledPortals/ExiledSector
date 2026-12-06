@@ -1,6 +1,6 @@
 package exiledsector.charts.officer.scar;
 
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.skills.skilleffect.scar.ScarSkillEffect;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -10,27 +10,22 @@ import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ScarChallengePickTest {
 
-    @BeforeEach
-    void loadTables() throws Exception {
-        ScarFixtures.loadShipped();
-    }
-
     @Test
-    void aChallengeLossPicksAnEligibleScarAtRandom() {
+    void aChallengeLossPicksAnyEligibleScarAtRandom() {
+        List<ScarRow> rows = List.of(ScarFixtures.row("overloaded", ScarDetector.OVERLOADS, 1f),
+                ScarFixtures.row("flux_pinned", ScarDetector.HIGH_FLUX_SECONDS, 20f),
+                ScarFixtures.row("unshielded_only", ScarDetector.OVERLOADS, 1f,
+                        new ScarRow.Effect(HullFeature.NO_SHIELDS, ScarSkillEffect.SCAR_KINETIC_DAMAGE_TAKEN_PERCENT, -3f)),
+                ScarFixtures.fallback());
         Random random = new Random(7L);
         Set<String> picked = new HashSet<>();
         for (int roll = 0; roll < 200; roll++) {
-            String scarId = ScarChallengePick.pick(Map.of(), ScarFixtures.SHIELDED_WARSHIP, random);
-            assertNotEquals(ScarTable.FALLBACK_SCAR_ID, scarId);
-            assertTrue(ScarScoring.eligible(ScarTable.row(scarId), Map.of(), ScarFixtures.SHIELDED_WARSHIP), scarId);
-            picked.add(scarId);
+            picked.add(ScarChallengePick.pick(rows, Map.of(), ScarFixtures.SHIELDED_WARSHIP, random));
         }
-        assertTrue(picked.size() > 10, picked.toString());
+        assertEquals(Set.of("overloaded", "flux_pinned"), picked);
     }
 
     @Test

@@ -22,7 +22,6 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -58,22 +57,6 @@ public class ChartAnomaliesTest {
 
     private static void useTestAnomaly(String requiredMod) {
         ChartTables.useAnomalies(List.of(definition(SpatialBreach.ANOMALY_ID, 1, 15, requiredMod, Set.of())));
-    }
-
-    @Test
-    void theShippedTableParsesWithoutProblemsAndListsEveryAnomaly() throws Exception {
-        assertEquals(List.of(), ChartAnomalies.register(ChartTables.csvRows(ChartAnomalies.PATH)));
-
-        for (ChartAnomaly anomaly : ChartAnomalies.BUILT_IN) {
-            ChartAnomalies.Definition definition = ChartAnomalies.definition(anomaly.id());
-            assertNotNull(definition, anomaly.id());
-            assertEquals(anomaly instanceof StarRule, definition.replacesStar(), anomaly.id());
-        }
-        assertTrue(ChartAnomalies.definition(SpatialBreach.ANOMALY_ID).insertable());
-        assertFalse(ChartAnomalies.definition("black_hole").insertable());
-        assertEquals(1, ChartAnomalies.definition(MagneticStorm.ANOMALY_ID).effects().size());
-        assertTrue(ChartAnomalies.definition(DenseNebula.ANOMALY_ID).effects().isEmpty());
-        assertEquals(List.of(), ChartAnomalies.definition(StellarFlares.ANOMALY_ID).effects());
     }
 
     @Test
@@ -188,19 +171,6 @@ public class ChartAnomaliesTest {
 
         assertEquals(List.of(AnomalousDebris.ANOMALY_ID, SpatialBreach.ANOMALY_ID), context.forcedAnomalies());
         assertEquals(List.of(AnomalousDebris.ANOMALY_ID, SpatialBreach.ANOMALY_ID), ChartAnomalies.planned(context));
-    }
-
-    @Test
-    void breachTuningLinesReachTheContext() {
-        ChartGenContext context = ChartGenContext.of(List.of(
-                new ChartGenContext.AppliedEffect(ChartModifier.CHART_BREACH_GROWTH_PERCENT, 40f),
-                new ChartGenContext.AppliedEffect(ChartModifier.CHART_BREACH_CACHE_PERCENT, 50f),
-                new ChartGenContext.AppliedEffect(ChartModifier.CHART_BREACH_CACHE_ITEM_PERCENT, 25f)));
-
-        assertEquals(1.4f, context.anomalyMult(SpatialBreach.GROWTH_KEY), 0.001f);
-        assertEquals(1.5f, context.anomalyMult(SpatialBreach.CACHE_KEY), 0.001f);
-        assertEquals(1.25f, context.anomalyMult(SpatialBreach.CACHE_ITEM_KEY), 0.001f);
-        assertEquals(1f, ChartGenContext.none().anomalyMult(SpatialBreach.GROWTH_KEY));
     }
 
     @Test

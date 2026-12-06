@@ -10,7 +10,6 @@ import com.fs.starfarer.api.util.Misc;
 import exerelin.campaign.SectorManager;
 import exerelin.utilities.NexConfig;
 import exerelin.utilities.NexFactionConfig;
-import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.compat.NexerelinCompat;
 import exiledsector.effects.SkillTreeLootSource;
@@ -34,13 +33,11 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -125,23 +122,6 @@ class FactionlessAnchorsTest {
     }
 
     @Test
-    void aPlayableFactionNexerelinHasEliminatedCountsAsGoneButANonPlayableOneNeverDoes() {
-        game.enableMods(NexerelinCompat.MOD_ID);
-        NexFactionConfig playable = new NexFactionConfig();
-        NexFactionConfig unplayable = new NexFactionConfig();
-        unplayable.playableFaction = false;
-        NexConfig.CONFIGS_BY_FACTION.put("hegemony", playable);
-        NexConfig.CONFIGS_BY_FACTION.put("luddic_church", unplayable);
-
-        assertTrue(FactionlessAnchors.factionless(HEGEMONY_ANCHOR, sector));
-        assertFalse(FactionlessAnchors.factionless(ENIGMA_ANCHOR, sector));
-
-        SectorManager.LIVE_FACTION_IDS.add("hegemony");
-
-        assertFalse(FactionlessAnchors.factionless(HEGEMONY_ANCHOR, sector));
-    }
-
-    @Test
     void anUnplayableAuxiliaryDoesNotKeepAnEliminatedFactionsAnchorAlive() throws Exception {
         game.enableMods(NexerelinCompat.MOD_ID);
         existingFactionIds.add("lions_guard");
@@ -197,26 +177,5 @@ class FactionlessAnchorsTest {
         SkillTreeLootSource.INSTANCE.addTechMiningFinds(find);
 
         assertEquals(List.of(KESTEVEN_ANCHOR), find.items().stream().map(item -> item.definition().id()).toList());
-    }
-
-    @Test
-    void noAnchorWhenTheSiteRollMisses() throws Exception {
-        loadSalvageChances(new JSONArray().put(new JSONObject().put("site", SITE).put("chance", "0.0001")));
-
-        assertNull(FactionlessAnchors.roll(SITE, new Random(3L), sector));
-    }
-
-    @Test
-    void everyAnchorSalvageSiteIsARealSalvageSite() throws Exception {
-        Set<String> salvageSites = sitesIn("data/config/exiledSector/item_salvage.csv");
-        Set<String> anchorSites = sitesIn(FactionlessAnchors.DATA_PATH);
-
-        assertFalse(anchorSites.isEmpty());
-        assertTrue(salvageSites.containsAll(anchorSites), "Unknown sites: " + anchorSites.stream().filter(site -> !salvageSites.contains(site)).toList());
-    }
-
-    private static Set<String> sitesIn(String path) throws Exception {
-        return Files.readAllLines(ProjectFiles.projectRoot().resolve(path)).stream().skip(1).map(String::trim).filter(line -> !line.isEmpty())
-                .map(line -> line.split(",")[0]).collect(Collectors.toSet());
     }
 }

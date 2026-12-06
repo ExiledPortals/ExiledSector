@@ -6,7 +6,6 @@ import exiledsector.items.TestItemDefinition;
 import exiledsector.loot.DropType;
 import org.junit.jupiter.api.Test;
 
-import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -58,22 +57,6 @@ class UniqueDropRollTest {
     }
 
     @Test
-    void theRootAndTheHullItemNodeRaiseEveryUniqueBelowThem() {
-        assertEquals(BASE_CHANCE * 1.5f, dropShare(UNIQUE_BRIDGE, increased(DropType.ITEM, 50f)), 0.01f);
-        assertEquals(BASE_CHANCE * 1.5f, dropShare(UNIQUE_SUBROUTINE, increased(DropType.ITEM, 50f)), 0.01f);
-        assertEquals(BASE_CHANCE * 1.5f, dropShare(UNIQUE_BRIDGE, increased(DropType.HULL_ITEM, 50f)), 0.01f);
-        assertEquals(BASE_CHANCE, dropShare(UNIQUE_SUBROUTINE, increased(DropType.HULL_ITEM, 50f)), 0.01f);
-    }
-
-    @Test
-    void aUniqueReadsTheSumOfItsWholeChain() {
-        ItemChances chances = new ItemChances(Map.of(DropType.ITEM, 20f, DropType.HULL_ITEM, 30f, DropType.BRIDGE, 50f), Map.of(), 1f);
-
-        assertEquals(BASE_CHANCE * 2f, dropShare(UNIQUE_BRIDGE, chances), 0.01f);
-        assertEquals(BASE_CHANCE * 1.2f, dropShare(UNIQUE_SUBROUTINE, chances), 0.01f);
-    }
-
-    @Test
     void aRarityScaledUniqueReadsTheRarityChainOfTheUniqueItRolls() {
         ItemChances chances = ItemChances.BASE.plusRarityPercent(DropType.HULL_ITEM, 100f).plusPercent(DropType.BRIDGE, 50f);
 
@@ -116,11 +99,5 @@ class UniqueDropRollTest {
     @Test
     void withNothingToPickNothingDrops() {
         assertNull(UniqueDropRoll.roll(new Random(1L), 1f, ItemChances.BASE, picker -> null));
-    }
-
-    @Test
-    void aUniqueWithoutItsOwnKindReadsTheHullItemNodeOrTheRoot() {
-        assertEquals(DropType.SUBROUTINE, DropType.forDefinition(UNIQUE_SUBROUTINE));
-        assertEquals(DropType.BRIDGE, DropType.forDefinition(UNIQUE_BRIDGE));
     }
 }

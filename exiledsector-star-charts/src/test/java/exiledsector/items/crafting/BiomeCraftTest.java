@@ -270,8 +270,6 @@ class BiomeCraftTest {
 
     @Test
     void eachCraftCostsItsAmountOfEveryInfusedFeedstockAndOfReshapingNanoswarms() {
-        assertEquals(new CraftCost(BiomeCraft.feedstockIds(), 100, 1), BiomeCraft.ADAPTIVE.cost());
-        assertEquals(new CraftCost(BiomeCraft.feedstockIds(), 1000, 2), BiomeCraft.GRAFTING.cost());
         assertEquals(List.of("exiledSector_threat_feedstock", "exiledSector_shroud_feedstock", "exiledSector_phase_feedstock"), BiomeCraft.feedstockIds());
         for (BiomeCraft craft : BiomeCraft.values()) {
             int cost = craft.cost().feedstockAmount();

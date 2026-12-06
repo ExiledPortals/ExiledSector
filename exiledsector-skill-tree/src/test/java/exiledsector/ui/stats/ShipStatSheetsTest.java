@@ -244,7 +244,7 @@ class ShipStatSheetsTest {
         ShipStatSheet sheet = build(resolvedTree, Detail.STANDARD);
 
         assertEquals("Front", row(sheet, StatGroup.SHIELDS, "Shield Type").value());
-        assertEquals("90", row(sheet, StatGroup.SHIELDS, "Shield Arc").value());
+        assertEquals(String.valueOf((int) ShieldSkillEffect.MAKESHIFT_SHIELD_ARC), row(sheet, StatGroup.SHIELDS, "Shield Arc").value());
     }
 
     @Test

@@ -141,11 +141,4 @@ class ConcordShieldSwapTest {
         assertSame(stockShieldHull, shielded.getHullSpec());
         assertSame(stockPhaseHull, stock.getHullSpec());
     }
-
-    @Test
-    void smallHullsGetTheNarrowerConcordArc() {
-        assertEquals(ConcordShieldSwap.SMALL_HULL_ARC, ConcordShieldSwap.arc(HullSize.FRIGATE));
-        assertEquals(ConcordShieldSwap.SMALL_HULL_ARC, ConcordShieldSwap.arc(HullSize.DESTROYER));
-        assertEquals(ConcordShieldSwap.LARGE_HULL_ARC, ConcordShieldSwap.arc(HullSize.CAPITAL_SHIP));
-    }
 }

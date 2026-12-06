@@ -1,6 +1,7 @@
 package exiledsector.ui.atlas;
 
 import exiledsector.charts.ChartTables;
+import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.charts.anomaly.relay.RelayNetwork;
 import exiledsector.charts.atlas.AtlasAnomalies;
@@ -81,7 +82,8 @@ class AtlasMapCanvasTest {
         AtlasMapCanvas.AnomalyIcon icon = canvas.anomalyAt(view, iconX, iconY);
         assertEquals(bastion, icon.cell());
         assertEquals(SpatialBreach.ANOMALY_ID, icon.anomalyId());
-        assertEquals("graphics/exiledSector/anomalies/spatial_breach.png", icon.iconPath());
+        assertEquals(ChartAnomalies.definition(SpatialBreach.ANOMALY_ID).icon(), icon.iconPath());
+        assertFalse(icon.iconPath().isEmpty());
         assertNull(icon.chain());
         assertNull(canvas.anomalyAt(view, canvas.screenX(view, bastion), canvas.screenY(view, bastion)));
     }

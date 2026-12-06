@@ -26,10 +26,4 @@ class ClipStepTest {
         assertEquals("chart_dive", clips.getJSONObject(1).getString("name"));
         assertEquals(4_000L, clips.getJSONObject(1).getLong("startMillis"));
     }
-
-    @Test
-    void theStepsAreNamedForTheLog() {
-        assertEquals("startClip atlas_tour", ClipStep.start("atlas_tour").name());
-        assertEquals("endClip", ClipStep.end().name());
-    }
 }

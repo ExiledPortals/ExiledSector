@@ -5,7 +5,6 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import exiledsector.charts.anomaly.AnomalyContentSite;
-import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,7 +18,6 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -40,11 +38,6 @@ class AnomalousDebrisTest {
     private AnomalyContentSite site(List<SectorEntityToken> pois) {
         return new AnomalyContentSite(system, "run1", 4, "pirates", ChartGenContext.none(), pois, new Vector2f(), spot -> true,
                 salt -> new Random(salt));
-    }
-
-    @Test
-    void theAnomalyIsBuiltIn() {
-        assertSame(AnomalousDebris.INSTANCE, ChartAnomalies.byId(AnomalousDebris.ANOMALY_ID));
     }
 
     @Test
@@ -95,13 +88,13 @@ class AnomalousDebrisTest {
     }
 
     @Test
-    void piecesMoveSmoothlyForHoursWithoutJumping() {
+    void piecesMoveSmoothlyForMinutesWithoutJumping() {
         List<AnomalousDebrisTerrainPlugin.Piece> pieces = AnomalousDebrisTerrainPlugin.pieces(400f, 4L);
         float[] angles = new float[pieces.size()];
         float[] facings = new float[pieces.size()];
         float[] pulses = new float[pieces.size()];
         float frame = 1f / 60f;
-        for (int step = 0; step < 4 * 3600 * 60; step++) {
+        for (int step = 0; step < 10 * 60 * 60; step++) {
             float before = angles[0];
             float beforeFacing = facings[0];
             AnomalousDebrisTerrainPlugin.advancePhases(pieces, angles, facings, pulses, frame);

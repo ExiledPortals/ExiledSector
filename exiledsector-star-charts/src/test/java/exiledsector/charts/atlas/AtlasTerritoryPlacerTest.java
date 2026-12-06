@@ -1,6 +1,7 @@
 package exiledsector.charts.atlas;
 
 import exiledsector.charts.officer.AtlasOfficer;
+import exiledsector.charts.officer.OfficerRank;
 import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.officer.OfficerRolls;
 import org.junit.jupiter.api.Test;
@@ -100,7 +101,7 @@ class AtlasTerritoryPlacerTest {
         List<Integer> recordIds = state.officers().stream().map(AtlasOfficer::recordId).toList();
         AtlasReach.refreshReveal(generator, state, TestTerritories.NO_CONTEXT);
 
-        assertEquals(31, state.officers().size());
+        assertEquals(OfficerRanks.all().stream().mapToInt(OfficerRank::places).sum(), state.officers().size());
         assertEquals(recordIds, state.officers().stream().map(AtlasOfficer::recordId).toList());
         assertFalse(centres(state).isEmpty());
     }

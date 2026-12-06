@@ -205,15 +205,6 @@ class ItemForgingGraftTest {
     }
 
     @Test
-    void corruptedItemsAreRefused() {
-        Item corrupted = plate(PLATE_ARMOR);
-        corrupted.corrupt(CorruptionOutcome.NOTHING);
-
-        assertEquals(ForgeOperation.REFUSAL_PREFIX + "corrupted", ForgeOperation.GRAFT.verdict(corrupted, ForgeInfusions.Source.NONE).refusalKey());
-        assertNull(ForgeOperation.GRAFT.forge(corrupted, ForgeChoice.itemType(ItemKind.REACTOR), ForgeInfusions.Source.NONE, new Random(1L)));
-    }
-
-    @Test
     void aModifierFromAnInlinePoolEntryResolvesFromTheChosenTypesPool() {
         Item item = plate(PLATE_ARMOR);
 

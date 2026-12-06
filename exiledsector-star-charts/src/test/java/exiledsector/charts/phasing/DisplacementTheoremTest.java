@@ -46,11 +46,11 @@ class DisplacementTheoremTest {
     }
 
     @Test
-    void admiralsDropItFromTierFifteenUpAtAboutThirtyPercent() {
-        int highest = drops("admiral", ChartTiers.HIGHEST_DROP_TIER);
-        int corrupted = drops("admiral", ChartTiers.HIGHEST_TIER);
-        assertTrue(highest > ROLLS * 0.25f && highest < ROLLS * 0.35f, String.valueOf(highest));
-        assertTrue(corrupted > ROLLS * 0.25f && corrupted < ROLLS * 0.35f, String.valueOf(corrupted));
+    void admiralsDropItFromTheHighestDropTierUpAtItsDropChance() {
+        float highest = drops("admiral", ChartTiers.HIGHEST_DROP_TIER) / (float) ROLLS;
+        float corrupted = drops("admiral", ChartTiers.HIGHEST_TIER) / (float) ROLLS;
+        assertEquals(DisplacementTheorem.DROP_CHANCE, highest, 0.05f);
+        assertEquals(DisplacementTheorem.DROP_CHANCE, corrupted, 0.05f);
     }
 
     @Test

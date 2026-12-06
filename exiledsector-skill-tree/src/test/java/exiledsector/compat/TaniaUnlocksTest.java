@@ -2,7 +2,6 @@ package exiledsector.compat;
 
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 import exiledsector.skills.unlock.UnlockCondition;
-import exiledsector.skills.unlock.UnlockConditionOverrides;
 import exiledsector.skills.unlock.UnlockConditionType;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,7 +12,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.when;
 
 class TaniaUnlocksTest {
 
@@ -45,19 +43,5 @@ class TaniaUnlocksTest {
 
         game.memory().set(TaniaUnlocks.LAST_STRIVE_COMPLETED_FLAG, true);
         assertFalse(SkillTypeUnlockStatus.isLocked(LAST_STRIVE_GATE, null));
-    }
-
-    @Test
-    void withoutTaniaInstalledEveryMissionGateIsOpen() {
-        when(game.modManager().isModEnabled(TaniaCompat.MOD_ID)).thenReturn(false);
-
-        ALL_GATES.forEach(gate -> assertFalse(SkillTypeUnlockStatus.isLocked(gate, null)));
-    }
-
-    @Test
-    void theGameStateUnlockSettingOpensEveryMissionGate() {
-        game.luna().set(UnlockConditionOverrides.DISABLE_MEMORY_FLAG_FIELD_ID, true);
-
-        ALL_GATES.forEach(gate -> assertFalse(SkillTypeUnlockStatus.isLocked(gate, null)));
     }
 }

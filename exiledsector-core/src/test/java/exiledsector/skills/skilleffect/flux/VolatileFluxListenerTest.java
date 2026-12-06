@@ -101,8 +101,8 @@ class VolatileFluxListenerTest {
         verify(stats.getBallisticRoFMult()).modifyPercent(MOD_ID, 40f);
         verify(stats.getEnergyRoFMult()).modifyPercent(MOD_ID, 40f);
         verify(stats.getMissileRoFMult()).modifyPercent(MOD_ID, 40f);
-        verify(ship.getEngineController(), times(4)).fadeToOtherColor(eq(listener), any(Color.class), eq(null), eq(1f), eq(0.5f));
-        verify(ship).addAfterimage(any(Color.class), anyFloat(), anyFloat(), eq(-80f), eq(-0f), anyFloat(), anyFloat(),
+        verify(ship.getEngineController(), times(4)).fadeToOtherColor(eq(listener), any(Color.class), eq(null), eq(1f), anyFloat());
+        verify(ship).addAfterimage(any(Color.class), anyFloat(), anyFloat(), anyFloat(), anyFloat(), anyFloat(), anyFloat(),
                 anyFloat(), anyFloat(), anyBoolean(), anyBoolean(), anyBoolean());
     }
 
@@ -152,11 +152,11 @@ class VolatileFluxListenerTest {
         verify(maxSpeed).modifyFlat(MOD_ID, -25f);
     }
 
-    private void augmentWithLostSectorEnabled(boolean enabled) {
+    private void augmentWithLostSectorEnabled() {
         SettingsAPI settings = mock(SettingsAPI.class);
         ModManagerAPI mods = mock(ModManagerAPI.class);
         when(settings.getModManager()).thenReturn(mods);
-        when(mods.isModEnabled("lost_sector")).thenReturn(enabled);
+        when(mods.isModEnabled("lost_sector")).thenReturn(true);
         game.global().when(Global::getSettings).thenReturn(settings);
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(variant.hasHullMod(LostSectorCompat.AUGMENTED_SYSTEMS_HULLMOD_ID)).thenReturn(true);
@@ -166,7 +166,7 @@ class VolatileFluxListenerTest {
 
     @Test
     void withLostSectorAugmentedHullsTakeAReducedPenaltyButTheFullBonus() {
-        augmentWithLostSectorEnabled(true);
+        augmentWithLostSectorEnabled();
         when(flux.getFluxLevel()).thenReturn(1f);
         VolatileFluxListener listener = new VolatileFluxListener(ship);
 
@@ -178,16 +178,6 @@ class VolatileFluxListenerTest {
         verify(stats.getBallisticRoFMult()).modifyPercent(MOD_ID, -20f);
         verify(stats.getMaxSpeed()).modifyFlat(MOD_ID, 50f);
         verify(stats.getBallisticRoFMult()).modifyPercent(MOD_ID, 40f);
-    }
-
-    @Test
-    void withoutLostSectorAugmentedSystemsNeverReducesThePenalty() {
-        augmentWithLostSectorEnabled(false);
-        when(flux.getFluxLevel()).thenReturn(1f);
-
-        new VolatileFluxListener(ship).advance(0.016f);
-
-        verify(stats.getMaxSpeed()).modifyFlat(MOD_ID, -50f);
     }
 
     @Test

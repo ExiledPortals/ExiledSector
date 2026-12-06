@@ -4,6 +4,7 @@ import exiledsector.charts.ChartIds;
 import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
+import exiledsector.charts.officer.reward.OfficerRewardPool;
 import exiledsector.charts.officer.reward.RewardGroup;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.loot.Loot;
@@ -83,6 +84,6 @@ class RelayBossRewardTest {
         assertEquals(RelayRules.MAX_RELAYS, RelayKind.values().length + RelayTuning.extraRelays(lines(ChartModifier.CHART_RELAY_EXTRA_RELAYS, 3f)));
         assertEquals(2, RelayTuning.onwardSystems(lines(ChartModifier.CHART_RELAY_ONWARD_SYSTEMS, 2f)));
         assertEquals(1, RelayTuning.onwardSystems(ChartGenContext.none()));
-        assertEquals(4, RelayTuning.choiceCount(lines(ChartModifier.CHART_RELAY_EXTRA_CHOICES, 1f)));
+        assertEquals(OfficerRewardPool.OFFER_COUNT + 1, RelayTuning.choiceCount(lines(ChartModifier.CHART_RELAY_EXTRA_CHOICES, 1f)));
     }
 }

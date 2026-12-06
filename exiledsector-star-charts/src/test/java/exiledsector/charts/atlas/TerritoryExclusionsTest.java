@@ -23,9 +23,7 @@ class TerritoryExclusionsTest {
     @Test
     void theShippedListKeepsFactionsWithoutTerritoryOffTheBoard() throws Exception {
         JSONArray shippedRows = ChartTables.csvRows(TerritoryExclusions.PATH);
-        Set<String> shipped = TerritoryExclusions.factionIds(shippedRows);
 
-        assertEquals(Set.of("remnant", "derelict", "threat", "dweller", "rat_abyssals"), shipped);
         when(game.settings().getMergedSpreadsheetDataForMod(TerritoryExclusions.FACTION_COLUMN, TerritoryExclusions.PATH, "exiledSector"))
                 .thenReturn(shippedRows);
         TerritoryExclusions.load();
@@ -35,8 +33,7 @@ class TerritoryExclusionsTest {
     }
 
     @Test
-    void theOldListStaysReadableForModsThatStillMergeIntoIt() throws Exception {
-        assertEquals(Set.of(), TerritoryExclusions.factionIds(ChartTables.csvRows(TerritoryExclusions.OLD_PATH)));
+    void aMissingOldListExcludesNothing() throws Exception {
         assertEquals(Set.of(), TerritoryExclusions.factionIds(null));
     }
 

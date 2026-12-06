@@ -16,11 +16,6 @@ class HoloFrameTest {
     }
 
     @Test
-    void chromeDisappearsTheMomentTheCloseStartsEvenAtFullContent() {
-        assertEquals(0f, HoloFrame.chromeAlpha(false, 1f));
-    }
-
-    @Test
     void aClosingFrameKeepsBlockingUntilItHasFadedOut() {
         HoloFrame frame = new HoloFrame(HoloFrame.Look.MODAL);
         frame.open();

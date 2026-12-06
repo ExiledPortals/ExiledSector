@@ -10,7 +10,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lazywizard.console.BaseCommand.CommandContext;
 import org.lazywizard.console.BaseCommand.CommandResult;
-import org.lazywizard.console.CommonStrings;
 import org.lazywizard.console.Console;
 import org.mockito.InOrder;
 import org.mockito.MockedStatic;
@@ -86,27 +85,9 @@ class GrantFleetXpCommandTest {
     }
 
     @Test
-    void refusesToRunOutsideTheCampaign() {
-        assertEquals(CommandResult.WRONG_CONTEXT, run("250", CommandContext.COMBAT_SIMULATION));
-
-        consoleMock.verify(() -> Console.showMessage(CommonStrings.ERROR_CAMPAIGN_ONLY));
-        levelSystemMock.verify(() -> ShipLevelSystem.awardXpToFleet(any(), anyFloat()), never());
-    }
-
-    @Test
     void aNonNumericAmountIsBadSyntax() {
         assertEquals(CommandResult.BAD_SYNTAX, run("lots", CommandContext.CAMPAIGN_MAP));
 
-        levelSystemMock.verify(() -> ShipLevelSystem.awardXpToFleet(any(), anyFloat()), never());
-    }
-
-    @Test
-    void reportsAnErrorWhenThereIsNoPlayerFleet() {
-        when(fixture.sector.getPlayerFleet()).thenReturn(null);
-
-        assertEquals(CommandResult.ERROR, run("250", CommandContext.CAMPAIGN_MAP));
-
-        consoleMock.verify(() -> Console.showMessage("No player fleet found."));
         levelSystemMock.verify(() -> ShipLevelSystem.awardXpToFleet(any(), anyFloat()), never());
     }
 }

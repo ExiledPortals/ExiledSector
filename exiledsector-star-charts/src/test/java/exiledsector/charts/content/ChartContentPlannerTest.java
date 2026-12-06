@@ -110,13 +110,6 @@ class ChartContentPlannerTest {
     }
 
     @Test
-    void theSameSeedAndTierAlwaysPlanTheSameContent() {
-        for (int tier = ChartTiers.LOWEST_TIER; tier <= ChartTiers.HIGHEST_DROP_TIER; tier++) {
-            assertEquals(plan(1234L, tier), plan(1234L, tier), "tier " + tier);
-        }
-    }
-
-    @Test
     void differentSeedsPlanDifferentContent() {
         Set<ChartContentPlan> plans = new HashSet<>();
         for (long seed = 0; seed < 20; seed++) {
@@ -281,7 +274,7 @@ class ChartContentPlannerTest {
             assertEquals(ChartTier.fleetPoints(boss ? ChartContentPlanner.BOSS_SIZE_CAP : ChartContentPlanner.FLEET_SIZE_CAP), fleet.strength().combatPoints(), 0.01f);
             assertTrue(fleet.strengthBonus() > 0, fleet.toString());
             assertTrue(fleet.strengthBonus() <= ChartContentPlanner.MAX_OVERFLOW_STRENGTH, fleet.toString());
-            assertEquals(boss ? 0.65f : 0.5f, fleet.strength().quality(), 0.001f);
+            assertEquals((huge.fleetQuality() + (boss ? ChartContentPlanner.BOSS_QUALITY_BONUS : 0f)) / ChartTier.PERCENT, fleet.strength().quality(), 0.001f);
             assertEquals(boss ? 1 + ChartContentPlanner.BOSS_OFFICER_LEVEL_BONUS : 1, fleet.strength().officerLevelBonus());
         }
         assertEquals(ChartContentPlanner.MAX_OVERFLOW_STRENGTH, ChartContentPlanner.overflowStrength(2f * ChartContentPlanner.BOSS_SIZE_CAP, ChartContentPlanner.BOSS_SIZE_CAP));
@@ -290,11 +283,11 @@ class ChartContentPlannerTest {
     }
 
     @Test
-    void fleetQualityPastOneHundredPercentAddsAnSModPerFiftyPercent() {
-        assertEquals(0, ChartContentPlanner.averageSMods(100f));
+    void fleetQualityPastOneHundredPercentAddsAnSModPerQualityStep() {
+        assertEquals(0, ChartContentPlanner.averageSMods(ChartTier.PERCENT));
         assertEquals(0, ChartContentPlanner.averageSMods(60f));
-        assertEquals(1, ChartContentPlanner.averageSMods(150f));
-        assertEquals(2, ChartContentPlanner.averageSMods(215f));
+        assertEquals(1, ChartContentPlanner.averageSMods(ChartTier.PERCENT + ChartContentPlanner.QUALITY_PERCENT_PER_SMOD));
+        assertEquals(2, ChartContentPlanner.averageSMods(ChartTier.PERCENT + 2.3f * ChartContentPlanner.QUALITY_PERCENT_PER_SMOD));
     }
 
     @Test

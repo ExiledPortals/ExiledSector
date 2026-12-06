@@ -58,6 +58,19 @@ class CombatQueriesTest {
         assertFalse(CombatQueries.isWholeShip(module));
     }
 
+    @Test
+    void aModuleSharesAStationWithItsParentAndItsSiblingsButNotWithAnotherShip() {
+        ShipAPI parent = TestShip.create();
+        ShipAPI module = TestShip.ship().parentStation(parent).build();
+        ShipAPI sibling = TestShip.ship().parentStation(parent).build();
+        ShipAPI otherShip = TestShip.create();
+
+        assertTrue(CombatQueries.isSameStation(module, parent));
+        assertTrue(CombatQueries.isSameStation(parent, module));
+        assertTrue(CombatQueries.isSameStation(module, sibling));
+        assertFalse(CombatQueries.isSameStation(module, otherShip));
+    }
+
     private static ShipAPI afterimage() {
         return TestShip.ship().variant(TestVariant.variant().tags(CombatQueries.AFTERIMAGE_TAG).build()).build();
     }

@@ -12,6 +12,8 @@ import static org.mockito.Mockito.when;
 
 class NanoforgeMendingListenerTest {
 
+    private static final float DELAY = NanoforgeMendingListener.UNDAMAGED_SECONDS;
+
     private static ShipAPI shipWithDynamicValue(String key, float value) {
         return TestShip.ship().dynamic(key, value).build();
     }
@@ -23,7 +25,7 @@ class NanoforgeMendingListenerTest {
         when(ship.getHitpoints()).thenReturn(500f);
         NanoforgeMendingListener listener = new NanoforgeMendingListener(ship);
 
-        listener.advance(4f);
+        listener.advance(DELAY - 1f);
         verify(ship, never()).setHitpoints(anyFloat());
 
         listener.advance(1f);
@@ -36,11 +38,11 @@ class NanoforgeMendingListenerTest {
         when(ship.getMaxHitpoints()).thenReturn(1000f);
         when(ship.getHitpoints()).thenReturn(500f);
         NanoforgeMendingListener listener = new NanoforgeMendingListener(ship);
-        listener.advance(4f);
+        listener.advance(DELAY - 1f);
 
         when(ship.getHitpoints()).thenReturn(400f);
         listener.advance(1f);
-        listener.advance(3f);
+        listener.advance(DELAY - 2f);
 
         verify(ship, never()).setHitpoints(anyFloat());
     }
@@ -52,7 +54,7 @@ class NanoforgeMendingListenerTest {
         when(ship.getHitpoints()).thenReturn(990f);
         NanoforgeMendingListener listener = new NanoforgeMendingListener(ship);
 
-        listener.advance(6f);
+        listener.advance(DELAY + 1f);
 
         verify(ship).setHitpoints(1000f);
     }
@@ -63,16 +65,16 @@ class NanoforgeMendingListenerTest {
         when(ship.getMaxHitpoints()).thenReturn(1000f);
         when(ship.getHitpoints()).thenReturn(100f);
         NanoforgeMendingListener listener = new NanoforgeMendingListener(ship);
-        listener.advance(5f);
+        listener.advance(DELAY);
         verify(ship).setHitpoints(1000f);
 
         when(ship.getHitpoints()).thenReturn(200f);
         listener.advance(1f);
-        listener.advance(5f);
+        listener.advance(DELAY);
         verify(ship).setHitpoints(300f);
 
         when(ship.getHitpoints()).thenReturn(300f);
-        listener.advance(10f);
+        listener.advance(DELAY * 2f);
         verify(ship, times(2)).setHitpoints(anyFloat());
     }
 
@@ -83,16 +85,16 @@ class NanoforgeMendingListenerTest {
         when(ship.getMaxHitpoints()).thenReturn(1000f);
         when(ship.getHitpoints()).thenReturn(100f);
         NanoforgeMendingListener listener = new NanoforgeMendingListener(ship);
-        listener.advance(5f);
+        listener.advance(DELAY);
         verify(ship).setHitpoints(1000f);
 
         when(ship.getHitpoints()).thenReturn(200f);
         listener.advance(1f);
-        listener.advance(5f);
+        listener.advance(DELAY);
         verify(ship).setHitpoints(800f);
 
         when(ship.getHitpoints()).thenReturn(800f);
-        listener.advance(10f);
+        listener.advance(DELAY * 2f);
         verify(ship, times(2)).setHitpoints(anyFloat());
     }
 }

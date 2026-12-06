@@ -1,15 +1,10 @@
 package exiledsector.skills.skilleffect.movement;
 
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
-import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
-
-import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -20,23 +15,6 @@ class MovementSkillEffectTest {
 
     @RegisterExtension
     final TestGame game = TestGame.inCombat();
-
-    private MutableShipStatsAPI dModdedStats(int count) {
-        String[] dModIds = IntStream.range(0, count).mapToObj(i -> "dmod_" + i).toArray(String[]::new);
-        game.dMods(dModIds);
-        return TestShip.ship().variant(TestVariant.variant().mods(dModIds).build()).build().getMutableStats();
-    }
-
-    @Test
-    void perDModTopSpeedCompoundsAndStopsCountingAtFiveDMods() {
-        MutableShipStatsAPI stats = dModdedStats(7);
-        MutableStat maxSpeed = stats.getMaxSpeed();
-        maxSpeed.setBaseValue(100f);
-
-        MovementSkillEffect.TOP_SPEED_MULT_PER_DMOD.apply(stats, "mod_id", 2f);
-
-        assertEquals(100f * (float) Math.pow(1.02, 5), maxSpeed.getModifiedValue(), 0.001f);
-    }
 
     private static float[] giveMass(ShipAPI ship, float buildMass) {
         float[] mass = {buildMass};

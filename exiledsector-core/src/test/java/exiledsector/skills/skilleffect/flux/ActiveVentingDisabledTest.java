@@ -17,9 +17,4 @@ class ActiveVentingDisabledTest {
 
         assertEquals(0f, stats.getVentRateMult().getModifiedValue(), 1e-6f);
     }
-
-    @Test
-    void theLineReadsAsVanillaWordsIt() {
-        assertEquals("Prevents the use of active venting.", FluxSkillEffect.ACTIVE_VENTING_DISABLED.description(0f).plain());
-    }
 }

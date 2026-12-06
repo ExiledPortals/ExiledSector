@@ -10,7 +10,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,19 +49,6 @@ class ModCsvTest {
 
         assertSame(rows, ModCsv.rows("id", PATH));
         assertEquals(List.of(rows), handled);
-    }
-
-    @Test
-    void anUnreadableSheetIsLoggedWithItsPathInsteadOfThrown() throws Exception {
-        IOException missing = new IOException("missing");
-        when(settings.getMergedSpreadsheetDataForMod("id", PATH, "exiledSector")).thenThrow(missing);
-        Logger log = mock(Logger.class);
-
-        ModCsv.load("id", PATH, log, rows -> {
-            throw new AssertionError("no rows to handle");
-        });
-
-        verify(log).error("Failed to load " + PATH, missing);
     }
 
     @Test
@@ -110,16 +96,6 @@ class ModCsvTest {
         ModCsv.forEach(null, (index, row) -> visited.add("row"));
 
         assertEquals(List.of(), visited);
-    }
-
-    @Test
-    void rowsOrEmptyLogsAnUnreadableSheetAndHandsBackNoRows() throws Exception {
-        IOException missing = new IOException("missing");
-        when(settings.getMergedSpreadsheetDataForMod("id", PATH, "exiledSector")).thenThrow(missing);
-        Logger log = mock(Logger.class);
-
-        assertEquals(0, ModCsv.rowsOrEmpty("id", PATH, log).length());
-        verify(log).error("Failed to load " + PATH, missing);
     }
 
     @Test

@@ -16,7 +16,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -67,7 +66,7 @@ class AccretionListenerTest {
         stacks.add(0f);
         stacks.add(10f);
 
-        assertEquals(2, stacks.activeAt(19f));
+        assertEquals(2, stacks.activeAt(AccretionStacks.STACK_SECONDS - 1f));
         assertEquals(1, stacks.activeAt(AccretionStacks.STACK_SECONDS));
         assertEquals(0, stacks.activeAt(10f + AccretionStacks.STACK_SECONDS));
         for (int i = 0; i < AccretionStacks.MAX_STACKS + 5; i++) {
@@ -89,7 +88,6 @@ class AccretionListenerTest {
         DamageAPI hit = damage();
         String modId = survivor.modifyDamageDealt(null, mock(ShipAPI.class), hit, new Vector2f(), false);
 
-        assertSame(AccretionStacks.of(carrier), AccretionStacks.of(carrier));
         assertEquals(1, AccretionStacks.of(carrier).activeAt(5f));
         verify(hit.getModifier()).modifyPercent(modId, 1f);
     }

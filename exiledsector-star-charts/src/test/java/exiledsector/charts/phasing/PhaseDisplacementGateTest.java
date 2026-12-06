@@ -111,7 +111,7 @@ class PhaseDisplacementGateTest {
 
         assertFalse(gate.isAvailableToBuild());
         assertTrue(gate.showWhenUnavailable());
-        assertEquals("Requires a Wormhole Gateway at this colony.", gate.getUnavailableReason());
+        assertEquals(PhaseDisplacementGate.unavailableText(PhaseGateRules.Blocker.NO_GATEWAY), gate.getUnavailableReason());
     }
 
     @Test
@@ -121,7 +121,7 @@ class PhaseDisplacementGateTest {
         PhaseDisplacementGate gate = gateOn(colonyWithGateway(WormholeGateway.ARRAY_INDUSTRY_ID));
 
         assertFalse(gate.isAvailableToBuild());
-        assertEquals("Requires a working coronal hypershunt within 10 light-years.", gate.getUnavailableReason());
+        assertEquals(PhaseDisplacementGate.unavailableText(PhaseGateRules.Blocker.NO_HYPERSHUNT), gate.getUnavailableReason());
     }
 
     @Test
@@ -145,7 +145,7 @@ class PhaseDisplacementGateTest {
 
             compat.when(() -> VaultsOfKnowledgeCompat.isResearchedAt(VaultsOfKnowledgeCompat.PHASE_GATE_RESEARCH_ID, arrayColony)).thenReturn(true);
             assertEquals(PhaseGateRules.Blocker.NO_GATEWAY, PhaseGateRules.blocker(arrayColony));
-            assertEquals("Requires a Gateway Nexus at this colony.", gateOn(arrayColony).getUnavailableReason());
+            assertEquals(PhaseDisplacementGate.unavailableText(PhaseGateRules.Blocker.NO_GATEWAY), gateOn(arrayColony).getUnavailableReason());
 
             MarketAPI nexusColony = colonyWithGateway(WormholeGateway.NEXUS_INDUSTRY_ID);
             compat.when(() -> VaultsOfKnowledgeCompat.isResearchedAt(VaultsOfKnowledgeCompat.PHASE_GATE_RESEARCH_ID, nexusColony)).thenReturn(true);

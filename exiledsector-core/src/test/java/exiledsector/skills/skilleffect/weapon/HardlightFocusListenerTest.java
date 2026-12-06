@@ -37,9 +37,9 @@ class HardlightFocusListenerTest {
         ShipAPI ship = ship(15f);
         HardlightFocusListener listener = new HardlightFocusListener(ship);
 
-        assertEquals(-300f, listener.getWeaponBaseRangeFlatMod(ship, beam(WeaponSize.SMALL, 800f)));
-        assertEquals(-400f, listener.getWeaponBaseRangeFlatMod(ship, beam(WeaponSize.MEDIUM, 1000f)));
-        assertEquals(0f, listener.getWeaponBaseRangeFlatMod(ship, beam(WeaponSize.LARGE, 600f)));
+        assertEquals(-300f, listener.getWeaponBaseRangeFlatMod(ship, beam(WeaponSize.SMALL, HardlightFocusListener.SMALL_RANGE_CAP + 300f)));
+        assertEquals(-400f, listener.getWeaponBaseRangeFlatMod(ship, beam(WeaponSize.MEDIUM, HardlightFocusListener.MEDIUM_RANGE_CAP + 400f)));
+        assertEquals(0f, listener.getWeaponBaseRangeFlatMod(ship, beam(WeaponSize.LARGE, HardlightFocusListener.LARGE_RANGE_CAP - 100f)));
     }
 
     @Test
@@ -59,16 +59,21 @@ class HardlightFocusListenerTest {
 
     @Test
     void damageRisesPerHundredRangeCutWithSmallerSharesForBiggerBeams() {
-        assertEquals(45f, HardlightFocusListener.damagePercent(beam(WeaponSize.SMALL, 800f), 15f), 1e-4f);
-        assertEquals(40f, HardlightFocusListener.damagePercent(beam(WeaponSize.MEDIUM, 1000f), 15f), 1e-4f);
-        assertEquals(30f, HardlightFocusListener.damagePercent(beam(WeaponSize.LARGE, 1100f), 15f), 1e-4f);
+        float steps = 4f;
+        float overTheCap = steps * HardlightFocusListener.RANGE_STEP;
+
+        assertEquals(steps * 15f, HardlightFocusListener.damagePercent(beam(WeaponSize.SMALL, HardlightFocusListener.SMALL_RANGE_CAP + overTheCap), 15f), 1e-4f);
+        assertEquals(steps * 15f * HardlightFocusListener.MEDIUM_DAMAGE_SHARE,
+                HardlightFocusListener.damagePercent(beam(WeaponSize.MEDIUM, HardlightFocusListener.MEDIUM_RANGE_CAP + overTheCap), 15f), 1e-4f);
+        assertEquals(steps * 15f * HardlightFocusListener.LARGE_DAMAGE_SHARE,
+                HardlightFocusListener.damagePercent(beam(WeaponSize.LARGE, HardlightFocusListener.LARGE_RANGE_CAP + overTheCap), 15f), 1e-4f);
     }
 
     @Test
     void everyBeamDealsTheExtraDamageEvenWithoutASlot() {
         ShipAPI ship = ship(15f);
         HardlightFocusListener listener = new HardlightFocusListener(ship);
-        WeaponAPI slotless = beam(WeaponSize.SMALL, 700f);
+        WeaponAPI slotless = beam(WeaponSize.SMALL, HardlightFocusListener.SMALL_RANGE_CAP + 2f * HardlightFocusListener.RANGE_STEP);
         when(slotless.getSlot()).thenReturn(null);
         BeamAPI beam = mock(BeamAPI.class);
         when(beam.getWeapon()).thenReturn(slotless);
@@ -76,6 +81,6 @@ class HardlightFocusListenerTest {
 
         assertNull(listener.modifyDamageDealt(new Object(), null, damage, null, false));
         assertEquals("exiledSector_hardlightFocus_lumen", listener.modifyDamageDealt(beam, null, damage, null, false));
-        verify(damage.getModifier()).modifyMult(org.mockito.ArgumentMatchers.eq("exiledSector_hardlightFocus_lumen"), eq(1.3f, 1e-5f));
+        verify(damage.getModifier()).modifyMult(org.mockito.ArgumentMatchers.eq("exiledSector_hardlightFocus_lumen"), eq(1f + 2f * 15f / 100f, 1e-5f));
     }
 }

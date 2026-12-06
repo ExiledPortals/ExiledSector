@@ -51,6 +51,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -58,6 +61,8 @@ import org.mockito.Mockito;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -348,40 +353,22 @@ class ExiledSectorModPluginTest {
         assertNotSame(before, SkillDataResolver.resolve(null, variant));
     }
 
-    @Test
-    void onApplicationLoadLoadsTheHullItemDefinitionsMergedAcrossMods() throws Exception {
-        new ExiledSectorModPlugin().onApplicationLoad();
-
-        assertEquals(ItemKind.SUBROUTINE, ItemDefinitions.get("chip").kind());
-        assertEquals(SubroutineKind.MODSPEC_CACHE, SubroutineKind.of(ItemDefinitions.get("chip")));
+    static Stream<Arguments> filesMergedAcrossMods() {
+        return Stream.of(
+                Arguments.of("item definitions", (Supplier<Object>) () -> ItemDefinitions.get("chip").kind(), ItemKind.SUBROUTINE),
+                Arguments.of("subroutine kinds", (Supplier<Object>) () -> SubroutineKind.of(ItemDefinitions.get("chip")), SubroutineKind.MODSPEC_CACHE),
+                Arguments.of("NPC faction volumes", (Supplier<Object>) () -> NpcFactionVolumes.volumeFor("hegemony"), "hegemony"),
+                Arguments.of("NPC focus", (Supplier<Object>) () -> NpcFocus.of("hegemony", "damper"), List.of(Map.of("armour", 2f), Map.of("armour", 2f))),
+                Arguments.of("NPC level caps", (Supplier<Object>) () -> NpcLevelCaps.categoryFor("remnant", false, false), NpcLevelCategory.AI),
+                Arguments.of("aura reservations", (Supplier<Object>) () -> AuraReservations.percentOf(Aura.GRAVITY_DRAG), 12f));
     }
 
-    @Test
-    void onApplicationLoadLoadsTheNpcFactionVolumesMergedAcrossMods() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("filesMergedAcrossMods")
+    void onApplicationLoadLoadsEachFileMergedAcrossMods(String file, Supplier<Object> loaded, Object expected) throws Exception {
         new ExiledSectorModPlugin().onApplicationLoad();
 
-        assertEquals("hegemony", NpcFactionVolumes.volumeFor("hegemony"));
-    }
-
-    @Test
-    void onApplicationLoadLoadsTheNpcFocusMergedAcrossMods() throws Exception {
-        new ExiledSectorModPlugin().onApplicationLoad();
-
-        assertEquals(List.of(Map.of("armour", 2f), Map.of("armour", 2f)), NpcFocus.of("hegemony", "damper"));
-    }
-
-    @Test
-    void onApplicationLoadLoadsTheNpcLevelCapsMergedAcrossMods() throws Exception {
-        new ExiledSectorModPlugin().onApplicationLoad();
-
-        assertEquals(NpcLevelCategory.AI, NpcLevelCaps.categoryFor("remnant", false, false));
-    }
-
-    @Test
-    void onApplicationLoadLoadsTheAuraReservationsMergedAcrossMods() throws Exception {
-        new ExiledSectorModPlugin().onApplicationLoad();
-
-        assertEquals(12f, AuraReservations.percentOf(Aura.GRAVITY_DRAG));
+        assertEquals(expected, loaded.get());
     }
 
     @Test

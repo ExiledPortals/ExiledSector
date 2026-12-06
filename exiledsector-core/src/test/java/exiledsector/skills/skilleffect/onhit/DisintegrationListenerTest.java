@@ -3,18 +3,15 @@ package exiledsector.skills.skilleffect.onhit;
 import com.fs.starfarer.api.combat.ArmorGridAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.skills.skilleffect.weapon.BallisticAsEnergy;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.ArgumentCaptor;
 
-import java.util.List;
-
+import static exiledsector.skills.skilleffect.onhit.ArmorDecayTargets.armoredTarget;
+import static exiledsector.skills.skilleffect.onhit.ArmorDecayTargets.decay;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -28,14 +25,6 @@ import static org.mockito.Mockito.when;
 
 class DisintegrationListenerTest {
 
-    private static ArmorDecay decay(ShipAPI target) {
-        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
-        verify(target).addListener(captor.capture());
-        ArmorDecay armorDecay = (ArmorDecay) captor.getValue();
-        when(target.getListeners(ArmorDecay.class)).thenReturn(List.of(armorDecay));
-        return armorDecay;
-    }
-
     private static ShipAPI shipWithDynamicValue(String key, float value) {
         return TestShip.ship().dynamic(key, value).build();
     }
@@ -48,27 +37,12 @@ class DisintegrationListenerTest {
         return proj;
     }
 
-    private static ShipAPI armoredTarget(ArmorGridAPI grid, Vector2f point) {
-        ShipAPI target = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat armorTaken = mock(MutableStat.class);
-        when(armorTaken.getModifiedValue()).thenReturn(1f);
-        when(stats.getArmorDamageTakenMult()).thenReturn(armorTaken);
-        when(target.getMutableStats()).thenReturn(stats);
-        when(target.getOwner()).thenReturn(1);
-        when(target.getArmorGrid()).thenReturn(grid);
-        when(grid.getGrid()).thenReturn(new float[5][5]);
-        when(grid.getCellAtLocation(point)).thenReturn(new int[]{2, 2});
-        when(grid.getArmorValue(anyInt(), anyInt())).thenReturn(100f);
-        return target;
-    }
-
     @Test
     void disintegrationStripsExtraArmorAroundAnEnergyHitOverFiveSeconds() {
         ShipAPI ship = shipWithDynamicValue(DisintegrationListener.ARMOR_DAMAGE_PERCENT_KEY, 50f);
         Vector2f point = new Vector2f();
         ArmorGridAPI grid = mock(ArmorGridAPI.class);
-        ShipAPI target = armoredTarget(grid, point);
+        ShipAPI target = armoredTarget(grid, point, 1);
         DamageAPI damage = mock(DamageAPI.class);
         when(damage.getDamage()).thenReturn(300f);
 
@@ -94,7 +68,7 @@ class DisintegrationListenerTest {
         ShipAPI ship = shipWithDynamicValue(DisintegrationListener.ARMOR_DAMAGE_PERCENT_KEY, 50f);
         Vector2f point = new Vector2f();
         ArmorGridAPI grid = mock(ArmorGridAPI.class);
-        ShipAPI target = armoredTarget(grid, point);
+        ShipAPI target = armoredTarget(grid, point, 1);
         DamageAPI damage = mock(DamageAPI.class);
         when(damage.getDamage()).thenReturn(300f);
         DisintegrationListener listener = new DisintegrationListener(ship);
@@ -110,8 +84,7 @@ class DisintegrationListenerTest {
         ShipAPI ship = shipWithDynamicValue(DisintegrationListener.ARMOR_DAMAGE_PERCENT_KEY, 50f);
         Vector2f point = new Vector2f();
         ArmorGridAPI grid = mock(ArmorGridAPI.class);
-        ShipAPI ally = armoredTarget(grid, point);
-        when(ally.getOwner()).thenReturn(0);
+        ShipAPI ally = armoredTarget(grid, point, 0);
         DamageAPI damage = mock(DamageAPI.class);
         when(damage.getDamage()).thenReturn(300f);
 
@@ -126,7 +99,7 @@ class DisintegrationListenerTest {
         ship.getMutableStats().getDynamic().getMod(BallisticAsEnergy.KEY).modifyFlat("fafnir", 1f);
         Vector2f point = new Vector2f();
         ArmorGridAPI grid = mock(ArmorGridAPI.class);
-        ShipAPI target = armoredTarget(grid, point);
+        ShipAPI target = armoredTarget(grid, point, 1);
         DamageAPI damage = mock(DamageAPI.class);
         when(damage.getDamage()).thenReturn(300f);
         DamagingProjectileAPI ballisticShot = projectileFrom(WeaponAPI.WeaponType.BALLISTIC);
@@ -143,7 +116,7 @@ class DisintegrationListenerTest {
         ShipAPI ship = shipWithDynamicValue(DisintegrationListener.BALLISTIC_ARMOR_DAMAGE_PERCENT_KEY, 50f);
         Vector2f point = new Vector2f();
         ArmorGridAPI grid = mock(ArmorGridAPI.class);
-        ShipAPI target = armoredTarget(grid, point);
+        ShipAPI target = armoredTarget(grid, point, 1);
         DamageAPI damage = mock(DamageAPI.class);
         when(damage.getDamage()).thenReturn(300f);
         DisintegrationListener listener = new DisintegrationListener(ship);

@@ -3,6 +3,7 @@ package exiledsector.charts.generation;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
+import exiledsector.skills.npc.level.NpcLevelCategory;
 import exiledsector.skills.npc.level.NpcNodeRange;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.testkit.TestGame;
@@ -19,8 +20,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class ChartTierLevelsTest {
-
-    private static final int OPEN_WORLD_FACTION_CAP = 25;
 
     @RegisterExtension
     final TestGame game = new TestGame();
@@ -55,9 +54,11 @@ class ChartTierLevelsTest {
         NpcNodeRange tierOne = range(chartFleet(1, null, false));
         NpcNodeRange tierFifteen = range(chartFleet(15, null, false));
 
-        assertEquals(new NpcNodeRange(26, 29), tierOne);
-        assertTrue(tierOne.min() > OPEN_WORLD_FACTION_CAP);
-        assertEquals(new NpcNodeRange(47, ShipLevelConfig.DEFAULT_MAX_LEVEL), tierFifteen);
+        ChartTier first = ChartTiers.forTier(1);
+        ChartTier fifteenth = ChartTiers.forTier(15);
+        assertEquals(new NpcNodeRange(first.levelMin(), first.levelMax()), tierOne);
+        assertTrue(tierOne.min() > NpcLevelCategory.FACTION.defaultCap());
+        assertEquals(new NpcNodeRange(fifteenth.levelMin(), Math.min(fifteenth.levelMax(), ShipLevelConfig.DEFAULT_MAX_LEVEL)), tierFifteen);
     }
 
     @Test
@@ -70,10 +71,12 @@ class ChartTierLevelsTest {
 
     @Test
     void aSmallerTreeCapClampsEveryTier() {
-        setMaxAllocatedNodes(28);
+        ChartTier first = ChartTiers.forTier(1);
+        setMaxAllocatedNodes(first.levelMax());
+        int treeCap = ShipLevelConfig.maxAllocatedNodesBesidesRoot();
 
-        assertEquals(new NpcNodeRange(26, 27), range(chartFleet(1, null, false)));
-        assertEquals(new NpcNodeRange(27, 27), range(chartFleet(15, null, true)));
+        assertEquals(new NpcNodeRange(first.levelMin(), treeCap), range(chartFleet(1, null, false)));
+        assertEquals(new NpcNodeRange(treeCap, treeCap), range(chartFleet(15, null, true)));
     }
 
     @Test
@@ -89,7 +92,8 @@ class ChartTierLevelsTest {
 
     @Test
     void theShareOfChartShipsWithATreeRisesToEveryShipByTierTenAndBossesAlwaysHaveOne() {
-        assertEquals(0.5f, ChartTiers.fleetStrengthRangeFor(chartFleet(1, null, false)).treeShare(), 1e-6f);
+        assertEquals(ChartTiers.treeShare(1), ChartTiers.fleetStrengthRangeFor(chartFleet(1, null, false)).treeShare(), 1e-6f);
+        assertTrue(ChartTiers.treeShare(1) < 1f);
         assertTrue(ChartTiers.treeShare(5) > ChartTiers.treeShare(1));
         assertEquals(1f, ChartTiers.fleetStrengthRangeFor(chartFleet(10, null, false)).treeShare(), 1e-6f);
         assertEquals(1f, ChartTiers.fleetStrengthRangeFor(chartFleet(15, null, false)).treeShare(), 1e-6f);
@@ -101,7 +105,7 @@ class ChartTierLevelsTest {
         ChartTier seventh = ChartTiers.forTier(7);
 
         assertEquals(new NpcNodeRange(seventh.levelMin() + 1, seventh.levelMax() + 1), range(chartFleet(7, null, true)));
-        assertEquals(new NpcNodeRange(48, ShipLevelConfig.DEFAULT_MAX_LEVEL + 1), range(chartFleet(15, null, true)));
+        assertEquals(new NpcNodeRange(ChartTiers.forTier(15).levelMin() + 1, ShipLevelConfig.DEFAULT_MAX_LEVEL + 1), range(chartFleet(15, null, true)));
         assertEquals(new NpcNodeRange(ShipLevelConfig.DEFAULT_MAX_LEVEL + 1, ShipLevelConfig.DEFAULT_MAX_LEVEL + 1),
                 range(chartFleet(15, 80, true)));
         setMaxLevel(20);

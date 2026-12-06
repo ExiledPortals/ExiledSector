@@ -32,17 +32,13 @@ class MagneticStormLinesTest {
     }
 
     @Test
-    void theAnomalyItselfAddsTwentyPercentCraftingItems() {
-        assertEquals(List.of(new AppliedEffect(ChartModifier.CHART_CRAFTING_ITEM_PERCENT, 20f)),
-                ChartAnomalies.definition(MagneticStorm.ANOMALY_ID).effects());
-    }
-
-    @Test
-    void chargedFieldsBringsAMagneticStormBackToFiftyPercentCraftingItems() {
+    void chargedFieldsAddsToTheMagneticStormsOwnCraftingItems() {
+        float stormPercent = ChartAnomalies.definition(MagneticStorm.ANOMALY_ID).effects().stream()
+                .filter(effect -> effect.effect() == ChartModifier.CHART_CRAFTING_ITEM_PERCENT).map(AppliedEffect::value).reduce(0f, Float::sum);
         ChartGenContext context = tree(new AppliedEffect(ChartModifier.CHART_MAGNETIC_STORM_CRAFTING_ITEM_PERCENT, 30f))
                 .withAnomalyEffects(List.of(MagneticStorm.ANOMALY_ID));
 
-        assertEquals(50f, context.dropPercent(DropType.CRAFTING_ITEM), TOLERANCE);
+        assertEquals(stormPercent + 30f, context.dropPercent(DropType.CRAFTING_ITEM), TOLERANCE);
     }
 
     @Test

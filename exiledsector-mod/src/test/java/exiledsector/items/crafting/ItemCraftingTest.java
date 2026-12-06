@@ -212,12 +212,13 @@ class ItemCraftingTest {
 
     @Test
     void anInhibitorGrowsFromItsPartsCost() {
-        owns(FEEDSTOCK, 100f);
+        int partsCost = CraftingInhibitor.PREFIX.feedstockCost();
+        owns(FEEDSTOCK, partsCost);
 
         assertTrue(CraftingInhibitor.PREFIX.growable());
         assertTrue(ItemCrafting.grow(CraftingInhibitor.PREFIX, TestCraftingMaterials.cargoOnly(cargo)));
 
-        verify(cargo).removeItems(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(FEEDSTOCK), 100);
+        verify(cargo).removeItems(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(FEEDSTOCK), partsCost);
         verify(cargo).addSpecial(MaterialItems.data(CraftingInhibitor.PREFIX.itemId()), 1);
     }
 
@@ -241,14 +242,14 @@ class ItemCraftingTest {
 
     @Test
     void costsComeFromTheCraftingCsvAndFallBackToTheDefaults() throws Exception {
-        assertEquals(50, Nanoswarm.CORRUPTION.feedstockCost());
+        int reshapingDefault = Nanoswarm.RESHAPING.feedstockCost();
 
         TestCsv.load("item", ItemCraftingCosts.dataPath(), new JSONArray()
                 .put(new JSONObject().put("item", Nanoswarm.CORRUPTION.itemId()).put("partsCost", "55"))
                 .put(new JSONObject().put("item", Nanoswarm.RESHAPING.itemId()).put("partsCost", "lots")), ItemCraftingCosts::load);
 
         assertEquals(55, Nanoswarm.CORRUPTION.feedstockCost());
-        assertEquals(20, Nanoswarm.RESHAPING.feedstockCost());
+        assertEquals(reshapingDefault, Nanoswarm.RESHAPING.feedstockCost());
     }
 
     @Test

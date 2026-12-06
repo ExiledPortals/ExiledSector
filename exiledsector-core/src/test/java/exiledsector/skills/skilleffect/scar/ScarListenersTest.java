@@ -17,14 +17,21 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import exiledsector.skills.skilleffect.EngineArcs;
 import exiledsector.skills.skilleffect.HitMix;
+import exiledsector.skills.skilleffect.weapon.TargetDamageBonusListener;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
 import java.util.Random;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -105,23 +112,12 @@ class ScarListenersTest {
     }
 
     @Test
-    void ordinaryShotsAndHitsOnOtherShipsKeepTheirDamage() {
+    void ordinaryShotsKeepTheirDamage() {
         ShipAPI owner = owner(MineDamageTakenListener.REDUCTION_PERCENT_KEY, 25f);
         MineDamageTakenListener listener = new MineDamageTakenListener(owner);
         DamageAPI hit = damage(DamageType.HIGH_EXPLOSIVE);
 
         assertNull(listener.modifyDamageTaken(shot("heavymauler"), owner, hit, new Vector2f(), false));
-        assertNull(listener.modifyDamageTaken(mine(), ship("other", 1), hit, new Vector2f(), false));
-        verify(hit.getModifier(), never()).modifyMult(anyString(), anyFloat());
-    }
-
-    @Test
-    void noReductionMagnitudeLeavesMineHitsAlone() {
-        ShipAPI owner = owner(MineDamageTakenListener.REDUCTION_PERCENT_KEY, 0f);
-        MineDamageTakenListener listener = new MineDamageTakenListener(owner);
-        DamageAPI hit = damage(DamageType.HIGH_EXPLOSIVE);
-
-        assertNull(listener.modifyDamageTaken(mine(), owner, hit, new Vector2f(), false));
         verify(hit.getModifier(), never()).modifyMult(anyString(), anyFloat());
     }
 
@@ -156,42 +152,53 @@ class ScarListenersTest {
         verify(hit.getModifier(), never()).modifyMult(anyString(), anyFloat());
     }
 
-    @Test
-    void thePlayerFlagshipTakesBonusDamageButOtherShipsDoNot() {
-        PlayerFlagshipDamageListener listener = new PlayerFlagshipDamageListener(owner(PlayerFlagshipDamageListener.DAMAGE_PERCENT_KEY, 20f));
-        ShipAPI flagship = ship("flagship", 0);
-        PersonAPI player = mock(PersonAPI.class);
-        when(player.isPlayer()).thenReturn(true);
-        when(flagship.getCaptain()).thenReturn(player);
-        ShipAPI escort = ship("escort", 0);
-        when(escort.getCaptain()).thenReturn(mock(PersonAPI.class));
-        DamageAPI flagshipHit = damage(DamageType.KINETIC);
-        DamageAPI escortHit = damage(DamageType.KINETIC);
+    private static ShipAPI captainedBy(String id, boolean player) {
+        ShipAPI ship = ship(id, 0);
+        PersonAPI captain = mock(PersonAPI.class);
+        when(captain.isPlayer()).thenReturn(player);
+        when(ship.getCaptain()).thenReturn(captain);
+        return ship;
+    }
 
-        String modId = listener.modifyDamageDealt(null, flagship, flagshipHit, new Vector2f(), false);
+    static Stream<Arguments> targetDamageBonuses() {
+        return Stream.of(
+                Arguments.of("the player flagship",
+                        (Function<Float, TargetDamageBonusListener>) percent -> new PlayerFlagshipDamageListener(
+                                owner(PlayerFlagshipDamageListener.DAMAGE_PERCENT_KEY, percent)),
+                        (Supplier<ShipAPI>) () -> captainedBy("flagship", true), (Supplier<ShipAPI>) () -> captainedBy("escort", false)),
+                Arguments.of("d-modded ships",
+                        (Function<Float, TargetDamageBonusListener>) percent -> new DModdedShipDamageListener(
+                                owner(DModdedShipDamageListener.DAMAGE_PERCENT_KEY, percent)),
+                        (Supplier<ShipAPI>) () -> ship("scarred", 0, "heavyarmor", "degraded_engines"),
+                        (Supplier<ShipAPI>) () -> ship("pristine", 0, "heavyarmor")));
+    }
 
-        assertEquals("exiledSector_scarPlayerFlagshipDamage_boss", modId);
-        verify(flagshipHit.getModifier()).modifyPercent(modId, 20f);
-        assertNull(listener.modifyDamageDealt(null, escort, escortHit, new Vector2f(), false));
-        verify(escortHit.getModifier(), never()).modifyPercent(anyString(), anyFloat());
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("targetDamageBonuses")
+    void onlyQualifyingTargetsTakeBonusDamage(String targets, Function<Float, TargetDamageBonusListener> listenerWith,
+                                              Supplier<ShipAPI> qualifying, Supplier<ShipAPI> notQualifying) {
+        TargetDamageBonusListener listener = listenerWith.apply(20f);
+        DamageAPI qualifyingHit = damage(DamageType.KINETIC);
+        DamageAPI otherHit = damage(DamageType.KINETIC);
+
+        String modId = listener.modifyDamageDealt(null, qualifying.get(), qualifyingHit, new Vector2f(), false);
+
+        verify(qualifyingHit.getModifier()).modifyPercent(modId, 20f);
+        assertNull(listener.modifyDamageDealt(null, notQualifying.get(), otherHit, new Vector2f(), false));
+        verify(otherHit.getModifier(), never()).modifyPercent(anyString(), anyFloat());
     }
 
     @Test
-    void dModdedTargetsTakeBonusDamageAndAreCheckedOnce() {
+    void eachTargetsDModsAreCheckedOnlyOnce() {
         DModdedShipDamageListener listener = new DModdedShipDamageListener(owner(DModdedShipDamageListener.DAMAGE_PERCENT_KEY, 10f));
         ShipAPI scarred = ship("scarred", 0, "heavyarmor", "degraded_engines");
-        ShipAPI pristine = ship("pristine", 0, "heavyarmor");
-        DamageAPI firstHit = damage(DamageType.KINETIC);
         DamageAPI secondHit = damage(DamageType.KINETIC);
 
-        String modId = listener.modifyDamageDealt(null, scarred, firstHit, new Vector2f(), false);
+        String modId = listener.modifyDamageDealt(null, scarred, damage(DamageType.KINETIC), new Vector2f(), false);
         listener.modifyDamageDealt(null, scarred, secondHit, new Vector2f(), true);
 
-        assertEquals("exiledSector_scarDModdedShipDamage_boss", modId);
-        verify(firstHit.getModifier()).modifyPercent(modId, 10f);
         verify(secondHit.getModifier()).modifyPercent(modId, 10f);
         verify(scarred.getVariant(), times(1)).getHullMods();
-        assertNull(listener.modifyDamageDealt(null, pristine, damage(DamageType.KINETIC), new Vector2f(), false));
     }
 
     @Test

@@ -19,6 +19,10 @@ class StarChartSettingsTest {
         game.luna().set(setting.fieldId(), entries);
     }
 
+    private static int defaultEntries(int groupIndex) {
+        return StarChartSettings.ENTRIES.get(groupIndex).defaultEntries();
+    }
+
     @Test
     void starChartsAreOnUnlessSwitchedOff() {
         StarChartSettings.reloadSettings();
@@ -30,14 +34,17 @@ class StarChartSettingsTest {
     }
 
     @Test
-    void eachTierGroupHasItsOwnEntriesDefaultingToSixThreeAndOne() {
-        assertEquals(6, StarChartSettings.wormholeEntries(1));
-        assertEquals(6, StarChartSettings.wormholeEntries(5));
-        assertEquals(3, StarChartSettings.wormholeEntries(6));
-        assertEquals(3, StarChartSettings.wormholeEntries(10));
-        assertEquals(1, StarChartSettings.wormholeEntries(11));
-        assertEquals(1, StarChartSettings.wormholeEntries(StarChart.HIGHEST_TIER));
-        assertEquals(6, StarChartSettings.wormholeEntries(TierRange.NO_TIER), "a tierless open counts as the lowest tier");
+    void eachTierGroupHasItsOwnEntriesDefaultingToItsGroupsDefault() {
+        int low = defaultEntries(0);
+        int mid = defaultEntries(1);
+        int high = defaultEntries(2);
+        assertEquals(low, StarChartSettings.wormholeEntries(1));
+        assertEquals(low, StarChartSettings.wormholeEntries(5));
+        assertEquals(mid, StarChartSettings.wormholeEntries(6));
+        assertEquals(mid, StarChartSettings.wormholeEntries(10));
+        assertEquals(high, StarChartSettings.wormholeEntries(11));
+        assertEquals(high, StarChartSettings.wormholeEntries(StarChart.HIGHEST_TIER));
+        assertEquals(low, StarChartSettings.wormholeEntries(TierRange.NO_TIER), "a tierless open counts as the lowest tier");
     }
 
     @Test
@@ -45,7 +52,7 @@ class StarChartSettingsTest {
         configure(StarChartSettings.entriesFor(7), 4);
 
         assertEquals(4, StarChartSettings.wormholeEntries(7));
-        assertEquals(6, StarChartSettings.wormholeEntries(2));
+        assertEquals(defaultEntries(0), StarChartSettings.wormholeEntries(2));
     }
 
     @Test
@@ -59,8 +66,8 @@ class StarChartSettingsTest {
     }
 
     @Test
-    void readsTheFleetLimitWithinItsRangeAndDefaultsToFourteen() {
-        assertEquals(14, StarChartSettings.fleetLimit());
+    void readsTheFleetLimitWithinItsRangeAndDefaultsToItsDefault() {
+        assertEquals(StarChartSettings.DEFAULT_FLEET_LIMIT, StarChartSettings.fleetLimit());
 
         game.luna().set(StarChartSettings.FLEET_LIMIT_FIELD_ID, 4);
         assertEquals(4, StarChartSettings.fleetLimit());

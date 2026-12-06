@@ -58,6 +58,10 @@ class RiftStrikeTooltipTableTest {
         return TestMember.member().variant(variant).stats(stats).build();
     }
 
+    private static String riftDamage(WeaponSpecAPI spec, float increasedRiftDamagePercent) {
+        return String.valueOf(Math.round(RiftStrike.riftDamage(spec, increasedRiftDamagePercent)));
+    }
+
     private static List<List<String>> cells(TooltipTable table) {
         return table.rows().stream().map(TooltipTable.Row::cells).toList();
     }
@@ -65,31 +69,35 @@ class RiftStrikeTooltipTableTest {
     @Test
     void listsEachFittedRiftWeaponOnceWithItsRiftDamageIncludingIncreases() {
         WeaponSpecAPI pulse = weapon("pulselaser", "Pulse Laser", WeaponType.ENERGY, false, 100f);
-        FleetMemberAPI member = member(20f, false, pulse, weapon("heavyblaster", "Heavy Blaster", WeaponType.ENERGY, false, 500f), pulse,
-                weapon("ioncannon", "Ion Cannon", WeaponType.ENERGY, false, 25f), weapon("tachyonlance", "Tachyon Lance", WeaponType.ENERGY, true, 0f),
+        WeaponSpecAPI blaster = weapon("heavyblaster", "Heavy Blaster", WeaponType.ENERGY, false, 500f);
+        WeaponSpecAPI ion = weapon("ioncannon", "Ion Cannon", WeaponType.ENERGY, false, 25f);
+        FleetMemberAPI member = member(20f, false, pulse, blaster, pulse, ion, weapon("tachyonlance", "Tachyon Lance", WeaponType.ENERGY, true, 0f),
                 weapon("heavymauler", "Heavy Mauler", WeaponType.BALLISTIC, false, 200f));
 
         List<TooltipTable> tables = RiftStrikeTooltipTable.forType(RIFT_HARMONICS, member);
 
         assertEquals(1, tables.size());
-        assertEquals(List.of(List.of("Heavy Blaster", "300"), List.of("Pulse Laser", "60"), List.of("Ion Cannon", "36")), cells(tables.get(0)));
+        assertEquals(List.of(List.of("Heavy Blaster", riftDamage(blaster, 20f)), List.of("Pulse Laser", riftDamage(pulse, 20f)),
+                List.of("Ion Cannon", riftDamage(ion, 20f))), cells(tables.get(0)));
     }
 
     @Test
     void ballisticWeaponsAreListedWhileTheyCountAsEnergy() {
-        FleetMemberAPI member = member(0f, true, weapon("heavymauler", "Heavy Mauler", WeaponType.BALLISTIC, false, 200f));
+        WeaponSpecAPI mauler = weapon("heavymauler", "Heavy Mauler", WeaponType.BALLISTIC, false, 200f);
+        FleetMemberAPI member = member(0f, true, mauler);
 
-        assertEquals(List.of(List.of("Heavy Mauler", "100")), cells(RiftStrikeTooltipTable.forType(RIFT_HARMONICS, member).get(0)));
+        assertEquals(List.of(List.of("Heavy Mauler", riftDamage(mauler, 0f))), cells(RiftStrikeTooltipTable.forType(RIFT_HARMONICS, member).get(0)));
     }
 
     @Test
     void beamWeaponsAreListedWithTheirDamagePerSecondWhileBeamsTriggerRifts() {
         WeaponSpecAPI lance = weapon("tachyonlance", "Tachyon Lance", WeaponType.ENERGY, true, 0f);
         when(lance.getDerivedStats().getDps()).thenReturn(400f);
-        FleetMemberAPI member = member(0f, false, lance, weapon("pulselaser", "Pulse Laser", WeaponType.ENERGY, false, 100f));
+        WeaponSpecAPI pulse = weapon("pulselaser", "Pulse Laser", WeaponType.ENERGY, false, 100f);
+        FleetMemberAPI member = member(0f, false, lance, pulse);
         member.getStats().getDynamic().getMod(RiftStrike.BEAM_CHANCE_PERCENT_KEY).modifyFlat("test", 30f);
 
-        assertEquals(List.of(List.of("Tachyon Lance", "200"), List.of("Pulse Laser", "50")),
+        assertEquals(List.of(List.of("Tachyon Lance", riftDamage(lance, 0f)), List.of("Pulse Laser", riftDamage(pulse, 0f))),
                 cells(RiftStrikeTooltipTable.forType(RIFT_HARMONICS, member).get(0)));
     }
 

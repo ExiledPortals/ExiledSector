@@ -3,9 +3,13 @@ package exiledsector.harness;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -16,68 +20,202 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HarnessScenarioTest {
 
-    @Test
-    void everyKnownStepParsesIntoItsStepInOrder() throws JSONException {
-        HarnessScenario scenario = parse("""
-                {"steps": [
-                  {"step": "wait", "frames": 5, "seconds": 1.5},
-                  {"step": "mark", "text": "before"},
-                  {"step": "openAtlas"},
-                  {"step": "openAtlasTree"},
-                  {"step": "openSkillTree", "ship": "2"},
-                  {"step": "closeScreen"},
-                  {"step": "zoom", "to": 0.25},
-                  {"step": "screenshot", "name": "atlas tree"},
-                  {"step": "expectScreen", "name": "atlasTree"},
-                  {"step": "expectNoErrors"},
-                  {"step": "ignoreErrorsSoFar"},
-                  {"step": "expectLog", "contains": "[perf]"}
-                ]}""");
+    static Stream<Arguments> parsedSteps() {
+        return Stream.of(
+                Arguments.of("{\"step\": \"wait\", \"frames\": 5, \"seconds\": 1.5}", "wait 5 frames and 1.5 s"),
+                Arguments.of("{\"step\": \"mark\", \"text\": \"before\"}", "mark before"),
+                Arguments.of("{\"step\": \"openAtlas\"}", "openAtlas"),
+                Arguments.of("{\"step\": \"openAtlasTree\"}", "openAtlasTree"),
+                Arguments.of("{\"step\": \"openSkillTree\", \"ship\": \"2\"}", "openSkillTree 2"),
+                Arguments.of("{\"step\": \"closeScreen\"}", "closeScreen"),
+                Arguments.of("{\"step\": \"zoom\", \"to\": 0.25}", "zoom 0.25"),
+                Arguments.of("{\"step\": \"screenshot\", \"name\": \"atlas tree\"}", "screenshot atlas_tree"),
+                Arguments.of("{\"step\": \"expectScreen\", \"name\": \"atlasTree\"}", "expectScreen AtlasTreeScreen"),
+                Arguments.of("{\"step\": \"expectNoErrors\"}", "expectNoErrors"),
+                Arguments.of("{\"step\": \"ignoreErrorsSoFar\"}", "ignoreErrorsSoFar"),
+                Arguments.of("{\"step\": \"expectLog\", \"contains\": \"[perf]\"}", "expectLog \"[perf]\""),
+                Arguments.of("{\"step\": \"simulate\"}", "simulate flagship"),
+                Arguments.of("{\"step\": \"spawn\", \"variant\": \"hound_Standard\"}", "spawn 1 hound_Standard for the enemy side"),
+                Arguments.of("{\"step\": \"spawn\", \"variant\": \"wolf_CS\", \"side\": \"ally\", \"count\": 2, \"distance\": 800}", "spawn 2 wolf_CS for the player side"),
+                Arguments.of("{\"step\": \"autopilot\"}", "autopilot on"),
+                Arguments.of("{\"step\": \"speed\", \"mult\": 3}", "speed x3.0"),
+                Arguments.of("{\"step\": \"recordStats\"}", "recordStats player as stats_player"),
+                Arguments.of("{\"step\": \"recordStats\", \"ship\": \"enemy\", \"name\": \"target\"}", "recordStats enemy as target"),
+                Arguments.of("{\"step\": \"recordDamage\", \"seconds\": 10, \"untilNoEnemies\": true}", "recordDamage damage for 10.0 combat s or until no enemies are left"),
+                Arguments.of("{\"step\": \"endSimulation\"}", "endSimulation"),
+                Arguments.of("{\"step\": \"addShip\", \"variant\": \"astral_Elite\", \"name\": \"ISS Aldebaran Rising\", \"weapons\": {\"WS 001\": \"harpoon\"}, \"wings\": [\"dagger_wing\"], \"hullMods\": [\"eccm\"], \"flagship\": true, \"replaceFleet\": true}", "addShip 1 astral_Elite as ISS Aldebaran Rising (flagship)"),
+                Arguments.of("{\"step\": \"levelShip\", \"ship\": \"0\", \"level\": 15}", "levelShip 0 to 15"),
+                Arguments.of("{\"step\": \"buildTree\", \"root\": \"root_midline\", \"goals\": [\"expanded_deck_crew\", \"armor\"]}", "buildTree from root_midline toward 2 goals"),
+                Arguments.of("{\"step\": \"readyFleet\"}", "readyFleet"),
+                Arguments.of("{\"step\": \"readyFleet\", \"clearCargo\": true}", "readyFleet with cleared cargo"),
+                Arguments.of("{\"step\": \"clearFleets\"}", "clearFleets"),
+                Arguments.of("{\"step\": \"clearFleets\", \"radius\": 2000}", "clearFleets within 2000"),
+                Arguments.of("{\"step\": \"addItem\", \"item\": \"armor_plate\"}", "addItem armor_plate"),
+                Arguments.of("{\"step\": \"addItem\", \"item\": \"star_chart\", \"count\": 3, \"seed\": 7, \"modifiers\": 4}", "addItem star_chart x3 with 4 modifiers"),
+                Arguments.of("{\"step\": \"addSpecial\", \"item\": \"exiledSector_reforge_cipher\"}", "addSpecial exiledSector_reforge_cipher x1"),
+                Arguments.of("{\"step\": \"addSpecial\", \"item\": \"exiledSector_augmentation_nanoswarm\", \"count\": 5}", "addSpecial exiledSector_augmentation_nanoswarm x5"),
+                Arguments.of("{\"step\": \"growAtlas\", \"systems\": 40, \"identifyOfficers\": true}", "growAtlas by 40 systems at tier 1, identifying every officer"),
+                Arguments.of("{\"step\": \"growAtlas\", \"tier\": 3}", "growAtlas by 0 systems at tier 3"),
+                Arguments.of("{\"step\": \"visitColony\"}", "visitColony"),
+                Arguments.of("{\"step\": \"visitNearest\", \"type\": \"equipment_cache\"}", "visitNearest entity:equipment_cache"),
+                Arguments.of("{\"step\": \"console\", \"command\": \"  ExiledSectorShowcaseLoot   spawn \"}", "console ExiledSectorShowcaseLoot spawn"),
+                Arguments.of("{\"step\": \"console\", \"command\": \"ExiledSectorShowcaseLoot\"}", "console ExiledSectorShowcaseLoot"),
+                Arguments.of("{\"step\": \"aimAtlas\"}", "aimAtlas at the frontier"),
+                Arguments.of("{\"step\": \"officerTurns\", \"turns\": 3, \"moves\": 3, \"skirmish\": true}", "officerTurns 3, the last moving at least 3 officers, ending with a declared skirmish"),
+                Arguments.of("{\"step\": \"officerTurns\"}", "officerTurns 1"),
+                Arguments.of("{\"step\": \"dressOfficers\", \"scars\": [3, 5], \"rewards\": 4}", "dressOfficers with 3-5 scars and 4 rewards"),
+                Arguments.of("{\"step\": \"dumpUi\"}", "dumpUi"),
+                Arguments.of("{\"step\": \"moveFleet\", \"to\": \"picketGap:outside\", \"teleport\": true}", "moveFleet to picketGap:outside"),
+                Arguments.of("{\"step\": \"moveFleet\", \"to\": \"entity:exiledSector_chart_listening_post\", \"slow\": true, \"seconds\": 4, \"arrive\": false}", "moveFleet flying to entity:exiledSector_chart_listening_post for 4.0 s"),
+                Arguments.of("{\"step\": \"transponder\", \"on\": false}", "transponder off"),
+                Arguments.of("{\"step\": \"destroyFleet\", \"target\": \"fleet:Supply Convoy\"}", "destroyFleet fleet:Supply Convoy"),
+                Arguments.of("{\"step\": \"surveyPlanets\"}", "surveyPlanets"),
+                Arguments.of("{\"step\": \"closeDialog\"}", "closeDialog"),
+                Arguments.of("{\"step\": \"campaignZoom\"}", "campaignZoom to the farthest"),
+                Arguments.of("{\"step\": \"campaignZoom\", \"to\": 1.5}", "campaignZoom to 1.5"),
+                Arguments.of("{\"step\": \"openCoreTab\", \"tab\": \"outposts\"}", "openCoreTab outposts"),
+                Arguments.of("{\"step\": \"visitNearest\", \"target\": \"boltHole\"}", "visitNearest boltHole"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"fleet:Supply Convoy\"}", "moveMouse to fleet:Supply Convoy over 0.0 s"),
+                Arguments.of("{\"step\": \"openRuleDialog\", \"trigger\": \"SierraConvOpen\"}", "openRuleDialog SierraConvOpen"),
+                Arguments.of("{\"step\": \"setMemory\", \"key\": \"$global.sotf_timeWithSierra\", \"value\": 200}", "setMemory $sotf_timeWithSierra = 200.0"),
+                Arguments.of("{\"step\": \"setMemory\", \"key\": \"$global.exiledSector_sierraTinkeredPledge\", \"value\": false}", "setMemory $exiledSector_sierraTinkeredPledge = false"),
+                Arguments.of("{\"step\": \"openRefit\", \"ship\": \"ISS Tereshkova III\"}", "openRefit ISS Tereshkova III"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"skillTreeButton\", \"seconds\": 0.8}", "moveMouse to skillTreeButton over 0.8 s"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"node:root_high_tech\"}", "moveMouse to node:root_high_tech over 0.0 s"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"1250, 420.5\", \"seconds\": 1}", "moveMouse to 1250, 420.5 over 1.0 s"),
+                Arguments.of("{\"step\": \"click\"}", "click"),
+                Arguments.of("{\"step\": \"click\", \"ctrl\": true}", "ctrl-click"),
+                Arguments.of("{\"step\": \"click\", \"button\": \"right\"}", "click right"),
+                Arguments.of("{\"step\": \"click\", \"ctrl\": true, \"shift\": true}", "ctrl-shift-click"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"item:wormhole_anchor_hegemony\"}", "moveMouse to item:wormhole_anchor_hegemony over 0.0 s"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"hullItemsButton\"}", "moveMouse to hullItemsButton over 0.0 s"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"section:armor_plating\"}", "moveMouse to section:armor_plating over 0.0 s"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"schematic:standard\"}", "moveMouse to schematic:standard over 0.0 s"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"button:Apply\"}", "moveMouse to button:Apply over 0.0 s"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"panel:IconTileCell#2\"}", "moveMouse to panel:IconTileCell#2 over 0.0 s"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"atlasSystem:1\"}", "moveMouse to atlasSystem:1 over 0.0 s"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"atlasTerritory:3\"}", "moveMouse to atlasTerritory:3 over 0.0 s"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"officer:2\"}", "moveMouse to officer:2 over 0.0 s"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"battleMark:1\"}", "moveMouse to battleMark:1 over 0.0 s"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"atlasNode:12\"}", "moveMouse to atlasNode:12 over 0.0 s"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"volume:melodic\"}", "moveMouse to volume:melodic over 0.0 s"),
+                Arguments.of("{\"step\": \"drag\", \"to\": \"300,500\", \"seconds\": 1.5}", "drag to 300,500 over 1.5 s"),
+                Arguments.of("{\"step\": \"drag\", \"to\": \"centre\", \"button\": \"right\"}", "right-drag to centre over 0.0 s"),
+                Arguments.of("{\"step\": \"scroll\", \"notches\": 12, \"seconds\": 3}", "scroll out 12 notches over 3.0 s"),
+                Arguments.of("{\"step\": \"scroll\", \"direction\": \"in\"}", "scroll in 1 notches over 0.0 s"),
+                Arguments.of("{\"step\": \"expectPhased\"}", "expectPhased player phased for 2.0 s"),
+                Arguments.of("{\"step\": \"expectPhased\", \"ship\": \"afflictor\", \"phased\": false, \"seconds\": 1}", "expectPhased afflictor not phased for 1.0 s"),
+                Arguments.of("{\"step\": \"foundColony\", \"nearHypershunt\": true, \"industries\": [\"exiledSector_phase_displacement_gate\"], \"supply\": {\"volatiles\": 10}}", "foundColony size 4 near a hypershunt"),
+                Arguments.of("{\"step\": \"foundColony\", \"size\": 6}", "foundColony size 6"),
+                Arguments.of("{\"step\": \"addCargo\", \"commodity\": \"fuel\", \"amount\": 1500}", "addCargo 1500 fuel"),
+                Arguments.of("{\"step\": \"openChart\"}", "openChart seed 1"),
+                Arguments.of("{\"step\": \"openChart\", \"seed\": 7}", "openChart seed 7"),
+                Arguments.of("{\"step\": \"lockPhasePlanet\"}", "lockPhasePlanet"),
+                Arguments.of("{\"step\": \"defeatChartBoss\"}", "defeatChartBoss"),
+                Arguments.of("{\"step\": \"leaveChart\"}", "leaveChart"),
+                Arguments.of("{\"step\": \"passDays\", \"days\": 60}", "passDays 60.0 at x50"),
+                Arguments.of("{\"step\": \"passDays\", \"days\": 2.5, \"speed\": 10}", "passDays 2.5 at x10"),
+                Arguments.of("{\"step\": \"expectPhasePull\"}", "expectPhasePull phasePull"),
+                Arguments.of("{\"step\": \"expectPhasePull\", \"name\": \"halfway\"}", "expectPhasePull halfway"),
+                Arguments.of("{\"step\": \"expectPhasedPlanet\"}", "expectPhasedPlanet"),
+                Arguments.of("{\"step\": \"openSkillTree\"}", "openSkillTree " + OpenSkillTreeStep.FLAGSHIP),
+                Arguments.of("{\"step\": \"addShip\", \"variant\": \"sotf_pledge_Base\", \"name\": \"Voidwretch\", \"captain\": \"sotf_sierra\"}", "addShip 1 sotf_pledge_Base as Voidwretch captained by sotf_sierra"),
+                Arguments.of("{\"step\": \"key\", \"key\": \"f1\"}", "key F1")
+        );
+    }
 
-        List<String> names = scenario.steps().stream().map(HarnessStep::name).toList();
-        assertEquals(List.of("wait 5 frames and 1.5 s", "mark before", "openAtlas", "openAtlasTree", "openSkillTree 2", "closeScreen", "zoom 0.25",
-                "screenshot atlas_tree", "expectScreen AtlasTreeScreen", "expectNoErrors", "ignoreErrorsSoFar", "expectLog \"[perf]\""), names);
-        assertTrue(scenario.quitWhenDone());
-        assertEquals(HarnessScenario.DEFAULT_LOG_WAIT_SECONDS + HarnessStep.DEFAULT_TIMEOUT_SECONDS, scenario.steps().get(11).timeoutSeconds());
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("parsedSteps")
+    void aStepParsesIntoItsName(String stepJson, String expectedName) throws JSONException {
+        assertEquals(expectedName, step(stepJson).name());
+    }
+
+    static Stream<Arguments> rejectedSteps() {
+        return Stream.of(
+                Arguments.of("{\"step\": \"spawn\", \"variant\": \"x\", \"side\": \"neutral\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"spawn\", \"variant\": \"x\", \"count\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"speed\", \"mult\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"spawn\"}", JSONException.class),
+                Arguments.of("{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 2, \"flagship\": true}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 2, \"captain\": \"c\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"addShip\", \"variant\": \"x\", \"flagship\": true, \"captain\": \"c\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"levelShip\", \"level\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"buildTree\", \"root\": \"r\", \"goals\": []}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"buildTree\", \"root\": \"r\", \"goals\": [\"g\"], \"nodes\": -1}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"addItem\", \"item\": \" \"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"addSchematic\", \"tier\": \"golden\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"addSchematic\", \"tier\": \"standard\", \"count\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"readyFleet\", \"suppliesShare\": 2}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"clearFleets\", \"radius\": -1}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"addItem\", \"item\": \"star_chart\", \"modifiers\": -2}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"addItem\", \"item\": \"star_chart\", \"count\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"addSpecial\", \"item\": \" \"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"addSpecial\", \"item\": \"exiledSector_reforge_cipher\", \"count\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"growAtlas\", \"systems\": -1}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"visitNearest\", \"type\": \" \"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"console\", \"command\": \" \"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"growAtlas\", \"tier\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"officerTurns\", \"turns\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"officerTurns\", \"moves\": -1}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"dressOfficers\", \"scars\": [5, 3], \"rewards\": 3}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"dressOfficers\", \"scars\": [3], \"rewards\": 3}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"moveFleet\", \"to\": \"somewhere\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"moveFleet\", \"to\": \"fleet: \"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"moveFleet\", \"to\": \"boltHole\", \"distance\": -1}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"destroyFleet\", \"target\": \"entity:cargo_pods\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"visitNearest\", \"target\": \"nowhere\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"campaignZoom\", \"to\": -1}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"openCoreTab\", \"tab\": \"command\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"openRuleDialog\", \"trigger\": \" \"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"setMemory\", \"key\": \"$player.flag\", \"value\": true}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"setMemory\", \"key\": \"$global.flag\", \"value\": [1]}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"somewhere\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"12,ab\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"schematic:golden\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"button:\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"panel:IconTileCell#0\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"atlasSystem:0\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"atlasTerritory:x\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"officer:0\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"battleMark:\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"atlasNode:first\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"volume:\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"centre\", \"seconds\": -1}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"scroll\", \"direction\": \"up\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"scroll\", \"notches\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"click\", \"button\": \"middle\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"key\", \"key\": \"F13\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"key\", \"key\": \"ctrl\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"expectPhased\", \"seconds\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"foundColony\", \"size\": 2}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"passDays\", \"days\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"passDays\"}", JSONException.class),
+                Arguments.of("{\"step\": \"zoom\"}", JSONException.class),
+                Arguments.of("{\"wait\": 3}", JSONException.class),
+                Arguments.of("{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 0}", IllegalArgumentException.class)
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("rejectedSteps")
+    void anImpossibleStepIsRejected(String stepJson, Class<? extends Exception> expected) {
+        assertThrows(expected, () -> step(stepJson));
     }
 
     @Test
-    void simulatorStepsParseWithTheirDefaults() throws JSONException {
-        HarnessScenario scenario = parse("""
-                {"steps": [
-                  {"step": "simulate"},
-                  {"step": "spawn", "variant": "hound_Standard"},
-                  {"step": "spawn", "variant": "wolf_CS", "side": "ally", "count": 2, "distance": 800},
-                  {"step": "autopilot"},
-                  {"step": "speed", "mult": 3},
-                  {"step": "recordStats"},
-                  {"step": "recordStats", "ship": "enemy", "name": "target"},
-                  {"step": "recordDamage", "seconds": 10, "untilNoEnemies": true},
-                  {"step": "endSimulation"}
-                ]}""");
-
-        List<String> names = scenario.steps().stream().map(HarnessStep::name).toList();
-        assertEquals(List.of("simulate flagship", "spawn 1 hound_Standard for the enemy side", "spawn 2 wolf_CS for the player side", "autopilot on",
-                "speed x3.0", "recordStats player as stats_player", "recordStats enemy as target",
-                "recordDamage damage for 10.0 combat s or until no enemies are left", "endSimulation"), names);
-        assertEquals(SimulateStep.TIMEOUT_SECONDS, scenario.steps().get(0).timeoutSeconds());
-        assertEquals(10f * 2f + HarnessStep.DEFAULT_TIMEOUT_SECONDS, scenario.steps().get(7).timeoutSeconds());
+    void aScenarioQuitsWhenDoneUnlessToldToStayOpen() throws JSONException {
+        assertTrue(parse("{\"steps\": []}").quitWhenDone());
+        assertFalse(parse("{\"quitWhenDone\": false, \"steps\": []}").quitWhenDone());
     }
 
     @Test
-    void simulatorStepsRejectImpossibleSettings() {
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"spawn\", \"variant\": \"x\", \"side\": \"neutral\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"spawn\", \"variant\": \"x\", \"count\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"speed\", \"mult\": 0}]}"));
-        assertThrows(JSONException.class, () -> parse("{\"steps\": [{\"step\": \"spawn\"}]}"));
-    }
-
-    @Test
-    void openSkillTreeDefaultsToTheFlagshipAndTheRunCanStayOpen() throws JSONException {
-        HarnessScenario scenario = parse("{\"quitWhenDone\": false, \"steps\": [{\"step\": \"openSkillTree\"}]}");
-
-        assertEquals("openSkillTree " + OpenSkillTreeStep.FLAGSHIP, scenario.steps().get(0).name());
-        assertFalse(scenario.quitWhenDone());
+    void longStepsWaitLongerThanTheDefaultTimeout() throws JSONException {
+        assertEquals(HarnessScenario.DEFAULT_LOG_WAIT_SECONDS + HarnessStep.DEFAULT_TIMEOUT_SECONDS,
+                step("{\"step\": \"expectLog\", \"contains\": \"[perf]\"}").timeoutSeconds());
+        assertEquals(SimulateStep.TIMEOUT_SECONDS, step("{\"step\": \"simulate\"}").timeoutSeconds());
+        assertEquals(10f * 2f + HarnessStep.DEFAULT_TIMEOUT_SECONDS,
+                step("{\"step\": \"recordDamage\", \"seconds\": 10, \"untilNoEnemies\": true}").timeoutSeconds());
+        assertTrue(step("{\"step\": \"passDays\", \"days\": 60}").timeoutSeconds() > HarnessStep.DEFAULT_TIMEOUT_SECONDS);
     }
 
     @Test
@@ -92,22 +230,7 @@ class HarnessScenarioTest {
     }
 
     @Test
-    void fleetSetupStepsParseTheirLoadoutsAndDefaults() throws JSONException {
-        HarnessScenario scenario = parse("""
-                {"steps": [
-                  {"step": "addShip", "variant": "astral_Elite", "name": "ISS Aldebaran Rising", "weapons": {"WS 001": "harpoon"},
-                   "wings": ["dagger_wing"], "hullMods": ["eccm"], "flagship": true, "replaceFleet": true},
-                  {"step": "levelShip", "ship": "0", "level": 15},
-                  {"step": "buildTree", "root": "root_midline", "goals": ["expanded_deck_crew", "armor"]},
-                  {"step": "readyFleet"},
-                  {"step": "readyFleet", "clearCargo": true},
-                  {"step": "clearFleets"},
-                  {"step": "clearFleets", "radius": 2000}
-                ]}""");
-
-        List<String> names = scenario.steps().stream().map(HarnessStep::name).toList();
-        assertEquals(List.of("addShip 1 astral_Elite as ISS Aldebaran Rising (flagship)", "levelShip 0 to 15", "buildTree from root_midline toward 2 goals",
-                "readyFleet", "readyFleet with cleared cargo", "clearFleets", "clearFleets within 2000"), names);
+    void addShipLoadoutsParseTheirFittingAndDefaults() throws JSONException {
         AddShipStep.Fitting fitting = new AddShipStep.Fitting(true, Map.of("WS 001", "harpoon"), List.of("dagger_wing"), List.of("eccm"), 44, 0);
         assertEquals(new AddShipStep.Loadout("ISS Aldebaran Rising", fitting, true, true, null), AddShipStep.Loadout.parse(new JSONObject("""
                 {"name": "ISS Aldebaran Rising", "strip": true, "weapons": {"WS 001": "harpoon"}, "wings": ["dagger_wing"], "hullMods": ["eccm"],
@@ -115,60 +238,9 @@ class HarnessScenarioTest {
         AddShipStep.Fitting stock = new AddShipStep.Fitting(false, Map.of(), List.of(), List.of(), null, null);
         assertEquals(new AddShipStep.Loadout(null, stock, false, false, null), AddShipStep.Loadout.parse(new JSONObject("{}")));
         assertEquals("sotf_sierra", AddShipStep.Loadout.parse(new JSONObject("{\"captain\": \"sotf_sierra\"}")).captainId());
-        assertEquals("addShip 1 sotf_pledge_Base as Voidwretch captained by sotf_sierra", parse(
-                "{\"steps\": [{\"step\": \"addShip\", \"variant\": \"sotf_pledge_Base\", \"name\": \"Voidwretch\", \"captain\": \"sotf_sierra\"}]}")
-                .steps().get(0).name());
         assertFalse(stock.customisesVariant());
         assertTrue(AddShipStep.Fitting.parse(new JSONObject("{\"strip\": true}")).customisesVariant());
         assertTrue(AddShipStep.Fitting.parse(new JSONObject("{\"vents\": 0}")).customisesVariant());
-    }
-
-    @Test
-    void fleetSetupStepsRejectImpossibleSettings() {
-        assertThrows(IllegalArgumentException.class,
-                () -> parse("{\"steps\": [{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 2, \"flagship\": true}]}"));
-        assertThrows(IllegalArgumentException.class,
-                () -> parse("{\"steps\": [{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 2, \"captain\": \"c\"}]}"));
-        assertThrows(IllegalArgumentException.class,
-                () -> parse("{\"steps\": [{\"step\": \"addShip\", \"variant\": \"x\", \"flagship\": true, \"captain\": \"c\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"levelShip\", \"level\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"buildTree\", \"root\": \"r\", \"goals\": []}]}"));
-        assertThrows(IllegalArgumentException.class,
-                () -> parse("{\"steps\": [{\"step\": \"buildTree\", \"root\": \"r\", \"goals\": [\"g\"], \"nodes\": -1}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"addItem\", \"item\": \" \"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"addSchematic\", \"tier\": \"golden\"}]}"));
-        assertThrows(IllegalArgumentException.class,
-                () -> parse("{\"steps\": [{\"step\": \"addSchematic\", \"tier\": \"standard\", \"count\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"readyFleet\", \"suppliesShare\": 2}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"clearFleets\", \"radius\": -1}]}"));
-    }
-
-    @Test
-    void showcaseSetupStepsParseTheirOptionsAndDefaults() throws JSONException {
-        HarnessScenario scenario = parse("""
-                {"steps": [
-                  {"step": "addItem", "item": "armor_plate"},
-                  {"step": "addItem", "item": "star_chart", "count": 3, "seed": 7, "modifiers": 4},
-                  {"step": "addSpecial", "item": "exiledSector_reforge_cipher"},
-                  {"step": "addSpecial", "item": "exiledSector_augmentation_nanoswarm", "count": 5},
-                  {"step": "growAtlas", "systems": 40, "identifyOfficers": true},
-                  {"step": "growAtlas", "tier": 3},
-                  {"step": "visitColony"},
-                  {"step": "visitNearest", "type": "equipment_cache"},
-                  {"step": "console", "command": "  ExiledSectorShowcaseLoot   spawn "},
-                  {"step": "console", "command": "ExiledSectorShowcaseLoot"},
-                  {"step": "aimAtlas"},
-                  {"step": "officerTurns", "turns": 3, "moves": 3, "skirmish": true},
-                  {"step": "officerTurns"},
-                  {"step": "dressOfficers", "scars": [3, 5], "rewards": 4},
-                  {"step": "dumpUi"}
-                ]}""");
-
-        List<String> names = scenario.steps().stream().map(HarnessStep::name).toList();
-        assertEquals(List.of("addItem armor_plate", "addItem star_chart x3 with 4 modifiers", "addSpecial exiledSector_reforge_cipher x1",
-                "addSpecial exiledSector_augmentation_nanoswarm x5", "growAtlas by 40 systems at tier 1, identifying every officer", "growAtlas by 0 systems at tier 3",
-                "visitColony", "visitNearest entity:equipment_cache", "console ExiledSectorShowcaseLoot spawn", "console ExiledSectorShowcaseLoot", "aimAtlas at the frontier",
-                "officerTurns 3, the last moving at least 3 officers, ending with a declared skirmish", "officerTurns 1", "dressOfficers with 3-5 scars and 4 rewards", "dumpUi"), names);
     }
 
     @Test
@@ -183,160 +255,13 @@ class HarnessScenarioTest {
     }
 
     @Test
-    void showcaseSetupStepsRejectImpossibleSettings() {
-        assertThrows(IllegalArgumentException.class,
-                () -> parse("{\"steps\": [{\"step\": \"addItem\", \"item\": \"star_chart\", \"modifiers\": -2}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"addItem\", \"item\": \"star_chart\", \"count\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"addSpecial\", \"item\": \" \"}]}"));
-        assertThrows(IllegalArgumentException.class,
-                () -> parse("{\"steps\": [{\"step\": \"addSpecial\", \"item\": \"exiledSector_reforge_cipher\", \"count\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"growAtlas\", \"systems\": -1}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"visitNearest\", \"type\": \" \"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"console\", \"command\": \" \"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"growAtlas\", \"tier\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"officerTurns\", \"turns\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"officerTurns\", \"moves\": -1}]}"));
-        assertThrows(IllegalArgumentException.class,
-                () -> parse("{\"steps\": [{\"step\": \"dressOfficers\", \"scars\": [5, 3], \"rewards\": 3}]}"));
-        assertThrows(IllegalArgumentException.class,
-                () -> parse("{\"steps\": [{\"step\": \"dressOfficers\", \"scars\": [3], \"rewards\": 3}]}"));
-    }
-
-    @Test
-    void campaignMovementStepsParseTheirTargets() throws JSONException {
-        HarnessScenario scenario = parse("""
-                {"steps": [
-                  {"step": "moveFleet", "to": "picketGap:outside", "teleport": true},
-                  {"step": "moveFleet", "to": "entity:exiledSector_chart_listening_post", "slow": true, "seconds": 4, "arrive": false},
-                  {"step": "transponder", "on": false},
-                  {"step": "destroyFleet", "target": "fleet:Supply Convoy"},
-                  {"step": "surveyPlanets"},
-                  {"step": "closeDialog"},
-                  {"step": "campaignZoom"},
-                  {"step": "campaignZoom", "to": 1.5},
-                  {"step": "openCoreTab", "tab": "outposts"},
-                  {"step": "visitNearest", "target": "boltHole"},
-                  {"step": "moveMouse", "to": "fleet:Supply Convoy"}
-                ]}""");
-
-        List<String> names = scenario.steps().stream().map(HarnessStep::name).toList();
-        assertEquals(List.of("moveFleet to picketGap:outside", "moveFleet flying to entity:exiledSector_chart_listening_post for 4.0 s", "transponder off",
-                "destroyFleet fleet:Supply Convoy", "surveyPlanets", "closeDialog", "campaignZoom to the farthest", "campaignZoom to 1.5", "openCoreTab outposts", "visitNearest boltHole", "moveMouse to fleet:Supply Convoy over 0.0 s"), names);
-    }
-
-    @Test
-    void ruleDialogStepsParseTheirTriggerKeyAndValue() throws JSONException {
-        HarnessScenario scenario = parse("""
-                {"steps": [
-                  {"step": "openRuleDialog", "trigger": "SierraConvOpen"},
-                  {"step": "setMemory", "key": "$global.sotf_timeWithSierra", "value": 200},
-                  {"step": "setMemory", "key": "$global.exiledSector_sierraTinkeredPledge", "value": false}
-                ]}""");
-
-        List<String> names = scenario.steps().stream().map(HarnessStep::name).toList();
-        assertEquals(List.of("openRuleDialog SierraConvOpen", "setMemory $sotf_timeWithSierra = 200.0", "setMemory $exiledSector_sierraTinkeredPledge = false"), names);
-    }
-
-    @Test
-    void ruleDialogStepsRejectMissingTriggersAndNonGlobalKeys() {
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"openRuleDialog\", \"trigger\": \" \"}]}"));
-        assertThrows(IllegalArgumentException.class,
-                () -> parse("{\"steps\": [{\"step\": \"setMemory\", \"key\": \"$player.flag\", \"value\": true}]}"));
-        assertThrows(IllegalArgumentException.class,
-                () -> parse("{\"steps\": [{\"step\": \"setMemory\", \"key\": \"$global.flag\", \"value\": [1]}]}"));
-    }
-
-    @Test
     void dialogOptionNumbersAreIgnoredWhenMatchingButtonText() {
         assertEquals("Anything on your mind?", ScreenTargets.unnumbered("2. Anything on your mind?"));
         assertEquals("Close", ScreenTargets.unnumbered("Close"));
     }
 
     @Test
-    void campaignMovementStepsRejectUnknownTargets() {
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveFleet\", \"to\": \"somewhere\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveFleet\", \"to\": \"fleet: \"}]}"));
-        assertThrows(IllegalArgumentException.class,
-                () -> parse("{\"steps\": [{\"step\": \"moveFleet\", \"to\": \"boltHole\", \"distance\": -1}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"destroyFleet\", \"target\": \"entity:cargo_pods\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"visitNearest\", \"target\": \"nowhere\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"campaignZoom\", \"to\": -1}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"openCoreTab\", \"tab\": \"command\"}]}"));
-    }
-
-    @Test
-    void mouseStepsParseTheirTargetsAndDefaults() throws JSONException {
-        HarnessScenario scenario = parse("""
-                {"steps": [
-                  {"step": "openRefit", "ship": "ISS Tereshkova III"},
-                  {"step": "moveMouse", "to": "skillTreeButton", "seconds": 0.8},
-                  {"step": "moveMouse", "to": "node:root_high_tech"},
-                  {"step": "moveMouse", "to": "1250, 420.5", "seconds": 1},
-                  {"step": "click"},
-                  {"step": "click", "ctrl": true},
-                  {"step": "click", "button": "right"},
-                  {"step": "click", "ctrl": true, "shift": true},
-                  {"step": "moveMouse", "to": "item:wormhole_anchor_hegemony"},
-                  {"step": "moveMouse", "to": "hullItemsButton"},
-                  {"step": "moveMouse", "to": "section:armor_plating"},
-                  {"step": "moveMouse", "to": "schematic:standard"},
-                  {"step": "moveMouse", "to": "button:Apply"},
-                  {"step": "moveMouse", "to": "panel:IconTileCell#2"},
-                  {"step": "moveMouse", "to": "atlasSystem:1"},
-                  {"step": "moveMouse", "to": "atlasTerritory:3"},
-                  {"step": "moveMouse", "to": "officer:2"},
-                  {"step": "moveMouse", "to": "battleMark:1"},
-                  {"step": "moveMouse", "to": "atlasNode:12"},
-                  {"step": "moveMouse", "to": "volume:melodic"},
-                  {"step": "drag", "to": "300,500", "seconds": 1.5},
-                  {"step": "drag", "to": "centre", "button": "right"},
-                  {"step": "scroll", "notches": 12, "seconds": 3},
-                  {"step": "scroll", "direction": "in"}
-                ]}""");
-
-        List<String> names = scenario.steps().stream().map(HarnessStep::name).toList();
-        assertEquals(List.of("openRefit ISS Tereshkova III", "moveMouse to skillTreeButton over 0.8 s", "moveMouse to node:root_high_tech over 0.0 s",
-                "moveMouse to 1250, 420.5 over 1.0 s", "click", "ctrl-click", "click right", "ctrl-shift-click",
-                "moveMouse to item:wormhole_anchor_hegemony over 0.0 s", "moveMouse to hullItemsButton over 0.0 s",
-                "moveMouse to section:armor_plating over 0.0 s", "moveMouse to schematic:standard over 0.0 s", "moveMouse to button:Apply over 0.0 s",
-                "moveMouse to panel:IconTileCell#2 over 0.0 s", "moveMouse to atlasSystem:1 over 0.0 s", "moveMouse to atlasTerritory:3 over 0.0 s", "moveMouse to officer:2 over 0.0 s", "moveMouse to battleMark:1 over 0.0 s", "moveMouse to atlasNode:12 over 0.0 s", "moveMouse to volume:melodic over 0.0 s", "drag to 300,500 over 1.5 s", "right-drag to centre over 0.0 s","scroll out 12 notches over 3.0 s", "scroll in 1 notches over 0.0 s"), names);
-    }
-
-    @Test
-    void mouseStepsRejectUnknownTargetsAndDirections() {
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"somewhere\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"12,ab\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"schematic:golden\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"button:\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"panel:IconTileCell#0\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"atlasSystem:0\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"atlasTerritory:x\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"officer:0\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"battleMark:\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"atlasNode:first\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"volume:\"}]}"));
-        assertThrows(IllegalArgumentException.class,
-                () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"centre\", \"seconds\": -1}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"scroll\", \"direction\": \"up\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"scroll\", \"notches\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"click\", \"button\": \"middle\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"key\", \"key\": \"F13\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"key\", \"key\": \"ctrl\"}]}"));
-    }
-
-    @Test
-    void expectPhasedNamesItsShipStateAndWindow() throws JSONException {
-        HarnessScenario scenario = parse("""
-                {"steps": [{"step": "expectPhased"}, {"step": "expectPhased", "ship": "afflictor", "phased": false, "seconds": 1}]}""");
-
-        assertEquals(List.of("expectPhased player phased for 2.0 s", "expectPhased afflictor not phased for 1.0 s"),
-                scenario.steps().stream().map(HarnessStep::name).toList());
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"expectPhased\", \"seconds\": 0}]}"));
-    }
-
-    @Test
-    void keyStepsNameFunctionKeysLettersAndNamedKeys() throws JSONException {
-        assertEquals("key F1", parse("{\"steps\": [{\"step\": \"key\", \"key\": \"f1\"}]}").steps().get(0).name());
+    void keyStepsMapFunctionKeysLettersAndNamedKeysToKeyCodes() {
         assertEquals(112, KeyStep.keyCode("F1"));
         assertEquals(123, KeyStep.keyCode("F12"));
         assertEquals(65, KeyStep.keyCode("A"));
@@ -362,35 +287,6 @@ class HarnessScenarioTest {
         assertEquals(new NewGameSetup(NewGameSetup.DEFAULT_CHOICES, NewGameSetup.DEFAULT_CHARACTER_NAME), newGame.newGame());
         assertNull(loadSave.newGame());
         assertThrows(IllegalArgumentException.class, () -> parse("{\"newGame\": {\"choices\": []}, \"steps\": []}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 0}]}"));
-    }
-
-    @Test
-    void thePhasePullStepsParseWithTheirDefaults() throws JSONException {
-        HarnessScenario scenario = parse("""
-                {"steps": [
-                  {"step": "foundColony", "nearHypershunt": true, "industries": ["exiledSector_phase_displacement_gate"], "supply": {"volatiles": 10}},
-                  {"step": "foundColony", "size": 6},
-                  {"step": "addCargo", "commodity": "fuel", "amount": 1500},
-                  {"step": "openChart"},
-                  {"step": "openChart", "seed": 7},
-                  {"step": "lockPhasePlanet"},
-                  {"step": "defeatChartBoss"},
-                  {"step": "leaveChart"},
-                  {"step": "passDays", "days": 60},
-                  {"step": "passDays", "days": 2.5, "speed": 10},
-                  {"step": "expectPhasePull"},
-                  {"step": "expectPhasePull", "name": "halfway"},
-                  {"step": "expectPhasedPlanet"}
-                ]}""");
-
-        assertEquals(List.of("foundColony size 4 near a hypershunt", "foundColony size 6", "addCargo 1500 fuel", "openChart seed 1", "openChart seed 7", "lockPhasePlanet",
-                "defeatChartBoss", "leaveChart", "passDays 60.0 at x50", "passDays 2.5 at x10", "expectPhasePull phasePull", "expectPhasePull halfway",
-                "expectPhasedPlanet"), scenario.steps().stream().map(HarnessStep::name).toList());
-        assertTrue(scenario.steps().get(8).timeoutSeconds() > HarnessStep.DEFAULT_TIMEOUT_SECONDS);
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"foundColony\", \"size\": 2}]}"));
-        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"passDays\", \"days\": 0}]}"));
-        assertThrows(JSONException.class, () -> parse("{\"steps\": [{\"step\": \"passDays\"}]}"));
     }
 
     @Test
@@ -400,12 +296,6 @@ class HarnessScenarioTest {
 
         assertTrue(thrown.getMessage().contains("openEverything"));
         assertTrue(thrown.getMessage().contains(HarnessScenario.KNOWN_STEPS));
-    }
-
-    @Test
-    void aStepMissingItsRequiredFieldIsRejected() {
-        assertThrows(JSONException.class, () -> parse("{\"steps\": [{\"step\": \"zoom\"}]}"));
-        assertThrows(JSONException.class, () -> parse("{\"steps\": [{\"wait\": 3}]}"));
     }
 
     @Test
@@ -420,6 +310,10 @@ class HarnessScenarioTest {
 
         assertInstanceOf(ErrorCheckStep.class, scenario.steps().get(1));
         assertTrue(afterIgnoring.passed(), afterIgnoring.detail());
+    }
+
+    private static HarnessStep step(String stepJson) throws JSONException {
+        return parse("{\"steps\": [" + stepJson + "]}").steps().get(0);
     }
 
     private static HarnessScenario parse(String scenarioText) throws JSONException {

@@ -1,8 +1,13 @@
 package exiledsector.ui.decoration;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Random;
+import java.util.function.DoubleUnaryOperator;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,23 +16,35 @@ class CommandPulseTest {
 
     private static final float DELTA = 0.001f;
 
-    @Test
-    void aPulseSweepsOutOverItsSweepThenWaitsForTheNextOne() {
+    static Stream<Arguments> sweepsThenWaits() {
+        AtlasShipGroup.SensorPing ping = new AtlasShipGroup.SensorPing(6f, 0f);
+        AtlasShipGroup.SensorPing phasedPing = new AtlasShipGroup.SensorPing(6f, 2f);
         CommandPulse pulse = new CommandPulse(8f, 2f, 0f, 1, 100f, 0.6f);
-
-        assertEquals(0f, pulse.ringProgressAt(0, 0f), DELTA);
-        assertEquals(0.5f, pulse.ringProgressAt(0, 1f), DELTA);
-        assertEquals(-1f, pulse.ringProgressAt(0, 2.5f), DELTA);
-        assertEquals(0.25f, pulse.ringProgressAt(0, 8.5f), DELTA);
+        CommandPulse phasedPulse = new CommandPulse(8f, 2f, 3f, 1, 100f, 0.6f);
+        DoubleUnaryOperator pingProgress = seconds -> ping.progressAt((float) seconds);
+        DoubleUnaryOperator phasedPingProgress = seconds -> phasedPing.progressAt((float) seconds);
+        DoubleUnaryOperator pulseProgress = seconds -> pulse.ringProgressAt(0, (float) seconds);
+        DoubleUnaryOperator phasedPulseProgress = seconds -> phasedPulse.ringProgressAt(0, (float) seconds);
+        return Stream.of(
+                Arguments.of("a ping starts its sweep", pingProgress, 0f, 0f),
+                Arguments.of("a ping is halfway out", pingProgress, AtlasShipGroup.PING_SECONDS / 2f, 0.5f),
+                Arguments.of("a ping waits after its sweep", pingProgress, AtlasShipGroup.PING_SECONDS + 0.1f, -1f),
+                Arguments.of("a ping sweeps again next interval", pingProgress, 6f + AtlasShipGroup.PING_SECONDS / 2f, 0.5f),
+                Arguments.of("a phased ping fires at its phase", phasedPingProgress, 4f, 0f),
+                Arguments.of("a phased ping waits at the start", phasedPingProgress, 0f, -1f),
+                Arguments.of("a pulse starts its sweep", pulseProgress, 0f, 0f),
+                Arguments.of("a pulse is halfway out", pulseProgress, 1f, 0.5f),
+                Arguments.of("a pulse waits after its sweep", pulseProgress, 2.5f, -1f),
+                Arguments.of("a pulse sweeps again next interval", pulseProgress, 8.5f, 0.25f),
+                Arguments.of("a phased pulse fires at its phase", phasedPulseProgress, 5f, 0f),
+                Arguments.of("a phased pulse waits at the start", phasedPulseProgress, 0f, -1f),
+                Arguments.of("a phased pulse fires before the clock starts", phasedPulseProgress, -2f, 0.5f));
     }
 
-    @Test
-    void itsPhaseShiftsWhenItFiresEvenBeforeTheClockStarts() {
-        CommandPulse pulse = new CommandPulse(8f, 2f, 3f, 1, 100f, 0.6f);
-
-        assertEquals(0f, pulse.ringProgressAt(0, 5f), DELTA);
-        assertEquals(-1f, pulse.ringProgressAt(0, 0f), DELTA);
-        assertEquals(0.5f, pulse.ringProgressAt(0, -2f), DELTA);
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("sweepsThenWaits")
+    void pingsAndPulsesSweepOutThenWaitForTheirNextBeat(String label, DoubleUnaryOperator progress, float seconds, float expected) {
+        assertEquals(expected, progress.applyAsDouble(seconds), DELTA);
     }
 
     @Test

@@ -44,9 +44,9 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-final class EditorVocabulary {
+public final class EditorVocabulary {
 
-    static final Path FILE = Path.of("tools/editor_vocabulary.json");
+    public static final Path FILE = Path.of("tools/editor_vocabulary.json");
     private static final List<String> GATE_TAGS = List.of("gate_singularity_defeated", "gate_pascal_visited", "gate_existential_threat_defeated",
             "gate_ancient_prototype_found", "gate_frozen_heart_visited", "gate_remnant_fought", "gate_omega_found",
             "gate_blood_trail_defeated", "gate_frost_fire_defeated", "gate_last_strive_completed", "gate_mothership_defeated",
@@ -57,7 +57,7 @@ final class EditorVocabulary {
     private EditorVocabulary() {
     }
 
-    static String generate() {
+    public static String generate() {
         StringBuilder json = new StringBuilder("{\n");
         json.append("  \"effects\": [\n");
         List<String> effectLines = new ArrayList<>();

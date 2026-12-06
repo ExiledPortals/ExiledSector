@@ -15,8 +15,8 @@ import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.TestTrees;
+import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.npc.build.NpcTreeRoots;
-import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,12 +29,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SkillTreeGrantedNodeEffectsTest {
 
-    private static final String FREEBOOTERS_CHARGE = "freebooters_charge_1";
+    private static final String GRANTED_NODE = "granted_charge_1";
     private static final String MOD_ID_PREFIX = "test_grant_";
 
     @BeforeEach
-    void setUp() throws Exception {
-        RealSkillData.load();
+    void setUp() {
+        TestTrees.node(GRANTED_NODE, TestTrees.registered(TestTrees.type("granted_charge", "Granted Charge", SkillTier.NOTABLE)
+                .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f),
+                        new SkillTypeEffect(DefenseSkillEffect.RECOVERED_HULL_AND_CR_FLAT, 10f)))
+                .flavour("A granted charge.").build()));
     }
 
     private static ShipVariantAPI destroyer() {
@@ -48,7 +51,7 @@ class SkillTreeGrantedNodeEffectsTest {
 
     private static void registerGrant(String nodeId, List<String> exclusiveTypeIds) {
         SkillType type = TestTrees.registered(TestTrees.type(nodeId + "_type", nodeId, SkillTier.NOTABLE)
-                .effects(SkillTree.get(FREEBOOTERS_CHARGE).getType().getEffects()).exclusiveSkillTypeIds(exclusiveTypeIds).build());
+                .effects(SkillTree.get(GRANTED_NODE).getType().getEffects()).exclusiveSkillTypeIds(exclusiveTypeIds).build());
         TestTrees.node(nodeId, type);
     }
 
@@ -60,28 +63,28 @@ class SkillTreeGrantedNodeEffectsTest {
 
     @Test
     void aShipWithoutATreeGetsTheNodesOwnEffectsUnscaled() {
-        List<EffectContribution> contributions = grantTo(new ShipSkillData(), FREEBOOTERS_CHARGE);
+        List<EffectContribution> contributions = grantTo(new ShipSkillData(), GRANTED_NODE);
 
         assertEquals(1, contributions.size());
         EffectContribution contribution = contributions.get(0);
-        List<SkillTypeEffect> expected = SkillTree.get(FREEBOOTERS_CHARGE).getType().effectsFor(HullSize.DESTROYER).stream()
+        List<SkillTypeEffect> expected = SkillTree.get(GRANTED_NODE).getType().effectsFor(HullSize.DESTROYER).stream()
                 .filter(effect -> effect.effect().appliesToNpcShips()).toList();
         assertEquals(expected, contribution.effects());
-        assertEquals(MOD_ID_PREFIX + FREEBOOTERS_CHARGE + "_", contribution.modIdPrefix());
-        assertEquals(new GrantedNodeOrigin(FREEBOOTERS_CHARGE), contribution.origin());
+        assertEquals(MOD_ID_PREFIX + GRANTED_NODE + "_", contribution.modIdPrefix());
+        assertEquals(new GrantedNodeOrigin(GRANTED_NODE), contribution.origin());
         assertEquals(false, contribution.bonusScaled());
     }
 
     @Test
     void aTreeThatAlreadyHoldsTheNodeAppliesItItself() {
-        assertTrue(grantTo(npcTreeHolding(FREEBOOTERS_CHARGE), FREEBOOTERS_CHARGE).isEmpty());
+        assertTrue(grantTo(npcTreeHolding(GRANTED_NODE), GRANTED_NODE).isEmpty());
     }
 
     @Test
     void withTheSkillTreeSwitchedOffOnlyTheEffectsFlowThrough() {
         SkillTreeSetting.setEnabledForTests(false);
 
-        assertEquals(1, grantTo(npcTreeHolding(FREEBOOTERS_CHARGE), FREEBOOTERS_CHARGE).size());
+        assertEquals(1, grantTo(npcTreeHolding(GRANTED_NODE), GRANTED_NODE).size());
     }
 
     @Test
@@ -91,8 +94,8 @@ class SkillTreeGrantedNodeEffectsTest {
 
     @Test
     void theDescriptionListsTheNodesEffectsThenItsFlavour() {
-        List<StyledText> lines = SkillTreeGrantedNodeEffects.INSTANCE.descriptionLines(FREEBOOTERS_CHARGE);
-        SkillType type = SkillTree.get(FREEBOOTERS_CHARGE).getType();
+        List<StyledText> lines = SkillTreeGrantedNodeEffects.INSTANCE.descriptionLines(GRANTED_NODE);
+        SkillType type = SkillTree.get(GRANTED_NODE).getType();
 
         assertEquals(SkillNode.describeMechanics(type, null).all().size() + 1, lines.size());
         assertEquals(StyledText.styled(type.getFlavourText(), Style.MUTED), lines.get(lines.size() - 1));

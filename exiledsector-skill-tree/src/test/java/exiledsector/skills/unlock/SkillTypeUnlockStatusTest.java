@@ -16,8 +16,13 @@ import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -65,22 +70,6 @@ class SkillTypeUnlockStatusTest {
     }
 
     @Test
-    void isLockedWhenPlayerDoesNotKnowTheHullModBlueprint() {
-        SkillType type = typeWithConditions(UnlockCondition.blueprint(BlueprintCategory.HULLMOD, "escort_package"));
-        when(playerCharacter.knowsHullMod("escort_package")).thenReturn(false);
-
-        assertTrue(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
-    }
-
-    @Test
-    void isUnlockedWhenPlayerKnowsTheHullModBlueprint() {
-        SkillType type = typeWithConditions(UnlockCondition.blueprint(BlueprintCategory.HULLMOD, "escort_package"));
-        when(playerCharacter.knowsHullMod("escort_package")).thenReturn(true);
-
-        assertFalse(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
-    }
-
-    @Test
     void aNodeBlueprintLocksTheNodeUntilThePlayerLearnsIt() {
         SkillType type = typeWithConditions(UnlockCondition.blueprint(BlueprintCategory.NODE, "rationing"));
 
@@ -119,20 +108,28 @@ class SkillTypeUnlockStatusTest {
         when(mod.getFlatBonus()).thenReturn(flatBonus);
     }
 
-    @Test
-    void characterStatConditionUnlocksWhenTheStatIsActive() {
-        SkillType type = typeWithConditions(UnlockCondition.characterStat("has_neural_link"));
-        stubCharacterStat("has_neural_link", 1f);
-
-        assertFalse(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
+    static Stream<Arguments> conditionKinds() {
+        BiConsumer<SkillTypeUnlockStatusTest, Boolean> knowsBlueprint =
+                (test, satisfied) -> when(test.playerCharacter.knowsHullMod("escort_package")).thenReturn(satisfied);
+        BiConsumer<SkillTypeUnlockStatusTest, Boolean> hasStat = (test, satisfied) -> test.stubCharacterStat("has_neural_link", satisfied ? 1f : 0f);
+        BiConsumer<SkillTypeUnlockStatusTest, Boolean> hasFlag = (test, satisfied) -> test.game.memory().set("$playerCanUseGates", satisfied);
+        return Stream.of(
+                Arguments.of("hull mod blueprint known", UnlockCondition.blueprint(BlueprintCategory.HULLMOD, "escort_package"), knowsBlueprint, true),
+                Arguments.of("hull mod blueprint unknown", UnlockCondition.blueprint(BlueprintCategory.HULLMOD, "escort_package"), knowsBlueprint, false),
+                Arguments.of("character stat active", UnlockCondition.characterStat("has_neural_link"), hasStat, true),
+                Arguments.of("character stat inactive", UnlockCondition.characterStat("has_neural_link"), hasStat, false),
+                Arguments.of("memory flag set", UnlockCondition.memoryFlag("$playerCanUseGates"), hasFlag, true),
+                Arguments.of("memory flag unset", UnlockCondition.memoryFlag("$playerCanUseGates"), hasFlag, false));
     }
 
-    @Test
-    void characterStatConditionStaysLockedWhenTheStatIsInactive() {
-        SkillType type = typeWithConditions(UnlockCondition.characterStat("has_neural_link"));
-        stubCharacterStat("has_neural_link", 0f);
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("conditionKinds")
+    void aConditionUnlocksTheNodeOnlyWhileItIsSatisfied(String caseName, UnlockCondition condition,
+                                                        BiConsumer<SkillTypeUnlockStatusTest, Boolean> satisfy, boolean satisfied) {
+        SkillType type = typeWithConditions(condition);
+        satisfy.accept(this, satisfied);
 
-        assertTrue(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
+        assertEquals(!satisfied, SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
     }
 
     @Test
@@ -142,22 +139,6 @@ class SkillTypeUnlockStatusTest {
         assertTrue(SkillTypeUnlockStatus.isLocked(type, dataAtLevel(2)));
         assertFalse(SkillTypeUnlockStatus.isLocked(type, dataAtLevel(3)));
         assertFalse(SkillTypeUnlockStatus.isLocked(type, dataAtLevel(4)));
-    }
-
-    @Test
-    void memoryFlagUnlocksWhenTheSectorMemoryFlagIsSet() {
-        SkillType type = typeWithConditions(UnlockCondition.memoryFlag("$playerCanUseGates"));
-        game.memory().set("$playerCanUseGates", true);
-
-        assertFalse(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
-    }
-
-    @Test
-    void memoryFlagStaysLockedWhenTheSectorMemoryFlagIsUnset() {
-        SkillType type = typeWithConditions(UnlockCondition.memoryFlag("$playerCanUseGates"));
-        game.memory().set("$playerCanUseGates", false);
-
-        assertTrue(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
     }
 
     @Test

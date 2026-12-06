@@ -48,10 +48,10 @@ class GatewayTierLimitTest {
     }
 
     @Test
-    void theBuiltGatewayRaisesTheLimitFromFiveToTenToEveryTier() {
+    void eachBuiltGatewayUpgradeRaisesTheLimitUpToEveryTier() {
         try (MockedStatic<VaultsOfKnowledgeCompat> ignored = vaults(true)) {
-            assertEquals(5, GatewayTierLimit.maxTier(sectorWithGateway(WormholeGateway.INDUSTRY_ID)));
-            assertEquals(10, GatewayTierLimit.maxTier(sectorWithGateway(WormholeGateway.ARRAY_INDUSTRY_ID)));
+            assertEquals(GatewayTierLimit.BASE_MAX_TIER, GatewayTierLimit.maxTier(sectorWithGateway(WormholeGateway.INDUSTRY_ID)));
+            assertEquals(GatewayTierLimit.ARRAY_MAX_TIER, GatewayTierLimit.maxTier(sectorWithGateway(WormholeGateway.ARRAY_INDUSTRY_ID)));
             assertEquals(ChartTiers.HIGHEST_TIER, GatewayTierLimit.maxTier(sectorWithGateway(WormholeGateway.NEXUS_INDUSTRY_ID)));
         }
     }

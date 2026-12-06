@@ -27,7 +27,6 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -41,12 +40,6 @@ class ChartCampaignPluginTest {
         when(entity.hasTag(ChartIds.ENTITY_TAG)).thenReturn(true);
         when(entity.hasTag(roleTag)).thenReturn(true);
         return entity;
-    }
-
-    @Test
-    void isTransientSoItIsNeverSaved() {
-        assertTrue(new ChartCampaignPlugin().isTransient());
-        assertEquals(ChartCampaignPlugin.ID, new ChartCampaignPlugin().getId());
     }
 
     @Test

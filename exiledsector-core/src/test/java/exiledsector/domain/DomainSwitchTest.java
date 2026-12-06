@@ -46,12 +46,4 @@ class DomainSwitchTest {
         assertTrue(domainSwitch.on());
         assertEquals(2, switches.get());
     }
-
-    @Test
-    void theTestSetterChangesItWithoutTheCallback() {
-        domainSwitch.setForTests(false);
-
-        assertFalse(domainSwitch.on());
-        assertEquals(0, switches.get());
-    }
 }

@@ -39,14 +39,6 @@ class AuraDescriptionTest {
     }
 
     @Test
-    void theRangeShownIncludesAuraRange() {
-        String line = describe(AuraSkillEffect.RATE_OF_FIRE_AURA_MULT, new SkillTypeEffect(AuraSkillEffect.RATE_OF_FIRE_AURA_MULT, 10f),
-                new SkillTypeEffect(AuraSkillEffect.AURA_AREA_OF_EFFECT_PERCENT, 25f));
-
-        assertTrue(line.contains("within " + Math.round(RateOfFireAuraField.RANGE * 1.25f) + " su"), line);
-    }
-
-    @Test
     void auxiliaryScreenAddsItsFlatRangeBeforeAuraRange() {
         String line = describe(AuraSkillEffect.SMALLER_ALLY_DAMAGE_TAKEN_MULT, new SkillTypeEffect(AuraSkillEffect.SMALLER_ALLY_DAMAGE_TAKEN_MULT, 10f),
                 new SkillTypeEffect(AuraSkillEffect.SMALLER_ALLY_DAMAGE_TAKEN_RANGE_FLAT, 400f), new SkillTypeEffect(AuraSkillEffect.AURA_AREA_OF_EFFECT_PERCENT, 50f));

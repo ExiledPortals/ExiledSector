@@ -131,20 +131,16 @@ class SeraphimListenerTest {
     }
 
     @Test
-    void theEngineWideRouterSendsEachHitToTheShipThatDealtItIncludingItsDrones() {
+    void hitsDealtByTheSeraphsDronesCountAsItsOwn() {
         CombatRouting routing = combatRouting(GameState.COMBAT);
         ShipAPI hunter = seraphHuntingShip(500f);
         new SeraphHuntingListener(hunter);
-        ShipAPI enemy = ship("enemy", 1, Map.of());
         ShipAPI drone = ship("drone", 0, Map.of());
         DealtDamage.creditDroneTo(drone, hunter);
 
-        routing.router().reportDamageApplied(ship("bystander", 0, Map.of()), enemy, hit(0f, 1000f));
-        assertEquals(500f, hunter.getHitpoints(), 0.001f);
+        routing.router().reportDamageApplied(drone, ship("enemy", 1, Map.of()), hit(0f, 500f));
 
-        routing.router().reportDamageApplied(hunter, enemy, hit(0f, 1000f));
-        routing.router().reportDamageApplied(drone, enemy, hit(0f, 500f));
-        assertEquals(650f, hunter.getHitpoints(), 0.001f);
+        assertEquals(550f, hunter.getHitpoints(), 0.001f);
     }
 
     @Test

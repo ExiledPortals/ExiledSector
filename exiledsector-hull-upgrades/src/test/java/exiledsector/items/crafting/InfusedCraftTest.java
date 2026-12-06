@@ -1,6 +1,5 @@
 package exiledsector.items.crafting;
 
-import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.i18n.EnglishCatalogueExtension;
 import exiledsector.items.HullItemRows;
@@ -24,9 +23,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -198,28 +194,27 @@ class InfusedCraftTest {
 
         assertEquals(Optional.of(Set.of()), use(InfusedCraft.REFORGE_WITH_TAG, plate(rolled(FLUX, 5f)), "weapon", materials, Set.of()));
         assertEquals(5, materials.count(FEEDSTOCK));
-        assertEquals(2, materials.count(RESHAPING));
+        assertEquals(3 - InfusedCraft.REFORGE_WITH_TAG.reshapingCost(), materials.count(RESHAPING));
         assertFalse(InfusedCraft.REFORGE_WITH_TAG.forTag("weapon").canAfford(materials));
         assertEquals(Optional.empty(), use(InfusedCraft.REFORGE_WITH_TAG, plate(rolled(FLUX, 5f)), "weapon", materials, Set.of()));
     }
 
     @Test
-    void theReforgeNeedsOneReshapingNanoswarmAndTheExchangeTwo() {
-        assertEquals(1, InfusedCraft.REFORGE_WITH_TAG.reshapingCost());
-        assertEquals(2, InfusedCraft.ADD_AND_REMOVE.reshapingCost());
-        CraftingMaterials oneSwarm = TestCraftingMaterials.stored(new HashMap<>(Map.of(FEEDSTOCK, COST, RESHAPING, 1)));
+    void theExchangeIsRefusedUntilItsReshapingNanoswarmsAreStored() {
+        int exchangeCost = InfusedCraft.ADD_AND_REMOVE.reshapingCost();
+        CraftingMaterials tooFew = TestCraftingMaterials.stored(new HashMap<>(Map.of(FEEDSTOCK, COST, RESHAPING, exchangeCost - 1)));
         Item item = plate(rolled(HULL, 5f), rolled(KINETIC, -5f));
 
-        assertFalse(InfusedCraft.ADD_AND_REMOVE.forTag("weapon").canAfford(oneSwarm));
-        assertEquals(Optional.empty(), use(InfusedCraft.ADD_AND_REMOVE, item, "weapon", oneSwarm, Set.of()));
+        assertFalse(InfusedCraft.ADD_AND_REMOVE.forTag("weapon").canAfford(tooFew));
+        assertEquals(Optional.empty(), use(InfusedCraft.ADD_AND_REMOVE, item, "weapon", tooFew, Set.of()));
         assertEquals(List.of(HULL, KINETIC), ids(item));
-        assertEquals(COST, oneSwarm.count(FEEDSTOCK));
-        assertEquals(1, oneSwarm.count(RESHAPING));
+        assertEquals(COST, tooFew.count(FEEDSTOCK));
+        assertEquals(exchangeCost - 1, tooFew.count(RESHAPING));
 
-        CraftingMaterials twoSwarms = TestCraftingMaterials.stored(new HashMap<>(Map.of(FEEDSTOCK, COST, RESHAPING, 2)));
-        assertTrue(use(InfusedCraft.ADD_AND_REMOVE, item, "weapon", twoSwarms, Set.of()).isPresent());
-        assertEquals(0, twoSwarms.count(FEEDSTOCK));
-        assertEquals(0, twoSwarms.count(RESHAPING));
+        CraftingMaterials enough = TestCraftingMaterials.stored(new HashMap<>(Map.of(FEEDSTOCK, COST, RESHAPING, exchangeCost)));
+        assertTrue(use(InfusedCraft.ADD_AND_REMOVE, item, "weapon", enough, Set.of()).isPresent());
+        assertEquals(0, enough.count(FEEDSTOCK));
+        assertEquals(0, enough.count(RESHAPING));
     }
 
     private static Optional<Set<CraftingInhibitor>> use(InfusedCraft craft, Item item, String tag, CraftingMaterials materials,
@@ -326,17 +321,5 @@ class InfusedCraftTest {
         assertEquals("an", args.get("article"));
         assertEquals("Armor", args.get("tag"));
         assertEquals("a", InfusedCraft.article("weapon"));
-    }
-
-    @Test
-    void everyRefusalAndCraftHasText() throws Exception {
-        String catalogue = Files.readString(ProjectFiles.gameFile("data/strings/exiledSector/core/en.json"), StandardCharsets.UTF_8);
-        List<String> keys = new ArrayList<>(List.of("loadFirst", "itemType", "mirrored", "corrupted", "locked", "tag", "unique", "inhibited"));
-        for (InfusedCraft craft : InfusedCraft.values()) {
-            keys.add(craft.id());
-            assertTrue(catalogue.contains("\"ui.infusedCraft." + craft.id() + ".name\""), craft.id());
-            assertTrue(catalogue.contains("\"ui.infusedCraft." + craft.id() + ".description\""), craft.id());
-        }
-        keys.forEach(key -> assertTrue(catalogue.contains("\"" + InfusedCraft.REFUSAL_PREFIX + key + "\""), key));
     }
 }

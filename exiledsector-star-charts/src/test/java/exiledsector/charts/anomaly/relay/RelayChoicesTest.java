@@ -16,6 +16,7 @@ import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.officer.reward.CraftingTier;
+import exiledsector.charts.officer.reward.OfficerRewardPool;
 import exiledsector.charts.officer.reward.OfficerRewardTable;
 import exiledsector.charts.officer.reward.RewardContext;
 import exiledsector.charts.officer.reward.RewardGroup;
@@ -120,8 +121,8 @@ class RelayChoicesTest {
 
         List<RelayChoice> offers = RelayChoices.roll(context(), SHIELDED_WARSHIP, offering, RelayChoices.offerRandom(run, RelaySlot.of(RelayKind.NAV_BUOY)));
 
-        assertEquals(new RelayChoices.Offering(4, 1), offering);
-        assertEquals(4, offers.size());
+        assertEquals(new RelayChoices.Offering(OfficerRewardPool.OFFER_COUNT + 1, 1), offering);
+        assertEquals(OfficerRewardPool.OFFER_COUNT + 1, offers.size());
         for (RelayChoice offer : offers) {
             assertEquals(1, offer.extraScarIds().size());
             assertNotEquals(offer.scarId(), offer.extraScarIds().get(0));

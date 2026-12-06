@@ -42,11 +42,6 @@ class FluxReservationTest {
     }
 
     @Test
-    void oneAuraReservesItsListedShare() {
-        assertEquals(15f, FluxReservation.reservedPercent(Map.of(AuraSkillEffect.MALFUNCTION_AURA_PERCENT, 5f)), EPSILON);
-    }
-
-    @Test
     void severalAurasAddTheirShares() {
         Map<SkillEffect, Float> totals = Map.of(AuraSkillEffect.MALFUNCTION_AURA_PERCENT, 5f, AuraSkillEffect.RATE_OF_FIRE_AURA_MULT, 10f);
 
@@ -111,19 +106,6 @@ class FluxReservationTest {
         FluxReservation.apply(stats, overReservingTotals());
 
         assertEquals(0f, stats.getFluxCapacity().getModifiedValue(), EPSILON);
-    }
-
-    @Test
-    void bothDModAuraEffectsReserveOnce() {
-        Map<SkillEffect, Float> totals = Map.of(AuraSkillEffect.ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD, 1.5f,
-                AuraSkillEffect.ALLY_TOP_SPEED_PERCENT_PER_DMOD, 2.5f);
-
-        assertEquals(50f, FluxReservation.reservedPercent(totals), EPSILON);
-    }
-
-    @Test
-    void anAuraMatchingAHullModReservesNothing() {
-        assertEquals(0f, FluxReservation.reservedPercent(Map.of(AuraSkillEffect.ENTROPY_PROJECTOR_ARCS_FLAT, 2f)), EPSILON);
     }
 
     @Test

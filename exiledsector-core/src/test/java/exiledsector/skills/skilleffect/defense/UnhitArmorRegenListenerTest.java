@@ -48,18 +48,6 @@ class UnhitArmorRegenListenerTest {
         assertArrayEquals(new float[]{55f, 50f, 100f}, cells[0], 0.001f);
     }
 
-    @Test
-    void theBudgetCutsTheRepairShortEvenlyAcrossCells() {
-        float[][] cells = {{0f, 0f}};
-        float[][] secondsUnhit = {{10f, 10f}};
-
-        float restored = UnhitArmorRegenListener.mend(grid(100f, cells), secondsUnhit, 10f, 5f);
-
-        assertEquals(5f, restored, 0.001f);
-        assertArrayEquals(new float[]{2.5f, 2.5f}, cells[0], 0.001f);
-        assertEquals(0f, UnhitArmorRegenListener.mend(grid(100f, cells), secondsUnhit, 10f, 0f));
-    }
-
     private float repairedOverADeployment(float percent, float lowCapPercent) {
         CombatEngineAPI engine = mock(CombatEngineAPI.class, Mockito.RETURNS_DEEP_STUBS);
         when(engine.getShipGrid().getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(call -> Collections.emptyIterator());

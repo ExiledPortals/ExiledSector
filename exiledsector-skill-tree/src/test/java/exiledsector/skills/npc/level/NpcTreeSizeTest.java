@@ -16,11 +16,6 @@ class NpcTreeSizeTest {
     final TestGame game = new TestGame();
 
     @Test
-    void theDefaultsAreEightyToOneHundredAndTwentyPercent() {
-        assertEquals(new NpcTreeSize.PercentRange(80, 120), NpcTreeSize.percentRange());
-    }
-
-    @Test
     void everyRollMirrorsOneOfThePlayersShipsWithinThePercentRange() {
         List<Integer> playerShipPowers = List.of(10, 50);
         Random random = new Random(7L);

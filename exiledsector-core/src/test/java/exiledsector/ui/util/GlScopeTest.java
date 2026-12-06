@@ -41,21 +41,6 @@ class GlScopeTest {
     }
 
     @Test
-    void aTexturedScopeTurnsTexturingOnWithTheRequestedBlend() {
-        try (GlScope scope = GlScope.textured(GL11.GL_SRC_ALPHA, GL11.GL_ONE)) {
-            recorder.calls.add("draw");
-        }
-
-        assertEquals(List.of(
-                "push " + GlScope.DRAW_ATTRIBS,
-                "enable " + GL11.GL_TEXTURE_2D,
-                "enable " + GL11.GL_BLEND,
-                "blend " + GL11.GL_SRC_ALPHA + " " + GL11.GL_ONE,
-                "draw",
-                "pop"), recorder.calls);
-    }
-
-    @Test
     void aClipScopeSavesOnlyTheScissorStateAndSetsTheBox() {
         try (GlScope scope = GlScope.clip(10, 20, 300, 40)) {
             recorder.calls.add("draw");

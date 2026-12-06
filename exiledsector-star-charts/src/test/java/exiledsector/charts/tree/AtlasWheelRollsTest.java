@@ -236,7 +236,7 @@ class AtlasWheelRollsTest {
         for (int seed = 0; seed < SEEDS; seed++) {
             AtlasTreeBodies bodies = data.withRolledWheels(new Random(seed));
             for (Link link : bodies.links()) {
-                if (AtlasTreeFixtures.followsTheStarRing(bodies, link)) {
+                if (ShippedAtlasTree.followsTheStarRing(bodies, link)) {
                     continue;
                 }
                 Body first = bodies.bodies().get(link.first());

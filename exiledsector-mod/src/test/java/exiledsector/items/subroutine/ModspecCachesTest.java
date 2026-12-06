@@ -1,9 +1,7 @@
 package exiledsector.items.subroutine;
 
-import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemDataIntegrity.Severity;
 import exiledsector.items.ItemDataIntegrity.Violation;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
@@ -22,7 +20,6 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.tags.SkillTags;
-import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
@@ -39,7 +36,6 @@ import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -236,24 +232,5 @@ class ModspecCachesTest {
                 "excluding excludes missing, which is not in the skill tree",
                 "excluding has no notable left to roll",
                 "doctrine_chip fills salvage_chance, but only MODSPEC_CACHE subroutines use it"), messages);
-    }
-
-    @Test
-    void theShippedCacheIsValidAndHasNotablesToRoll() throws Exception {
-        RealSkillData.load();
-        ItemFixtures.registerShippedItems();
-        JSONArray shippedRows = HullItemRows.shippedRows(SubroutineDefinitions.dataPath());
-        ModspecCaches.register(shippedRows);
-
-        assertEquals(List.of(), SubroutineDataRules.checkModspecCaches(shippedRows, SkillTree.getDeclaredNodes()));
-        assertEquals(1, ModspecCaches.bases().size());
-        ModspecCaches.CacheBase base = ModspecCaches.bases().iterator().next();
-        ItemDefinition definition = ItemDefinitions.get(base.definitionId());
-        assertTrue(definition.unique());
-        assertFalse(SubroutineNodePools.candidates(definition).isEmpty());
-        assertEquals(0.3f, base.corruptNodeChance());
-        assertEquals(0.3f, base.twiceCorruptNodeChance());
-        assertTrue(base.dropChance() > 0f);
-        assertTrue(base.salvageChance() > 0f);
     }
 }

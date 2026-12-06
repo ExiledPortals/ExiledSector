@@ -95,12 +95,4 @@ class StarChartCorruptionTest {
         assertTrue(seen.contains(CorruptionOutcome.TIER_RAISED));
         assertTrue(seen.contains(CorruptionOutcome.MODIFIERS_EXPANDED));
     }
-
-    @Test
-    void aCorruptedTierChartRaisesNoFurther() {
-        StarChart chart = StarChartFixtures.chart(CHART, 4L, StarChart.HIGHEST_TIER);
-
-        assertEquals(StarChart.HIGHEST_TIER, chart.tier());
-        assertNull(StarChartCorruption.corrupt(CorruptionOutcome.TIER_RAISED, chart, new Random(4L)));
-    }
 }

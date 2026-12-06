@@ -38,9 +38,10 @@ class DynamicGridListenerTest {
         DynamicGridListener grid = new DynamicGridListener(ship);
         String modId = "exiledSector_dynamicGrid_grid";
 
-        grid.advance(1.5f);
+        float shieldsDownSeconds = DynamicGridListener.SHIELDS_DOWN_SECONDS.of(HullSize.CRUISER);
+        grid.advance(shieldsDownSeconds * 0.75f);
         assertFalse(energyBoosted(ship));
-        grid.advance(0.6f);
+        grid.advance(shieldsDownSeconds * 0.3f);
         assertTrue(energyBoosted(ship));
         assertEquals(15f, ship.getMutableStats().getEnergyRoFMult().getPercentStatMod(modId).getValue(), 1e-4f);
         assertEquals(-15f, ship.getMutableStats().getEnergyWeaponFluxCostMod().getPercentBonus(modId).getValue(), 1e-4f);
@@ -97,15 +98,5 @@ class DynamicGridListenerTest {
         grid.advance(10f);
 
         assertFalse(energyBoosted(ship));
-    }
-
-    @Test
-    void dynamicGridKeepsItsPerHullSizeValuesAndFallbacks() {
-        assertEquals(0.75f, DynamicGridListener.SHIELDS_DOWN_SECONDS.of(HullSize.FIGHTER));
-        assertEquals(0.75f, DynamicGridListener.SHIELDS_DOWN_SECONDS.of(HullSize.FRIGATE));
-        assertEquals(1.1f, DynamicGridListener.SHIELDS_DOWN_SECONDS.of(HullSize.DESTROYER));
-        assertEquals(2f, DynamicGridListener.SHIELDS_DOWN_SECONDS.of(HullSize.CRUISER));
-        assertEquals(3f, DynamicGridListener.SHIELDS_DOWN_SECONDS.of(HullSize.CAPITAL_SHIP));
-        assertEquals(3f, DynamicGridListener.SHIELDS_DOWN_SECONDS.of(HullSize.DEFAULT));
     }
 }

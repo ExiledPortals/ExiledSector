@@ -3,9 +3,14 @@ package exiledsector.charts.tree;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -96,17 +101,6 @@ class AtlasBodyReaderTest {
     }
 
     @Test
-    void anUnknownStormFallsBackToNoStormAndAPlanetWithoutOneHasNone() {
-        Map<String, AtlasBody> bodies = bodies();
-
-        assertEquals(AtlasBodyArt.Storm.NONE, bodies.get("odd").art().storm());
-        assertEquals(AtlasBodyArt.Kind.PLANET, bodies.get("odd").art().kind());
-        assertEquals(AtlasBodyArt.Storm.NONE, bodies.get("site").art().storm());
-        assertEquals("#ffbe5a", bodies.get("site").art().lightColour());
-        assertNull(bodies.get("site").art().tintColour());
-    }
-
-    @Test
     void aPopulatedWorldKeepsItsCityLightsAndItsPortKeepsEachNonEmptyConvoy() {
         Map<String, AtlasBody> bodies = bodies();
         AtlasBodyArt world = bodies.get("world").art();
@@ -136,14 +130,11 @@ class AtlasBodyReaderTest {
     }
 
     @Test
-    void aStormAndAFlareLoadSideBySideAndAnUnknownFlareFallsBackToNone() {
-        Map<String, AtlasBody> bodies = bodies();
-        AtlasBodyArt both = bodies.get("flaring_storm").art();
+    void aStormAndAFlareLoadSideBySide() {
+        AtlasBodyArt both = bodies().get("flaring_storm").art();
 
         assertEquals(AtlasBodyArt.Storm.SOLAR, both.storm());
         assertEquals(AtlasBodyArt.Flare.PERFECT, both.flare());
-        assertEquals(AtlasBodyArt.Flare.NONE, bodies.get("odd_flare").art().flare());
-        assertEquals(AtlasBodyArt.Kind.PLANET, bodies.get("odd_flare").art().kind());
     }
 
     @Test
@@ -181,15 +172,6 @@ class AtlasBodyReaderTest {
     }
 
     @Test
-    void anUnknownFieldFallsBackToNoFieldOnAPlanetThatStillLoads() {
-        AtlasBodyArt odd = bodies().get("odd_field").art();
-
-        assertEquals(AtlasBodyArt.Field.NONE, odd.field());
-        assertEquals(AtlasBodyArt.Kind.PLANET, odd.kind());
-        assertEquals("barren", odd.planetType());
-    }
-
-    @Test
     void aNebulaLoadsAsItsOwnKindWithItsStyleAndNoPlanet() {
         Map<String, AtlasBody> bodies = bodies();
         AtlasBodyArt puff = bodies.get("puff").art();
@@ -207,14 +189,6 @@ class AtlasBodyReaderTest {
     }
 
     @Test
-    void anUnknownNebulaStyleFallsBackToNoneButStaysANebula() {
-        AtlasBodyArt odd = bodies().get("odd_nebula").art();
-
-        assertEquals(AtlasBodyArt.Kind.NEBULA, odd.kind());
-        assertEquals(AtlasBodyArt.Nebula.NONE, odd.nebula());
-    }
-
-    @Test
     void anArtBuiltWithoutWeatherOrPopulationHasNeither() {
         AtlasBodyArt art = new AtlasBodyArt(AtlasBodyArt.Kind.PLANET, "star_yellow", null, null, null, null, null, null, null);
         AtlasBodyArt.Weather halfWeather = new AtlasBodyArt.Weather(null, AtlasBodyArt.Flare.WARM, null, null);
@@ -226,23 +200,6 @@ class AtlasBodyReaderTest {
         assertEquals(AtlasBodyArt.Flare.WARM, halfWeather.flare());
         assertEquals(AtlasBodyArt.Field.NONE, halfWeather.field());
         assertEquals(AtlasBodyArt.Nebula.NONE, halfWeather.nebula());
-    }
-
-    @Test
-    void thePlainArtHasNoWeatherNoColoursAndNoPopulation() {
-        assertEquals(AtlasBodyArt.Flare.NONE, AtlasBodyArt.PLAIN.flare());
-        assertEquals(AtlasBodyArt.Storm.NONE, AtlasBodyArt.PLAIN.storm());
-        assertEquals(AtlasBodyArt.Field.NONE, AtlasBodyArt.PLAIN.field());
-        assertEquals(AtlasBodyArt.Nebula.NONE, AtlasBodyArt.PLAIN.nebula());
-        assertNull(AtlasBodyArt.PLAIN.lightColour());
-        assertNull(AtlasBodyArt.PLAIN.tintColour());
-        assertTrue(AtlasBodyArt.PLAIN.cityLights().isEmpty());
-        assertTrue(AtlasBodyArt.PLAIN.convoys().isEmpty());
-        assertTrue(AtlasBodyArt.PLAIN.haulers().isEmpty());
-        assertEquals(AtlasBodyArt.Scene.NONE, AtlasBodyArt.PLAIN.scene());
-        assertTrue(AtlasBodyArt.PLAIN.wreckHulls().isEmpty());
-        assertTrue(AtlasBodyArt.PLAIN.rivalHulls().isEmpty());
-        assertNull(AtlasBodyArt.PLAIN.rivalColour());
     }
 
     @Test
@@ -281,15 +238,41 @@ class AtlasBodyReaderTest {
         assertTrue(warfare.wreckHulls().isEmpty());
     }
 
+    static Stream<Arguments> missingOrUnknownArt() {
+        Function<AtlasBodyArt, Enum<?>> storm = AtlasBodyArt::storm;
+        Function<AtlasBodyArt, Enum<?>> flare = AtlasBodyArt::flare;
+        Function<AtlasBodyArt, Enum<?>> field = AtlasBodyArt::field;
+        Function<AtlasBodyArt, Enum<?>> nebula = AtlasBodyArt::nebula;
+        Function<AtlasBodyArt, Enum<?>> scene = AtlasBodyArt::scene;
+        return Stream.of(
+                Arguments.of("an unknown storm", "odd", storm, AtlasBodyArt.Storm.NONE, AtlasBodyArt.Kind.PLANET),
+                Arguments.of("a planet without a storm", "site", storm, AtlasBodyArt.Storm.NONE, AtlasBodyArt.Kind.PLANET),
+                Arguments.of("an unknown flare", "odd_flare", flare, AtlasBodyArt.Flare.NONE, AtlasBodyArt.Kind.PLANET),
+                Arguments.of("an unknown field", "odd_field", field, AtlasBodyArt.Field.NONE, AtlasBodyArt.Kind.PLANET),
+                Arguments.of("an unknown nebula style", "odd_nebula", nebula, AtlasBodyArt.Nebula.NONE, AtlasBodyArt.Kind.NEBULA),
+                Arguments.of("a flagship without a scene", "bare_flagship", scene, AtlasBodyArt.Scene.NONE, AtlasBodyArt.Kind.FLAGSHIP),
+                Arguments.of("an unknown scene", "odd_scene", scene, AtlasBodyArt.Scene.NONE, AtlasBodyArt.Kind.FLAGSHIP),
+                Arguments.of("a planet's scene", "rod", scene, AtlasBodyArt.Scene.NONE, AtlasBodyArt.Kind.PLANET));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("missingOrUnknownArt")
+    void missingOrUnknownArtFallsBackToNoneOnABodyThatStillLoads(String label, String bodyId, Function<AtlasBodyArt, Enum<?>> read, Enum<?> none,
+                                                                  AtlasBodyArt.Kind kind) {
+        AtlasBodyArt art = bodies().get(bodyId).art();
+
+        assertEquals(none, read.apply(art));
+        assertEquals(kind, art.kind());
+    }
+
     @Test
-    void aFlagshipWithoutAKnownSceneHasNoneAndAnythingElseHasNoScene() {
+    void bodiesWithMissingOrUnknownArtKeepTheRestOfTheirArt() {
         Map<String, AtlasBody> bodies = bodies();
 
-        assertEquals(AtlasBodyArt.Scene.NONE, bodies.get("bare_flagship").art().scene());
-        assertEquals(AtlasBodyArt.Kind.FLAGSHIP, bodies.get("bare_flagship").art().kind());
-        assertEquals(AtlasBodyArt.Scene.NONE, bodies.get("odd_scene").art().scene());
+        assertEquals("#ffbe5a", bodies.get("site").art().lightColour());
+        assertNull(bodies.get("site").art().tintColour());
+        assertEquals("barren", bodies.get("odd_field").art().planetType());
         assertEquals(List.of("conquest"), bodies.get("odd_scene").art().hullIds());
-        assertEquals(AtlasBodyArt.Scene.NONE, bodies.get("rod").art().scene());
         assertEquals(AtlasBodyArt.NO_FLAGSHIP, bodies.get("rod").art().flagship());
     }
 }

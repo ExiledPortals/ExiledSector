@@ -11,7 +11,6 @@ import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.AnomalyRun;
-import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.StarAnomalies;
 import exiledsector.charts.anomaly.StellarFlares;
 import exiledsector.charts.effect.ChartModifier;
@@ -88,11 +87,6 @@ class StormFrontTest {
         when(entity.getPlugin()).thenReturn(front);
         terrain.add(entity);
         return front;
-    }
-
-    @Test
-    void theAnomalyIsBuiltIn() {
-        assertSame(StormFront.INSTANCE, ChartAnomalies.byId(StormFront.ANOMALY_ID));
     }
 
     @Test

@@ -32,9 +32,10 @@ class HullLossLungeListenerTest {
         HullLossLungeListener listener = new HullLossLungeListener(ship, lungingShip -> false);
         listener.advance(0.1f);
 
-        loseHullTo(ship, listener, 0.95f);
+        float lossShare = HullLossLungeListener.HULL_LOSS_PERCENT / 100f;
+        loseHullTo(ship, listener, 1f - lossShare / 2f);
         assertEquals(100f, topSpeed(ship), 1e-4f);
-        loseHullTo(ship, listener, 0.9f);
+        loseHullTo(ship, listener, 1f - lossShare);
 
         assertEquals(125f, topSpeed(ship), 1e-4f);
     }

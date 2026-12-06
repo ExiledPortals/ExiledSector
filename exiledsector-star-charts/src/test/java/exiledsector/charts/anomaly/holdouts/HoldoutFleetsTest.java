@@ -30,6 +30,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -85,7 +87,7 @@ class HoldoutFleetsTest {
     }
 
     @Test
-    void everyPlanHasThreeToFiveSmallFleetsAndOneOrTwoLargeOnes() {
+    void everyPlanRollsItsSmallAndLargeFleetCountsAcrossTheirWholeRange() {
         ChartTier tier = ChartAnomalyFleets.tier(TIER, ChartGenContext.none());
         Set<Integer> smallCounts = new HashSet<>();
         Set<Integer> largeCounts = new HashSet<>();
@@ -95,8 +97,12 @@ class HoldoutFleetsTest {
             largeCounts.add((int) plan.stream().filter(planned -> FleetTypes.PATROL_LARGE.equals(planned.fleetType())).count());
         }
 
-        assertEquals(Set.of(3, 4, 5), smallCounts);
-        assertEquals(Set.of(1, 2), largeCounts);
+        assertEquals(countsFrom(HoldoutFleets.MIN_SMALL_FLEETS, HoldoutFleets.MAX_SMALL_FLEETS), smallCounts);
+        assertEquals(countsFrom(HoldoutFleets.MIN_LARGE_FLEETS, HoldoutFleets.MAX_LARGE_FLEETS), largeCounts);
+    }
+
+    private static Set<Integer> countsFrom(int fewest, int most) {
+        return IntStream.rangeClosed(fewest, most).boxed().collect(Collectors.toSet());
     }
 
     @Test
@@ -105,8 +111,8 @@ class HoldoutFleetsTest {
 
         long small = fleetsOfType(FleetTypes.PATROL_SMALL);
         long large = fleetsOfType(FleetTypes.PATROL_LARGE);
-        assertTrue(small >= 3 && small <= 5, "small fleets: " + small);
-        assertTrue(large >= 1 && large <= 2, "large fleets: " + large);
+        assertTrue(small >= HoldoutFleets.MIN_SMALL_FLEETS && small <= HoldoutFleets.MAX_SMALL_FLEETS, "small fleets: " + small);
+        assertTrue(large >= HoldoutFleets.MIN_LARGE_FLEETS && large <= HoldoutFleets.MAX_LARGE_FLEETS, "large fleets: " + large);
         assertEquals(small + large, engine.fleets.size());
         assertTrue(engine.fleetParams.stream().allMatch(params -> "pirates".equals(params.factionId)));
         float smallPoints = engine.fleetParams.stream().filter(params -> FleetTypes.PATROL_SMALL.equals(params.fleetType)).findFirst().orElseThrow().combatPts;

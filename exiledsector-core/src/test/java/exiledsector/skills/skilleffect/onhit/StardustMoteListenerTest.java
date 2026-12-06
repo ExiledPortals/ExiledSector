@@ -42,7 +42,7 @@ class StardustMoteListenerTest {
     }
 
     @Test
-    void corrosionBeamLaunchesAMoteForEveryTwoSecondsOfArmorOrHullContact() {
+    void corrosionBeamLaunchesAMoteForEachStretchOfArmorOrHullContact() {
         ShipAPI ship = ship("corrosion", 0, Map.of(StardustMoteListener.MOTE_DAMAGE_KEY, 200f));
         ShipAPI enemy = ship("enemy", 1, Map.of());
         StardustMoteListener corrosion = new StardustMoteListener(ship, new Random(1));
@@ -57,8 +57,9 @@ class StardustMoteListenerTest {
         MissileAPI mote = mock(MissileAPI.class, RETURNS_DEEP_STUBS);
         when(mote.getActiveLayers()).thenReturn(EnumSet.noneOf(CombatEngineLayers.class));
         when(engine.spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any())).thenReturn(mote);
+        int ticksPerMote = Math.round(StardustMoteListener.CONTACT_SECONDS_PER_MOTE / 0.1f);
 
-        for (int ticks = 0; ticks < 19; ticks++) {
+        for (int ticks = 0; ticks < ticksPerMote - 1; ticks++) {
             corrosion.modifyDamageDealt(beam, enemy, tick, new Vector2f(), false);
         }
         verify(engine, never()).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());

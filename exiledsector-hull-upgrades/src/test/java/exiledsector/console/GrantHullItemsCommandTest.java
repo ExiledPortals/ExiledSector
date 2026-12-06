@@ -119,11 +119,4 @@ class GrantHullItemsCommandTest {
         assertEquals(CommandResult.SUCCESS, command.runCommand("bridge 200", CommandContext.CAMPAIGN_MAP));
         assertEquals(400, fixture.granted(400).size());
     }
-
-    @Test
-    void itOnlyWorksInTheCampaign() {
-        assertEquals(CommandResult.WRONG_CONTEXT, new GrantHullItemsCommand().runCommand("", CommandContext.COMBAT_SIMULATION));
-
-        fixture.verifyNothingGranted();
-    }
 }

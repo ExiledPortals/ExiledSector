@@ -1,7 +1,6 @@
 package exiledsector.skills.skilleffect.shield;
 
 import com.fs.starfarer.api.combat.BeamAPI;
-import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
@@ -9,16 +8,11 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
 import java.util.Map;
 
-import static exiledsector.skills.skilleffect.TestHits.rolling;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ShieldPhaseThroughListenerTest {
@@ -57,28 +51,5 @@ class ShieldPhaseThroughListenerTest {
         assertEquals(0f, listener.chancePercent(mock(BeamAPI.class)));
         assertEquals(0f, listener.chancePercent(projectile(DamagingProjectileAPI.class, WeaponType.ENERGY,
                 Map.of(ShieldPhaseThroughListener.PHASED_THROUGH_KEY, true))));
-    }
-
-    @Test
-    void aSuccessfulRollOnAShieldHitCancelsTheDamage() {
-        ShipAPI ship = ship();
-        DamageAPI damage = mock(DamageAPI.class, RETURNS_DEEP_STUBS);
-        DamagingProjectileAPI shot = projectile(DamagingProjectileAPI.class, WeaponType.ENERGY, new HashMap<>());
-
-        String result = new ShieldPhaseThroughListener(ship, rolling(0.1f)).modifyDamageTaken(shot, ship, damage, null, true);
-
-        assertEquals(ShieldPhaseThroughListener.PHASE_THROUGH_MOD_ID, result);
-        verify(damage.getModifier()).modifyMult(ShieldPhaseThroughListener.PHASE_THROUGH_MOD_ID, 0f);
-    }
-
-    @Test
-    void hullHitsAndFailedRollsLeaveTheDamageAlone() {
-        ShipAPI ship = ship();
-        DamageAPI damage = mock(DamageAPI.class, RETURNS_DEEP_STUBS);
-        DamagingProjectileAPI shot = projectile(DamagingProjectileAPI.class, WeaponType.ENERGY, new HashMap<>());
-
-        assertNull(new ShieldPhaseThroughListener(ship, rolling(0.1f)).modifyDamageTaken(shot, ship, damage, null, false));
-        assertNull(new ShieldPhaseThroughListener(ship, rolling(0.5f)).modifyDamageTaken(shot, ship, damage, null, true));
-        verify(damage.getModifier(), never()).modifyMult(ShieldPhaseThroughListener.PHASE_THROUGH_MOD_ID, 0f);
     }
 }

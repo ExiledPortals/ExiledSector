@@ -2,6 +2,7 @@ package exiledsector.ui.atlas;
 
 import exiledsector.charts.atlas.TestAtlasRules;
 import exiledsector.i18n.StyledText;
+import exiledsector.i18n.Translation;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.StellarFlares;
 import exiledsector.charts.anomaly.relay.RelayStages;
@@ -90,9 +91,11 @@ class AtlasNodeTextTest {
     void anAnomalysRewardLineFollowsItsDescription() throws Exception {
         ChartTables.loadAnomalies();
         String flares = AtlasNodeText.anomalyBody(StellarFlares.ANOMALY_ID).plain();
+        String description = Translation.text("chart.atlas.anomaly." + StellarFlares.ANOMALY_ID + ".description");
+        String reward = Translation.styled("chart.atlas.anomaly." + StellarFlares.ANOMALY_ID + ".reward").plain();
 
-        assertTrue(flares.startsWith("The system's stars throw flares constantly."), flares);
-        assertTrue(flares.endsWith("\nHull items found in the system have 1 lucky modifier\n(Lucky modifiers are rolled twice, keeping the best)"), flares);
+        assertTrue(flares.startsWith(description), flares);
+        assertTrue(flares.endsWith("\n" + reward), flares);
     }
 
     @Test

@@ -3,10 +3,16 @@ package exiledsector.items.drop;
 import exiledsector.loot.DropType;
 import exiledsector.skills.skilleffect.logistics.FoundItemQuantity;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.Map;
+import java.util.function.BiFunction;
+import java.util.function.ToDoubleBiFunction;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -15,13 +21,25 @@ class ItemChancesTest {
 
     private static final float EPSILON = 1e-5f;
 
-    @Test
-    void aNodesPercentReachesItselfAndEveryDropTypeBelowItAndNothingElse() {
+    static Stream<Arguments> chanceStats() {
+        return Stream.of(
+                Arguments.of("quantity", (BiFunction<DropType, Float, ItemChances>) ItemChances.BASE::plusPercent,
+                        (ToDoubleBiFunction<ItemChances, DropType>) ItemChances::quantity, (ToDoubleBiFunction<ItemChances, DropType>) ItemChances::rarity),
+                Arguments.of("rarity", (BiFunction<DropType, Float, ItemChances>) ItemChances.BASE::plusRarityPercent,
+                        (ToDoubleBiFunction<ItemChances, DropType>) ItemChances::rarity, (ToDoubleBiFunction<ItemChances, DropType>) ItemChances::quantity));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("chanceStats")
+    void aNodesPercentReachesItselfAndEveryDropTypeBelowItAndNothingElse(String stat, BiFunction<DropType, Float, ItemChances> raise,
+                                                                        ToDoubleBiFunction<ItemChances, DropType> raised,
+                                                                        ToDoubleBiFunction<ItemChances, DropType> untouched) {
         for (DropType node : DropType.values()) {
-            ItemChances chances = ItemChances.BASE.plusPercent(node, 100f);
+            ItemChances chances = raise.apply(node, 100f);
             for (DropType type : DropType.values()) {
                 float expected = type.chain().contains(node) ? 2f : 1f;
-                assertEquals(expected, chances.quantity(type), EPSILON, node + " on " + type);
+                assertEquals(expected, raised.applyAsDouble(chances, type), EPSILON, node + " on " + type);
+                assertEquals(1f, untouched.applyAsDouble(chances, type), EPSILON, node + " on " + type);
             }
         }
     }
@@ -90,18 +108,6 @@ class ItemChancesTest {
         assertEquals(1.6f, chances.rarity(DropType.REACTOR), EPSILON);
         assertEquals(1.1f, chances.rarity(DropType.SCHEMATIC), EPSILON);
         assertEquals(1f, chances.quantity(DropType.REACTOR), EPSILON);
-    }
-
-    @Test
-    void aRarityNodeReachesItselfAndEveryDropTypeBelowItAndNothingElse() {
-        for (DropType node : DropType.values()) {
-            ItemChances chances = ItemChances.BASE.plusRarityPercent(node, 100f);
-            for (DropType type : DropType.values()) {
-                float expected = type.chain().contains(node) ? 2f : 1f;
-                assertEquals(expected, chances.rarity(type), EPSILON, node + " on " + type);
-                assertEquals(1f, chances.quantity(type), EPSILON, node + " on " + type);
-            }
-        }
     }
 
     @Test

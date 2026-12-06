@@ -7,12 +7,9 @@ import exiledsector.items.ItemDataIntegrity.Severity;
 import exiledsector.items.ItemDataIntegrity.Violation;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemType;
-import exiledsector.items.hull.HullItem;
-import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.PoolEntry;
-import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.TierRange;
 import exiledsector.skills.tags.ThemeTags;
@@ -51,17 +48,6 @@ class StarChartDataTest {
             throws JSONException {
         return ItemDataChecks.checkWithStarCharts(itemModifiers, new JSONArray(), new JSONArray(), new JSONArray(), chartModifiers, charts,
                 chartImplicits).stream().filter(violation -> violation.severity() == Severity.ERROR).map(Violation::message).toList();
-    }
-
-    @Test
-    void theShippedChartDataHasNoIntegrityErrors() throws Exception {
-        List<Violation> violations = ItemDataChecks.checkWithStarCharts(HullItemRows.shippedRows(ItemModifiers.dataPath()),
-                HullItemRows.shippedRows(SubroutineDefinitions.dataPath()), HullItemRows.shippedRows(HullItem.definitionsPath()),
-                HullItemRows.shippedRows(ItemImplicits.dataPath()), HullItemRows.shippedRows(StarChartItems.MODIFIERS_PATH),
-                HullItemRows.shippedRows(StarChartDefinitions.DATA_PATH), HullItemRows.shippedRows(StarChartImplicits.DATA_PATH));
-
-        assertEquals(List.of(), violations.stream().filter(violation -> violation.severity() == Severity.ERROR).toList());
-        assertTrue(violations.stream().noneMatch(violation -> violation.file().equals(StarChartItems.MODIFIERS_PATH)), violations.toString());
     }
 
     @Test

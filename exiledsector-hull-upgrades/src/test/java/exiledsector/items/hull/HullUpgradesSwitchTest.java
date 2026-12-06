@@ -6,13 +6,14 @@ import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
@@ -37,24 +38,15 @@ class HullUpgradesSwitchTest {
         HullUpgradesSetting.reloadSettings();
     }
 
-    @Test
-    void switchingOffMarksEveryPlayerShipForAStatUpdate() {
-        switchTo(false);
-
-        assertFalse(HullUpgradesSetting.enabled());
-        verify(firstMember).setStatUpdateNeeded(true);
-        verify(secondMember).setStatUpdateNeeded(true);
-        verify(game.playerFleetData()).setSyncNeeded();
-    }
-
-    @Test
-    void switchingBackOnMarksEveryPlayerShipForAStatUpdate() {
-        switchTo(false);
+    @ParameterizedTest(name = "switching to {0}")
+    @ValueSource(booleans = {true, false})
+    void switchingMarksEveryPlayerShipForAStatUpdate(boolean target) {
+        switchTo(!target);
         clearInvocations(firstMember, secondMember, game.playerFleetData());
 
-        switchTo(true);
+        switchTo(target);
 
-        assertTrue(HullUpgradesSetting.enabled());
+        assertEquals(target, HullUpgradesSetting.enabled());
         verify(firstMember).setStatUpdateNeeded(true);
         verify(secondMember).setStatUpdateNeeded(true);
         verify(game.playerFleetData()).setSyncNeeded();

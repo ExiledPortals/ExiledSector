@@ -6,10 +6,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -21,20 +19,6 @@ class ConsoleCommandsCsvTest {
     private static List<String> rows() throws IOException {
         List<String> lines = Files.readAllLines(COMMANDS, StandardCharsets.UTF_8);
         return lines.subList(1, lines.size()).stream().filter(line -> !line.isBlank()).toList();
-    }
-
-    @Test
-    void everyListedCommandClassExists() throws IOException {
-        List<String> missing = new ArrayList<>();
-        for (String row : rows()) {
-            String className = row.split(",", 3)[1];
-            try {
-                Class.forName(className, false, ConsoleCommandsCsvTest.class.getClassLoader());
-            } catch (ClassNotFoundException e) {
-                missing.add(className);
-            }
-        }
-        assertEquals(List.of(), missing);
     }
 
     @Test

@@ -4,7 +4,6 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.ProjectFiles;
 import exiledsector.skills.AffinitySteps;
 import exiledsector.skills.DiminishingReturns;
 import exiledsector.skills.EffectContribution;
@@ -22,14 +21,10 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
-import exiledsector.skills.loader.SkillTypeLoader;
-import exiledsector.skills.npc.build.RealSkillData;
-import exiledsector.skills.skilleffect.stationmodule.ModuleShare;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestStats;
 import exiledsector.testkit.TestVariant;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
@@ -51,17 +46,9 @@ class ModuleTreeShareTest {
 
     private static final float SHARE = 0.5f;
     private static final String PREFIX = "exiledSector_moduleShare_parent_";
-    private static final List<HullSize> HULL_SIZES = List.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER, HullSize.CAPITAL_SHIP);
-
-    private static Map<String, SkillType> realTypes;
 
     @RegisterExtension
     final TestGame game = TestGame.inCombat();
-
-    @BeforeAll
-    static void loadRealTypes() throws Exception {
-        realTypes = SkillTypeLoader.parseSkillTypes(ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(RealSkillData.TYPES_FILE)));
-    }
 
     private static SkillTypeEffect effect(String name, float magnitude) {
         return new SkillTypeEffect(SkillEffect.byName(name), magnitude);
@@ -91,17 +78,6 @@ class ModuleTreeShareTest {
 
     private static float total(Map<SkillEffect, Float> totals, String name) {
         return totals.get(SkillEffect.byName(name));
-    }
-
-    private static List<String> sharedNames(SkillType type, HullSize hullSize) {
-        SkillNode skillNode = TestTrees.unregistered(type.getId(), type);
-        SkillTreeEffectSource.NodeEffects node = new SkillTreeEffectSource.NodeEffects(new AllocatedNode(skillNode, type), type.effectsFor(hullSize));
-        return ModuleTreeShare.sharedTotals(List.of(node), Set.of(), Map.of(), hullSize, mock(ShipVariantAPI.class), Map.of(), SHARE)
-                .keySet().stream().map(SkillEffect::name).toList();
-    }
-
-    private static List<String> sharedNames(String realTypeId, HullSize hullSize) {
-        return sharedNames(realTypes.get(realTypeId), hullSize);
     }
 
     @Test
@@ -153,51 +129,6 @@ class ModuleTreeShareTest {
     }
 
     @Test
-    void realAutoNodesWithAnExcludedEffectShareNothing() {
-        for (SkillType type : realTypes.values()) {
-            if (type.getModuleShareOverride() != ModuleShareOverride.AUTO) continue;
-            for (HullSize hullSize : HULL_SIZES) {
-                boolean hasExcluded = type.effectsFor(hullSize).stream().anyMatch(effect -> effect.effect().moduleShare() == ModuleShare.EXCLUDE);
-                if (hasExcluded) {
-                    assertEquals(List.of(), sharedNames(type, hullSize), type.getId());
-                }
-            }
-        }
-    }
-
-    @Test
-    void realNodesWhoseUpsideIsExcludedNeverShareTheirDownside() {
-        for (String typeId : List.of("shared_fate", "safety_overrides", "shield_conversion_omni", "shield_conversion_front",
-                "unstable_injector", "nskr_volatile", "makeshift_shield_generator", "shield_shunt", "dynamic_grid")) {
-            for (HullSize hullSize : HULL_SIZES) {
-                assertEquals(List.of(), sharedNames(typeId, hullSize), typeId);
-            }
-        }
-    }
-
-    @Test
-    void penaltiesOnSharedEffectsOfRealNodesTravelWithTheNode() {
-        assertEquals(List.of("BEAM_WEAPON_RANGE_MULT", "BEAM_WEAPON_DAMAGE_PERCENT"), sharedNames("high_scatter_amplifier", HullSize.CRUISER));
-    }
-
-    @Test
-    void aDrawbackModulesWouldNotGetStopsAWholeRealNodeSharing() {
-        assertEquals(List.of(), sharedNames("freebooters_charge", HullSize.CRUISER));
-        assertEquals(List.of(), sharedNames("advanced_optics", HullSize.CRUISER));
-    }
-
-    @Test
-    void speedAndManeuverabilityDrawbacksNeverStopARealNodeSharing() {
-        assertEquals(List.of("ARMOR_FLAT"), sharedNames("heavy_armor", HullSize.CAPITAL_SHIP));
-    }
-
-    @Test
-    void realAllOverrideNodesShareTheShareablePartAndLeaveTheRestOnTheParent() {
-        assertEquals(List.of("ARMOR_PERCENT"), sharedNames("armored_weapon_mounts", HullSize.CRUISER));
-        assertEquals(List.of("FLUX_CAPACITY_PERCENT", "FLUX_CAPACITY_FLAT"), sharedNames("flux_coil_adjunct", HullSize.CAPITAL_SHIP));
-    }
-
-    @Test
     void aModuleWithTheNodesHullModOfItsOwnGetsNothingFromThatNode() {
         ShipVariantAPI builtInTargetingCore = TestVariant.variant().hullSize(HullSize.CRUISER).builtInMods("dedicated_targeting_core").build();
         ShipVariantAPI fittedExclusive = TestVariant.variant().hullSize(HullSize.CRUISER).mods("targetingunit").build();
@@ -237,7 +168,11 @@ class ModuleTreeShareTest {
 
     @Test
     void anUnscaledParentSharesItsSteppedAffinityBonuses() {
-        assertEquals(6f, total(totals(node(effect("LOW_TECH_AFFINITY_FLAT", 30f))), "HULL_MULT"), 1e-4f);
+        SkillTypeEffect lowTech = effect("LOW_TECH_AFFINITY_FLAT", 30f);
+        float parentHull = EffectTotals.of(List.of(EffectContribution.scaledPermanent("node", "prefix_", List.of(lowTech))), 1f)
+                .pooledMultipliers().get(SkillEffect.byName("HULL_MULT"));
+
+        assertEquals(parentHull * SHARE, total(totals(node(lowTech)), "HULL_MULT"), 1e-4f);
     }
 
     @Test

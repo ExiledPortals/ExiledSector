@@ -52,8 +52,8 @@ class IsolatedShipDamageListenerTest {
     void hitsOnAnEnemyShipWithNoAllyNearbyDealTheBonusDamage() {
         IsolatedShipDamageListener listener = listener(10f);
         ShipAPI straggler = ship("straggler", ENEMY, 0f);
-        ship("distant escort", ENEMY, 1500f);
-        ship("hunter's wingman", PLAYER, 300f);
+        ship("distant escort", ENEMY, IsolatedShipDamageListener.ALLY_RANGE + 500f);
+        ship("hunter's wingman", PLAYER, IsolatedShipDamageListener.ALLY_RANGE / 2f);
         DamageAPI damage = mock(DamageAPI.class, RETURNS_DEEP_STUBS);
 
         assertEquals(MOD_ID, hit(listener, straggler, damage));
@@ -64,7 +64,7 @@ class IsolatedShipDamageListenerTest {
     void anEscortWithinRangeProtectsItsShipButStrikecraftAndWrecksDont() {
         IsolatedShipDamageListener listener = listener(10f);
         ShipAPI escorted = ship("escorted", ENEMY, 0f);
-        ship("escort", ENEMY, 900f);
+        ship("escort", ENEMY, IsolatedShipDamageListener.ALLY_RANGE - 100f);
         ShipAPI alone = ship("alone", ENEMY, 10000f);
         ShipAPI fighter = ship("fighter", ENEMY, 10200f);
         when(fighter.isFighter()).thenReturn(true);
@@ -90,7 +90,7 @@ class IsolatedShipDamageListenerTest {
         ShipAPI target = ship("target", ENEMY, 0f);
         assertEquals(MOD_ID, hit(listener, target, mock(DamageAPI.class, RETURNS_DEEP_STUBS)));
 
-        ship("arriving escort", ENEMY, 500f);
+        ship("arriving escort", ENEMY, IsolatedShipDamageListener.ALLY_RANGE / 2f);
         game.combat().elapsed(IsolatedShipDamageListener.RECHECK_SECONDS / 2f);
         assertEquals(MOD_ID, hit(listener, target, mock(DamageAPI.class, RETURNS_DEEP_STUBS)));
 

@@ -1,14 +1,11 @@
 package exiledsector.items.subroutine.doctrine;
 
 import com.fs.starfarer.api.campaign.FactionAPI;
-import exiledsector.ProjectFiles;
-import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
-import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.testkit.TestGame;
 import exiledsector.ui.cargo.AnchorLook;
@@ -24,7 +21,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.awt.Color;
-import java.nio.file.Files;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -98,35 +94,5 @@ class DoctrineIconLookTest {
         assertFalse(CargoIconLooks.forItem(doctrine(PLAIN_ICON)).art() instanceof DoctrineLook);
         assertFalse(CargoIconLooks.forItem(doctrine(NO_ARCHIVE)).art() instanceof DoctrineLook);
         assertFalse(CargoIconLooks.forItem(doctrine(PLAIN_ICON)).ownArt());
-    }
-
-    @Test
-    void everyShippedDoctrineButTheInfestedOnesUsesItsBakedStillAndHasAnEmblemForItsFaction() throws Exception {
-        JSONArray subroutines = HullItemRows.shippedRows(SubroutineDefinitions.dataPath());
-        JSONArray archives = HullItemRows.shippedRows(DoctrineArchives.DATA_PATH);
-        assertTrue(Files.isRegularFile(ProjectFiles.projectRoot().resolve(DoctrineIconFx.STILL_PREFIX + "frame.png")));
-        int checked = 0;
-        for (int index = 0; index < archives.length(); index++) {
-            JSONObject archive = archives.getJSONObject(index);
-            String id = archive.getString("id");
-            String icon = null;
-            for (int row = 0; row < subroutines.length(); row++) {
-                if (subroutines.getJSONObject(row).getString("id").equals(id)) {
-                    icon = subroutines.getJSONObject(row).getString("icon");
-                }
-            }
-            if (!archive.optString(DoctrineArchives.INFESTATION_COLUMN).isEmpty()) {
-                assertFalse(icon.startsWith(DoctrineIconFx.STILL_PREFIX), id + " looks like a regular doctrine archive");
-                assertTrue(Files.isRegularFile(ProjectFiles.projectRoot().resolve(icon)), icon);
-                continue;
-            }
-            String factionId = archive.getString("faction");
-            assertEquals(DoctrineIconFx.STILL_PREFIX + id.substring("doctrine_archive_".length()) + ".png", icon, id);
-            assertTrue(Files.isRegularFile(ProjectFiles.projectRoot().resolve(icon)), icon);
-            assertTrue(Files.isRegularFile(ProjectFiles.projectRoot().resolve(DoctrineIconFx.EMBLEM_PREFIX + factionId + ".png")), factionId);
-            assertTrue(DoctrineScreen.forFaction(factionId) != DoctrineScreen.READOUT, id + " has a screen of its own");
-            checked++;
-        }
-        assertEquals(7, checked);
     }
 }

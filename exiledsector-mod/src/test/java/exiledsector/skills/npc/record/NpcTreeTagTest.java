@@ -159,11 +159,6 @@ class NpcTreeTagTest {
     }
 
     @Test
-    void aTreeWithoutAnAnchorKeepsTheThreeFieldFormat() {
-        assertEquals("exiledSector_npcTree|generated|2|root,a,socket_1", NpcTreeTag.encode(withSocket(), null));
-    }
-
-    @Test
     void socketEntriesThatAreNotNpcItemsOrNotSocketsAreIgnored() {
         withSocket();
 

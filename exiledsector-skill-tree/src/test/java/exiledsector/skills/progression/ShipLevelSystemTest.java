@@ -92,16 +92,17 @@ class ShipLevelSystemTest {
 
     @Test
     void theDefaultCurveGrowsSteadilyUntilTheRampThenEachLevelOutgrowsTheOneBefore() {
+        float defaultGrowth = 1f + ShipLevelConfig.DEFAULT_XP_GROWTH_PERCENT / 100f;
         ShipLevelSystem.LevelCurve defaultCurve = new ShipLevelSystem.LevelCurve(ShipLevelConfig.DEFAULT_XP_BASE,
-                1f + ShipLevelConfig.DEFAULT_XP_GROWTH_PERCENT / 100f, ShipLevelConfig.DEFAULT_XP_GROWTH_CUTOFF_LEVEL,
+                defaultGrowth, ShipLevelConfig.DEFAULT_XP_GROWTH_CUTOFF_LEVEL,
                 ShipLevelConfig.DEFAULT_XP_GROWTH_RAMP_PERCENT / 100f, ShipLevelConfig.DEFAULT_XP_GROWTH_RAMP_START_LEVEL,
                 ShipLevelConfig.DEFAULT_MAX_LEVEL);
         int rampStart = ShipLevelConfig.DEFAULT_XP_GROWTH_RAMP_START_LEVEL;
 
         for (int level = 1; level < rampStart; level++) {
-            assertEquals(1.13f, defaultCurve.xpToReachNextLevel(level) / defaultCurve.xpToReachNextLevel(level - 1), 1e-4f);
+            assertEquals(defaultGrowth, defaultCurve.xpToReachNextLevel(level) / defaultCurve.xpToReachNextLevel(level - 1), 1e-4f);
         }
-        float previousGrowth = 1.13f;
+        float previousGrowth = defaultGrowth;
         for (int level = rampStart; level < ShipLevelConfig.DEFAULT_MAX_LEVEL; level++) {
             float growth = defaultCurve.xpToReachNextLevel(level) / defaultCurve.xpToReachNextLevel(level - 1);
             assertTrue(growth > previousGrowth, "level " + level);

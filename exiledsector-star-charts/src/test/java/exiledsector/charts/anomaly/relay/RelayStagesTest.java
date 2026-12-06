@@ -63,19 +63,6 @@ class RelayStagesTest {
     }
 
     @Test
-    void theRelayNetworkCanBeInsertedSoTheChainCanMoveIt() {
-        assertTrue(AtlasAnomalies.canInsert(generator, state, start, RelayNetwork.ANOMALY_ID, null).allows());
-    }
-
-    @Test
-    void aChainRunsThroughThreeSystems() {
-        insertAtStart(null);
-
-        assertEquals(3, RelayRules.STAGES);
-        assertEquals(new AtlasAnomalyRecord.Chain(1, 3, null), RelayStages.stageAt(generator, state, start));
-    }
-
-    @Test
     void completingAFirstStageWithEveryRelayAwakeStartsTheChainFurtherOut() {
         state.add(start, AtlasState.COMPLETED);
 

@@ -8,6 +8,8 @@ import data.kaysaar.aotd.vok.scripts.research.models.ResearchOption;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -40,14 +42,6 @@ class VaultsOfKnowledgeCompatTest {
     void thePlayerResearchLookupResolvesAgainstVaultsOfKnowledge() {
         vaultsInstalled(VaultsOfKnowledgeCompatTest.class.getClassLoader());
         assertEquals(List.of(), VaultsOfKnowledgeCompat.missingFeatures());
-    }
-
-    @Test
-    void aMissingPlayerResearchLookupIsListed() throws Exception {
-        try (URLClassLoader empty = new URLClassLoader(new URL[0], null)) {
-            vaultsInstalled(empty);
-            assertTrue(VaultsOfKnowledgeCompat.missingFeatures().stream().anyMatch(feature -> feature.contains("isResearchedForPlayer")));
-        }
     }
 
     @Test
@@ -121,12 +115,20 @@ class VaultsOfKnowledgeCompatTest {
     }
 
     @Test
-    void aMissingHypershuntLookupIsListedAndCountsAsOutOfRange() throws Exception {
+    void aMissingHypershuntLookupCountsAsOutOfRange() throws Exception {
         SectorEntityToken colony = mock(SectorEntityToken.class);
         try (URLClassLoader empty = new URLClassLoader(new URL[0], null)) {
             vaultsInstalled(empty);
-            assertTrue(VaultsOfKnowledgeCompat.missingFeatures().stream().anyMatch(feature -> feature.contains("isWithinRangeOfAtLeastOneHypershunt")));
             assertFalse(VaultsOfKnowledgeCompat.isWithinHypershuntRange(colony));
+        }
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"isResearchedForPlayer", "ResearchQueueManager", "isWithinRangeOfAtLeastOneHypershunt"})
+    void aMissingFeatureIsListed(String missingFeature) throws Exception {
+        try (URLClassLoader empty = new URLClassLoader(new URL[0], null)) {
+            vaultsInstalled(empty);
+            assertTrue(VaultsOfKnowledgeCompat.missingFeatures().stream().anyMatch(feature -> feature.contains(missingFeature)));
         }
     }
 
@@ -170,14 +172,6 @@ class VaultsOfKnowledgeCompatTest {
         } finally {
             AoTDMainResearchManager.instance = null;
             AoTDMainResearchManager.SPEC_IDS.clear();
-        }
-    }
-
-    @Test
-    void aMissingResearchTreeEditIsListed() throws Exception {
-        try (URLClassLoader empty = new URLClassLoader(new URL[0], null)) {
-            vaultsInstalled(empty);
-            assertTrue(VaultsOfKnowledgeCompat.missingFeatures().stream().anyMatch(feature -> feature.contains("ResearchQueueManager")));
         }
     }
 

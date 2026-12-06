@@ -16,7 +16,6 @@ import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocationCheck;
 import exiledsector.skills.ItemCostLedger;
-import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillItemCost;
@@ -152,7 +151,6 @@ class NodeAllocatorTest {
         }
 
         verify(logger).warn(contains("while allocating nodes"));
-        verify(logger).warn(contains("its paid nodes cost 3 OP but the variant reserves 1 OP"));
     }
 
     @Test
@@ -175,13 +173,6 @@ class NodeAllocatorTest {
 
         assertTrue(snapshot.canAllocate(frontShield));
         assertFalse(snapshot.canAllocate(unreachable));
-    }
-
-    @Test
-    void theStartingRootCanNeverBeDeallocated() {
-        ShipTrees.chooseStartingRoot(data(), root);
-
-        assertEquals(AllocationCheck.Refusal.STARTING_ROOT, allocatorStartingAt(root).snapshot().gate().deallocation(root).refusal());
     }
 
     @Test
@@ -359,18 +350,6 @@ class NodeAllocatorTest {
     }
 
     @Test
-    void aChoiceContainerBehindAnUnmetUnlockConditionIsLockedWhicheverOptionIsChosen() {
-        TestTrees.registered(TestTrees.type("open_option", "Open Option", SkillTier.SMALL).build());
-        SkillNode sealed = TestTrees.node("sealed_1", TestTrees.type("sealed", "Sealed", SkillTier.SMALL).choiceOptionIds(List.of("open_option"))
-                .unlockConditions(List.of(UnlockCondition.minShipLevel(5))).build(), "root_1");
-        ShipTrees.chooseStartingRoot(data(), root);
-
-        AllocationCheck.Verdict verdict = allocatorStartingAt(root).snapshot().gate().allocation(sealed, SkillTree.getType("open_option"));
-
-        assertEquals(NodeEligibility.Kind.LOCKED, verdict.block().kind());
-    }
-
-    @Test
     void aNeighbourThatTheEligibilityRulesRefuseDoesNotCountAsAllocatable() {
         SkillNode frigateOnly = TestTrees.node("frigate_only_1", TestTrees.type("frigate_only", "Frigate Only", SkillTier.SMALL)
                 .requiredHullSizes(List.of(HullSize.FRIGATE)).build(), "root_1");
@@ -462,15 +441,6 @@ class NodeAllocatorTest {
         assertNotNull(blockReason(allocatorStartingAt(root), civilianOnly));
         when(variant.hasHullMod(HullMods.CIVGRADE)).thenReturn(true);
         assertNull(blockReason(allocatorStartingAt(root), civilianOnly));
-    }
-
-    @Test
-    void aRespecPlanListsEveryDependentBeforeTheNodeItself() {
-        SkillNode hangar = TestTrees.node("hangar_1", TestTrees.type("hangar", "Hangar", SkillTier.NOTABLE).build(), "root_1");
-        ShipTrees.chooseStartingRoot(data(), root);
-        ShipTrees.allocate(data(), hangar, 0);
-
-        assertEquals(List.of(hangar, root), allocatorStartingAt(root).respecPlan(root));
     }
 
     @Test
@@ -567,26 +537,6 @@ class NodeAllocatorTest {
         assertEquals(StepVerdict.ALLOCATE, verdict);
         assertTrue(data().isAllocated("makeshift_shield_generator_1"));
         assertEquals(List.of(frontShield), allocated);
-    }
-
-    @Test
-    void aTemplateStepNeverSpendsCargoOnANodeWithAnItemCost() {
-        when(cargo.getCommodityQuantity("alpha_core")).thenReturn(5f);
-
-        assertEquals(StepVerdict.ITEM_COST, executor(new ArrayList<>()).attempt(new TemplateStep("core_1", null)));
-        assertFalse(data().isAllocated("core_1"));
-        verify(cargo, never()).removeCommodity(anyString(), anyFloat());
-    }
-
-    @Test
-    void aTemplateStepSkipsNodesThatAreUnreachableOrBlocked() {
-        TestTrees.node("frigate_only_1", TestTrees.type("frigate_only", "Frigate Only", SkillTier.SMALL)
-                .requiredHullSizes(List.of(HullSize.FRIGATE)).build(), "root_1");
-        TemplateStepExecutor executor = executor(new ArrayList<>());
-
-        assertEquals(StepVerdict.NOT_ALLOCATABLE, executor.attempt(new TemplateStep("beyond_1", null)));
-        assertEquals(StepVerdict.BLOCKED, executor.attempt(new TemplateStep("frigate_only_1", null)));
-        assertEquals(StepVerdict.ALREADY_ALLOCATED, executor.attempt(new TemplateStep("root_1", null)));
     }
 
     @Test

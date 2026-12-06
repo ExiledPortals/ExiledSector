@@ -104,12 +104,14 @@ class RiftStrikeListenerTest {
     }
 
     @Test
-    void riftDamageIsHalfTheWeaponsBaseDamageBetweenTheMinimumAndMaximum() {
-        assertEquals(30f, RiftStrike.baseRiftDamage(spec(WeaponType.ENERGY, false, 25f)), 0.001f);
-        assertEquals(50f, RiftStrike.baseRiftDamage(spec(WeaponType.ENERGY, false, 100f)), 0.001f);
-        assertEquals(250f, RiftStrike.baseRiftDamage(spec(WeaponType.ENERGY, false, 500f)), 0.001f);
-        assertEquals(500f, RiftStrike.baseRiftDamage(spec(WeaponType.ENERGY, false, 2500f)), 0.001f);
-        assertEquals(330f, RiftStrike.riftDamage(spec(WeaponType.ENERGY, false, 600f), 10f), 0.001f);
+    void riftDamageIsAShareOfTheWeaponsBaseDamageBetweenTheMinimumAndMaximum() {
+        float share = RiftStrike.DAMAGE_SHARE_PERCENT / 100f;
+        float betweenTheLimits = (RiftStrike.MIN_DAMAGE + RiftStrike.MAX_DAMAGE) / 2f;
+
+        assertEquals(RiftStrike.MIN_DAMAGE, RiftStrike.baseRiftDamage(spec(WeaponType.ENERGY, false, RiftStrike.MIN_DAMAGE / share / 2f)), 0.001f);
+        assertEquals(betweenTheLimits, RiftStrike.baseRiftDamage(spec(WeaponType.ENERGY, false, betweenTheLimits / share)), 0.001f);
+        assertEquals(RiftStrike.MAX_DAMAGE, RiftStrike.baseRiftDamage(spec(WeaponType.ENERGY, false, RiftStrike.MAX_DAMAGE / share * 2f)), 0.001f);
+        assertEquals(betweenTheLimits * 1.1f, RiftStrike.riftDamage(spec(WeaponType.ENERGY, false, betweenTheLimits / share), 10f), 0.001f);
     }
 
     @Test
@@ -135,7 +137,7 @@ class RiftStrikeListenerTest {
 
         verify(engine).spawnProjectile(eq(ship), eq(null), eq(RiftExplosions.RIFT_MINE_WEAPON_ID), eq(point), anyFloat(), eq(null));
         InOrder damageThenFuse = inOrder(rift.getDamage(), rift.getMissileAI());
-        damageThenFuse.verify(rift.getDamage()).setDamage(250f);
+        damageThenFuse.verify(rift.getDamage()).setDamage(500f * RiftStrike.DAMAGE_SHARE_PERCENT / 100f);
         damageThenFuse.verify((ProximityFuseAIAPI) rift.getMissileAI()).updateDamage();
         verify(rift).setFlightTime(20f);
         verify(rift).addDamagedAlready(ship);
@@ -160,11 +162,11 @@ class RiftStrikeListenerTest {
     }
 
     @Test
-    void beamRiftDamageIsHalfTheBeamsBaseDamagePerSecond() {
+    void beamRiftDamageIsAShareOfTheBeamsBaseDamagePerSecond() {
         WeaponSpecAPI beamSpec = spec(WeaponType.ENERGY, true, 0f);
         when(beamSpec.getDerivedStats().getDps()).thenReturn(400f);
 
-        assertEquals(200f, RiftStrike.baseRiftDamage(beamSpec), 0.001f);
+        assertEquals(400f * RiftStrike.DAMAGE_SHARE_PERCENT / 100f, RiftStrike.baseRiftDamage(beamSpec), 0.001f);
         assertTrue(RiftStrike.beamFiresRifts(beamSpec, false));
         assertFalse(RiftStrike.beamFiresRifts(spec(WeaponType.ENERGY, false, 100f), false));
         assertFalse(RiftStrike.beamFiresRifts(spec(WeaponType.BALLISTIC, true, 100f), false));
@@ -188,7 +190,7 @@ class RiftStrikeListenerTest {
         listener.modifyDamageDealt(firstBeam, enemy, mock(DamageAPI.class), new Vector2f(), false);
         listener.modifyDamageDealt(secondBeam, enemy, mock(DamageAPI.class), new Vector2f(), false);
         verify(engine, times(2)).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
-        verify(rift.getDamage(), times(2)).setDamage(200f);
+        verify(rift.getDamage(), times(2)).setDamage(400f * RiftStrike.DAMAGE_SHARE_PERCENT / 100f);
 
         when(engine.getTotalElapsedTime(false)).thenReturn(11f);
         listener.modifyDamageDealt(firstBeam, enemy, mock(DamageAPI.class), new Vector2f(), false);
@@ -240,7 +242,7 @@ class RiftStrikeListenerTest {
                 .modifyDamageDealt(shot(fighter, WeaponType.ENERGY, false, 200f), ship("enemy", 1, 0f), mock(DamageAPI.class), point, false);
 
         verify(engine).spawnProjectile(eq(fighter), eq(null), eq(RiftExplosions.RIFT_MINE_WEAPON_ID), eq(point), anyFloat(), eq(null));
-        verify(rift.getDamage()).setDamage(100f);
+        verify(rift.getDamage()).setDamage(200f * RiftStrike.DAMAGE_SHARE_PERCENT / 100f);
         verify(rift).addDamagedAlready(fighter);
     }
 }

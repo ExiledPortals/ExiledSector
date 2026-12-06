@@ -1,92 +1,35 @@
 package exiledsector.skills.skilleffect.onhit;
 
-import com.fs.starfarer.api.combat.CollisionGridAPI;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.testkit.TestGame;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.ArgumentCaptor;
-import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class PierceDroneTest {
+class PierceDroneTest extends SingleShotDroneFixture {
 
-    private static final float FRAME = 0.016f;
-
-    @RegisterExtension
-    final TestGame game = TestGame.inCombat();
-    private MockedStatic<WeaponDroneStats> stats;
-    private CombatEngineAPI engine;
-    private CollisionGridAPI objectGrid;
-    private final List<DamagingProjectileAPI> projectiles = new ArrayList<>();
-    private final Vector2f droneLocation = new Vector2f();
-    private ShipAPI droneShip;
-    private ShipAPI firingShip;
     private ShipAPI hitShip;
-    private WeaponAPI weapon;
     private PierceDrones pool;
     private PierceDrone drone;
 
     @BeforeEach
     void setUp() {
-        engine = game.engine();
-        objectGrid = mock(CollisionGridAPI.class);
-        when(engine.getAllObjectGrid()).thenReturn(objectGrid);
-        when(objectGrid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(invocation -> new ArrayList<Object>(projectiles).iterator());
-        stats = Mockito.mockStatic(WeaponDroneStats.class);
-
-        weapon = mock(WeaponAPI.class);
-        WeaponSpecAPI spec = mock(WeaponSpecAPI.class);
-        when(weapon.getSpec()).thenReturn(spec);
-        when(spec.getWeaponId()).thenReturn("ballistic_gun");
-        when(weapon.getRange()).thenReturn(600f);
-        when(weapon.getProjectileSpeed()).thenReturn(1000f);
-        when(weapon.getCooldown()).thenReturn(WeaponDroneFactory.SINGLE_SHOT_REFIRE_DELAY);
-
-        droneShip = mock(ShipAPI.class);
-        MutableShipStatsAPI droneStats = mock(MutableShipStatsAPI.class);
-        when(droneShip.getMutableStats()).thenReturn(droneStats);
-        when(droneStats.getBallisticWeaponRangeBonus()).thenReturn(new StatBonus());
-        when(droneShip.getAllWeapons()).thenReturn(List.of(weapon));
-        when(droneShip.getLocation()).thenReturn(droneLocation);
-        when(droneShip.getVelocity()).thenReturn(new Vector2f(30f, 40f));
-        when(droneShip.getMouseTarget()).thenReturn(new Vector2f());
-        when(engine.isEntityInPlay(droneShip)).thenReturn(true);
-        ShipVariantAPI droneVariant = mock(ShipVariantAPI.class);
-        when(droneVariant.getHullMods()).thenReturn(new LinkedHashSet<>());
-        when(droneShip.getVariant()).thenReturn(droneVariant);
-
-        firingShip = mock(ShipAPI.class);
-        when(firingShip.getMutableStats()).thenReturn(mock(MutableShipStatsAPI.class));
-        when(firingShip.getVariant()).thenReturn(mock(ShipVariantAPI.class));
+        when(weaponSpec.getWeaponId()).thenReturn("ballistic_gun");
+        when(droneStats.getBallisticWeaponRangeBonus()).thenReturn(rangeBonus);
         hitShip = mock(ShipAPI.class);
         when(hitShip.getLocation()).thenReturn(new Vector2f());
         when(hitShip.getCollisionRadius()).thenReturn(100f);
@@ -94,21 +37,6 @@ class PierceDroneTest {
         pool = mock(PierceDrones.class);
         when(pool.firingShip()).thenReturn(firingShip);
         drone = new PierceDrone(droneShip, pool);
-    }
-
-    @AfterEach
-    void tearDown() {
-        stats.close();
-    }
-
-    private DamagingProjectileAPI projectileFrom(WeaponAPI firedBy) {
-        DamagingProjectileAPI projectile = mock(DamagingProjectileAPI.class);
-        Map<String, Object> data = new HashMap<>();
-        when(projectile.getWeapon()).thenReturn(firedBy);
-        when(projectile.getCustomData()).thenReturn(data);
-        doAnswer(invocation -> data.put(invocation.getArgument(0), invocation.getArgument(1)))
-                .when(projectile).setCustomData(any(), any());
-        return projectile;
     }
 
     private void launchThroughTheHitShip() {

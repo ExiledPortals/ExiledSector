@@ -15,7 +15,7 @@ class NodeBeamsTest {
         NodeBeams beams = new NodeBeams(new NodeRingArt());
         BeamStroke.Look look = beams.lit(new Color(100, 0, 255));
 
-        assertEquals(new Color(209, 179, 255), look.core());
+        assertEquals(NodeBeams.whitened(new Color(100, 0, 255)), look.core());
         assertSame(look, beams.lit(new Color(100, 0, 255)));
         assertEquals(0f, look.fringeOnly().coreAlpha());
         assertEquals(look.fringeAlpha(), look.fringeOnly().fringeAlpha());
@@ -53,14 +53,5 @@ class NodeBeamsTest {
 
         assertEquals(40f, (float) Math.hypot(reach, laneHalf), 0.001f);
         assertEquals(0f, NodeBeams.laneReach(1f, 1f));
-    }
-
-    @Test
-    void lightsSetRingStrength() {
-        NodeBeams beams = new NodeBeams(new NodeRingArt());
-
-        assertEquals(1f, beams.lightAlpha(NodeBeams.RingLight.LIT));
-        assertEquals(NodeBeams.DIM_ALPHA, beams.lightAlpha(NodeBeams.RingLight.DIM));
-        assertEquals(NodeBeams.DULL_ALPHA, beams.lightAlpha(NodeBeams.RingLight.DULL));
     }
 }

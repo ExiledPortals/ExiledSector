@@ -35,4 +35,30 @@ class AtlasRunNodeTest {
         assertNull(AtlasRunNode.decode("7|pirates||"));
         assertNull(AtlasRunNode.decode("x|pirates|||"));
     }
+
+    @Test
+    void aRunNodeKeepsItsAnomalyData() {
+        AtlasRunNode node = new AtlasRunNode(9L, "hegemony", List.of(), List.of("faction_skirmish", "spatial_breach"))
+                .withAnomalyData("faction_skirmish", "attacker,tritachyon").withAnomalyData("spatial_breach", "x");
+        AtlasRunNode decoded = AtlasRunNode.decode(node.encode());
+
+        assertEquals(node, decoded);
+        assertEquals(List.of("faction_skirmish", "spatial_breach"), decoded.anomalyIds());
+        assertEquals("attacker,tritachyon", decoded.anomalyData("faction_skirmish"));
+        assertEquals("attacker,tritachyon", ChartGenContext.none().withAtlasNode(decoded).withAnomalies(List.of("black_hole")).anomalyData("faction_skirmish"));
+        assertNull(decoded.anomalyData("black_hole"));
+        assertNull(node.withAnomalyData("spatial_breach", null).anomalyData("spatial_breach"));
+    }
+
+    @Test
+    void aRunNodeKeepsItsExtraEffects() {
+        AtlasRunNode node = new AtlasRunNode(9L, "hegemony", List.of(), List.of("faction_skirmish"))
+                .withAnomalyData("faction_skirmish", "attacker,tritachyon")
+                .withExtraEffects(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_QUANTITY_PERCENT, 50f)));
+        AtlasRunNode decoded = AtlasRunNode.decode(node.encode());
+
+        assertEquals(node, decoded);
+        assertEquals(50f, decoded.effects().get(0).value());
+        assertEquals("attacker,tritachyon", decoded.anomalyData("faction_skirmish"));
+    }
 }
