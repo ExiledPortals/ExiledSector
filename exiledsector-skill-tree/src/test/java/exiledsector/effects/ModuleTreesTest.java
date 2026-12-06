@@ -1,6 +1,7 @@
 package exiledsector.effects;
 
 import com.fs.starfarer.api.campaign.FleetDataAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
@@ -142,6 +143,38 @@ class ModuleTreesTest {
         assertEquals(Map.of("WS0001", "docked-core"), ModuleTrees.dockedShips(parent, parentVariant));
         assertSame(parent, ModuleTrees.dockedParentOf("docked-core"));
         assertNull(ModuleTrees.dockedParentOf("elsewhere"));
+    }
+
+    @Test
+    void aModuleTabsVariantIsMatchedToItsSlotByIdentityThenTagThenAUniqueHull() {
+        ShipVariantAPI left = withHull(ModuleVariants.variant(VariantSource.REFIT), "left_plate");
+        ShipVariantAPI right = withHull(ModuleVariants.variant(VariantSource.REFIT), "right_plate");
+        ShipVariantAPI parentVariant = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", left, "WS0002", right));
+        ShipVariantAPI rightCopy = withHull(ModuleVariants.variant(VariantSource.REFIT), "right_plate");
+        ShipVariantAPI taggedCopy = withHull(ModuleVariants.variant(VariantSource.REFIT), "right_plate");
+        taggedCopy.addTag(ShipRecords.SHIP_TAG_PREFIX + ModuleTrees.recordId("parent", "WS0001"));
+
+        assertEquals("WS0001", ModuleTrees.slotHolding("parent", parentVariant, left));
+        assertEquals("WS0002", ModuleTrees.slotHolding("parent", parentVariant, rightCopy));
+        assertEquals("WS0001", ModuleTrees.slotHolding("parent", parentVariant, taggedCopy));
+        assertEquals("WS0002", ModuleTrees.slotHolding("other", parentVariant, taggedCopy));
+    }
+
+    @Test
+    void aCopyOfOneOfSeveralIdenticalModulesMatchesNoSlot() {
+        ShipVariantAPI first = withHull(ModuleVariants.variant(VariantSource.REFIT), "plate");
+        ShipVariantAPI second = withHull(ModuleVariants.variant(VariantSource.REFIT), "plate");
+        ShipVariantAPI parentVariant = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", first, "WS0002", second));
+
+        assertEquals("WS0002", ModuleTrees.slotHolding("parent", parentVariant, second));
+        assertNull(ModuleTrees.slotHolding("parent", parentVariant, withHull(ModuleVariants.variant(VariantSource.REFIT), "plate")));
+    }
+
+    private static ShipVariantAPI withHull(ShipVariantAPI variant, String hullId) {
+        ShipHullSpecAPI hullSpec = Mockito.mock(ShipHullSpecAPI.class);
+        when(hullSpec.getHullId()).thenReturn(hullId);
+        when(variant.getHullSpec()).thenReturn(hullSpec);
+        return variant;
     }
 
     @Test

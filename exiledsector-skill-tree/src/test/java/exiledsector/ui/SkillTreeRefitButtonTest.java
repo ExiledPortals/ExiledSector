@@ -63,8 +63,8 @@ class SkillTreeRefitButtonTest {
 
         assertTrue(button.hasPanel(parent, null, null));
         assertTrue(button.hasPanel(module, plainVariant, null));
-        assertFalse(SkillTreeRefitButton.opensParentOf(parent, null));
-        assertTrue(SkillTreeRefitButton.opensParentOf(module, plainVariant));
+        assertFalse(SkillTreeRefitButton.opensThroughParent(parent, null));
+        assertTrue(SkillTreeRefitButton.opensThroughParent(module, plainVariant));
     }
 
     @Test
@@ -81,7 +81,7 @@ class SkillTreeRefitButtonTest {
         try (MockedStatic<ShipSkillDataManager> records = Mockito.mockStatic(ShipSkillDataManager.class)) {
             records.when(() -> ShipSkillDataManager.find(moduleRecordId)).thenReturn(new ShipSkillData());
 
-            assertTrue(SkillTreeRefitButton.opensParentOf(module, moduleVariant));
+            assertTrue(SkillTreeRefitButton.opensThroughParent(module, moduleVariant));
         }
     }
 
@@ -99,7 +99,7 @@ class SkillTreeRefitButtonTest {
             records.when(() -> ShipSkillDataManager.find("docked-core")).thenReturn(new ShipSkillData());
 
             assertTrue(button.hasPanel(module, dockedVariant, null));
-            assertFalse(SkillTreeRefitButton.opensParentOf(module, dockedVariant));
+            assertFalse(SkillTreeRefitButton.opensThroughParent(module, dockedVariant));
         }
     }
 
