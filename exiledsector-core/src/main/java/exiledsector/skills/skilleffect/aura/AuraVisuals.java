@@ -15,6 +15,7 @@ import exiledsector.skills.skilleffect.TickTimer;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.belt.RadiusBand;
+import org.lwjgl.input.Keyboard;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
@@ -32,22 +33,17 @@ public final class AuraVisuals extends BaseCombatLayeredRenderingPlugin {
 
     public static final String RINGS_FIELD_ID = "exiledSector_auraRadiusRings";
     public static final boolean DEFAULT_RINGS_SHOWN = true;
+    public static final String TOGGLE_KEY_FIELD_ID = "exiledSector_auraVisualsKey";
+    public static final int DEFAULT_TOGGLE_KEY = Keyboard.KEY_NONE;
     static final String CUSTOM_DATA_KEY = "exiledSector_auraVisuals";
     static final float REFRESH_SECONDS = 0.5f;
     static final float FADE_SECONDS = 0.6f;
     static final String GLOW_PATH = "graphics/fx/owner_glow.png";
-    static final String HALO_PATH = "graphics/fx/shields256ringc.png";
     private static final float RENDER_RADIUS = 1_000_000f;
     private static final float PULSE_SECONDS = 2.4f;
     private static final float GLOW_SIZE_PER_COLLISION_RADIUS = 2.6f;
     private static final float GLOW_ALPHA = 0.2f;
     private static final float GLOW_PULSE_ALPHA = 0.14f;
-    private static final float HALO_SIZE_PER_COLLISION_RADIUS = 2.1f;
-    private static final float HALO_STEP_SHARE = 0.12f;
-    private static final float HALO_ALPHA = 0.22f;
-    private static final float HALO_PULSE_ALPHA = 0.14f;
-    private static final float HALO_PULSE_GROWTH = 0.05f;
-    private static final float HALO_SPIN_DEGREES_PER_SECOND = 10f;
     private static final float RING_THICKNESS_SHARE = 0.05f;
     private static final float MAX_RING_THICKNESS = 60f;
     private static final float RING_ALPHA = 0.3f;
@@ -57,6 +53,8 @@ public final class AuraVisuals extends BaseCombatLayeredRenderingPlugin {
     private static final Comparator<ShownAura> WIDEST_FIRST = Comparator.comparingDouble((ShownAura shownAura) -> shownAura.radius).reversed();
 
     private static volatile boolean ringsShown = DEFAULT_RINGS_SHOWN;
+    private static volatile int toggleKey = DEFAULT_TOGGLE_KEY;
+    private static volatile boolean shownInCombat = true;
 
     private final EnumSet<CombatEngineLayers> activeLayers = EnumSet.of(CombatEngineLayers.BELOW_SHIPS_LAYER);
     private final Map<ShipAPI, ShipAuras> ships = new LinkedHashMap<>();
@@ -156,10 +154,23 @@ public final class AuraVisuals extends BaseCombatLayeredRenderingPlugin {
 
     public static void reloadSettings() {
         ringsShown = ModSettings.booleanOr(RINGS_FIELD_ID, DEFAULT_RINGS_SHOWN);
+        toggleKey = ModSettings.intOr(TOGGLE_KEY_FIELD_ID, DEFAULT_TOGGLE_KEY);
+    }
+
+    public static int toggleKey() {
+        return toggleKey;
+    }
+
+    public static boolean toggleShown() {
+        shownInCombat = !shownInCombat;
+        return shownInCombat;
     }
 
     void add(AuraSourceListener listener) {
-        ships.computeIfAbsent(listener.source(), ShipAuras::new).listeners.add(listener);
+        List<AuraSourceListener> shipListeners = ships.computeIfAbsent(listener.source(), ShipAuras::new).listeners;
+        if (!shipListeners.contains(listener)) {
+            shipListeners.add(listener);
+        }
     }
 
     @Override
@@ -201,6 +212,9 @@ public final class AuraVisuals extends BaseCombatLayeredRenderingPlugin {
 
     @Override
     public void render(CombatEngineLayers layer, ViewportAPI viewport) {
+        if (!shownInCombat) {
+            return;
+        }
         for (ShipAuras shipAuras : ships.values()) {
             if (shipAuras.shown.isEmpty()) {
                 continue;
@@ -227,23 +241,20 @@ public final class AuraVisuals extends BaseCombatLayeredRenderingPlugin {
             float presence = Fade.smooth(shownAura.presence) * alpha;
             float pulse = Fade.pulse((float) (Math.PI * 2 * (pulseSeconds / PULSE_SECONDS + (double) index / count)));
             float glowSize = collisionRadius * GLOW_SIZE_PER_COLLISION_RADIUS;
-            draw(GLOW_PATH, centre, glowSize, shownAura.aura.colour(), presence * glowShare * (GLOW_ALPHA + GLOW_PULSE_ALPHA * pulse), 0f);
-            float haloSize = collisionRadius * HALO_SIZE_PER_COLLISION_RADIUS * (1f + index * HALO_STEP_SHARE) * (1f + HALO_PULSE_GROWTH * pulse);
-            float spin = (index % 2 == 0 ? 1f : -1f) * HALO_SPIN_DEGREES_PER_SECOND * pulseSeconds % 360f;
-            draw(HALO_PATH, centre, haloSize, shownAura.aura.colour(), presence * (HALO_ALPHA + HALO_PULSE_ALPHA * pulse), spin);
+            drawGlow(centre, glowSize, shownAura.aura.colour(), presence * glowShare * (GLOW_ALPHA + GLOW_PULSE_ALPHA * pulse));
             index++;
         }
     }
 
-    private void draw(String path, Vector2f centre, float size, Color colour, float alpha, float angle) {
-        SpriteAPI sprite = spriteCache.sprite(path);
+    private void drawGlow(Vector2f centre, float size, Color colour, float alpha) {
+        SpriteAPI sprite = spriteCache.sprite(GLOW_PATH);
         if (sprite == null || alpha <= 0f) {
             return;
         }
         sprite.setAdditiveBlend();
         sprite.setColor(colour);
         sprite.setAlphaMult(alpha);
-        sprite.setAngle(angle);
+        sprite.setAngle(0f);
         sprite.setSize(size, size);
         sprite.renderAtCenter(centre.x, centre.y);
     }

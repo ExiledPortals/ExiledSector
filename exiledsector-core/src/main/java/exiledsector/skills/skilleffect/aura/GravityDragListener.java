@@ -10,6 +10,11 @@ final class GravityDragListener extends AuraSourceListener {
 
     GravityDragListener(ShipAPI ownerShip) {
         super(ownerShip);
+        registerField();
+    }
+
+    @Override
+    void registerField() {
         GravityDragField.register(this);
     }
 

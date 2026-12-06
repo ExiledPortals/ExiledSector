@@ -15,8 +15,8 @@ import java.util.function.Predicate;
 record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSetup newGame, List<String> skippedCases) {
 
     static final String KNOWN_STEPS = "wait, mark, startClip, endClip, showcase, openAtlas, openAtlasTree, openSkillTree, openRefit, closeScreen, zoom, focusAtlasSystem, screenshot, expectScreen, "
-            + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, npcFleet, spawnFleet, autopilot, expectPhased, speed, recordStats, recordDamage, recordModules, endSimulation, "
-            + "moveMouse, drag, click, key, scroll, dumpUi, growAtlas, aimAtlas, officerTurns, dressOfficers, addShip, levelShip, buildTree, clearFleets, readyFleet, saveGame, addItem, addSpecial, addSchematic, addCargo, foundColony, visitColony, visitNearest, openRuleDialog, setMemory, moveFleet, transponder, destroyFleet, surveyPlanets, closeDialog, campaignZoom, openCoreTab, console, openChart, lockPhasePlanet, defeatChartBoss, leaveChart, passDays, expectPhasePull, advancePhasePull, "
+            + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, npcFleet, spawnFleet, autopilot, followShip, expectPhased, speed, recordStats, recordDamage, recordModules, endSimulation, "
+            + "moveMouse, drag, click, key, scroll, dumpUi, growAtlas, aimAtlas, officerTurns, dressOfficers, addShip, levelShip, buildTree, clearFleets, readyFleet, saveGame, addItem, installHullItem, addSpecial, addSchematic, addCargo, foundColony, visitColony, visitNearest, openRuleDialog, setMemory, moveFleet, transponder, destroyFleet, surveyPlanets, closeDialog, campaignZoom, openCoreTab, console, openChart, lockPhasePlanet, defeatChartBoss, leaveChart, passDays, expectPhasePull, advancePhasePull, "
             + "expectPhasedPlanet";
     static final int DEFAULT_COLONY_SIZE = 4;
     static final long DEFAULT_CHART_SEED = 1L;
@@ -75,6 +75,7 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
                     (float) step.optDouble("seconds", ExpectPhasedStep.DEFAULT_SECONDS));
             case "autopilot" -> new AutopilotStep(step.optBoolean("on", true));
             case "speed" -> new SpeedStep((float) step.getDouble("mult"));
+            case "followShip" -> new FollowShipStep(step.optString("ship", CombatShips.PLAYER), (float) step.optDouble("zoom", FollowShipStep.KEEP_ZOOM));
             case "recordStats" -> {
                 String shipSelector = step.optString("ship", CombatShips.PLAYER);
                 yield new RecordStatsStep(shipSelector, step.optString("name", "stats_" + shipSelector));
@@ -93,6 +94,8 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             case "saveGame" -> new SaveGameStep();
             case "addItem" -> new AddItemStep(step.getString("item"), step.optInt("count", 1), step.optLong("seed", AddItemStep.ROLL_SEED),
                     step.optInt("modifiers", AddItemStep.RANDOM_MODIFIERS));
+            case "installHullItem" -> new InstallHullItemStep(step.optString("ship", OpenSkillTreeStep.FLAGSHIP), step.getString("item"),
+                    step.optLong("seed", AddItemStep.ROLL_SEED));
             case "addSpecial" -> new AddSpecialStep(step.getString("item"), step.optString("data", ""), step.optInt("count", 1));
             case "addSchematic" -> new AddSchematicStep(step.getString("tier"), step.optInt("count", 1));
             case "dumpUi" -> new DumpUiStep();

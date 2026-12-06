@@ -107,6 +107,7 @@ public final class ExiledSectorSettings {
         combatPage.header("exiledSector_combatEffectsHeader", "settings.combatEffects.header");
         combatPage.booleanSetting(CombatGlow.enabledFieldId(), "settings.combatEffects.graphicsLib", CombatGlow.DEFAULT_ENABLED);
         combatPage.booleanSetting(AuraVisuals.RINGS_FIELD_ID, "settings.combatEffects.auraRadiusRings", AuraVisuals.DEFAULT_RINGS_SHOWN);
+        combatPage.keybindSetting(AuraVisuals.TOGGLE_KEY_FIELD_ID, "settings.combatEffects.auraVisualsKey", AuraVisuals.DEFAULT_TOGGLE_KEY);
         combatPage.intSetting(MaxRefractionCountConfig.fieldId(), "settings.energyChain.maxChainCount", MaxRefractionCountConfig.DEFAULT, 1, 20);
 
         combatPage.header("exiledSector_diminishingHeader", "settings.diminishing.header");

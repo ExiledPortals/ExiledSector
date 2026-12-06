@@ -9,6 +9,11 @@ final class TerrifyingPresenceListener extends AuraSourceListener {
 
     TerrifyingPresenceListener(ShipAPI ownerShip) {
         super(ownerShip);
+        registerField();
+    }
+
+    @Override
+    void registerField() {
         TerrifyingPresenceField.register(this);
     }
 

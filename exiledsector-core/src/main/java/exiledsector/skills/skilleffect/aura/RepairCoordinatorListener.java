@@ -18,6 +18,11 @@ final class RepairCoordinatorListener extends AuraSourceListener {
 
     RepairCoordinatorListener(ShipAPI ownerShip) {
         super(ownerShip);
+        registerField();
+    }
+
+    @Override
+    void registerField() {
         RepairCoordinatorField.register(this);
     }
 

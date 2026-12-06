@@ -8,6 +8,11 @@ final class HarmonicTuningListener extends AuraSourceListener {
 
     HarmonicTuningListener(ShipAPI ownerShip) {
         super(ownerShip);
+        registerField();
+    }
+
+    @Override
+    void registerField() {
         HarmonicTuningField.register(this);
     }
 

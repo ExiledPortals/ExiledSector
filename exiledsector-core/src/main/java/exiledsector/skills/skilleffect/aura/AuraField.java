@@ -59,7 +59,9 @@ abstract class AuraField<S extends AuraField.Source> extends BaseEveryFrameComba
             onCreated.accept(engine, created);
             return created;
         });
-        field.sources.add(source);
+        if (!field.sources.contains(source)) {
+            field.sources.add(source);
+        }
     }
 
     @Override
