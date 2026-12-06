@@ -31,6 +31,8 @@ final class FilterMenu {
     private CustomPanelAPI hostRoot;
     private CustomPanelAPI blocker;
     private CustomPanelAPI menuPanel;
+    private float menuLeft;
+    private float menuTop;
     private Object openMenuId;
 
     FilterMenu(Consumer<Object> buttonListener, Runnable outsidePressed) {
@@ -73,9 +75,10 @@ final class FilterMenu {
             optionTop += ChipFlow.CHIP_HEIGHT + HoloPanel.LINE_PAD;
         }
         menuPanel.addUIElement(element).inTL(HoloPanel.GAP, HoloPanel.GAP);
-        float menuLeft = Math.max(HoloPanel.PAD, Math.min(anchor.left(), rootWidth - HoloPanel.PAD - menuWidth));
+        menuLeft = Math.max(HoloPanel.PAD, Math.min(anchor.left(), rootWidth - HoloPanel.PAD - menuWidth));
+        menuTop = anchor.top();
         root.addComponent(blocker).inTL(0f, 0f);
-        root.addComponent(menuPanel).inTL(menuLeft, anchor.top());
+        root.addComponent(menuPanel).inTL(menuLeft, menuTop);
     }
 
     static String buttonLabel(String menuNameKey, List<String> chosenLabels, float buttonWidth) {
@@ -117,8 +120,10 @@ final class FilterMenu {
         if (!isOpen()) {
             return;
         }
-        hostRoot.bringComponentToTop(blocker);
-        hostRoot.bringComponentToTop(menuPanel);
+        hostRoot.removeComponent(menuPanel);
+        hostRoot.removeComponent(blocker);
+        hostRoot.addComponent(blocker).inTL(0f, 0f);
+        hostRoot.addComponent(menuPanel).inTL(menuLeft, menuTop);
     }
 
     void close() {
