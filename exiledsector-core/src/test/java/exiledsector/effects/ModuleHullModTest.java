@@ -10,10 +10,15 @@ import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.aura.AuraReservations;
+import exiledsector.skills.skilleffect.aura.FluxReservation;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestShip;
 import exiledsector.testkit.TestVariant;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -95,6 +100,16 @@ class ModuleHullModTest {
         ModuleHullMod.applyBeforeCreation(stats, List.of(source(Map.of(fluxCapacity, 5f)), source(Map.of(fluxCapacity, 10f))));
 
         assertEquals(15f, stats.getFluxCapacity().getPercentStatMod(PREFIX + "FLUX_CAPACITY_PERCENT").getValue());
+    }
+
+    @Test
+    void anAuraTheModuleCarriesReservesTheModulesOwnFlux() throws JSONException {
+        AuraReservations.register(new JSONArray().put(new JSONObject().put("aura", "malfunction").put("percent", "20")));
+        MutableShipStatsAPI stats = moduleStats(TestVariant.linkedModule("parent"));
+
+        ModuleHullMod.applyBeforeCreation(stats, List.of(source(Map.of(SkillEffect.byName("MALFUNCTION_AURA_PERCENT"), 5f))));
+
+        assertEquals(0.8f, stats.getFluxCapacity().getMultStatMod(FluxReservation.MOD_ID).getValue(), 1e-4f);
     }
 
     @Test

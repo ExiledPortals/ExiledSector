@@ -20,6 +20,7 @@ import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.EffectTotals;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.aura.FluxReservation;
 import exiledsector.ui.VanillaText;
 
 import java.util.ArrayList;
@@ -60,6 +61,7 @@ public class ModuleHullMod extends BaseHullMod {
         String modIdPrefix = modIdPrefix(parent);
         applyTotals(stats, totals, modIdPrefix, false);
         applyTotals(stats, totals, modIdPrefix, true);
+        FluxReservation.apply(stats, totals);
         sources.forEach(source -> source.applyToModule(parent.context(), stats));
     }
 

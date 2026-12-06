@@ -10,6 +10,7 @@ import java.awt.Color;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public enum Aura {
 
@@ -53,6 +54,10 @@ public enum Aura {
 
     private static final Map<String, Aura> BY_ID = new HashMap<>();
     private static final Map<SkillEffect, Aura> BY_MAIN_EFFECT = new HashMap<>();
+    private static final Set<SkillEffect> AURA_MODIFIERS = Set.of(AuraSkillEffect.AURA_EFFECT_PERCENT, AuraSkillEffect.AURA_AREA_OF_EFFECT_PERCENT,
+            AuraSkillEffect.AURA_AREA_OF_EFFECT_FLAT, AuraSkillEffect.FLUX_RESERVATION_EFFICIENCY_PERCENT, AuraSkillEffect.AURAS_RESERVE_FRAGMENTS,
+            AuraSkillEffect.TERRIFYING_PRESENCE_RANGE_PERCENT, AuraSkillEffect.SMALLER_ALLY_DAMAGE_TAKEN_RANGE_FLAT,
+            AuraSkillEffect.ENTROPY_PROJECTOR_CHAIN_CHANCE_PERCENT);
 
     static {
         for (Aura aura : values()) {
@@ -108,6 +113,10 @@ public enum Aura {
 
     public static Aura withMainEffect(SkillEffect effect) {
         return BY_MAIN_EFFECT.get(effect);
+    }
+
+    public static boolean isAuraEffect(SkillEffect effect) {
+        return BY_MAIN_EFFECT.containsKey(effect) || AURA_MODIFIERS.contains(effect);
     }
 
     public static DescribeContext presenceContext(List<SkillTypeEffect> effects) {

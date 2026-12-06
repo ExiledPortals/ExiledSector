@@ -174,6 +174,21 @@ class HullUpgradeModuleShareTest {
     }
 
     @Test
+    void aModuleNeverInheritsAnAuraHullItemButKeepsOneSocketedOnItself() {
+        EffectContribution auraItem = hullItem(ShipSection.BRIDGE, effect("ELECTRONIC_WARFARE", 1f), effect("MALFUNCTION_AURA_PERCENT", 5f));
+        EffectContribution armorItem = hullItem(ShipSection.ARMOR_PLATING, effect("HULL_PERCENT", 20f));
+
+        Map<SkillEffect, Float> sharedTotals = HullUpgradeEffectSource.moduleTotals(resolved(auraItem, armorItem), HullSize.CRUISER, HullSize.CRUISER);
+        Map<SkillEffect, Float> ownTotals = HullUpgradeEffectSource.ownModuleTotals(List.of(auraItem, armorItem), StatBaseline.NONE, DiminishingReturns.OFF);
+        List<EffectContribution> moduleTree = HullUpgradeEffectSource.withoutEffectsModulesCannotUse(List.of(auraItem, armorItem));
+
+        assertEquals(Map.of(SkillEffect.byName("HULL_PERCENT"), 20f), sharedTotals);
+        assertEquals(List.of(armorItem), moduleTree);
+        assertEquals(Map.of(SkillEffect.byName("HULL_PERCENT"), 20f, SkillEffect.byName("ELECTRONIC_WARFARE"), 1f,
+                SkillEffect.byName("MALFUNCTION_AURA_PERCENT"), 5f), ownTotals);
+    }
+
+    @Test
     void ownModuleHullItemsAreOnlyLookedUpWhileTheSettingIsOn() {
         ShipVariantAPI linkedModule = refitVariant(ModuleLinks.PARENT_TAG_PREFIX + PARENT_ID, ModuleLinks.SLOT_TAG_PREFIX + "WS0001");
 

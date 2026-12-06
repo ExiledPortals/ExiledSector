@@ -21,6 +21,7 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.StatBaseline;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.aura.Aura;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.skills.skilleffect.stationmodule.ModuleShare;
@@ -87,6 +88,9 @@ public final class HullUpgradeEffectSource implements ShipEffectSource {
     static List<EffectContribution> withoutEffectsModulesCannotUse(List<EffectContribution> contributions) {
         List<EffectContribution> usable = new ArrayList<>(contributions.size());
         for (EffectContribution contribution : contributions) {
+            if (holdsAnAura(contribution)) {
+                continue;
+            }
             List<SkillTypeEffect> effects = contribution.effects().stream()
                     .filter(effect -> modulesCanUse(effect.effect())).toList();
             if (!effects.isEmpty()) {
@@ -94,6 +98,10 @@ public final class HullUpgradeEffectSource implements ShipEffectSource {
             }
         }
         return usable;
+    }
+
+    private static boolean holdsAnAura(EffectContribution contribution) {
+        return contribution.effects().stream().anyMatch(effect -> Aura.withMainEffect(effect.effect()) != null);
     }
 
     private static boolean modulesCanUse(SkillEffect effect) {
@@ -148,8 +156,8 @@ public final class HullUpgradeEffectSource implements ShipEffectSource {
         for (EffectTotals.Group group : totals.groups()) {
             if (group.temporarySeconds() == null) {
                 Map<SkillEffect, Float> moduleTotals = new LinkedHashMap<>(group.totals());
-                moduleTotals.keySet().removeIf(effect -> effect.moduleShare() == ModuleShare.EXCLUDE || AffinitySteps.feedsAffinityTotals(effect)
-                        || effect.affinityScaling() != null);
+                moduleTotals.keySet().removeIf(effect -> effect.moduleShare() == ModuleShare.EXCLUDE && !Aura.isAuraEffect(effect)
+                        || AffinitySteps.feedsAffinityTotals(effect) || effect.affinityScaling() != null);
                 return moduleTotals;
             }
         }
@@ -161,7 +169,9 @@ public final class HullUpgradeEffectSource implements ShipEffectSource {
         List<EffectContribution> otherContributions = new ArrayList<>();
         for (EffectContribution contribution : parentContributions) {
             if (contribution.permanent() && contribution.origin() instanceof HullItemOrigin) {
-                hullItemContributions.add(contribution);
+                if (!holdsAnAura(contribution)) {
+                    hullItemContributions.add(contribution);
+                }
             } else {
                 otherContributions.add(contribution);
             }
