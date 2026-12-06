@@ -64,7 +64,6 @@ import exiledsector.skills.tags.ThemeTags;
 import exiledsector.ui.ExiledSectorSettings;
 import exiledsector.ui.CraftingBenchRefitButton;
 import exiledsector.ui.ShownScreens;
-import exiledsector.ui.cargo.CargoCraftingTabListener;
 import exiledsector.ui.cargo.LootAlertListener;
 import exiledsector.ui.decoration.FleetHulls;
 import exiledsector.ui.util.TexturePreloader;
@@ -172,7 +171,6 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         FleetWideEffects.markPhaseFieldStale();
         sector.addTransientScript(new PlayerFleetConditionScript());
         DOMAINS.forEach(ExiledSectorDomain::afterSaveRepair);
-        sector.getListenerManager().addListener(new CargoCraftingTabListener(), true);
         sector.getListenerManager().addListener(new SocketLossListener(), true);
         ItemLootListener itemLootListener = new ItemLootListener();
         sector.addTransientListener(itemLootListener);
