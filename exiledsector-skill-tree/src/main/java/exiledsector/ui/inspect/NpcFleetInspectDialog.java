@@ -18,6 +18,7 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.ui.ShipCardClickTarget;
@@ -100,6 +101,7 @@ public class NpcFleetInspectDialog implements CustomVisualDialogDelegate {
             }
         }
         contentElement.addSectionHeading(fleet.getFullName(), Alignment.MID, PAD);
+        addElite(contentElement, NpcFleetOverview.elitePercent(NpcLevelCaps.eliteShare(fleet)));
         NpcFleetOverview overview = NpcFleetOverview.of(fleetShips(shipEntries));
         if (overview != null) {
             addOverview(contentElement, overview, playerAverageLevel);
@@ -119,6 +121,15 @@ public class NpcFleetInspectDialog implements CustomVisualDialogDelegate {
         }
         VanillaText.plainPara(contentElement, Translation.text("inspect.ships"), PAD, Misc.getBasePlayerColor());
         contentElement.addCustom(NpcShipGrid.create(cells, contentWidth, fleet.getFaction().getBaseUIColor(), clickTargets), PAD / 2f);
+    }
+
+    private static void addElite(TooltipMakerAPI contentElement, Integer elitePercent) {
+        if (elitePercent == null) {
+            return;
+        }
+        StyledText eliteLine = elitePercent >= NpcFleetOverview.FULL_ELITE_PERCENT ? Translation.styled("inspect.elite")
+                : Translation.msg("inspect.elitePartial").arg("percent", elitePercent).styled();
+        VanillaText.addPara(contentElement, eliteLine, PAD, Misc.getTextColor());
     }
 
     private static void addOverview(TooltipMakerAPI contentElement, NpcFleetOverview overview, Integer playerAverageLevel) {

@@ -11,6 +11,8 @@
 
     "inspect.close": "关闭",
     "inspect.levelledShips": "<hl>{total}</hl>艘舰船中有<hl>{levelled}</hl>艘拥有 Exiled Sector 技能树。",
+    "inspect.elite": "<bad>精英舰队</bad>",
+    "inspect.elitePartial": "<bad>精英舰队</bad>，强化程度为完整的<hl>{percent}%</hl>",
     "inspect.doctrine": "舰队方针：{role}",
     "inspect.roles": "定位：{roles}",
     "inspect.roleCount": "<hl>{count}</hl>艘{role}",
