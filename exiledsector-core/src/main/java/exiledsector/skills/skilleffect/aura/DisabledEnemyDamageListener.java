@@ -11,6 +11,7 @@ final class DisabledEnemyDamageListener extends AuraSourceListener {
         DisabledEnemyDamageField.register(this);
     }
 
+    @Override
     float range() {
         return auraRange(DisabledEnemyDamageField.RANGE);
     }

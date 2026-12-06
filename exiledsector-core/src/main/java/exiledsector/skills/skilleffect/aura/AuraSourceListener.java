@@ -10,14 +10,34 @@ abstract class AuraSourceListener extends ShipCombatListener implements AuraFiel
     static final String AURA_EFFECT_PERCENT_KEY = "exiledSector_auraEffectPercent";
     static final String AURA_AREA_OF_EFFECT_PERCENT_KEY = "exiledSector_auraAreaOfEffectPercent";
     static final String AURA_AREA_OF_EFFECT_FLAT_KEY = "exiledSector_auraAreaOfEffectFlat";
+    static final float WHOLE_BATTLE = Float.POSITIVE_INFINITY;
 
     AuraSourceListener(ShipAPI ownerShip) {
         super(ownerShip);
+        AuraVisuals.register(this);
     }
 
     @Override
     public final ShipAPI source() {
         return ownerShip;
+    }
+
+    abstract float range();
+
+    boolean auraActive() {
+        return true;
+    }
+
+    final boolean projects(Aura aura) {
+        if (ownerShip.isRetreating() || !auraActive() || auraEffectMult() <= 0f) {
+            return false;
+        }
+        for (String magnitudeKey : aura.magnitudeKeys()) {
+            if (magnitude(magnitudeKey) != 0f) {
+                return true;
+            }
+        }
+        return false;
     }
 
     final float unlessRetreating(float strength) {

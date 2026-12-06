@@ -16,6 +16,7 @@ final class TerrifyingPresenceListener extends AuraSourceListener {
         return unlessRetreating(hullScaledStrength(ACCURACY_PENALTY_PERCENT_KEY) / 100f);
     }
 
+    @Override
     float range() {
         return auraRange(TerrifyingPresenceField.RANGE, 0f, magnitude(RANGE_PERCENT_KEY));
     }

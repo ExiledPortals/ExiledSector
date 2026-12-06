@@ -709,6 +709,8 @@
     "settings.combatEffects.header": "战斗特效",
     "settings.combatEffects.graphicsLib.name": "GraphicsLib 光效",
     "settings.combatEffects.graphicsLib.tooltip": "安装 GraphicsLib 后，为战斗加入 Exiled Sector 自己的光照和冲击波。",
+    "settings.combatEffects.auraRadiusRings.name": "光环范围圈",
+    "settings.combatEffects.auraRadiusRings.tooltip": "在每艘拥有光环的舰船周围，以该光环的颜色在其作用范围边缘画出一道圆环。",
     "settings.hullItems.header": "船体物品",
     "settings.crafting.header": "制作",
     "settings.hullItems.itemAnimations.name": "物品动画",

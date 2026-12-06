@@ -204,6 +204,8 @@
     "settings.combatEffects.header": "Combat Effects",
     "settings.combatEffects.graphicsLib.name": "GraphicsLib Lighting",
     "settings.combatEffects.graphicsLib.tooltip": "Adds Exiled Sector's own lights and shockwaves to combat when GraphicsLib is installed.",
+    "settings.combatEffects.auraRadiusRings.name": "Aura Radius Rings",
+    "settings.combatEffects.auraRadiusRings.tooltip": "Draws a ring in each aura's colour at the edge of its area around every ship that has one.",
     "settings.hullItems.header": "Hull Items",
     "settings.crafting.header": "Crafting",
     "settings.hullItems.itemAnimations.name": "Item Animations",

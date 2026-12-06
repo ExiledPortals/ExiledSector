@@ -13,6 +13,7 @@ final class GravityDragListener extends AuraSourceListener {
         GravityDragField.register(this);
     }
 
+    @Override
     float range() {
         return auraRange(GravityDragField.RANGE);
     }

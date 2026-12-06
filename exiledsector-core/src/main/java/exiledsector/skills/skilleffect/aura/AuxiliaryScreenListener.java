@@ -12,6 +12,7 @@ final class AuxiliaryScreenListener extends AuraSourceListener {
         AuxiliaryScreenField.register(this);
     }
 
+    @Override
     float range() {
         return auraRange(AuxiliaryScreenField.RANGE, magnitude(RANGE_FLAT_KEY), 0f);
     }

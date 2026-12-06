@@ -11,6 +11,7 @@ final class MalfunctionAuraListener extends AuraSourceListener {
         MalfunctionAuraField.register(this);
     }
 
+    @Override
     float range() {
         return auraRange(MalfunctionAuraField.RANGE);
     }

@@ -11,6 +11,7 @@ final class RateOfFireAuraListener extends AuraSourceListener {
         RateOfFireAuraField.register(this);
     }
 
+    @Override
     float range() {
         return auraRange(RateOfFireAuraField.RANGE);
     }

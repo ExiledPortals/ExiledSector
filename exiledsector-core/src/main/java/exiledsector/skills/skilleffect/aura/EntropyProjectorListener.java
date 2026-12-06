@@ -40,6 +40,7 @@ final class EntropyProjectorListener extends AuraSourceListener implements Advan
         return chargedSeconds;
     }
 
+    @Override
     float range() {
         return auraRange(BASE_RANGE);
     }

@@ -11,6 +11,11 @@ final class HarmonicTuningListener extends AuraSourceListener {
         HarmonicTuningField.register(this);
     }
 
+    @Override
+    float range() {
+        return WHOLE_BATTLE;
+    }
+
     float upkeepReductionPercent() {
         return unlessRetreating(hullScaledStrength(UPKEEP_PERCENT_KEY));
     }

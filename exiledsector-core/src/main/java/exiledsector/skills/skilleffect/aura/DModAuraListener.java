@@ -18,6 +18,12 @@ final class DModAuraListener extends AuraSourceListener {
         }
     }
 
+    @Override
+    boolean auraActive() {
+        return countedDMods > 0;
+    }
+
+    @Override
     float range() {
         return auraRange(DModAuraField.RANGE);
     }

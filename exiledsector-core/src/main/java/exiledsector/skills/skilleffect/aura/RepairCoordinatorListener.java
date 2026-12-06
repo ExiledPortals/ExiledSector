@@ -22,12 +22,15 @@ final class RepairCoordinatorListener extends AuraSourceListener {
     }
 
     float armorRepairPercentPerSecond() {
-        if (ownerShip.isRetreating() || ownerShip.getFluxTracker() == null || ownerShip.getFluxTracker().isOverloadedOrVenting()) {
-            return 0f;
-        }
-        return hullScaledStrength(ARMOR_REPAIR_PERCENT_KEY);
+        return ownerShip.isRetreating() || !auraActive() ? 0f : hullScaledStrength(ARMOR_REPAIR_PERCENT_KEY);
     }
 
+    @Override
+    boolean auraActive() {
+        return ownerShip.getFluxTracker() != null && !ownerShip.getFluxTracker().isOverloadedOrVenting();
+    }
+
+    @Override
     float range() {
         return auraRange(RepairCoordinatorField.RANGE);
     }

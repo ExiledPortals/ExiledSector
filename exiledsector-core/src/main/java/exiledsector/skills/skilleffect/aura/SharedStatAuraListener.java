@@ -11,6 +11,7 @@ final class SharedStatAuraListener extends AuraSourceListener {
         SharedStatAuraField.register(this);
     }
 
+    @Override
     float range() {
         return auraRange(RANGE);
     }
