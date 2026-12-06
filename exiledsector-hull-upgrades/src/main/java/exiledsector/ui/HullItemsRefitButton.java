@@ -5,8 +5,10 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import exiledsector.items.hull.HullUpgradesSetting;
+import exiledsector.items.hull.ModuleHullItems;
 import exiledsector.ui.refit.RefitButtonColumn;
 import exiledsector.ui.refit.RefitButtonConfig;
+import exiledsector.ui.refit.RefitModuleTabs;
 import exiledsector.ui.refit.RefitScreenLayout;
 import lunalib.lunaRefit.LunaRefitManager;
 
@@ -43,6 +45,29 @@ public class HullItemsRefitButton extends FullScreenRefitButton {
     @Override
     public boolean isClickable(FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market) {
         return enabled();
+    }
+
+    @Override
+    protected boolean opensOnModuleTab(FleetMemberAPI member, ShipVariantAPI variant) {
+        return holdsHullItems(member, variant);
+    }
+
+    static boolean holdsHullItems(FleetMemberAPI member, ShipVariantAPI variant) {
+        return !RefitModuleTabs.isModuleTab(member) || RefitModuleTabs.showsDockedShip(member, variant) || ModuleHullItems.ownRecordId(variant) != null;
+    }
+
+    static void adoptShownRecord(FleetMemberAPI member, ShipVariantAPI variant) {
+        if (!RefitModuleTabs.isModuleTab(member)) {
+            return;
+        }
+        if (RefitModuleTabs.showsDockedShip(member, variant)) {
+            RefitModuleTabs.adoptDockedShip(member, variant);
+            return;
+        }
+        String moduleRecordId = ModuleHullItems.ownRecordId(variant);
+        if (moduleRecordId != null && !moduleRecordId.equals(member.getId())) {
+            member.setId(moduleRecordId);
+        }
     }
 
     @Override

@@ -5,7 +5,6 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.skills.AffinitySteps;
 import exiledsector.skills.AllocatedSkillEffects;
 import exiledsector.skills.DamageTakenCaps;
-import exiledsector.skills.EffectContribution;
 import exiledsector.skills.EffectTotals;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillType;
@@ -43,11 +42,11 @@ final class ModuleTreeShare {
         float share = share(parentContext);
         if (share > 0f) {
             List<SkillTreeEffectSource.NodeEffects> nodeEffects = SkillTreeEffectSource.nodeEffects(parentTree);
-            HullSize moduleHullSize = moduleHullSize(moduleVariant, parentTree.hullSize());
+            HullSize moduleHullSize = ModuleLinks.moduleHullSize(moduleVariant, parentTree.hullSize());
             Map<String, Map<SkillEffect, Float>> flatScales = parentTree.derived(new FlatScalesKey(moduleHullSize),
                     () -> flatScales(nodeEffects, parentTree.hullSize(), moduleHullSize, rawEffects(parentContext.shipData())));
             totals.putAll(sharedTotals(nodeEffects, integratedNodeIds(parentContext),
-                    parentTree.derived(AFFINITY_BONUS_RATIOS_KEY, () -> affinityBonusRatios(parentTree.contributions())),
+                    parentTree.derived(AFFINITY_BONUS_RATIOS_KEY, () -> AffinitySteps.resolvedBonusRatios(parentTree.contributions())),
                     parentTree.hullSize(), moduleVariant, flatScales, share));
         }
         Map<SkillEffect, Float> parentTotals = parentTree.permanentTotals();
@@ -83,11 +82,6 @@ final class ModuleTreeShare {
         SkillType type = node.effectiveType();
         return type.sharesWithModules(parentHullSize, integrated)
                 && type.effectsFor(parentHullSize, integrated).stream().anyMatch(effect -> effect.effect().moduleShare().isShared());
-    }
-
-    static HullSize moduleHullSize(ShipVariantAPI moduleVariant, HullSize parentHullSize) {
-        HullSize moduleHullSize = moduleVariant == null ? null : moduleVariant.getHullSize();
-        return moduleHullSize == null || moduleHullSize == HullSize.DEFAULT || moduleHullSize == HullSize.FIGHTER ? parentHullSize : moduleHullSize;
     }
 
     private static BiFunction<AllocatedNode, HullSize, List<SkillTypeEffect>> rawEffects(ShipSkillData parentData) {
@@ -137,25 +131,6 @@ final class ModuleTreeShare {
 
     private static Set<String> integratedNodeIds(ShipEffectContext parentContext) {
         return parentContext.shipData() == null ? Set.of() : Set.copyOf(parentContext.shipData().getIntegratedNodeIds());
-    }
-
-    static Map<SkillEffect, Float> affinityBonusRatios(List<EffectContribution> resolvedContributions) {
-        Map<SkillEffect, Float> resolvedBonuses = new HashMap<>();
-        for (EffectContribution contribution : resolvedContributions) {
-            if (contribution.origin() instanceof AffinitySteps.Origin) {
-                contribution.effects().forEach(bonus -> resolvedBonuses.merge(bonus.effect(), bonus.magnitude(), Float::sum));
-            }
-        }
-        Map<SkillEffect, Float> ratios = new LinkedHashMap<>();
-        for (SkillTypeEffect rawBonus : AffinitySteps.bonuses(AffinitySteps.totals(resolvedContributions))) {
-            if (rawBonus.magnitude() != 0f) {
-                ratios.put(rawBonus.effect(), resolvedBonuses.getOrDefault(rawBonus.effect(), 0f) / rawBonus.magnitude());
-            }
-        }
-        for (SkillEffect affinity : AffinitySteps.affinities()) {
-            AffinitySteps.stepsFor(affinity).forEach(step -> ratios.putIfAbsent(step.effect(), 0f));
-        }
-        return ratios;
     }
 
     static Map<SkillEffect, Float> sharedTotals(List<SkillTreeEffectSource.NodeEffects> nodeEffects, Set<String> integratedNodeIds,

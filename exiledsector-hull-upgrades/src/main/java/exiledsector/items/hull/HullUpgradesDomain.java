@@ -120,6 +120,8 @@ public final class HullUpgradesDomain implements ExiledSectorDomain {
                 HullUpgradesSetting.REFIT_SCHEMATICS, HullUpgradesSetting.POINTS_OPTIONS);
         itemsPage.booleanSetting(HullUpgradesSetting.MASTER_SCHEMATICS_FIELD_ID, "settings.hullItems.masterSchematics",
                 HullUpgradesSetting.DEFAULT_MASTER_SCHEMATICS_REQUIRED);
+        itemsPage.booleanSetting(HullUpgradesSetting.MODULE_HULL_ITEMS_FIELD_ID, "settings.hullItems.moduleHullItems",
+                HullUpgradesSetting.DEFAULT_MODULE_HULL_ITEMS);
     }
 
     @Override
@@ -139,5 +141,6 @@ public final class HullUpgradesDomain implements ExiledSectorDomain {
         HullPatterns.markChanged();
         HullUpgradePoints.markChanged();
         MasterSchematicActivation.sync(Global.getSector());
+        ModuleHullItems.sync();
     }
 }

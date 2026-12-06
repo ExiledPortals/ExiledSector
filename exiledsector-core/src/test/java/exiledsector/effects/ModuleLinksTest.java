@@ -40,7 +40,7 @@ class ModuleLinksTest {
     }
 
     @Test
-    void everyModuleSlotGetsTheHullModAndThePartnerTag() {
+    void everyModuleSlotGetsTheHullModAndTheParentAndSlotTags() {
         ShipVariantAPI front = ModuleVariants.variant(VariantSource.REFIT);
         ShipVariantAPI rear = ModuleVariants.variant(VariantSource.REFIT);
         ShipVariantAPI parent = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", front, "WS0002", rear));
@@ -49,7 +49,8 @@ class ModuleLinksTest {
 
         assertTrue(linkedTo(front, "parent"));
         assertTrue(linkedTo(rear, "parent"));
-        assertEquals(Set.of(ModuleLinks.PARENT_TAG_PREFIX + "parent"), front.getTags());
+        assertEquals(Set.of(ModuleLinks.PARENT_TAG_PREFIX + "parent", ModuleLinks.SLOT_TAG_PREFIX + "WS0001"), front.getTags());
+        assertEquals(ShipRecords.moduleRecordId("parent", "WS0002"), ModuleLinks.moduleRecordId(rear));
     }
 
     @Test
@@ -91,7 +92,7 @@ class ModuleLinksTest {
         ModuleLinks.sync(member("new-parent", parent), parent);
 
         assertTrue(linkedTo(module, "new-parent"));
-        assertEquals(1, module.getTags().size());
+        assertEquals(Set.of(ModuleLinks.PARENT_TAG_PREFIX + "new-parent", ModuleLinks.SLOT_TAG_PREFIX + "WS0001"), module.getTags());
     }
 
     @Test

@@ -61,12 +61,16 @@ everything else stays with the parent. A node with a drawback that wouldn't pass
 Charge's shield damage taken, passes nothing at all, though drawbacks to the ship's speed and maneuverability don't
 count, since modules don't move on their own. Effects that add a flat amount that grows with hull size, such as Flux Coil
 Adjunct's flux capacity, use the module's own size, and a hullmod the parent's tree already provides is taken off a
-module that has it installed, refunding its OP. A ship docked into another ship's module slot, such as Arma Armatura's
-core units, keeps its own tree instead.
+module that has it installed, refunding its OP. Hull items pass on everything instead: every line of the parent's hull
+items, drawbacks included, and the affinity bonuses they add reach every module in full, apart from a few effects that
+don't work on modules, such as venting speed. A ship docked into another ship's module slot, such as Arma Armatura's
+core units, keeps its own tree and hull items instead.
 
 With the Module Skill Trees setting on, each module of your ships has its own tree instead of a share of its parent's.
 A module always has its parent's level, and so the same free nodes, but pays for further nodes with its own ordnance
-points at its own hull size's cost. Other fleets' modules still share their parent's tree.
+points at its own hull size's cost. Other fleets' modules still share their parent's tree. With the Module Hull
+Items setting on, each module holds its own hull items, opened from its tab in the refit screen, and no longer gets its
+parent's; switching it off returns them to Hull Item Storage.
 
 ### Refunded nodes
 

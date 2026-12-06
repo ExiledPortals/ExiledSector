@@ -230,6 +230,8 @@
     "settings.hullItems.hullUpgradePoints.tooltip": "改装图纸将舰船直接提升至图纸的点数，最多5点。星图进度会在你通关5级、10级和15级星图后将所有舰船分别提升至2、3、4点，且需要开启星图。",
     "settings.hullItems.masterSchematics.name": "需要母版图纸",
     "settings.hullItems.masterSchematics.tooltip": "每艘舰船的技能树在使用母版图纸之前保持锁定。NPC技能树只参照技能树已开放的舰船。开启此项时，已分配节点的舰船会自动解锁。需要开启船体升级。",
+    "settings.hullItems.moduleHullItems.name": "模块船体物品",
+    "settings.hullItems.moduleHullItems.tooltip": "让你舰船的每个模块拥有自己的船体物品，而不是使用母舰的。关闭时，模块获得母舰船体物品的全部效果，模块中的船体物品会退回船体物品仓库。停靠在模块槽位中的舰船（例如 Arma Armatura 的核心单元）始终保留自己的船体物品。",
     "hullItem.target.line": "目标：本舰{section}物品。",
     "hullItem.target.choices": "可选目标：{sections}",
     "hullItem.affinity.current": "当前提供：{line}",

@@ -76,6 +76,8 @@
     "settings.hullItems.hullUpgradePoints.tooltip": "Refit Schematics raise a ship straight to their tier, up to 5. Star Chart Progress raises every ship to 2, 3 and 4 points as you clear tier 5, 10 and 15 Star Charts, and needs Star Charts switched on.",
     "settings.hullItems.masterSchematics.name": "Require Master Schematics",
     "settings.hullItems.masterSchematics.tooltip": "Each ship's skill tree stays locked until a Master Schematic is used on it. NPC trees only mirror ships with an open tree. Ships that already have nodes are unlocked when this is switched on. Needs Hull Upgrades.",
+    "settings.hullItems.moduleHullItems.name": "Module Hull Items",
+    "settings.hullItems.moduleHullItems.tooltip": "Gives each module of your ships its own hull items instead of its parent's. When off, modules get the full effect of their parent's hull items, and hull items in modules return to Hull Item Storage. A ship docked into a module slot, such as Arma Armatura's core units, always keeps its own.",
     "hullItem.target.line": "Targets this ship's {section} item.",
     "hullItem.target.choices": "Can target: {sections}",
     "hullItem.affinity.current": "Currently grants: {line}",

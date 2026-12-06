@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.ProjectFiles;
+import exiledsector.skills.AffinitySteps;
 import exiledsector.skills.DiminishingReturns;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.EffectTotals;
@@ -239,7 +240,7 @@ class ModuleTreeShareTest {
     void affinityBonusesReachTheModuleScaledTheWayTheParentsWere() {
         SkillTypeEffect lowTech = effect("LOW_TECH_AFFINITY_FLAT", 30f);
         EffectTotals parentTotals = EffectTotals.of(List.of(EffectContribution.scaledPermanent("node", "prefix_", List.of(lowTech))), 0.5f);
-        Map<SkillEffect, Float> ratios = ModuleTreeShare.affinityBonusRatios(parentTotals.contributions());
+        Map<SkillEffect, Float> ratios = AffinitySteps.resolvedBonusRatios(parentTotals.contributions());
         float parentHull = parentTotals.pooledMultipliers().get(SkillEffect.byName("HULL_MULT"));
 
         assertTrue(ratios.get(SkillEffect.byName("HULL_MULT")) < 1f);
@@ -253,7 +254,7 @@ class ModuleTreeShareTest {
         SkillTypeEffect lowTech = effect("LOW_TECH_AFFINITY_FLAT", 30f);
         EffectTotals parentTotals = EffectTotals.of(List.of(EffectContribution.scaledPermanent("node", "prefix_", List.of(lowTech)),
                 EffectContribution.scaledPermanent("item", "item_", List.of(effect("AFFINITY_EXCHANGE_TO_HIGH_TECH_PERCENT", 50f)))), 1f);
-        Map<SkillEffect, Float> ratios = ModuleTreeShare.affinityBonusRatios(parentTotals.contributions());
+        Map<SkillEffect, Float> ratios = AffinitySteps.resolvedBonusRatios(parentTotals.contributions());
 
         Map<SkillEffect, Float> moduleTotals = ModuleTreeShare.sharedTotals(List.of(node(lowTech)), Set.of(), ratios, HullSize.CRUISER,
                 mock(ShipVariantAPI.class), Map.of(), SHARE);
@@ -378,8 +379,8 @@ class ModuleTreeShareTest {
         ShipVariantAPI frigate = mock(ShipVariantAPI.class);
         when(frigate.getHullSize()).thenReturn(HullSize.FRIGATE);
 
-        assertEquals(HullSize.CAPITAL_SHIP, ModuleTreeShare.moduleHullSize(noSize, HullSize.CAPITAL_SHIP));
-        assertEquals(HullSize.FRIGATE, ModuleTreeShare.moduleHullSize(frigate, HullSize.CAPITAL_SHIP));
+        assertEquals(HullSize.CAPITAL_SHIP, ModuleLinks.moduleHullSize(noSize, HullSize.CAPITAL_SHIP));
+        assertEquals(HullSize.FRIGATE, ModuleLinks.moduleHullSize(frigate, HullSize.CAPITAL_SHIP));
     }
 
     @Test

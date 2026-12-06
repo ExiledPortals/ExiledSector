@@ -9,6 +9,7 @@ import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -135,6 +136,12 @@ public final class AffinitySteps {
         return totals;
     }
 
+    public static boolean feedsAffinityTotals(SkillEffect effect) {
+        return isAffinity(effect) || increasedAffinity(effect) != null || exchangeTarget(effect) != null
+                || effect == SpecialSkillEffect.HIGHEST_AFFINITY_FLAT_PER_S_MOD || effect == SpecialSkillEffect.LOWEST_AFFINITY_AS_HIGHEST
+                || effect == SpecialSkillEffect.AFFINITY_EQUALITY_TOLERANCE_FLAT;
+    }
+
     static SkillEffect increasedAffinity(SkillEffect effect) {
         if (effect == SpecialSkillEffect.LOW_TECH_AFFINITY_PERCENT) {
             return SpecialSkillEffect.LOW_TECH_AFFINITY_FLAT;
@@ -212,9 +219,32 @@ public final class AffinitySteps {
         return bonuses;
     }
 
+    public static Map<SkillEffect, Float> resolvedBonusRatios(List<EffectContribution> resolvedContributions) {
+        Map<SkillEffect, Float> resolvedBonuses = new HashMap<>();
+        for (EffectContribution contribution : resolvedContributions) {
+            if (contribution.origin() instanceof Origin) {
+                contribution.effects().forEach(bonus -> resolvedBonuses.merge(bonus.effect(), bonus.magnitude(), Float::sum));
+            }
+        }
+        Map<SkillEffect, Float> ratios = new LinkedHashMap<>();
+        for (SkillTypeEffect rawBonus : bonuses(totals(resolvedContributions))) {
+            if (rawBonus.magnitude() != 0f) {
+                ratios.put(rawBonus.effect(), resolvedBonuses.getOrDefault(rawBonus.effect(), 0f) / rawBonus.magnitude());
+            }
+        }
+        for (SkillEffect affinity : affinities()) {
+            stepsFor(affinity).forEach(step -> ratios.putIfAbsent(step.effect(), 0f));
+        }
+        return ratios;
+    }
+
     public static List<SkillTypeEffect> scaledBonuses(List<EffectContribution> contributions, Map<SkillEffect, Float> affinityTotals) {
+        return scaledBonuses(contributions, affinityTotals, equalTolerance(contributions));
+    }
+
+    public static List<SkillTypeEffect> scaledBonuses(List<EffectContribution> contributions, Map<SkillEffect, Float> affinityTotals,
+                                                      float equalTolerance) {
         Map<SkillEffect, Float> bonusTotals = new LinkedHashMap<>();
-        float equalTolerance = equalTolerance(contributions);
         for (EffectContribution contribution : contributions) {
             if (!contribution.permanent()) {
                 continue;

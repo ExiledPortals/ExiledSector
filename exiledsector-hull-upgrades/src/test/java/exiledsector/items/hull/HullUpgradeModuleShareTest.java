@@ -1,0 +1,197 @@
+package exiledsector.items.hull;
+
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.loading.VariantSource;
+import exiledsector.MockShips;
+import exiledsector.PlayerFleet;
+import exiledsector.effects.ModuleLinks;
+import exiledsector.effects.ModuleVariants;
+import exiledsector.effects.ShipEffectContext;
+import exiledsector.items.ItemStore;
+import exiledsector.persistence.ShipRecords;
+import exiledsector.persistence.ShipSkillDataManager;
+import exiledsector.skills.AffinitySteps;
+import exiledsector.skills.DiminishingReturns;
+import exiledsector.skills.EffectContribution;
+import exiledsector.skills.EffectTotals;
+import exiledsector.skills.ShipSections;
+import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.StatBaseline;
+import exiledsector.skills.skilleffect.SkillEffect;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class HullUpgradeModuleShareTest {
+
+    private static final String PARENT_ID = "parent";
+    private static final String MODULE_RECORD_ID = ShipRecords.moduleRecordId(PARENT_ID, "WS0001");
+
+    @AfterEach
+    void tearDown() {
+        HullUpgradesSetting.setModuleHullItemsForTests(HullUpgradesSetting.DEFAULT_MODULE_HULL_ITEMS);
+    }
+
+    @Test
+    void everyHullItemLineReachesTheModuleInFullExceptThoseThatMisbehaveOnModules() {
+        List<EffectContribution> parent = resolved(
+                hullItem(ShipSection.ARMOR_PLATING, effect("HULL_PERCENT", 20f), effect("TOP_SPEED_PERCENT", 10f), effect("VENT_RATE_PERCENT", 15f)),
+                EffectContribution.scaledPermanent("node", "node_", List.of(effect("HULL_PERCENT", 7f))));
+
+        Map<SkillEffect, Float> moduleTotals = HullUpgradeEffectSource.moduleTotals(parent, HullSize.CAPITAL_SHIP, HullSize.CAPITAL_SHIP);
+
+        assertEquals(Map.of(SkillEffect.byName("HULL_PERCENT"), 20f, SkillEffect.byName("TOP_SPEED_PERCENT"), 10f), moduleTotals);
+    }
+
+    @Test
+    void hullItemAffinityGivesTheModuleTheSteppedBonusesItAddsOnTopOfTheTree() {
+        List<EffectContribution> parent = resolved(
+                hullItem(ShipSection.CREW_QUARTERS, effect("LOW_TECH_AFFINITY_FLAT", 3f)),
+                EffectContribution.scaledPermanent("node", "node_", List.of(effect("LOW_TECH_AFFINITY_FLAT", 3f))));
+
+        Map<SkillEffect, Float> moduleTotals = HullUpgradeEffectSource.moduleTotals(parent, HullSize.CRUISER, HullSize.CRUISER);
+
+        assertEquals(2f, moduleTotals.get(SkillEffect.byName("HULL_MULT")), 1e-4f);
+        assertFalse(moduleTotals.containsKey(SkillEffect.byName("LOW_TECH_AFFINITY_FLAT")));
+    }
+
+    @Test
+    void aPerAffinityHullItemLineGivesTheModuleWhatItGivesTheParent() {
+        List<EffectContribution> parent = resolved(
+                hullItem(ShipSection.ARMOR_PLATING, effect("ARMOR_PERCENT_PER_LOW_TECH_AFFINITY", 1f)),
+                EffectContribution.scaledPermanent("node", "node_", List.of(effect("LOW_TECH_AFFINITY_FLAT", 30f))));
+        float parentArmor = parent.stream().filter(contribution -> contribution.origin() instanceof AffinitySteps.ScaledOrigin)
+                .flatMap(contribution -> contribution.effects().stream()).filter(effect -> effect.effect() == SkillEffect.byName("ARMOR_PERCENT"))
+                .map(SkillTypeEffect::magnitude).reduce(0f, Float::sum);
+
+        Map<SkillEffect, Float> moduleTotals = HullUpgradeEffectSource.moduleTotals(parent, HullSize.CRUISER, HullSize.CRUISER);
+
+        assertTrue(parentArmor > 0f);
+        assertEquals(parentArmor, moduleTotals.get(SkillEffect.byName("ARMOR_PERCENT")), 1e-4f);
+        assertFalse(moduleTotals.containsKey(SkillEffect.byName("ARMOR_PERCENT_PER_LOW_TECH_AFFINITY")));
+        assertFalse(moduleTotals.containsKey(SkillEffect.byName("HULL_MULT")));
+    }
+
+    @Test
+    void aParentWithoutHullItemsGivesTheModuleNothing() {
+        List<EffectContribution> parent = resolved(EffectContribution.scaledPermanent("node", "node_", List.of(effect("HULL_PERCENT", 7f))));
+
+        assertTrue(HullUpgradeEffectSource.moduleTotals(parent, HullSize.CRUISER, HullSize.CRUISER).isEmpty());
+    }
+
+    @Test
+    void aModuleWithItsOwnHullItemsGetsTheirLinesAndAffinityBonusesButNotWhatMisbehavesOnModules() {
+        List<EffectContribution> moduleItems = List.of(
+                hullItem(ShipSection.CREW_QUARTERS, effect("LOW_TECH_AFFINITY_FLAT", 5f), effect("VENT_RATE_PERCENT", 15f)),
+                hullItem(ShipSection.ARMOR_PLATING, effect("HULL_PERCENT", 20f)));
+
+        Map<SkillEffect, Float> moduleTotals = HullUpgradeEffectSource.ownModuleTotals(moduleItems, StatBaseline.NONE, DiminishingReturns.OFF);
+
+        assertEquals(20f, moduleTotals.get(SkillEffect.byName("HULL_PERCENT")), 1e-4f);
+        assertEquals(2f, moduleTotals.get(SkillEffect.byName("HULL_MULT")), 1e-4f);
+        assertFalse(moduleTotals.containsKey(SkillEffect.byName("VENT_RATE_PERCENT")));
+        assertFalse(moduleTotals.containsKey(SkillEffect.byName("LOW_TECH_AFFINITY_FLAT")));
+    }
+
+    @Test
+    void aModuleWithItsOwnTreeReadsItsParentsHullItemsUnlessModulesHoldTheirOwn() {
+        ShipSkillData parentRecord = new ShipSkillData();
+        ShipVariantAPI parentVariant = ModuleVariants.variant(VariantSource.REFIT);
+        FleetMemberAPI parent = MockShips.member(PARENT_ID).variant(parentVariant).build();
+        ShipVariantAPI moduleVariant = ModuleVariants.variant(VariantSource.REFIT);
+        moduleVariant.addTag(ShipRecords.SHIP_TAG_PREFIX + MODULE_RECORD_ID);
+        ShipEffectContext moduleContext = new ShipEffectContext(new ShipSkillData(), null, moduleVariant, HullSize.CRUISER);
+
+        try (MockedStatic<ShipSkillDataManager> records = Mockito.mockStatic(ShipSkillDataManager.class);
+             MockedStatic<PlayerFleet> playerFleet = Mockito.mockStatic(PlayerFleet.class)) {
+            records.when(() -> ShipSkillDataManager.find(PARENT_ID)).thenReturn(parentRecord);
+            playerFleet.when(() -> PlayerFleet.member(PARENT_ID)).thenReturn(parent);
+
+            HullUpgradeEffectSource.SectionSource shared = HullUpgradeEffectSource.sectionSource(moduleContext);
+            HullUpgradesSetting.setModuleHullItemsForTests(true);
+            HullUpgradeEffectSource.SectionSource own = HullUpgradeEffectSource.sectionSource(moduleContext);
+
+            assertTrue(shared.parentsItems());
+            assertFalse(own.parentsItems());
+            assertSame(parentRecord, shared.shipData());
+            assertSame(parentVariant, shared.variant());
+            assertSame(moduleContext.shipData(), own.shipData());
+            assertSame(moduleVariant, own.variant());
+        }
+    }
+
+    @Test
+    void aModuleTreeGetsTheParentsHullItemsWithoutWhatMisbehavesOnModules() {
+        List<EffectContribution> usable = HullUpgradeEffectSource.withoutEffectsModulesCannotUse(List.of(
+                hullItem(ShipSection.REACTOR, effect("VENT_RATE_PERCENT", 15f)),
+                hullItem(ShipSection.ARMOR_PLATING, effect("HULL_PERCENT", 20f), effect("VENT_RATE_PERCENT", 5f))));
+
+        assertEquals(1, usable.size());
+        assertEquals(List.of(effect("HULL_PERCENT", 20f)), usable.get(0).effects());
+    }
+
+    @Test
+    void aDockedShipAlwaysReadsItsOwnHullItems() {
+        ShipVariantAPI dockedVariant = ModuleVariants.variant(VariantSource.REFIT);
+        dockedVariant.addTag(ShipRecords.SHIP_TAG_PREFIX + "docked_frigate");
+        ShipEffectContext dockedContext = new ShipEffectContext(new ShipSkillData(), null, dockedVariant, HullSize.FRIGATE);
+
+        HullUpgradeEffectSource.SectionSource source = HullUpgradeEffectSource.sectionSource(dockedContext);
+
+        assertSame(dockedContext.shipData(), source.shipData());
+        assertSame(dockedVariant, source.variant());
+    }
+
+    @Test
+    void ownModuleHullItemsAreOnlyLookedUpWhileTheSettingIsOn() {
+        ShipVariantAPI linkedModule = ModuleVariants.variant(VariantSource.REFIT);
+        linkedModule.addTag(ModuleLinks.PARENT_TAG_PREFIX + PARENT_ID);
+        linkedModule.addTag(ModuleLinks.SLOT_TAG_PREFIX + "WS0001");
+
+        assertNull(ModuleHullItems.ownRecordId(linkedModule));
+        HullUpgradesSetting.setModuleHullItemsForTests(true);
+        assertEquals(MODULE_RECORD_ID, ModuleHullItems.ownRecordId(linkedModule));
+    }
+
+    @Test
+    void switchingModuleHullItemsOffEmptiesOnlyModuleRecords() {
+        ShipSkillData moduleRecord = new ShipSkillData();
+        moduleRecord.grantUnlockedSection("bridge");
+        moduleRecord.installInSection("bridge", "module_item");
+        ShipSkillData shipRecord = new ShipSkillData();
+        shipRecord.grantUnlockedSection("bridge");
+        shipRecord.installInSection("bridge", "ship_item");
+
+        ModuleHullItems.returnToStorage(Map.of(MODULE_RECORD_ID, moduleRecord, PARENT_ID, shipRecord), Mockito.mock(ItemStore.class));
+
+        assertTrue(moduleRecord.getSectionItems().isEmpty());
+        assertTrue(moduleRecord.isSectionUnlocked("bridge"));
+        assertEquals(Map.of("bridge", "ship_item"), shipRecord.getSectionItems());
+    }
+
+    private static List<EffectContribution> resolved(EffectContribution... contributions) {
+        return EffectTotals.of(List.of(contributions), 1f).contributions();
+    }
+
+    private static EffectContribution hullItem(ShipSection section, SkillTypeEffect... effects) {
+        return EffectContribution.scaledPermanent(new HullItemOrigin(new ShipSections.UnlockedSection(section, null, null)),
+                "item_", List.of(effects));
+    }
+
+    private static SkillTypeEffect effect(String name, float magnitude) {
+        return new SkillTypeEffect(SkillEffect.byName(name), magnitude);
+    }
+}
