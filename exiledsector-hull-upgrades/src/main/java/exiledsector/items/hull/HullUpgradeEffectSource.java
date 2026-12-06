@@ -12,6 +12,7 @@ import exiledsector.items.pattern.HullPatternClones;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.DiminishingReturns;
+import exiledsector.skills.AffinityScaling;
 import exiledsector.skills.AffinitySteps;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.EffectTotals;
@@ -87,12 +88,18 @@ public final class HullUpgradeEffectSource implements ShipEffectSource {
         List<EffectContribution> usable = new ArrayList<>(contributions.size());
         for (EffectContribution contribution : contributions) {
             List<SkillTypeEffect> effects = contribution.effects().stream()
-                    .filter(effect -> effect.effect().moduleShare() != ModuleShare.EXCLUDE).toList();
+                    .filter(effect -> modulesCanUse(effect.effect())).toList();
             if (!effects.isEmpty()) {
                 usable.add(contribution.withEffects(effects));
             }
         }
         return usable;
+    }
+
+    private static boolean modulesCanUse(SkillEffect effect) {
+        AffinityScaling scaling = effect.affinityScaling();
+        SkillEffect landsAs = scaling == null ? effect : scaling.target();
+        return AffinitySteps.feedsAffinityTotals(effect) || landsAs.moduleShare() != ModuleShare.EXCLUDE;
     }
 
     static SectionSource sectionSource(ShipEffectContext context) {

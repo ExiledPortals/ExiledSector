@@ -144,6 +144,32 @@ class HullUpgradeModuleShareTest {
     }
 
     @Test
+    void aModuleTreeKeepsTheParentsHullItemAffinityAndPerAffinityLines() {
+        List<EffectContribution> usable = HullUpgradeEffectSource.withoutEffectsModulesCannotUse(List.of(
+                hullItem(ShipSection.CREW_QUARTERS, effect("HIGHEST_AFFINITY_FLAT_PER_S_MOD", 2f), effect("LOW_TECH_AFFINITY_FLAT", 3f)),
+                hullItem(ShipSection.ARMOR_PLATING, effect("ARMOR_PERCENT_PER_LOW_TECH_AFFINITY", 1f))));
+
+        assertEquals(List.of(effect("HIGHEST_AFFINITY_FLAT_PER_S_MOD", 2f), effect("LOW_TECH_AFFINITY_FLAT", 3f)), usable.get(0).effects());
+        assertEquals(List.of(effect("ARMOR_PERCENT_PER_LOW_TECH_AFFINITY", 1f)), usable.get(1).effects());
+    }
+
+    @Test
+    void hullItemDrawbacksReachTheModuleAlongsideTheirUpsides() {
+        List<EffectContribution> parent = resolved(
+                hullItem(ShipSection.WEAPON_MOUNT, effect("WEAPON_RATE_OF_FIRE_PERCENT", 10f), effect("WEAPON_MALFUNCTION_PERCENT", 4f)),
+                hullItem(ShipSection.BRIDGE, effect("NON_MISSILE_WEAPON_RANGE_CAP_FLAT", 500f)),
+                hullItem(ShipSection.SHIELD_GENERATOR, effect("SHIELD_ARC_FIXED", 60f)),
+                hullItem(ShipSection.CREW_QUARTERS, effect("COMBAT_DMOD_EFFECT_MULT_PER_DMOD", 8f)));
+
+        Map<SkillEffect, Float> moduleTotals = HullUpgradeEffectSource.moduleTotals(parent, HullSize.CRUISER, HullSize.CRUISER);
+
+        assertEquals(4f, moduleTotals.get(SkillEffect.byName("WEAPON_MALFUNCTION_PERCENT")), 1e-4f);
+        assertTrue(moduleTotals.containsKey(SkillEffect.byName("NON_MISSILE_WEAPON_RANGE_CAP_FLAT")));
+        assertTrue(moduleTotals.containsKey(SkillEffect.byName("SHIELD_ARC_FIXED")));
+        assertTrue(moduleTotals.containsKey(SkillEffect.byName("COMBAT_DMOD_EFFECT_MULT_PER_DMOD")));
+    }
+
+    @Test
     void aDockedShipAlwaysReadsItsOwnHullItems() {
         ShipVariantAPI dockedVariant = ModuleVariants.variant(VariantSource.REFIT);
         dockedVariant.addTag(ShipRecords.SHIP_TAG_PREFIX + "docked_frigate");
