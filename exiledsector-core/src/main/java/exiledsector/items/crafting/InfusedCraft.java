@@ -96,8 +96,11 @@ public enum InfusedCraft {
     }
 
     public static String article(String tag) {
-        String tagName = tag == null ? "" : ThemeTags.displayName(tag);
-        boolean vowel = !tagName.isEmpty() && "aeiou".indexOf(Character.toLowerCase(tagName.charAt(0))) >= 0;
+        return articleFor(tag == null ? "" : ThemeTags.displayName(tag));
+    }
+
+    public static String articleFor(String name) {
+        boolean vowel = !name.isEmpty() && "aeiou".indexOf(Character.toLowerCase(name.charAt(0))) >= 0;
         return Translation.text(vowel ? "ui.infusedCraft.article.an" : "ui.infusedCraft.article.a");
     }
 

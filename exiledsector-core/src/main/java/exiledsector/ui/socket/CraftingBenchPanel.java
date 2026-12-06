@@ -20,6 +20,7 @@ import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.GrowableMaterial;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.Item;
+import exiledsector.items.crafting.InfusedCraft;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.ItemDefinition;
@@ -51,6 +52,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -129,9 +131,9 @@ public final class CraftingBenchPanel extends HoloPanel {
     private enum Control {CLOSE, PICK, OPEN_WORMHOLE, DEBUG_ACTION, TUTORIAL}
 
     private static final float CONFIRM_WIDTH = 460f;
-    private static final float USE_CONFIRM_HEIGHT = 180f;
     private static final float INHIBITOR_LINE_HEIGHT = 22f;
-    private static final float GROW_CONFIRM_HEIGHT = 140f;
+    private static final int SKIP_HINT_SHOWINGS = 3;
+    private static final AtomicInteger SKIP_HINTS_SHOWN = new AtomicInteger();
 
     private final Listener craftingBenchListener;
     private final CraftingBenchFlair socketFlair = new CraftingBenchFlair();
@@ -708,9 +710,9 @@ public final class CraftingBenchPanel extends HoloPanel {
     private void openUseConfirm(CraftingMaterialFamily craftingItem) {
         Set<CraftingInhibitor> spentInhibitors = ItemCrafting.inhibitorsSpentBy(craftingItem, loadedItem, appliedInhibitors());
         String name = recipeName(craftingItem);
-        openConfirm(USE_CONFIRM_HEIGHT + spentInhibitors.size() * INHIBITOR_LINE_HEIGHT,
+        openFittedConfirm(
                 element -> writeCraftConfirm(element, Translation.msg("ui.craftingBench.confirm.useTitle").arg("name", name).arg("target", loadedItem.name()).text(),
-                        support().craftingItemDescription(craftingItem), spentInhibitors),
+                        null, spentInhibitors),
                 "ui.craftingBench.confirm.use", "ui.craftingBench.confirm.cancel", () -> {
                     if (usable(craftingItem)) {
                         applyUse(craftingItem);
@@ -719,7 +721,7 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private void openGrowConfirm(GrowableMaterial material) {
-        openConfirm(GROW_CONFIRM_HEIGHT,
+        openFittedConfirm(
                 element -> writeCraftConfirm(element, Translation.msg("ui.craftingBench.confirm.growTitle").arg("name", recipeName(material)).text(),
                         StyledText.of(Translation.msg("ui.craftingBench.confirm.growBody").arg("cost", material.feedstockCost()).arg("feedstock", ItemCrafting.feedstock(playerMaterials())).text()),
                         Set.of()),
@@ -732,12 +734,18 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     private void writeCraftConfirm(TooltipMakerAPI element, String title, StyledText body, Set<CraftingInhibitor> spentInhibitors) {
         VanillaText.plainPara(element, title, 0f, Misc.getBasePlayerColor());
-        VanillaText.addPara(element, body, LINE_PAD * 2f, Misc.getTextColor());
-        for (CraftingInhibitor inhibitor : spentInhibitors) {
-            VanillaText.plainPara(element, Translation.msg("ui.craftingBench.confirm.inhibitorSpent").arg("name", MaterialItems.displayName(inhibitor.itemId())).text(),
-                    LINE_PAD * 2f, Misc.getHighlightColor());
+        if (body != null) {
+            VanillaText.addPara(element, body, LINE_PAD * 2f, Misc.getTextColor());
         }
-        VanillaText.plainPara(element, Translation.text("ui.craftingBench.confirm.skipHint"), LINE_PAD * 2f, Misc.getGrayColor());
+        for (CraftingInhibitor inhibitor : spentInhibitors) {
+            String inhibitorName = MaterialItems.displayName(inhibitor.itemId());
+            VanillaText.plainPara(element, Translation.msg("ui.craftingBench.confirm.inhibitorSpent").arg("article", InfusedCraft.articleFor(inhibitorName))
+                    .arg("name", inhibitorName).text(), LINE_PAD * 2f, Misc.getHighlightColor());
+        }
+        if (SKIP_HINTS_SHOWN.get() < SKIP_HINT_SHOWINGS) {
+            SKIP_HINTS_SHOWN.incrementAndGet();
+            VanillaText.plainPara(element, Translation.text("ui.craftingBench.confirm.skipHint"), LINE_PAD * 2f, Misc.getGrayColor());
+        }
     }
 
     private boolean growable(GrowableMaterial material) {
@@ -1635,7 +1643,7 @@ public final class CraftingBenchPanel extends HoloPanel {
 
         @Override
         public void confirmCraft(String title, StyledText body, Set<CraftingInhibitor> spentInhibitors, Runnable confirmed) {
-            openConfirm(USE_CONFIRM_HEIGHT + spentInhibitors.size() * INHIBITOR_LINE_HEIGHT,
+            openFittedConfirm(
                     element -> writeCraftConfirm(element, title, body, spentInhibitors),
                     "ui.craftingBench.confirm.use", "ui.craftingBench.confirm.cancel", () -> {
                         if (loadedItem != null) {

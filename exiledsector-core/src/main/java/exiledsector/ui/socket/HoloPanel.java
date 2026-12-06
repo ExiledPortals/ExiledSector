@@ -494,6 +494,29 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
         mountConfirm(element, confirmWidth, confirmHeight);
     }
 
+    final void openFittedConfirm(Consumer<TooltipMakerAPI> bodyWriter, String confirmKey, String cancelKey, Runnable onConfirm) {
+        if (confirmPanel != null) {
+            return;
+        }
+        ConfirmDialog dialog = blockForConfirm(null);
+        float confirmWidth = confirmWidth();
+        float innerWidth = confirmWidth - PAD * 2f;
+        confirmPanel = Global.getSettings().createCustom(confirmWidth, panelHeight, new FramedPanelPlugin(this::confirmButtonPressed));
+        TooltipMakerAPI element = confirmPanel.createUIElement(innerWidth, panelHeight, false);
+        bodyWriter.accept(element);
+        float buttonTop = element.getHeightSoFar() + PAD;
+        float buttonWidth = (innerWidth - GAP) / 2f;
+        ButtonAPI confirmButton = element.addButton(Translation.text(confirmKey), new ConfirmButton(dialog, onConfirm), buttonWidth,
+                CONFIRM_BUTTON_HEIGHT, 0f);
+        confirmButton.setShortcut(Keyboard.KEY_RETURN, false);
+        confirmButton.getPosition().inTL(buttonWidth + GAP, buttonTop);
+        element.addButton(Translation.text(cancelKey), new ConfirmButton(dialog, null), buttonWidth, CONFIRM_BUTTON_HEIGHT, 0f)
+                .getPosition().inTL(0f, buttonTop);
+        float confirmHeight = Math.min(panelHeight, buttonTop + CONFIRM_BUTTON_HEIGHT + PAD * 2f);
+        confirmPanel.getPosition().setSize(confirmWidth, confirmHeight);
+        mountConfirm(element, confirmWidth, confirmHeight);
+    }
+
     final void openChoiceConfirm(Consumer<TooltipMakerAPI> bodyWriter, List<String> choiceLabels, List<Runnable> choiceActions, String cancelKey) {
         if (confirmPanel != null) {
             return;
