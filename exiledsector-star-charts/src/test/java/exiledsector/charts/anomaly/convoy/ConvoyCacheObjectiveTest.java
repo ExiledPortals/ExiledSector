@@ -1,17 +1,14 @@
 package exiledsector.charts.anomaly.convoy;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
-import exiledsector.MockSector;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.MarketCMD.RaidDangerLevel;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.anomaly.RaidDangerLevels;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.Random;
 
@@ -31,18 +28,12 @@ class ConvoyCacheObjectiveTest {
         RaidDangerLevels.load();
     }
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        mockSector.global.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        mockSector.close();
+        game.settings();
     }
 
     @Test

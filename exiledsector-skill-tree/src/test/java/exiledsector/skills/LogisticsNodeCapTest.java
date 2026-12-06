@@ -4,7 +4,6 @@ import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 
@@ -13,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class LogisticsNodeCapTest {
 
     private static final ShipFacts FRIGATE = ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build();
@@ -29,15 +27,11 @@ class LogisticsNodeCapTest {
     }
 
     private static SkillType type(String id, SkillTier tier, List<String> tags) {
-        SkillType type = new SkillType.Builder(id, id + " name", "a.png", tier).tags(tags).build();
-        SkillTree.registerType(type);
-        return type;
+        return TestTrees.registered(TestTrees.type(id, tier).tags(tags).build());
     }
 
     private static SkillNode node(String id, SkillType type) {
-        SkillNode node = new SkillNode(id, type, id.equals("root") ? List.of() : List.of("root"), 0f, 0f);
-        SkillTree.register(node);
-        return node;
+        return id.equals("root") ? TestTrees.node(id, type) : TestTrees.node(id, type, "root");
     }
 
     private static SkillNode logisticsNotable(String id) {

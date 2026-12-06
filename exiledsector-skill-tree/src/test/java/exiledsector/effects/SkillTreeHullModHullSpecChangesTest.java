@@ -1,18 +1,13 @@
 package exiledsector.effects;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
-import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipSystemSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
-import exiledsector.MockShips;
-import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.skilleffect.CloneableTestHullSpec;
 import exiledsector.skills.skilleffect.shipsystem.ShipSystemSkillEffect;
 import exiledsector.skills.skilleffect.shipsystem.ShipSystemSwap;
@@ -21,20 +16,15 @@ import exiledsector.skills.skilleffect.weapon.RetypableTestSlot;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipTrees;
-import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillTree;
-import exiledsector.skills.SkillType;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -56,31 +46,12 @@ class SkillTreeHullModHullSpecChangesTest {
     private static final String SLOT_ID = "WS0001";
     private static final String BURN_DRIVE = "burndrive";
 
-    private MockedStatic<Global> globalMock;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-
-    @BeforeEach
-    void setUp() {
-        SkillDataResolver.clearCache();
-        SectorAPI sector = mock(SectorAPI.class);
-        when(sector.getPersistentData()).thenReturn(new HashMap<>());
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSector).thenReturn(sector);
-        SkillTree.clearNodes();
-        SkillTree.clearTypes();
-    }
-
-    @AfterEach
-    void tearDown() {
-        globalMock.close();
-        lunaSettingsMock.close();
-        SkillTree.clearNodes();
-        SkillTree.clearTypes();
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     private static CloneableTestHullSpec hullSpec(Set<String> tags, RetypableTestSlot slot) {
         CloneableTestHullSpec spec = mock(CloneableTestHullSpec.class);
+        when(spec.getHullSize()).thenReturn(HullSize.CRUISER);
         when(spec.getAllWeaponSlotsCopy()).thenAnswer(call -> new ArrayList<>(List.of(slot)));
         when(spec.getWeaponSlotAPI(slot.getId())).thenReturn(slot);
         String[] currentSystem = {BURN_DRIVE};
@@ -98,25 +69,16 @@ class SkillTreeHullModHullSpecChangesTest {
     }
 
     private static ShipVariantAPI refitVariant(ShipHullSpecAPI stockHull) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        ShipHullSpecAPI[] currentHull = {stockHull};
-        when(variant.getHullSpec()).thenAnswer(call -> currentHull[0]);
-        doAnswer(call -> currentHull[0] = call.getArgument(0)).when(variant).setHullSpecAPI(any());
-        when(variant.getSource()).thenReturn(VariantSource.REFIT);
-        when(variant.getHullSize()).thenReturn(HullSize.CRUISER);
-        return variant;
+        return TestVariant.of(stockHull);
     }
 
     private static FleetMemberAPI member() {
-        return MockShips.member(SHIP_ID).build();
+        return TestMember.member(SHIP_ID).build();
     }
 
     private static SkillNode fafnirNode() {
-        SkillType type = new SkillType.Builder("fafnir", "Dual-Feed Mounts", "a.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(WeaponSkillEffect.BALLISTIC_SLOTS_HYBRID, 0f))).build();
-        SkillNode node = new SkillNode("fafnir_1", type, List.of(), 0f, 0f);
-        SkillTree.register(node);
-        return node;
+        return TestTrees.node("fafnir_1", TestTrees.typeWithEffect("fafnir", "Dual-Feed Mounts", SkillTier.NOTABLE,
+                WeaponSkillEffect.BALLISTIC_SLOTS_HYBRID, 0f));
     }
 
     private static WeaponType slotType(ShipVariantAPI variant) {
@@ -159,10 +121,8 @@ class SkillTreeHullModHullSpecChangesTest {
         ShipHullSpecAPI stockHull = hullSpec(new LinkedHashSet<>(), new RetypableTestSlot(SLOT_ID, WeaponType.BALLISTIC, false));
         ShipVariantAPI variant = refitVariant(stockHull);
         ShipTrees.allocate(ShipSkillDataManager.get(SHIP_ID), fafnirNode(), 1);
-        SkillType retrofit = new SkillType.Builder("retrofit", "Retrofit", "b.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(WeaponSkillEffect.BALLISTIC_SLOTS_ENERGY, 0f))).build();
-        SkillNode retrofitNode = new SkillNode("retrofit_1", retrofit, List.of(), 0f, 0f);
-        SkillTree.register(retrofitNode);
+        SkillNode retrofitNode = TestTrees.node("retrofit_1", TestTrees.typeWithEffect("retrofit", "Retrofit", SkillTier.NOTABLE,
+                WeaponSkillEffect.BALLISTIC_SLOTS_ENERGY, 0f));
         ShipTrees.allocate(ShipSkillDataManager.get(SHIP_ID), retrofitNode, 1);
 
         SkillTreeHullMod.syncHullSpecChanges(member(), variant);
@@ -174,15 +134,11 @@ class SkillTreeHullModHullSpecChangesTest {
 
     @Test
     void allocatingAConcordShiftNodeSwapsTheSystemAndUnallocatingItPutsTheOriginalBack() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getShipSystemSpec(SecretsOfTheFrontierCompat.CONCORD_SHIFT_SYSTEM_ID)).thenReturn(mock(ShipSystemSpecAPI.class));
-        globalMock.when(Global::getSettings).thenReturn(settings);
+        when(game.settings().getShipSystemSpec(SecretsOfTheFrontierCompat.CONCORD_SHIFT_SYSTEM_ID)).thenReturn(mock(ShipSystemSpecAPI.class));
         ShipVariantAPI variant = refitVariant(hullSpec(new LinkedHashSet<>(), new RetypableTestSlot(SLOT_ID, WeaponType.BALLISTIC, false)));
         FleetMemberAPI member = member();
-        SkillType concordType = new SkillType.Builder("concord", "Concord", "c.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(ShipSystemSkillEffect.REPLACE_SYSTEM_WITH_CONCORD_SHIFT, 1f))).build();
-        SkillNode concordNode = new SkillNode("concord_1", concordType, List.of(), 0f, 0f);
-        SkillTree.register(concordNode);
+        SkillNode concordNode = TestTrees.node("concord_1", TestTrees.typeWithEffect("concord", "Concord", SkillTier.NOTABLE,
+                ShipSystemSkillEffect.REPLACE_SYSTEM_WITH_CONCORD_SHIFT, 1f));
         ShipTrees.allocate(ShipSkillDataManager.get(SHIP_ID), concordNode, 1);
 
         SkillTreeHullMod.syncHullSpecChanges(member, variant);

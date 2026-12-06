@@ -1,6 +1,5 @@
 package exiledsector.items.subroutine;
 
-import exiledsector.MockSector;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
@@ -12,14 +11,15 @@ import exiledsector.items.hull.SectionFitMigration;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
-import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -42,12 +42,13 @@ class SubroutineSocketLimitsTest {
     private static final String UNLIMITED_UNIQUE = "zero_limit_unique_sub";
     private static final String HULL_ITEM = "plate";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private final ShipSkillData shipData = new ShipSkillData();
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
         ItemDefinitions.register(new JSONArray()
                 .put(subroutineRow(VOLUME, SubroutineKind.MODSPEC_CACHE))
                 .put(subroutineRow(BYPASS, SubroutineKind.BYPASS))
@@ -58,18 +59,8 @@ class SubroutineSocketLimitsTest {
                 .put(HullItemRows.row(HULL_ITEM, "armor_plating", "HULL_MULT:4:6")));
         SkillType sectionKind = new SkillType.Builder("socket_type", "Socket", "", SkillTier.SOCKET).build();
         for (String socketId : List.of("socket_1", "socket_2", "socket_3")) {
-            SkillNode socket = new SkillNode(socketId, sectionKind, List.of(), 0f, 0f);
-            SkillTree.register(socket);
-            ShipTrees.allocate(shipData, socket, 1);
+            ShipTrees.allocate(shipData, TestTrees.node(socketId, sectionKind), 1);
         }
-    }
-
-    @AfterEach
-    void tearDown() {
-        NpcItems.clearCache();
-        ItemDefinitions.clear();
-        SkillTree.clearNodes();
-        mockSector.close();
     }
 
     private static Item owned(String definitionId, long seed) {

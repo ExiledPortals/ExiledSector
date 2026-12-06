@@ -1,10 +1,10 @@
 package exiledsector.skills.skilleffect.flux;
 
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
-import exiledsector.skills.skilleffect.CombatTestShips.ShipBuilder;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,10 +31,8 @@ class HardFluxDissipationListenerTest {
 
     @Test
     void dissipationRisesWithHardFluxAndFallsBackWhenItDrains() {
-        ShipBuilder builder = CombatTestShips.ship().id("molten").alive().dynamic(HardFluxDissipationListener.PERCENT_PER_STEP_KEY, 1f);
-        ShipAPI ship = builder.build();
-        MutableStat dissipation = new MutableStat(100f);
-        when(builder.stats().getFluxDissipation()).thenReturn(dissipation);
+        ShipAPI ship = TestShip.ship("molten").dynamic(HardFluxDissipationListener.PERCENT_PER_STEP_KEY, 1f).stat(MutableShipStatsAPI::getFluxDissipation, 100f).build();
+        MutableStat dissipation = ship.getMutableStats().getFluxDissipation();
         HardFluxDissipationListener listener = new HardFluxDissipationListener(ship);
 
         FluxTrackerAPI halfHard = flux(500f, 1000f);

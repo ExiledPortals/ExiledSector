@@ -6,14 +6,13 @@ import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -25,17 +24,8 @@ import static org.mockito.Mockito.when;
 
 class ChartInfoTabTest {
 
-    private MockSector mockSector;
-
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     private static ChartRun run() {
         ChartRun run = new ChartRun("tabRun", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
@@ -45,10 +35,9 @@ class ChartInfoTabTest {
 
     @Test
     void theTabShowsOnlyInsideTheRunsSystemWithTheCampaignMapInView() {
-        SectorAPI sector = mockSector.sector;
-        CampaignUIAPI campaignUI = mock(CampaignUIAPI.class);
-        when(sector.getCampaignUI()).thenReturn(campaignUI);
-        CampaignFleetAPI playerFleet = mockSector.playerFleet();
+        SectorAPI sector = game.sector();
+        CampaignUIAPI campaignUI = game.campaignUI();
+        CampaignFleetAPI playerFleet = game.playerFleet();
         StarSystemAPI chartSystem = mock(StarSystemAPI.class);
         ChartRun run = run();
         when(chartSystem.getOptionalUniqueId()).thenReturn(run.systemId());
@@ -68,12 +57,11 @@ class ChartInfoTabTest {
 
     @Test
     void mouseEventsAnotherListenerConsumedAreNeverRead() {
-        SectorAPI sector = mockSector.sector;
-        when(sector.getCampaignUI()).thenReturn(mock(CampaignUIAPI.class));
+        game.campaignUI();
         StarSystemAPI chartSystem = mock(StarSystemAPI.class);
         ChartRun run = run();
         when(chartSystem.getOptionalUniqueId()).thenReturn(run.systemId());
-        when(mockSector.playerFleet().getContainingLocation()).thenReturn(chartSystem);
+        when(game.playerFleet().getContainingLocation()).thenReturn(chartSystem);
         ChartRuns.store(run);
         InputEventAPI consumed = mock(InputEventAPI.class);
         when(consumed.isMouseEvent()).thenReturn(true);

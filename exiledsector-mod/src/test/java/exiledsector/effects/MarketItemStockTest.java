@@ -11,7 +11,6 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import com.fs.starfarer.api.impl.campaign.submarkets.BaseSubmarketPlugin;
-import exiledsector.MockSector;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.items.ItemData;
@@ -21,19 +20,18 @@ import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.drop.MarketHullItems;
 import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.items.modifier.ItemRoll;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
 
 import java.util.ArrayList;
@@ -54,7 +52,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class MarketItemStockTest {
 
     private static final String HEGEMONY_ANCHOR = "wormhole_anchor_hegemony";
@@ -66,23 +63,23 @@ class MarketItemStockTest {
         }
     });
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private CampaignClockAPI clock;
     private MutableCharacterStatsAPI playerStats;
     private final Map<String, Object> marketMemoryValues = new HashMap<>();
 
     @BeforeEach
     void setUp() throws Exception {
-        clock = mock(CampaignClockAPI.class);
+        clock = game.clock();
         when(clock.getTimestamp()).thenReturn(1000L);
         playerStats = mock(MutableCharacterStatsAPI.class);
         when(playerStats.getLevel()).thenReturn(15);
-        mockSector = new MockSector();
-        when(mockSector.sector.getClock()).thenReturn(clock);
-        when(mockSector.sector.getPlayerStats()).thenReturn(playerStats);
+        when(game.sector().getPlayerStats()).thenReturn(playerStats);
         MemoryAPI sectorMemory = mock(MemoryAPI.class);
         when(sectorMemory.getBoolean(JanusDevice.FLAG)).thenReturn(true);
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
+        when(game.sector().getMemoryWithoutUpdate()).thenReturn(sectorMemory);
         SkillType exitType = new SkillType.Builder("wormhole_exit", "exit", "a.png", SkillTier.WORMHOLE_EXIT).build();
         SkillTree.registerType(exitType);
         SkillTree.register(new SkillNode("hegemony_2", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("hegemony")));
@@ -97,15 +94,6 @@ class MarketItemStockTest {
                         .put("prefixes", "HULL_PERCENT:4:6")));
         MarketHullItems.register(new JSONArray()
                 .put(new JSONObject().put("submarket", Submarkets.SUBMARKET_BLACK).put("min_count", "3").put("max_count", "3")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        MarketHullItems.clear();
-        ItemDefinitions.clear();
-        WormholeAnchorDefinitions.clear();
-        NpcFactionVolumes.clear();
     }
 
     private SubmarketAPI submarket(String specId, String factionId, float sinceStockRefresh, CargoAPI cargo) {
@@ -237,11 +225,7 @@ class MarketItemStockTest {
         CargoStackAPI oldStock = specialStack(ItemData.rolled(ItemDefinitions.get("bridge_basic"), 1L, ItemRoll.withModifierCount(1)).toMarketListing());
         when(cargo.getStacksCopy()).thenReturn(List.of(oldStock));
         HullUpgradesSetting.setEnabledForTests(false);
-        try {
-            listener.reportSubmarketCargoAndShipsUpdated(submarket(Submarkets.SUBMARKET_BLACK, "pirates", 0f, cargo));
-        } finally {
-            HullUpgradesSetting.setEnabledForTests(true);
-        }
+        listener.reportSubmarketCargoAndShipsUpdated(submarket(Submarkets.SUBMARKET_BLACK, "pirates", 0f, cargo));
 
         verify(cargo).removeStack(oldStock);
         verify(cargo, never()).addSpecial(any(), anyFloat());

@@ -1,13 +1,12 @@
 package exiledsector.items.modifier;
 
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -32,20 +31,15 @@ class LuckyRollsTest {
         PoolEntry hull = PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 1f, 100f, 1f);
         PoolEntry shield = PoolEntry.of(ModifierSlot.SUFFIX, "SHIELD_DAMAGE_TAKEN_MULT", -100f, -1f, 1f);
         ItemDefinitions.register(List.of(
-                definition(PLATE, false, List.of(hull), List.of()),
-                definition(EMITTER, false, List.of(), List.of(shield)),
-                definition(HYBRID, false, List.of(hull), List.of(shield)),
-                definition(FIXED, false, List.of(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 5f, 5f, 1f)), List.of()),
-                definition(RELIC, true, List.of(hull), List.of())));
+                plate(PLATE).prefixes(hull).build(),
+                plate(EMITTER).suffixes(shield).build(),
+                plate(HYBRID).prefixes(hull).suffixes(shield).build(),
+                plate(FIXED).prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 5f, 5f, 1f)).build(),
+                plate(RELIC).unique().prefixes(hull).build()));
     }
 
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-    }
-
-    private static ItemDefinition definition(String id, boolean unique, List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
-        return new ItemDefinition(id, ItemKind.ARMOR_PLATING, id, ItemDefinition.FALLBACK_ICON, 1f, unique, "", prefixes, suffixes, "");
+    private static TestItemDefinition plate(String id) {
+        return TestItemDefinition.definition(id, ItemKind.ARMOR_PLATING);
     }
 
     private static ItemData dropped(String definitionId, long seed, int modifierCount) {
@@ -179,22 +173,18 @@ class LuckyRollsTest {
     @Test
     void luckyImplicitsKeepTheBetterRollOfEachImplicit() throws Exception {
         ItemImplicits.register(new JSONArray().put(new JSONObject().put("section", "armor_plating").put("implicits", "ARMOR_PERCENT:1:100")));
-        try {
-            float plain = 0f;
-            float lucky = 0f;
-            for (long seed = 0L; seed < DROPS; seed++) {
-                ItemData item = dropped(PLATE, seed, 1);
-                ItemData luckyItem = LuckyRolls.withLuck(item, new Luck(0, false, true, Luck.BASE_ROLLS));
-                assertEquals(item.explicits(), luckyItem.explicits());
-                assertEquals(luckyItem, LuckyRolls.withLuck(luckyItem, new Luck(0, false, true, Luck.BASE_ROLLS)));
-                plain += implicitMagnitude(item);
-                lucky += implicitMagnitude(luckyItem);
-            }
-            assertEquals(50.5f, plain / DROPS, 3f);
-            assertEquals(67f, lucky / DROPS, 3f);
-        } finally {
-            ItemImplicits.clear();
+        float plain = 0f;
+        float lucky = 0f;
+        for (long seed = 0L; seed < DROPS; seed++) {
+            ItemData item = dropped(PLATE, seed, 1);
+            ItemData luckyItem = LuckyRolls.withLuck(item, new Luck(0, false, true, Luck.BASE_ROLLS));
+            assertEquals(item.explicits(), luckyItem.explicits());
+            assertEquals(luckyItem, LuckyRolls.withLuck(luckyItem, new Luck(0, false, true, Luck.BASE_ROLLS)));
+            plain += implicitMagnitude(item);
+            lucky += implicitMagnitude(luckyItem);
         }
+        assertEquals(50.5f, plain / DROPS, 3f);
+        assertEquals(67f, lucky / DROPS, 3f);
     }
 
     private static float implicitMagnitude(ItemData item) {

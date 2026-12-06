@@ -1,19 +1,21 @@
 package exiledsector.skills.skilleffect.logistics;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
 import exiledsector.loot.DropType;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class FoundItemQuantityTest {
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private static FleetMemberAPI member(String key, float percent) {
         return FleetContributors.member(key, percent);
@@ -33,19 +35,15 @@ class FoundItemQuantityTest {
         when(member.getStats().getDynamic().getValue(FoundItemQuantity.HULL_ITEM_PERCENT_KEY, 0f)).thenReturn(10f);
         when(member.getStats().getDynamic().getValue(FoundItemQuantity.CRAFTING_ITEM_PERCENT_KEY, 0f)).thenReturn(5f);
         when(member.getStats().getDynamic().getValue(FoundItemQuantity.FEEDSTOCK_PERCENT_KEY, 0f)).thenReturn(30f);
-        try (MockSector mockSector = new MockSector()) {
-            FleetDataAPI fleetData = mock(FleetDataAPI.class);
-            when(mockSector.playerFleet().getFleetData()).thenReturn(fleetData);
-            when(fleetData.getMembersListCopy()).thenReturn(List.of(member));
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(member));
 
-            assertEquals(20f, FoundItemQuantity.nodePercent(DropType.ITEM), 0.001f);
-            assertEquals(10f, FoundItemQuantity.nodePercent(DropType.HULL_ITEM), 0.001f);
-            assertEquals(5f, FoundItemQuantity.nodePercent(DropType.CRAFTING_ITEM), 0.001f);
-            assertEquals(30f, FoundItemQuantity.nodePercent(DropType.FEEDSTOCK), 0.001f);
-            assertEquals(0f, FoundItemQuantity.nodePercent(DropType.BRIDGE), 0.001f);
-            assertEquals(0f, FoundItemQuantity.nodePercent(DropType.SUBROUTINE), 0.001f);
-            assertEquals(0f, FoundItemQuantity.nodePercent(DropType.COLONY_ITEM), 0.001f);
-        }
+        assertEquals(20f, FoundItemQuantity.nodePercent(DropType.ITEM), 0.001f);
+        assertEquals(10f, FoundItemQuantity.nodePercent(DropType.HULL_ITEM), 0.001f);
+        assertEquals(5f, FoundItemQuantity.nodePercent(DropType.CRAFTING_ITEM), 0.001f);
+        assertEquals(30f, FoundItemQuantity.nodePercent(DropType.FEEDSTOCK), 0.001f);
+        assertEquals(0f, FoundItemQuantity.nodePercent(DropType.BRIDGE), 0.001f);
+        assertEquals(0f, FoundItemQuantity.nodePercent(DropType.SUBROUTINE), 0.001f);
+        assertEquals(0f, FoundItemQuantity.nodePercent(DropType.COLONY_ITEM), 0.001f);
     }
 
     @Test

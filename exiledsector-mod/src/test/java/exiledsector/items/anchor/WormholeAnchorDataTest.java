@@ -21,7 +21,6 @@ import exiledsector.skills.tags.SkillTags;
 import exiledsector.ui.cargo.AnimatedItemIcons;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Color;
@@ -68,13 +67,6 @@ class WormholeAnchorDataTest {
             "domain_drones", "graphics/exiledSector/items/anchors/wormhole_anchor_threat.png",
             "melodic", "graphics/exiledSector/items/anchors/wormhole_anchor_shrouded.png",
             "dustkeeper", "graphics/exiledSector/items/anchors/wormhole_anchor_shrouded.png");
-
-    @AfterEach
-    void tearDown() {
-        WormholeAnchorDefinitions.clear();
-        ItemDefinitions.clear();
-        RealSkillData.clear();
-    }
 
     private static JSONArray shippedAnchors() throws Exception {
         return HullItemRows.shippedRows(WormholeAnchorDefinitions.DATA_PATH);

@@ -3,7 +3,7 @@ package exiledsector.skills.skilleffect.aura;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -12,7 +12,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -21,7 +20,7 @@ class RateOfFireAuraFieldTest {
     private static final float EPSILON = 1e-4f;
 
     private static ShipAPI ship(int owner, Vector2f location, Map<String, Float> magnitudes) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).owner(owner).dynamic(magnitudes).alive().at(location).build();
+        return TestShip.ship().owner(owner).dynamic(magnitudes).at(location).build();
     }
 
     private static RateOfFireAuraListener auraSource(float percent) {

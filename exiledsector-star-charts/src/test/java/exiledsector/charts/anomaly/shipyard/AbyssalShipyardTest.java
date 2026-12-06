@@ -7,7 +7,7 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
-import exiledsector.MockSector;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.AnomalyContentSite;
@@ -16,16 +16,16 @@ import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.CoredLineup;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.anomaly.VanillaDefenders;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.layout.abyss.ChartPhotospherePlugin;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -56,7 +56,8 @@ class AbyssalShipyardTest {
 
     private static final float CORE_RADIUS = 600f;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private StarSystemAPI system;
     private CustomCampaignEntityAPI photosphere;
     private final List<SectorEntityToken> added = new ArrayList<>();
@@ -65,7 +66,6 @@ class AbyssalShipyardTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         system = mock(StarSystemAPI.class);
         photosphere = mock(CustomCampaignEntityAPI.class);
         when(photosphere.getCustomEntityType()).thenReturn(ChartPhotospherePlugin.ENTITY_TYPE);
@@ -83,19 +83,12 @@ class AbyssalShipyardTest {
         });
     }
 
-    @AfterEach
-    void tearDown() {
-        ChartTables.resetAnomalies();
-        ChartContentGenerator.resetForTests();
-        mockSector.close();
-    }
-
     private SectorEntityToken entity() {
         Set<String> tags = new HashSet<>();
         CustomCampaignEntityAPI entity = mock(CustomCampaignEntityAPI.class);
         doAnswer(invocation -> tags.add(invocation.getArgument(0))).when(entity).addTag(anyString());
         when(entity.hasTag(anyString())).thenAnswer(invocation -> tags.contains((String) invocation.getArgument(0)));
-        MemoryAPI memory = FakeChartContentEngine.memory();
+        MemoryAPI memory = new Memory();
         when(entity.getMemoryWithoutUpdate()).thenReturn(memory);
         when(entity.getContainingLocation()).thenReturn(system);
         return entity;

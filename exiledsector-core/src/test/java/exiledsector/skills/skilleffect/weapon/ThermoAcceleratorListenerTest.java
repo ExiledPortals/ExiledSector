@@ -4,23 +4,19 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestStats;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
 
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ThermoAcceleratorListenerTest {
-
-    private static ShipAPI ship() {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).alive().at(new Vector2f()).build();
-    }
 
     private static WeaponAPI weapon(boolean hardpoint, boolean decorative, boolean systemSlot) {
         WeaponAPI weapon = mock(WeaponAPI.class);
@@ -34,13 +30,13 @@ class ThermoAcceleratorListenerTest {
 
     @Test
     void thermoAcceleratorCutsWeaponFluxCostAsAStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS);
+        MutableShipStatsAPI stats = TestStats.create();
 
         WeaponSkillEffect.THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT.apply(stats, "mod_id", 50f);
 
-        verify(stats.getBallisticWeaponFluxCostMod()).modifyPercent("mod_id", -50f);
-        verify(stats.getEnergyWeaponFluxCostMod()).modifyPercent("mod_id", -50f);
-        verify(stats.getMissileWeaponFluxCostMod()).modifyPercent("mod_id", -50f);
+        assertEquals(-50f, stats.getBallisticWeaponFluxCostMod().getPercentBonus("mod_id").getValue());
+        assertEquals(-50f, stats.getEnergyWeaponFluxCostMod().getPercentBonus("mod_id").getValue());
+        assertEquals(-50f, stats.getMissileWeaponFluxCostMod().getPercentBonus("mod_id").getValue());
     }
 
     @Test
@@ -49,7 +45,7 @@ class ThermoAcceleratorListenerTest {
         WeaponAPI turret = weapon(false, false, false);
         WeaponAPI decorative = weapon(true, true, false);
         WeaponAPI system = weapon(true, false, true);
-        ShipAPI ship = ship();
+        ShipAPI ship = TestShip.create();
         when(ship.getAllWeapons()).thenReturn(List.of(hardpoint, turret, decorative, system));
 
         new ThermoAcceleratorListener(ship).advance(0.1f);

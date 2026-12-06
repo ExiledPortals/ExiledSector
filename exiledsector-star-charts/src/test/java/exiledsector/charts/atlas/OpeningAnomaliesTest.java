@@ -9,7 +9,6 @@ import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.charts.anomaly.skirmish.FactionSkirmish;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -46,11 +45,6 @@ class OpeningAnomaliesTest {
 
     private static ChartAnomalies.Definition rolling(String id, float openingChance) {
         return rolling(id, openingChance, Set.of());
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartTables.resetAnomalies();
     }
 
     @Test

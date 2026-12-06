@@ -1,13 +1,10 @@
 package exiledsector.skills.npc.scoring;
 
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 import java.util.Set;
@@ -19,16 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class NpcMomentumTest {
 
     private static final float TOLERANCE = 1e-4f;
-
-    @AfterEach
-    void tearDown() {
-        NpcSynergies.clear();
-        NpcNodeTags.clear();
-    }
 
     private static SkillType tagged(String id, String... tags) {
         SkillType skillType = registered(type(id, SkillTier.NOTABLE).tags(List.of(tags)).build());

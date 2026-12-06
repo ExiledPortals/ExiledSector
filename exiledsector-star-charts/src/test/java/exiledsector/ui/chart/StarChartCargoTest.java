@@ -3,7 +3,6 @@ package exiledsector.ui.chart;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
-import exiledsector.MockSector;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.LocaleChain;
 import exiledsector.i18n.RealCatalogue;
@@ -12,9 +11,10 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.starchart.StarChartFixtures;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
@@ -29,20 +29,15 @@ import static org.mockito.Mockito.when;
 
 class StarChartCargoTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private CargoAPI cargo;
 
     @BeforeEach
     void setUp() throws Exception {
         StarChartFixtures.registerShipped();
-        mockSector = new MockSector();
-        cargo = mockSector.cargo();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        StarChartFixtures.clear();
+        cargo = game.cargo();
     }
 
     private CargoStackAPI chartStack(int tier, float size) {
@@ -60,7 +55,7 @@ class StarChartCargoTest {
         when(cargo.getStacksCopy()).thenReturn(new ArrayList<>(List.of(threes, eight)));
         StarChartBrowser browser = new StarChartBrowser();
 
-        int moved = StarChartBrowser.prepare(mockSector.sector, browser);
+        int moved = StarChartBrowser.prepare(game.sector(), browser);
 
         assertEquals(3, moved);
         verify(cargo).removeStack(threes);
@@ -79,7 +74,7 @@ class StarChartCargoTest {
         when(cargo.getStacksCopy()).thenReturn(new ArrayList<>());
         StarChartBrowser browser = new StarChartBrowser();
 
-        assertEquals(0, StarChartBrowser.prepare(mockSector.sector, browser));
+        assertEquals(0, StarChartBrowser.prepare(game.sector(), browser));
 
         assertNull(ItemStore.starChartsIfCreated());
         assertEquals(0, browser.storedCount());

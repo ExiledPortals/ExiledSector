@@ -33,8 +33,6 @@ class GrantModspecCacheCommandTest {
 
     @AfterEach
     void tearDown() {
-        ModspecCaches.clear();
-        ItemDefinitions.clear();
         fixture.close();
     }
 

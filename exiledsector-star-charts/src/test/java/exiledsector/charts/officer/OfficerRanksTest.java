@@ -7,7 +7,6 @@ import exiledsector.i18n.Translation;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -17,11 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OfficerRanksTest {
-
-    @AfterEach
-    void restoreDefaults() {
-        OfficerRanks.useForTests(List.of());
-    }
 
     private static JSONObject row(String rankId, int places) throws JSONException {
         return new JSONObject().put("id", rankId).put("boss_size", "10").put("fleet_strength", "5").put("actions", "1")

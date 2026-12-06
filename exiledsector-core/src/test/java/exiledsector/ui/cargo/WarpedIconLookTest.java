@@ -1,14 +1,13 @@
 package exiledsector.ui.cargo;
 
 import exiledsector.items.Item;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.ModifierSlot;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,13 +23,8 @@ class WarpedIconLookTest {
 
     @BeforeEach
     void register() {
-        ItemDefinitions.register(List.of(new ItemDefinition(BRIDGE, ItemKind.BRIDGE, BRIDGE, ItemDefinition.FALLBACK_ICON, 1f, false, "",
-                List.of(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f)), List.of(), "")));
-    }
-
-    @AfterEach
-    void clear() {
-        ItemDefinitions.clear();
+        ItemDefinitions.register(List.of(TestItemDefinition.definition(BRIDGE, ItemKind.BRIDGE)
+                .prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f)).build()));
     }
 
     private static RolledModifier hull() {

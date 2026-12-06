@@ -3,7 +3,6 @@ package exiledsector.skills.skilleffect.aura;
 import exiledsector.ProjectFiles;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -13,14 +12,8 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AuraReservationsTest {
-
-    @AfterEach
-    void tearDown() {
-        AuraReservations.clear();
-    }
 
     @Test
     void everyReservingAuraHasARowAndEveryRowNamesOne() throws Exception {

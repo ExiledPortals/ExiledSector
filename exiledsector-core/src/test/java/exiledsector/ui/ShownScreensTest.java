@@ -1,17 +1,11 @@
 package exiledsector.ui;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 class ShownScreensTest {
-
-    @AfterEach
-    void forget() {
-        ShownScreens.clear();
-    }
 
     @Test
     void theLatestShownScreenIsOnTopUntilItIsHidden() {

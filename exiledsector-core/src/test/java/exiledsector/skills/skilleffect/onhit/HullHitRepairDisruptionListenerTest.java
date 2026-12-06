@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.impl.combat.RealityDisruptorChargeGlow.RDRepairRateDebuff;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -12,10 +13,8 @@ import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -24,12 +23,7 @@ import static org.mockito.Mockito.when;
 class HullHitRepairDisruptionListenerTest {
 
     private static ShipAPI ship(int owner) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getId()).thenReturn("ship" + owner);
-        when(ship.getOwner()).thenReturn(owner);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.isHulk()).thenReturn(false);
-        when(ship.isFighter()).thenReturn(false);
+        ShipAPI ship = TestShip.ship("ship" + owner).owner(owner).build();
         when(ship.getListeners(RDRepairRateDebuff.class)).thenReturn(List.of());
         return ship;
     }
@@ -43,7 +37,7 @@ class HullHitRepairDisruptionListenerTest {
     }
 
     private static HullHitRepairDisruptionListener listener(ShipAPI ownerShip, float chancePercent) {
-        when(ownerShip.getMutableStats().getDynamic().getValue(HullHitRepairDisruptionListener.CHANCE_PERCENT_KEY, 0f)).thenReturn(chancePercent);
+        ownerShip.getMutableStats().getDynamic().getMod(HullHitRepairDisruptionListener.CHANCE_PERCENT_KEY).modifyFlat("test", chancePercent);
         return new HullHitRepairDisruptionListener(ownerShip, new Random(1));
     }
 
@@ -55,7 +49,7 @@ class HullHitRepairDisruptionListenerTest {
         listener(ownerShip, 100f).modifyDamageDealt(shotFrom(ownerShip), target, mock(DamageAPI.class), new Vector2f(), false);
 
         verify(target).addListener(any(RDRepairRateDebuff.class));
-        verify(target.getMutableStats().getCombatWeaponRepairTimeMult()).modifyMult(anyString(), anyFloat());
+        assertFalse(target.getMutableStats().getCombatWeaponRepairTimeMult().getMultMods().isEmpty());
     }
 
     @Test

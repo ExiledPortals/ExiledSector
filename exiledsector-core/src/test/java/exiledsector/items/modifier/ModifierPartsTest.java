@@ -1,12 +1,12 @@
 package exiledsector.items.modifier;
 
 import exiledsector.items.HullItemRows;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
+import exiledsector.modifiers.Modifier;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -42,25 +42,13 @@ class ModifierPartsTest {
                 .put(HullItemRows.modifierRow(RESERVED, "prefix", "TIMEFLOW_PERCENT:3:5", "Chronal"))
                 .put(HullItemRows.modifierRow(UNUSED, "suffix", "HULL_MULT:4:6", "Spare")));
         ItemDefinitions.register(List.of(
-                definition("test_bridge", ItemKind.BRIDGE, false, List.of(entry(BRIDGE_PREFIX)), List.of(entry(SHARED_SUFFIX))),
-                definition("test_reactor", ItemKind.REACTOR, false, List.of(), List.of(entry(SHARED_SUFFIX))),
-                definition("test_relic", ItemKind.ARMOR_PLATING, true, List.of(entry(UNIQUE_PREFIX)), List.of())));
+                TestItemDefinition.definition("test_bridge", ItemKind.BRIDGE).prefixes(modifier(BRIDGE_PREFIX)).suffixes(modifier(SHARED_SUFFIX)).build(),
+                TestItemDefinition.definition("test_reactor", ItemKind.REACTOR).suffixes(modifier(SHARED_SUFFIX)).build(),
+                TestItemDefinition.definition("test_relic", ItemKind.ARMOR_PLATING).unique().prefixes(modifier(UNIQUE_PREFIX)).build()));
     }
 
-    @AfterEach
-    void clear() {
-        ModifierSources.clear();
-        ItemImplicits.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-    }
-
-    private static PoolEntry entry(String modifierId) {
-        return new PoolEntry(ItemModifiers.get(modifierId), 1f);
-    }
-
-    private static ItemDefinition definition(String id, ItemKind kind, boolean unique, List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
-        return new ItemDefinition(id, kind, id, ItemDefinition.FALLBACK_ICON, 1f, unique, "", prefixes, suffixes, "");
+    private static Modifier modifier(String modifierId) {
+        return ItemModifiers.get(modifierId);
     }
 
     private static void registerImplicits() throws Exception {
@@ -111,7 +99,7 @@ class ModifierPartsTest {
         assertNotSame(first, reserved);
         assertEquals(Set.of(ItemKind.BRIDGE), reserved.parts(RESERVED));
 
-        ItemDefinitions.register(List.of(definition("test_coil", ItemKind.PHASE_COIL, false, List.of(entry(BRIDGE_PREFIX)), List.of())));
+        ItemDefinitions.register(List.of(TestItemDefinition.definition("test_coil", ItemKind.PHASE_COIL).prefixes(modifier(BRIDGE_PREFIX)).build()));
 
         assertEquals(Set.of(ItemKind.PHASE_COIL), ModifierParts.parts(BRIDGE_PREFIX));
     }

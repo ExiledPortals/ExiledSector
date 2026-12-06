@@ -5,12 +5,10 @@ import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
-import exiledsector.MockSector;
-import exiledsector.skills.ClearedSkillTreeExtension;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -22,19 +20,17 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class SkillTreeInstallerTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private FleetDataAPI fleetData;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-
-        CampaignFleetAPI playerFleet = mockSector.playerFleet();
-        fleetData = mock(FleetDataAPI.class);
-        when(playerFleet.getFleetData()).thenReturn(fleetData);
+        CampaignFleetAPI playerFleet = game.playerFleet();
+        fleetData = game.playerFleetData();
         MutableFleetStatsAPI fleetStats = mock(MutableFleetStatsAPI.class);
         when(playerFleet.getStats()).thenReturn(fleetStats);
         when(fleetStats.getDetectedRangeMod()).thenReturn(mock(StatBonus.class));
@@ -43,11 +39,6 @@ class SkillTreeInstallerTest {
         when(fleetData.getMembersListCopy()).thenReturn(List.of());
 
         ShipTreeSync.takePlayerFleetSyncRequest();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     @Test
@@ -156,7 +147,7 @@ class SkillTreeInstallerTest {
 
     @Test
     void doesNothingWhenThereIsNoPlayerFleet() {
-        when(mockSector.sector.getPlayerFleet()).thenReturn(null);
+        when(game.sector().getPlayerFleet()).thenReturn(null);
 
         new SkillTreeInstaller().advance(0.01f);
 

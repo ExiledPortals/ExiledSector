@@ -7,8 +7,8 @@ import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -20,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -29,16 +28,16 @@ import static org.mockito.Mockito.when;
 class CollisionDamageListenerTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     @BeforeEach
     void setUp() {
-        combat.shipGridOver(List.of());
-        combat.asteroidGridOver(List.of());
+        game.combat().shipGridOver(List.of());
+        game.combat().asteroidGridOver(List.of());
     }
 
     private static ShipAPI ship(String id, int owner, float x) {
-        ShipAPI ship = CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id(id).owner(owner).at(new Vector2f(x, 0f)).build();
+        ShipAPI ship = TestShip.ship(id).owner(owner).at(x, 0f).build();
         when(ship.getCollisionRadius()).thenReturn(100f);
         when(ship.getCollisionClass()).thenReturn(CollisionClass.SHIP);
         return ship;
@@ -46,7 +45,7 @@ class CollisionDamageListenerTest {
 
     private static ShipAPI rammer(float percent) {
         ShipAPI rammer = ship("rammer", 0, 0f);
-        when(rammer.getMutableStats().getDynamic().getValue(CollisionDamageListener.COLLISION_DAMAGE_PERCENT_KEY, 0f)).thenReturn(percent);
+        TestShip.setDynamic(rammer, CollisionDamageListener.COLLISION_DAMAGE_PERCENT_KEY, percent);
         return rammer;
     }
 
@@ -58,7 +57,7 @@ class CollisionDamageListenerTest {
     }
 
     private void touching(Object... colliders) {
-        combat.shipGridOver(List.of(colliders));
+        game.combat().shipGridOver(List.of(colliders));
     }
 
     @Test

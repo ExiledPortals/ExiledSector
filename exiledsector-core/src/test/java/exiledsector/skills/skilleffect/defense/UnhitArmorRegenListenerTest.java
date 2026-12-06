@@ -4,8 +4,9 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ArmorGridAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.Mockito;
 
 import java.util.Collections;
@@ -20,6 +21,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class UnhitArmorRegenListenerTest {
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private static ArmorGridAPI grid(float maxArmorInCell, float[][] cells) {
         ArmorGridAPI grid = mock(ArmorGridAPI.class);
@@ -56,7 +60,7 @@ class UnhitArmorRegenListenerTest {
         assertEquals(0f, UnhitArmorRegenListener.mend(grid(100f, cells), secondsUnhit, 10f, 0f));
     }
 
-    private static float repairedOverADeployment(float percent, float lowCapPercent) {
+    private float repairedOverADeployment(float percent, float lowCapPercent) {
         CombatEngineAPI engine = mock(CombatEngineAPI.class, Mockito.RETURNS_DEEP_STUBS);
         when(engine.getShipGrid().getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(call -> Collections.emptyIterator());
         float[][] cells = {new float[10]};
@@ -67,12 +71,10 @@ class UnhitArmorRegenListenerTest {
         when(ship.getFluxTracker().getMaxFlux()).thenReturn(1_000_000f);
         when(ship.getMutableStats().getDynamic().getValue(UnhitArmorRegenListener.REGEN_PERCENT_KEY, 0f)).thenReturn(percent);
         when(ship.getMutableStats().getDynamic().getValue(UnhitArmorRegenListener.LOW_CAP_REGEN_PERCENT_KEY, 0f)).thenReturn(lowCapPercent);
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getCombatEngine).thenReturn(engine);
-            UnhitArmorRegenListener listener = new UnhitArmorRegenListener(ship);
-            for (int tick = 0; tick < 40; tick++) {
-                listener.advance(UnhitArmorRegenListener.TICK_SECONDS);
-            }
+        game.global().when(Global::getCombatEngine).thenReturn(engine);
+        UnhitArmorRegenListener listener = new UnhitArmorRegenListener(ship);
+        for (int tick = 0; tick < 40; tick++) {
+            listener.advance(UnhitArmorRegenListener.TICK_SECONDS);
         }
         float repaired = 0f;
         for (float armor : cells[0]) {

@@ -3,8 +3,6 @@ package exiledsector.items.crafting.material;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.crafting.ItemDisassembly;
-import exiledsector.items.starchart.StarChartFixtures;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,12 +15,6 @@ class MaterialItemPluginTest {
     @BeforeEach
     void setUp() {
         StarChartCipher.registerAll();
-    }
-
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.unregisterCraftingItems();
-        StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
     }
 
     @Test

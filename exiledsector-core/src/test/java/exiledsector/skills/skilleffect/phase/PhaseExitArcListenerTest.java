@@ -4,7 +4,7 @@ import com.fs.starfarer.api.combat.CollisionClass;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -27,13 +27,13 @@ class PhaseExitArcListenerTest {
 
     private final List<Object> gridShips = new ArrayList<>();
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
-        combat.shipGridOver(gridShips);
+        engine = game.engine();
+        game.combat().shipGridOver(gridShips);
     }
 
     private ShipAPI phaseShip(float arcs) {

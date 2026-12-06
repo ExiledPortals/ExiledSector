@@ -2,14 +2,13 @@ package exiledsector.skills.skilleffect.shipsystem;
 
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI.ShipEngineAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
 import exiledsector.skills.skilleffect.weapon.RiftExplosions;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -19,6 +18,9 @@ import org.mockito.ArgumentCaptor;
 import java.util.List;
 import java.util.Random;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -26,7 +28,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -38,17 +39,17 @@ class TemporalExhaustListenerTest {
     private CombatEngineAPI engine;
     private MissileAPI rift;
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private ShipAPI ship;
     private ShipSystemAPI system;
 
     @BeforeEach
     void setUp() {
         rift = mock(MissileAPI.class, RETURNS_DEEP_STUBS);
-        engine = combat.engine();
+        engine = game.engine();
         when(engine.spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any())).thenReturn(rift);
 
-        ship = CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id("tempest").alive()
+        ship = TestShip.ship("tempest")
                 .dynamic(TemporalExhaustListener.TIMEFLOW_PERCENT_KEY, 20f).build();
         when(ship.getFacing()).thenReturn(90f);
         system = mock(ShipSystemAPI.class);
@@ -76,14 +77,14 @@ class TemporalExhaustListenerTest {
     void activatingTheSystemGivesTaperingTimeFlowAndATrailOfRiftsBehindTheEngines() {
         TemporalExhaustListener listener = listener();
         listener.advance(0.1f);
-        verify(ship.getMutableStats().getTimeMult(), never()).modifyPercent(anyString(), anyFloat());
+        assertTrue(ship.getMutableStats().getTimeMult().getPercentMods().isEmpty());
 
         activateSystem(listener);
-        verify(ship.getMutableStats().getTimeMult()).modifyPercent(MOD_ID, 20f);
+        assertEquals(20f, ship.getMutableStats().getTimeMult().getPercentStatMod(MOD_ID).getValue(), 1e-4f);
         listener.advance(TemporalExhaustListener.TAPER_SECONDS / 2f);
-        verify(ship.getMutableStats().getTimeMult()).modifyPercent(MOD_ID, 10f);
+        assertEquals(10f, ship.getMutableStats().getTimeMult().getPercentStatMod(MOD_ID).getValue(), 1e-4f);
         listener.advance(TemporalExhaustListener.TAPER_SECONDS / 2f);
-        verify(ship.getMutableStats().getTimeMult()).unmodify(MOD_ID);
+        assertNull(ship.getMutableStats().getTimeMult().getPercentStatMod(MOD_ID));
 
         ArgumentCaptor<Vector2f> riftPoints = ArgumentCaptor.forClass(Vector2f.class);
         verify(engine, times(TemporalExhaustListener.RIFT_COUNT)).spawnProjectile(eq(ship), eq(null), eq(RiftExplosions.RIFT_MINE_WEAPON_ID),
@@ -96,19 +97,19 @@ class TemporalExhaustListenerTest {
 
     @Test
     void additionalTaperSecondsStretchTheTimeFlowBonusButNotTheRiftTrail() {
-        when(ship.getMutableStats().getDynamic().getValue(TemporalExhaustListener.ADDITIONAL_TAPER_SECONDS_KEY, 0f)).thenReturn(2f);
+        TestShip.setDynamic(ship, TemporalExhaustListener.ADDITIONAL_TAPER_SECONDS_KEY, 2f);
         float taperSeconds = TemporalExhaustListener.TAPER_SECONDS + 2f;
         TemporalExhaustListener listener = listener();
 
         activateSystem(listener);
-        verify(ship.getMutableStats().getTimeMult()).modifyPercent(MOD_ID, 20f);
+        assertEquals(20f, ship.getMutableStats().getTimeMult().getPercentStatMod(MOD_ID).getValue(), 1e-4f);
         listener.advance(taperSeconds / 2f);
-        verify(ship.getMutableStats().getTimeMult()).modifyPercent(MOD_ID, 10f);
+        assertEquals(10f, ship.getMutableStats().getTimeMult().getPercentStatMod(MOD_ID).getValue(), 1e-4f);
         listener.advance(TemporalExhaustListener.TAPER_SECONDS - taperSeconds / 2f);
         verify(engine, times(TemporalExhaustListener.RIFT_COUNT)).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
-        verify(ship.getMutableStats().getTimeMult(), never()).unmodify(MOD_ID);
+        assertNotNull(ship.getMutableStats().getTimeMult().getPercentStatMod(MOD_ID));
         listener.advance(taperSeconds - TemporalExhaustListener.TAPER_SECONDS);
-        verify(ship.getMutableStats().getTimeMult()).unmodify(MOD_ID);
+        assertNull(ship.getMutableStats().getTimeMult().getPercentStatMod(MOD_ID));
         verify(engine, times(TemporalExhaustListener.RIFT_COUNT)).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
     }
 

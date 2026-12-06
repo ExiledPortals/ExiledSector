@@ -1,11 +1,6 @@
 package exiledsector.skills.unlock;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.MockSector;
 import exiledsector.ProjectFiles;
 import exiledsector.compat.NightcrossCompat;
 import exiledsector.skills.SkillItemCost;
@@ -15,12 +10,9 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.skills.tags.SkillTags;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterAll;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.util.List;
 import java.util.Map;
@@ -48,12 +40,6 @@ class NodeGatesDataTest {
     static void loadRealData() throws Exception {
         RealSkillData.load();
         NodeGates.register(ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(NodeGates.DATA_PATH)));
-    }
-
-    @AfterAll
-    static void clear() throws Exception {
-        RealSkillData.clear();
-        NodeGates.register(new org.json.JSONObject("{}"));
     }
 
     @Test
@@ -184,18 +170,12 @@ class NodeGatesDataTest {
     }
 
     private static List<String> lockedNightcrossNodes(boolean nightcrossInstalled) {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        ModManagerAPI modManager = mock(ModManagerAPI.class);
-        when(settings.getModManager()).thenReturn(modManager);
-        when(modManager.isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(nightcrossInstalled);
-        MemoryAPI emptyMemory = mock(MemoryAPI.class);
-        try (MockedStatic<LunaSettings> lunaSettings = Mockito.mockStatic(LunaSettings.class);
-             MockSector mockSector = new MockSector()) {
-            when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(emptyMemory);
-            when(mockSector.sector.getPlayerMemoryWithoutUpdate()).thenReturn(emptyMemory);
-            when(mockSector.sector.getStarSystem(anyString())).thenReturn(mock(StarSystemAPI.class));
-            lunaSettings.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
-            mockSector.global.when(Global::getSettings).thenReturn(settings);
+        try (TestGame game = TestGame.openInCampaign()) {
+            when(game.sector().getStarSystem(anyString())).thenReturn(mock(StarSystemAPI.class));
+            game.modManager();
+            if (nightcrossInstalled) {
+                game.enableMods(NightcrossCompat.MOD_ID);
+            }
             return SkillTree.getAllNodes().values().stream()
                     .filter(node -> VolumeToggles.NIGHTCROSS_VOLUMES.contains(node.getVolume()))
                     .filter(node -> NodeGates.isLocked(node, null))

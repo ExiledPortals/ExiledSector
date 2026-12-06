@@ -5,7 +5,6 @@ import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.landmark.DomainMothership;
 import exiledsector.charts.anomaly.landmark.RemnantNexusStation;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -86,11 +85,6 @@ class AtlasBiomeAnomaliesTest {
 
     private static boolean canHold(AtlasGenerator generator, AtlasCell cell) {
         return !cell.equals(AtlasCell.ORIGIN) && !generator.isVoid(cell) && generator.specialAt(cell) == null && generator.infestationAt(cell) == null;
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartTables.resetAnomalies();
     }
 
     @Test

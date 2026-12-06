@@ -11,7 +11,6 @@ import exiledsector.charts.atlas.TestAtlasRules;
 import exiledsector.charts.atlas.TestTerritories;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.OfficerRolls;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -33,12 +32,6 @@ class OfficerTurnsTest {
     private static AtlasGenerator generator(AtlasState state) {
         AtlasRules rules = TestAtlasRules.over(TestAtlasRules.region(AtlasRegion.NORMAL, 5f)).factionWeights(Map.of("pirates", 1f, "hegemony", 1f)).build();
         return new AtlasGenerator(SEED, rules, AtlasUnlocks.NONE, state);
-    }
-
-    @AfterEach
-    void restoreDefaults() {
-        OfficerTurns.useResolvers(null);
-        OfficerTurnTables.useForTests(null);
     }
 
     @Test

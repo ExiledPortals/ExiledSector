@@ -3,7 +3,6 @@ package exiledsector.charts.layout.feature;
 import exiledsector.charts.ChartTables;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,11 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 class ChartFeaturesTest {
-
-    @AfterEach
-    void tearDown() {
-        ChartFeatures.resetForTests();
-    }
 
     @Test
     void theShippedFeatureTableListsEveryBuiltFeatureWithoutProblems() throws Exception {

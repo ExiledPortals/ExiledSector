@@ -1,9 +1,6 @@
 package exiledsector.ui.node;
 
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockShips;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.AllocationCheck;
@@ -14,7 +11,9 @@ import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.tags.ThemeTagLine;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -22,21 +21,16 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class SkillTreeNodeTooltipRendererTest {
 
-    private static final SkillType WITH_AUTOMATED_FLAVOUR = new SkillType.Builder("plating", "Plating", "", SkillTier.SMALL)
+    private static final SkillType WITH_AUTOMATED_FLAVOUR = TestTrees.type("plating", "Plating", SkillTier.SMALL)
             .flavour("The crew welds spare plating everywhere.")
             .flavourAutomated("The refit crew welds spare plating everywhere.")
             .build();
 
     private static FleetMemberAPI member(boolean automated) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.getHullSpec()).thenReturn(mock(ShipHullSpecAPI.class));
-        when(variant.hasHullMod("automated")).thenReturn(automated);
-        return MockShips.member().variant(variant).build();
+        return automated ? TestMember.member().mods("automated").build() : TestMember.create();
     }
 
     @Test
@@ -56,7 +50,7 @@ class SkillTreeNodeTooltipRendererTest {
 
     @Test
     void anAutomatedShipFallsBackToTheCrewFlavourWhenTheAutomatedTextIsEmpty() {
-        SkillType crewOnly = new SkillType.Builder("plating", "Plating", "", SkillTier.SMALL)
+        SkillType crewOnly = TestTrees.type("plating", "Plating", SkillTier.SMALL)
                 .flavour("The crew welds spare plating everywhere.")
                 .flavourAutomated("")
                 .build();
@@ -116,9 +110,9 @@ class SkillTreeNodeTooltipRendererTest {
 
     @Test
     void theDetailsListOnlyTheNodesThemeTags() {
-        SkillType tagged = new SkillType.Builder("plating", "Plating", "", SkillTier.SMALL)
+        SkillType tagged = TestTrees.type("plating", "Plating", SkillTier.SMALL)
                 .tags(List.of("armour", "req_shields", "hegemony", "front_shield")).build();
-        SkillType untagged = new SkillType.Builder("plating", "Plating", "", SkillTier.SMALL).tags(List.of("req_shields")).build();
+        SkillType untagged = TestTrees.type("plating", "Plating", SkillTier.SMALL).tags(List.of("req_shields")).build();
         NodeDescription description = new NodeDescription(List.of(), List.of());
 
         List<DescriptionLine> details = description.withDetail(ThemeTagLine.of(tagged.getTags())).details();

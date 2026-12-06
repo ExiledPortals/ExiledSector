@@ -5,7 +5,6 @@ import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import exiledsector.items.ItemStore;
 import exiledsector.skills.ShipSkillData;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -21,11 +20,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class MasterSchematicTest {
-
-    @AfterEach
-    void tearDown() {
-        MasterSchematic.requiredWhen(null);
-    }
 
     private static CargoStackAPI stack(SpecialItemData special, float size) {
         CargoStackAPI stack = mock(CargoStackAPI.class);

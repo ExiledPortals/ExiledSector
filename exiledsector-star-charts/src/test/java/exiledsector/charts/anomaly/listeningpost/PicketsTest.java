@@ -2,14 +2,13 @@ package exiledsector.charts.anomaly.listeningpost;
 
 import com.fs.starfarer.api.campaign.CampaignEventListener.FleetDespawnReason;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropData;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.SettlingDustFleets;
-import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.loot.ChartFleetLedger;
+import exiledsector.testkit.TestFleet;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -27,33 +26,31 @@ class PicketsTest {
 
     private static final float EPSILON = 1e-4f;
 
-    private record Fleet(CampaignFleetAPI fleet, List<FleetMemberAPI> members, List<DropData> random, List<DropData> value) {
+    private record Fleet(CampaignFleetAPI fleet, List<DropData> random, List<DropData> value) {
+
+        List<FleetMemberAPI> members() {
+            return fleet.getFleetData().getMembersListCopy();
+        }
     }
 
     private static Fleet fleet(float startDeploymentPoints, float paidDeploymentPoints, int ships) {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-        MemoryAPI memory = FakeChartContentEngine.memory();
+        FleetMemberAPI[] members = new FleetMemberAPI[ships];
+        for (int ship = 0; ship < ships; ship++) {
+            members[ship] = mock(FleetMemberAPI.class);
+        }
+        CampaignFleetAPI fleet = TestFleet.of(members);
+        MemoryAPI memory = fleet.getMemoryWithoutUpdate();
         memory.set(ChartIds.START_DP_MEMORY_KEY, startDeploymentPoints);
         if (paidDeploymentPoints > 0f) {
             memory.set(ChartIds.LOOT_DP_PAID_MEMORY_KEY, paidDeploymentPoints);
         }
-        when(fleet.getMemoryWithoutUpdate()).thenReturn(memory);
-        List<FleetMemberAPI> members = new ArrayList<>();
-        for (int ship = 0; ship < ships; ship++) {
-            members.add(mock(FleetMemberAPI.class));
-        }
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(fleetData.getMembersListCopy()).thenAnswer(invocation -> new ArrayList<>(members));
-        doAnswer(invocation -> members.remove((FleetMemberAPI) invocation.getArgument(0))).when(fleetData).removeFleetMember(any());
-        doAnswer(invocation -> members.add(invocation.getArgument(0))).when(fleetData).addFleetMember(any(FleetMemberAPI.class));
-        when(fleet.getFleetData()).thenReturn(fleetData);
         List<DropData> random = new ArrayList<>(List.of(new DropData()));
         List<DropData> value = new ArrayList<>(List.of(new DropData()));
         when(fleet.getDropRandom()).thenReturn(random);
         when(fleet.getDropValue()).thenReturn(value);
         doAnswer(invocation -> random.add(invocation.getArgument(0))).when(fleet).addDropRandom(any(DropData.class));
         doAnswer(invocation -> value.add(invocation.getArgument(0))).when(fleet).addDropValue(any(DropData.class));
-        return new Fleet(fleet, members, random, value);
+        return new Fleet(fleet, random, value);
     }
 
     @Test

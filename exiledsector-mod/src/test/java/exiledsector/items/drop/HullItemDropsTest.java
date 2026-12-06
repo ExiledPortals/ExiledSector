@@ -3,7 +3,6 @@ package exiledsector.items.drop;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -40,12 +39,6 @@ class HullItemDropsTest {
         SalvageSiteDrops.register(new JSONArray()
                 .put(new JSONObject().put("site", "station").put("chances", "1;0.5").put("hullItemUniqueChance", "0"))
                 .put(new JSONObject().put("site", "empty").put("chances", "").put("hullItemUniqueChance", "0.5")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        SalvageSiteDrops.clear();
-        ItemDefinitions.clear();
     }
 
     @Test

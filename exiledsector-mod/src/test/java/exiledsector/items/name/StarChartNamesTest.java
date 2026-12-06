@@ -7,7 +7,6 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.AffixLayout;
-import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.modifier.RolledModifier;
@@ -15,7 +14,6 @@ import exiledsector.items.starchart.StarChart;
 import exiledsector.items.starchart.StarChartFixtures;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,14 +35,6 @@ class StarChartNamesTest {
         StarChartFixtures.registerShipped();
         shippedWords = ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(StarChartNames.DATA_PATH));
         StarChartNames.register(shippedWords);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemNames.clear();
-        StarChartFixtures.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     private static List<String> words(JSONObject json, String list) throws Exception {

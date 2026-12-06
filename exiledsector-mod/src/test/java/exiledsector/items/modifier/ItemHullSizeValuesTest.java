@@ -8,7 +8,6 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItems;
 import exiledsector.skills.SkillTypeEffect;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -21,11 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ItemHullSizeValuesTest {
 
     private static final String SCALED_POOL = "ARMOR_FLAT:5/10/15/20:2; HULL_MULT:4:6";
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-    }
 
     @Test
     void aSlashSeparatedValueGivesEachHullSizeItsOwnFixedValue() throws Exception {

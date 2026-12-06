@@ -1,18 +1,12 @@
 package exiledsector.ui;
 
 import exiledsector.items.ItemTooltip;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TooltipTextSizeTest {
-
-    @AfterEach
-    void restoreDefault() {
-        TooltipTextSize.setLargeForTests(TooltipTextSize.DEFAULT_LARGE);
-    }
 
     @Test
     void tooltipsDefaultToTheVanillaSizes() {

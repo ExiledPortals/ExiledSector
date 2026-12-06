@@ -2,7 +2,6 @@ package exiledsector.skills.skilleffect;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -18,11 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class EffectAliasesTest {
-
-    @AfterEach
-    void tearDown() {
-        EffectAliases.clear();
-    }
 
     private static JSONObject row(String alias, String effect) throws Exception {
         return new JSONObject().put("alias", alias).put("effect", effect);

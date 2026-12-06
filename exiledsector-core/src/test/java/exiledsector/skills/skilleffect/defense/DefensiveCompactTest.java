@@ -6,9 +6,10 @@ import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.MockedStatic;
 
 import java.util.List;
 
@@ -17,10 +18,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 class DefensiveCompactTest {
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private static final float EPSILON = 1e-4f;
     private static final int PLAYER_SIDE = 0;
@@ -94,20 +97,18 @@ class DefensiveCompactTest {
         assertTrue(effect.advancesInCombat());
         assertTrue(effect.lowerIsBetter());
         assertFalse(effect.invertsDescriptionColours());
-        try (MockedStatic<Global> global = mockStatic(Global.class)) {
-            CombatEngineAPI held = engine(objective(PLAYER_SIDE, 500f));
-            global.when(Global::getCombatEngine).thenReturn(held);
-            effect.advanceInCombat(ship, "mod_id", -20f);
-            assertEquals(0.8f, hull.getModifiedValue(), EPSILON);
-            assertEquals(0.8f, armor.getModifiedValue(), EPSILON);
-            assertEquals(0.8f, shield.getModifiedValue(), EPSILON);
+        CombatEngineAPI held = engine(objective(PLAYER_SIDE, 500f));
+        game.global().when(Global::getCombatEngine).thenReturn(held);
+        effect.advanceInCombat(ship, "mod_id", -20f);
+        assertEquals(0.8f, hull.getModifiedValue(), EPSILON);
+        assertEquals(0.8f, armor.getModifiedValue(), EPSILON);
+        assertEquals(0.8f, shield.getModifiedValue(), EPSILON);
 
-            CombatEngineAPI lost = engine(objective(ENEMY_SIDE, 500f));
-            global.when(Global::getCombatEngine).thenReturn(lost);
-            effect.advanceInCombat(ship, "mod_id", -20f);
-            assertEquals(1f, hull.getModifiedValue(), EPSILON);
-            assertEquals(1f, armor.getModifiedValue(), EPSILON);
-            assertEquals(1f, shield.getModifiedValue(), EPSILON);
-        }
+        CombatEngineAPI lost = engine(objective(ENEMY_SIDE, 500f));
+        game.global().when(Global::getCombatEngine).thenReturn(lost);
+        effect.advanceInCombat(ship, "mod_id", -20f);
+        assertEquals(1f, hull.getModifiedValue(), EPSILON);
+        assertEquals(1f, armor.getModifiedValue(), EPSILON);
+        assertEquals(1f, shield.getModifiedValue(), EPSILON);
     }
 }

@@ -1,12 +1,11 @@
 package exiledsector.skills;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.MockSector;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 import java.util.Map;
@@ -18,31 +17,25 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class IntegratedNodesTest {
 
     private static final SkillTypeEffect NORMAL_HULL = new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f);
     private static final SkillTypeEffect INTEGRATED_HULL = new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 20f);
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private SkillNode notable;
     private SkillNode plain;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         notable = node("bulkheads_1", type("bulkheads", SkillTier.NOTABLE)
                 .effects(List.of(NORMAL_HULL))
                 .integratedEffects(new IntegratedEffects(List.of(INTEGRATED_HULL),
                         List.of(new HullSizeSkillEffect(DefenseSkillEffect.ARMOR_FLAT, 0f, 0f, 50f, 100f))))
                 .build());
         plain = node("hull_1", type("hull", SkillTier.SMALL).effects(List.of(NORMAL_HULL)).build());
-    }
-
-    @AfterEach
-    void tearDown() {
-        IntegrationCostSetting.setModeForTests(IntegrationCostSetting.Mode.EXPONENTIAL);
-        mockSector.close();
     }
 
     private ShipSkillData withNotable() {

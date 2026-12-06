@@ -1,22 +1,21 @@
 package exiledsector.skills.skilleffect.flux;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
 import exiledsector.skills.skilleffect.HullLoss;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -26,7 +25,6 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.ArgumentMatchers.same;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -36,10 +34,12 @@ import static org.mockito.Mockito.when;
 
 class OverloadHullDamageListenerTest {
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCombat();
+
     private static final int OWN_SIDE = 0;
     private static final int ENEMY_SIDE = 1;
 
-    private final float[] hitpoints = {800f};
     private final float[] fluxLevels = {1000f, 400f};
     private FluxTrackerAPI flux;
     private DynamicStatsAPI dynamic;
@@ -60,31 +60,15 @@ class OverloadHullDamageListenerTest {
             fluxLevels[1] = call.getArgument(0);
             return null;
         }).when(flux).setHardFlux(anyFloat());
-        dynamic = mock(DynamicStatsAPI.class);
-        ship = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getLocation()).thenReturn(new Vector2f());
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.getOwner()).thenReturn(OWN_SIDE);
-        when(ship.getMutableStats()).thenReturn(stats);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getValue(OverloadHullDamageListener.HULL_DAMAGE_PERCENT_KEY, 0f)).thenReturn(10f);
-        when(ship.getFluxTracker()).thenReturn(flux);
-        when(ship.getMaxHitpoints()).thenReturn(1000f);
-        when(ship.getHitpoints()).thenAnswer(call -> hitpoints[0]);
-        doAnswer(call -> {
-            hitpoints[0] = call.getArgument(0);
-            return null;
-        }).when(ship).setHitpoints(anyFloat());
-        engine = mock(CombatEngineAPI.class);
+        ship = TestShip.ship().owner(OWN_SIDE).dynamic(OverloadHullDamageListener.HULL_DAMAGE_PERCENT_KEY, 10f).fluxTracker(flux)
+                .hitpoints(800f, 1000f).build();
+        dynamic = ship.getMutableStats().getDynamic();
+        engine = game.engine();
         listener = new OverloadHullDamageListener(ship);
     }
 
     private void advanceOneFrame() {
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getCombatEngine).thenReturn(engine);
-            listener.advance(0.016f);
-        }
+        listener.advance(0.016f);
     }
 
     private static ShipAPI shipOnSide(int owner) {
@@ -104,7 +88,7 @@ class OverloadHullDamageListenerTest {
         advanceOneFrame();
 
         verify(flux).stopOverload();
-        assertEquals(700f, hitpoints[0], 0.001f);
+        assertEquals(700f, ship.getHitpoints(), 0.001f);
     }
 
     @Test
@@ -112,26 +96,26 @@ class OverloadHullDamageListenerTest {
         advanceOneFrame();
 
         verify(flux, never()).stopOverload();
-        assertEquals(800f, hitpoints[0], 0.001f);
+        assertEquals(800f, ship.getHitpoints(), 0.001f);
     }
 
     @Test
     void withoutTheEffectAnOverloadRunsItsCourse() {
         when(flux.isOverloaded()).thenReturn(true);
-        when(dynamic.getValue(OverloadHullDamageListener.HULL_DAMAGE_PERCENT_KEY, 0f)).thenReturn(0f);
-        when(dynamic.getValue(OverloadHullDamageListener.HARD_FLUX_DISSIPATION_PERCENT_KEY, 0f)).thenReturn(50f);
+        dynamic.getMod(OverloadHullDamageListener.HULL_DAMAGE_PERCENT_KEY).modifyFlat("test", 0f);
+        dynamic.getMod(OverloadHullDamageListener.HARD_FLUX_DISSIPATION_PERCENT_KEY).modifyFlat("test", 50f);
 
         advanceOneFrame();
 
         verify(flux, never()).stopOverload();
-        assertEquals(800f, hitpoints[0], 0.001f);
+        assertEquals(800f, ship.getHitpoints(), 0.001f);
         assertEquals(400f, fluxLevels[1], 0.001f);
     }
 
     @Test
     void aReplacedOverloadDissipatesAShareOfHardFluxOnly() {
         when(flux.isOverloaded()).thenReturn(true);
-        when(dynamic.getValue(OverloadHullDamageListener.HARD_FLUX_DISSIPATION_PERCENT_KEY, 0f)).thenReturn(50f);
+        dynamic.getMod(OverloadHullDamageListener.HARD_FLUX_DISSIPATION_PERCENT_KEY).modifyFlat("test", 50f);
 
         advanceOneFrame();
 
@@ -159,7 +143,7 @@ class OverloadHullDamageListenerTest {
         advanceOneFrame();
 
         verify(flux, times(1)).stopOverload();
-        assertEquals(700f, hitpoints[0], 0.001f);
+        assertEquals(700f, ship.getHitpoints(), 0.001f);
     }
 
     @Test
@@ -173,7 +157,7 @@ class OverloadHullDamageListenerTest {
         advanceOneFrame();
 
         verify(flux, times(1)).stopOverload();
-        assertEquals(700f, hitpoints[0], 0.001f);
+        assertEquals(700f, ship.getHitpoints(), 0.001f);
     }
 
     @Test
@@ -189,7 +173,7 @@ class OverloadHullDamageListenerTest {
         advanceOneFrame();
 
         verify(flux, times(2)).stopOverload();
-        assertEquals(600f, hitpoints[0], 0.001f);
+        assertEquals(600f, ship.getHitpoints(), 0.001f);
     }
 
     @Test
@@ -199,12 +183,12 @@ class OverloadHullDamageListenerTest {
         hitBy(firstEnemy);
         hitBy(lastEnemy);
         hitBy(shipOnSide(OWN_SIDE));
-        hitpoints[0] = 50f;
+        ship.setHitpoints(50f);
         when(flux.isOverloaded()).thenReturn(true);
 
         advanceOneFrame();
 
-        assertEquals(HullLoss.KILLING_BLOW_HULL_LEFT, hitpoints[0], 0.001f);
+        assertEquals(HullLoss.KILLING_BLOW_HULL_LEFT, ship.getHitpoints(), 0.001f);
         verify(engine).applyDamage(same(ship), any(Vector2f.class), anyFloat(), any(DamageType.class), anyFloat(), anyBoolean(), anyBoolean(),
                 same(lastEnemy));
     }
@@ -212,7 +196,7 @@ class OverloadHullDamageListenerTest {
     @Test
     void withNoEnemyDamageTheKillingBlowHasNoSource() {
         hitBy(shipOnSide(OWN_SIDE));
-        hitpoints[0] = 50f;
+        ship.setHitpoints(50f);
         when(flux.isOverloaded()).thenReturn(true);
 
         advanceOneFrame();

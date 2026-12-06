@@ -1,35 +1,34 @@
 package exiledsector.skills.skilleffect.special;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatFleetManagerAPI;
 import com.fs.starfarer.api.combat.CombatTaskManagerAPI;
 import com.fs.starfarer.api.combat.DeployedFleetMemberAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class NoRetreatListenerTest {
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private static ShipAPI ship(boolean retreating) {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.isRetreating()).thenReturn(retreating);
-        when(ship.getOwner()).thenReturn(0);
-        return ship;
+        return retreating ? TestShip.ship().retreating().build() : TestShip.create();
     }
 
     @Test
     void aRetreatingShipTurnsBackToSearchAndDestroy() {
         ShipAPI ship = ship(true);
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
+        CombatEngineAPI engine = game.engine();
         CombatFleetManagerAPI fleetManager = mock(CombatFleetManagerAPI.class);
         CombatTaskManagerAPI taskManager = mock(CombatTaskManagerAPI.class);
         DeployedFleetMemberAPI deployed = mock(DeployedFleetMemberAPI.class);
@@ -37,10 +36,7 @@ class NoRetreatListenerTest {
         when(fleetManager.getTaskManager(false)).thenReturn(taskManager);
         when(fleetManager.getDeployedFleetMember(ship)).thenReturn(deployed);
 
-        try (MockedStatic<Global> global = mockStatic(Global.class)) {
-            global.when(Global::getCombatEngine).thenReturn(engine);
-            new NoRetreatListener(ship).advance(0.1f);
-        }
+        new NoRetreatListener(ship).advance(0.1f);
 
         verify(ship).setRetreating(false, false);
         verify(taskManager).orderSearchAndDestroy(deployed, false);
@@ -59,10 +55,8 @@ class NoRetreatListenerTest {
     void withoutAFleetManagerOnlyTheRetreatFlagIsCleared() {
         ShipAPI ship = ship(true);
 
-        try (MockedStatic<Global> global = mockStatic(Global.class)) {
-            global.when(Global::getCombatEngine).thenReturn(mock(CombatEngineAPI.class));
-            new NoRetreatListener(ship).advance(0.1f);
-        }
+        game.combat();
+        new NoRetreatListener(ship).advance(0.1f);
 
         verify(ship).setRetreating(false, false);
     }

@@ -6,8 +6,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.fleet.CrewCompositionAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
-import exiledsector.skills.skilleffect.CombatTestShips.ShipBuilder;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -30,9 +29,8 @@ class CrewLossHullDamageListenerTest {
     }
 
     private ShipAPI shipWithCrew(float crew) {
-        ShipBuilder builder = CombatTestShips.ship().dynamic(CrewLossHullDamageListener.PERCENT_PER_STEP_KEY, 1f);
-        ShipAPI deployed = builder.build();
-        MutableShipStatsAPI stats = builder.stats();
+        ShipAPI deployed = TestShip.withDynamic(CrewLossHullDamageListener.PERCENT_PER_STEP_KEY, 1f);
+        MutableShipStatsAPI stats = deployed.getMutableStats();
         FleetMemberAPI member = mock(FleetMemberAPI.class);
         CrewCompositionAPI composition = mock(CrewCompositionAPI.class);
         when(stats.getHullDamageTakenMult()).thenReturn(hullDamageTakenMult);
@@ -68,7 +66,7 @@ class CrewLossHullDamageListenerTest {
 
     @Test
     void aRaisedCapLetsTheReductionGrowFurther() {
-        when(ship.getMutableStats().getDynamic().getValue(CrewLossHullDamageListener.MAX_REDUCTION_FLAT_KEY, 0f)).thenReturn(10f);
+        TestShip.setDynamic(ship, CrewLossHullDamageListener.MAX_REDUCTION_FLAT_KEY, 10f);
         when(ship.getFleetMember().getCrewComposition().getCrew()).thenReturn(10000f);
         CrewLossHullDamageListener listener = new CrewLossHullDamageListener(ship);
 

@@ -18,12 +18,12 @@ class IntegrationLinesTest {
     private static final String REMOVED_PREFIX = "No longer grants ";
     private static final IntegrationLines.State NOT_INTEGRATED = new IntegrationLines.State(false, 1, true, IntegrationLines.TemplateMark.NONE);
 
-    private static final SkillType PENALTY_DROPPING = new SkillType.Builder("bulkheads", "Bulkheads", "a.png", SkillTier.NOTABLE)
+    private static final SkillType PENALTY_DROPPING = TestTrees.type("bulkheads", "Bulkheads", SkillTier.NOTABLE)
             .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f), new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, -10f)))
             .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 20f)), List.of()))
             .build();
 
-    private static final SkillType FRIGATE_PENALTY_DROPPING = new SkillType.Builder("plating", "Plating", "a.png", SkillTier.NOTABLE)
+    private static final SkillType FRIGATE_PENALTY_DROPPING = TestTrees.type("plating", "Plating", SkillTier.NOTABLE)
             .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
             .hullSizeEffects(List.of(new HullSizeSkillEffect(DefenseSkillEffect.WEAPON_DAMAGE_TAKEN_PERCENT, 50f, 0f, 0f, 0f)))
             .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)), List.of()))
@@ -64,7 +64,7 @@ class IntegrationLinesTest {
     @Test
     void integratedEffectTextShowsOnlyOnTheIntegratedNodeInStoryPointGreen() {
         String jokeLine = "The crabs eat what the crew won't.";
-        SkillType crabs = new SkillType.Builder("crabs", "Crabs", "a.png", SkillTier.NOTABLE)
+        SkillType crabs = TestTrees.type("crabs", "Crabs", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
                 .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)), List.of(), List.of(jokeLine)))
                 .build();
@@ -102,7 +102,7 @@ class IntegrationLinesTest {
 
     @Test
     void aLineReplacedByANewlyWordedOneIsNotListedAsDropped() {
-        SkillType reworded = new SkillType.Builder("reworded", "Reworded", "a.png", SkillTier.NOTABLE)
+        SkillType reworded = TestTrees.type("reworded", "Reworded", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
                 .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.ARMOR_FLAT, 50f)), List.of()))
                 .build();
@@ -112,7 +112,7 @@ class IntegrationLinesTest {
 
     @Test
     void droppedLinesBeyondTheNewlyWordedOnesAreStillListed() {
-        SkillType rewordedAndDropped = new SkillType.Builder("rewordedAndDropped", "Reworded", "a.png", SkillTier.NOTABLE)
+        SkillType rewordedAndDropped = TestTrees.type("rewordedAndDropped", "Reworded", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f), new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, -10f)))
                 .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.ARMOR_FLAT, 50f)), List.of()))
                 .build();
@@ -152,7 +152,7 @@ class IntegrationLinesTest {
 
     @Test
     void thePreviewSaysInsteadGrantsForAChangedValueAndSkipsUnchangedLines() {
-        SkillType raised = new SkillType.Builder("raised", "Raised", "a.png", SkillTier.NOTABLE)
+        SkillType raised = TestTrees.type("raised", "Raised", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f), new SkillTypeEffect(DefenseSkillEffect.ARMOR_FLAT, 50f)))
                 .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 20f),
                         new SkillTypeEffect(DefenseSkillEffect.ARMOR_FLAT, 50f)), List.of()))
@@ -170,7 +170,7 @@ class IntegrationLinesTest {
 
     @Test
     void thePreviewSaysInAdditionGrantsForANewLineInStoryPointGreen() {
-        SkillType extended = new SkillType.Builder("extended", "Extended", "a.png", SkillTier.NOTABLE)
+        SkillType extended = TestTrees.type("extended", "Extended", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
                 .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f),
                         new SkillTypeEffect(DefenseSkillEffect.ARMOR_FLAT, 50f)), List.of()))
@@ -189,7 +189,7 @@ class IntegrationLinesTest {
     @Test
     void aSentenceLineInThePreviewFollowsAColon() {
         String jokeLine = "The crabs eat what the crew won't.";
-        SkillType crabs = new SkillType.Builder("crabs", "Crabs", "a.png", SkillTier.NOTABLE)
+        SkillType crabs = TestTrees.type("crabs", "Crabs", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
                 .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)), List.of(), List.of(jokeLine)))
                 .build();
@@ -202,7 +202,7 @@ class IntegrationLinesTest {
     @Test
     void aLineWithoutHighlightedValuesTurnsWhollyStoryPointGreenWhenIntegrated() {
         String jokeLine = "The crabs eat what the crew won't.";
-        SkillType crabs = new SkillType.Builder("crabs", "Crabs", "a.png", SkillTier.NOTABLE)
+        SkillType crabs = TestTrees.type("crabs", "Crabs", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
                 .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)), List.of(), List.of(jokeLine)))
                 .build();
@@ -214,7 +214,7 @@ class IntegrationLinesTest {
 
     @Test
     void aSecondCopyOfAnUnchangedLineIsAnAddition() {
-        SkillType stacked = new SkillType.Builder("stacked", "Stacked", "a.png", SkillTier.NOTABLE)
+        SkillType stacked = TestTrees.type("stacked", "Stacked", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
                 .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f),
                         new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 20f)), List.of()))
@@ -227,7 +227,7 @@ class IntegrationLinesTest {
 
     @Test
     void aDownsideTheIntegratedBlockAddsStaysRed() {
-        SkillType overcharged = new SkillType.Builder("overcharged", "Overcharged", "a.png", SkillTier.NOTABLE)
+        SkillType overcharged = TestTrees.type("overcharged", "Overcharged", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
                 .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 20f),
                         new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, -50f)), List.of()))
@@ -247,7 +247,7 @@ class IntegrationLinesTest {
 
     @Test
     void aDownsideTheIntegratedBlockRaisesStaysRed() {
-        SkillType overcharged = new SkillType.Builder("overcharged", "Overcharged", "a.png", SkillTier.NOTABLE)
+        SkillType overcharged = TestTrees.type("overcharged", "Overcharged", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, -10f)))
                 .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, -50f)), List.of()))
                 .build();
@@ -262,7 +262,7 @@ class IntegrationLinesTest {
 
     @Test
     void aChangedPercentageIsMarkedTogetherWithItsPercentSign() {
-        SkillType capped = new SkillType.Builder("capped", "Capped", "a.png", SkillTier.NOTABLE)
+        SkillType capped = TestTrees.type("capped", "Capped", SkillTier.NOTABLE)
                 .effectText(List.of("Repairs hull, up to a maximum of 20% per deployment."))
                 .integratedEffects(new IntegratedEffects(List.of(), List.of(), List.of("Repairs hull, up to a maximum of 30% per deployment.")))
                 .build();
@@ -274,7 +274,7 @@ class IntegrationLinesTest {
 
     @Test
     void aReplacingLineTurnsOnlyItsValueGreenAndKeepsItsOtherNumbersHighlighted() {
-        SkillType striking = new SkillType.Builder("striking", "Striking", "a.png", SkillTier.NOTABLE)
+        SkillType striking = TestTrees.type("striking", "Striking", SkillTier.NOTABLE)
                 .effectText(List.of("Strikes enemies within <hl>400</hl> su."))
                 .integratedEffects(new IntegratedEffects(List.of(), List.of(), List.of("Burns enemies within <hl>400</hl> su for <good>5%</good> of their armor.")))
                 .build();
@@ -287,7 +287,7 @@ class IntegrationLinesTest {
 
     @Test
     void aDroppedSentenceKeepsTheColonAfterNoLongerGrants() {
-        SkillType sentenceDropping = new SkillType.Builder("ghost", "Ghost", "a.png", SkillTier.NOTABLE)
+        SkillType sentenceDropping = TestTrees.type("ghost", "Ghost", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
                 .effectText(List.of("Ignores asteroids.", "This ship can't retreat."))
                 .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)), List.of(), List.of("Ignores asteroids.")))

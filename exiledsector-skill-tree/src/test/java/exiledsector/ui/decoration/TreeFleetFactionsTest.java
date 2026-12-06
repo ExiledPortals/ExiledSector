@@ -5,7 +5,6 @@ import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.tags.SkillTags;
 import org.json.CDL;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -16,12 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TreeFleetFactionsTest {
-
-    @AfterEach
-    void tearDown() {
-        TreeFleetFactions.clear();
-        NpcFactionVolumes.clear();
-    }
 
     @Test
     void fleetsRoamTheVanillaVolumesAndEveryVolumeGivenAFleetFaction() throws Exception {

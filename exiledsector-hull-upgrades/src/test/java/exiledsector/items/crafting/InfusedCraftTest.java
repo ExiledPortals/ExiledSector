@@ -18,7 +18,6 @@ import exiledsector.skills.tags.ThemeTagsExtension;
 import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -74,14 +73,6 @@ class InfusedCraftTest {
                 .put(definitionRow(RELIC, "@T_FLUX", "@T_KINETIC").put("unique", "TRUE")));
         ModifierSources.reserve(BIOME, "biome:test", Set.of(ItemKind.ARMOR_PLATING));
         InfusedCraftCosts.register(CDL.toJSONArray(COSTS));
-    }
-
-    @AfterEach
-    void tearDown() {
-        InfusedCraftCosts.clear();
-        ModifierSources.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     private static JSONObject modifierRow(String id, String affix, String lines, String tags) throws Exception {

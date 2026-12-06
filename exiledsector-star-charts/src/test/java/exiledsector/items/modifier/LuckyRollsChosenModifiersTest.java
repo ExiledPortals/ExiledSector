@@ -1,11 +1,10 @@
 package exiledsector.items.modifier;
 
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.modifiers.ModifierSlot;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -29,17 +28,8 @@ class LuckyRollsChosenModifiersTest {
         PoolEntry hull = PoolEntry.of(ModifierSlot.PREFIX, HULL_EFFECT, 1f, 100f, 1f);
         PoolEntry shield = PoolEntry.of(ModifierSlot.SUFFIX, "SHIELD_DAMAGE_TAKEN_MULT", -100f, -1f, 1f);
         ItemDefinitions.register(List.of(
-                definition(PLATE, List.of(hull), List.of()),
-                definition(HYBRID, List.of(hull), List.of(shield))));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-    }
-
-    private static ItemDefinition definition(String id, List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
-        return new ItemDefinition(id, ItemKind.ARMOR_PLATING, id, ItemDefinition.FALLBACK_ICON, 1f, false, "", prefixes, suffixes, "");
+                TestItemDefinition.definition(PLATE, ItemKind.ARMOR_PLATING).prefixes(hull).build(),
+                TestItemDefinition.definition(HYBRID, ItemKind.ARMOR_PLATING).prefixes(hull).suffixes(shield).build()));
     }
 
     private static ItemData dropped(String definitionId, long seed, int modifierCount) {

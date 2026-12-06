@@ -23,13 +23,4 @@ public final class ShippedModifierParts {
         Engrams.register(HullItemRows.shippedRows(Engrams.PATH));
         BiomeModifiers.register(HullItemRows.shippedRows(BiomeModifiers.PATH));
     }
-
-    public static void clear() {
-        BiomeModifiers.unregisterAll();
-        Engrams.resetForTests();
-        ModifierSources.clear();
-        ItemImplicits.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-    }
 }

@@ -3,36 +3,24 @@ package exiledsector.skills.skilleffect.weapon;
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
+import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestStats;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class CriticalHitsTest {
-
-    static MutableShipStatsAPI statsWithDynamicBonuses() {
-        Map<String, StatBonus> bonuses = new HashMap<>();
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        when(dynamic.getMod(anyString())).thenAnswer(call -> bonuses.computeIfAbsent(call.getArgument(0), key -> new StatBonus()));
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        return stats;
-    }
 
     static WeaponAPI weapon(WeaponType type, boolean beam) {
         WeaponAPI weapon = mock(WeaponAPI.class);
@@ -43,7 +31,7 @@ class CriticalHitsTest {
 
     @Test
     void chanceSumsEveryScopeTheWeaponFallsUnder() {
-        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        MutableShipStatsAPI stats = TestStats.create();
         CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.ALL).modifyFlat("all", 5f);
         CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.ENERGY).modifyFlat("energy", 4f);
         CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.BEAM).modifyFlat("beam", 3f);
@@ -57,7 +45,7 @@ class CriticalHitsTest {
 
     @Test
     void increasedAndMoreScaleTheSummedChanceAndItCapsAtCertain() {
-        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        MutableShipStatsAPI stats = TestStats.create();
         CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.ALL).modifyFlat("all", 10f);
         CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.ALL).modifyPercent("increased", 50f);
         CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.MISSILE).modifyPercent("missileIncreased", 50f);
@@ -72,7 +60,7 @@ class CriticalHitsTest {
 
     @Test
     void noSourcesMeansNoChanceAndTheBaseDamageBonus() {
-        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        MutableShipStatsAPI stats = TestStats.create();
         WeaponAPI weapon = weapon(WeaponType.BALLISTIC, false);
 
         assertEquals(0f, CriticalHits.chancePercent(stats, weapon), 1e-4f);
@@ -81,7 +69,7 @@ class CriticalHitsTest {
 
     @Test
     void damageBonusAddsToTheBaseBeforeIncreasedAndMore() {
-        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        MutableShipStatsAPI stats = TestStats.create();
         CriticalHits.Stat.DAMAGE_BONUS.bonus(stats, WeaponScope.ALL).modifyFlat("flat", 30f);
         CriticalHits.Stat.DAMAGE_BONUS.bonus(stats, WeaponScope.BALLISTIC).modifyPercent("increased", 25f);
         CriticalHits.Stat.DAMAGE_BONUS.bonus(stats, WeaponScope.BALLISTIC).modifyMult("more", 1.2f);
@@ -94,7 +82,7 @@ class CriticalHitsTest {
 
     @Test
     void reducedDamageBonusNeverTakesACritBelowANormalHit() {
-        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        MutableShipStatsAPI stats = TestStats.create();
         CriticalHits.Stat.DAMAGE_BONUS.bonus(stats, WeaponScope.ALL).modifyPercent("reduced", -300f);
 
         assertEquals(1f, CriticalHits.damageMult(stats, weapon(WeaponType.BALLISTIC, false)), 1e-4f);
@@ -102,7 +90,7 @@ class CriticalHitsTest {
 
     @Test
     void theCritEffectsReduceTheChanceAndIncreaseTheBaseMultiplier() {
-        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        MutableShipStatsAPI stats = TestStats.create();
         CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.ALL).modifyFlat("source", 20f);
         WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_PERCENT.apply(stats, "fallacy", -30f);
         WeaponSkillEffect.CRITICAL_STRIKE_MULTIPLIER_PERCENT.apply(stats, "fallacy", 80f);
@@ -114,7 +102,7 @@ class CriticalHitsTest {
 
     @Test
     void theLuckyEffectMarksTheShipsCritChanceAsLucky() {
-        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        MutableShipStatsAPI stats = TestStats.create();
         assertFalse(CriticalHits.hasLuckyChance(stats));
 
         WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_LUCKY.apply(stats, "precognition", 1f);
@@ -132,28 +120,25 @@ class CriticalHitsTest {
     static ShipAPI targetShip(MutableShipStatsAPI stats, boolean overloaded) {
         FluxTrackerAPI fluxTracker = mock(FluxTrackerAPI.class);
         when(fluxTracker.isOverloaded()).thenReturn(overloaded);
-        ShipAPI target = mock(ShipAPI.class);
-        when(target.getFluxTracker()).thenReturn(fluxTracker);
-        when(target.getMutableStats()).thenReturn(stats);
-        return target;
+        return TestShip.ship().stats(stats).fluxTracker(fluxTracker).build();
     }
 
     @Test
     void chanceAgainstHelplessShipsAddsOnlyAgainstAHelplessTargetBeforeIncreased() {
-        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        MutableShipStatsAPI stats = TestStats.create();
         CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.ALL).modifyFlat("all", 10f);
         CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.ALL).modifyPercent("increased", 50f);
         WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT.apply(stats, "opportunist", 6f);
         WeaponAPI weapon = weapon(WeaponType.BALLISTIC, false);
 
-        assertEquals(15f, CriticalHits.chancePercent(stats, weapon, targetShip(statsWithDynamicBonuses(), false)), 1e-4f);
-        assertEquals(24f, CriticalHits.chancePercent(stats, weapon, targetShip(statsWithDynamicBonuses(), true)), 1e-4f);
+        assertEquals(15f, CriticalHits.chancePercent(stats, weapon, targetShip(TestStats.create(), false)), 1e-4f);
+        assertEquals(24f, CriticalHits.chancePercent(stats, weapon, targetShip(TestStats.create(), true)), 1e-4f);
         assertEquals(15f, CriticalHits.chancePercent(stats, weapon), 1e-4f);
     }
 
     @Test
     void theFlatChanceEffectsAddToTheirOwnWeaponTypes() {
-        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        MutableShipStatsAPI stats = TestStats.create();
         WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_FLAT.apply(stats, "implicit", 4f);
         WeaponSkillEffect.BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT.apply(stats, "lockOn", 3f);
 
@@ -163,7 +148,7 @@ class CriticalHitsTest {
 
     @Test
     void theFlatMultiplierEffectAddsToTheBaseDamageBonus() {
-        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        MutableShipStatsAPI stats = TestStats.create();
         WeaponSkillEffect.CRITICAL_STRIKE_MULTIPLIER_FLAT.apply(stats, "lethality", 8f);
 
         assertEquals(CriticalHits.BASE_DAMAGE_BONUS_PERCENT + 8f, CriticalHits.damageBonusPercent(stats, weapon(WeaponType.MISSILE, false)), 1e-4f);
@@ -171,7 +156,7 @@ class CriticalHitsTest {
 
     @Test
     void theEnergyMultiplierEffectsAddOnlyToTheirOwnWeaponTypes() {
-        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        MutableShipStatsAPI stats = TestStats.create();
         WeaponSkillEffect.BEAM_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT.apply(stats, "beam", 6f);
         WeaponSkillEffect.NON_BEAM_ENERGY_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT.apply(stats, "pulse", 5f);
 
@@ -182,7 +167,7 @@ class CriticalHitsTest {
 
     @Test
     void theEmpShareStartsAtNothingAndSumsItsSources() {
-        MutableShipStatsAPI stats = statsWithDynamicBonuses();
+        MutableShipStatsAPI stats = TestStats.create();
         WeaponAPI weapon = weapon(WeaponType.BALLISTIC, false);
         assertEquals(0f, CriticalHits.empSharePercent(stats, weapon), 1e-4f);
 
@@ -193,7 +178,7 @@ class CriticalHitsTest {
 
     @Test
     void reducedExtraDamageTakenScalesTheCritBonusAShipTakes() {
-        MutableShipStatsAPI targetStats = statsWithDynamicBonuses();
+        MutableShipStatsAPI targetStats = TestStats.create();
         ShipAPI target = targetShip(targetStats, false);
         assertEquals(1f, CriticalHits.extraDamageTakenMult(target, false), 1e-4f);
 
@@ -207,7 +192,7 @@ class CriticalHitsTest {
 
     @Test
     void reducedExtraDamageTakenOnShieldsAddsToTheGeneralReductionOnlyForShieldHits() {
-        MutableShipStatsAPI targetStats = statsWithDynamicBonuses();
+        MutableShipStatsAPI targetStats = TestStats.create();
         ShipAPI target = targetShip(targetStats, false);
         DefenseSkillEffect.CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.apply(targetStats, "bracing", -20f);
         ShieldSkillEffect.SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.apply(targetStats, "spall", -30f);

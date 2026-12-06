@@ -6,15 +6,15 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.AdditionalMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -33,17 +33,15 @@ class PlasmaAggregatorListenerTest {
     }
 
     private static ShipAPI ship(List<WeaponAPI> weapons) {
-        ShipAPI ship = CombatTestShips.shipWithDeepStats()
-                .dynamic(PlasmaAggregatorListener.FIRE_RATE_PERCENT_KEY, 40f)
-                .dynamic(PlasmaAggregatorListener.FLUX_COST_PERCENT_KEY, 20f)
-                .alive()
-                .id("aggregator")
-                .build();
-        when(ship.getAllWeapons()).thenReturn(weapons);
         FluxTrackerAPI flux = mock(FluxTrackerAPI.class);
         when(flux.getCurrFlux()).thenReturn(500f);
         when(flux.getHardFlux()).thenReturn(100f);
-        when(ship.getFluxTracker()).thenReturn(flux);
+        ShipAPI ship = TestShip.ship("aggregator")
+                .dynamic(PlasmaAggregatorListener.FIRE_RATE_PERCENT_KEY, 40f)
+                .dynamic(PlasmaAggregatorListener.FLUX_COST_PERCENT_KEY, 20f)
+                .fluxTracker(flux)
+                .build();
+        when(ship.getAllWeapons()).thenReturn(weapons);
         return ship;
     }
 
@@ -124,6 +122,6 @@ class PlasmaAggregatorListenerTest {
 
         new PlasmaAggregatorListener(ship).advance(0.1f);
 
-        verify(ship.getMutableStats().getFluxDissipation()).modifyFlat(anyString(), eq(30f, 1e-5f));
+        assertEquals(30f, ship.getMutableStats().getFluxDissipation().getModifiedValue(), 1e-5f);
     }
 }

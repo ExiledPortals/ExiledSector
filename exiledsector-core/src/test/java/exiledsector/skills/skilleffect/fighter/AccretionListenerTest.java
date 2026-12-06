@@ -5,7 +5,7 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -28,12 +28,12 @@ import static org.mockito.Mockito.when;
 class AccretionListenerTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
+        engine = game.engine();
     }
 
     private void at(float seconds) {

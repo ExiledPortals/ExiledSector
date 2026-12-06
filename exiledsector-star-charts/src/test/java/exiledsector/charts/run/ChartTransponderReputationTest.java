@@ -4,10 +4,11 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.MapMemory;
 import exiledsector.charts.anomaly.RunFactionDress;
 import exiledsector.charts.content.ChartFleetMarks;
+import exiledsector.testkit.TestFleet;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -84,12 +85,11 @@ class ChartTransponderReputationTest {
 
     @Test
     void sectorAnomalyFleetsKeepTheirTierButAreNoChartFleets() {
-        CampaignFleetAPI dormant = mock(CampaignFleetAPI.class);
-        MemoryAPI memory = MapMemory.create();
+        CampaignFleetAPI dormant = TestFleet.of();
+        MemoryAPI memory = dormant.getMemoryWithoutUpdate();
         ChartFleetMarks.markRunFleet(memory, ChartIds.SECTOR_HOST_PREFIX + "system", 1, 7L);
         FactionAPI faction = mock(FactionAPI.class);
         when(faction.getId()).thenReturn("exiledSector_dormant");
-        when(dormant.getMemoryWithoutUpdate()).thenReturn(memory);
         when(dormant.getFaction()).thenReturn(faction);
 
         assertFalse(ChartFleetMarks.isRunFleet(dormant));
@@ -97,7 +97,7 @@ class ChartTransponderReputationTest {
         assertEquals(1, ChartFleetMarks.tierOrNull(memory));
         assertTrue(ChartTransponderReputation.factionsToPenalise(List.of(dormant), true, NOBODY_HOSTILE).isEmpty());
 
-        MemoryAPI chartMemory = MapMemory.create();
+        MemoryAPI chartMemory = new Memory();
         ChartFleetMarks.markRunFleet(chartMemory, "run_1", 1, 7L);
         CampaignFleetAPI chartFleet = mock(CampaignFleetAPI.class);
         when(chartFleet.getMemoryWithoutUpdate()).thenReturn(chartMemory);

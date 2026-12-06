@@ -12,7 +12,6 @@ import exiledsector.items.name.ItemNames;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -44,12 +43,6 @@ class CraftingInhibitorTest {
                 .put(HullItemRows.row("relic_b", "crew_quarters", "FLUX_CAPACITY_MULT:4:6").put("unique", "TRUE")));
         ItemNames.registerWords(new JSONObject().put(HullItemRows.MILITARY, new JSONObject().put("style", "codename")
                 .put("first", new JSONArray(List.of("Thule"))).put("second", new JSONArray(List.of("Doctrine")))));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-        ItemNames.clear();
     }
 
     private Item rare() {

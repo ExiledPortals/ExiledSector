@@ -6,11 +6,12 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -33,19 +34,17 @@ class ChartMisfirePluginTest {
     private static final float FRAME = 0.1f;
     private static final float SHIP_FACING = 90f;
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCombat();
+
     private CombatEngineAPI engine;
     private ShipAPI playerShip;
 
     @BeforeEach
     void setUp() {
-        engine = mock(CombatEngineAPI.class);
-        when(engine.isInCampaign()).thenReturn(true);
+        engine = game.engine();
+        game.combat().inCampaign();
         playerShip = ship(ChartBattlePlugin.PLAYER_OWNER);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartPlayerModifiers.clear(null);
     }
 
     @Test
@@ -55,11 +54,11 @@ class ChartMisfirePluginTest {
         makeErratic();
         ChartMisfirePlugin plugin = initialised();
 
-        when(engine.getTotalElapsedTime(false)).thenReturn(ChartMisfirePlugin.GRACE_SECONDS - 1f);
+        game.combat().elapsed(ChartMisfirePlugin.GRACE_SECONDS - 1f);
         plugin.advance(FRAME, List.of());
         verify(hardpoint, never()).setForceFireOneFrame(anyBoolean());
 
-        when(engine.getTotalElapsedTime(false)).thenReturn((float) ChartMisfirePlugin.GRACE_SECONDS);
+        game.combat().elapsed(ChartMisfirePlugin.GRACE_SECONDS);
         plugin.advance(FRAME, List.of());
         verify(hardpoint).setForceFireOneFrame(true);
         verify(hardpoint, never()).setCurrAngle(anyFloat());
@@ -77,7 +76,7 @@ class ChartMisfirePluginTest {
         armShip(playerShip, turret);
         makeErratic();
         ChartMisfirePlugin plugin = initialised();
-        when(engine.getTotalElapsedTime(false)).thenReturn((float) ChartMisfirePlugin.GRACE_SECONDS);
+        game.combat().elapsed(ChartMisfirePlugin.GRACE_SECONDS);
 
         plugin.advance(FRAME, List.of());
         verify(turret).setSuspendAutomaticTurning(true);
@@ -97,7 +96,7 @@ class ChartMisfirePluginTest {
     void nothingMisfiresOutsideAnErraticChart() {
         WeaponAPI hardpoint = weapon(WeaponType.BALLISTIC, true, 10f);
         armShip(playerShip, hardpoint);
-        when(engine.getTotalElapsedTime(false)).thenReturn(ChartMisfirePlugin.GRACE_SECONDS * 2f);
+        game.combat().elapsed(ChartMisfirePlugin.GRACE_SECONDS * 2f);
         initialised().advance(FRAME, List.of());
 
         verify(hardpoint, never()).setForceFireOneFrame(anyBoolean());
@@ -112,8 +111,7 @@ class ChartMisfirePluginTest {
         armShip(playerShip, gun, missile, decorative);
         ShipAPI enemy = ship(ChartBattlePlugin.ENEMY_OWNER);
         armShip(enemy, weapon(WeaponType.ENERGY, true, 10f));
-        ShipAPI fighter = ship(ChartBattlePlugin.PLAYER_OWNER);
-        when(fighter.isFighter()).thenReturn(true);
+        ShipAPI fighter = TestShip.fighter().owner(ChartBattlePlugin.PLAYER_OWNER).build();
         armShip(fighter, weapon(WeaponType.ENERGY, true, 10f));
         ShipAPI module = ship(ChartBattlePlugin.PLAYER_OWNER);
         when(module.getParentStation()).thenReturn(playerShip);
@@ -135,7 +133,7 @@ class ChartMisfirePluginTest {
         armShip(playerShip, hardpoint);
         makeErratic();
         ChartMisfirePlugin plugin = initialised();
-        when(engine.getTotalElapsedTime(false)).thenReturn((float) ChartMisfirePlugin.GRACE_SECONDS);
+        game.combat().elapsed(ChartMisfirePlugin.GRACE_SECONDS);
 
         plugin.advance(FRAME, List.of());
         verify(hardpoint).setForceNoFireOneFrame(true);
@@ -175,9 +173,7 @@ class ChartMisfirePluginTest {
 
     private void armShip(ShipAPI ship, WeaponAPI... weapons) {
         when(ship.getAllWeapons()).thenReturn(List.of(weapons));
-        List<ShipAPI> ships = new ArrayList<>(engine.getShips() == null ? List.of() : engine.getShips());
-        ships.add(ship);
-        when(engine.getShips()).thenReturn(ships);
+        game.combat().add(ship);
     }
 
     private static WeaponAPI weapon(WeaponType type, boolean hardpoint, float arc) {
@@ -193,9 +189,6 @@ class ChartMisfirePluginTest {
     }
 
     private static ShipAPI ship(int owner) {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getOwner()).thenReturn(owner);
-        when(ship.isAlive()).thenReturn(true);
-        return ship;
+        return TestShip.ship().owner(owner).build();
     }
 }

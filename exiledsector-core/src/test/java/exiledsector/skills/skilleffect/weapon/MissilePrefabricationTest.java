@@ -1,21 +1,17 @@
 package exiledsector.skills.skilleffect.weapon;
 
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -37,14 +33,8 @@ class MissilePrefabricationTest {
     }
 
     private static ShipAPI ship(List<WeaponAPI> weapons) {
-        ShipAPI ship = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS);
-        when(stats.getMissileAmmoRegenMult().getModifiedValue()).thenReturn(1f);
-        when(ship.getMutableStats()).thenReturn(stats);
+        ShipAPI ship = TestShip.create();
         when(ship.getAllWeapons()).thenReturn(weapons);
-        Map<String, Object> customData = new HashMap<>();
-        when(ship.getCustomData()).thenReturn(customData);
-        doAnswer(call -> customData.put(call.getArgument(0), call.getArgument(1))).when(ship).setCustomData(anyString(), org.mockito.ArgumentMatchers.any());
         return ship;
     }
 

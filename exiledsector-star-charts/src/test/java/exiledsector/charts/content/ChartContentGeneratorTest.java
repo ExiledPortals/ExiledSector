@@ -16,7 +16,6 @@ import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.ChartAnomaliesTest;
 import exiledsector.charts.generation.ChartGenContext;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
@@ -40,11 +39,12 @@ import exiledsector.charts.loot.ChartVanillaLoot;
 import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.officer.turn.Intent;
 import exiledsector.compat.VariantsLibCompat;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.Mockito;
 
@@ -76,6 +76,9 @@ class ChartContentGeneratorTest {
     private static final Vector2f WORMHOLE = new Vector2f(6000f, 0f);
     private static final String HOSTILE_TO = "$cfai_makeHostile_";
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private SectorAPI sector;
     private StarSystemAPI system;
     private PlanetAPI star;
@@ -103,14 +106,6 @@ class ChartContentGeneratorTest {
         doAnswer(invocation -> inSystem.add(invocation.getArgument(0))).when(system).addEntity(any());
         doAnswer(invocation -> inSystem.remove(invocation.<SectorEntityToken>getArgument(0))).when(system).removeEntity(any());
         engine = FakeChartContentEngine.install(new FakeChartContentEngine().offering(-4000f, 0f, 0f, 5000f, 0f, -5000f, 6500f, 0f));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        ChartTiers.resetForTests();
-        ChartPois.resetForTests();
-        ChartFactions.resetForTests();
     }
 
     private ChartContent generate(long seed, int tier) {
@@ -289,30 +284,26 @@ class ChartContentGeneratorTest {
     void aStationBossIsTheBossAndItsGuardOrbitsItWithoutChasing() {
         useStationBosses();
         engine.fleetsHaveFlagships = true;
-        try {
-            ChartContent content = generate(11L, 8);
+        ChartContent content = generate(11L, 8);
 
-            assertEquals(ChartBossType.STATION, content.bossType());
-            assertEquals(List.of("station2_Standard"), engine.stationVariants);
-            CampaignFleetAPI station = engine.stations.get(0);
-            assertEquals(station.getId(), content.bossFleetId());
-            assertEquals(station.getId() + "-flagship", content.bossFlagshipId());
-            assertTrue(inSystem.contains(station));
-            verify(station).setAI(null);
-            verify(station).setExtendedDetectedAtRange(ChartFleetVisibility.REVEAL_EXTENDED_RANGE);
-            assertTrue(station.getMemoryWithoutUpdate().getBoolean(ChartIds.BOSS_MEMORY_KEY));
-            assertTrue(station.getMemoryWithoutUpdate().getBoolean(MemFlags.FLEET_FIGHT_TO_THE_LAST));
-            assertTrue(station.getMemoryWithoutUpdate().getBoolean(ChartIds.fleetRunKey(RUN_ID)));
-            assertTrue(station.hasTag(ChartIds.runTag(RUN_ID)));
-            CampaignFleetAPI guard = engine.fleets.stream()
-                    .filter(fleet -> engine.assignments.get(fleet).get(0).assignment() == FleetAssignment.ORBIT_PASSIVE).findFirst().orElseThrow();
-            assertSame(station, engine.assignments.get(guard).get(0).target());
-            assertFalse(guard.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_ALLOW_LONG_PURSUIT));
-            assertTrue(guard.getMemoryWithoutUpdate().getBoolean(ChartIds.BOSS_MEMORY_KEY));
-            assertEquals(ChartContentGenerator.GUARD_OFFSET, Vector2f.sub(guard.getLocation(), station.getLocation(), new Vector2f()).length(), 1f);
-        } finally {
-            ChartBosses.resetForTests();
-        }
+        assertEquals(ChartBossType.STATION, content.bossType());
+        assertEquals(List.of("station2_Standard"), engine.stationVariants);
+        CampaignFleetAPI station = engine.stations.get(0);
+        assertEquals(station.getId(), content.bossFleetId());
+        assertEquals(station.getId() + "-flagship", content.bossFlagshipId());
+        assertTrue(inSystem.contains(station));
+        verify(station).setAI(null);
+        verify(station).setExtendedDetectedAtRange(ChartFleetVisibility.REVEAL_EXTENDED_RANGE);
+        assertTrue(station.getMemoryWithoutUpdate().getBoolean(ChartIds.BOSS_MEMORY_KEY));
+        assertTrue(station.getMemoryWithoutUpdate().getBoolean(MemFlags.FLEET_FIGHT_TO_THE_LAST));
+        assertTrue(station.getMemoryWithoutUpdate().getBoolean(ChartIds.fleetRunKey(RUN_ID)));
+        assertTrue(station.hasTag(ChartIds.runTag(RUN_ID)));
+        CampaignFleetAPI guard = engine.fleets.stream()
+                .filter(fleet -> engine.assignments.get(fleet).get(0).assignment() == FleetAssignment.ORBIT_PASSIVE).findFirst().orElseThrow();
+        assertSame(station, engine.assignments.get(guard).get(0).target());
+        assertFalse(guard.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_ALLOW_LONG_PURSUIT));
+        assertTrue(guard.getMemoryWithoutUpdate().getBoolean(ChartIds.BOSS_MEMORY_KEY));
+        assertEquals(ChartContentGenerator.GUARD_OFFSET, Vector2f.sub(guard.getLocation(), station.getLocation(), new Vector2f()).length(), 1f);
     }
 
     @Test
@@ -330,16 +321,12 @@ class ChartContentGeneratorTest {
             }
             return inSystem.add(entity);
         }).when(system).addEntity(any());
-        try {
-            generate(11L, 8);
+        generate(11L, 8);
 
-            assertEquals(1, engine.stations.size());
-            assertTrue(added.containsAll(engine.fleets));
-            assertTrue(added.contains(engine.stations.get(0)));
-            assertEquals(List.of(), addedWithoutOptOut);
-        } finally {
-            ChartBosses.resetForTests();
-        }
+        assertEquals(1, engine.stations.size());
+        assertTrue(added.containsAll(engine.fleets));
+        assertTrue(added.contains(engine.stations.get(0)));
+        assertEquals(List.of(), addedWithoutOptOut);
     }
 
     private ChartContent skirmish() {
@@ -347,10 +334,9 @@ class ChartContentGeneratorTest {
     }
 
     private ChartContent skirmish(ChartGenContext context) {
-        try (MockSector mockSector = new MockSector()) {
-            ChartRuns.store(new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1));
-            return ChartContentGenerator.generate(sector, system, RUN_ID, 11L, 8, WORMHOLE, context, null, List.of(FactionSkirmish.ANOMALY_ID));
-        }
+        game.sector();
+        ChartRuns.store(new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1));
+        return ChartContentGenerator.generate(sector, system, RUN_ID, 11L, 8, WORMHOLE, context, null, List.of(FactionSkirmish.ANOMALY_ID));
     }
 
     private static ChartGenContext skirmishContext() {
@@ -371,54 +357,46 @@ class ChartContentGeneratorTest {
     void aSkirmishSetsBothOfficersFleetsAgainstEachOtherInHiddenCopiesOfTheirFactions() {
         useStationBosses();
         engine.fleetsHaveFlagships = true;
-        try {
-            ChartContent content = skirmish();
+        ChartContent content = skirmish();
 
-            CampaignFleetAPI station = engine.stations.get(0);
-            CampaignFleetAPI defender = engine.fleets.stream().filter(fleet -> fleet.getId().equals(content.bossFleetId())).findFirst().orElseThrow();
-            List<CampaignFleetAPI> attackers = engine.fleets.stream().filter(fleet -> factionOf(fleet).equals("tritachyon")).toList();
-            assertEquals(1, attackers.size());
-            CampaignFleetAPI attacker = attackers.get(0);
-            assertEquals(ChartBossType.FLEET, content.bossType());
-            assertEquals(List.of("hegemony", "tritachyon"), engine.dressedFactions);
-            for (CampaignFleetAPI fleet : engine.fleets) {
-                boolean attacking = fleet == attacker;
-                MemoryAPI memory = fleet.getMemoryWithoutUpdate();
-                assertEquals(attacking ? "attacker" : "defender", sideOf(fleet));
-                assertEquals(attacking ? "tritachyon" : "hegemony", memory.getString(ChartIds.REAL_FACTION_MEMORY_KEY));
-                assertTrue(memory.getBoolean(HOSTILE_TO + (attacking ? RunFactionDress.DEFENDER_FACTION_ID : RunFactionDress.ATTACKER_FACTION_ID)));
-                verify(fleet).setFaction(attacking ? RunFactionDress.ATTACKER_FACTION_ID : RunFactionDress.DEFENDER_FACTION_ID, true);
-            }
-            verify(station).setFaction(RunFactionDress.DEFENDER_FACTION_ID, true);
-            assertEquals("defender", sideOf(station));
-            verify(station).setExtendedDetectedAtRange(null);
-            verify(station).setName(Translation.gameText("chart.fleet.unnamed.station"));
-            assertEquals(FleetAssignment.ORBIT_AGGRESSIVE, engine.assignments.get(defender).get(0).assignment());
-            assertSame(station, engine.assignments.get(defender).get(0).target());
-            assertEquals(FleetAssignment.PATROL_SYSTEM, engine.assignments.get(defender).get(1).assignment());
-            assertEquals(FleetAssignment.ORBIT_PASSIVE, engine.assignments.get(attacker).get(0).assignment());
-            assertTrue(Vector2f.sub(attacker.getLocation(), station.getLocation(), new Vector2f()).length() > ChartContentGenerator.GUARD_OFFSET * 2f);
-            verify(defender).setExtendedDetectedAtRange(ChartFleetVisibility.REVEAL_EXTENDED_RANGE);
-            verify(attacker).setExtendedDetectedAtRange(ChartFleetVisibility.REVEAL_EXTENDED_RANGE);
-        } finally {
-            ChartBosses.resetForTests();
+        CampaignFleetAPI station = engine.stations.get(0);
+        CampaignFleetAPI defender = engine.fleets.stream().filter(fleet -> fleet.getId().equals(content.bossFleetId())).findFirst().orElseThrow();
+        List<CampaignFleetAPI> attackers = engine.fleets.stream().filter(fleet -> factionOf(fleet).equals("tritachyon")).toList();
+        assertEquals(1, attackers.size());
+        CampaignFleetAPI attacker = attackers.get(0);
+        assertEquals(ChartBossType.FLEET, content.bossType());
+        assertEquals(List.of("hegemony", "tritachyon"), engine.dressedFactions);
+        for (CampaignFleetAPI fleet : engine.fleets) {
+            boolean attacking = fleet == attacker;
+            MemoryAPI memory = fleet.getMemoryWithoutUpdate();
+            assertEquals(attacking ? "attacker" : "defender", sideOf(fleet));
+            assertEquals(attacking ? "tritachyon" : "hegemony", memory.getString(ChartIds.REAL_FACTION_MEMORY_KEY));
+            assertTrue(memory.getBoolean(HOSTILE_TO + (attacking ? RunFactionDress.DEFENDER_FACTION_ID : RunFactionDress.ATTACKER_FACTION_ID)));
+            verify(fleet).setFaction(attacking ? RunFactionDress.ATTACKER_FACTION_ID : RunFactionDress.DEFENDER_FACTION_ID, true);
         }
+        verify(station).setFaction(RunFactionDress.DEFENDER_FACTION_ID, true);
+        assertEquals("defender", sideOf(station));
+        verify(station).setExtendedDetectedAtRange(null);
+        verify(station).setName(Translation.gameText("chart.fleet.unnamed.station"));
+        assertEquals(FleetAssignment.ORBIT_AGGRESSIVE, engine.assignments.get(defender).get(0).assignment());
+        assertSame(station, engine.assignments.get(defender).get(0).target());
+        assertEquals(FleetAssignment.PATROL_SYSTEM, engine.assignments.get(defender).get(1).assignment());
+        assertEquals(FleetAssignment.ORBIT_PASSIVE, engine.assignments.get(attacker).get(0).assignment());
+        assertTrue(Vector2f.sub(attacker.getLocation(), station.getLocation(), new Vector2f()).length() > ChartContentGenerator.GUARD_OFFSET * 2f);
+        verify(defender).setExtendedDetectedAtRange(ChartFleetVisibility.REVEAL_EXTENDED_RANGE);
+        verify(attacker).setExtendedDetectedAtRange(ChartFleetVisibility.REVEAL_EXTENDED_RANGE);
     }
 
     @Test
     void copiesThatCannotBeDressedLeaveBothSidesInTheirRealFactionsButStillAtWar() {
         useStationBosses();
         engine.runFactionsMissing = true;
-        try {
-            skirmish();
+        skirmish();
 
-            for (CampaignFleetAPI fleet : engine.fleets) {
-                boolean attacking = "attacker".equals(sideOf(fleet));
-                verify(fleet, never()).setFaction(anyString(), Mockito.anyBoolean());
-                assertTrue(fleet.getMemoryWithoutUpdate().getBoolean(HOSTILE_TO + (attacking ? "hegemony" : "tritachyon")));
-            }
-        } finally {
-            ChartBosses.resetForTests();
+        for (CampaignFleetAPI fleet : engine.fleets) {
+            boolean attacking = "attacker".equals(sideOf(fleet));
+            verify(fleet, never()).setFaction(anyString(), Mockito.anyBoolean());
+            assertTrue(fleet.getMemoryWithoutUpdate().getBoolean(HOSTILE_TO + (attacking ? "hegemony" : "tritachyon")));
         }
     }
 
@@ -426,18 +404,14 @@ class ChartContentGeneratorTest {
     void aStationThatCannotBeBuiltLeavesItsGuardAsTheBossFleet() {
         useStationBosses();
         engine.missingStations = true;
-        try {
-            ChartContent content = generate(11L, 8);
+        ChartContent content = generate(11L, 8);
 
-            assertEquals(ChartBossType.FLEET, content.bossType());
-            CampaignFleetAPI boss = engine.fleets.stream().filter(fleet -> fleet.getId().equals(content.bossFleetId())).findFirst().orElseThrow();
-            assertEquals(FleetAssignment.ORBIT_AGGRESSIVE, engine.assignments.get(boss).get(0).assignment());
-            assertTrue(boss.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_ALLOW_LONG_PURSUIT));
-            float fullBoss = ChartTier.fleetPoints(Math.min(ChartContentPlanner.BOSS_SIZE_CAP, ChartTiers.forTier(8).bossSize()));
-            assertEquals(fullBoss, engine.fleetParams.get(engine.fleets.indexOf(boss)).combatPts, 0.001f);
-        } finally {
-            ChartBosses.resetForTests();
-        }
+        assertEquals(ChartBossType.FLEET, content.bossType());
+        CampaignFleetAPI boss = engine.fleets.stream().filter(fleet -> fleet.getId().equals(content.bossFleetId())).findFirst().orElseThrow();
+        assertEquals(FleetAssignment.ORBIT_AGGRESSIVE, engine.assignments.get(boss).get(0).assignment());
+        assertTrue(boss.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_ALLOW_LONG_PURSUIT));
+        float fullBoss = ChartTier.fleetPoints(Math.min(ChartContentPlanner.BOSS_SIZE_CAP, ChartTiers.forTier(8).bossSize()));
+        assertEquals(fullBoss, engine.fleetParams.get(engine.fleets.indexOf(boss)).combatPts, 0.001f);
     }
 
     @Test
@@ -574,87 +548,71 @@ class ChartContentGeneratorTest {
 
     @Test
     void aRolledColonyItemGoesToTheBossOnceAndTheSameSeedPicksTheSameItem() throws Exception {
-        try {
-            ChartGenContext context = certainColonyItem();
+        ChartGenContext context = certainColonyItem();
 
-            ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 21L, 12, WORMHOLE, context);
+        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 21L, 12, WORMHOLE, context);
 
-            assertNotNull(content.bossFleetId());
-            assertEquals(1, engine.colonyItems.size());
-            assertEquals(content.bossFleetId(), engine.colonyItems.get(0).holder().getId());
-            String firstItem = engine.colonyItems.get(0).itemId();
-            engine = FakeChartContentEngine.install(new FakeChartContentEngine().offering(-4000f, 0f, 0f, 5000f, 0f, -5000f, 6500f, 0f));
-            ChartContentGenerator.generate(sector, system, RUN_ID, 21L, 12, WORMHOLE, context);
-            assertEquals(firstItem, engine.colonyItems.get(0).itemId());
-        } finally {
-            ChartColonyItems.clear();
-        }
+        assertNotNull(content.bossFleetId());
+        assertEquals(1, engine.colonyItems.size());
+        assertEquals(content.bossFleetId(), engine.colonyItems.get(0).holder().getId());
+        String firstItem = engine.colonyItems.get(0).itemId();
+        engine = FakeChartContentEngine.install(new FakeChartContentEngine().offering(-4000f, 0f, 0f, 5000f, 0f, -5000f, 6500f, 0f));
+        ChartContentGenerator.generate(sector, system, RUN_ID, 21L, 12, WORMHOLE, context);
+        assertEquals(firstItem, engine.colonyItems.get(0).itemId());
     }
 
     @Test
     void noBonusGivesAColonyItemBelowTheFirstTierWithAChance() throws Exception {
-        try {
-            ChartGenContext context = certainColonyItem();
+        ChartGenContext context = certainColonyItem();
 
-            ChartContentGenerator.generate(sector, system, RUN_ID, 21L, ChartTiers.firstColonyItemTier() - 1, WORMHOLE, context);
+        ChartContentGenerator.generate(sector, system, RUN_ID, 21L, ChartTiers.firstColonyItemTier() - 1, WORMHOLE, context);
 
-            assertEquals(List.of(), engine.colonyItems);
-        } finally {
-            ChartColonyItems.clear();
-        }
+        assertEquals(List.of(), engine.colonyItems);
     }
 
     @Test
     void placedSitesGetTheChartsVanillaLootBonus() throws Exception {
         ChartLoot.register(new JSONArray().put(new JSONObject().put("id", "weapons2").put("drop_type", "weapon").put("group", "weapons2")),
                 group -> true);
-        try {
-            DropData specWeapons = new DropData();
-            specWeapons.group = "weapons2";
-            specWeapons.chances = 10;
-            for (ChartPoi poi : ChartPois.all()) {
-                engine.siteDropsBySpec.put(poi.specForSalvage(), new ChartVanillaLoot.SiteDrops(List.of(specWeapons), List.of()));
-            }
-            ChartGenContext moreWeapons = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_WEAPON_PERCENT, 50f)));
-
-            ChartContentGenerator.generate(sector, system, RUN_ID, 3L, 12, WORMHOLE, moreWeapons);
-
-            int sites = 0;
-            for (int i = 0; i < engine.salvageEntities.size(); i++) {
-                if (!"wreck".equals(engine.salvageTypes.get(i))) {
-                    verify(engine.salvageEntities.get(i)).addDropRandom(Mockito.<DropData>argThat(drop -> "weapons2".equals(drop.group)
-                            && drop.chances == 5));
-                    sites++;
-                }
-            }
-            assertTrue(sites > 0);
-        } finally {
-            ChartLoot.clear();
+        DropData specWeapons = new DropData();
+        specWeapons.group = "weapons2";
+        specWeapons.chances = 10;
+        for (ChartPoi poi : ChartPois.all()) {
+            engine.siteDropsBySpec.put(poi.specForSalvage(), new ChartVanillaLoot.SiteDrops(List.of(specWeapons), List.of()));
         }
+        ChartGenContext moreWeapons = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_WEAPON_PERCENT, 50f)));
+
+        ChartContentGenerator.generate(sector, system, RUN_ID, 3L, 12, WORMHOLE, moreWeapons);
+
+        int sites = 0;
+        for (int i = 0; i < engine.salvageEntities.size(); i++) {
+            if (!"wreck".equals(engine.salvageTypes.get(i))) {
+                verify(engine.salvageEntities.get(i)).addDropRandom(Mockito.<DropData>argThat(drop -> "weapons2".equals(drop.group)
+                        && drop.chances == 5));
+                sites++;
+            }
+        }
+        assertTrue(sites > 0);
     }
 
     @Test
     void aPlannedAnomalyIsGeneratedWithThePlacedSitesAndRecorded() {
         ChartAnomaliesTest.PlacesNothing expansion = new ChartAnomaliesTest.PlacesNothing();
         ChartAnomalies.useForTests(List.of(expansion), List.of(ChartAnomaliesTest.definition(SpatialBreach.ANOMALY_ID)));
-        try {
-            ChartGenContext breach = ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID));
+        ChartGenContext breach = ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID));
 
-            ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 10, WORMHOLE, breach);
+        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 10, WORMHOLE, breach);
 
-            assertEquals(List.of(SpatialBreach.ANOMALY_ID), content.anomalies());
-            assertEquals(1, expansion.sites.size());
-            AnomalyContentSite site = expansion.sites.get(0);
-            assertEquals(RUN_ID, site.runId());
-            assertEquals(10, site.tier());
-            assertEquals(content.pois(), site.pois().size());
-            assertFalse(site.isClear(new Vector2f()), "the star is a hazard");
-            assertFalse(site.isClear(new Vector2f(WORMHOLE)), "the wormhole needs clearance");
-            assertTrue(site.isClear(new Vector2f(-4000f, 3000f)));
-            assertEquals(site.random(5L).nextLong(), site.random(5L).nextLong());
-        } finally {
-            ChartAnomalies.resetForTests();
-        }
+        assertEquals(List.of(SpatialBreach.ANOMALY_ID), content.anomalies());
+        assertEquals(1, expansion.sites.size());
+        AnomalyContentSite site = expansion.sites.get(0);
+        assertEquals(RUN_ID, site.runId());
+        assertEquals(10, site.tier());
+        assertEquals(content.pois(), site.pois().size());
+        assertFalse(site.isClear(new Vector2f()), "the star is a hazard");
+        assertFalse(site.isClear(new Vector2f(WORMHOLE)), "the wormhole needs clearance");
+        assertTrue(site.isClear(new Vector2f(-4000f, 3000f)));
+        assertEquals(site.random(5L).nextLong(), site.random(5L).nextLong());
     }
 
     @Test
@@ -671,36 +629,28 @@ class ChartContentGeneratorTest {
             }
         };
         ChartAnomalies.useForTests(List.of(failing), List.of(ChartAnomaliesTest.definition(SpatialBreach.ANOMALY_ID)));
-        try {
-            ChartGenContext breach = ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID));
+        ChartGenContext breach = ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID));
 
-            ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 10, WORMHOLE, breach);
+        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 10, WORMHOLE, breach);
 
-            assertEquals(List.of(), content.anomalies());
-            assertTrue(content.fleets() > 0);
-            assertTrue(content.pois() > 0);
-        } finally {
-            ChartAnomalies.resetForTests();
-        }
+        assertEquals(List.of(), content.anomalies());
+        assertTrue(content.fleets() > 0);
+        assertTrue(content.pois() > 0);
     }
 
 
     @Test
     void aNeutronStarAlwaysHasAResearchStationOrbitingItsStar() {
         ChartAnomalies.useForTests(List.of(ChartAnomaliesTest.definition("neutron_star")));
-        try {
-            ChartGenContext neutronStar = ChartGenContext.none().withAnomalies(List.of("neutron_star"));
+        ChartGenContext neutronStar = ChartGenContext.none().withAnomalies(List.of("neutron_star"));
 
-            ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 3, WORMHOLE, neutronStar);
+        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 3, WORMHOLE, neutronStar);
 
-            assertEquals(List.of("neutron_star"), content.anomalies());
-            assertEquals(1, engine.salvageTypes.stream().filter("station_research"::equals).count());
-            SectorEntityToken station = engine.salvageEntities.get(engine.salvageTypes.indexOf("station_research"));
-            verify(station).setCircularOrbit(eq(star), anyFloat(), anyFloat(), anyFloat());
-            assertTrue(station.hasTag(ChartIds.runTag(RUN_ID)));
-        } finally {
-            ChartAnomalies.resetForTests();
-        }
+        assertEquals(List.of("neutron_star"), content.anomalies());
+        assertEquals(1, engine.salvageTypes.stream().filter("station_research"::equals).count());
+        SectorEntityToken station = engine.salvageEntities.get(engine.salvageTypes.indexOf("station_research"));
+        verify(station).setCircularOrbit(eq(star), anyFloat(), anyFloat(), anyFloat());
+        assertTrue(station.hasTag(ChartIds.runTag(RUN_ID)));
     }
 
     @Test
@@ -719,16 +669,12 @@ class ChartContentGeneratorTest {
             }
         };
         ChartAnomalies.useForTests(List.of(placesThenFails), List.of(ChartAnomaliesTest.definition(SpatialBreach.ANOMALY_ID)));
-        try {
-            ChartGenContext breach = ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID));
+        ChartGenContext breach = ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID));
 
-            ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 10, WORMHOLE, breach);
+        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 10, WORMHOLE, breach);
 
-            assertEquals(List.of(), content.anomalies());
-            verify(system).removeEntity(engine.salvageEntities.get(engine.salvageEntities.size() - 1));
-        } finally {
-            ChartAnomalies.resetForTests();
-        }
+        assertEquals(List.of(), content.anomalies());
+        verify(system).removeEntity(engine.salvageEntities.get(engine.salvageEntities.size() - 1));
     }
 
     @Test
@@ -747,18 +693,15 @@ class ChartContentGeneratorTest {
             }
         };
         ChartAnomalies.useForTests(List.of(recordsThenFails), List.of(ChartAnomaliesTest.definition(SpatialBreach.ANOMALY_ID)));
-        try (MockSector mockSector = new MockSector()) {
-            ChartRun run = new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
-            ChartRuns.store(run);
+        game.sector();
+        ChartRun run = new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
+        ChartRuns.store(run);
 
-            ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 10, WORMHOLE,
-                    ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID)));
+        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 10, WORMHOLE,
+                ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID)));
 
-            assertEquals(List.of(), content.anomalies());
-            assertNull(run.anomalyState(stateKey));
-        } finally {
-            ChartAnomalies.resetForTests();
-        }
+        assertEquals(List.of(), content.anomalies());
+        assertNull(run.anomalyState(stateKey));
     }
 
     @Test
@@ -776,18 +719,15 @@ class ChartContentGeneratorTest {
             }
         };
         ChartAnomalies.useForTests(List.of(records), List.of(ChartAnomaliesTest.definition(SpatialBreach.ANOMALY_ID)));
-        try (MockSector mockSector = new MockSector()) {
-            ChartRun run = new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
-            ChartRuns.store(run);
+        game.sector();
+        ChartRun run = new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
+        ChartRuns.store(run);
 
-            ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 10, WORMHOLE,
-                    ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID)));
+        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 10, WORMHOLE,
+                ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID)));
 
-            assertEquals(List.of(SpatialBreach.ANOMALY_ID), content.anomalies());
-            assertEquals("yes", run.anomalyState(stateKey));
-        } finally {
-            ChartAnomalies.resetForTests();
-        }
+        assertEquals(List.of(SpatialBreach.ANOMALY_ID), content.anomalies());
+        assertEquals("yes", run.anomalyState(stateKey));
     }
 
     @Test
@@ -815,33 +755,25 @@ class ChartContentGeneratorTest {
     void theTwinOfAStationGuardIsMarkedAsTheTwinBossSoItDropsTheTwinsCharts() {
         useStationBosses();
         engine.fleetsHaveFlagships = true;
-        try {
-            ChartGenContext twinned = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_TWINNED_BOSS, 1f)));
-            ChartContentGenerator.generate(sector, system, RUN_ID, 11L, 8, WORMHOLE, twinned, null, List.of());
+        ChartGenContext twinned = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_TWINNED_BOSS, 1f)));
+        ChartContentGenerator.generate(sector, system, RUN_ID, 11L, 8, WORMHOLE, twinned, null, List.of());
 
-            List<CampaignFleetAPI> twins = engine.fleets.stream().filter(fleet -> ChartFleetMarks.twinBossFlagshipId(fleet) != null).toList();
-            assertEquals(1, twins.size());
-            CampaignFleetAPI twin = twins.get(0);
-            assertEquals(twin.getId() + "-flagship", ChartFleetMarks.twinBossFlagshipId(twin));
-            assertSame(engine.stations.get(0), engine.assignments.get(twin).get(0).target());
-        } finally {
-            ChartBosses.resetForTests();
-        }
+        List<CampaignFleetAPI> twins = engine.fleets.stream().filter(fleet -> ChartFleetMarks.twinBossFlagshipId(fleet) != null).toList();
+        assertEquals(1, twins.size());
+        CampaignFleetAPI twin = twins.get(0);
+        assertEquals(twin.getId() + "-flagship", ChartFleetMarks.twinBossFlagshipId(twin));
+        assertSame(engine.stations.get(0), engine.assignments.get(twin).get(0).target());
     }
 
     @Test
     void aTwinnedBossTwinsOnlyTheStationGuardAndNeverAnOfficerFleet() {
         useStationBosses();
-        try {
-            skirmish();
-            int skirmishFleets = engine.fleets.size();
-            engine = FakeChartContentEngine.install(new FakeChartContentEngine().offering(-4000f, 0f, 0f, 5000f, 0f, -5000f, 6500f, 0f));
-            skirmish(skirmishContext().withEffects(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_TWINNED_BOSS, 1f))));
+        skirmish();
+        int skirmishFleets = engine.fleets.size();
+        engine = FakeChartContentEngine.install(new FakeChartContentEngine().offering(-4000f, 0f, 0f, 5000f, 0f, -5000f, 6500f, 0f));
+        skirmish(skirmishContext().withEffects(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_TWINNED_BOSS, 1f))));
 
-            assertEquals(skirmishFleets + 1, engine.fleets.size());
-            assertEquals(1, engine.fleets.stream().filter(fleet -> factionOf(fleet).equals("tritachyon")).count());
-        } finally {
-            ChartBosses.resetForTests();
-        }
+        assertEquals(skirmishFleets + 1, engine.fleets.size());
+        assertEquals(1, engine.fleets.stream().filter(fleet -> factionOf(fleet).equals("tritachyon")).count());
     }
 }

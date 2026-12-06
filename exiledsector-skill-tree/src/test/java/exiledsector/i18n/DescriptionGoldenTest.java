@@ -53,7 +53,6 @@ class DescriptionGoldenTest {
 
     @AfterAll
     static void tearDown() {
-        RealSkillData.clear();
         headlessGameText.close();
     }
 

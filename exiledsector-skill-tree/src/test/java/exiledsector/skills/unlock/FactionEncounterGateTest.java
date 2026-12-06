@@ -8,7 +8,6 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -38,11 +37,6 @@ class FactionEncounterGateTest {
         NpcFactionVolumes.register(new JSONArray()
                 .put(new JSONObject().put("faction", "remnant").put("volume", "REDACTED"))
                 .put(new JSONObject().put("faction", "hegemony").put("volume", "hegemony")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        NpcFactionVolumes.clear();
     }
 
     @Test

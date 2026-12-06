@@ -3,11 +3,10 @@ package exiledsector.skills.skilleffect.weapon;
 import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -16,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -25,9 +23,7 @@ import static org.mockito.Mockito.when;
 class NonPointDefenseDamageListenerTest {
 
     private static NonPointDefenseDamageListener listener(float percent) {
-        ShipAPI owner = CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id("escort")
-                .dynamic(NonPointDefenseDamageListener.DAMAGE_PERCENT_KEY, percent)
-                .build();
+        ShipAPI owner = TestShip.ship("escort").dynamic(NonPointDefenseDamageListener.DAMAGE_PERCENT_KEY, percent).build();
         return new NonPointDefenseDamageListener(owner);
     }
 

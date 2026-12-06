@@ -3,14 +3,12 @@ package exiledsector.items;
 import com.thoughtworks.xstream.XStream;
 import exiledsector.TestSaves;
 import exiledsector.items.drop.NpcItems;
-import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.FrozenName;
 import exiledsector.items.name.ItemNames;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,14 +35,6 @@ class ItemFreezingTest {
         registerWords("Askonia", "Corvus");
         HullItemRows.registerModifierNames("FIGHTER_ARMOR_PERCENT,prefix,FIGHTER_ARMOR_PERCENT:10:15,Plated",
                 "HULL_MULT,suffix,HULL_MULT:4:6,Fortitude");
-    }
-
-    @AfterEach
-    void tearDown() {
-        NpcItems.clearCache();
-        ItemNames.clear();
-        ItemModifiers.clear();
-        ItemDefinitions.clear();
     }
 
     private static void registerBridge(String prefixes, String suffixes) throws Exception {

@@ -1,7 +1,5 @@
 package exiledsector.ui.stats;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShieldAPI;
@@ -17,25 +15,23 @@ import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import exiledsector.effects.ResolvedTree;
 import exiledsector.effects.StatSheetTreeFixture;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillTree;
-import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestHullSpec;
+import exiledsector.testkit.TestStats;
 import exiledsector.ui.stats.ShipStatSheet.Combine;
 import exiledsector.ui.stats.ShipStatSheet.Detail;
 import exiledsector.ui.stats.ShipStatSheet.Section;
 import exiledsector.ui.stats.ShipStatSheet.SourceLine;
 import exiledsector.ui.stats.ShipStatSheet.Trend;
 import exiledsector.ui.stats.ShipStatSheet.ValueRow;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -46,10 +42,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ShipStatSheetsTest {
 
-    private MockedStatic<Global> globalMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private MutableShipStatsAPI stats;
     private ShipHullSpecAPI hullSpec;
     private ShipSkillData data;
@@ -59,37 +56,20 @@ class ShipStatSheetsTest {
 
     @BeforeEach
     void setUp() {
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
-        SkillNode root = new SkillNode("root_1", new SkillType.Builder("root", "Low Tech", "a.png", SkillTier.ROOT).build(), List.of(), 0f, 0f);
-        SkillNode capacitors = new SkillNode("capacitors_1", new SkillType.Builder("capacitors", "Capacitor Banks", "a.png", SkillTier.NOTABLE)
+        game.settings();
+        SkillNode root = TestTrees.root("root_1", "Low Tech");
+        SkillNode capacitors = TestTrees.node("capacitors_1", TestTrees.type("capacitors", "Capacitor Banks", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_PERCENT, 20f),
-                        new SkillTypeEffect(WeaponSkillEffect.MISSILE_RELOAD_PERCENT_PER_MINUTE, 10f))).build(), List.of("root_1"), 0f, 0f);
-        SkillTree.register(root);
-        SkillTree.register(capacitors);
-        data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
-        ShipTrees.allocate(data, capacitors, 0);
+                        new SkillTypeEffect(WeaponSkillEffect.MISSILE_RELOAD_PERCENT_PER_MINUTE, 10f))).build(), "root_1");
+        data = TestTrees.allocated(root, capacitors);
 
-        stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFluxCapacity()).thenReturn(new MutableStat(1000f));
-        armorBonus = new StatBonus();
-        when(stats.getArmorBonus()).thenReturn(armorBonus);
-        energyDamage = new MutableStat(1f);
-        beamDamage = new MutableStat(1f);
-        when(stats.getBallisticWeaponDamageMult()).thenReturn(new MutableStat(1f));
-        when(stats.getEnergyWeaponDamageMult()).thenReturn(energyDamage);
-        when(stats.getMissileWeaponDamageMult()).thenReturn(new MutableStat(1f));
-        when(stats.getBeamWeaponDamageMult()).thenReturn(beamDamage);
-        hullSpec = mock(ShipHullSpecAPI.class);
-        when(hullSpec.getHullSize()).thenReturn(HullSize.CRUISER);
+        stats = TestStats.create();
+        stats.getFluxCapacity().setBaseValue(1000f);
+        armorBonus = stats.getArmorBonus();
+        energyDamage = stats.getEnergyWeaponDamageMult();
+        beamDamage = stats.getBeamWeaponDamageMult();
+        hullSpec = TestHullSpec.of(HullSize.CRUISER);
         when(hullSpec.getArmorRating()).thenReturn(1000f);
-        when(hullSpec.getShieldType()).thenReturn(ShieldAPI.ShieldType.NONE);
-    }
-
-    @AfterEach
-    void tearDown() {
-        globalMock.close();
     }
 
     @Test
@@ -121,12 +101,10 @@ class ShipStatSheetsTest {
 
     @Test
     void theTreesPooledMultiplierIsOneMultiRowNamingEveryNode() {
-        SkillNode cells = new SkillNode("cells_1", new SkillType.Builder("cells", "Overcharged Cells", "a.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 10f))).build(), List.of("root_1"), 0f, 0f);
-        SkillNode lattice = new SkillNode("lattice_1", new SkillType.Builder("lattice", "Hardened Lattice", "a.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 10f))).build(), List.of("root_1"), 0f, 0f);
-        SkillTree.register(cells);
-        SkillTree.register(lattice);
+        SkillNode cells = TestTrees.node("cells_1", TestTrees.typeWithEffect("cells", "Overcharged Cells", SkillTier.SMALL,
+                FluxSkillEffect.FLUX_CAPACITY_MULT, 10f), "root_1");
+        SkillNode lattice = TestTrees.node("lattice_1", TestTrees.typeWithEffect("lattice", "Hardened Lattice", SkillTier.SMALL,
+                FluxSkillEffect.FLUX_CAPACITY_MULT, 10f), "root_1");
         ShipTrees.allocate(data, cells, 0);
         ShipTrees.allocate(data, lattice, 0);
 
@@ -139,13 +117,9 @@ class ShipStatSheetsTest {
 
     @Test
     void percentsOnASecondScaledStatGoInTheMultiColumn() {
-        MutableStat absorption = new MutableStat(1f);
-        MutableStat damageTaken = new MutableStat(1f);
-        absorption.modifyPercent("absorb", -10f, "Absorb");
-        damageTaken.modifyPercent("harden", -20f, "Harden");
-        damageTaken.modifyPercent("brace", -10f, "Brace");
-        when(stats.getShieldAbsorptionMult()).thenReturn(absorption);
-        when(stats.getShieldDamageTakenMult()).thenReturn(damageTaken);
+        stats.getShieldAbsorptionMult().modifyPercent("absorb", -10f, "Absorb");
+        stats.getShieldDamageTakenMult().modifyPercent("harden", -20f, "Harden");
+        stats.getShieldDamageTakenMult().modifyPercent("brace", -10f, "Brace");
         when(hullSpec.getShieldType()).thenReturn(ShieldAPI.ShieldType.FRONT);
         when(hullSpec.getShieldSpec()).thenReturn(mock(ShipHullSpecAPI.ShieldSpecAPI.class));
         when(hullSpec.getBaseShieldFluxPerDamageAbsorbed()).thenReturn(1f);
@@ -215,14 +189,8 @@ class ShipStatSheetsTest {
 
     @Test
     void theAllProjectileSpeedMultiplierScalesTheBallisticAndEnergyCellsButNotMissiles() {
-        MutableStat allProjectileSpeed = new MutableStat(1f);
-        allProjectileSpeed.modifyMult("ugh_magnetobarrels", 2f, "Magneto Turbo Barrels");
-        MutableStat ballisticProjectileSpeed = new MutableStat(1f);
-        ballisticProjectileSpeed.modifyPercent("rangefinder", 10f, "Rangefinder");
-        when(stats.getProjectileSpeedMult()).thenReturn(allProjectileSpeed);
-        when(stats.getBallisticProjectileSpeedMult()).thenReturn(ballisticProjectileSpeed);
-        when(stats.getEnergyProjectileSpeedMult()).thenReturn(new MutableStat(1f));
-        when(stats.getMissileMaxSpeedBonus()).thenReturn(new StatBonus());
+        stats.getProjectileSpeedMult().modifyMult("ugh_magnetobarrels", 2f, "Magneto Turbo Barrels");
+        stats.getBallisticProjectileSpeedMult().modifyPercent("rangefinder", 10f, "Rangefinder");
 
         ShipStatSheet.Grid weapons = section(build(null, Detail.STANDARD), StatGroup.WEAPONS).grids().get(0);
         ShipStatSheet.GridRow projectileSpeed = weapons.rows().stream().filter(row -> row.label().equals("Projectile Speed")).findFirst().orElseThrow();
@@ -236,10 +204,9 @@ class ShipStatSheetsTest {
 
     @Test
     void temporaryNodesAppliedToTheShipAreNamedAsTreeSources() {
-        SkillNode surge = new SkillNode("surge_1", new SkillType.Builder("surge", "Opening Surge", "a.png", SkillTier.SMALL)
+        SkillNode surge = TestTrees.node("surge_1", TestTrees.type("surge", "Opening Surge", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_FLAT, 100f))).temporaryAfterDeploymentSeconds(30f).build(),
-                List.of("root_1"), 0f, 0f);
-        SkillTree.register(surge);
+                "root_1");
         ShipTrees.allocate(data, surge, 0);
 
         ValueRow maxFlux = row(sheetWithTree(Detail.STANDARD), StatGroup.FLUX, "Max Flux");
@@ -250,13 +217,10 @@ class ShipStatSheetsTest {
 
     @Test
     void aParentEffectsBreakdownNamesTheNodesBehindTheEffectsShownInItsLine() {
-        SkillNode frenzy = new SkillNode("frenzy_1", new SkillType.Builder("frenzy", "Blood in the Water", "a.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(AuraSkillEffect.PIRATE_FRENZY_ON_NEARBY_DESTRUCTION_RANGE_FLAT, 1000f))).build(),
-                List.of("root_1"), 0f, 0f);
-        SkillNode frenzyTraining = new SkillNode("frenzy_training_1", new SkillType.Builder("frenzy_training", "Frenzy Drills", "a.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(WeaponSkillEffect.PIRATE_FRENZY_SECONDS_FLAT, 5f))).build(), List.of("root_1"), 0f, 0f);
-        SkillTree.register(frenzy);
-        SkillTree.register(frenzyTraining);
+        SkillNode frenzy = TestTrees.node("frenzy_1", TestTrees.typeWithEffect("frenzy", "Blood in the Water", SkillTier.NOTABLE,
+                AuraSkillEffect.PIRATE_FRENZY_ON_NEARBY_DESTRUCTION_RANGE_FLAT, 1000f), "root_1");
+        SkillNode frenzyTraining = TestTrees.node("frenzy_training_1", TestTrees.typeWithEffect("frenzy_training", "Frenzy Drills", SkillTier.SMALL,
+                WeaponSkillEffect.PIRATE_FRENZY_SECONDS_FLAT, 5f), "root_1");
         ShipTrees.allocate(data, frenzy, 0);
         ShipTrees.allocate(data, frenzyTraining, 0);
 
@@ -273,7 +237,6 @@ class ShipStatSheetsTest {
 
     @Test
     void aShieldFromAHullItemShowsTheShieldRowsOnAShieldlessHull() {
-        when(stats.getShieldArcBonus()).thenReturn(new StatBonus());
         assertNull(findSection(build(StatSheetTreeFixture.resolve(data, HullSize.CRUISER), Detail.STANDARD), StatGroup.SHIELDS));
 
         ResolvedTree resolvedTree = StatSheetTreeFixture.resolve(data, HullSize.CRUISER,
@@ -286,9 +249,7 @@ class ShipStatSheetsTest {
 
     @Test
     void aFixedShieldArcReplacesTheArcTheBonusesWouldGive() {
-        StatBonus arcBonus = new StatBonus();
-        arcBonus.modifyPercent("extendedshieldemitter", 50f, "Extended Shields");
-        when(stats.getShieldArcBonus()).thenReturn(arcBonus);
+        stats.getShieldArcBonus().modifyPercent("extendedshieldemitter", 50f, "Extended Shields");
         ShipHullSpecAPI.ShieldSpecAPI shieldSpec = mock(ShipHullSpecAPI.ShieldSpecAPI.class);
         when(shieldSpec.getArc()).thenReturn(120f);
         when(hullSpec.getShieldType()).thenReturn(ShieldAPI.ShieldType.FRONT);

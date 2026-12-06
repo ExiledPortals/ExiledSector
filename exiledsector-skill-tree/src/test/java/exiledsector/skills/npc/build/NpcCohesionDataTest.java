@@ -13,7 +13,6 @@ import exiledsector.skills.npc.scoring.NpcSynergies;
 import exiledsector.skills.tags.SkillTags;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -38,13 +37,6 @@ class NpcCohesionDataTest {
         RealSkillData.load();
         NpcTestAnchors.install();
         NpcCohesionData.load();
-    }
-
-    @AfterAll
-    static void clear() {
-        NpcCohesionData.clear();
-        NpcTestAnchors.uninstall();
-        RealSkillData.clear();
     }
 
     private static long entryCount(String listText) {

@@ -183,28 +183,24 @@ class ExcavationRulesTest {
                 0.0001f);
         assertEquals(0f, ExcavationLoot.expectedInhibitors(ExcavationRules.INHIBITORS_PER_RAID, boosted, 0f, -1f), 0.0001f);
         CraftingDrops.register(ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
-        try {
-            Map<String, Integer> found = ExcavationLoot.tagInhibitors(40f, ChartLootContext.outsideRuns(), new Random(1L));
-            Set<String> tagInhibitorIds = CraftingInhibitor.tagInhibitors().stream().map(CraftingInhibitor::itemId).collect(Collectors.toSet());
-            assertEquals(40, found.values().stream().mapToInt(Integer::intValue).sum());
-            assertTrue(tagInhibitorIds.containsAll(found.keySet()) && found.size() > 1, found.toString());
-            assertTrue(ExcavationLoot.tagInhibitors(0f, ChartLootContext.outsideRuns(), new Random(1L)).isEmpty());
-            ChartLootContext firstTier = new ChartLootContext(context, ChartTiers.LOWEST_TIER);
-            assertSame(Loot.NONE, ExcavationLoot.fleetItems(mock(CampaignFleetAPI.class), firstTier, 0, 1f, new Random(1L)));
+        Map<String, Integer> found = ExcavationLoot.tagInhibitors(40f, ChartLootContext.outsideRuns(), new Random(1L));
+        Set<String> tagInhibitorIds = CraftingInhibitor.tagInhibitors().stream().map(CraftingInhibitor::itemId).collect(Collectors.toSet());
+        assertEquals(40, found.values().stream().mapToInt(Integer::intValue).sum());
+        assertTrue(tagInhibitorIds.containsAll(found.keySet()) && found.size() > 1, found.toString());
+        assertTrue(ExcavationLoot.tagInhibitors(0f, ChartLootContext.outsideRuns(), new Random(1L)).isEmpty());
+        ChartLootContext firstTier = new ChartLootContext(context, ChartTiers.LOWEST_TIER);
+        assertSame(Loot.NONE, ExcavationLoot.fleetItems(mock(CampaignFleetAPI.class), firstTier, 0, 1f, new Random(1L)));
 
-            CampaignFleetAPI guardians = mock(CampaignFleetAPI.class);
-            when(guardians.hasTag(ExcavationFleets.FLEET_TAG)).thenReturn(true);
-            Loot loot = ExcavationLoot.fleetItems(guardians, firstTier, 0, 1f, new Random(1L));
-            assertTrue(loot.items().isEmpty() && loot.schematics().isEmpty());
-            assertEquals(2, inhibitorCount(loot));
-            assertSame(Loot.NONE, ExcavationLoot.fleetItems(guardians, firstTier, 0, 0f, new Random(1L)));
+        CampaignFleetAPI guardians = mock(CampaignFleetAPI.class);
+        when(guardians.hasTag(ExcavationFleets.FLEET_TAG)).thenReturn(true);
+        Loot loot = ExcavationLoot.fleetItems(guardians, firstTier, 0, 1f, new Random(1L));
+        assertTrue(loot.items().isEmpty() && loot.schematics().isEmpty());
+        assertEquals(2, inhibitorCount(loot));
+        assertSame(Loot.NONE, ExcavationLoot.fleetItems(guardians, firstTier, 0, 0f, new Random(1L)));
 
-            ChartGenContext settled = ChartGenContext.of(List.of(line(ChartModifier.CHART_EXCAVATION_INHIBITOR_PERCENT_PER_DUST, 50f),
-                    line(ChartModifier.CHART_EXCAVATION_OPEN_SHAFT_INHIBITOR_PERCENT, 100f)));
-            assertEquals(3, inhibitorCount(ExcavationLoot.fleetItems(guardians, new ChartLootContext(settled, ChartTiers.LOWEST_TIER), 2, 1f, new Random(1L))));
-        } finally {
-            CraftingDrops.clear();
-        }
+        ChartGenContext settled = ChartGenContext.of(List.of(line(ChartModifier.CHART_EXCAVATION_INHIBITOR_PERCENT_PER_DUST, 50f),
+                line(ChartModifier.CHART_EXCAVATION_OPEN_SHAFT_INHIBITOR_PERCENT, 100f)));
+        assertEquals(3, inhibitorCount(ExcavationLoot.fleetItems(guardians, new ChartLootContext(settled, ChartTiers.LOWEST_TIER), 2, 1f, new Random(1L))));
     }
 
     @Test

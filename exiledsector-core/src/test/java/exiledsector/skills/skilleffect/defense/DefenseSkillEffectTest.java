@@ -1,27 +1,23 @@
 package exiledsector.skills.skilleffect.defense;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
-import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.combat.dweller.AssayingRiftEffect;
-import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import java.util.List;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -30,9 +26,7 @@ class DefenseSkillEffectTest {
     private static final float EPSILON = 1e-4f;
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
-
-    private SettingsAPI settings;
+    final TestGame game = TestGame.inCombat();
 
     private MutableShipStatsAPI stats;
 
@@ -42,8 +36,6 @@ class DefenseSkillEffectTest {
 
     @BeforeEach
     void setUp() {
-        settings = mock(SettingsAPI.class);
-        combat.global().when(Global::getSettings).thenReturn(settings);
         stats = mock(MutableShipStatsAPI.class);
         dynamic = mock(DynamicStatsAPI.class);
         ship = mock(ShipAPI.class);
@@ -53,10 +45,9 @@ class DefenseSkillEffectTest {
 
     private void giveDMods(int count) {
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        HullModSpecAPI dmod = mock(HullModSpecAPI.class);
-        when(dmod.hasTag(Tags.HULLMOD_DMOD)).thenReturn(true);
-        when(settings.getHullModSpec(anyString())).thenReturn(dmod);
-        when(variant.getHullMods()).thenReturn(IntStream.range(0, count).mapToObj(i -> "dmod_" + i).toList());
+        String[] dModIds = IntStream.range(0, count).mapToObj(i -> "dmod_" + i).toArray(String[]::new);
+        game.dMods(dModIds);
+        when(variant.getHullMods()).thenReturn(List.of(dModIds));
         when(stats.getVariant()).thenReturn(variant);
     }
 

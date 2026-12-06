@@ -1,26 +1,23 @@
 package exiledsector.skills.skilleffect.special;
 
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class SacrificeWardTest {
 
     private static ShipAPI ally(List<Object> listeners) {
-        ShipAPI ally = CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).alive().build();
+        ShipAPI ally = TestShip.ship().build();
         when(ally.getListeners(SacrificeWard.class)).thenAnswer(invocation -> listeners.stream()
                 .filter(SacrificeWard.class::isInstance).map(SacrificeWard.class::cast).toList());
         doAnswer(invocation -> listeners.add(invocation.getArgument(0))).when(ally).addListener(any());
@@ -71,6 +68,6 @@ class SacrificeWardTest {
 
         assertEquals(0f, ward.appliedPercent());
         assertEquals(0, listeners.size());
-        verify(ally.getMutableStats().getHullDamageTakenMult()).unmodify(SacrificeWard.MOD_ID);
+        assertNull(ally.getMutableStats().getHullDamageTakenMult().getMultStatMod(SacrificeWard.MOD_ID));
     }
 }

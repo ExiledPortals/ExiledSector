@@ -7,7 +7,6 @@ import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 import java.util.Set;
@@ -17,7 +16,6 @@ import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class NodeEligibilityTest {
 
     private static final ShipFacts FRONT_SHIELDED_FRIGATE = facts(ShieldType.FRONT, Set.of());
@@ -37,9 +35,7 @@ class NodeEligibilityTest {
     }
 
     private static SkillNode node(String id, SkillType type) {
-        SkillNode node = new SkillNode(id, type, List.of("root"), 0f, 0f);
-        SkillTree.register(node);
-        return node;
+        return TestTrees.node(id, type, "root");
     }
 
     private static SkillType effectType(String id, SkillEffect effect) {

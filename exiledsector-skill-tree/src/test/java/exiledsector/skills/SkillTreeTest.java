@@ -2,21 +2,17 @@ package exiledsector.skills;
 
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.util.List;
-
+import static exiledsector.skills.TestTrees.typeWithEffect;
+import static exiledsector.skills.TestTrees.unregistered;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class SkillTreeTest {
 
-    private static final SkillType TYPE = new SkillType.Builder("hull", "Hull", "a.png", SkillTier.SMALL)
-            .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 1f)))
-            .build();
+    private static final SkillType TYPE = typeWithEffect("hull", "Hull", SkillTier.SMALL, DefenseSkillEffect.HULL_PERCENT, 1f);
 
     @Test
     void getReturnsNullForAnUnregisteredNode() {
@@ -25,7 +21,7 @@ class SkillTreeTest {
 
     @Test
     void registerMakesANodeRetrievableById() {
-        SkillNode node = new SkillNode("hull_1", TYPE, List.of(), 0f, 0f);
+        SkillNode node = unregistered("hull_1", TYPE);
 
         SkillTree.register(node);
 
@@ -34,8 +30,8 @@ class SkillTreeTest {
 
     @Test
     void registeringANodeWithAnExistingIdReplacesIt() {
-        SkillNode original = new SkillNode("hull_1", TYPE, List.of(), 0f, 0f);
-        SkillNode replacement = new SkillNode("hull_1", TYPE, List.of(), 100f, 100f);
+        SkillNode original = unregistered("hull_1", TYPE);
+        SkillNode replacement = unregistered("hull_1", TYPE);
         SkillTree.register(original);
 
         SkillTree.register(replacement);
@@ -46,8 +42,8 @@ class SkillTreeTest {
 
     @Test
     void getAllNodesReflectsEveryRegisteredNode() {
-        SkillTree.register(new SkillNode("hull_1", TYPE, List.of(), 0f, 0f));
-        SkillTree.register(new SkillNode("hull_2", TYPE, List.of(), 10f, 10f));
+        SkillTree.register(unregistered("hull_1", TYPE));
+        SkillTree.register(unregistered("hull_2", TYPE));
 
         assertEquals(2, SkillTree.getAllNodes().size());
         assertTrue(SkillTree.getAllNodes().containsKey("hull_1"));

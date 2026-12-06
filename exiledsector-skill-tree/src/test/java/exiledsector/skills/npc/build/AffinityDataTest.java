@@ -12,7 +12,6 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -32,11 +31,6 @@ class AffinityDataTest {
     @BeforeAll
     static void loadRealTree() throws Exception {
         RealSkillData.load();
-    }
-
-    @AfterAll
-    static void clear() {
-        RealSkillData.clear();
     }
 
     private static SkillNode rootOfType(String typeId) {

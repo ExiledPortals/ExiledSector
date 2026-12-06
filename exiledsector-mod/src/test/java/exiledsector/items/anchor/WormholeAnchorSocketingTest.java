@@ -1,8 +1,5 @@
 package exiledsector.items.anchor;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.MockSector;
 import exiledsector.i18n.StyledText;
 import exiledsector.data.CsvRows;
 import exiledsector.items.Item;
@@ -20,14 +17,12 @@ import exiledsector.skills.SkillType;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.unlock.NodeGates;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -40,9 +35,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class WormholeAnchorSocketingTest {
 
@@ -52,25 +44,19 @@ class WormholeAnchorSocketingTest {
     private static final String GATE_TAG = "gate_test";
     private static final String GATE_FLAG = "$test_abyssOpen";
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private final Map<String, Item> itemsById = new HashMap<>();
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private MockSector mockSector;
-    private MemoryAPI sectorMemory;
     private SkillNode root;
     private SkillNode socket;
     private SkillNode secondSocket;
 
     @BeforeEach
     void setUp() throws Exception {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
-        sectorMemory = mock(MemoryAPI.class);
-        mockSector = new MockSector();
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
-        when(sectorMemory.getBoolean(JanusDevice.FLAG)).thenReturn(true);
+        game.memory().set(JanusDevice.FLAG, true);
         NodeGates.register(new JSONObject("{\"" + GATE_TAG + "\": {\"unlockConditions\": [{\"type\": \"memoryFlag\", \"key\": \"" + GATE_FLAG + "\"}]}}"));
 
-        SkillTree.clearNodes();
         SkillType exitType = new SkillType.Builder("wormhole_exit", "Wormhole Exit", "", SkillTier.WORMHOLE_EXIT).build();
         SkillType sectionKind = new SkillType.Builder("socket", "Socket", "", SkillTier.SOCKET).build();
         root = new SkillNode("root", new SkillType.Builder("root_type", "Root", "", SkillTier.ROOT).build(), List.of(), 0f, 0f);
@@ -96,7 +82,7 @@ class WormholeAnchorSocketingTest {
 
             @Override
             public boolean canOpen(String socketedItemId) {
-                return itemsById.get(socketedItemId) instanceof WormholeAnchor anchor && anchor.canOpen(Global.getSector());
+                return itemsById.get(socketedItemId) instanceof WormholeAnchor anchor && anchor.canOpen(game.sector());
             }
 
             @Override
@@ -104,17 +90,6 @@ class WormholeAnchorSocketingTest {
                 return 0;
             }
         });
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        AnchorLinks.install(null);
-        NodeGates.register(new JSONObject("{}"));
-        NpcFactionVolumes.clear();
-        WormholeAnchorDefinitions.clear();
-        SkillTree.clearNodes();
-        mockSector.close();
-        lunaSettingsMock.close();
     }
 
     private WormholeAnchor anchor(String definitionId, String itemId) {
@@ -140,16 +115,16 @@ class WormholeAnchorSocketingTest {
         WormholeAnchor abyss = anchor(ABYSS_ANCHOR, "socketable_2");
         WormholeAnchor kesteven = anchor(KESTEVEN_ANCHOR, "socketable_3");
 
-        assertTrue(hegemony.canOpen(Global.getSector()));
+        assertTrue(hegemony.canOpen(game.sector()));
         assertEquals("rat_abyss_wormhole_1", abyss.linkedExitNodeId());
-        assertEquals(WormholeAnchor.Inertness.GATED, abyss.inertness(Global.getSector()));
-        assertFalse(abyss.canOpen(Global.getSector()));
+        assertEquals(WormholeAnchor.Inertness.GATED, abyss.inertness(game.sector()));
+        assertFalse(abyss.canOpen(game.sector()));
         assertNull(kesteven.linkedExitNodeId());
-        assertEquals(WormholeAnchor.Inertness.VOLUME_OFF, kesteven.inertness(Global.getSector()));
+        assertEquals(WormholeAnchor.Inertness.VOLUME_OFF, kesteven.inertness(game.sector()));
 
-        when(sectorMemory.getBoolean(GATE_FLAG)).thenReturn(true);
+        game.memory().set(GATE_FLAG, true);
 
-        assertTrue(abyss.canOpen(Global.getSector()));
+        assertTrue(abyss.canOpen(game.sector()));
     }
 
     @Test

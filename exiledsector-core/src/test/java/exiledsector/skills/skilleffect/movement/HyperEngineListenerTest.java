@@ -2,34 +2,27 @@ package exiledsector.skills.skilleffect.movement;
 
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
-
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.AdditionalMatchers.eq;
-import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class HyperEngineListenerTest {
 
+    private static final String MOD_ID = "exiledSector_hyperEngine_courier";
+
     private static ShipAPI ship(FluxTrackerAPI flux, float topSpeed) {
-        ShipAPI ship = CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id("courier")
-                .dynamic(Map.of(HyperEngineListener.SPEED_FLAT_KEY, 20f)).alive().at(new Vector2f()).build();
-        when(ship.getFluxTracker()).thenReturn(flux);
-        when(ship.getEngineController()).thenReturn(mock(ShipEngineControllerAPI.class));
-        when(ship.getMutableStats().getZeroFluxSpeedBoost().getModifiedValue()).thenReturn(50f);
-        when(ship.getMutableStats().getMaxSpeed().getModifiedValue()).thenReturn(topSpeed);
-        return ship;
+        return TestShip.ship("courier").dynamic(HyperEngineListener.SPEED_FLAT_KEY, 20f).fluxTracker(flux)
+                .stat(MutableShipStatsAPI::getZeroFluxSpeedBoost, 50f).stat(MutableShipStatsAPI::getMaxSpeed, topSpeed).build();
+    }
+
+    private static MutableStat zeroFluxBoost(ShipAPI ship) {
+        return ship.getMutableStats().getZeroFluxSpeedBoost();
     }
 
     @Test
@@ -43,20 +36,19 @@ class HyperEngineListenerTest {
         FluxTrackerAPI flux = mock(FluxTrackerAPI.class);
         ShipAPI ship = ship(flux, 90f);
         HyperEngineListener listener = new HyperEngineListener(ship);
-        String modId = "exiledSector_hyperEngine_courier";
 
         when(flux.isEngineBoostActive()).thenReturn(true);
         when(flux.getFluxLevel()).thenReturn(0.2f);
         listener.advance(0.1f);
-        verify(ship.getMutableStats().getZeroFluxSpeedBoost(), never()).modifyFlat(anyString(), anyFloat());
+        assertEquals(50f, zeroFluxBoost(ship).getModifiedValue(), 1e-4f);
 
         when(flux.getFluxLevel()).thenReturn(0.03f);
         listener.advance(0.1f);
-        verify(ship.getMutableStats().getZeroFluxSpeedBoost()).modifyFlat(org.mockito.ArgumentMatchers.eq(modId), eq(40f, 1e-4f));
+        assertEquals(40f, zeroFluxBoost(ship).getFlatStatMod(MOD_ID).getValue(), 1e-4f);
 
         when(flux.isEngineBoostActive()).thenReturn(false);
         listener.advance(0.1f);
-        verify(ship.getMutableStats().getZeroFluxSpeedBoost()).unmodifyFlat(modId);
+        assertNull(zeroFluxBoost(ship).getFlatStatMod(MOD_ID));
     }
 
     @Test
@@ -66,7 +58,7 @@ class HyperEngineListenerTest {
         when(flux.isEngineBoostActive()).thenReturn(true);
         new HyperEngineListener(ship).advance(0.1f);
 
-        verify(ship.getMutableStats().getZeroFluxSpeedBoost()).modifyFlat(org.mockito.ArgumentMatchers.eq("exiledSector_hyperEngine_courier"), eq(-30f, 1e-4f));
+        assertEquals(-30f, zeroFluxBoost(ship).getFlatStatMod(MOD_ID).getValue(), 1e-4f);
     }
 
     @Test
@@ -77,10 +69,9 @@ class HyperEngineListenerTest {
         HyperEngineListener listener = new HyperEngineListener(ship);
         listener.advance(0.1f);
 
-        when(ship.getMutableStats().getMaxSpeed().getModifiedValue()).thenReturn(90f);
+        ship.getMutableStats().getMaxSpeed().setBaseValue(90f);
         listener.advance(0.1f);
 
-        verify(ship.getMutableStats().getZeroFluxSpeedBoost()).modifyFlat(org.mockito.ArgumentMatchers.eq("exiledSector_hyperEngine_courier"), eq(-160f, 1e-4f));
-        verify(ship.getMutableStats().getZeroFluxSpeedBoost(), never()).modifyFlat(anyString(), eq(40f, 1e-4f));
+        assertEquals(-160f, zeroFluxBoost(ship).getFlatStatMod(MOD_ID).getValue(), 1e-4f);
     }
 }

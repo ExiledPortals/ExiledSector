@@ -12,7 +12,6 @@ import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.tags.NodeRequirements;
 import exiledsector.skills.tags.SkillTags;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -41,12 +40,6 @@ class NpcGenerationDataTest {
     static void loadRealTree() throws Exception {
         RealSkillData.load();
         NpcTestAnchors.install();
-    }
-
-    @AfterAll
-    static void clear() {
-        NpcTestAnchors.uninstall();
-        RealSkillData.clear();
     }
 
     private static List<String> factions() {

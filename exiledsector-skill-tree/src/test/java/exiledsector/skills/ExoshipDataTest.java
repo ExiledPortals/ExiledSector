@@ -1,7 +1,6 @@
 package exiledsector.skills;
 
 import exiledsector.skills.npc.build.RealSkillData;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -26,12 +25,6 @@ class ExoshipDataTest {
     static void loadRealTree() throws Exception {
         RealSkillData.load();
         exoship = ExoshipNodes.exoship();
-    }
-
-    @AfterAll
-    static void clear() {
-        AnchorLinks.install(null);
-        RealSkillData.clear();
     }
 
     @Test

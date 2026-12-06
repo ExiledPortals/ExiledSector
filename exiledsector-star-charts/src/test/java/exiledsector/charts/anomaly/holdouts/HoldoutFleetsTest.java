@@ -8,21 +8,21 @@ import com.fs.starfarer.api.campaign.ai.CampaignFleetAIAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
-import exiledsector.MockSector;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.content.ChartBossType;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.ChartContentPlan.FleetRole;
 import exiledsector.charts.content.ContentForces;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.HashSet;
@@ -46,7 +46,8 @@ class HoldoutFleetsTest {
     private static final String RUN_ID = "run1";
     private static final int TIER = 6;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private FakeChartContentEngine engine;
     private StarSystemAPI system;
     private CampaignFleetAPI occupier;
@@ -56,26 +57,19 @@ class HoldoutFleetsTest {
     @BeforeEach
     void setUp() throws Exception {
         ChartTables.loadShipped();
-        mockSector = new MockSector();
         engine = FakeChartContentEngine.install(new FakeChartContentEngine().offering(-4000f, 0f, 5000f, 0f, 0f, -5000f));
         system = mock(StarSystemAPI.class);
         PlanetAPI star = mock(PlanetAPI.class);
         when(star.getLocation()).thenReturn(new Vector2f());
         when(system.getCenter()).thenReturn(star);
-        MemoryAPI occupierMemory = FakeChartContentEngine.memory();
+        MemoryAPI occupierMemory = new Memory();
         occupier = mock(CampaignFleetAPI.class);
         when(occupier.getMemoryWithoutUpdate()).thenReturn(occupierMemory);
-        MemoryAPI bossMemory = FakeChartContentEngine.memory();
+        MemoryAPI bossMemory = new Memory();
         boss = mock(CampaignFleetAPI.class);
         bossAi = mock(CampaignFleetAIAPI.class);
         when(boss.getMemoryWithoutUpdate()).thenReturn(bossMemory);
         when(boss.getAI()).thenReturn(bossAi);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        mockSector.close();
     }
 
     private AnomalyContentSite site(String holdoutFactionId) {

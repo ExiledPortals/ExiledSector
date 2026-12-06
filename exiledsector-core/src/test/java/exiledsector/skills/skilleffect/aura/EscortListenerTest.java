@@ -3,13 +3,13 @@ package exiledsector.skills.skilleffect.aura;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
-import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -48,20 +48,20 @@ class EscortListenerTest {
     private final List<Object> gridAsteroids = new ArrayList<>();
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     private CombatEngineAPI engine;
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
+        engine = game.engine();
         when(engine.getShips()).thenReturn(ships);
-        combat.shipGridOver(gridShips);
-        combat.asteroidGridOver(gridAsteroids);
+        game.combat().shipGridOver(gridShips);
+        game.combat().asteroidGridOver(gridAsteroids);
     }
 
     private static ShipAPI ship(float x, float y, Map<String, Float> dynamicValues) {
-        return CombatTestShips.ship().dynamic(dynamicValues).at(new Vector2f(x, y)).alive().build();
+        return TestShip.ship().dynamic(dynamicValues).at(x, y).build();
     }
 
     private static <T> T attachedListener(SkillEffect effect, ShipAPI ship, Class<T> type) {

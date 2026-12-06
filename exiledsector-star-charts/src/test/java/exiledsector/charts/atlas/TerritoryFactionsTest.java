@@ -1,6 +1,5 @@
 package exiledsector.charts.atlas;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,11 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TerritoryFactionsTest {
-
-    @AfterEach
-    void restoreNeutralFactions() {
-        TerritoryExclusions.useForTests(Set.of());
-    }
 
     private static AtlasRegion region(String regionId, Map<String, Float> factionWeights) {
         return TestAtlasRules.region(regionId, 5f, factionWeights);

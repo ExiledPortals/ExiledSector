@@ -6,10 +6,9 @@ import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
 import exiledsector.skills.skilleffect.weapon.BallisticAsEnergy;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.ArgumentCaptor;
@@ -38,7 +37,7 @@ class DisintegrationListenerTest {
     }
 
     private static ShipAPI shipWithDynamicValue(String key, float value) {
-        return CombatTestShips.ship().dynamic(key, value).alive().build();
+        return TestShip.ship().dynamic(key, value).build();
     }
 
     private static DamagingProjectileAPI projectileFrom(WeaponAPI.WeaponType type) {
@@ -124,9 +123,7 @@ class DisintegrationListenerTest {
     @Test
     void disintegrationStripsArmorAroundBallisticHitsWhileBallisticCountsAsEnergy() {
         ShipAPI ship = shipWithDynamicValue(DisintegrationListener.ARMOR_DAMAGE_PERCENT_KEY, 50f);
-        StatBonus flag = new StatBonus();
-        flag.modifyFlat("fafnir", 1f);
-        when(ship.getMutableStats().getDynamic().getMod(BallisticAsEnergy.KEY)).thenReturn(flag);
+        ship.getMutableStats().getDynamic().getMod(BallisticAsEnergy.KEY).modifyFlat("fafnir", 1f);
         Vector2f point = new Vector2f();
         ArmorGridAPI grid = mock(ArmorGridAPI.class);
         ShipAPI target = armoredTarget(grid, point);

@@ -4,10 +4,8 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
-import exiledsector.MockShips;
 import exiledsector.PlayerFleet;
 import exiledsector.effects.ModuleLinks;
-import exiledsector.effects.ModuleVariants;
 import exiledsector.effects.ShipEffectContext;
 import exiledsector.items.ItemStore;
 import exiledsector.persistence.ShipRecords;
@@ -21,7 +19,8 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.StatBaseline;
 import exiledsector.skills.skilleffect.SkillEffect;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -39,11 +38,6 @@ class HullUpgradeModuleShareTest {
 
     private static final String PARENT_ID = "parent";
     private static final String MODULE_RECORD_ID = ShipRecords.moduleRecordId(PARENT_ID, "WS0001");
-
-    @AfterEach
-    void tearDown() {
-        HullUpgradesSetting.setModuleHullItemsForTests(HullUpgradesSetting.DEFAULT_MODULE_HULL_ITEMS);
-    }
 
     @Test
     void everyHullItemLineReachesTheModuleInFullExceptThoseThatMisbehaveOnModules() {
@@ -109,10 +103,9 @@ class HullUpgradeModuleShareTest {
     @Test
     void aModuleWithItsOwnTreeReadsItsParentsHullItemsUnlessModulesHoldTheirOwn() {
         ShipSkillData parentRecord = new ShipSkillData();
-        ShipVariantAPI parentVariant = ModuleVariants.variant(VariantSource.REFIT);
-        FleetMemberAPI parent = MockShips.member(PARENT_ID).variant(parentVariant).build();
-        ShipVariantAPI moduleVariant = ModuleVariants.variant(VariantSource.REFIT);
-        moduleVariant.addTag(ShipRecords.SHIP_TAG_PREFIX + MODULE_RECORD_ID);
+        ShipVariantAPI parentVariant = refitVariant();
+        FleetMemberAPI parent = TestMember.member(PARENT_ID).variant(parentVariant).build();
+        ShipVariantAPI moduleVariant = refitVariant(ShipRecords.SHIP_TAG_PREFIX + MODULE_RECORD_ID);
         ShipEffectContext moduleContext = new ShipEffectContext(new ShipSkillData(), null, moduleVariant, HullSize.CRUISER);
 
         try (MockedStatic<ShipSkillDataManager> records = Mockito.mockStatic(ShipSkillDataManager.class);
@@ -171,8 +164,7 @@ class HullUpgradeModuleShareTest {
 
     @Test
     void aDockedShipAlwaysReadsItsOwnHullItems() {
-        ShipVariantAPI dockedVariant = ModuleVariants.variant(VariantSource.REFIT);
-        dockedVariant.addTag(ShipRecords.SHIP_TAG_PREFIX + "docked_frigate");
+        ShipVariantAPI dockedVariant = refitVariant(ShipRecords.SHIP_TAG_PREFIX + "docked_frigate");
         ShipEffectContext dockedContext = new ShipEffectContext(new ShipSkillData(), null, dockedVariant, HullSize.FRIGATE);
 
         HullUpgradeEffectSource.SectionSource source = HullUpgradeEffectSource.sectionSource(dockedContext);
@@ -183,9 +175,7 @@ class HullUpgradeModuleShareTest {
 
     @Test
     void ownModuleHullItemsAreOnlyLookedUpWhileTheSettingIsOn() {
-        ShipVariantAPI linkedModule = ModuleVariants.variant(VariantSource.REFIT);
-        linkedModule.addTag(ModuleLinks.PARENT_TAG_PREFIX + PARENT_ID);
-        linkedModule.addTag(ModuleLinks.SLOT_TAG_PREFIX + "WS0001");
+        ShipVariantAPI linkedModule = refitVariant(ModuleLinks.PARENT_TAG_PREFIX + PARENT_ID, ModuleLinks.SLOT_TAG_PREFIX + "WS0001");
 
         assertNull(ModuleHullItems.ownRecordId(linkedModule));
         HullUpgradesSetting.setModuleHullItemsForTests(true);
@@ -206,6 +196,10 @@ class HullUpgradeModuleShareTest {
         assertTrue(moduleRecord.getSectionItems().isEmpty());
         assertTrue(moduleRecord.isSectionUnlocked("bridge"));
         assertEquals(Map.of("bridge", "ship_item"), shipRecord.getSectionItems());
+    }
+
+    private static ShipVariantAPI refitVariant(String... variantTags) {
+        return TestVariant.variant().source(VariantSource.REFIT).hullSize(HullSize.CRUISER).tags(variantTags).build();
     }
 
     private static List<EffectContribution> resolved(EffectContribution... contributions) {

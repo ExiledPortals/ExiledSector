@@ -1,16 +1,14 @@
 package exiledsector.items.custody;
 
-import com.fs.starfarer.api.campaign.FleetDataAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
 import exiledsector.items.ItemStore;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -28,17 +26,8 @@ import static org.mockito.Mockito.when;
 
 class RecoveredWreckRecordTest {
 
-    private MockSector mockSector;
-
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @Test
     void aRecoveredWreckOfALostShipTakesOverThatShipsRecord() {
@@ -101,9 +90,7 @@ class RecoveredWreckRecordTest {
         ShipSkillData ownedShipTree = new ShipSkillData();
         ShipSkillDataManager.put("owned-ship", ownedShipTree);
         FleetMemberAPI ownedShip = member("owned-ship", "owned-ship");
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(fleetData.getMembersListCopy()).thenReturn(List.of(ownedShip));
-        when(mockSector.playerFleet().getFleetData()).thenReturn(fleetData);
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(ownedShip));
 
         SocketCustody.recordRecovered(List.of(member("copy", "owned-ship")));
 
@@ -128,11 +115,7 @@ class RecoveredWreckRecordTest {
 
     @Test
     void aRecoveredShipWithoutATagMovesNothing() {
-        ShipVariantAPI untagged = mock(ShipVariantAPI.class);
-        when(untagged.getTags()).thenReturn(List.of());
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("plain");
-        when(member.getVariant()).thenReturn(untagged);
+        FleetMemberAPI member = TestMember.member("plain").build();
 
         SocketCustody.recordRecovered(List.of(member));
 
@@ -141,16 +124,11 @@ class RecoveredWreckRecordTest {
 
     private Set<String> lostInCombat() {
         Set<String> lostInCombat = new HashSet<>();
-        mockSector.persistentData.put(SocketCustody.LOST_KEY, lostInCombat);
+        game.persistentData().put(SocketCustody.LOST_KEY, lostInCombat);
         return lostInCombat;
     }
 
     private static FleetMemberAPI member(String memberId, String taggedShipId) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.getTags()).thenReturn(List.of(ShipRecords.SHIP_TAG_PREFIX + taggedShipId));
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn(memberId);
-        when(member.getVariant()).thenReturn(variant);
-        return member;
+        return TestMember.member(memberId).variantTags(ShipRecords.SHIP_TAG_PREFIX + taggedShipId).build();
     }
 }

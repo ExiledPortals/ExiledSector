@@ -1,6 +1,5 @@
 package exiledsector.ui.refit;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
 import com.fs.starfarer.api.input.InputEventAPI;
@@ -10,10 +9,12 @@ import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.SkillTreeRefitButton;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -63,7 +64,9 @@ class SkillTreeChipClickTargetTest {
     private static final float ICON_X = 290;
     private static final float ICON_Y = 280;
 
-    private MockedStatic<Global> globalMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private MockedStatic<SkillTreeRefitButton> buttonMock;
     private Widget widget;
     private RowList list;
@@ -98,7 +101,6 @@ class SkillTreeChipClickTargetTest {
 
     @BeforeEach
     void setUp() {
-        PhantomHullModRefitHider.resetForTests();
         widget = mock(Widget.class, withSettings().useConstructor().defaultAnswer(CALLS_REAL_METHODS));
         PositionAPI widgetPosition = position(0, 0, 400, 600);
         doReturn(widgetPosition).when(widget).getPosition();
@@ -119,7 +121,7 @@ class SkillTreeChipClickTargetTest {
         chip.children.add(icon);
         list.items.add(chip);
 
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         ArgumentCaptor<CustomUIPanelPlugin> captor = ArgumentCaptor.forClass(CustomUIPanelPlugin.class);
         when(settings.createCustom(anyFloat(), anyFloat(), captor.capture())).thenAnswer(call -> {
             CustomPanelAPI panel = mock(CustomPanelAPI.class);
@@ -127,8 +129,6 @@ class SkillTreeChipClickTargetTest {
             when(panel.getPosition()).thenReturn(mock(PositionAPI.class));
             return panel;
         });
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
         buttonMock = Mockito.mockStatic(SkillTreeRefitButton.class);
         buttonMock.when(() -> SkillTreeRefitButton.openPanel(any())).thenReturn(true);
 
@@ -139,8 +139,6 @@ class SkillTreeChipClickTargetTest {
     @AfterEach
     void tearDown() {
         buttonMock.close();
-        globalMock.close();
-        PhantomHullModRefitHider.resetForTests();
     }
 
     @Test

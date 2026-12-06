@@ -10,6 +10,8 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
+import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestStats;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -33,17 +35,14 @@ class CriticalHitListenerTest {
 
     private static final float ENGINE_MIN_DAMAGE_FRACTION = 0.15f;
 
-    private final MutableShipStatsAPI stats = CriticalHitsTest.statsWithDynamicBonuses();
-    private final StatBonus hitStrengthBonus = new StatBonus();
+    private final MutableShipStatsAPI stats = TestStats.create();
+    private final StatBonus hitStrengthBonus = stats.getHitStrengthBonus();
     private final CriticalHitStrength hitStrength = new CriticalHitStrength();
-    private final ShipAPI ship = mock(ShipAPI.class);
+    private final ShipAPI ship = TestShip.ship("dealer").stats(stats).build();
     private final WeaponAPI weapon = CriticalHitsTest.weapon(WeaponType.BALLISTIC, false);
     private final CriticalHitListener listener;
 
     CriticalHitListenerTest() {
-        when(stats.getHitStrengthBonus()).thenReturn(hitStrengthBonus);
-        when(ship.getMutableStats()).thenReturn(stats);
-        when(ship.getId()).thenReturn("dealer");
         listener = new CriticalHitListener(ship, new Random(1L), () -> 0d, () -> hitStrength);
     }
 
@@ -172,7 +171,7 @@ class CriticalHitListenerTest {
         critChance(100f);
         CriticalHits.Stat.EMP_SHARE.bonus(stats, WeaponScope.ALL).modifyFlat("arcing", 20f);
         List<QueuedEmp> queued = new ArrayList<>();
-        ShipAPI target = CriticalHitsTest.targetShip(CriticalHitsTest.statsWithDynamicBonuses(), false);
+        ShipAPI target = CriticalHitsTest.targetShip(TestStats.create(), false);
 
         arcingListener(queued).modifyDamageDealt(shot(), target, damage(100f), new Vector2f(), false);
 
@@ -184,7 +183,7 @@ class CriticalHitListenerTest {
         CriticalHits.Stat.EMP_SHARE.bonus(stats, WeaponScope.ALL).modifyFlat("arcing", 20f);
         List<QueuedEmp> queued = new ArrayList<>();
         CriticalHitListener arcing = arcingListener(queued);
-        ShipAPI target = CriticalHitsTest.targetShip(CriticalHitsTest.statsWithDynamicBonuses(), false);
+        ShipAPI target = CriticalHitsTest.targetShip(TestStats.create(), false);
 
         critChance(100f);
         arcing.modifyDamageDealt(shot(), target, damage(100f), new Vector2f(), true);
@@ -197,7 +196,7 @@ class CriticalHitListenerTest {
     @Test
     void aBracedTargetTakesLessOfTheCritsBonusDamage() {
         critChance(100f);
-        MutableShipStatsAPI targetStats = CriticalHitsTest.statsWithDynamicBonuses();
+        MutableShipStatsAPI targetStats = TestStats.create();
         CriticalHits.Stat.EXTRA_DAMAGE_TAKEN.bonus(targetStats, WeaponScope.ALL).modifyPercent("bracing", -50f);
         DamageAPI damage = damage(100f);
 
@@ -223,7 +222,7 @@ class CriticalHitListenerTest {
     @Test
     void aCritDissipatesHardFluxEqualToItsShareOfTheExtraDamage() {
         critChance(100f);
-        when(stats.getDynamic().getValue(CriticalHitListener.HARD_FLUX_VENT_PERCENT_KEY, 0f)).thenReturn(10f);
+        stats.getDynamic().getMod(CriticalHitListener.HARD_FLUX_VENT_PERCENT_KEY).modifyFlat("test", 10f);
         FluxTrackerAPI flux = mock(FluxTrackerAPI.class);
         when(flux.getHardFlux()).thenReturn(500f);
         when(flux.getCurrFlux()).thenReturn(800f);
@@ -238,7 +237,7 @@ class CriticalHitListenerTest {
 
     @Test
     void onlyACritBroadcastsTheKillChain() {
-        when(stats.getDynamic().getValue(KillChainBroadcast.RATE_OF_FIRE_PERCENT_KEY, 0f)).thenReturn(10f);
+        stats.getDynamic().getMod(KillChainBroadcast.RATE_OF_FIRE_PERCENT_KEY).modifyFlat("test", 10f);
         KillChainBroadcast killChain = mock(KillChainBroadcast.class);
         CriticalHitListener broadcasting = new CriticalHitListener(ship, new Random(1L), () -> 0d, () -> hitStrength,
                 (dealer, target, point, emp) -> { }, killChain);
@@ -253,7 +252,7 @@ class CriticalHitListenerTest {
     }
 
     private ShipAPI splinterTarget(int owner) {
-        ShipAPI target = CriticalHitsTest.targetShip(CriticalHitsTest.statsWithDynamicBonuses(), false);
+        ShipAPI target = CriticalHitsTest.targetShip(TestStats.create(), false);
         when(target.isAlive()).thenReturn(true);
         when(target.getOwner()).thenReturn(owner);
         return target;
@@ -294,7 +293,7 @@ class CriticalHitListenerTest {
     }
 
     private void reloadsOnCrit(int ammo, int maxAmmo) {
-        when(stats.getDynamic().getValue(CriticalHitListener.AMMO_RELOAD_KEY, 0f)).thenReturn(1f);
+        stats.getDynamic().getMod(CriticalHitListener.AMMO_RELOAD_KEY).modifyFlat("test", 1f);
         when(weapon.usesAmmo()).thenReturn(true);
         when(weapon.getAmmo()).thenReturn(ammo);
         when(weapon.getMaxAmmo()).thenReturn(maxAmmo);
@@ -339,7 +338,7 @@ class CriticalHitListenerTest {
     @Test
     void aCritWithNoExtraDamageLeavesTheHitAloneButStillCountsAsACrit() {
         stats.getDynamic().getMod(CriticalHits.NO_EXTRA_DAMAGE_KEY).modifyFlat("test", 1f);
-        when(stats.getDynamic().getValue(KillChainBroadcast.RATE_OF_FIRE_PERCENT_KEY, 0f)).thenReturn(10f);
+        stats.getDynamic().getMod(KillChainBroadcast.RATE_OF_FIRE_PERCENT_KEY).modifyFlat("test", 10f);
         KillChainBroadcast killChain = mock(KillChainBroadcast.class);
         CriticalHitListener noExtraDamage = new CriticalHitListener(ship, new Random(1L), () -> 0d, () -> hitStrength,
                 (dealer, target, point, emp) -> { }, killChain);

@@ -1,12 +1,11 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.DamageAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestHullSpec;
+import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -15,26 +14,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class AutomatedShipDamageListenerTest {
 
     private static ShipAPI ship(String id, int owner, boolean automated) {
-        ShipAPI ship = CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id(id).owner(owner).build();
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(ship.getVariant()).thenReturn(variant);
-        when(variant.hasHullMod(HullMods.AUTOMATED)).thenReturn(automated);
-        return ship;
+        TestShip ship = TestShip.ship(id).owner(owner);
+        if (automated) {
+            ship.mods(HullMods.AUTOMATED);
+        }
+        return ship.build();
     }
 
     private static AutomatedShipDamageListener listener(float percent) {
-        ShipAPI owner = ship("pather", 0, false);
-        when(owner.getMutableStats().getDynamic().getValue(AutomatedShipDamageListener.DAMAGE_PERCENT_KEY, 0f)).thenReturn(percent);
-        return new AutomatedShipDamageListener(owner);
+        return new AutomatedShipDamageListener(TestShip.ship("pather").dynamic(AutomatedShipDamageListener.DAMAGE_PERCENT_KEY, percent).build());
     }
 
     @Test
@@ -49,9 +43,8 @@ class AutomatedShipDamageListenerTest {
 
     @Test
     void automatedTaggedHullsCountAsAutomatedShips() {
-        ShipAPI moddedDrone = ship("modded drone", 1, false);
-        when(moddedDrone.getVariant().getHullSpec()).thenReturn(mock(ShipHullSpecAPI.class));
-        when(moddedDrone.getVariant().getHullSpec().hasTag(HullMods.AUTOMATED)).thenReturn(true);
+        ShipAPI moddedDrone = TestShip.ship("modded drone").enemy()
+                .variant(TestVariant.of(TestHullSpec.hullSpec().tags(HullMods.AUTOMATED).build())).build();
         DamageAPI hit = damage();
 
         String modId = listener(40f).modifyDamageDealt(null, moddedDrone, hit, new Vector2f(), false);

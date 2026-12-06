@@ -6,13 +6,13 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierCategory;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.SkillTypeEffect;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -32,19 +32,12 @@ class ItemHybridTest {
     private static final Modifier CAPACITY = Modifier.single(ModifierSlot.PREFIX, ModifierLine.range("FLUX_CAPACITY_MULT", 4f, 6f));
     private static final Modifier SHIELDING = Modifier.single(ModifierSlot.SUFFIX, ModifierLine.range("SHIELD_DAMAGE_TAKEN_MULT", -6f, -4f));
 
-    private static final ItemDefinition FRAME = new ItemDefinition("frame", ItemKind.BRIDGE, "Frame", ItemDefinition.FALLBACK_ICON,
-            1f, false, "", List.of(new PoolEntry(PLATED_FRAME, 1f), new PoolEntry(CAPACITY, 1f)),
-            List.of(new PoolEntry(FORTITUDE, 1f), new PoolEntry(SHIELDING, 1f)), "");
+    private static final ItemDefinition FRAME = TestItemDefinition.definition("frame", ItemKind.BRIDGE).name("Frame")
+            .prefixes(PLATED_FRAME, CAPACITY).suffixes(FORTITUDE, SHIELDING).build();
 
     @BeforeEach
     void register() {
         ItemDefinitions.register(List.of(FRAME));
-    }
-
-    @AfterEach
-    void clear() {
-        ItemDefinitions.clear();
-        ModifierSources.clear();
     }
 
     private static Item item(List<RolledModifier> explicits) {

@@ -9,7 +9,6 @@ import org.lazywizard.console.BaseCommand.CommandContext;
 import org.lazywizard.console.BaseCommand.CommandResult;
 import org.mockito.ArgumentCaptor;
 
-import java.util.HashMap;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,13 +33,11 @@ class GrantAtlasCatalystsCommandTest {
     @BeforeEach
     void setUp() {
         fixture = new ConsoleFixture();
-        when(fixture.sector.getPersistentData()).thenReturn(new HashMap<>());
         AtlasCatalysts.useForTests(List.of(BREACH, CONVOY));
     }
 
     @AfterEach
     void tearDown() {
-        AtlasCatalysts.resetForTests();
         fixture.close();
     }
 

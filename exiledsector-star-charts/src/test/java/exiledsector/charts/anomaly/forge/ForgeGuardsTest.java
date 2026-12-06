@@ -12,21 +12,21 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed.SDMParams;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed.SalvageDefenderModificationPlugin;
-import exiledsector.MockSector;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.anomaly.VanillaDefenders;
 import exiledsector.charts.content.ChartAnomalyFleets;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.charts.run.cleanup.ChartDefenderTallies;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
@@ -48,7 +48,8 @@ class ForgeGuardsTest {
     private static final long SEED = 42L;
     private static final String DERELICT_TALLY_KEY = SalvageGenFromSeed.DEFEATED_DERELICT_STR;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private FakeChartContentEngine engine;
     private StarSystemAPI system;
     private CustomCampaignEntityAPI forge;
@@ -56,23 +57,14 @@ class ForgeGuardsTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        MemoryAPI globalMemory = FakeChartContentEngine.memory();
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(globalMemory);
         engine = FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing());
         system = mock(StarSystemAPI.class);
         forge = engine.tagged(mock(CustomCampaignEntityAPI.class));
-        forgeMemory = FakeChartContentEngine.memory();
+        forgeMemory = new Memory();
         when(forge.getMemoryWithoutUpdate()).thenReturn(forgeMemory);
         when(forge.getContainingLocation()).thenReturn(system);
         when(forge.getLocation()).thenReturn(new Vector2f(300f, 400f));
         VanillaDefenders.arm(forge, SEED);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        mockSector.close();
     }
 
     private static ChartRun run(int tier) {
@@ -186,7 +178,7 @@ class ForgeGuardsTest {
 
     @Test
     void beatingTheGuardsLeavesTheDerelictTallyWhereItWas() {
-        MemoryAPI global = mockSector.sector.getMemoryWithoutUpdate();
+        MemoryAPI global = game.sector().getMemoryWithoutUpdate();
         global.set(DERELICT_TALLY_KEY, 50f);
         when(system.hasTag(ChartIds.SYSTEM_TAG)).thenReturn(true);
         SalvageDefenderModificationPlugin vanilla = mock(SalvageDefenderModificationPlugin.class);
@@ -197,7 +189,7 @@ class ForgeGuardsTest {
         }).when(vanilla).reportDefeated(any(), any(), any());
         ChartDefenderTallies tallies = new ChartDefenderTallies();
         GenericPluginManagerAPI plugins = mock(GenericPluginManagerAPI.class);
-        when(mockSector.sector.getGenericPlugins()).thenReturn(plugins);
+        when(game.sector().getGenericPlugins()).thenReturn(plugins);
         when(plugins.getPluginsOfClass(SalvageDefenderModificationPlugin.class)).thenReturn(List.of(vanilla, tallies));
         SDMParams params = new SDMParams();
         params.entity = forge;

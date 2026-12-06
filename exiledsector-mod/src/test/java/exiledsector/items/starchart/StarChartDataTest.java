@@ -19,7 +19,6 @@ import exiledsector.skills.tags.ThemeTags;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,13 +36,6 @@ class StarChartDataTest {
     @BeforeEach
     void setUp() {
         ChartEffects.register();
-    }
-
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     private static JSONObject chartModifier(String id, String slot, String lines, String name) throws JSONException {

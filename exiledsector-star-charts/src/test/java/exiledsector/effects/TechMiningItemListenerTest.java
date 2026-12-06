@@ -62,21 +62,16 @@ class TechMiningItemListenerTest {
                 .put(new JSONObject().put("source", "techmining_first_find").put("chance", "1").put("min_defeated_dp", "1")
                         .put("defeated_dp_per_tier", "3").put("max_tier", "5"))
                 .put(new JSONObject().put("source", "techmining_monthly").put("chance", "0")));
-        try {
-            SectorAPI sector = mock(SectorAPI.class);
-            when(sector.getSeedString()).thenReturn("seed");
-            MutableCharacterStatsAPI playerStats = mock(MutableCharacterStatsAPI.class);
-            when(playerStats.getLevel()).thenReturn(30);
-            when(sector.getPlayerStats()).thenReturn(playerStats);
+        SectorAPI sector = mock(SectorAPI.class);
+        when(sector.getSeedString()).thenReturn("seed");
+        MutableCharacterStatsAPI playerStats = mock(MutableCharacterStatsAPI.class);
+        when(playerStats.getLevel()).thenReturn(30);
+        when(sector.getPlayerStats()).thenReturn(playerStats);
 
-            List<ItemData> firstFind = StarChartLootSource.techMiningCharts(sector, "colony", 0, 1f);
-            assertEquals(1, firstFind.size());
-            assertEquals(5, firstFind.get(0).preview().tier());
-            assertEquals(firstFind.get(0).seed(), StarChartLootSource.techMiningCharts(sector, "colony", 0, 1f).get(0).seed());
-            assertEquals(List.of(), StarChartLootSource.techMiningCharts(sector, "colony", 3, 1f));
-        } finally {
-            ChartDropRules.clear();
-            StarChartFixtures.clear();
-        }
+        List<ItemData> firstFind = StarChartLootSource.techMiningCharts(sector, "colony", 0, 1f);
+        assertEquals(1, firstFind.size());
+        assertEquals(5, firstFind.get(0).preview().tier());
+        assertEquals(firstFind.get(0).seed(), StarChartLootSource.techMiningCharts(sector, "colony", 0, 1f).get(0).seed());
+        assertEquals(List.of(), StarChartLootSource.techMiningCharts(sector, "colony", 3, 1f));
     }
 }

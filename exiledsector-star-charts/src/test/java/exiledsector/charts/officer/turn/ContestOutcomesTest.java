@@ -5,7 +5,6 @@ import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.atlas.AtlasTerritoryTransfer;
 import exiledsector.charts.atlas.TestBorders;
 import exiledsector.charts.atlas.TestBorders.Border;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -42,11 +41,6 @@ class ContestOutcomesTest {
         state = new AtlasState(TestBorders.SEED);
         generator = TestBorders.generator(state);
         border = TestBorders.border(generator, state, "tritachyon", "hegemony");
-    }
-
-    @AfterEach
-    void tearDown() {
-        OfficerTurnTables.useForTests(null);
     }
 
     @Test

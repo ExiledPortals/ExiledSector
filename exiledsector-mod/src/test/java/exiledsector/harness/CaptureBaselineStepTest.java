@@ -2,11 +2,9 @@ package exiledsector.harness;
 
 import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -15,21 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CaptureBaselineStepTest {
 
-    private MockedStatic<Global> global;
-
-    @BeforeEach
-    void mockTheGame() {
-        global = Mockito.mockStatic(Global.class);
-    }
-
-    @AfterEach
-    void releaseTheGame() {
-        global.close();
-    }
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @Test
     void whileTheSaveIsStillLoadingTheStepWaitsWithoutCapturing() throws Throwable {
-        global.when(Global::getCurrentState).thenReturn(GameState.TITLE);
+        game.global().when(Global::getCurrentState).thenReturn(GameState.TITLE);
         SuiteSteps.Baseline baseline = new SuiteSteps.Baseline();
 
         StepOutcome outcome = new SuiteSteps.CaptureBaselineStep(baseline).advance(HarnessStepsTest.context(new HarnessLog(), 0, 0f));
@@ -40,7 +29,7 @@ class CaptureBaselineStepTest {
 
     @Test
     void inCombatTheStepFails() throws Throwable {
-        global.when(Global::getCurrentState).thenReturn(GameState.COMBAT);
+        game.global().when(Global::getCurrentState).thenReturn(GameState.COMBAT);
 
         StepOutcome outcome = new SuiteSteps.CaptureBaselineStep(new SuiteSteps.Baseline()).advance(HarnessStepsTest.context(new HarnessLog(), 0, 0f));
 

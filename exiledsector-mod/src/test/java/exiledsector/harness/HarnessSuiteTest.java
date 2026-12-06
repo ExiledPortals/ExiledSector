@@ -1,17 +1,14 @@
 package exiledsector.harness;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
-import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.listeners.ListenerManagerAPI;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -41,22 +38,14 @@ class HarnessSuiteTest {
             ]}""";
 
     private final Map<String, String> commonFiles = new LinkedHashMap<>();
-    private MockedStatic<Global> global;
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @BeforeEach
     void mockTheGame() throws IOException {
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         doAnswer(call -> commonFiles.put(call.getArgument(0), call.getArgument(1))).when(settings).writeTextFileToCommon(anyString(), anyString());
-        SectorAPI sector = mock(SectorAPI.class);
-        when(sector.getListenerManager()).thenReturn(mock(ListenerManagerAPI.class));
-        global = Mockito.mockStatic(Global.class);
-        global.when(Global::getSettings).thenReturn(settings);
-        global.when(Global::getSector).thenReturn(sector);
-    }
-
-    @AfterEach
-    void releaseTheGame() {
-        global.close();
+        when(game.sector().getListenerManager()).thenReturn(mock(ListenerManagerAPI.class));
     }
 
     private static List<String> names(HarnessScenario scenario) {

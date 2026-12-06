@@ -1,7 +1,5 @@
 package exiledsector.charts.effect;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.BattleObjectiveAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
@@ -15,11 +13,10 @@ import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.ChartIds;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 import java.util.Map;
@@ -36,6 +33,9 @@ import static org.mockito.Mockito.when;
 
 class ChartBattlePluginTest {
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private CombatEngineAPI engine;
     private CombatFleetManagerAPI playerManager;
     private CombatFleetManagerAPI enemyManager;
@@ -48,11 +48,6 @@ class ChartBattlePluginTest {
         enemyManager = mock(CombatFleetManagerAPI.class);
         when(engine.getFleetManager(FleetSide.PLAYER)).thenReturn(playerManager);
         when(engine.getFleetManager(FleetSide.ENEMY)).thenReturn(enemyManager);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartPlayerModifiers.clear(null);
     }
 
     private ChartBattlePlugin startedPlugin(Map<ChartFleetStat, Float> mults) {
@@ -73,20 +68,16 @@ class ChartBattlePluginTest {
         ChartPlayerModifiers.setBattleRules(new ChartBattleRules(-50, false, false, 0f, 0f, 0f));
         ChartBattlePlugin plugin = startedPlugin(Map.of());
 
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class)) {
-            SettingsAPI settings = mock(SettingsAPI.class);
-            when(settings.getBattleSize()).thenReturn(300);
-            globalMock.when(Global::getSettings).thenReturn(settings);
+        when(game.settings().getBattleSize()).thenReturn(300);
 
-            plugin.advance(0f, List.of());
-            plugin.advance(ChartBattlePlugin.REFRESH_SECONDS, List.of());
-            verify(engine, times(1)).setMaxFleetPoints(FleetSide.PLAYER, 150);
-            verify(engine, times(1)).setMaxFleetPoints(FleetSide.ENEMY, 100);
+        plugin.advance(0f, List.of());
+        plugin.advance(ChartBattlePlugin.REFRESH_SECONDS, List.of());
+        verify(engine, times(1)).setMaxFleetPoints(FleetSide.PLAYER, 150);
+        verify(engine, times(1)).setMaxFleetPoints(FleetSide.ENEMY, 100);
 
-            when(objective.getOwner()).thenReturn(ChartBattlePlugin.PLAYER_OWNER);
-            plugin.advance(ChartBattlePlugin.REFRESH_SECONDS, List.of());
-            verify(engine).setMaxFleetPoints(FleetSide.PLAYER, 180);
-        }
+        when(objective.getOwner()).thenReturn(ChartBattlePlugin.PLAYER_OWNER);
+        plugin.advance(ChartBattlePlugin.REFRESH_SECONDS, List.of());
+        verify(engine).setMaxFleetPoints(FleetSide.PLAYER, 180);
     }
 
     @Test

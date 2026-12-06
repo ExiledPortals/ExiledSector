@@ -1,7 +1,5 @@
 package exiledsector.effects;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
@@ -11,8 +9,6 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
@@ -21,23 +17,16 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
-import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.VariantSource;
-import exiledsector.MockSector;
-import exiledsector.ExiledSector;
-import exiledsector.MockShips;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
-import exiledsector.items.drop.NpcItems;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.anchor.WormholeAnchorLinks;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.AnchorLinks;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;
-import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -49,19 +38,17 @@ import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.SkillNodeOpCost;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -80,18 +67,17 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class NpcFleetLevellerTest {
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private MutableCharacterStatsAPI playerStats;
     private CampaignFleetAPI playerFleet;
     private LocationAPI location;
 
     @BeforeEach
     void setUp() {
-        SkillDataResolver.clearCache();
         SkillTree.register(new SkillNode("root_1", type("root", SkillTier.ROOT).build(), List.of(), 0f, 0f));
         SkillTree.register(new SkillNode("a_1", type("a", SkillTier.SMALL).build(), List.of("root_1"), 0f, 0f));
         SkillTree.register(new SkillNode("armor_1", type("heavyarmor", SkillTier.NOTABLE)
@@ -100,25 +86,12 @@ class NpcFleetLevellerTest {
         playerStats = mock(MutableCharacterStatsAPI.class);
         when(playerStats.getLevel()).thenReturn(15);
         location = mock(LocationAPI.class);
-        mockSector = new MockSector();
-        playerFleet = mockSector.playerFleet();
+        playerFleet = game.playerFleet();
         when(playerFleet.getContainingLocation()).thenReturn(location);
         when(playerFleet.getLocation()).thenReturn(new Vector2f(0f, 0f));
-        when(mockSector.sector.getPlayerStats()).thenReturn(playerStats);
-        when(mockSector.sector.getSeedString()).thenReturn("SEED-1");
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", NpcTreeConfig.LEVEL_CAPS_FIELD_ID)).thenReturn(true);
-    }
-
-    @AfterEach
-    void tearDown() {
-        MasterSchematic.requiredWhen(null);
-        NpcLevelCaps.clear();
-        PlayerTreePower.invalidate();
-        lunaSettingsMock.close();
-        mockSector.close();
-        NpcFactionVolumes.clear();
-        SkillDataResolver.clearCache();
+        when(game.sector().getPlayerStats()).thenReturn(playerStats);
+        when(game.sector().getSeedString()).thenReturn("SEED-1");
+        game.luna().set(NpcTreeConfig.LEVEL_CAPS_FIELD_ID, true);
     }
 
     private static ShipVariantAPI statefulVariant(Set<String> hullMods, List<String> tags) {
@@ -139,13 +112,9 @@ class NpcFleetLevellerTest {
     }
 
     private static FleetMemberAPI member(String id, ShipVariantAPI variant, boolean officered) {
-        FleetMemberAPI member = MockShips.member(id).variant(variant).build();
-        ShipHullSpecAPI hullSpec = variant.getHullSpec();
-        when(member.getHullSpec()).thenReturn(hullSpec);
         PersonAPI captain = mock(PersonAPI.class);
         when(captain.isDefault()).thenReturn(!officered);
-        when(member.getCaptain()).thenReturn(captain);
-        return member;
+        return TestMember.member(id).variant(variant).captain(captain).build();
     }
 
     private static CampaignFleetAPI fleet(String id, List<FleetMemberAPI> members, LocationAPI location, Vector2f position) {
@@ -158,12 +127,7 @@ class NpcFleetLevellerTest {
         when(fleet.getFleetData()).thenReturn(fleetData);
         FactionAPI faction = mock(FactionAPI.class);
         when(fleet.getFaction()).thenReturn(faction);
-        Map<String, Object> memoryStore = new HashMap<>();
-        MemoryAPI memory = mock(MemoryAPI.class);
-        when(memory.get(anyString())).thenAnswer(invocation -> memoryStore.get((String) invocation.getArgument(0)));
-        doAnswer(invocation -> memoryStore.put(invocation.getArgument(0), invocation.getArgument(1)))
-                .when(memory).set(anyString(), org.mockito.ArgumentMatchers.any());
-        when(fleet.getMemoryWithoutUpdate()).thenReturn(memory);
+        when(fleet.getMemoryWithoutUpdate()).thenReturn(Mockito.spy(new Memory()));
         return fleet;
     }
 
@@ -176,7 +140,7 @@ class NpcFleetLevellerTest {
     }
 
     private void setOtherShipChance(int percent) {
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID)).thenReturn(percent);
+        game.luna().set(NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID, percent);
     }
 
     @Test
@@ -210,8 +174,7 @@ class NpcFleetLevellerTest {
 
     @Test
     void anNpcTreeHoldsNoMoreNodesThanAPlayersCountingTheRoot() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, ShipLevelConfig.MAX_ALLOCATED_NODES_FIELD_ID))
-                .thenReturn(2);
+        game.luna().set(ShipLevelConfig.MAX_ALLOCATED_NODES_FIELD_ID, 2);
         FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
 
         NpcFleetLeveller.ensure(fleetOf(officered));
@@ -227,11 +190,7 @@ class NpcFleetLevellerTest {
             previous = id;
         }
         when(playerStats.getLevel()).thenReturn(2);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        HullModSpecAPI heavyArmor = mock(HullModSpecAPI.class);
-        when(heavyArmor.getCostFor(HullSize.DESTROYER)).thenReturn(10);
-        when(settings.getHullModSpec("heavyarmor")).thenReturn(heavyArmor);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        when(game.hullMod("heavyarmor").getCostFor(HullSize.DESTROYER)).thenReturn(10);
         Set<String> hullMods = new LinkedHashSet<>(List.of("heavyarmor"));
         FleetMemberAPI officered = member("m1", statefulVariant(hullMods, new ArrayList<>()), true);
 
@@ -305,7 +264,7 @@ class NpcFleetLevellerTest {
 
     @Test
     void nothingHappensWhileNpcSkillTreesAreDisabled() {
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", NpcTreeConfig.ENABLED_FIELD_ID)).thenReturn(false);
+        game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, false);
         FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI fleet = fleetOf(officered);
 
@@ -346,7 +305,7 @@ class NpcFleetLevellerTest {
         assertFalse(NpcFleetLeveller.isLevellable(temporary));
         assertFalse(NpcFleetLeveller.isLevellable(null));
 
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", NpcTreeConfig.STATIONS_FIELD_ID)).thenReturn(false);
+        game.luna().set(NpcTreeConfig.STATIONS_FIELD_ID, false);
         assertFalse(NpcFleetLeveller.isLevellable(station));
         assertFalse(NpcFleetLeveller.isLevellable(chartStationOutOfStationMode));
         assertTrue(NpcFleetLeveller.isLevellable(ordinary));
@@ -611,10 +570,10 @@ class NpcFleetLevellerTest {
         CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(near), location, new Vector2f(100f, 0f));
         when(location.getFleets()).thenReturn(List.of(nearFleet));
         NpcFleetSweepScript script = new NpcFleetSweepScript(() -> 0L);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", NpcTreeConfig.ENABLED_FIELD_ID)).thenReturn(false);
+        game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, false);
         script.advance(0f);
         assertNull(NpcTreeTag.find(near.getVariant()));
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", NpcTreeConfig.ENABLED_FIELD_ID)).thenReturn(true);
+        game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, true);
 
         script.advance(NpcFleetSweepScript.CHECK_INTERVAL_SECONDS);
 
@@ -670,28 +629,21 @@ class NpcFleetLevellerTest {
                 .put("exit_node", "gate_far").put("name", "Hegemony Anchor").put("icon", "graphics/exiledSector/tree/base/nav_relay.png").put("rarity", "10")
                 .put("description", "Opens a wormhole.")));
         WormholeAnchorLinks.install();
-        try {
-            FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-            CampaignFleetAPI fleet = fleetOf(officered);
-            when(fleet.getFaction().getId()).thenReturn("hegemony");
+        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI fleet = fleetOf(officered);
+        when(fleet.getFaction().getId()).thenReturn("hegemony");
 
-            NpcFleetLeveller.ensure(fleet);
+        NpcFleetLeveller.ensure(fleet);
 
-            String tag = NpcTreeTag.find(officered.getVariant());
-            assertTrue(tag.contains("socket_1") && tag.contains("gate_far") && tag.contains("hegemony_notable"), tag);
-            assertTrue(tag.endsWith("|sockets:socket_1=npc:wormhole_anchor_hegemony/0"), tag);
-            assertEquals("gate_far", ShipTreeLinks.anchorExit(NpcTreeTag.decode(tag), "socket_1"));
-        } finally {
-            AnchorLinks.install(null);
-            WormholeAnchorDefinitions.clear();
-            NpcItems.clearCache();
-        }
+        String tag = NpcTreeTag.find(officered.getVariant());
+        assertTrue(tag.contains("socket_1") && tag.contains("gate_far") && tag.contains("hegemony_notable"), tag);
+        assertTrue(tag.endsWith("|sockets:socket_1=npc:wormhole_anchor_hegemony/0"), tag);
+        assertEquals("gate_far", ShipTreeLinks.anchorExit(NpcTreeTag.decode(tag), "socket_1"));
     }
 
     @Test
     void aHullmodWhoseNodeIsOutOfReachStaysOnTheShip() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, ShipLevelConfig.MAX_ALLOCATED_NODES_FIELD_ID))
-                .thenReturn(2);
+        game.luna().set(ShipLevelConfig.MAX_ALLOCATED_NODES_FIELD_ID, 2);
         Set<String> hullMods = new LinkedHashSet<>(List.of("heavyarmor"));
         FleetMemberAPI officered = member("m1", statefulVariant(hullMods, new ArrayList<>()), true);
 
@@ -723,11 +675,7 @@ class NpcFleetLevellerTest {
                 .exclusiveHullModIds(List.of("converted_hangar")).build(), List.of("root_1"), 0f, 0f));
         Set<String> hullMods = new LinkedHashSet<>(List.of("converted_hangar"));
         FleetMemberAPI officered = member("m1", statefulVariant(hullMods, new ArrayList<>()), true);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat bays = new MutableStat(0f);
-        bays.modifyFlat("converted_hangar", 1f);
-        when(stats.getNumFighterBays()).thenReturn(bays);
-        when(officered.getStats()).thenReturn(stats);
+        officered.getStats().getNumFighterBays().modifyFlat("converted_hangar", 1f);
         when(officered.getNumFlightDecks()).thenReturn(1);
 
         NpcFleetLeveller.ensure(fleetOf(officered));
@@ -786,7 +734,7 @@ class NpcFleetLevellerTest {
         assertTrue(tierOne >= 26 && tierOne <= 29, "tier 1 rolled level " + tierOne);
         assertTrue(tierFifteen >= 47 && tierFifteen <= ShipLevelConfig.DEFAULT_MAX_LEVEL, "tier 15 rolled level " + tierFifteen);
         assertEquals(tierFifteen + 1, tierFifteenBoss);
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, ShipLevelConfig.MAX_LEVEL_FIELD_ID)).thenReturn(20);
+        game.luna().set(ShipLevelConfig.MAX_LEVEL_FIELD_ID, 20);
         assertEquals(20, levelForChartTier(15, false));
         assertEquals(21, levelForChartTier(15, true));
     }
@@ -827,7 +775,7 @@ class NpcFleetLevellerTest {
 
     @Test
     void withLevelCapsSwitchedOffOpenWorldTreesFollowYourFleetPastTheCategoryCaps() {
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", NpcTreeConfig.LEVEL_CAPS_FIELD_ID)).thenReturn(false);
+        game.luna().set(NpcTreeConfig.LEVEL_CAPS_FIELD_ID, false);
         registerLongChain();
         when(playerStats.getLevel()).thenReturn(45);
 
@@ -961,8 +909,8 @@ class NpcFleetLevellerTest {
 
     @Test
     void aStationIsLevelledWhateverTheChoiceTogglesAndAnUpgradedStationGetsItsOwnTree() {
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", NpcTreeConfig.OFFICERED_SHIPS_FIELD_ID)).thenReturn(false);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", NpcTreeConfig.FLAGSHIP_FIELD_ID)).thenReturn(false);
+        game.luna().set(NpcTreeConfig.OFFICERED_SHIPS_FIELD_ID, false);
+        game.luna().set(NpcTreeConfig.FLAGSHIP_FIELD_ID, false);
         setOtherShipChance(0);
         FleetMemberAPI orbitalStation = stationMember("orbital");
         List<FleetMemberAPI> members = new ArrayList<>(List.of(orbitalStation));
@@ -992,7 +940,7 @@ class NpcFleetLevellerTest {
 
     @Test
     void turningStationsOffLeavesAStationFleetUntouched() {
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", NpcTreeConfig.STATIONS_FIELD_ID)).thenReturn(false);
+        game.luna().set(NpcTreeConfig.STATIONS_FIELD_ID, false);
         FleetMemberAPI station = stationMember("orbital");
 
         NpcFleetLeveller.ensure(stationFleet(List.of(station), false));

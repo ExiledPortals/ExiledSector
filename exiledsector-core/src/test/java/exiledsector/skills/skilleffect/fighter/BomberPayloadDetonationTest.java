@@ -23,7 +23,7 @@ import com.fs.starfarer.api.loading.ShotBehaviorSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,7 +58,7 @@ class BomberPayloadDetonationTest {
     private static final float DETONATION_SECONDS = BomberPayloadDetonation.CHECK_INTERVAL_SECONDS + FRAME;
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
     private ShipAPI carrier;
 
@@ -78,7 +78,7 @@ class BomberPayloadDetonationTest {
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
+        engine = game.engine();
         when(engine.isEntityInPlay(any())).thenReturn(true);
         carrier = ship(new Vector2f(0f, 0f));
         when(carrier.getCollisionRadius()).thenReturn(200f);
@@ -474,7 +474,7 @@ class BomberPayloadDetonationTest {
         DamagingProjectileAPI fuseExplosion = mock(DamagingProjectileAPI.class);
         when(engine.spawnDamagingExplosion(any(), eq(bomber), any())).thenReturn(fuseExplosion);
 
-        combat.global().when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
+        game.global().when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
 
         detonate(bomber);
 

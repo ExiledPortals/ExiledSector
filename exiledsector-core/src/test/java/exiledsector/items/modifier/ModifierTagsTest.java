@@ -7,7 +7,6 @@ import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONException;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -21,11 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ModifierTagsTest {
-
-    @AfterEach
-    void clear() {
-        ItemModifiers.clear();
-    }
 
     @Test
     void theTagsColumnListsTagsInOrderAndNoneMarksAModifierTagless() throws JSONException {

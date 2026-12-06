@@ -19,7 +19,6 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartRun;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -52,12 +51,6 @@ class RelayStagesTest {
         AtlasRules rules = TestAtlasRules.over(TestAtlasRules.region(AtlasRegion.NORMAL, 1f)).build();
         generator = new AtlasGenerator(SEED, rules, AtlasUnlocks.NONE, state);
         start = generator.lanes(AtlasCell.ORIGIN).get(0);
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        AtlasData.registerNodeEffects(new JSONArray());
-        ChartTables.resetAnomalies();
     }
 
     private int insertAtStart(AtlasAnomalyRecord.Chain chain) {

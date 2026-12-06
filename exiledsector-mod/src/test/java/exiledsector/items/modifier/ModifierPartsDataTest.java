@@ -3,7 +3,6 @@ package exiledsector.items.modifier;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemType;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -18,11 +17,6 @@ class ModifierPartsDataTest {
     @BeforeEach
     void loadRealData() throws Exception {
         ShippedModifierParts.load();
-    }
-
-    @AfterEach
-    void clear() {
-        ShippedModifierParts.clear();
     }
 
     private static List<String> hullItemModifierIds() throws Exception {

@@ -1,7 +1,5 @@
 package exiledsector.skills.loader;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.ShipHullSizes;
@@ -12,10 +10,10 @@ import exiledsector.skills.SkillType;
 import exiledsector.skills.unlock.BlueprintCategory;
 import exiledsector.skills.unlock.UnlockCondition;
 import exiledsector.skills.unlock.UnlockConditionType;
+import exiledsector.testkit.TestGame;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.io.IOException;
 import java.util.List;
@@ -26,10 +24,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class SkillTypeLoaderTest {
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @Test
     void parsesAllFieldsIncludingEffectsList() throws Exception {
@@ -527,16 +527,12 @@ class SkillTypeLoaderTest {
 
     @Test
     void anUnreadableDataFileLoadsNoTypesInsteadOfCrashing() throws Exception {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.loadJSON("data/skilltrees/skill_types.json")).thenThrow(new IOException("missing"));
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getSettings).thenReturn(settings);
+        when(game.settings().loadJSON("data/skilltrees/skill_types.json")).thenThrow(new IOException("missing"));
 
-            SkillTypeLoader.LoadedTypes loaded = SkillTypeLoader.loadAll();
+        SkillTypeLoader.LoadedTypes loaded = SkillTypeLoader.loadAll();
 
-            assertTrue(loaded.typesById().isEmpty());
-            assertEquals(0, loaded.declaredTypeCount());
-        }
+        assertTrue(loaded.typesById().isEmpty());
+        assertEquals(0, loaded.declaredTypeCount());
     }
 
     @Test

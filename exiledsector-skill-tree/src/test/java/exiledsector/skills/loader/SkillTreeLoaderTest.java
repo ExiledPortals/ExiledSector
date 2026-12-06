@@ -1,17 +1,15 @@
 package exiledsector.skills.loader;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.decoration.RingBelt;
 import exiledsector.skills.layout.ConnectorCurve;
+import exiledsector.testkit.TestGame;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.io.IOException;
 import java.util.List;
@@ -22,12 +20,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class SkillTreeLoaderTest {
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private static final Map<String, SkillType> SKILL_TYPES = Map.of(
             "capacitors", new SkillType.Builder("capacitors", "Capacitors", "graphics/hullmods/flux_coil_adjunct.png", SkillTier.SMALL)
@@ -194,31 +194,21 @@ class SkillTreeLoaderTest {
 
     @Test
     void loadRootReturnsNullWhenTheJsonFailsToLoad() throws Exception {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.loadJSON(anyString())).thenThrow(new IOException("boom"));
+        when(game.settings().loadJSON(anyString())).thenThrow(new IOException("boom"));
 
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class)) {
-            globalMock.when(Global::getSettings).thenReturn(settings);
-
-            assertNull(SkillTreeLoader.loadRoot());
-        }
+        assertNull(SkillTreeLoader.loadRoot());
     }
 
     @Test
     void loadAllReturnsAllEmptyCollectionsWhenTheJsonFailsToLoad() throws Exception {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.loadJSON(anyString())).thenThrow(new IOException("boom"));
+        when(game.settings().loadJSON(anyString())).thenThrow(new IOException("boom"));
 
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class)) {
-            globalMock.when(Global::getSettings).thenReturn(settings);
+        SkillTreeLoader.ParsedTree parsed = SkillTreeLoader.loadAll(SKILL_TYPES);
 
-            SkillTreeLoader.ParsedTree parsed = SkillTreeLoader.loadAll(SKILL_TYPES);
-
-            assertTrue(parsed.nodes.isEmpty());
-            assertTrue(parsed.connectorCurves.isEmpty());
-            assertTrue(parsed.hiddenConnectors.isEmpty());
-            assertTrue(parsed.decorations.all().isEmpty());
-        }
+        assertTrue(parsed.nodes.isEmpty());
+        assertTrue(parsed.connectorCurves.isEmpty());
+        assertTrue(parsed.hiddenConnectors.isEmpty());
+        assertTrue(parsed.decorations.all().isEmpty());
     }
 
     @Test
@@ -231,22 +221,17 @@ class SkillTreeLoaderTest {
                 + " {\"kind\": \"ringBelt\", \"id\": \"belt\", \"x\": 0, \"y\": 0, \"innerRadius\": 10, \"outerRadius\": 20, \"ringArtPath\": \"a.png\"},"
                 + " {\"kind\": \"star\", \"id\": \"star\", \"x\": 0, \"y\": 0, \"radius\": 100} ]"
                 + "}");
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.loadJSON(anyString())).thenReturn(root);
+        when(game.settings().loadJSON(anyString())).thenReturn(root);
 
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class)) {
-            globalMock.when(Global::getSettings).thenReturn(settings);
+        SkillTreeLoader.ParsedTree parsed = SkillTreeLoader.loadAll(SKILL_TYPES);
 
-            SkillTreeLoader.ParsedTree parsed = SkillTreeLoader.loadAll(SKILL_TYPES);
-
-            assertEquals(1, parsed.nodes.size());
-            assertEquals(1, parsed.connectorCurves.size());
-            assertEquals(1, parsed.hiddenConnectors.size());
-            assertEquals(1, parsed.decorations.images().size());
-            assertEquals(1, parsed.decorations.ringBelts().size());
-            assertEquals(1, parsed.decorations.stars().size());
-            verify(settings, times(1)).loadJSON(anyString());
-        }
+        assertEquals(1, parsed.nodes.size());
+        assertEquals(1, parsed.connectorCurves.size());
+        assertEquals(1, parsed.hiddenConnectors.size());
+        assertEquals(1, parsed.decorations.images().size());
+        assertEquals(1, parsed.decorations.ringBelts().size());
+        assertEquals(1, parsed.decorations.stars().size());
+        verify(game.settings(), times(1)).loadJSON(anyString());
     }
 
     @Test
@@ -256,16 +241,11 @@ class SkillTreeLoaderTest {
                 + "\"decorations\": [ {\"kind\": \"ringBelt\", \"id\": \"broken\", \"x\": 0, \"y\": 0, \"innerRadius\": 10, \"outerRadius\": 20},"
                 + " {\"kind\": \"ringBelt\", \"id\": \"belt\", \"x\": 0, \"y\": 0, \"innerRadius\": 10, \"outerRadius\": 20, \"ringArtPath\": \"a.png\"} ]"
                 + "}");
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.loadJSON(anyString())).thenReturn(root);
+        when(game.settings().loadJSON(anyString())).thenReturn(root);
 
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class)) {
-            globalMock.when(Global::getSettings).thenReturn(settings);
+        SkillTreeLoader.ParsedTree parsed = SkillTreeLoader.loadAll(SKILL_TYPES);
 
-            SkillTreeLoader.ParsedTree parsed = SkillTreeLoader.loadAll(SKILL_TYPES);
-
-            assertEquals(1, parsed.nodes.size());
-            assertEquals(List.of("belt"), parsed.decorations.ringBelts().stream().map(RingBelt::getId).toList());
-        }
+        assertEquals(1, parsed.nodes.size());
+        assertEquals(List.of("belt"), parsed.decorations.ringBelts().stream().map(RingBelt::getId).toList());
     }
 }

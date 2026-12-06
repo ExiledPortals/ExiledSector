@@ -4,7 +4,6 @@ import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.skills.AllocationCheck;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.NodeGrants;
 import exiledsector.skills.ShipFactsFixture;
@@ -12,18 +11,13 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
-import exiledsector.skills.SkillType;
-import exiledsector.skills.layout.SkillNodeDecoration;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.skills.TestTrees;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.awt.Color;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -34,7 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class GrantMarkersTest {
 
     private static final String CACHE = "cache";
@@ -67,12 +60,7 @@ class GrantMarkersTest {
         notable = node("notable", SkillTier.NOTABLE, "core_b", "beyond");
         SkillNode beyond = node("beyond", SkillTier.SMALL, "notable", "far_notable");
         farNotable = node("far_notable", SkillTier.NOTABLE, "beyond");
-        Map<String, SkillNode> nodesById = new LinkedHashMap<>();
-        for (SkillNode node : List.of(root, coreNode, socket, secondSocket, pathNode, notable, beyond, farNotable)) {
-            nodesById.put(node.getId(), node);
-            SkillTree.register(node);
-        }
-        topology = SkillTreeTopology.of(nodesById.values());
+        topology = SkillTreeTopology.of(List.of(root, coreNode, socket, secondSocket, pathNode, notable, beyond, farNotable));
         grantedNodesByItemId.put(CACHE, List.of("notable"));
         grantedNodesByItemId.put(SECOND_CACHE, List.of("far_notable"));
         grantedNodesByItemId.put(DOUBLE_CACHE, List.of("notable", "far_notable"));
@@ -90,14 +78,8 @@ class GrantMarkersTest {
         grantMarkers = new GrantMarkers(frameColorByItemId::get);
     }
 
-    @AfterEach
-    void tearDown() {
-        NodeGrants.install(null);
-    }
-
     private static SkillNode node(String id, SkillTier tier, String... connectedTo) {
-        SkillType type = new SkillType.Builder(id + "_type", id, "a.png", tier).effects(List.of()).build();
-        return new SkillNode(id, type, List.of(connectedTo), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
+        return TestTrees.taggedNode(id, tier, "core", connectedTo);
     }
 
     private ShipSkillData shipWithSockets() {

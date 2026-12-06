@@ -2,7 +2,6 @@ package exiledsector.skills.npc.build;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.npc.ship.NpcFreedOp;
@@ -15,14 +14,12 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
-import exiledsector.skills.layout.SkillNodeDecoration;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.skills.tags.WeaponKind;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.Arrays;
 import java.util.List;
@@ -36,7 +33,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class NpcSkillTreeBuilderTest {
 
     private static final ShipProfile BALLISTIC_FRIGATE =
@@ -51,13 +47,8 @@ class NpcSkillTreeBuilderTest {
         NpcTestAnchors.install();
     }
 
-    @AfterEach
-    void tearDown() {
-        NpcTestAnchors.uninstall();
-    }
-
     private static SkillNode node(String id, SkillType type, List<String> tags, String... connectedTo) {
-        SkillNode node = new SkillNode(id, type, List.of(connectedTo), 0f, 0f, SkillNodeDecoration.NONE, tags);
+        SkillNode node = TestTrees.unregistered(id, type, tags, connectedTo);
         SkillTree.register(node);
         return node;
     }
@@ -99,10 +90,8 @@ class NpcSkillTreeBuilderTest {
     private static void wormholePair(String core, String far, String coreVolume, String farVolume, String coreLink) {
         SkillType wormhole = SkillTree.getType("wormhole") != null ? SkillTree.getType("wormhole")
                 : registered(type("wormhole", SkillTier.WORMHOLE).build());
-        SkillTree.register(new SkillNode(core, wormhole, List.of(coreLink, far), 0f, 0f,
-                new SkillNodeDecoration(null, null, null, null, far), List.of(coreVolume)));
-        SkillTree.register(new SkillNode(far, wormhole, List.of(core), 0f, 0f,
-                new SkillNodeDecoration(null, null, null, null, core), List.of(farVolume)));
+        SkillTree.register(TestTrees.wormhole(core, wormhole, far, List.of(coreVolume), coreLink, far));
+        SkillTree.register(TestTrees.wormhole(far, wormhole, core, List.of(farVolume), core));
     }
 
     private static NpcTreeBuild generate(int nodeCount) {

@@ -1,12 +1,8 @@
 package exiledsector.skills.npc.level;
 
-import exiledsector.ExiledSector;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -14,17 +10,8 @@ class NpcEliteTest {
 
     private static final float TOLERANCE = 0.0001f;
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-
-    @BeforeEach
-    void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaSettingsMock.close();
-    }
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @Test
     void theTreeSizeRangeMovesFromTheRegularRangeToTheEliteRangeWithTheShare() {
@@ -36,8 +23,7 @@ class NpcEliteTest {
 
     @Test
     void aSwappedEliteRangeIsPutInOrder() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, NpcElite.TREE_SIZE_MIN_PERCENT_FIELD_ID)).thenReturn(200);
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, NpcElite.TREE_SIZE_MAX_PERCENT_FIELD_ID)).thenReturn(150);
+        game.luna().set(NpcElite.TREE_SIZE_MIN_PERCENT_FIELD_ID, 200).set(NpcElite.TREE_SIZE_MAX_PERCENT_FIELD_ID, 150);
 
         assertEquals(new NpcTreeSize.PercentRange(150, 200), NpcElite.treeSizeRange(1f));
     }
@@ -55,7 +41,7 @@ class NpcEliteTest {
         assertEquals(1.15f, NpcElite.bonusMultiplier(0.5f, 1.3f), TOLERANCE);
         assertEquals(1.3f, NpcElite.bonusMultiplier(1f, 1.3f), TOLERANCE);
         assertEquals(1.3f, NpcElite.configuredBonusMultiplier(), TOLERANCE);
-        lunaSettingsMock.when(() -> LunaSettings.getFloat(ExiledSector.MOD_ID, NpcElite.BONUS_MULTIPLIER_FIELD_ID)).thenReturn(0.5f);
+        game.luna().set(NpcElite.BONUS_MULTIPLIER_FIELD_ID, 0.5f);
         assertEquals(1f, NpcElite.configuredBonusMultiplier(), TOLERANCE);
     }
 }

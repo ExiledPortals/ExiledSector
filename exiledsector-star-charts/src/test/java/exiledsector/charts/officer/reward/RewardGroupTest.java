@@ -3,7 +3,6 @@ package exiledsector.charts.officer.reward;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.atlas.AtlasLine;
 import exiledsector.i18n.RealCatalogue;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -17,11 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RewardGroupTest {
-
-    @AfterEach
-    void tearDown() {
-        OfficerRewardTable.clear();
-    }
 
     @Test
     void theGroupsKeepTheirShownOrder() {

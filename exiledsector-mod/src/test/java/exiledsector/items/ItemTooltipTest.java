@@ -1,7 +1,5 @@
 package exiledsector.items;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
@@ -12,11 +10,9 @@ import exiledsector.i18n.StyledText;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.modifiers.ModifierSlot;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.awt.Color;
 import java.util.List;
@@ -37,11 +33,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ItemTooltipTest {
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-    }
 
     @Test
     void theTooltipListsEachRolledLineWithoutAKindLine() throws Exception {
@@ -158,8 +149,8 @@ class ItemTooltipTest {
         when(tooltip.beginSubTooltip(anyFloat())).thenReturn(tooltip);
         UIComponentAPI placed = mock(UIComponentAPI.class, RETURNS_DEEP_STUBS);
         when(tooltip.addCustomDoNotSetPosition(any())).thenReturn(placed);
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class)) {
-            globalMock.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
+        try (TestGame game = TestGame.open()) {
+            game.settings();
             ItemTooltip.write(tooltip, item, hullSize, footer, expanded);
         }
         ArgumentCaptor<String> paragraphs = ArgumentCaptor.forClass(String.class);

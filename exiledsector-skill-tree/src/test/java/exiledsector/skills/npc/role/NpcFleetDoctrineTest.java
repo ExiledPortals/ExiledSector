@@ -7,7 +7,6 @@ import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.skills.tags.WeaponKind;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -32,11 +31,6 @@ class NpcFleetDoctrineTest {
                 + "{\"role\": \"brawler\", \"focus\": \"close_range:2\", \"fit\": \"small_hull:1\", \"complements\": \"artillery\", \"intents\": \"push\"},"
                 + "{\"role\": \"artillery\", \"focus\": \"long_range:2\", \"fit\": \"large_hull:1\"},"
                 + "{\"role\": \"support\", \"focus\": \"anti_fighter:2\", \"fit\": \"small_hull:0.1\"}]"));
-    }
-
-    @AfterEach
-    void tearDown() {
-        NpcRoles.clear();
     }
 
     private static Map<String, Integer> rollCounts(ShipProfile flagship, String commanderIntent) {

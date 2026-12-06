@@ -2,13 +2,12 @@ package exiledsector.charts.anomaly;
 
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
-import exiledsector.MockSector;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.atlas.AtlasNodeText;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -17,18 +16,8 @@ import static org.mockito.Mockito.mock;
 
 class DenseNebulaTest {
 
-    private MockSector mockSector;
-
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        ChartAnomalies.resetForTests();
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     private static void winBattles(StarSystemAPI system, int battles) {
         for (int i = 0; i < battles; i++) {

@@ -6,7 +6,6 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -32,12 +31,6 @@ class WarpedModifierTest {
                 .put(HullItemRows.modifierRow(FOREIGN_FLUX, "prefix", "FLUX_CAPACITY_MULT:1:2", "Fluxed")));
         ItemDefinitions.register(new JSONArray().put(HullItemRows.row(HullItemRows.MILITARY, HullItemRows.MILITARY_SECTION,
                 HullItemRows.MILITARY_PREFIXES, HullItemRows.MILITARY_SUFFIXES)));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     @Test

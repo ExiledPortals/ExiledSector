@@ -1,18 +1,13 @@
 package exiledsector.skills.skilleffect;
 
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
-import com.fs.starfarer.api.combat.listeners.CombatListenerManagerAPI;
+import exiledsector.testkit.TestCombat;
+import exiledsector.testkit.TestShip;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -24,28 +19,15 @@ import static org.mockito.Mockito.when;
 
 final class MixedHitCombat {
 
-    private final List<Object> registered = new ArrayList<>();
-    private float elapsedTime;
+    private final TestCombat combat;
 
-    MixedHitCombat(CombatEngineAPI engine) {
-        Map<String, Object> customData = new HashMap<>();
-        CombatListenerManagerAPI listeners = mock(CombatListenerManagerAPI.class);
-        when(engine.getCustomData()).thenReturn(customData);
-        when(engine.getListenerManager()).thenReturn(listeners);
-        when(engine.getTotalElapsedTime(false)).thenAnswer(call -> elapsedTime);
-        doAnswer(call -> registered.add(call.getArgument(0))).when(listeners).addListener(any());
-        when(listeners.getListeners(any())).thenAnswer(call -> {
-            Class<?> listenerType = call.getArgument(0);
-            return registered.stream().filter(listenerType::isInstance).toList();
-        });
-        when(listeners.hasListenerOfClass(any())).thenAnswer(call -> {
-            Class<?> listenerType = call.getArgument(0);
-            return registered.stream().anyMatch(listenerType::isInstance);
-        });
+    MixedHitCombat(TestCombat combat) {
+        this.combat = combat;
+        combat.listeners();
     }
 
     void nextFrame() {
-        elapsedTime += 0.016f;
+        combat.advance(0.016f);
     }
 
     MixedHitBlender blender() {
@@ -93,21 +75,7 @@ final class MixedHitCombat {
     }
 
     static ShipAPI ship() {
-        ShipAPI ship = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat neutral = mock(MutableStat.class);
-        when(neutral.getModifiedValue()).thenReturn(1f);
-        when(stats.getKineticDamageTakenMult()).thenReturn(neutral);
-        when(stats.getHighExplosiveDamageTakenMult()).thenReturn(neutral);
-        when(stats.getFragmentationDamageTakenMult()).thenReturn(neutral);
-        when(stats.getEnergyDamageTakenMult()).thenReturn(neutral);
-        when(stats.getKineticShieldDamageTakenMult()).thenReturn(neutral);
-        when(stats.getHighExplosiveShieldDamageTakenMult()).thenReturn(neutral);
-        when(stats.getFragmentationShieldDamageTakenMult()).thenReturn(neutral);
-        when(stats.getEnergyShieldDamageTakenMult()).thenReturn(neutral);
-        when(stats.getKineticArmorDamageTakenMult()).thenReturn(neutral);
-        when(ship.getMutableStats()).thenReturn(stats);
-        return ship;
+        return TestShip.create();
     }
 
     static TypeShares mix(DamageType from, DamageType to, float share) {

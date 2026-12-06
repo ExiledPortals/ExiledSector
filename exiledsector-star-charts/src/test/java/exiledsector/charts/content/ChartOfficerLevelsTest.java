@@ -1,6 +1,5 @@
 package exiledsector.charts.content;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
@@ -10,10 +9,10 @@ import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.characters.SkillSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Skills;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
@@ -31,21 +30,16 @@ class ChartOfficerLevelsTest {
 
     private static final int OFFICER_CAP = 5;
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private SettingsAPI settings;
-    private MockedStatic<Global> globalMock;
     private final Map<String, SkillSpecAPI> specs = new LinkedHashMap<>();
 
     @BeforeEach
     void setUp() {
-        settings = mock(SettingsAPI.class);
+        settings = game.settings();
         when(settings.getInt(ChartOfficerLevels.OFFICER_LEVEL_CAP_SETTING)).thenReturn(OFFICER_CAP);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-    }
-
-    @AfterEach
-    void tearDown() {
-        globalMock.close();
     }
 
     @Test

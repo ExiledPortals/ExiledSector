@@ -11,13 +11,11 @@ import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.intel.PersonBountyIntel;
 import exiledsector.charts.ChartIds;
 import exiledsector.skills.progression.ShipLevelConfig;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,22 +39,16 @@ class NpcLevelCapsTest {
             + "{\"id\": \"ai\", \"category\": \"ai\", \"cap\": \"\"},"
             + "{\"id\": \"remnant\", \"category\": \"ai\", \"cap\": \"\"}]";
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @BeforeEach
     void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
         capsSwitchedOn(true);
     }
 
     private void capsSwitchedOn(boolean on) {
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", NpcTreeConfig.LEVEL_CAPS_FIELD_ID)).thenReturn(on);
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaSettingsMock.close();
-        NpcLevelCaps.clear();
+        game.luna().set(NpcTreeConfig.LEVEL_CAPS_FIELD_ID, on);
     }
 
     @Test
@@ -76,8 +68,8 @@ class NpcLevelCapsTest {
     @Test
     void categoryCapsComeFromLunaLibUnlessACsvRowSetsOne() throws Exception {
         NpcLevelCaps.register(new JSONArray("[{\"id\": \"ai\", \"category\": \"ai\", \"cap\": \"40\"}]"));
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", NpcLevelCategory.PIRATE.capFieldId())).thenReturn(10);
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", NpcLevelCategory.AI.capFieldId())).thenReturn(20);
+        game.luna().set(NpcLevelCategory.PIRATE.capFieldId(), 10);
+        game.luna().set(NpcLevelCategory.AI.capFieldId(), 20);
 
         assertEquals(10, NpcLevelCaps.capOf(NpcLevelCategory.PIRATE));
         assertEquals(25, NpcLevelCaps.capOf(NpcLevelCategory.FACTION));
@@ -133,11 +125,10 @@ class NpcLevelCapsTest {
         assertEquals(NpcLevelLimit.of(15), NpcLevelCaps.limitFor(fleet("scaled_raiders", false, false)));
         assertEquals(NpcLevelLimit.of(25), NpcLevelCaps.limitFor(fleet("hegemony", false, false)));
 
-        lunaSettingsMock.when(() -> LunaSettings.getString("exiledSector", NpcTreeConfig.LEVEL_MODE_FIELD_ID))
-                .thenReturn(NpcTreeConfig.FIXED_RANGE);
+        game.luna().set(NpcTreeConfig.LEVEL_MODE_FIELD_ID, NpcTreeConfig.FIXED_RANGE);
         assertEquals(new NpcLevelLimit(25, 25, 0, 13), NpcLevelCaps.limitFor(fleet("hegemony", false, false)));
         assertEquals(NpcLevelLimit.of(15), NpcLevelCaps.limitFor(fleet("scaled_raiders", false, false)));
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", NpcTreeConfig.FIXED_MIN_PERCENT_FIELD_ID)).thenReturn(100);
+        game.luna().set(NpcTreeConfig.FIXED_MIN_PERCENT_FIELD_ID, 100);
         assertEquals(new NpcLevelLimit(25, 25, 0, 25), NpcLevelCaps.limitFor(fleet("hegemony", false, false)));
     }
 
@@ -202,7 +193,7 @@ class NpcLevelCapsTest {
     @Test
     void capsNeverExceedTheMaxLevelSetting() throws Exception {
         NpcLevelCaps.register(new JSONArray(VANILLA_ROWS));
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", ShipLevelConfig.MAX_LEVEL_FIELD_ID)).thenReturn(20);
+        game.luna().set(ShipLevelConfig.MAX_LEVEL_FIELD_ID, 20);
 
         assertEquals(15, NpcLevelCaps.capOf(NpcLevelCategory.PIRATE));
         assertEquals(20, NpcLevelCaps.capOf(NpcLevelCategory.FACTION));
@@ -212,7 +203,7 @@ class NpcLevelCapsTest {
     @Test
     void capsNeverExceedTheMaxAllocatedNodes() throws Exception {
         NpcLevelCaps.register(new JSONArray(VANILLA_ROWS));
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", ShipLevelConfig.MAX_ALLOCATED_NODES_FIELD_ID)).thenReturn(31);
+        game.luna().set(ShipLevelConfig.MAX_ALLOCATED_NODES_FIELD_ID, 31);
 
         assertEquals(30, NpcLevelCaps.capOf(NpcLevelCategory.AI));
     }
@@ -270,7 +261,7 @@ class NpcLevelCapsTest {
 
     @Test
     void bountyCapsStayWithinTheMaxLevel() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", ShipLevelConfig.MAX_LEVEL_FIELD_ID)).thenReturn(20);
+        game.luna().set(ShipLevelConfig.MAX_LEVEL_FIELD_ID, 20);
 
         assertEquals(new NpcLevelLimit(20, 20, 3), NpcLevelCaps.bountyLimit(15, 1f));
     }

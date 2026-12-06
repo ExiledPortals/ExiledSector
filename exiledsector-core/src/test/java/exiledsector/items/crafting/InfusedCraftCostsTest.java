@@ -7,7 +7,6 @@ import exiledsector.skills.tags.ThemeTagsExtension;
 import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -38,11 +37,6 @@ class InfusedCraftCostsTest {
     void setUp() throws Exception {
         String costs = Files.readString(ProjectFiles.gameFile(InfusedCraftCosts.dataPath()), StandardCharsets.UTF_8);
         InfusedCraftCosts.register(CDL.toJSONArray(costs.replace("\r\n", "\n")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        InfusedCraftCosts.clear();
     }
 
     @Test

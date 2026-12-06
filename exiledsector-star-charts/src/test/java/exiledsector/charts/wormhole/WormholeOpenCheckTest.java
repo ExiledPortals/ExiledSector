@@ -8,7 +8,6 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
@@ -19,13 +18,11 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.ItemStore;
 import exiledsector.items.starchart.StarChartFixtures;
+import exiledsector.testkit.TestGame;
 import exiledsector.charts.wormhole.WormholeOpenCheck.Blocker;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -34,6 +31,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class WormholeOpenCheckTest {
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private final ItemStore store = ItemStore.forStarCharts();
     private final CampaignFleetAPI playerFleet = mock(CampaignFleetAPI.class);
@@ -45,11 +45,6 @@ class WormholeOpenCheckTest {
         StarChartFixtures.registerShipped();
         chart = store.add(ItemData.rolled(ItemDefinitions.get("star_chart"), 4L, ItemRoll.atTier(3)));
         when(playerFleet.getContainingLocation()).thenReturn(hyperspace);
-    }
-
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.clear();
     }
 
     @Test
@@ -122,13 +117,9 @@ class WormholeOpenCheckTest {
     @Test
     void switchingStarChartsOffBlocksOpeningBeforeAnythingElse() {
         StarChartSettings.setEnabledForTests(false);
-        try {
-            assertEquals(Blocker.DISABLED, WormholeOpenCheck.evaluate(chart, store, true, playerFleet, colony(true, true)));
-            assertEquals(Blocker.DISABLED, WormholeOpenCheck.evaluate(null, store, true, playerFleet));
-            assertFalse(Blocker.DISABLED.allowsOpening());
-        } finally {
-            StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
-        }
+        assertEquals(Blocker.DISABLED, WormholeOpenCheck.evaluate(chart, store, true, playerFleet, colony(true, true)));
+        assertEquals(Blocker.DISABLED, WormholeOpenCheck.evaluate(null, store, true, playerFleet));
+        assertFalse(Blocker.DISABLED.allowsOpening());
     }
 
     @Test
@@ -158,34 +149,26 @@ class WormholeOpenCheckTest {
 
     @Test
     void theLiveCheckReadsTheCurrentDialogTarget() {
-        try (MockSector mockSector = new MockSector();
-             MockedStatic<LunaSettings> lunaMock = Mockito.mockStatic(LunaSettings.class)) {
-            CampaignUIAPI campaignUi = mock(CampaignUIAPI.class);
-            InteractionDialogAPI dialog = mock(InteractionDialogAPI.class);
-            when(mockSector.sector.getPlayerFleet()).thenReturn(playerFleet);
-            when(mockSector.sector.getCampaignUI()).thenReturn(campaignUi);
-            when(campaignUi.getCurrentInteractionDialog()).thenReturn(dialog);
-            when(dialog.getInteractionTarget()).thenReturn(mock(CampaignFleetAPI.class));
+        CampaignUIAPI campaignUi = game.campaignUI();
+        InteractionDialogAPI dialog = mock(InteractionDialogAPI.class);
+        when(game.sector().getPlayerFleet()).thenReturn(playerFleet);
+        when(campaignUi.getCurrentInteractionDialog()).thenReturn(dialog);
+        when(dialog.getInteractionTarget()).thenReturn(mock(CampaignFleetAPI.class));
 
-            assertEquals(Blocker.IN_FLEET_ENCOUNTER, WormholeOpenCheck.replacingRun(mockSector.sector, store, chart));
-        }
+        assertEquals(Blocker.IN_FLEET_ENCOUNTER, WormholeOpenCheck.replacingRun(game.sector(), store, chart));
     }
 
     @Test
     void theLiveCheckReadsTheSettingAndThePlayerFleetButIgnoresAnOpenRun() {
-        try (MockSector mockSector = new MockSector();
-             MockedStatic<LunaSettings> lunaMock = Mockito.mockStatic(LunaSettings.class)) {
-            when(mockSector.sector.getPlayerFleet()).thenReturn(playerFleet);
-            StarChartSettings.setNoColonyForTests(false);
-            assertEquals(Blocker.NO_GATEWAY, WormholeOpenCheck.replacingRun(mockSector.sector, store, chart), "No Colony Requirement defaults to off");
+        when(game.sector().getPlayerFleet()).thenReturn(playerFleet);
+        StarChartSettings.setNoColonyForTests(false);
+        assertEquals(Blocker.NO_GATEWAY, WormholeOpenCheck.replacingRun(game.sector(), store, chart), "No Colony Requirement defaults to off");
 
-            ChartRuns.store(new ChartRun("busy", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1));
-            assertEquals(Blocker.NO_GATEWAY, WormholeOpenCheck.replacingRun(mockSector.sector, store, chart), "an open run is replaced");
-            ChartRuns.delete("busy");
+        ChartRuns.store(new ChartRun("busy", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1));
+        assertEquals(Blocker.NO_GATEWAY, WormholeOpenCheck.replacingRun(game.sector(), store, chart), "an open run is replaced");
+        ChartRuns.delete("busy");
 
-            StarChartSettings.setNoColonyForTests(true);
-            assertEquals(Blocker.NONE, WormholeOpenCheck.replacingRun(mockSector.sector, store, chart));
-            StarChartSettings.setNoColonyForTests(StarChartSettings.DEFAULT_NO_COLONY);
-        }
+        StarChartSettings.setNoColonyForTests(true);
+        assertEquals(Blocker.NONE, WormholeOpenCheck.replacingRun(game.sector(), store, chart));
     }
 }

@@ -1,18 +1,16 @@
 package exiledsector.skills.skilleffect.shipsystem;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.ShipSystemSpecAPI;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.skills.skilleffect.CloneableTestHullSpec;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -37,20 +35,14 @@ class ShipSystemSwapTest {
     private static final String CONCORD_SHIFT = SecretsOfTheFrontierCompat.CONCORD_SHIFT_SYSTEM_ID;
     private static final String BURN_DRIVE = "burndrive";
 
-    private MockedStatic<Global> global;
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @BeforeEach
     void installSettings() {
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         when(settings.getShipSystemSpec(CONCORD_SHIFT)).thenReturn(mock(ShipSystemSpecAPI.class));
         when(settings.getShipSystemSpec(BURN_DRIVE)).thenReturn(mock(ShipSystemSpecAPI.class));
-        global = Mockito.mockStatic(Global.class);
-        global.when(Global::getSettings).thenReturn(settings);
-    }
-
-    @AfterEach
-    void removeSettings() {
-        global.close();
     }
 
     private static CloneableTestHullSpec hull(Set<String> tags, String systemId) {

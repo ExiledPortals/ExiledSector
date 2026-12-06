@@ -4,7 +4,6 @@ import exiledsector.ProjectFiles;
 import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -33,11 +32,6 @@ class PhasedPlanetTraitsTest {
     private static final PhasedPlanetTrait FURNACE_ONLY_VENTS = new PhasedPlanetTrait("vents", "c_vents", 0f, Map.of(), Map.of(),
             Set.of("furnace"), Set.of(), Set.of());
     private static final List<String> THREE_PLANETS = List.of("planet_a", "planet_b", "planet_c");
-
-    @AfterEach
-    void tearDown() {
-        PhasedPlanetTraits.use(List.of());
-    }
 
     private static JSONArray shippedRows(String dataPath) throws Exception {
         String csv = Files.readString(ProjectFiles.projectRoot().resolve(dataPath), StandardCharsets.UTF_8);

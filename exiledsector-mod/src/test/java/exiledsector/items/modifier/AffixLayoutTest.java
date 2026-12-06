@@ -8,7 +8,6 @@ import exiledsector.items.TestItems;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,11 +32,6 @@ class AffixLayoutTest {
     @BeforeEach
     void setUp() throws Exception {
         military = HullItemRows.registerMilitary();
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
     }
 
     private List<List<PoolEntry>> openSides(RolledLine... effects) {

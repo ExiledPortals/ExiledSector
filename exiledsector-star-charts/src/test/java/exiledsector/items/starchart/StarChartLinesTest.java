@@ -1,10 +1,10 @@
 package exiledsector.items.starchart;
 
-import exiledsector.MockSector;
 import exiledsector.i18n.StyledText;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -13,18 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StarChartLinesTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() throws Exception {
         StarChartFixtures.registerShipped();
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        StarChartFixtures.clear();
     }
 
     private static long count(List<StyledText> lines, String plain) {

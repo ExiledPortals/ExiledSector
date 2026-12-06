@@ -16,11 +16,12 @@ import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import exiledsector.ui.CraftingBenchCargoLauncher;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.refit.RefitButtonConfig;
-import lunalib.lunaSettings.LunaSettings;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.input.Keyboard;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
@@ -133,8 +134,9 @@ class CargoCraftingButtonTest {
         }
     }
 
-    private MockedStatic<Global> globalMock;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private MockedStatic<CraftingBenchCargoLauncher> launcherMock;
     private TradePanel tradePanel;
     private TransactionPanel transactionPanel;
@@ -150,7 +152,6 @@ class CargoCraftingButtonTest {
 
     @BeforeEach
     void setUp() {
-        CargoCraftingBenchButton.resetForTests();
         tradePanel = mock(TradePanel.class, withSettings().useConstructor().defaultAnswer(CALLS_REAL_METHODS));
         transactionPanel = mock(TransactionPanel.class, CALLS_REAL_METHODS);
         tradePanel.children.add(transactionPanel);
@@ -166,7 +167,7 @@ class CargoCraftingButtonTest {
         button = mock(ButtonAPI.class);
         when(element.addButton(any(), any(), any(), any(), any(), any(), anyFloat(), anyFloat(), anyFloat())).thenReturn(button);
 
-        settings = mock(SettingsAPI.class);
+        settings = game.settings();
         when(settings.createCustom(anyFloat(), anyFloat(), any())).thenAnswer(invocation -> {
             buttonPlugin = invocation.getArgument(2);
             when(container.getPlugin()).thenReturn(buttonPlugin);
@@ -178,10 +179,7 @@ class CargoCraftingButtonTest {
         campaignUI.core.currentTab = cargoTab;
         sector = mock(SectorAPI.class, Mockito.RETURNS_DEEP_STUBS);
         when(sector.getCampaignUI()).thenReturn(campaignUI);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        globalMock.when(Global::getSector).thenReturn(sector);
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
+        game.global().when(Global::getSector).thenReturn(sector);
         buttonsUnderHullMods(true);
         launcherMock = Mockito.mockStatic(CraftingBenchCargoLauncher.class);
     }
@@ -189,9 +187,6 @@ class CargoCraftingButtonTest {
     @AfterEach
     void tearDown() {
         launcherMock.close();
-        lunaSettingsMock.close();
-        globalMock.close();
-        CargoCraftingBenchButton.resetForTests();
     }
 
     @Test
@@ -288,12 +283,12 @@ class CargoCraftingButtonTest {
     }
 
     private void buttonsUnderHullMods(boolean shown) {
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", RefitButtonConfig.FIELD_ID)).thenReturn(shown);
+        game.luna().set(RefitButtonConfig.FIELD_ID, shown);
     }
 
     @Test
     void aBoundCraftingKeyBecomesTheShortcut() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", RefitButtonConfig.BENCH_KEYBIND_FIELD_ID)).thenReturn(Keyboard.KEY_J);
+        game.luna().set(RefitButtonConfig.BENCH_KEYBIND_FIELD_ID, Keyboard.KEY_J);
 
         CargoCraftingBenchButton.attachIfMissing(tradePanel);
 

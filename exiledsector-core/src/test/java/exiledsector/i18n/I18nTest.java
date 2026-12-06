@@ -1,7 +1,7 @@
 package exiledsector.i18n;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
+import exiledsector.testkit.TestGame;
 import org.apache.log4j.AppenderSkeleton;
 import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
@@ -11,8 +11,7 @@ import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,12 +20,13 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class I18nTest {
 
-    private MockedStatic<Global> globalMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private SettingsAPI settings;
     private final List<LoggingEvent> errors = new ArrayList<>();
     private final AppenderSkeleton errorCapture = new AppenderSkeleton() {
@@ -49,9 +49,7 @@ class I18nTest {
 
     @BeforeEach
     void setUp() {
-        settings = mock(SettingsAPI.class);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
+        settings = game.settings();
         Logger.getLogger(I18n.class).setLevel(Level.ERROR);
         Logger.getLogger(I18n.class).addAppender(errorCapture);
     }
@@ -63,7 +61,6 @@ class I18nTest {
 
     @AfterEach
     void tearDown() {
-        globalMock.close();
         Logger.getLogger(I18n.class).removeAppender(errorCapture);
         Logger.getLogger(I18n.class).setLevel(null);
     }

@@ -11,17 +11,17 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.skills.skilleffect.weapon.CriticalHits;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestStats;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -53,9 +53,10 @@ class ChartPlayerModifiersTest {
         when(fleetData.getMembersListCopy()).thenReturn(List.of(playerMember));
     }
 
-    @AfterEach
-    void tearDown() {
-        ChartPlayerModifiers.clear(null);
+    private static MutableShipStatsAPI statsOf(FleetMemberAPI member) {
+        MutableShipStatsAPI stats = TestStats.create();
+        when(stats.getFleetMember()).thenReturn(member);
+        return stats;
     }
 
     @Test
@@ -100,39 +101,31 @@ class ChartPlayerModifiersTest {
     void onlyShipsAndFightersOfThePlayerFleetAreAffected() {
         ChartPlayerModifiers.set(Map.of(ChartFleetStat.TOP_SPEED, 0.8f, ChartFleetStat.MISSILE_WEAPON_RANGE, 0.9f,
                 ChartFleetStat.ENERGY_DAMAGE_TAKEN, 1.25f, ChartFleetStat.MISSILE_AMMO, 0.7f), playerFleet);
-        ShipStats playerShip = new ShipStats(playerMember);
-        FleetMemberAPI otherMember = mock(FleetMemberAPI.class);
-        ShipStats otherShip = new ShipStats(otherMember);
+        MutableShipStatsAPI playerStats = statsOf(playerMember);
+        MutableShipStatsAPI otherStats = statsOf(mock(FleetMemberAPI.class));
 
-        ChartPlayerModifiers.applyToShip(playerShip.stats);
-        ChartPlayerModifiers.applyToShip(otherShip.stats);
+        ChartPlayerModifiers.applyToShip(playerStats);
+        ChartPlayerModifiers.applyToShip(otherStats);
 
-        assertEquals(0.8f, playerShip.maxSpeed.getMultStatMod(ChartPlayerModifiers.MOD_ID).getValue(), 0.0001f);
-        assertEquals(0.9f, playerShip.missileRange.getMultBonus(ChartPlayerModifiers.MOD_ID).getValue(), 0.0001f);
-        assertEquals(0.7f, playerShip.missileAmmo.getMultBonus(ChartPlayerModifiers.MOD_ID).getValue(), 0.0001f);
-        assertEquals(1.25f, playerShip.energyTaken.getMultStatMod(ChartPlayerModifiers.MOD_ID).getValue(), 0.0001f);
-        assertEquals(1.25f, playerShip.energyShieldTaken.getMultStatMod(ChartPlayerModifiers.MOD_ID).getValue(), 0.0001f);
-        assertNull(otherShip.maxSpeed.getMultStatMod(ChartPlayerModifiers.MOD_ID));
+        assertEquals(0.8f, playerStats.getMaxSpeed().getMultStatMod(ChartPlayerModifiers.MOD_ID).getValue(), 0.0001f);
+        assertEquals(0.9f, playerStats.getMissileWeaponRangeBonus().getMultBonus(ChartPlayerModifiers.MOD_ID).getValue(), 0.0001f);
+        assertEquals(0.7f, playerStats.getMissileAmmoBonus().getMultBonus(ChartPlayerModifiers.MOD_ID).getValue(), 0.0001f);
+        assertEquals(1.25f, playerStats.getEnergyDamageTakenMult().getMultStatMod(ChartPlayerModifiers.MOD_ID).getValue(), 0.0001f);
+        assertEquals(1.25f, playerStats.getEnergyShieldDamageTakenMult().getMultStatMod(ChartPlayerModifiers.MOD_ID).getValue(), 0.0001f);
+        assertNull(otherStats.getMaxSpeed().getMultStatMod(ChartPlayerModifiers.MOD_ID));
 
-        ShipAPI carrier = mock(ShipAPI.class);
-        when(carrier.getMutableStats()).thenReturn(playerShip.stats);
-        ShipStats fighterStats = new ShipStats(null);
-        ShipAPI fighter = mock(ShipAPI.class);
-        when(fighter.getMutableStats()).thenReturn(fighterStats.stats);
+        ShipAPI carrier = TestShip.ship().member(playerMember).stats(playerStats).build();
+        ShipAPI fighter = TestShip.fighter().build();
         ChartPlayerModifiers.applyToFighter(fighter, carrier);
-        assertEquals(0.8f, fighterStats.maxSpeed.getMultStatMod(ChartPlayerModifiers.MOD_ID).getValue(), 0.0001f);
+        assertEquals(0.8f, fighter.getMutableStats().getMaxSpeed().getMultStatMod(ChartPlayerModifiers.MOD_ID).getValue(), 0.0001f);
     }
 
     @Test
     void crampedRaisesTheDeploymentCostOfPlayerShipsAndBattleOnlyStatsLeaveShipsAlone() {
         ChartPlayerModifiers.set(Map.of(ChartFleetStat.DEPLOYMENT_COST, 1.25f, ChartFleetStat.ENEMY_DEPLOYMENT_COST, 0.8f,
                 ChartFleetStat.COMMAND_POINT_RATE, 0.7f), playerFleet);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        StatBonus deploymentCost = new StatBonus();
-        when(stats.getFleetMember()).thenReturn(playerMember);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getMod(Stats.DEPLOYMENT_POINTS_MOD)).thenReturn(deploymentCost);
+        MutableShipStatsAPI stats = statsOf(playerMember);
+        StatBonus deploymentCost = stats.getDynamic().getMod(Stats.DEPLOYMENT_POINTS_MOD);
 
         ChartPlayerModifiers.applyToShip(stats);
 
@@ -146,23 +139,14 @@ class ChartPlayerModifiersTest {
         ChartPlayerModifiers.set(Map.of(ChartFleetStat.SHIELD_UPKEEP, 1.5f, ChartFleetStat.SHIELD_RAISE_RATE, 0.6f,
                 ChartFleetStat.SHIELD_DAMAGE_TAKEN, 1.2f, ChartFleetStat.ARMOR_DAMAGE_TAKEN, 1.15f,
                 ChartFleetStat.ENEMY_ENERGY_DAMAGE_DEALT, 1.2f, ChartFleetStat.ENEMY_OBJECTIVE_CAPTURE_RATE, 1.5f), playerFleet);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat upkeep = new MutableStat(1f);
-        MutableStat raiseRate = new MutableStat(1f);
-        MutableStat shieldTaken = new MutableStat(1f);
-        MutableStat armorTaken = new MutableStat(1f);
-        when(stats.getFleetMember()).thenReturn(playerMember);
-        when(stats.getShieldUpkeepMult()).thenReturn(upkeep);
-        when(stats.getShieldUnfoldRateMult()).thenReturn(raiseRate);
-        when(stats.getShieldDamageTakenMult()).thenReturn(shieldTaken);
-        when(stats.getArmorDamageTakenMult()).thenReturn(armorTaken);
+        MutableShipStatsAPI stats = statsOf(playerMember);
 
         ChartPlayerModifiers.applyToShip(stats);
 
-        assertEquals(1.5f, upkeep.getModifiedValue(), 0.0001f);
-        assertEquals(0.6f, raiseRate.getModifiedValue(), 0.0001f);
-        assertEquals(1.2f, shieldTaken.getModifiedValue(), 0.0001f);
-        assertEquals(1.15f, armorTaken.getModifiedValue(), 0.0001f);
+        assertEquals(1.5f, stats.getShieldUpkeepMult().getModifiedValue(), 0.0001f);
+        assertEquals(0.6f, stats.getShieldUnfoldRateMult().getModifiedValue(), 0.0001f);
+        assertEquals(1.2f, stats.getShieldDamageTakenMult().getModifiedValue(), 0.0001f);
+        assertEquals(1.15f, stats.getArmorDamageTakenMult().getModifiedValue(), 0.0001f);
         assertFalse(ChartFleetStat.ENEMY_ENERGY_DAMAGE_DEALT.appliesToShips());
         assertFalse(ChartFleetStat.ENEMY_OBJECTIVE_CAPTURE_RATE.appliesToShips());
         assertTrue(ChartFleetStat.ENEMY_OBJECTIVE_CAPTURE_RATE.appliesToEnemyShips());
@@ -171,30 +155,23 @@ class ChartPlayerModifiersTest {
     @Test
     void lessRepairSpeedLengthensWeaponAndEngineRepairTimes() {
         ChartPlayerModifiers.set(Map.of(ChartFleetStat.WEAPON_AND_ENGINE_REPAIR_SPEED, 0.6f), playerFleet);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat weaponRepairTime = new MutableStat(1f);
-        MutableStat engineRepairTime = new MutableStat(1f);
-        when(stats.getFleetMember()).thenReturn(playerMember);
-        when(stats.getCombatWeaponRepairTimeMult()).thenReturn(weaponRepairTime);
-        when(stats.getCombatEngineRepairTimeMult()).thenReturn(engineRepairTime);
+        MutableShipStatsAPI stats = statsOf(playerMember);
 
         ChartPlayerModifiers.applyToShip(stats);
 
-        assertEquals(1f / 0.6f, weaponRepairTime.getModifiedValue(), 0.0001f);
-        assertEquals(1f / 0.6f, engineRepairTime.getModifiedValue(), 0.0001f);
+        assertEquals(1f / 0.6f, stats.getCombatWeaponRepairTimeMult().getModifiedValue(), 0.0001f);
+        assertEquals(1f / 0.6f, stats.getCombatEngineRepairTimeMult().getModifiedValue(), 0.0001f);
     }
 
     @Test
     void miredSlowsOnlyCruisersAndCapitalsAndStacksWithFleetWideTopSpeed() {
         ChartPlayerModifiers.set(Map.of(ChartFleetStat.TOP_SPEED, 0.9f, ChartFleetStat.LARGE_SHIP_TOP_SPEED, 0.8f), playerFleet);
         for (HullSize hullSize : HullSize.values()) {
-            MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-            ShipVariantAPI variant = mock(ShipVariantAPI.class);
-            MutableStat maxSpeed = new MutableStat(100f);
-            when(stats.getFleetMember()).thenReturn(playerMember);
+            ShipVariantAPI variant = TestVariant.of(hullSize);
+            MutableShipStatsAPI stats = statsOf(playerMember);
             when(stats.getVariant()).thenReturn(variant);
-            when(variant.getHullSize()).thenReturn(hullSize);
-            when(stats.getMaxSpeed()).thenReturn(maxSpeed);
+            MutableStat maxSpeed = stats.getMaxSpeed();
+            maxSpeed.setBaseValue(100f);
 
             ChartPlayerModifiers.applyToShip(stats);
 
@@ -206,35 +183,21 @@ class ChartPlayerModifiersTest {
     @Test
     void decrepitStrengthensTheDModsOfPlayerFleetShips() {
         ChartPlayerModifiers.set(Map.of(ChartFleetStat.DMOD_EFFECT, 1.4f), playerFleet);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        MutableStat dModEffect = new MutableStat(1f);
-        when(stats.getFleetMember()).thenReturn(playerMember);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getStat(Stats.DMOD_EFFECT_MULT)).thenReturn(dModEffect);
+        MutableShipStatsAPI stats = statsOf(playerMember);
 
         ChartPlayerModifiers.applyToShip(stats);
 
-        assertEquals(1.4f, dModEffect.getModifiedValue(), 0.0001f);
+        assertEquals(1.4f, stats.getDynamic().getStat(Stats.DMOD_EFFECT_MULT).getModifiedValue(), 0.0001f);
     }
 
     @Test
     void tarnishedCutsTheDamageOfPlayerFleetShipsAndTheirFightersByItsPercentForEachSMod() {
         ChartPlayerModifiers.setBattleRules(new ChartBattleRules(0, false, false, 0f, 0f, -5f));
-        ShipVariantAPI threeSMods = mock(ShipVariantAPI.class);
-        when(threeSMods.getSMods()).thenReturn(new LinkedHashSet<>(List.of("a", "b", "c")));
-        ShipAPI playerShip = mock(ShipAPI.class);
-        when(playerShip.getFleetMember()).thenReturn(playerMember);
-        when(playerShip.getMutableStats()).thenReturn(mock(MutableShipStatsAPI.class));
-        when(playerShip.getMutableStats().getFleetMember()).thenReturn(playerMember);
-        when(playerShip.getVariant()).thenReturn(threeSMods);
-        ShipAPI fighter = mock(ShipAPI.class);
-        ShipAPI unmodded = mock(ShipAPI.class);
-        when(unmodded.getFleetMember()).thenReturn(playerMember);
-        when(unmodded.getVariant()).thenReturn(mock(ShipVariantAPI.class));
-        ShipAPI otherShip = mock(ShipAPI.class);
-        when(otherShip.getFleetMember()).thenReturn(mock(FleetMemberAPI.class));
-        when(otherShip.getVariant()).thenReturn(threeSMods);
+        ShipVariantAPI threeSMods = TestVariant.variant().sMods("a", "b", "c").build();
+        ShipAPI playerShip = TestShip.ship().member(playerMember).variant(threeSMods).build();
+        ShipAPI fighter = TestShip.fighter().build();
+        ShipAPI unmodded = TestShip.ship().member(playerMember).build();
+        ShipAPI otherShip = TestShip.ship().member(mock(FleetMemberAPI.class)).variant(threeSMods).build();
 
         ChartPlayerModifiers.afterShipCreation(playerShip);
         ChartPlayerModifiers.applyToFighter(fighter, playerShip);
@@ -259,10 +222,8 @@ class ChartPlayerModifiersTest {
     @Test
     void inertDisablesTheShipSystemsOfPlayerFleetShipsOnlyAndClearsWithTheRun() {
         ChartPlayerModifiers.setBattleRules(new ChartBattleRules(0, true, false, 0f, 0f, 0f));
-        ShipAPI playerShip = mock(ShipAPI.class);
-        when(playerShip.getFleetMember()).thenReturn(playerMember);
-        ShipAPI otherShip = mock(ShipAPI.class);
-        when(otherShip.getFleetMember()).thenReturn(mock(FleetMemberAPI.class));
+        ShipAPI playerShip = TestShip.ship().member(playerMember).build();
+        ShipAPI otherShip = TestShip.ship().member(mock(FleetMemberAPI.class)).build();
 
         assertTrue(ChartPlayerModifiers.isActive());
         ChartPlayerModifiers.afterShipCreation(playerShip);
@@ -272,8 +233,7 @@ class ChartPlayerModifiersTest {
         verify(otherShip, never()).setShipSystemDisabled(true);
 
         ChartPlayerModifiers.clear(playerFleet);
-        ShipAPI laterShip = mock(ShipAPI.class);
-        when(laterShip.getFleetMember()).thenReturn(playerMember);
+        ShipAPI laterShip = TestShip.ship().member(playerMember).build();
         ChartPlayerModifiers.afterShipCreation(laterShip);
         assertFalse(ChartPlayerModifiers.isActive());
         verify(laterShip, never()).setShipSystemDisabled(true);
@@ -281,32 +241,11 @@ class ChartPlayerModifiersTest {
 
     @Test
     void nothingIsTouchedWhileNoConditionsAreActive() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(playerMember);
+        MutableShipStatsAPI stats = statsOf(playerMember);
 
         ChartPlayerModifiers.applyToShip(stats);
 
         verify(stats, never()).getMaxSpeed();
-    }
-
-    private static final class ShipStats {
-        final MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        final MutableStat maxSpeed = new MutableStat(100f);
-        final MutableStat energyTaken = new MutableStat(1f);
-        final MutableStat energyShieldTaken = new MutableStat(1f);
-        final StatBonus missileRange = new StatBonus();
-        final StatBonus missileAmmo = new StatBonus();
-
-        ShipStats(FleetMemberAPI member) {
-            when(stats.getFleetMember()).thenReturn(member);
-            when(stats.getMaxSpeed()).thenReturn(maxSpeed);
-            when(stats.getEnergyDamageTakenMult()).thenReturn(energyTaken);
-            when(stats.getEnergyShieldDamageTakenMult()).thenReturn(energyShieldTaken);
-            when(stats.getBallisticWeaponRangeBonus()).thenReturn(new StatBonus());
-            when(stats.getEnergyWeaponRangeBonus()).thenReturn(new StatBonus());
-            when(stats.getMissileWeaponRangeBonus()).thenReturn(missileRange);
-            when(stats.getMissileAmmoBonus()).thenReturn(missileAmmo);
-        }
     }
 
     @Test
@@ -314,14 +253,9 @@ class ChartPlayerModifiersTest {
         ChartGenContext context = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_AURA_EFFECT_PERCENT, -40f),
                 new AppliedEffect(ChartModifier.CHART_AURA_AREA_OF_EFFECT_PERCENT, -30f)));
         ChartPlayerModifiers.set(context.fleetStatMults(), playerFleet);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        StatBonus effect = new StatBonus();
-        StatBonus area = new StatBonus();
-        when(stats.getFleetMember()).thenReturn(playerMember);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getMod("exiledSector_auraEffectPercent")).thenReturn(effect);
-        when(dynamic.getMod("exiledSector_auraAreaOfEffectPercent")).thenReturn(area);
+        MutableShipStatsAPI stats = statsOf(playerMember);
+        StatBonus effect = stats.getDynamic().getMod("exiledSector_auraEffectPercent");
+        StatBonus area = stats.getDynamic().getMod("exiledSector_auraAreaOfEffectPercent");
 
         ChartPlayerModifiers.applyToShip(stats);
 
@@ -334,12 +268,8 @@ class ChartPlayerModifiersTest {
     void bluntedGivesShipsInYourFleetLessCriticalStrikeMultiplier() {
         ChartGenContext context = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_CRITICAL_STRIKE_MULTIPLIER_MULT, -20f)));
         ChartPlayerModifiers.set(context.fleetStatMults(), playerFleet);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        StatBonus multiplier = new StatBonus();
-        when(stats.getFleetMember()).thenReturn(playerMember);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getMod(CriticalHits.Stat.DAMAGE_BONUS.key(WeaponScope.ALL))).thenReturn(multiplier);
+        MutableShipStatsAPI stats = statsOf(playerMember);
+        StatBonus multiplier = stats.getDynamic().getMod(CriticalHits.Stat.DAMAGE_BONUS.key(WeaponScope.ALL));
 
         ChartPlayerModifiers.applyToShip(stats);
 

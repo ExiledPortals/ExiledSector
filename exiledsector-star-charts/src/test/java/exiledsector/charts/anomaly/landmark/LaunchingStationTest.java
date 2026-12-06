@@ -1,7 +1,6 @@
 package exiledsector.charts.anomaly.landmark;
 
 import com.fs.starfarer.api.EveryFrameScript;
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignClockAPI;
 import com.fs.starfarer.api.campaign.CampaignEventListener.FleetDespawnReason;
@@ -12,7 +11,6 @@ import com.fs.starfarer.api.campaign.listeners.ListenerManagerAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.procgen.themes.RemnantAssignmentAI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.AnomalyContentSite;
@@ -20,7 +18,6 @@ import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.atlas.AtlasCatalysts;
 import exiledsector.charts.content.ChartAnomalyFleets;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
@@ -29,11 +26,12 @@ import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunBound;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.compat.VariantsLibCompat;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -62,7 +60,8 @@ import static org.mockito.Mockito.when;
 
 class LaunchingStationTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private FakeChartContentEngine engine;
     private StarSystemAPI system;
     private PlanetAPI star;
@@ -70,7 +69,6 @@ class LaunchingStationTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         engine = FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing());
         system = mock(StarSystemAPI.class);
         star = mock(PlanetAPI.class);
@@ -78,14 +76,6 @@ class LaunchingStationTest {
         when(system.getCenter()).thenReturn(star);
         when(system.getId()).thenReturn(ChartIds.systemId(RUN_ID));
         doAnswer(invocation -> systemScripts.add(invocation.getArgument(0))).when(system).addScript(any());
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        ChartTables.resetAnomalies();
-        AtlasCatalysts.resetForTests();
-        mockSector.close();
     }
 
     private AnomalyContentSite site(int tier) {
@@ -260,14 +250,12 @@ class LaunchingStationTest {
         run(10);
         placed(RemnantNexusStation.INSTANCE, 10);
         NexusFleetManager manager = (NexusFleetManager) systemScripts.get(0);
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         when(settings.getFloat("unitsPerLightYear")).thenReturn(2000f);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        CampaignClockAPI clock = mock(CampaignClockAPI.class);
-        when(mockSector.sector.getClock()).thenReturn(clock);
+        CampaignClockAPI clock = game.clock();
         ListenerManagerAPI listeners = mock(ListenerManagerAPI.class);
-        when(mockSector.sector.getListenerManager()).thenReturn(listeners);
-        when(mockSector.playerFleet().getLocationInHyperspace()).thenReturn(new Vector2f());
+        when(game.sector().getListenerManager()).thenReturn(listeners);
+        when(game.playerFleet().getLocationInHyperspace()).thenReturn(new Vector2f());
 
         for (int frame = 0; frame < 10; frame++) {
             manager.advance(0.1f);

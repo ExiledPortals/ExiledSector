@@ -5,7 +5,6 @@ import exiledsector.charts.ChartTables;
 import exiledsector.charts.layout.ChartLayoutRecipe;
 import exiledsector.charts.layout.ChartLook;
 import exiledsector.charts.layout.ChartShape;
-import exiledsector.charts.layout.feature.ChartFeatures;
 import exiledsector.charts.layout.feature.RingedGiant;
 import exiledsector.charts.layout.feature.RoguePlanet;
 import exiledsector.charts.layout.sketch.ChartSketchPalette.BodyKind;
@@ -13,8 +12,6 @@ import exiledsector.charts.layout.sketch.ChartSketchPalette.StarKind;
 import exiledsector.charts.layout.sketch.ChartSystemSketch.Body;
 import exiledsector.charts.layout.sketch.ChartSystemSketch.Moon;
 import exiledsector.charts.layout.sketch.ChartSystemSketch.PlanetRing;
-import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,11 +33,6 @@ class ChartSystemSketcherFeatureTest {
     @BeforeEach
     void loadFeatures() throws Exception {
         ChartTables.loadFeatures();
-    }
-
-    @AfterEach
-    void forgetFeatures() throws Exception {
-        ChartFeatures.register(new JSONArray());
     }
 
     private static ChartLayoutRecipe featuring(String featureId) {

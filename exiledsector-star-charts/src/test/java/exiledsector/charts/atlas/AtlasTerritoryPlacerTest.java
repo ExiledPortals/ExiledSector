@@ -3,7 +3,6 @@ package exiledsector.charts.atlas;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.officer.OfficerRolls;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayDeque;
@@ -46,11 +45,6 @@ class AtlasTerritoryPlacerTest {
 
     private static AtlasGenerator generator(AtlasState state) {
         return new AtlasGenerator(SEED, rules(), AtlasUnlocks.NONE, state);
-    }
-
-    @AfterEach
-    void clearExclusions() {
-        TerritoryExclusions.useForTests(Set.of());
     }
 
     private static void grow(AtlasGenerator generator, AtlasState state, TerritoryContext context, Consumer<Set<AtlasCell>> afterEachReveal) {

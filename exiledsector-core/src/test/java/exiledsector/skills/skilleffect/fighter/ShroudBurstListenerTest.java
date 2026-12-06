@@ -10,8 +10,8 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.combat.ShipExplosionFlareVisual;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -36,25 +36,25 @@ class ShroudBurstListenerTest {
 
     private final List<Object> gridShips = new ArrayList<>();
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
     private SoundPlayerAPI sounds;
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
-        combat.shipGridOver(gridShips);
+        engine = game.engine();
+        game.combat().shipGridOver(gridShips);
         CombatEntityAPI flare = mock(CombatEntityAPI.class);
         when(flare.getLocation()).thenReturn(new Vector2f());
         when(flare.getVelocity()).thenReturn(new Vector2f());
         when(engine.addLayeredRenderingPlugin(any())).thenReturn(flare);
         sounds = mock(SoundPlayerAPI.class);
-        combat.global().when(Global::getSoundPlayer).thenReturn(sounds);
+        game.global().when(Global::getSoundPlayer).thenReturn(sounds);
         SettingsAPI settings = mock(SettingsAPI.class);
         SpriteAPI sprite = mock(SpriteAPI.class);
         when(settings.getSprite(anyString())).thenReturn(sprite);
         when(settings.getSprite(anyString(), anyString())).thenReturn(sprite);
-        combat.global().when(Global::getSettings).thenReturn(settings);
+        game.global().when(Global::getSettings).thenReturn(settings);
     }
 
     private static ShipAPI ship(int owner, float x, float collisionRadius) {
@@ -77,7 +77,7 @@ class ShroudBurstListenerTest {
         ShipAPI ally = ship(0, 50f, 20f);
         gridShips.addAll(List.of(fighter, enemy, distantEnemy, ally));
         ShroudBurstListener listener = new ShroudBurstListener(fighter,
-                CombatTestShips.withDynamic(ShroudBurstListener.DAMAGE_KEY, 80f));
+                TestShip.withDynamic(ShroudBurstListener.DAMAGE_KEY, 80f));
 
         listener.notifyAboutToTakeHullDamage(null, fighter, new Vector2f(), 50f);
         verify(engine, never()).applyDamage(any(), any(), anyFloat(), any(), anyFloat(), anyBoolean(), anyBoolean(), any());
@@ -95,7 +95,7 @@ class ShroudBurstListenerTest {
         ShipAPI fighter = ship(0, 0f, 10f);
         gridShips.add(fighter);
         ShroudBurstListener listener = new ShroudBurstListener(fighter,
-                CombatTestShips.withDynamic(ShroudBurstListener.DAMAGE_KEY, 80f));
+                TestShip.withDynamic(ShroudBurstListener.DAMAGE_KEY, 80f));
 
         listener.notifyAboutToTakeHullDamage(null, fighter, new Vector2f(), 150f);
 

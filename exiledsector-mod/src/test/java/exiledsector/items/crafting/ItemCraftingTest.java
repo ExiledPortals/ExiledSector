@@ -24,7 +24,6 @@ import exiledsector.modifiers.ModifierSlot;
 import org.mockito.Mockito;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -42,7 +41,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -63,13 +61,6 @@ class ItemCraftingTest {
                 .put(HullItemRows.row("relic_b", "crew_quarters", "FLUX_CAPACITY_MULT:4:6").put("unique", "TRUE")));
         ItemNames.registerWords(new JSONObject().put(HullItemRows.MILITARY, new JSONObject().put("style", "codename")
                 .put("first", new JSONArray(List.of("Thule"))).put("second", new JSONArray(List.of("Doctrine")))));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemCraftingCosts.clear();
-        ItemDefinitions.clear();
-        ItemNames.clear();
     }
 
     private Item common() {
@@ -352,23 +343,19 @@ class ItemCraftingTest {
     void attuningRerollsImplicitValuesWithinTheirRange() throws Exception {
         ItemDefinitions.register(new JSONArray().put(HullItemRows.row("plate", "armor_plating", "HULL_MULT:4:6", "")));
         ItemImplicits.register(new JSONArray().put(new JSONObject().put("section", "armor_plating").put("implicits", "ARMOR_PERCENT:10:20")));
-        try {
-            Item plate = store.add(ItemDefinitions.get("plate"), 3L);
-            List<RolledLine> explicitsBefore = RolledModifier.lines(plate.explicits());
+        Item plate = store.add(ItemDefinitions.get("plate"), 3L);
+        List<RolledLine> explicitsBefore = RolledModifier.lines(plate.explicits());
 
-            assertTrue(ItemCrafting.canUse(Nanoswarm.FUNDAMENTAL, plate, definition -> true));
-            for (long seed = 0; seed < 20; seed++) {
-                float before = plate.implicits().get(0).lines().get(0).magnitude();
-                assertSame(plate, ItemCrafting.rerollFundamentals(plate, new Random(seed)));
-                float after = plate.implicits().get(0).lines().get(0).magnitude();
-                assertNotEquals(before, after);
-                assertTrue(after >= 10f && after <= 20f);
-            }
-            assertEquals(explicitsBefore, RolledModifier.lines(plate.explicits()));
-            assertFalse(ItemCrafting.canUse(Nanoswarm.FUNDAMENTAL, common(), definition -> true));
-        } finally {
-            ItemImplicits.clear();
+        assertTrue(ItemCrafting.canUse(Nanoswarm.FUNDAMENTAL, plate, definition -> true));
+        for (long seed = 0; seed < 20; seed++) {
+            float before = plate.implicits().get(0).lines().get(0).magnitude();
+            assertSame(plate, ItemCrafting.rerollFundamentals(plate, new Random(seed)));
+            float after = plate.implicits().get(0).lines().get(0).magnitude();
+            assertNotEquals(before, after);
+            assertTrue(after >= 10f && after <= 20f);
         }
+        assertEquals(explicitsBefore, RolledModifier.lines(plate.explicits()));
+        assertFalse(ItemCrafting.canUse(Nanoswarm.FUNDAMENTAL, common(), definition -> true));
     }
 
     @Test

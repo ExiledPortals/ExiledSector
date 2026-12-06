@@ -2,14 +2,13 @@ package exiledsector.skills.skilleffect.movement;
 
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class TimeflowAtTopSpeedTest {
@@ -19,10 +18,9 @@ class TimeflowAtTopSpeedTest {
     }
 
     private static ShipAPI ship(float unboostedTopSpeed, float boostedTopSpeed, float speed) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
+        ShipAPI ship = TestShip.ship().velocity(speed, 0f).build();
         when(ship.getMaxSpeedWithoutBoost()).thenReturn(unboostedTopSpeed);
         when(ship.getMaxSpeed()).thenReturn(boostedTopSpeed);
-        when(ship.getVelocity()).thenReturn(new Vector2f(speed, 0f));
         return ship;
     }
 
@@ -50,7 +48,7 @@ class TimeflowAtTopSpeedTest {
         MovementSkillEffect.TIMEFLOW_AT_TOP_SPEED_PERCENT.advanceInCombat(cruising, "frame", 4f);
         MovementSkillEffect.TIMEFLOW_AT_TOP_SPEED_PERCENT.advanceInCombat(turning, "frame", 4f);
 
-        verify(cruisingTime).modifyPercent("frame", 4f);
-        verify(turningTime).modifyPercent("frame", 0f);
+        assertEquals(4f, cruisingTime.getPercentStatMod("frame").getValue(), 1e-4f);
+        assertNull(turningTime.getPercentStatMod("frame"));
     }
 }

@@ -1,7 +1,6 @@
 package exiledsector.items.modifier;
 
 import exiledsector.items.ItemKind;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -18,11 +17,6 @@ class ModifierSourcesTest {
 
     private static final String MODIFIER = "TIMEFLOW_PERCENT_TEST";
     private static final String OWNER = "biome:test";
-
-    @AfterEach
-    void clear() {
-        ModifierSources.clear();
-    }
 
     @Test
     void aReservationKeepsItsOwnerAndJoinsThePartsItsOwnerAdds() {

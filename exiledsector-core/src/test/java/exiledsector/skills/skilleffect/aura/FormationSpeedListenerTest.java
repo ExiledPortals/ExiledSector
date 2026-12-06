@@ -1,7 +1,7 @@
 package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -25,11 +25,11 @@ class FormationSpeedListenerTest {
 
     private final List<Object> gridShips = new ArrayList<>();
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     @BeforeEach
     void setUp() {
-        combat.shipGridOver(gridShips);
+        game.combat().shipGridOver(gridShips);
     }
 
     private static ShipAPI ship(String id, int owner, float x) {

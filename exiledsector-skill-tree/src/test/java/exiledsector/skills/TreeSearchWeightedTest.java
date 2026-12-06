@@ -1,7 +1,6 @@
 package exiledsector.skills;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 import java.util.Set;
@@ -10,7 +9,6 @@ import static exiledsector.skills.TestTrees.small;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class TreeSearchWeightedTest {
 
     private static final double TOLERANCE = 1e-9;

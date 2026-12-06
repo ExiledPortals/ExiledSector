@@ -1,9 +1,7 @@
 package exiledsector.charts.run;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
@@ -19,12 +17,14 @@ import com.fs.starfarer.api.fleet.RepairTrackerAPI;
 import com.fs.starfarer.api.impl.campaign.abilities.FractureJumpAbility;
 import com.fs.starfarer.api.impl.campaign.ids.Abilities;
 import com.fs.starfarer.api.loading.AbilitySpecAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.generation.ChartSystemFactory;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.ArgumentCaptor;
 
@@ -52,7 +52,8 @@ class ChartTransverseJumpTest {
     private static final String RUN_ID = "abc";
     private static final float FUEL_COST = 7f;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private SectorAPI sector;
     private CampaignFleetAPI playerFleet;
     private StarSystemAPI chartSystem;
@@ -63,12 +64,10 @@ class ChartTransverseJumpTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        sector = mockSector.sector;
-        playerFleet = mockSector.playerFleet();
-        cargo = mockSector.cargo();
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        sector = game.sector();
+        playerFleet = game.playerFleet();
+        cargo = game.cargo();
+        SettingsAPI settings = game.settings();
         when(settings.getAbilitySpec(Abilities.TRANSVERSE_JUMP)).thenReturn(mock(AbilitySpecAPI.class));
         chartSystem = mock(StarSystemAPI.class);
         hyperspace = mock(LocationAPI.class);
@@ -76,22 +75,14 @@ class ChartTransverseJumpTest {
         when(sector.getStarSystem(ChartIds.systemId(RUN_ID))).thenReturn(chartSystem);
         when(sector.getStarSystems()).thenReturn(List.of(chartSystem));
         when(sector.getHyperspace()).thenReturn(hyperspace);
-        when(sector.getCampaignUI()).thenReturn(mock(CampaignUIAPI.class));
+        game.campaignUI();
         when(playerFleet.getAbilities()).thenReturn(abilities);
         when(playerFleet.getAbility(anyString())).thenAnswer(call -> abilities.get(call.<String>getArgument(0)));
         when(playerFleet.getMemoryWithoutUpdate()).thenReturn(mock(MemoryAPI.class));
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        repairs = mock(RepairTrackerAPI.class);
-        when(member.getDeployCost()).thenReturn(0.5f);
-        when(member.getRepairTracker()).thenReturn(repairs);
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(fleetData.getMembersListCopy()).thenReturn(List.of(member));
+        FleetMemberAPI member = TestMember.member().deployCost(0.5f).build();
+        repairs = member.getRepairTracker();
+        FleetDataAPI fleetData = TestFleet.of(member).getFleetData();
         when(playerFleet.getFleetData()).thenReturn(fleetData);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     private ChartRun runWithOpenOuterWormhole() {

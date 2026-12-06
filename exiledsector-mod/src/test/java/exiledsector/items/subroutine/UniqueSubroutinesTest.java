@@ -19,7 +19,6 @@ import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.drop.DroppableDefinitions;
 import exiledsector.items.drop.ItemChances;
-import exiledsector.items.drop.NpcItems;
 import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.hull.HullItem;
@@ -32,7 +31,6 @@ import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -67,14 +65,6 @@ class UniqueSubroutinesTest {
         SalvageSiteDrops.register(new JSONArray()
                 .put(new JSONObject().put("site", "station").put("chances", "0").put("subroutineUniqueChance", "1"))
                 .put(new JSONObject().put("site", "elsewhere").put("chances", "0").put("subroutineUniqueChance", "1")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        SalvageSiteDrops.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-        NpcItems.clearCache();
     }
 
     private static void registerModifiers(String topSpeedLine) throws JSONException {

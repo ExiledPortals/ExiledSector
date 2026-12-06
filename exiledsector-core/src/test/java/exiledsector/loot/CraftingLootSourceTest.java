@@ -1,18 +1,17 @@
 package exiledsector.loot;
 
-import exiledsector.MockSector;
 import exiledsector.ProjectFiles;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.drop.CraftingDrops;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.skills.skilleffect.logistics.FoundItemQuantity;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -30,13 +29,11 @@ class CraftingLootSourceTest {
     private static final String AUGMENTATION = Nanoswarm.AUGMENTATION.itemId();
     private static final String BEAM_INHIBITOR = CraftingInhibitor.BEAM.itemId();
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() throws Exception {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-        mockSector = new MockSector();
         BattleLootRates.register(new JSONArray()
                 .put(new JSONObject().put("drop", BattleLootRates.CRAFTING_ITEM_RATE).put("per_100_dp", "1").put("curve", "linear")
                         .put("difficulty_scaling", "0"))
@@ -46,14 +43,6 @@ class CraftingLootSourceTest {
         CraftingDrops.register(new JSONArray()
                 .put(new JSONObject().put("item", AUGMENTATION).put("weight", "1").put("chart_only", "false"))
                 .put(new JSONObject().put("item", BEAM_INHIBITOR).put("weight", "50").put("chart_only", "true")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        BattleLootRates.clear();
-        CraftingDrops.clear();
-        mockSector.close();
-        lunaSettingsMock.close();
     }
 
     @Test

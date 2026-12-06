@@ -1,14 +1,13 @@
 package exiledsector.ui;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
-import exiledsector.MockSector;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.awt.Color;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -30,24 +29,17 @@ class RefitScreenExitTest {
 
     private static final String MESSAGE = "Wormhole opened.";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private CampaignUIAPI campaignUi;
     private final AtomicBoolean panelGone = new AtomicBoolean();
     private final AtomicInteger coreDismissals = new AtomicInteger();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        campaignUi = mock(CampaignUIAPI.class);
-        when(mockSector.sector.getCampaignUI()).thenReturn(campaignUi);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getColor(anyString())).thenReturn(Color.GREEN);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
+        campaignUi = game.campaignUI();
+        when(game.settings().getColor(anyString())).thenReturn(Color.GREEN);
     }
 
     private RefitScreenExit exit(InteractionDialogAPI hostDialog, boolean dismissWorks) {
@@ -167,7 +159,7 @@ class RefitScreenExitTest {
 
     @Test
     void leavingOutsideTheCampaignDoesNothing() {
-        mockSector.global.when(Global::getSector).thenReturn(null);
+        game.global().when(Global::getSector).thenReturn(null);
 
         RefitScreenExit.leave(null, MESSAGE);
 

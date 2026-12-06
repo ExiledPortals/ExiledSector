@@ -1,11 +1,8 @@
 package exiledsector.effects;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
@@ -13,17 +10,10 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.VariantSource;
-import exiledsector.MockSector;
-import exiledsector.MockShips;
 import exiledsector.compat.SecondInCommandCompat;
-import exiledsector.skills.SkillTypeEffect;
-import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
-import exiledsector.items.drop.NpcItems;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.anchor.WormholeAnchorLinks;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.AnchorLinks;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.PhantomHullModStatus;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
@@ -32,22 +22,21 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
-import exiledsector.skills.SkillType;
-import exiledsector.skills.layout.SkillNodeDecoration;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.progression.ShipLevelConfig;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestHullSpec;
+import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.InOrder;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -61,9 +50,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doAnswer;
@@ -73,63 +60,36 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ShipTreeSyncTest {
 
     private static final String MILITARIZED_SUBSYSTEMS = "militarized_subsystems";
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private SettingsAPI settings;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private FleetDataAPI fleetData;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-
-        CampaignFleetAPI playerFleet = mockSector.playerFleet();
-        fleetData = mock(FleetDataAPI.class);
-        when(playerFleet.getFleetData()).thenReturn(fleetData);
+        CampaignFleetAPI playerFleet = game.playerFleet();
+        fleetData = game.playerFleetData();
         MutableFleetStatsAPI fleetStats = mock(MutableFleetStatsAPI.class);
         when(playerFleet.getStats()).thenReturn(fleetStats);
-        StatBonus detectedRangeMod = mock(StatBonus.class);
-        when(fleetStats.getDetectedRangeMod()).thenReturn(detectedRangeMod);
+        when(fleetStats.getDetectedRangeMod()).thenReturn(mock(StatBonus.class));
         when(playerFleet.isTransponderOn()).thenReturn(true);
-
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getInt(anyString(), anyString())).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getFloat(anyString(), anyString())).thenReturn(null);
-        settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        game.settings();
         when(fleetData.getMembersListCopy()).thenReturn(List.of());
-
-        ShipTreeSync.takePlayerFleetSyncRequest();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        lunaSettingsMock.close();
-        SkillTreeSetting.setEnabledForTests(SkillTreeSetting.DEFAULT_ENABLED);
-        PhantomHullModStatus.clear();
-        AnchorLinks.install(null);
-        WormholeAnchorDefinitions.clear();
-        NpcItems.clearCache();
     }
 
     static FleetMemberAPI mockMember(String id, boolean hasHullMod) {
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(variant.hasHullMod(SkillTreeHullMod.ID)).thenReturn(hasHullMod);
         when(variant.getSource()).thenReturn(VariantSource.REFIT);
-        FleetMemberAPI member = MockShips.member(id).hullSize(HullSize.FRIGATE).variant(variant).build();
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(member.getStats()).thenReturn(stats);
-        when(stats.getFleetMember()).thenReturn(member);
-        return member;
+        return TestMember.member(id).hullSpec(TestHullSpec.of(HullSize.FRIGATE)).variant(variant).build();
     }
 
     private CampaignFleetAPI playerFleet() {
-        return mockSector.playerFleet();
+        return game.playerFleet();
     }
 
     @Test
@@ -277,21 +237,15 @@ class ShipTreeSyncTest {
 
     @Test
     void leavesApplyingEffectsToTheEnginesStatsRebuild() {
-        SkillType hullType = new SkillType.Builder("hull", "Hull", "graphics/hullmods/reinforced_bulkheads.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
-                .build();
-        SkillNode hullNode = new SkillNode("hull_1", hullType, List.of(), 0f, 0f);
-        SkillTree.register(hullNode);
+        SkillNode hullNode = TestTrees.node("hull_1", TestTrees.typeWithEffect("hull", "Hull", SkillTier.SMALL, DefenseSkillEffect.HULL_PERCENT, 10f));
 
         FleetMemberAPI member = mockMember("ship-a", true);
         ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), hullNode, 1);
-        StatBonus hullBonus = mock(StatBonus.class);
-        when(member.getStats().getHullBonus()).thenReturn(hullBonus);
         when(fleetData.getMembersListCopy()).thenReturn(List.of(member));
 
         ShipTreeSync.fleetChanged(playerFleet());
 
-        verify(hullBonus, never()).modifyPercent(anyString(), anyFloat());
+        assertTrue(member.getStats().getHullBonus().getPercentBonuses().isEmpty());
     }
 
     @Test
@@ -314,17 +268,14 @@ class ShipTreeSyncTest {
     }
 
     private static void registerNpcTreeNodes() {
-        SkillTree.register(new SkillNode("root_1", new SkillType.Builder("root", "Root", "a.png", SkillTier.ROOT).build(),
-                List.of(), 0f, 0f));
-        SkillTree.register(new SkillNode("a_1", new SkillType.Builder("a", "A", "a.png", SkillTier.SMALL).build(),
-                List.of("root_1"), 0f, 0f));
+        TestTrees.root("root_1", "Root");
+        TestTrees.small("a_1", "root_1");
     }
 
     private static void registerChain(String... nodeIds) {
         String previous = "a_1";
         for (String nodeId : nodeIds) {
-            SkillTree.register(new SkillNode(nodeId, new SkillType.Builder(nodeId, nodeId, "a.png", SkillTier.SMALL).build(),
-                    List.of(previous), 0f, 0f));
+            TestTrees.small(nodeId, previous);
             previous = nodeId;
         }
     }
@@ -364,7 +315,7 @@ class ShipTreeSyncTest {
     @Test
     void theRecoverySettingDecidesForUntaggedShipsAndAKeepTagOverridesIt() {
         registerNpcTreeNodes();
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), eq(NpcTreeConfig.RECOVERED_START_BLANK_FIELD_ID))).thenReturn(true);
+        game.luna().set(NpcTreeConfig.RECOVERED_START_BLANK_FIELD_ID, true);
         FleetMemberAPI untagged = recoveredNpc("untagged", new HashSet<>(Set.of(SkillTreeHullMod.ID)),
                 new ArrayList<>(List.of("exiledSector_npcTree|generated|1|root_1,a_1")));
         FleetMemberAPI kept = recoveredNpc("kept", new HashSet<>(Set.of(SkillTreeHullMod.ID)),
@@ -398,12 +349,9 @@ class ShipTreeSyncTest {
 
     private void registerHegemonyVolume() throws Exception {
         registerNpcTreeNodes();
-        SkillTree.register(new SkillNode("socket_1", new SkillType.Builder("socket", "Socket", "a.png", SkillTier.SOCKET).build(),
-                List.of("a_1"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core")));
-        SkillTree.register(new SkillNode("gate_far", new SkillType.Builder("wormhole_exit", "Exit", "a.png", SkillTier.WORMHOLE_EXIT).build(),
-                List.of("pride"), 0f, 0f, SkillNodeDecoration.NONE, List.of("hegemony")));
-        SkillTree.register(new SkillNode("pride", new SkillType.Builder("pride", "Pride", "a.png", SkillTier.NOTABLE).build(),
-                List.of("gate_far"), 0f, 0f, SkillNodeDecoration.NONE, List.of("hegemony")));
+        TestTrees.taggedNode("socket_1", SkillTier.SOCKET, "core", "a_1");
+        TestTrees.taggedNode("gate_far", SkillTier.WORMHOLE_EXIT, "hegemony", "pride");
+        TestTrees.taggedNode("pride", SkillTier.NOTABLE, "hegemony", "gate_far");
         WormholeAnchorDefinitions.register(new JSONArray().put(new JSONObject().put("id", "wormhole_anchor_hegemony")
                 .put("volume", "hegemony").put("exit_node", "gate_far").put("name", "Hegemony Anchor")
                 .put("icon", "graphics/exiledSector/tree/base/nav_relay.png").put("rarity", "10").put("description", "Opens a wormhole.")));
@@ -580,13 +528,9 @@ class ShipTreeSyncTest {
     }
 
     private static SkillNode registerMilitarizedNode() {
-        SkillType militarizedType = new SkillType.Builder(MILITARIZED_SUBSYSTEMS, "Militarized Subsystems", "a.png", SkillTier.NOTABLE)
-                .phantomHullModIds(List.of(MILITARIZED_SUBSYSTEMS))
-                .build();
         PhantomHullModStatus.markActive(MILITARIZED_SUBSYSTEMS);
-        SkillNode militarizedNode = new SkillNode("militarized_subsystems_1", militarizedType, List.of(), 0f, 0f);
-        SkillTree.register(militarizedNode);
-        return militarizedNode;
+        return TestTrees.node("militarized_subsystems_1", TestTrees.type(MILITARIZED_SUBSYSTEMS, "Militarized Subsystems", SkillTier.NOTABLE)
+                .phantomHullModIds(List.of(MILITARIZED_SUBSYSTEMS)).build());
     }
 
     private static void demoteTreeInstalledMilitarizedSubsystems(ShipVariantAPI variant) {
@@ -614,7 +558,7 @@ class ShipTreeSyncTest {
     @Test
     void syncingAVariantPlacesTheShipTagTheReserveAndThePhantomsInOnePass() {
         ShipTrees.allocate(ShipSkillDataManager.get("ship"), registerMilitarizedNode(), 1);
-        when(settings.getHullModSpec(startsWith("exiledSector_opReserve_"))).thenReturn(mock(HullModSpecAPI.class));
+        when(game.settings().getHullModSpec(startsWith("exiledSector_opReserve_"))).thenReturn(mock(HullModSpecAPI.class));
         FleetMemberAPI member = mockMember("ship", true);
         ShipVariantAPI variant = member.getVariant();
 
@@ -738,9 +682,8 @@ class ShipTreeSyncTest {
     }
 
     private static SkillNode hideNodeThenReturnItsVolume(String shipId) {
-        SkillNode root = new SkillNode("root_1", new SkillType.Builder("root", "Root", "a.png", SkillTier.ROOT).build(), List.of(), 0f, 0f);
-        SkillNode hidden = new SkillNode("hidden_1", new SkillType.Builder("hidden", "Hidden", "a.png", SkillTier.SMALL).build(),
-                List.of("root_1"), 0f, 0f);
+        SkillNode root = TestTrees.unregistered("root_1", TestTrees.type("root", "Root", SkillTier.ROOT).build());
+        SkillNode hidden = TestTrees.unregistered("hidden_1", TestTrees.type("hidden", "Hidden", SkillTier.SMALL).build(), "root_1");
         ShipSkillData shipData = ShipSkillDataManager.get(shipId);
         ShipTrees.chooseStartingRoot(shipData, root);
         ShipTrees.allocate(shipData, hidden, 1);
@@ -830,7 +773,7 @@ class ShipTreeSyncTest {
 
     @Test
     void theFloorIsTheConfiguredPercentageOfThePlayersLevel() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt(anyString(), eq(ShipLevelConfig.LEVEL_FLOOR_PERCENT_FIELD_ID))).thenReturn(50);
+        game.luna().set(ShipLevelConfig.LEVEL_FLOOR_PERCENT_FIELD_ID, 50);
         playerLevel(15);
 
         assertEquals(7, ShipTreeSync.currentLevelFloor());
@@ -854,6 +797,6 @@ class ShipTreeSyncTest {
     private void playerLevel(int level) {
         MutableCharacterStatsAPI playerStats = mock(MutableCharacterStatsAPI.class);
         when(playerStats.getLevel()).thenReturn(level);
-        when(mockSector.sector.getPlayerStats()).thenReturn(playerStats);
+        when(game.sector().getPlayerStats()).thenReturn(playerStats);
     }
 }

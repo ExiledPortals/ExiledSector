@@ -7,10 +7,10 @@ import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.rules.MemKeys;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.MockSector;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.Map;
 
@@ -21,22 +21,16 @@ import static org.mockito.Mockito.when;
 
 class BaseDialogPluginTest {
 
-    private final MemoryAPI globalMemory = mock(MemoryAPI.class);
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private final MemoryAPI playerMemory = mock(MemoryAPI.class);
-    private MockSector mockSector;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(globalMemory);
         CharacterDataAPI characterData = mock(CharacterDataAPI.class);
         when(characterData.getMemoryWithoutUpdate()).thenReturn(playerMemory);
-        when(mockSector.sector.getCharacterData()).thenReturn(characterData);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
+        when(game.sector().getCharacterData()).thenReturn(characterData);
     }
 
     @Test
@@ -53,7 +47,7 @@ class BaseDialogPluginTest {
 
         assertSame(targetMemory, memoryMap.get(MemKeys.LOCAL));
         assertSame(factionMemory, memoryMap.get(MemKeys.FACTION));
-        assertSame(globalMemory, memoryMap.get(MemKeys.GLOBAL));
+        assertSame(game.memory(), memoryMap.get(MemKeys.GLOBAL));
         assertSame(playerMemory, memoryMap.get(MemKeys.PLAYER));
     }
 

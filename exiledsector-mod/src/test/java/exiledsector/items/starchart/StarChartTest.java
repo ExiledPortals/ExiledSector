@@ -47,7 +47,6 @@ import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.ScaleContext;
 import exiledsector.modifiers.TierRange;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -83,15 +82,6 @@ class StarChartTest {
         ItemFixtures.registerShippedItems();
         ItemImplicits.register(HullItemRows.shippedRows(ItemImplicits.dataPath()));
         StarChartFixtures.registerShipped();
-    }
-
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.clear();
-        ChartPrefixRewards.resetForTests();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-        ItemImplicits.clear();
     }
 
     private static Set<String> modifierIds(Item item) {
@@ -273,24 +263,20 @@ class StarChartTest {
     @Test
     void theExpandedViewListsAGrantedNodesFullDescriptionUnderItsLineFromThePlayersSide() throws Exception {
         RealSkillData.load();
-        try {
-            StarChart chart = StarChartFixtures.chart(SINGLE, 8L, 3);
-            chart.replaceExplicits(List.of(new RolledModifier("CHART_ENEMY_HULLBREACHER_ROUNDS", ModifierSlot.PREFIX,
-                    List.of(new RolledLine("CHART_ENEMY_HULLBREACHER_ROUNDS", 1f)))));
+        StarChart chart = StarChartFixtures.chart(SINGLE, 8L, 3);
+        chart.replaceExplicits(List.of(new RolledModifier("CHART_ENEMY_HULLBREACHER_ROUNDS", ModifierSlot.PREFIX,
+                List.of(new RolledLine("CHART_ENEMY_HULLBREACHER_ROUNDS", 1f)))));
 
-            List<StyledText> collapsed = chart.effectLines(false);
-            List<StyledText> expanded = chart.effectLines(true);
+        List<StyledText> collapsed = chart.effectLines(false);
+        List<StyledText> expanded = chart.effectLines(true);
 
-            assertEquals(1, collapsed.size());
-            StyledText hullbreacherTagLine = ThemeTagLine.of(ItemModifiers.get("CHART_ENEMY_HULLBREACHER_ROUNDS").tags());
-            assertEquals("Prefix - " + hullbreacherTagLine.plain(), expanded.get(0).plain());
-            assertEquals(collapsed.get(0).plain(), expanded.get(1).plain());
-            assertTrue(expanded.size() > 3, expanded.toString());
-            assertTrue(expanded.get(2).spans().stream().anyMatch(span -> span.style() == Style.BAD), expanded.get(2).toMarkup());
-            assertTrue(expanded.get(expanded.size() - 1).plain().endsWith(SkillTree.get("hullbreacher_rounds_1").getType().getFlavourText()));
-        } finally {
-            RealSkillData.clear();
-        }
+        assertEquals(1, collapsed.size());
+        StyledText hullbreacherTagLine = ThemeTagLine.of(ItemModifiers.get("CHART_ENEMY_HULLBREACHER_ROUNDS").tags());
+        assertEquals("Prefix - " + hullbreacherTagLine.plain(), expanded.get(0).plain());
+        assertEquals(collapsed.get(0).plain(), expanded.get(1).plain());
+        assertTrue(expanded.size() > 3, expanded.toString());
+        assertTrue(expanded.get(2).spans().stream().anyMatch(span -> span.style() == Style.BAD), expanded.get(2).toMarkup());
+        assertTrue(expanded.get(expanded.size() - 1).plain().endsWith(SkillTree.get("hullbreacher_rounds_1").getType().getFlavourText()));
     }
 
     @Test
@@ -305,37 +291,29 @@ class StarChartTest {
     @Test
     void everyNodeOrAuraGrantingLineNamesARealNodeOrHullItem() throws Exception {
         RealSkillData.load();
-        try {
-            assertEquals(List.of("Molina's Discipline", "Andrada's Anger", "Kanta's Wrath", "Cotton's Hatred", "Coureuse's Clarity",
-                    "Daud's Determination", "Ibrahim's Vitality", "Rao's Haste", "Sun's Grace", "Networked Fire Control",
-                    "Prismatic Cascade Emitter", "Cohesion Field Emitter", "Lion's Gaze", "Refracting Projectiles", "Hullbreacher Rounds", "Freebooter's Charge", "Rise From the Ashes",
-                    "XIV Torpedo Doctrine", "Shared Fate", "TriPad Backdoor", "Terrifying Presence", "Disintegration", "Knight's Charge",
-                    "Critical Point Refit", "Phase-Entangled Wings", "Ludd's Light", "At Any Cost"), List.of(ChartModifier.values()).stream()
-                    .map(ChartModifier::detailTitle).filter(title -> title != null).toList());
-        } finally {
-            RealSkillData.clear();
-        }
+        assertEquals(List.of("Molina's Discipline", "Andrada's Anger", "Kanta's Wrath", "Cotton's Hatred", "Coureuse's Clarity",
+                "Daud's Determination", "Ibrahim's Vitality", "Rao's Haste", "Sun's Grace", "Networked Fire Control",
+                "Prismatic Cascade Emitter", "Cohesion Field Emitter", "Lion's Gaze", "Refracting Projectiles", "Hullbreacher Rounds", "Freebooter's Charge", "Rise From the Ashes",
+                "XIV Torpedo Doctrine", "Shared Fate", "TriPad Backdoor", "Terrifying Presence", "Disintegration", "Knight's Charge",
+                "Critical Point Refit", "Phase-Entangled Wings", "Ludd's Light", "At Any Cost"), List.of(ChartModifier.values()).stream()
+                .map(ChartModifier::detailTitle).filter(title -> title != null).toList());
     }
 
     @Test
     void aGrantedNodesSlottedLineCarriesItsDetailsForATooltipInsteadOfInlineLines() throws Exception {
         RealSkillData.load();
-        try {
-            StarChart chart = StarChartFixtures.chart(SINGLE, 8L, 3);
-            chart.replaceExplicits(List.of(new RolledModifier("CHART_ENEMY_HULLBREACHER_ROUNDS", ModifierSlot.PREFIX,
-                    List.of(new RolledLine("CHART_ENEMY_HULLBREACHER_ROUNDS", 1f)))));
+        StarChart chart = StarChartFixtures.chart(SINGLE, 8L, 3);
+        chart.replaceExplicits(List.of(new RolledModifier("CHART_ENEMY_HULLBREACHER_ROUNDS", ModifierSlot.PREFIX,
+                List.of(new RolledLine("CHART_ENEMY_HULLBREACHER_ROUNDS", 1f)))));
 
-            List<SlottedLine> lines = chart.slottedEffectLines(false, null);
+        List<SlottedLine> lines = chart.slottedEffectLines(false, null);
 
-            assertEquals(chart.effectLines(false), lines.stream().map(SlottedLine::text).toList());
-            assertEquals(SkillTree.get("hullbreacher_rounds_1").getDisplayName(), lines.get(0).detailTitle());
-            List<SlottedLine> expandedLines = chart.slottedEffectLines(true, null);
-            assertEquals(chart.effectLines(true).size() - 2, lines.get(0).details().size());
-            assertEquals(2, expandedLines.size());
-            assertEquals(ThemeTagLine.of(ItemModifiers.get("CHART_ENEMY_HULLBREACHER_ROUNDS").tags()).plain(), expandedLines.get(0).captionTags().plain());
-        } finally {
-            RealSkillData.clear();
-        }
+        assertEquals(chart.effectLines(false), lines.stream().map(SlottedLine::text).toList());
+        assertEquals(SkillTree.get("hullbreacher_rounds_1").getDisplayName(), lines.get(0).detailTitle());
+        List<SlottedLine> expandedLines = chart.slottedEffectLines(true, null);
+        assertEquals(chart.effectLines(true).size() - 2, lines.get(0).details().size());
+        assertEquals(2, expandedLines.size());
+        assertEquals(ThemeTagLine.of(ItemModifiers.get("CHART_ENEMY_HULLBREACHER_ROUNDS").tags()).plain(), expandedLines.get(0).captionTags().plain());
     }
 
     @Test

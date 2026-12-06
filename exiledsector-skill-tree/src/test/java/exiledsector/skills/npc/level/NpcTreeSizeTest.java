@@ -1,12 +1,8 @@
 package exiledsector.skills.npc.level;
 
-import exiledsector.ExiledSector;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 import java.util.Random;
@@ -16,17 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcTreeSizeTest {
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-
-    @BeforeEach
-    void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaSettingsMock.close();
-    }
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @Test
     void theDefaultsAreEightyToOneHundredAndTwentyPercent() {
@@ -59,16 +46,14 @@ class NpcTreeSizeTest {
 
     @Test
     void aMinimumSetAboveTheMaximumIsSwapped() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, NpcTreeSize.MIN_PERCENT_FIELD_ID)).thenReturn(150);
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, NpcTreeSize.MAX_PERCENT_FIELD_ID)).thenReturn(90);
+        game.luna().set(NpcTreeSize.MIN_PERCENT_FIELD_ID, 150).set(NpcTreeSize.MAX_PERCENT_FIELD_ID, 90);
 
         assertEquals(new NpcTreeSize.PercentRange(90, 150), NpcTreeSize.percentRange());
     }
 
     @Test
     void percentagesOutsideTheAllowedRangeAreClamped() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, NpcTreeSize.MIN_PERCENT_FIELD_ID)).thenReturn(-20);
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, NpcTreeSize.MAX_PERCENT_FIELD_ID)).thenReturn(900);
+        game.luna().set(NpcTreeSize.MIN_PERCENT_FIELD_ID, -20).set(NpcTreeSize.MAX_PERCENT_FIELD_ID, 900);
 
         assertEquals(new NpcTreeSize.PercentRange(NpcTreeSize.LOWEST_PERCENT, NpcTreeSize.HIGHEST_PERCENT), NpcTreeSize.percentRange());
     }

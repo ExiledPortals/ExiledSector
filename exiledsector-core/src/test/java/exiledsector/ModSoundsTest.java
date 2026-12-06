@@ -2,13 +2,11 @@ package exiledsector;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SoundPlayerAPI;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -23,20 +21,14 @@ import static org.mockito.Mockito.verify;
 
 class ModSoundsTest {
 
-    private MockedStatic<Global> globalMock;
-    private SoundPlayerAPI player;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
+    private final SoundPlayerAPI player = mock(SoundPlayerAPI.class);
 
     @BeforeEach
     void setUp() {
-        player = mock(SoundPlayerAPI.class);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSoundPlayer).thenReturn(player);
-    }
-
-    @AfterEach
-    void tearDown() {
-        globalMock.close();
-        ModSounds.setEnabledForTests(ModSounds.DEFAULT_ENABLED);
+        game.global().when(Global::getSoundPlayer).thenReturn(player);
     }
 
     @Test
@@ -66,7 +58,7 @@ class ModSoundsTest {
 
     @Test
     void nothingPlaysWithoutASoundPlayer() {
-        globalMock.when(Global::getSoundPlayer).thenReturn(null);
+        game.global().when(Global::getSoundPlayer).thenReturn(null);
 
         ModSounds.playUi("ui_button_pressed");
         ModSounds.playAt("fighter_takeoff", 1f, new Vector2f(), new Vector2f());
@@ -76,14 +68,12 @@ class ModSoundsTest {
 
     @Test
     void reloadingReadsTheLunaLibSwitchAndFallsBackToOnWhenItIsUnset() {
-        try (MockedStatic<LunaSettings> lunaSettingsMock = Mockito.mockStatic(LunaSettings.class)) {
-            lunaSettingsMock.when(() -> LunaSettings.getBoolean(ExiledSector.MOD_ID, ModSounds.ENABLED_FIELD_ID)).thenReturn(false);
-            ModSounds.reloadSettings();
-            assertFalse(ModSounds.enabled());
+        game.luna().set(ModSounds.ENABLED_FIELD_ID, false);
+        ModSounds.reloadSettings();
+        assertFalse(ModSounds.enabled());
 
-            lunaSettingsMock.when(() -> LunaSettings.getBoolean(ExiledSector.MOD_ID, ModSounds.ENABLED_FIELD_ID)).thenReturn(null);
-            ModSounds.reloadSettings();
-            assertTrue(ModSounds.enabled());
-        }
+        game.luna().set(ModSounds.ENABLED_FIELD_ID, null);
+        ModSounds.reloadSettings();
+        assertTrue(ModSounds.enabled());
     }
 }

@@ -6,7 +6,6 @@ import exiledsector.items.crafting.ForgeOperation;
 import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -20,11 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ForgeProgramsTest {
-
-    @AfterEach
-    void tearDown() {
-        ForgePrograms.resetForTests();
-    }
 
     static void registerShipped() throws Exception {
         String csv = Files.readString(ProjectFiles.projectRoot().resolve(ForgePrograms.PATH), StandardCharsets.UTF_8).replace("\r\n", "\n");

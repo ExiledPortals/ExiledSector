@@ -4,7 +4,6 @@ import com.fs.starfarer.api.campaign.SpecialItemData;
 import exiledsector.skills.ShipSkillData;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -21,15 +20,8 @@ class RetiredItemDefinitionsTest {
     private static final String RETIRED = "retired_cell";
     private static final String CURRENT = "current_cell";
 
-    @AfterEach
-    void clear() {
-        ItemDefinitions.clear();
-        RetiredItemDefinitions.clear();
-    }
-
     private static ItemDefinition definition(String id) {
-        return new ItemDefinition(id, ItemKind.BRIDGE, id, ItemDefinition.FALLBACK_ICON, 1f, false, "", List.of(), List.of(), "", null, null,
-                List.of(), ItemDefinition.NO_SOCKET_LIMIT);
+        return TestItemDefinition.definition(id, ItemKind.BRIDGE).build();
     }
 
     private static ShipSkillData shipHolding(String socketedItemId, String sectionItemId) {

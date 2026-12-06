@@ -1,11 +1,9 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.DamageAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -14,26 +12,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class CrewedShipDamageListenerTest {
 
     private static ShipAPI ship(String id, int owner, boolean automated) {
-        ShipAPI ship = CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id(id).owner(owner).build();
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(ship.getVariant()).thenReturn(variant);
-        when(variant.hasHullMod(HullMods.AUTOMATED)).thenReturn(automated);
-        return ship;
+        TestShip ship = TestShip.ship(id).owner(owner);
+        if (automated) {
+            ship.mods(HullMods.AUTOMATED);
+        }
+        return ship.build();
     }
 
     private static CrewedShipDamageListener listener(float percent) {
-        ShipAPI owner = ship("remnant", 0, true);
-        when(owner.getMutableStats().getDynamic().getValue(CrewedShipDamageListener.DAMAGE_PERCENT_KEY, 0f)).thenReturn(percent);
-        return new CrewedShipDamageListener(owner);
+        return new CrewedShipDamageListener(TestShip.ship("remnant").mods(HullMods.AUTOMATED)
+                .dynamic(CrewedShipDamageListener.DAMAGE_PERCENT_KEY, percent).build());
     }
 
     @Test

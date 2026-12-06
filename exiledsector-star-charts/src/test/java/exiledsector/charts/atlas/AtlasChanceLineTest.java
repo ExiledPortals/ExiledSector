@@ -3,7 +3,6 @@ package exiledsector.charts.atlas;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.DenseNebula;
 import exiledsector.charts.anomaly.MagneticStorm;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -15,12 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class AtlasChanceLineTest {
 
     private static final float TOLERANCE = 0.0001f;
-
-    @AfterEach
-    void tearDown() {
-        AtlasData.resetForTests();
-        ChartTables.resetAnomalies();
-    }
 
     private static AtlasRules shippedRules() throws Exception {
         ChartTables.loadShipped();

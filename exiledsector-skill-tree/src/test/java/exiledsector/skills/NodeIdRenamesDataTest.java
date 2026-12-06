@@ -4,7 +4,6 @@ import exiledsector.ProjectFiles;
 import exiledsector.skills.npc.build.RealSkillData;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,12 +27,6 @@ class NodeIdRenamesDataTest {
         NodeReplacements.register(csvRows(NodeReplacements.DATA_PATH));
         NodeReplacements.registerRenames(csvRows(NodeReplacements.NODE_RENAMES_PATH));
         NodeReplacements.registerTypeRenames(csvRows(NodeReplacements.TYPE_RENAMES_PATH));
-    }
-
-    @AfterEach
-    void tearDown() {
-        NodeReplacements.clear();
-        RealSkillData.clear();
     }
 
     private static Map<String, String> pairs(String path) throws Exception {

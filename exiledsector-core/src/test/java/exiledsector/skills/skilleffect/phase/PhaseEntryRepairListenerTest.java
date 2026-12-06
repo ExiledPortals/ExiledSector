@@ -2,7 +2,7 @@ package exiledsector.skills.skilleffect.phase;
 
 import com.fs.starfarer.api.combat.ArmorGridAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,7 +25,7 @@ class PhaseEntryRepairListenerTest {
             cells[(int) call.getArgument(0)][(int) call.getArgument(1)] = call.getArgument(2);
             return null;
         }).when(grid).setArmorValue(anyInt(), anyInt(), anyFloat());
-        ShipAPI ship = CombatTestShips.withDynamic(PhaseEntryRepairListener.REPAIR_PERCENT_KEY, 30f);
+        ShipAPI ship = TestShip.withDynamic(PhaseEntryRepairListener.REPAIR_PERCENT_KEY, 30f);
         when(ship.getArmorGrid()).thenReturn(grid);
         return ship;
     }

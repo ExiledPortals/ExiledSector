@@ -12,7 +12,6 @@ import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.modifier.RolledModifier;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -99,12 +98,6 @@ class CraftingMaterialFamiliesTest {
         ItemDefinitions.register(new JSONArray()
                 .put(HullItemRows.row(HullItemRows.MILITARY, "bridge", HullItemRows.MILITARY_PREFIXES, HullItemRows.MILITARY_SUFFIXES))
                 .put(ItemFixtures.subroutineRow("volume")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        CraftingMaterialFamilies.unregister(purge);
-        ItemDefinitions.clear();
     }
 
     private void owns(String itemId, float quantity) {

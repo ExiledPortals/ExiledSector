@@ -6,23 +6,22 @@ import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
 import exiledsector.skills.SkillTreeBonusSummary.Summary;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 
 import static exiledsector.skills.TestTrees.node;
 import static exiledsector.skills.TestTrees.registered;
+import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class SkillTreeBonusSummaryTest {
 
     private ShipSkillData data;
 
     @BeforeEach
     void setUp() {
-        SkillNode root = register("root_1", new SkillType.Builder("root", "Low Tech", "a.png", SkillTier.ROOT)
+        SkillNode root = register("root_1", type("root", "Low Tech", SkillTier.ROOT)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f))).build());
         data = new ShipSkillData();
         ShipTrees.chooseStartingRoot(data, root);
@@ -33,7 +32,7 @@ class SkillTreeBonusSummaryTest {
     }
 
     private static SkillType small(String id, SkillTypeEffect... effects) {
-        return new SkillType.Builder(id, id, "a.png", SkillTier.SMALL).effects(List.of(effects)).build();
+        return type(id, id, SkillTier.SMALL).effects(List.of(effects)).build();
     }
 
     private void allocate(String nodeId, SkillType type) {
@@ -116,7 +115,7 @@ class SkillTreeBonusSummaryTest {
 
     @Test
     void hullSizeEffectsUseTheShipsHullSize() {
-        allocate("armor_1", new SkillType.Builder("armor", "Armor", "a.png", SkillTier.SMALL)
+        allocate("armor_1", type("armor", "Armor", SkillTier.SMALL)
                 .hullSizeEffects(List.of(new HullSizeSkillEffect(DefenseSkillEffect.ARMOR_FLAT, 30f, 50f, 100f, 125f))).build());
 
         Summary summary = SkillTreeBonusSummary.of(data, HullSize.DESTROYER);
@@ -126,7 +125,7 @@ class SkillTreeBonusSummaryTest {
 
     @Test
     void temporaryEffectsAreListedSeparatelyWithTheirDuration() {
-        allocate("temp_1", new SkillType.Builder("temp", "Temp", "a.png", SkillTier.SMALL)
+        allocate("temp_1", type("temp", "Temp", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 30f)))
                 .temporaryAfterDeploymentSeconds(60f).build());
 
@@ -139,8 +138,8 @@ class SkillTreeBonusSummaryTest {
     @Test
     void theRootIsReportedSeparatelyFromTheNodeCountAndNotablesAreListed() {
         allocate("hull_1", small("hull", new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 5f)));
-        SkillType notable = new SkillType.Builder("heavyarmor", "Heavy Armor", "a.png", SkillTier.NOTABLE).build();
-        SkillType keystone = new SkillType.Builder("rangefinder", "Ballistic Rangefinder", "a.png", SkillTier.KEYSTONE).build();
+        SkillType notable = type("heavyarmor", "Heavy Armor", SkillTier.NOTABLE).build();
+        SkillType keystone = type("rangefinder", "Ballistic Rangefinder", SkillTier.KEYSTONE).build();
         allocate("heavy_armor_1", notable);
         allocate("rangefinder_1", keystone);
 
@@ -156,7 +155,7 @@ class SkillTreeBonusSummaryTest {
     void aChoiceNodeContributesItsChosenOption() {
         SkillType hullOption = small("hull_option", new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 2f));
         SkillTree.registerType(hullOption);
-        SkillNode choice = register("optional_1", new SkillType.Builder("optional", "Optional", "a.png", SkillTier.SMALL)
+        SkillNode choice = register("optional_1", type("optional", "Optional", SkillTier.SMALL)
                 .choiceOptionIds(List.of("hull_option")).build());
         ShipTrees.selectOption(data, choice, hullOption, 0);
 

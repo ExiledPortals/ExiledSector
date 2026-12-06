@@ -10,7 +10,6 @@ import exiledsector.loot.DropType;
 import exiledsector.loot.LootMultipliers;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.LinkedHashMap;
@@ -31,12 +30,6 @@ class CraftingDropsTest {
     private static final String BEAM_INHIBITOR = CraftingInhibitor.BEAM.itemId();
     private static final String PREFIX_INHIBITOR = CraftingInhibitor.PREFIX.itemId();
     private static final int MANY_DROPS = 40000;
-
-    @AfterEach
-    void tearDown() {
-        CraftingDrops.clear();
-        BattleLootRates.clear();
-    }
 
     private static JSONObject row(String itemId, String weight, String chartOnly) throws Exception {
         return new JSONObject().put("item", itemId).put("weight", weight).put("chart_only", chartOnly);

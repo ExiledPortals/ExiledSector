@@ -1,7 +1,7 @@
 package exiledsector.skills.skilleffect.defense;
 
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -13,7 +13,7 @@ import static org.mockito.Mockito.when;
 class NanoforgeMendingListenerTest {
 
     private static ShipAPI shipWithDynamicValue(String key, float value) {
-        return CombatTestShips.ship().dynamic(key, value).alive().build();
+        return TestShip.ship().dynamic(key, value).build();
     }
 
     @Test
@@ -79,7 +79,7 @@ class NanoforgeMendingListenerTest {
     @Test
     void aLimitBonusRaisesTheTotalRepairedPerDeployment() {
         ShipAPI ship = shipWithDynamicValue(NanoforgeMendingListener.REGEN_PERCENT_KEY, 100f);
-        when(ship.getMutableStats().getDynamic().getValue(NanoforgeMendingListener.REGEN_LIMIT_BONUS_KEY, 0f)).thenReturn(50f);
+        TestShip.setDynamic(ship, NanoforgeMendingListener.REGEN_LIMIT_BONUS_KEY, 50f);
         when(ship.getMaxHitpoints()).thenReturn(1000f);
         when(ship.getHitpoints()).thenReturn(100f);
         NanoforgeMendingListener listener = new NanoforgeMendingListener(ship);

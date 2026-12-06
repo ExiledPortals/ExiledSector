@@ -19,7 +19,9 @@ import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 import org.magiclib.plugins.MagicFakeBeamPlugin;
 import org.mockito.Answers;
@@ -43,6 +45,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class SplitBeamDronesTest {
+
+    @RegisterExtension
+    final TestGame game = TestGame.inCombat();
 
     private static final class FakeSplitter implements DamageDealtModifier, DroneSpawner {
         @Override
@@ -91,7 +96,7 @@ class SplitBeamDronesTest {
 
     @Test
     void drawsTheVisibleBeamFromThePrimaryImpactPointWhileTheDroneFiresFromBeyondThePrimary() {
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
+        CombatEngineAPI engine = game.engine();
         ShipAPI firingShip = liveFiringShip(1f);
         ShipAPI primary = shieldedShipAtOrigin(100f);
         ShipAPI splitTarget = liveTarget(new Vector2f(-500f, 0f));
@@ -106,10 +111,8 @@ class SplitBeamDronesTest {
         WeaponAPI primaryWeapon = mock(WeaponAPI.class);
 
         try (MockedStatic<WeaponDroneFactory> factory = Mockito.mockStatic(WeaponDroneFactory.class);
-             MockedStatic<MagicFakeBeamPlugin> fakeBeams = Mockito.mockStatic(MagicFakeBeamPlugin.class);
-             MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
+             MockedStatic<MagicFakeBeamPlugin> fakeBeams = Mockito.mockStatic(MagicFakeBeamPlugin.class)) {
             factory.when(() -> WeaponDroneFactory.create(Mockito.eq(firingShip), Mockito.eq(primaryWeapon), any())).thenReturn(drone);
-            global.when(Global::getCombatEngine).thenReturn(engine);
             new LionsGazeDrones(firingShip).refresh(primaryWeapon, primary, splitTarget, new Vector2f(100f, 0f), 0.5f);
 
             selfTickingListenerOn(drone).advance(0.016f);
@@ -123,16 +126,14 @@ class SplitBeamDronesTest {
 
     @Test
     void stopsFiringAndRemovesItselfSoonAfterTheSplitStopsRefreshing() {
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
+        CombatEngineAPI engine = game.engine();
         ShipAPI firingShip = liveFiringShip(1f);
         WeaponAPI droneWeapon = mock(WeaponAPI.class);
         ShipAPI drone = droneWith(droneWeapon);
         WeaponAPI primaryWeapon = mock(WeaponAPI.class);
 
-        try (MockedStatic<WeaponDroneFactory> factory = Mockito.mockStatic(WeaponDroneFactory.class);
-             MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
+        try (MockedStatic<WeaponDroneFactory> factory = Mockito.mockStatic(WeaponDroneFactory.class)) {
             factory.when(() -> WeaponDroneFactory.create(Mockito.eq(firingShip), Mockito.eq(primaryWeapon), any())).thenReturn(drone);
-            global.when(Global::getCombatEngine).thenReturn(engine);
             new LionsGazeDrones(firingShip).refresh(primaryWeapon, shieldedShipAtOrigin(100f), liveTarget(new Vector2f(500f, 0f)),
                     new Vector2f(100f, 0f), 0.5f);
             AdvanceableListener split = selfTickingListenerOn(drone);
@@ -164,16 +165,14 @@ class SplitBeamDronesTest {
 
     @Test
     void aDroneDealsNoDamageOnceTheSplitStopsRefreshing() {
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
+        CombatEngineAPI engine = game.engine();
         ShipAPI firingShip = liveFiringShip(1f);
         WeaponAPI droneWeapon = mock(WeaponAPI.class);
         ShipAPI drone = droneWith(droneWeapon);
         WeaponAPI primaryWeapon = mock(WeaponAPI.class);
 
-        try (MockedStatic<WeaponDroneFactory> factory = Mockito.mockStatic(WeaponDroneFactory.class);
-             MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
+        try (MockedStatic<WeaponDroneFactory> factory = Mockito.mockStatic(WeaponDroneFactory.class)) {
             factory.when(() -> WeaponDroneFactory.create(Mockito.eq(firingShip), Mockito.eq(primaryWeapon), any())).thenReturn(drone);
-            global.when(Global::getCombatEngine).thenReturn(engine);
             new LionsGazeDrones(firingShip).refresh(primaryWeapon, shieldedShipAtOrigin(100f), liveTarget(new Vector2f(500f, 0f)),
                     new Vector2f(100f, 0f), 0.5f);
             DamageDealtModifier shareListener = shareListenersCreatedFor(factory, firingShip, primaryWeapon).get(0);
@@ -190,7 +189,7 @@ class SplitBeamDronesTest {
 
     @Test
     void aHitThatNoLongerSplitsToATargetStopsThatDronesDamageAtOnceWhileTheOthersKeepTheirShare() {
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
+        CombatEngineAPI engine = game.engine();
         ShipAPI firingShip = liveFiringShip(1f);
         ShipAPI firstDrone = droneWith(mock(WeaponAPI.class));
         ShipAPI secondDrone = droneWith(mock(WeaponAPI.class));
@@ -198,11 +197,9 @@ class SplitBeamDronesTest {
         ShipAPI keptTarget = liveTarget(new Vector2f(500f, 0f));
         ShipAPI droppedTarget = liveTarget(new Vector2f(-500f, 0f));
 
-        try (MockedStatic<WeaponDroneFactory> factory = Mockito.mockStatic(WeaponDroneFactory.class);
-             MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
+        try (MockedStatic<WeaponDroneFactory> factory = Mockito.mockStatic(WeaponDroneFactory.class)) {
             factory.when(() -> WeaponDroneFactory.create(Mockito.eq(firingShip), Mockito.eq(primaryWeapon), any()))
                     .thenReturn(firstDrone, secondDrone);
-            global.when(Global::getCombatEngine).thenReturn(engine);
             LionsGazeDrones drones = new LionsGazeDrones(firingShip);
             drones.refresh(primaryWeapon, shieldedShipAtOrigin(100f), keptTarget, new Vector2f(100f, 0f), 1f / 3f);
             drones.refresh(primaryWeapon, shieldedShipAtOrigin(100f), droppedTarget, new Vector2f(100f, 0f), 1f / 3f);
@@ -220,7 +217,7 @@ class SplitBeamDronesTest {
 
     @Test
     void anotherBeamOfTheSameWeaponMissingDoesNotStopADroneAFreshBeamStillSplitsTo() {
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
+        CombatEngineAPI engine = game.engine();
         ShipAPI firingShip = liveFiringShip(1f);
         ShipAPI drone = droneWith(mock(WeaponAPI.class));
         WeaponAPI paladin = mock(WeaponAPI.class);
@@ -228,10 +225,8 @@ class SplitBeamDronesTest {
         BeamAPI firstRay = beamOf(paladin);
         BeamAPI secondRay = beamOf(paladin);
 
-        try (MockedStatic<WeaponDroneFactory> factory = Mockito.mockStatic(WeaponDroneFactory.class);
-             MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
+        try (MockedStatic<WeaponDroneFactory> factory = Mockito.mockStatic(WeaponDroneFactory.class)) {
             factory.when(() -> WeaponDroneFactory.create(Mockito.eq(firingShip), Mockito.eq(paladin), any())).thenReturn(drone);
-            global.when(Global::getCombatEngine).thenReturn(engine);
             LionsGazeDrones drones = new LionsGazeDrones(firingShip);
             drones.claim(firstRay, List.of(splitTarget));
             drones.refresh(paladin, shieldedShipAtOrigin(100f), splitTarget, new Vector2f(100f, 0f), 0.5f);
@@ -256,13 +251,11 @@ class SplitBeamDronesTest {
         void run(LionsGazeDrones drones, CombatEngineAPI engine);
     }
 
-    private static void withDrones(ShipAPI firingShip, WeaponAPI primaryWeapon, SplitScenario scenario, ShipAPI... drones) {
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        try (MockedStatic<WeaponDroneFactory> factory = Mockito.mockStatic(WeaponDroneFactory.class);
-             MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
+    private void withDrones(ShipAPI firingShip, WeaponAPI primaryWeapon, SplitScenario scenario, ShipAPI... drones) {
+        CombatEngineAPI engine = game.engine();
+        try (MockedStatic<WeaponDroneFactory> factory = Mockito.mockStatic(WeaponDroneFactory.class)) {
             factory.when(() -> WeaponDroneFactory.create(Mockito.eq(firingShip), Mockito.eq(primaryWeapon), any()))
                     .thenReturn(drones[0], java.util.Arrays.copyOfRange(drones, 1, drones.length));
-            global.when(Global::getCombatEngine).thenReturn(engine);
             scenario.run(new LionsGazeDrones(firingShip), engine);
             factory.verify(() -> WeaponDroneFactory.create(Mockito.eq(firingShip), Mockito.eq(primaryWeapon), any()),
                     Mockito.times(drones.length));
@@ -296,12 +289,10 @@ class SplitBeamDronesTest {
         ShipAPI firingShip = liveFiringShip(1f);
         ShipAPI drone = droneWith(mock(WeaponAPI.class));
         WeaponAPI primaryWeapon = mock(WeaponAPI.class);
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
+        CombatEngineAPI engine = game.engine();
 
-        try (MockedStatic<WeaponDroneFactory> factory = Mockito.mockStatic(WeaponDroneFactory.class);
-             MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
+        try (MockedStatic<WeaponDroneFactory> factory = Mockito.mockStatic(WeaponDroneFactory.class)) {
             factory.when(() -> WeaponDroneFactory.create(Mockito.eq(firingShip), Mockito.eq(primaryWeapon), any())).thenReturn(drone);
-            global.when(Global::getCombatEngine).thenReturn(engine);
             new LionsGazeDrones(firingShip).refresh(primaryWeapon, shieldedShipAtOrigin(100f), liveTarget(new Vector2f(500f, 0f)),
                     new Vector2f(100f, 0f), 0.5f);
             factory.verify(() -> WeaponDroneFactory.mirrorMarkerHullMods(any(), any()), never());
@@ -449,11 +440,9 @@ class SplitBeamDronesTest {
         PersonAPI copy = mock(PersonAPI.class, Answers.RETURNS_DEEP_STUBS);
         when(factory.createPerson()).thenReturn(copy);
 
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getFactory).thenReturn(factory);
+        game.global().when(Global::getFactory).thenReturn(factory);
 
-            WeaponDroneFactory.officerCopy(captain);
-        }
+        WeaponDroneFactory.officerCopy(captain);
 
         verify(copy).setName(name);
         verify(copy).setPortraitSprite("portrait.png");
@@ -497,12 +486,10 @@ class SplitBeamDronesTest {
             return null;
         }).when(drone).setCaptain(Mockito.any());
 
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getFactory).thenReturn(factory);
+        game.global().when(Global::getFactory).thenReturn(factory);
 
-            WeaponDroneFactory.assignCaptain(drone, captain);
-            WeaponDroneFactory.assignCaptain(drone, captain);
-        }
+        WeaponDroneFactory.assignCaptain(drone, captain);
+        WeaponDroneFactory.assignCaptain(drone, captain);
 
         assertEquals(Set.of("gunnery_implants"), skillsByCopy.get(captainsSet.get(captainsSet.size() - 1)));
         assertEquals(Set.of("gunnery_implants"), skillsByCopy.get(captainsSet.get(captainsSet.size() - 2)));

@@ -1,6 +1,5 @@
 package exiledsector.skills.skilleffect.weapon;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
@@ -14,10 +13,10 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 import exiledsector.skills.skilleffect.logistics.LogisticsSkillEffect;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -40,32 +39,19 @@ class WeaponSkillEffectTest {
     private static final float EPSILON = 1e-4f;
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     private SettingsAPI settings;
 
     private MutableShipStatsAPI stats;
 
-    private DynamicStatsAPI dynamic;
-
     private ShipAPI ship;
 
     @BeforeEach
     void setUp() {
-        settings = mock(SettingsAPI.class);
-        combat.global().when(Global::getSettings).thenReturn(settings);
-        stats = mock(MutableShipStatsAPI.class);
-        dynamic = mock(DynamicStatsAPI.class);
-        ship = mock(ShipAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(ship.getMutableStats()).thenReturn(stats);
-        realDynamicMod(BallisticAsEnergy.KEY);
-    }
-
-    private StatBonus realDynamicMod(String key) {
-        StatBonus bonus = new StatBonus();
-        when(dynamic.getMod(key)).thenReturn(bonus);
-        return bonus;
+        settings = game.settings();
+        ship = TestShip.create();
+        stats = ship.getMutableStats();
     }
 
     private void giveDMods(int count) {
@@ -80,14 +66,10 @@ class WeaponSkillEffectTest {
     @Test
     void perDModWeaponDamageMultipliesEveryWeaponTypeOnceWithoutDoublingOnBeams() {
         giveDMods(2);
-        MutableStat ballistic = new MutableStat(1f);
-        MutableStat missile = new MutableStat(1f);
-        MutableStat energy = new MutableStat(1f);
-        MutableStat beam = new MutableStat(1f);
-        when(stats.getBallisticWeaponDamageMult()).thenReturn(ballistic);
-        when(stats.getMissileWeaponDamageMult()).thenReturn(missile);
-        when(stats.getEnergyWeaponDamageMult()).thenReturn(energy);
-        when(stats.getBeamWeaponDamageMult()).thenReturn(beam);
+        MutableStat ballistic = stats.getBallisticWeaponDamageMult();
+        MutableStat missile = stats.getMissileWeaponDamageMult();
+        MutableStat energy = stats.getEnergyWeaponDamageMult();
+        MutableStat beam = stats.getBeamWeaponDamageMult();
 
         WeaponSkillEffect.WEAPON_DAMAGE_MULT_PER_DMOD.apply(stats, "mod_id", 10f);
 
@@ -100,20 +82,14 @@ class WeaponSkillEffectTest {
     @Test
     void perDModRateOfFireAndFluxCostAddToTheirOtherPercentsForEachCountedDMod() {
         giveDMods(SkillEffectSupport.MAX_COUNTED_DMODS + 2);
-        MutableStat ballisticRateOfFire = new MutableStat(1f);
+        MutableStat ballisticRateOfFire = stats.getBallisticRoFMult();
         ballisticRateOfFire.modifyPercent("other", 10f);
-        MutableStat missileRateOfFire = new MutableStat(1f);
-        MutableStat energyRateOfFire = new MutableStat(1f);
-        StatBonus ballisticFluxCost = new StatBonus();
-        StatBonus missileFluxCost = new StatBonus();
-        StatBonus energyFluxCost = new StatBonus();
+        MutableStat missileRateOfFire = stats.getMissileRoFMult();
+        MutableStat energyRateOfFire = stats.getEnergyRoFMult();
+        StatBonus ballisticFluxCost = stats.getBallisticWeaponFluxCostMod();
+        StatBonus missileFluxCost = stats.getMissileWeaponFluxCostMod();
+        StatBonus energyFluxCost = stats.getEnergyWeaponFluxCostMod();
         energyFluxCost.modifyPercent("other", -10f);
-        when(stats.getBallisticRoFMult()).thenReturn(ballisticRateOfFire);
-        when(stats.getMissileRoFMult()).thenReturn(missileRateOfFire);
-        when(stats.getEnergyRoFMult()).thenReturn(energyRateOfFire);
-        when(stats.getBallisticWeaponFluxCostMod()).thenReturn(ballisticFluxCost);
-        when(stats.getMissileWeaponFluxCostMod()).thenReturn(missileFluxCost);
-        when(stats.getEnergyWeaponFluxCostMod()).thenReturn(energyFluxCost);
 
         WeaponSkillEffect.WEAPON_RATE_OF_FIRE_PERCENT_PER_DMOD.apply(stats, "mod_id", 2f);
         WeaponSkillEffect.WEAPON_FLUX_COST_PERCENT_PER_DMOD.apply(stats, "mod_id", -2f);
@@ -128,11 +104,10 @@ class WeaponSkillEffectTest {
     }
 
     private MutableStat ballisticDamageWithBurnLevel(float baseBurn, float burnChange) {
-        MutableStat burn = new MutableStat(baseBurn);
+        MutableStat burn = stats.getMaxBurnLevel();
+        burn.setBaseValue(baseBurn);
         burn.modifyFlat("other", burnChange);
-        MutableStat ballistic = new MutableStat(1f);
-        when(stats.getMaxBurnLevel()).thenReturn(burn);
-        when(stats.getBallisticWeaponDamageMult()).thenReturn(ballistic);
+        MutableStat ballistic = stats.getBallisticWeaponDamageMult();
         WeaponSkillEffect.BALLISTIC_WEAPON_DAMAGE_PER_BURN_LEVEL_MULT.apply(stats, "mod_id", 5f);
         WeaponSkillEffect.BALLISTIC_WEAPON_DAMAGE_PER_BURN_LEVEL_MULT.applyAfterShipCreation(ship, "mod_id", 5f);
         return ballistic;
@@ -145,11 +120,10 @@ class WeaponSkillEffectTest {
 
     @Test
     void burnDamageAlsoReachesTheFleetMembersStatsAfterTheTreesOwnBurnBonuses() {
-        MutableStat burn = new MutableStat(9f);
+        MutableStat burn = stats.getMaxBurnLevel();
+        burn.setBaseValue(9f);
         burn.modifyFlat("other", 2f);
-        MutableStat ballistic = new MutableStat(1f);
-        when(stats.getMaxBurnLevel()).thenReturn(burn);
-        when(stats.getBallisticWeaponDamageMult()).thenReturn(ballistic);
+        MutableStat ballistic = stats.getBallisticWeaponDamageMult();
 
         WeaponSkillEffect.BALLISTIC_WEAPON_DAMAGE_PER_BURN_LEVEL_MULT.apply(stats, "mod_id", 5f);
 
@@ -165,13 +139,10 @@ class WeaponSkillEffectTest {
 
     @Test
     void energyRangeGrowsWithSensorStrengthOnEnergyWeaponsOnly() {
-        StatBonus energyRange = new StatBonus();
-        StatBonus beamRange = new StatBonus();
-        StatBonus ballisticRange = new StatBonus();
-        when(stats.getSensorStrength()).thenReturn(new MutableStat(120f));
-        when(stats.getEnergyWeaponRangeBonus()).thenReturn(energyRange);
-        when(stats.getBeamWeaponRangeBonus()).thenReturn(beamRange);
-        when(stats.getBallisticWeaponRangeBonus()).thenReturn(ballisticRange);
+        StatBonus energyRange = stats.getEnergyWeaponRangeBonus();
+        StatBonus beamRange = stats.getBeamWeaponRangeBonus();
+        StatBonus ballisticRange = stats.getBallisticWeaponRangeBonus();
+        stats.getSensorStrength().setBaseValue(120f);
 
         WeaponSkillEffect.ENERGY_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT.applyAfterShipCreation(ship, "mod_id", 0.5f);
 
@@ -182,10 +153,8 @@ class WeaponSkillEffectTest {
 
     @Test
     void sensorStrengthPercentFromTheTreeRaisesTheEnergyRangeBonus() {
-        StatBonus energyRange = new StatBonus();
-        when(stats.getSensorStrength()).thenReturn(new MutableStat(100f));
-        when(stats.getEnergyWeaponRangeBonus()).thenReturn(energyRange);
-        when(stats.getBallisticWeaponRangeBonus()).thenReturn(new StatBonus());
+        StatBonus energyRange = stats.getEnergyWeaponRangeBonus();
+        stats.getSensorStrength().setBaseValue(100f);
 
         LogisticsSkillEffect.SENSOR_STRENGTH_PERCENT.apply(stats, "comsec", 20f);
         WeaponSkillEffect.ENERGY_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT.apply(stats, "mod_id", 0.5f);
@@ -196,11 +165,9 @@ class WeaponSkillEffectTest {
 
     @Test
     void sensorRangeAlsoReachesBallisticWeaponsWhenTheyCountAsEnergy() {
-        StatBonus energyRange = new StatBonus();
-        StatBonus ballisticRange = new StatBonus();
-        when(stats.getSensorStrength()).thenReturn(new MutableStat(120f));
-        when(stats.getEnergyWeaponRangeBonus()).thenReturn(energyRange);
-        when(stats.getBallisticWeaponRangeBonus()).thenReturn(ballisticRange);
+        StatBonus energyRange = stats.getEnergyWeaponRangeBonus();
+        StatBonus ballisticRange = stats.getBallisticWeaponRangeBonus();
+        stats.getSensorStrength().setBaseValue(120f);
 
         WeaponSkillEffect.BALLISTIC_COUNTS_AS_ENERGY.apply(stats, "fafnir", 0f);
         WeaponSkillEffect.ENERGY_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT.applyAfterShipCreation(ship, "mod_id", 0.5f);
@@ -211,11 +178,9 @@ class WeaponSkillEffectTest {
 
     @Test
     void ballisticRangeGrowsWithSensorStrengthAlongsideTheEnergyBonus() {
-        StatBonus energyRange = new StatBonus();
-        StatBonus ballisticRange = new StatBonus();
-        when(stats.getSensorStrength()).thenReturn(new MutableStat(120f));
-        when(stats.getEnergyWeaponRangeBonus()).thenReturn(energyRange);
-        when(stats.getBallisticWeaponRangeBonus()).thenReturn(ballisticRange);
+        StatBonus energyRange = stats.getEnergyWeaponRangeBonus();
+        StatBonus ballisticRange = stats.getBallisticWeaponRangeBonus();
+        stats.getSensorStrength().setBaseValue(120f);
 
         WeaponSkillEffect.BALLISTIC_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT.applyAfterShipCreation(ship, "picket_ballistic", 0.5f);
         WeaponSkillEffect.ENERGY_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT.applyAfterShipCreation(ship, "picket_energy", 0.5f);
@@ -234,10 +199,8 @@ class WeaponSkillEffectTest {
 
     @Test
     void sensorRangeAlsoReachesTheFleetMembersStatsSoWeaponTooltipsShowIt() {
-        StatBonus energyRange = new StatBonus();
-        when(stats.getSensorStrength()).thenReturn(new MutableStat(120f));
-        when(stats.getEnergyWeaponRangeBonus()).thenReturn(energyRange);
-        when(stats.getBallisticWeaponRangeBonus()).thenReturn(new StatBonus());
+        StatBonus energyRange = stats.getEnergyWeaponRangeBonus();
+        stats.getSensorStrength().setBaseValue(120f);
 
         WeaponSkillEffect.ENERGY_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT.apply(stats, "mod_id", 0.5f);
         WeaponSkillEffect.ENERGY_WEAPON_RANGE_PER_SENSOR_STRENGTH_FLAT.applyAfterShipCreation(ship, "mod_id", 0.5f);
@@ -247,7 +210,7 @@ class WeaponSkillEffectTest {
 
     @Test
     void largeBallisticOpCostUsesTheKeyVanillasHeavyBallisticsIntegrationReads() {
-        StatBonus largeBallistic = realDynamicMod("large_ballistic_mod");
+        StatBonus largeBallistic = stats.getDynamic().getMod("large_ballistic_mod");
 
         WeaponSkillEffect.BALLISTIC_WEAPON_LARGE_OP_COST_FLAT.apply(stats, "mod_id", -5f);
 
@@ -257,7 +220,7 @@ class WeaponSkillEffectTest {
 
     @Test
     void mediumBallisticOpCostUsesTheEnginesMediumBallisticKey() {
-        StatBonus mediumBallistic = realDynamicMod(Stats.MEDIUM_BALLISTIC_MOD);
+        StatBonus mediumBallistic = stats.getDynamic().getMod(Stats.MEDIUM_BALLISTIC_MOD);
 
         WeaponSkillEffect.BALLISTIC_WEAPON_MEDIUM_OP_COST_FLAT.apply(stats, "mod_id", -2f);
 
@@ -267,8 +230,8 @@ class WeaponSkillEffectTest {
 
     @Test
     void pdFlagsSwitchTheVanillaBehaviourOnWhateverTheMagnitude() {
-        StatBonus ignoresFlares = realDynamicMod(Stats.PD_IGNORES_FLARES);
-        StatBonus bestTargetLeading = realDynamicMod(Stats.PD_BEST_TARGET_LEADING);
+        StatBonus ignoresFlares = stats.getDynamic().getMod(Stats.PD_IGNORES_FLARES);
+        StatBonus bestTargetLeading = stats.getDynamic().getMod(Stats.PD_BEST_TARGET_LEADING);
 
         WeaponSkillEffect.PD_IGNORES_DECOY_FLARES.apply(stats, "mod_id", 7f);
         WeaponSkillEffect.PD_BEST_TARGET_LEADING.apply(stats, "mod_id", 0.5f);

@@ -11,7 +11,6 @@ import exiledsector.items.starchart.StarChart;
 import exiledsector.loot.DropType;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -46,12 +45,6 @@ class AtlasOpeningTest {
         AtlasData.registerNodeEffects(new JSONArray()
                 .put(new JSONObject().put("id", AtlasOpening.INFESTED).put("effects", "CHART_FLEET_SIZE_PERCENT:25"))
                 .put(new JSONObject().put("id", AtlasOpening.INFESTATION_EFFECTS_ID).put("effects", "CHART_BOSS_SIZE_PERCENT:100; CHART_FLEET_SIZE_PERCENT:-10")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        AtlasData.resetForTests();
-        ChartTables.resetAnomalies();
     }
 
     private static AtlasCell findInfested(AtlasGenerator generator, boolean nexus) {

@@ -3,10 +3,9 @@ package exiledsector.skills.skilleffect.weapon;
 import com.fs.starfarer.api.combat.CollisionClass;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.loading.DamagingExplosionSpec;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -15,7 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -24,7 +22,7 @@ import static org.mockito.Mockito.when;
 class ShroudedDamageListenerTest {
 
     private static ShroudedDamageListener listener(float lensPercent, float lightningPercent) {
-        ShipAPI owner = CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id("dweller_hunter")
+        ShipAPI owner = TestShip.ship("dweller_hunter")
                 .dynamic(ShroudedDamageListener.LENS_DAMAGE_PERCENT_KEY, lensPercent)
                 .dynamic(ShroudedDamageListener.RIFT_LIGHTNING_DAMAGE_PERCENT_KEY, lightningPercent)
                 .build();

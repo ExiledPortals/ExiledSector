@@ -2,13 +2,11 @@ package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.when;
 
 class PirateFrenzyTest {
@@ -16,7 +14,7 @@ class PirateFrenzyTest {
     private static final String FRENZY_MOD_ID = "exiledSector_pirateFrenzy_raider";
 
     private static ShipAPI ship() {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id("raider").alive().build();
+        return TestShip.ship("raider").build();
     }
 
     @Test
@@ -26,13 +24,14 @@ class PirateFrenzyTest {
         MutableShipStatsAPI stats = ship.getMutableStats();
 
         frenzy.gain();
-        verify(stats.getBallisticRoFMult()).modifyPercent(FRENZY_MOD_ID, PirateFrenzy.RATE_OF_FIRE_PERCENT_PER_STACK);
-        verify(stats.getEnergyWeaponFluxCostMod()).modifyPercent(FRENZY_MOD_ID, -PirateFrenzy.FLUX_COST_REDUCTION_PERCENT_PER_STACK);
+        assertEquals(PirateFrenzy.RATE_OF_FIRE_PERCENT_PER_STACK, stats.getBallisticRoFMult().getPercentStatMod(FRENZY_MOD_ID).getValue());
+        assertEquals(-PirateFrenzy.FLUX_COST_REDUCTION_PERCENT_PER_STACK, stats.getEnergyWeaponFluxCostMod().getPercentBonus(FRENZY_MOD_ID).getValue());
 
         frenzy.gain();
         assertEquals(2, frenzy.stacks());
-        verify(stats.getMissileRoFMult()).modifyPercent(FRENZY_MOD_ID, 2f * PirateFrenzy.RATE_OF_FIRE_PERCENT_PER_STACK);
-        verify(stats.getBallisticWeaponFluxCostMod()).modifyPercent(FRENZY_MOD_ID, -2f * PirateFrenzy.FLUX_COST_REDUCTION_PERCENT_PER_STACK);
+        assertEquals(2f * PirateFrenzy.RATE_OF_FIRE_PERCENT_PER_STACK, stats.getMissileRoFMult().getPercentStatMod(FRENZY_MOD_ID).getValue());
+        assertEquals(-2f * PirateFrenzy.FLUX_COST_REDUCTION_PERCENT_PER_STACK,
+                stats.getBallisticWeaponFluxCostMod().getPercentBonus(FRENZY_MOD_ID).getValue());
     }
 
     @Test
@@ -48,13 +47,12 @@ class PirateFrenzyTest {
 
         frenzy.advance(4f);
         assertEquals(0, frenzy.stacks());
-        verify(ship.getMutableStats().getEnergyRoFMult()).unmodify(FRENZY_MOD_ID);
+        assertNull(ship.getMutableStats().getEnergyRoFMult().getPercentStatMod(FRENZY_MOD_ID));
     }
 
     @Test
     void extraSecondsLengthenEveryStack() {
-        ShipAPI ship = ship();
-        when(ship.getMutableStats().getDynamic().getValue(PirateFrenzy.EXTRA_SECONDS_KEY, 0f)).thenReturn(5f);
+        ShipAPI ship = TestShip.ship("raider").dynamic(PirateFrenzy.EXTRA_SECONDS_KEY, 5f).build();
         PirateFrenzy frenzy = new PirateFrenzy(ship);
 
         frenzy.gain();

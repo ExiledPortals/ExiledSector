@@ -2,18 +2,12 @@ package exiledsector.loot;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class BattleLootRatesTest {
-
-    @AfterEach
-    void tearDown() {
-        BattleLootRates.clear();
-    }
 
     private static JSONObject row(String drop, String rate, String curve) throws Exception {
         return new JSONObject().put("drop", drop).put("per_100_dp", rate).put("curve", curve);

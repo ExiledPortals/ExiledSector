@@ -1,15 +1,13 @@
 package exiledsector.charts.layout;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.StarAge;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
-import exiledsector.MockSector;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
@@ -23,17 +21,12 @@ import static org.mockito.Mockito.verify;
 
 class VanillaChartLayoutEngineTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        mockSector.global.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
+        game.settings();
     }
 
     @Test

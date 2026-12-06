@@ -1,11 +1,10 @@
 package exiledsector.items.modifier;
 
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.modifiers.ModifierSlot;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,13 +23,7 @@ class LuckyRollsCountTest {
     void setUp() {
         PoolEntry hull = PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 1f, 100f, 1f);
         PoolEntry shield = PoolEntry.of(ModifierSlot.SUFFIX, "SHIELD_DAMAGE_TAKEN_MULT", -100f, -1f, 1f);
-        ItemDefinitions.register(List.of(new ItemDefinition(HYBRID, ItemKind.ARMOR_PLATING, HYBRID, ItemDefinition.FALLBACK_ICON, 1f, false, "",
-                List.of(hull), List.of(shield), "")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
+        ItemDefinitions.register(List.of(TestItemDefinition.definition(HYBRID, ItemKind.ARMOR_PLATING).prefixes(hull).suffixes(shield).build()));
     }
 
     private static ItemData dropped(long seed) {

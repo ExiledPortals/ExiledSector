@@ -1,14 +1,12 @@
 package exiledsector.items;
 
 import exiledsector.items.hull.HullItem;
-import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -28,13 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ItemDefinitionsTest {
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-        exiledsector.skills.skilleffect.EffectAliases.clear();
-    }
 
     @Test
     void aRowBecomesADefinitionWithItsPrefixesAndSuffixesInOrderAndRangesLowToHigh() throws Exception {

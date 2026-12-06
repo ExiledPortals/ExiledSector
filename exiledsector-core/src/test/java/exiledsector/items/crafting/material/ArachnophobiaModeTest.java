@@ -3,7 +3,6 @@ package exiledsector.items.crafting.material;
 import exiledsector.ProjectFiles;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -19,11 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ArachnophobiaModeTest {
 
     private static final String SPIDER_ICON = "graphics/exiledSector/items/crafting/tuning_nanoswarm.png";
-
-    @AfterEach
-    void restoreDefault() {
-        ArachnophobiaMode.setEnabledForTests(ArachnophobiaMode.DEFAULT_ENABLED);
-    }
 
     @Test
     void offByDefault() {

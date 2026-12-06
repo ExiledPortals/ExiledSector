@@ -5,8 +5,8 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
-import exiledsector.MockSector;
 import exiledsector.items.ItemData;
+import exiledsector.testkit.TestGame;
 import org.lazywizard.console.Console;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
@@ -22,12 +22,12 @@ import static org.mockito.Mockito.verify;
 
 public final class ConsoleFixture implements AutoCloseable {
 
-    private final MockSector mockSector = new MockSector();
-    public final MockedStatic<Global> global = mockSector.global;
+    public final TestGame game = TestGame.openInCampaign();
+    public final MockedStatic<Global> global = game.global();
     public final MockedStatic<Console> console = Mockito.mockStatic(Console.class);
-    public final SectorAPI sector = mockSector.sector;
-    public final CampaignFleetAPI fleet = mockSector.playerFleet();
-    public final CargoAPI cargo = mockSector.cargo();
+    public final SectorAPI sector = game.sector();
+    public final CampaignFleetAPI fleet = game.playerFleet();
+    public final CargoAPI cargo = game.cargo();
 
     public List<ItemData> granted(int expectedItems) {
         ArgumentCaptor<SpecialItemData> items = ArgumentCaptor.forClass(SpecialItemData.class);
@@ -42,6 +42,6 @@ public final class ConsoleFixture implements AutoCloseable {
     @Override
     public void close() {
         console.close();
-        mockSector.close();
+        game.close();
     }
 }

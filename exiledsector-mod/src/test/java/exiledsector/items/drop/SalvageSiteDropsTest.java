@@ -14,15 +14,12 @@ import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.loot.DropType;
 import exiledsector.loot.LootMultipliers;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -56,13 +53,6 @@ class SalvageSiteDropsTest {
                 .put(new JSONObject().put("site", "research").put("chances", "1;0.6;0.3").put("hullItemUniqueChance", "0").put("feedstockMin", "20").put("feedstockMax", "30"))
                 .put(new JSONObject().put("site", "broken").put("chances", "lots").put("hullItemUniqueChance", "0")));
         CraftingDrops.register(ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
-    }
-
-    @AfterEach
-    void tearDown() {
-        SalvageSiteDrops.clear();
-        ItemDefinitions.clear();
-        CraftingDrops.clear();
     }
 
     private static double share(String site, float mult, java.util.function.Predicate<List<ItemData>> test) {
@@ -212,13 +202,13 @@ class SalvageSiteDropsTest {
                 .put(new JSONObject().put("site", "rat_abyss_research").put("chances", "1").put("hullItemUniqueChance", "0"))
                 .put(new JSONObject().put("site", "probe").put("chances", "1").put("hullItemUniqueChance", "0")));
 
-        try (MockedStatic<LunaSettings> luna = Mockito.mockStatic(LunaSettings.class)) {
-            luna.when(() -> LunaSettings.getBoolean("exiledSector", SalvageSiteCompat.DROPS_FIELD_ID)).thenReturn(true);
+        try (TestGame game = TestGame.open()) {
+            game.luna().set(SalvageSiteCompat.DROPS_FIELD_ID, true);
             assertTrue(SalvageSiteDrops.hasRule("rat_abyss_research"));
             assertEquals(1, HullItemDrops.rollHullItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().size());
             assertEquals(0.25, basicShare("probe", 1f, items -> !items.isEmpty()), 0.02);
 
-            luna.when(() -> LunaSettings.getBoolean("exiledSector", SalvageSiteCompat.DROPS_FIELD_ID)).thenReturn(false);
+            game.luna().set(SalvageSiteCompat.DROPS_FIELD_ID, false);
             assertFalse(SalvageSiteDrops.hasRule("rat_abyss_research"));
             assertTrue(HullItemDrops.rollHullItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().isEmpty());
             assertTrue(SalvageSiteDrops.hasRule("probe"));

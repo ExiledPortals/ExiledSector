@@ -1,23 +1,21 @@
 package exiledsector.skills.template;
 
-import exiledsector.MockSector;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,12 +25,13 @@ import static exiledsector.skills.TestTrees.taggedNode;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class TemplateAnchorsTest {
 
     private static final String ANCHOR_ID = "wormhole_anchor_abyss";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private SkillNode root;
     private SkillNode socket;
     private SkillNode secondSocket;
@@ -40,20 +39,12 @@ class TemplateAnchorsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
         root = taggedNode("root", SkillTier.ROOT, "core");
         socket = taggedNode("socket_a", SkillTier.SOCKET, "core", "root");
         secondSocket = taggedNode("socket_b", SkillTier.SOCKET, "core", "root");
         taggedNode("abyss_exit", SkillTier.WORMHOLE_EXIT, "core");
         WormholeAnchorDefinitions.register(new JSONArray().put(new JSONObject().put("id", ANCHOR_ID).put("volume", "abyss")
                 .put("exit_node", "abyss_exit").put("name", "Abyss Wormhole Anchor").put("description", "Opens a wormhole.")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        WormholeAnchorDefinitions.clear();
-        ItemDefinitions.clear();
-        mockSector.close();
     }
 
     private ShipSkillData ship(String shipId, SkillNode... allocated) {

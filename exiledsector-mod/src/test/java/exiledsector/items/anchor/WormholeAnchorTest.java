@@ -38,18 +38,18 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.cargo.AnchorLook;
 import exiledsector.ui.cargo.AnimatedItemIcons;
 import exiledsector.ui.cargo.CargoIconLook;
 import exiledsector.ui.cargo.CargoIconLooks;
-import lunalib.lunaSettings.LunaSettings;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.Mockito;
 
 import java.awt.Color;
@@ -67,8 +67,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -79,20 +77,18 @@ class WormholeAnchorTest {
     private static final String HEGEMONY_ANCHOR = "wormhole_anchor_hegemony";
     private static final String ABYSS_ANCHOR = "wormhole_anchor_abyss";
     private static final String BEACON = "wormhole_anchor_exotech";
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private final CargoAPI cargo = mock(CargoAPI.class);
     private SkillNode socket;
 
     @BeforeEach
     void setUp() throws Exception {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), eq(AnchorJanusGate.ALLOW_BEFORE_JANUS_FIELD_ID))).thenReturn(true);
-        SkillTree.clearNodes();
-        SkillType sectionKind = new SkillType.Builder("socket_type", "Socket", "", SkillTier.SOCKET).build();
+        game.luna().set(AnchorJanusGate.ALLOW_BEFORE_JANUS_FIELD_ID, true);
+        socket = TestTrees.node("socket", SkillTier.SOCKET);
         SkillType wormholeType = new SkillType.Builder("wormhole_exit_type", "Wormhole Exit", "", SkillTier.WORMHOLE_EXIT).build();
-        socket = new SkillNode("socket", sectionKind, List.of(), 0f, 0f);
-        SkillTree.register(socket);
         SkillTree.register(new SkillNode("hegemony_2", wormholeType, List.of(), 100f, 0f, SkillNodeDecoration.NONE, List.of("hegemony")));
         SkillTree.register(new SkillNode("exoship", wormholeType, List.of(), 200f, 0f, SkillNodeDecoration.NONE, List.of("exotech")));
         ItemDefinitions.register(new JSONArray().put(ItemFixtures.subroutineRow(ItemFixtures.SUBROUTINE)));
@@ -100,15 +96,6 @@ class WormholeAnchorTest {
                 .put(AnchorRows.row(HEGEMONY_ANCHOR, "hegemony", "hegemony_2"))
                 .put(AnchorRows.row(ABYSS_ANCHOR, "abyss", "rat_abyss_wormhole_1"))
                 .put(AnchorRows.row(BEACON, "exotech", "exoship").put("unlock", ItemUnlock.RAT_PLAYER_EXOSHIP.id())));
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaSettingsMock.close();
-        SkillTree.clearNodes();
-        WormholeAnchorDefinitions.clear();
-        ItemDefinitions.clear();
-        SalvageSiteDrops.clear();
     }
 
     private static Item anchor(String definitionId) {

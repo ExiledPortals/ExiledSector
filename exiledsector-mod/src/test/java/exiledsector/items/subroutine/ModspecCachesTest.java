@@ -1,6 +1,5 @@
 package exiledsector.items.subroutine;
 
-import exiledsector.MockSector;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemDataIntegrity.Severity;
 import exiledsector.items.ItemDataIntegrity.Violation;
@@ -15,7 +14,6 @@ import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.loot.DropType;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -25,15 +23,12 @@ import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.unlock.NodeGates;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -49,20 +44,17 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ModspecCachesTest {
 
     private static final String CACHE = "cache";
     private static final String ALWAYS_NODE_CACHE = "always_node_cache";
 
-    private MockedStatic<LunaSettings> lunaSettings;
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @BeforeEach
     void setUp() throws Exception {
-        lunaSettings = Mockito.mockStatic(LunaSettings.class);
-        lunaSettings.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
         for (SkillNode node : List.of(node("core_notable_a", SkillTier.NOTABLE, "core", List.of()), node("core_notable_b", SkillTier.NOTABLE, "core", List.of()),
                 node("core_choice", SkillTier.NOTABLE, "core", List.of("core_notable_a_type")), node("core_small", SkillTier.SMALL, "core", List.of()),
                 node("hegemony_notable", SkillTier.NOTABLE, "hegemony", List.of()), node("hegemony_keystone", SkillTier.KEYSTONE, "hegemony", List.of()),
@@ -78,14 +70,6 @@ class ModspecCachesTest {
         ItemDefinitions.register(rows);
         ModspecCaches.register(rows);
         SalvageSiteDrops.register(new JSONArray().put(new JSONObject().put("site", "derelict").put("chances", "1").put("hullItemUniqueChance", "0")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaSettings.close();
-        ModspecCaches.clear();
-        SalvageSiteDrops.clear();
-        ItemDefinitions.clear();
     }
 
     private static JSONObject cacheRow(String id, String corruptNodeChance, String twiceCorruptNodeChance) throws Exception {
@@ -222,11 +206,9 @@ class ModspecCachesTest {
         SkillTree.register(gatedNotable("omega_notable", "omega", "gate_omega_found"));
         NodeGates.register(new JSONObject("{\"gate_remnant_fought\": {\"unlockConditions\": [{\"type\": \"remnantFought\"}]},"
                 + " \"gate_omega_found\": {\"concealed\": true, \"unlockConditions\": [{\"type\": \"omegaFound\"}]}}"));
-        try (MockSector mockSector = new MockSector()) {
-            assertEquals(List.of("abyss_notable", "core_notable_a", "hegemony_notable"), SubroutineNodePools.candidates(ItemDefinitions.get(CACHE)));
-        } finally {
-            NodeGates.register(new JSONObject("{}"));
-        }
+        game.sector();
+
+        assertEquals(List.of("abyss_notable", "core_notable_a", "hegemony_notable"), SubroutineNodePools.candidates(ItemDefinitions.get(CACHE)));
     }
 
     @Test

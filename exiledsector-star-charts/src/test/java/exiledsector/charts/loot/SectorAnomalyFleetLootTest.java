@@ -2,16 +2,16 @@ package exiledsector.charts.loot;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.LootShaper;
 import exiledsector.charts.anomaly.SectorHostSystems;
 import exiledsector.loot.Loot;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,8 +27,10 @@ class SectorAnomalyFleetLootTest {
 
     private static final String SIGNATURE = "exiledSector_test_signature";
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private final List<ChartLootContext> rolledWith = new ArrayList<>();
-    private MockSector mockSector;
 
     private final class SignatureReward implements LootShaper {
 
@@ -46,14 +48,7 @@ class SectorAnomalyFleetLootTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         ChartAnomalies.useForTests(List.of(new SignatureReward()), List.of());
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartAnomalies.resetForTests();
-        mockSector.close();
     }
 
     @Test
@@ -63,13 +58,13 @@ class SectorAnomalyFleetLootTest {
         when(guardians.getContainingLocation()).thenReturn(system);
 
         assertSame(system, ChartFleetLedger.sectorHostOf(guardians).system());
-        Loot loot = ChartFleetLoot.roll(mockSector.sector, guardians, 40f, ChartFleetLoot.Battle.of(40f), new Random(1L));
+        Loot loot = ChartFleetLoot.roll(game.sector(), guardians, 40f, ChartFleetLoot.Battle.of(40f), new Random(1L));
 
         assertEquals(Map.of(SIGNATURE, 1), loot.materials());
         assertEquals(List.of(), loot.items());
         assertEquals(1, rolledWith.size());
         assertEquals(1, rolledWith.get(0).tier());
-        assertEquals(Loot.NONE, ChartFleetLoot.roll(mockSector.sector, guardians, 40f, ChartFleetLoot.Battle.of(40f), new Random(1L)));
+        assertEquals(Loot.NONE, ChartFleetLoot.roll(game.sector(), guardians, 40f, ChartFleetLoot.Battle.of(40f), new Random(1L)));
     }
 
     @Test
@@ -83,7 +78,7 @@ class SectorAnomalyFleetLootTest {
 
         assertNull(ChartFleetLedger.sectorHostOf(stranger));
         assertNull(ChartFleetLedger.sectorHostOf(unhosted));
-        assertEquals(Loot.NONE, ChartFleetLoot.roll(mockSector.sector, stranger, 40f, ChartFleetLoot.Battle.of(40f), new Random(1L)));
+        assertEquals(Loot.NONE, ChartFleetLoot.roll(game.sector(), stranger, 40f, ChartFleetLoot.Battle.of(40f), new Random(1L)));
         assertEquals(Loot.NONE, ChartFleetLoot.sectorAnomalyLoot(unhosted, (AnomalyRun) null, 40f, ChartFleetLoot.Battle.of(40f), new Random(1L)));
         assertEquals(0, rolledWith.size());
     }

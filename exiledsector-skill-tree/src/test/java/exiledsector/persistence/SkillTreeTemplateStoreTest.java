@@ -1,21 +1,17 @@
 package exiledsector.persistence;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.MockSector;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.NodeReplacements;
-import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillTree;
-import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.template.SkillTreeTemplate;
 import exiledsector.skills.template.TemplateStep;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -29,29 +25,22 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class SkillTreeTemplateStoreTest {
 
     private static final List<TemplateStep> STEPS = List.of(new TemplateStep("armor_1", null), new TemplateStep("slot_2", "low_tech_affinity"));
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private Map<String, Object> persistentData;
     private InMemoryTemplateFile file;
     private Iterator<String> ids;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        persistentData = mockSector.persistentData;
+        persistentData = game.persistentData();
         file = InMemoryTemplateFile.install();
         ids = List.of("t1", "t2", "t3").iterator();
-    }
-
-    @AfterEach
-    void tearDown() {
-        SkillTreeTemplateStore.useCommonFolder();
-        NodeReplacements.clear();
-        mockSector.close();
     }
 
     private SkillTreeTemplate save(String name, String root) {
@@ -181,8 +170,7 @@ class SkillTreeTemplateStoreTest {
 
     @Test
     void renamedNodesLoadUnderTheirNewIdsAndTheFileTakesThemOnTheNextWrite() throws Exception {
-        SkillType type = new SkillType.Builder("armor_type", "armor_type", "a.png", SkillTier.SMALL).effects(List.of()).build();
-        SkillTree.register(new SkillNode("armor_new", type, List.of(), 0f, 0f));
+        TestTrees.node("armor_new", TestTrees.type("armor_type", "armor_type", SkillTier.SMALL).build());
         NodeReplacements.registerRenames(new JSONArray().put(new JSONObject().put("old", "armor_old").put("new", "armor_new")));
         file.setTemplates("[" + template("p1", "Planned", "root_low_tech_1", "armor_old", "retired_node") + "]");
 

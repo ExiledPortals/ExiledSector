@@ -3,7 +3,7 @@ package exiledsector.skills.skilleffect.weapon;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -32,7 +32,7 @@ class ReserveRacksListenerTest {
     }
 
     private static ShipAPI shipWith(float reloadPercent, List<WeaponAPI> weapons) {
-        ShipAPI ship = CombatTestShips.shipWithDeepStats().dynamic(ReserveRacksListener.RELOAD_PERCENT_KEY, reloadPercent).alive().build();
+        ShipAPI ship = TestShip.withDynamic(ReserveRacksListener.RELOAD_PERCENT_KEY, reloadPercent);
         when(ship.getAllWeapons()).thenReturn(weapons);
         return ship;
     }

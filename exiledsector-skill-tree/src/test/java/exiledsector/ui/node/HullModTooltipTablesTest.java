@@ -7,6 +7,8 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
+import exiledsector.testkit.TestHullSpec;
 import exiledsector.ui.TooltipTable;
 import org.junit.jupiter.api.Test;
 
@@ -30,15 +32,13 @@ class HullModTooltipTablesTest {
     }
 
     private static ShipHullSpecAPI hull(HullSize size, WeaponSlotAPI... slots) {
-        ShipHullSpecAPI hull = mock(ShipHullSpecAPI.class);
-        List<WeaponSlotAPI> slotList = new ArrayList<>(List.of(slots));
-        when(hull.getHullSize()).thenReturn(size);
-        when(hull.getAllWeaponSlotsCopy()).thenReturn(slotList);
+        ShipHullSpecAPI hull = TestHullSpec.of(size);
+        when(hull.getAllWeaponSlotsCopy()).thenReturn(new ArrayList<>(List.of(slots)));
         return hull;
     }
 
     private static SkillType placingHullMod(String hullModId) {
-        return new SkillType.Builder(hullModId, hullModId, "", SkillTier.KEYSTONE).phantomHullModIds(List.of(hullModId)).build();
+        return TestTrees.type(hullModId, hullModId, SkillTier.KEYSTONE).phantomHullModIds(List.of(hullModId)).build();
     }
 
     @Test

@@ -2,8 +2,7 @@ package exiledsector.skills.loader;
 
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillType;
-import exiledsector.skills.layout.SkillNodeDecoration;
+import exiledsector.skills.TestTrees;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,21 +13,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WormholePairValidatorTest {
 
     private static SkillNode wormholeNode(String id, String pairedNodeId) {
-        return wormholeNode(id, pairedNodeId, pairedNodeId == null ? List.of() : List.of(pairedNodeId));
+        return pairedNodeId == null ? wormholeNode(id, null, new String[0]) : wormholeNode(id, pairedNodeId, pairedNodeId);
     }
 
-    private static SkillNode wormholeNode(String id, String pairedNodeId, List<String> connectedNodeIds) {
-        SkillType type = new SkillType.Builder(id + "_type", id, "a.png", SkillTier.WORMHOLE)
-                .effects(List.of())
-                .build();
-        return new SkillNode(id, type, connectedNodeIds, 0f, 0f, new SkillNodeDecoration(null, null, null, null, pairedNodeId));
+    private static SkillNode wormholeNode(String id, String pairedNodeId, String... connectedNodeIds) {
+        return TestTrees.wormhole(id, TestTrees.type(id + "_type", id, SkillTier.WORMHOLE).build(), pairedNodeId, connectedNodeIds);
     }
 
     private static SkillNode plainNode(String id) {
-        SkillType type = new SkillType.Builder(id + "_type", id, "a.png", SkillTier.SMALL)
-                .effects(List.of())
-                .build();
-        return new SkillNode(id, type, List.of(), 0f, 0f);
+        return TestTrees.unregistered(id, TestTrees.type(id + "_type", id, SkillTier.SMALL).build());
     }
 
     @Test
@@ -103,7 +96,7 @@ class WormholePairValidatorTest {
 
     @Test
     void flagsAWormholeThatDoesNotListItsPartnerInConnectedTo() {
-        SkillNode a = wormholeNode("wormhole_a", "wormhole_b", List.of());
+        SkillNode a = wormholeNode("wormhole_a", "wormhole_b", new String[0]);
         SkillNode b = wormholeNode("wormhole_b", "wormhole_a");
 
         List<String> issues = WormholePairValidator.findIssues(List.of(a, b));

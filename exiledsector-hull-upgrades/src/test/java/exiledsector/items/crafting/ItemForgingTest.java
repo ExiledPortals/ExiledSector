@@ -9,7 +9,6 @@ import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -34,12 +33,6 @@ class ItemForgingTest {
                 .put(row(RELIC, "HULL_MULT:4:6; ARMOR_PERCENT:6:9", "").put("unique", "TRUE"))
                 .put(row(DRAWBACK, "WEAPON_DAMAGE_PERCENT:-10:-5", "")));
         ItemImplicits.register(new JSONArray().put(new JSONObject().put("section", "armor_plating").put("implicits", "ARMOR_PERCENT:10:20")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemImplicits.clear();
-        ItemDefinitions.clear();
     }
 
     private static JSONObject row(String id, String prefixes, String suffixes) throws Exception {

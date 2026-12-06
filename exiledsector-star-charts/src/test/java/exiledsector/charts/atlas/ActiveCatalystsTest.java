@@ -8,7 +8,6 @@ import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.charts.anomaly.hypershunt.CoronalHypershunt;
 import exiledsector.items.UseVerdict;
 import exiledsector.items.crafting.material.CraftingMaterials;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -76,12 +75,6 @@ class ActiveCatalystsTest {
     void setUp() throws Exception {
         ChartTables.loadAnomalies();
         AtlasCatalysts.useForTests(List.of(BREACH_TERMINUS, STORM_TERMINUS, HYPERSHUNT_SURVEY, PLAIN_HYPERSHUNT));
-    }
-
-    @AfterEach
-    void tearDown() {
-        AtlasCatalysts.useForTests(List.of());
-        ChartTables.resetAnomalies();
     }
 
     @Test

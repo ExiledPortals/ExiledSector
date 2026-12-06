@@ -2,7 +2,7 @@ package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -19,7 +19,7 @@ import static org.mockito.Mockito.when;
 class AuraFieldTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
 
     private static final class RecordingSource implements AuraField.Source {
@@ -56,7 +56,7 @@ class AuraFieldTest {
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
+        engine = game.engine();
     }
 
     private static ShipAPI liveShip() {

@@ -7,9 +7,7 @@ import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import com.fs.starfarer.api.impl.campaign.terrain.NebulaTerrainPlugin;
 import com.fs.starfarer.api.impl.campaign.terrain.StarCoronaTerrainPlugin;
 import exiledsector.charts.anomaly.stormfront.StormFrontTerrainPlugin;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.generation.ChartGenContext;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -47,11 +45,6 @@ class ConvoyTerrainTest {
         when(coronaPlugin.containsEntity(any())).thenReturn(true);
         when(corona.getPlugin()).thenReturn(coronaPlugin);
         convoySystem.terrain.addAll(List.of(nebulaTerrain, corona));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
     }
 
     private Float burnMult() {

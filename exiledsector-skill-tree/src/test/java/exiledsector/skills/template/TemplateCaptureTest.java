@@ -1,6 +1,5 @@
 package exiledsector.skills.template;
 
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
@@ -8,11 +7,9 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.WormholePartners;
-import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.build.RealSkillData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -27,10 +24,11 @@ import java.util.Set;
 import static exiledsector.skills.TestTrees.node;
 import static exiledsector.skills.TestTrees.small;
 import static exiledsector.skills.TestTrees.type;
+import static exiledsector.skills.TestTrees.unregistered;
+import static exiledsector.skills.TestTrees.wormhole;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class TemplateCaptureTest {
 
     private SkillNode root;
@@ -92,8 +90,7 @@ class TemplateCaptureTest {
     void theChosenOptionIsRecordedOnlyForChoiceNodes() {
         SkillType option = type("hull", SkillTier.SMALL).build();
         SkillTree.registerType(option);
-        SkillNode slot = register(new SkillNode("slot", type("slot_type", SkillTier.SMALL).choiceOptionIds(List.of("hull")).build(),
-                List.of("root"), 0f, 0f));
+        SkillNode slot = node("slot", type("slot_type", SkillTier.SMALL).choiceOptionIds(List.of("hull")).build(), "root");
         SkillNode plain = small("plain", "root");
         ShipTrees.selectOption(data, slot, option, 1);
         ShipTrees.allocate(data, plain, 1);
@@ -104,9 +101,8 @@ class TemplateCaptureTest {
     @Test
     void aWormholePartnerFollowsTheSideThatWasAllocated() {
         SkillType wormholeType = type("wormhole", SkillTier.WORMHOLE).build();
-        SkillNode near = register(new SkillNode("near", wormholeType, List.of("root", "far"), 0f, 0f,
-                new SkillNodeDecoration(null, null, null, null, "far")));
-        register(new SkillNode("far", wormholeType, List.of("near"), 0f, 0f, new SkillNodeDecoration(null, null, null, null, "near")));
+        SkillNode near = register(wormhole("near", wormholeType, "far", "root", "far"));
+        register(wormhole("far", wormholeType, "near", "near"));
         SkillNode beyond = small("beyond", "far");
         ShipTrees.allocate(data, beyond, 1);
         ShipTrees.allocate(data, near, 1);
@@ -118,7 +114,7 @@ class TemplateCaptureTest {
     void unknownNodesAreDroppedAndUnreachableOnesGoLast() {
         SkillNode a = small("a", "root");
         SkillNode stranded = small("stranded", "missing_parent");
-        SkillNode unregistered = new SkillNode("gone", type("gone_type", SkillTier.SMALL).build(), List.of("root"), 0f, 0f);
+        SkillNode unregistered = unregistered("gone", type("gone_type", SkillTier.SMALL).build(), "root");
         ShipTrees.allocate(data, stranded, 1);
         ShipTrees.allocate(data, unregistered, 1);
         ShipTrees.allocate(data, a, 1);

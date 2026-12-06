@@ -2,15 +2,12 @@ package exiledsector.skills;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.util.List;
-
+import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ShipSkillDataItemCostTest {
 
     private static final SkillItemCost LOBSTERS = new SkillItemCost("lobster", 50f);
@@ -20,15 +17,12 @@ class ShipSkillDataItemCostTest {
 
     @BeforeEach
     void setUp() {
-        root = node("root", SkillTier.ROOT, null);
-        lobster = node("lobster", SkillTier.SMALL, LOBSTERS);
+        root = TestTrees.node("root", SkillTier.ROOT);
+        lobster = lobsterNode("lobster");
     }
 
-    private static SkillNode node(String id, SkillTier tier, SkillItemCost itemCost) {
-        SkillType type = new SkillType.Builder(id + "_type", id, "a.png", tier).effects(List.of()).itemCost(itemCost).build();
-        SkillNode node = new SkillNode(id, type, tier == SkillTier.ROOT ? List.of() : List.of("root"), 0f, 0f);
-        SkillTree.register(node);
-        return node;
+    private static SkillNode lobsterNode(String id) {
+        return TestTrees.node(id, type(id + "_type", SkillTier.SMALL).itemCost(LOBSTERS).build(), "root");
     }
 
     @Test
@@ -59,7 +53,7 @@ class ShipSkillDataItemCostTest {
 
     @Test
     void aReplacedNodeKeepsItsCharge() {
-        node("lobster_v2", SkillTier.SMALL, LOBSTERS);
+        lobsterNode("lobster_v2");
         ShipSkillData data = new ShipSkillData();
         ShipTrees.chooseStartingRoot(data, root);
         ShipTrees.allocate(data, lobster, 3);

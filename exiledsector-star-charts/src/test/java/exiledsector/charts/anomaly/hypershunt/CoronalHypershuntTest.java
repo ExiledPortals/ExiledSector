@@ -10,7 +10,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.StarTypes;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
-import exiledsector.MockSector;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.AnomalyContentSite;
@@ -22,13 +22,13 @@ import exiledsector.charts.anomaly.VanillaDefenders;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasTraits;
 import exiledsector.charts.content.ChartSpot;
-import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -58,7 +58,8 @@ class CoronalHypershuntTest {
 
     private static final float STAR_RADIUS = 1200f;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private StarSystemAPI system;
     private PlanetAPI star;
     private final List<SectorEntityToken> added = new ArrayList<>();
@@ -68,7 +69,6 @@ class CoronalHypershuntTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         system = mock(StarSystemAPI.class);
         star = mock(PlanetAPI.class);
         when(star.getLocation()).thenReturn(new Vector2f());
@@ -87,18 +87,12 @@ class CoronalHypershuntTest {
         });
     }
 
-    @AfterEach
-    void tearDown() {
-        ChartTables.resetAnomalies();
-        mockSector.close();
-    }
-
     private SectorEntityToken entity() {
         Set<String> tags = new HashSet<>();
         CustomCampaignEntityAPI entity = mock(CustomCampaignEntityAPI.class);
         doAnswer(invocation -> tags.add(invocation.getArgument(0))).when(entity).addTag(anyString());
         when(entity.hasTag(anyString())).thenAnswer(invocation -> tags.contains((String) invocation.getArgument(0)));
-        MemoryAPI memory = FakeChartContentEngine.memory();
+        MemoryAPI memory = new Memory();
         when(entity.getMemoryWithoutUpdate()).thenReturn(memory);
         when(entity.getContainingLocation()).thenReturn(system);
         when(entity.getOrbitFocus()).thenReturn(star);

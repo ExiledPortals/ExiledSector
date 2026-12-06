@@ -1,7 +1,6 @@
 package exiledsector.items.subroutine.doctrine;
 
 import com.fs.starfarer.api.campaign.FactionAPI;
-import exiledsector.MockSector;
 import exiledsector.ProjectFiles;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
@@ -10,6 +9,7 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.cargo.AnchorLook;
 import exiledsector.ui.cargo.CargoIconLook;
 import exiledsector.ui.cargo.CargoIconLooks;
@@ -18,9 +18,9 @@ import exiledsector.ui.cargo.DoctrineLook;
 import exiledsector.ui.cargo.DoctrineScreen;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.awt.Color;
 import java.nio.file.Files;
@@ -38,14 +38,14 @@ class DoctrineIconLookTest {
     private static final String PLAIN_ICON = "doctrine_plain_icon_test";
     private static final String NO_ARCHIVE = "doctrine_no_archive_test";
     private static final Color HEGEMONY_UI = new Color(245, 150, 30);
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
         FactionAPI hegemony = mock(FactionAPI.class);
         when(hegemony.getBaseUIColor()).thenReturn(HEGEMONY_UI);
-        when(mockSector.sector.getFaction("hegemony")).thenReturn(hegemony);
+        when(game.sector().getFaction("hegemony")).thenReturn(hegemony);
         ItemDefinitions.register(new JSONArray()
                 .put(stillRow(HEGEMONY, "hegemony"))
                 .put(stillRow(MODDED, "modded"))
@@ -55,13 +55,6 @@ class DoctrineIconLookTest {
                 .put(archiveRow(HEGEMONY, "hegemony"))
                 .put(archiveRow(MODDED, "some_modded_faction"))
                 .put(archiveRow(PLAIN_ICON, "hegemony")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        DoctrineArchives.clear();
-        ItemDefinitions.clear();
-        mockSector.close();
     }
 
     private static JSONObject stillRow(String id, String suffix) throws Exception {

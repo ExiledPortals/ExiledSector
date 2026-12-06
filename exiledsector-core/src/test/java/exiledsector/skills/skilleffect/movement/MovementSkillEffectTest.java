@@ -1,92 +1,56 @@
 package exiledsector.skills.skilleffect.movement;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.combat.StatBonus;
-import com.fs.starfarer.api.impl.campaign.ids.Tags;
-import com.fs.starfarer.api.loading.HullModSpecAPI;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class MovementSkillEffectTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
-    private SettingsAPI settings;
-
-    private MutableShipStatsAPI stats;
-
-    private DynamicStatsAPI dynamic;
-
-    private ShipAPI ship;
-
-    @BeforeEach
-    void setUp() {
-        settings = mock(SettingsAPI.class);
-        combat.global().when(Global::getSettings).thenReturn(settings);
-        stats = mock(MutableShipStatsAPI.class);
-        dynamic = mock(DynamicStatsAPI.class);
-        ship = mock(ShipAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(ship.getMutableStats()).thenReturn(stats);
-    }
-
-    private void giveDMods(int count) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        HullModSpecAPI dmod = mock(HullModSpecAPI.class);
-        when(dmod.hasTag(Tags.HULLMOD_DMOD)).thenReturn(true);
-        when(settings.getHullModSpec(anyString())).thenReturn(dmod);
-        when(variant.getHullMods()).thenReturn(IntStream.range(0, count).mapToObj(i -> "dmod_" + i).toList());
-        when(stats.getVariant()).thenReturn(variant);
+    private MutableShipStatsAPI dModdedStats(int count) {
+        String[] dModIds = IntStream.range(0, count).mapToObj(i -> "dmod_" + i).toArray(String[]::new);
+        game.dMods(dModIds);
+        return TestShip.ship().variant(TestVariant.variant().mods(dModIds).build()).build().getMutableStats();
     }
 
     @Test
     void perDModTopSpeedCompoundsAndStopsCountingAtFiveDMods() {
-        giveDMods(7);
-        MutableStat maxSpeed = new MutableStat(100f);
-        when(stats.getMaxSpeed()).thenReturn(maxSpeed);
+        MutableShipStatsAPI stats = dModdedStats(7);
+        MutableStat maxSpeed = stats.getMaxSpeed();
+        maxSpeed.setBaseValue(100f);
 
         MovementSkillEffect.TOP_SPEED_MULT_PER_DMOD.apply(stats, "mod_id", 2f);
 
         assertEquals(100f * (float) Math.pow(1.02, 5), maxSpeed.getModifiedValue(), 0.001f);
     }
 
-    private float[] giveMass(float buildMass) {
-        Map<String, Object> customData = new HashMap<>();
+    private static float[] giveMass(ShipAPI ship, float buildMass) {
         float[] mass = {buildMass};
-        when(ship.getCustomData()).thenReturn(customData);
-        doAnswer(call -> customData.put(call.getArgument(0), call.getArgument(1))).when(ship).setCustomData(anyString(), any());
         when(ship.getMass()).thenAnswer(call -> mass[0]);
         doAnswer(call -> mass[0] = call.<Float>getArgument(0)).when(ship).setMass(anyFloat());
-        when(dynamic.getMod("exiledSector_SHIP_MASS")).thenReturn(new StatBonus());
         return mass;
     }
 
     @Test
     void shipMassScalesTheBuildMassWithoutCompoundingOnReapply() {
-        float[] mass = giveMass(1000f);
-        MovementSkillEffect.SHIP_MASS_PERCENT.apply(stats, "a", 30f);
-        MovementSkillEffect.SHIP_MASS_PERCENT.apply(stats, "b", 20f);
+        ShipAPI ship = TestShip.create();
+        float[] mass = giveMass(ship, 1000f);
+        MovementSkillEffect.SHIP_MASS_PERCENT.apply(ship.getMutableStats(), "a", 30f);
+        MovementSkillEffect.SHIP_MASS_PERCENT.apply(ship.getMutableStats(), "b", 20f);
 
         MovementSkillEffect.SHIP_MASS_PERCENT.applyAfterShipCreation(ship, "a", 30f);
         MovementSkillEffect.SHIP_MASS_PERCENT.applyAfterShipCreation(ship, "b", 20f);
@@ -96,8 +60,9 @@ class MovementSkillEffectTest {
 
     @Test
     void shipMassNeverDropsBelowATenthOfTheBuildMass() {
-        float[] mass = giveMass(1000f);
-        MovementSkillEffect.SHIP_MASS_PERCENT.apply(stats, "a", -150f);
+        ShipAPI ship = TestShip.create();
+        float[] mass = giveMass(ship, 1000f);
+        MovementSkillEffect.SHIP_MASS_PERCENT.apply(ship.getMutableStats(), "a", -150f);
 
         MovementSkillEffect.SHIP_MASS_PERCENT.applyAfterShipCreation(ship, "a", -150f);
 

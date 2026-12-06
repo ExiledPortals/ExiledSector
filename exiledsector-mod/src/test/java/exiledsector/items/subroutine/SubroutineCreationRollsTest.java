@@ -14,13 +14,12 @@ import exiledsector.items.drop.NpcItems;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -51,14 +50,6 @@ class SubroutineCreationRollsTest {
     @BeforeEach
     void setUp() throws Exception {
         registerDefinitions();
-    }
-
-    @AfterEach
-    void tearDown() {
-        SubroutineNodePools.clear();
-        NpcItems.clearCache();
-        ItemDefinitions.clear();
-        SkillTree.clearNodes();
     }
 
     private static void registerDefinitions() throws Exception {
@@ -246,8 +237,7 @@ class SubroutineCreationRollsTest {
 
     @Test
     void theTooltipNamesTheRolledNodeAndCopesWithANodeThatIsGone() {
-        SkillType keystone = new SkillType.Builder("test_keystone", "Safety Overrides", "", SkillTier.KEYSTONE).build();
-        SkillTree.register(new SkillNode("notable_a", keystone, List.of(), 0f, 0f));
+        TestTrees.node("notable_a", TestTrees.type("test_keystone", "Safety Overrides", SkillTier.KEYSTONE).build());
         SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, definition -> List.of("notable_a"));
         Subroutine known = stored(VOLUME, 1L);
         SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, definition -> List.of("removed_node"));
@@ -260,9 +250,9 @@ class SubroutineCreationRollsTest {
 
     @Test
     void theExpandedTooltipListsOnlyTheEffectsOfEachAllocatedNode() {
-        SkillType keystone = new SkillType.Builder("test_keystone", "Safety Overrides", "", SkillTier.KEYSTONE)
+        SkillType keystone = TestTrees.type("test_keystone", "Safety Overrides", SkillTier.KEYSTONE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f))).flavour("Crew notes").build();
-        SkillTree.register(new SkillNode("notable_a", keystone, List.of(), 0f, 0f));
+        TestTrees.node("notable_a", keystone);
         SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, definition -> List.of("notable_a", "removed_node"));
         Subroutine volume = stored(VOLUME, 1L);
         List<String> effectLines = SkillNode.describeEffects(keystone, null).stream().map(DescriptionLine::plain).toList();
@@ -281,8 +271,8 @@ class SubroutineCreationRollsTest {
 
     @Test
     void aSubroutineFitsATreeSocketOnlyWhileItsDefinitionHasAKind() {
-        SkillNode socket = new SkillNode("socket", new SkillType.Builder("socket_type", "Socket", "", SkillTier.SOCKET).build(), List.of(), 0f, 0f);
-        SkillNode notable = new SkillNode("notable", new SkillType.Builder("notable_type", "Notable", "", SkillTier.NOTABLE).build(), List.of(), 0f, 0f);
+        SkillNode socket = TestTrees.unregistered("socket", TestTrees.type("socket_type", SkillTier.SOCKET).build());
+        SkillNode notable = TestTrees.unregistered("notable", TestTrees.type("notable_type", SkillTier.NOTABLE).build());
         Subroutine unique = stored(UNIQUE, 1L);
         Subroutine withoutDefinition = new Subroutine(new UnresolvedItem("orphan", "not_loaded", 1L, List.of()));
 

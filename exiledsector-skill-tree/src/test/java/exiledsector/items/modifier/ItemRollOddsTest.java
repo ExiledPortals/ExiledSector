@@ -2,6 +2,7 @@ package exiledsector.items.modifier;
 
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.subroutine.doctrine.DoctrineArchive;
 import exiledsector.items.subroutine.doctrine.DoctrineBehaviour;
 import exiledsector.modifiers.Modifier;
@@ -23,14 +24,14 @@ class ItemRollOddsTest {
 
     private static final double EXACT = 1e-9;
 
-    private static ItemDefinition definition(boolean unique, List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
-        return new ItemDefinition("odds", ItemKind.BRIDGE, "Odds", ItemDefinition.FALLBACK_ICON, 1f, unique, "",
-                prefixes, suffixes, "");
+    private static ItemDefinition definition(List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
+        return TestItemDefinition.definition("odds", ItemKind.BRIDGE).name("Odds")
+                .prefixes(prefixes.toArray(PoolEntry[]::new)).suffixes(suffixes.toArray(PoolEntry[]::new)).build();
     }
 
     @Test
     void eachModifierShowsItsShareOfItsOwnListsWeight() {
-        ItemDefinition weighted = definition(false,
+        ItemDefinition weighted = definition(
                 List.of(PoolEntry.of(ModifierSlot.PREFIX, "P1", 1f, 2f, 1500f), PoolEntry.of(ModifierSlot.PREFIX, "P2", 1f, 2f, 500f)),
                 List.of(PoolEntry.of(ModifierSlot.SUFFIX, "S1", 1f, 2f, 1f), PoolEntry.of(ModifierSlot.SUFFIX, "S2", 1f, 2f, 3f)));
 
@@ -78,7 +79,7 @@ class ItemRollOddsTest {
 
     @Test
     void shownOddsFollowTheTagBiasThroughParentTags() {
-        ItemDefinition definition = definition(false, List.of(tagged("BALLISTIC", 1f, "ballistic"), tagged("ARMOUR", 1f, "armour")), List.of());
+        ItemDefinition definition = definition(List.of(tagged("BALLISTIC", 1f, "ballistic"), tagged("ARMOUR", 1f, "armour")), List.of());
         TagWeights moreWeapons = TagWeights.NONE.with(Map.of("weapon", 3f));
 
         Map<String, Double> shares = ItemRollOdds.weightShares(definition, TierRange.NO_TIER, moreWeapons);

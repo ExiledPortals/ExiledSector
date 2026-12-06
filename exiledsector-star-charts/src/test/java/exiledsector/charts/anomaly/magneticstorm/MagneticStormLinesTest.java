@@ -8,7 +8,6 @@ import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.loot.DropType;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,11 +25,6 @@ class MagneticStormLinesTest {
     @BeforeEach
     void setUp() throws Exception {
         assertEquals(List.of(), ChartAnomalies.register(ChartTables.csvRows(ChartAnomalies.PATH)));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartAnomalies.resetForTests();
     }
 
     private static ChartGenContext tree(AppliedEffect... lines) {

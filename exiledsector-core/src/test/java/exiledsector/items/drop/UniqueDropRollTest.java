@@ -2,10 +2,10 @@ package exiledsector.items.drop;
 
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.loot.DropType;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
@@ -20,7 +20,7 @@ class UniqueDropRollTest {
     private static final ItemDefinition UNIQUE_SUBROUTINE = unique("unique_subroutine", ItemKind.SUBROUTINE);
 
     private static ItemDefinition unique(String id, ItemKind kind) {
-        return new ItemDefinition(id, kind, id, ItemDefinition.FALLBACK_ICON, 10f, true, "", List.of(), List.of(), null);
+        return TestItemDefinition.definition(id, kind).rarity(10f).unique().build();
     }
 
     private static float dropShare(ItemDefinition picked, ItemChances chances) {

@@ -382,18 +382,14 @@ class ItemDataIntegrityTest {
     @Test
     void hullItemsAndSubroutinesMayOnlyNameAKnownVolume() throws Exception {
         ItemVolumes.bind(new TestAreas(Set.of("tania")));
-        try {
-            JSONArray hullItems = validHullItems()
-                    .put(poolItem("tania_relic", "@HULL_MULT", "@ARMOR_PERCENT", true).put(ItemVolumes.VOLUME_COLUMN, "tania"))
-                    .put(poolItem("lost_relic", "@HULL_MULT", "@ARMOR_PERCENT", true).put(ItemVolumes.VOLUME_COLUMN, "atlantis"));
+        JSONArray hullItems = validHullItems()
+                .put(poolItem("tania_relic", "@HULL_MULT", "@ARMOR_PERCENT", true).put(ItemVolumes.VOLUME_COLUMN, "tania"))
+                .put(poolItem("lost_relic", "@HULL_MULT", "@ARMOR_PERCENT", true).put(ItemVolumes.VOLUME_COLUMN, "atlantis"));
 
-            List<String> errors = errors(validModifiers(), validSubroutines(), hullItems, validImplicits());
+        List<String> errors = errors(validModifiers(), validSubroutines(), hullItems, validImplicits());
 
-            assertTrue(errors.contains("lost_relic names the volume \"atlantis\"; expected one of [tania]"), errors.toString());
-            assertTrue(errors.stream().noneMatch(error -> error.startsWith("tania_relic")), errors.toString());
-        } finally {
-            ItemVolumes.bind(null);
-        }
+        assertTrue(errors.contains("lost_relic names the volume \"atlantis\"; expected one of [tania]"), errors.toString());
+        assertTrue(errors.stream().noneMatch(error -> error.startsWith("tania_relic")), errors.toString());
     }
 
     private record TestAreas(Set<String> volumes) implements ItemVolumes.Toggles {

@@ -1,12 +1,9 @@
 package exiledsector.ui;
 
 import exiledsector.skills.progression.ShipLevelConfig;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -16,23 +13,12 @@ class SkillTreeReadoutXpRulesTest {
     private static final String WITHOUT_DIFFICULTY = "Earn XP by destroying enemy ships. The larger the hull, the more XP gained. "
             + "Losing combat awards 50% of the XP.";
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-
-    @BeforeEach
-    void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaSettingsMock.close();
-    }
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private void configure(float strength, float maxMultiplier) {
-        lunaSettingsMock.when(() -> LunaSettings.getFloat("exiledSector", ShipLevelConfig.XP_DIFFICULTY_STRENGTH_FIELD_ID))
-                .thenReturn(strength);
-        lunaSettingsMock.when(() -> LunaSettings.getFloat("exiledSector", ShipLevelConfig.XP_DIFFICULTY_MAX_MULTIPLIER_FIELD_ID))
-                .thenReturn(maxMultiplier);
+        game.luna().set(ShipLevelConfig.XP_DIFFICULTY_STRENGTH_FIELD_ID, strength)
+                .set(ShipLevelConfig.XP_DIFFICULTY_MAX_MULTIPLIER_FIELD_ID, maxMultiplier);
     }
 
     @Test

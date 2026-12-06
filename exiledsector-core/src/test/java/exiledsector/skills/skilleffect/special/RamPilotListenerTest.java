@@ -4,17 +4,17 @@ import com.fs.starfarer.api.combat.BoundsAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShipAIPlugin;
-import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipCommand;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.ShipSystemSpecAPI;
-import com.fs.starfarer.api.combat.ShipwideAIFlags.AIFlags;
 import com.fs.starfarer.api.combat.ShipwideAIFlags;
+import com.fs.starfarer.api.combat.ShipwideAIFlags.AIFlags;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
 import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -42,12 +42,12 @@ class RamPilotListenerTest {
 
     private final List<ShipAPI> ships = new ArrayList<>();
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
+        engine = game.engine();
         when(engine.getShips()).thenReturn(ships);
     }
 
@@ -101,7 +101,7 @@ class RamPilotListenerTest {
 
     @Test
     void theNodeAttachesTheRamPilot() {
-        ShipAPI ship = CombatTestShips.ship().build();
+        ShipAPI ship = TestShip.ship().build();
 
         SpecialSkillEffect.RAM_BIGGEST_ENEMY.applyAfterShipCreation(ship, "mod_id", 0f);
 

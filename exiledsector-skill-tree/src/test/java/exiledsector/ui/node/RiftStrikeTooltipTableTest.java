@@ -6,14 +6,15 @@ import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.MockShips;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
-import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
 import exiledsector.skills.skilleffect.onhit.RiftStrike;
 import exiledsector.skills.skilleffect.weapon.BallisticAsEnergy;
 import exiledsector.skills.skilleffect.weapon.RiftExplosions;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestStats;
 import exiledsector.ui.TooltipTable;
 import org.junit.jupiter.api.Test;
 
@@ -23,14 +24,13 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class RiftStrikeTooltipTableTest {
 
-    private static final SkillType RIFT_HARMONICS = new SkillType.Builder("rift_harmonics", "Rift Harmonics", "", SkillTier.NOTABLE)
-            .effects(List.of(new SkillTypeEffect(OnHitSkillEffect.RIFT_STRIKE_CHANCE_PERCENT, 30f))).build();
+    private static final SkillType RIFT_HARMONICS = TestTrees.typeWithEffect("rift_harmonics", "Rift Harmonics", SkillTier.NOTABLE,
+            OnHitSkillEffect.RIFT_STRIKE_CHANCE_PERCENT, 30f);
 
     private static WeaponSpecAPI weapon(String id, String name, WeaponType type, boolean beam, float damagePerShot) {
         WeaponSpecAPI spec = mock(WeaponSpecAPI.class);
@@ -52,12 +52,10 @@ class RiftStrikeTooltipTableTest {
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(variant.getFittedWeaponSlots()).thenReturn(slots.keySet());
         slots.forEach((slotId, spec) -> when(variant.getWeaponSpec(slotId)).thenReturn(spec));
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS);
-        when(stats.getDynamic().getValue(RiftExplosions.DAMAGE_PERCENT_KEY, 0f)).thenReturn(increasedRiftDamagePercent);
-        when(stats.getDynamic().getMod(BallisticAsEnergy.KEY).computeEffective(0f)).thenReturn(ballisticCountsAsEnergy ? 1f : 0f);
-        FleetMemberAPI member = MockShips.member().variant(variant).build();
-        when(member.getStats()).thenReturn(stats);
-        return member;
+        MutableShipStatsAPI stats = TestStats.create();
+        stats.getDynamic().getMod(RiftExplosions.DAMAGE_PERCENT_KEY).modifyFlat("test", increasedRiftDamagePercent);
+        stats.getDynamic().getMod(BallisticAsEnergy.KEY).modifyFlat("test", ballisticCountsAsEnergy ? 1f : 0f);
+        return TestMember.member().variant(variant).stats(stats).build();
     }
 
     private static List<List<String>> cells(TooltipTable table) {
@@ -89,7 +87,7 @@ class RiftStrikeTooltipTableTest {
         WeaponSpecAPI lance = weapon("tachyonlance", "Tachyon Lance", WeaponType.ENERGY, true, 0f);
         when(lance.getDerivedStats().getDps()).thenReturn(400f);
         FleetMemberAPI member = member(0f, false, lance, weapon("pulselaser", "Pulse Laser", WeaponType.ENERGY, false, 100f));
-        when(member.getStats().getDynamic().getValue(RiftStrike.BEAM_CHANCE_PERCENT_KEY, 0f)).thenReturn(30f);
+        member.getStats().getDynamic().getMod(RiftStrike.BEAM_CHANCE_PERCENT_KEY).modifyFlat("test", 30f);
 
         assertEquals(List.of(List.of("Tachyon Lance", "200"), List.of("Pulse Laser", "50")),
                 cells(RiftStrikeTooltipTable.forType(RIFT_HARMONICS, member).get(0)));
@@ -97,7 +95,7 @@ class RiftStrikeTooltipTableTest {
 
     @Test
     void otherTypesAndShipsWithoutRiftWeaponsGetNoTable() {
-        SkillType other = new SkillType.Builder("other", "Other", "", SkillTier.SMALL).build();
+        SkillType other = TestTrees.type("other", "Other", SkillTier.SMALL).build();
         WeaponSpecAPI pulse = weapon("pulselaser", "Pulse Laser", WeaponType.ENERGY, false, 100f);
 
         assertTrue(RiftStrikeTooltipTable.forType(other, member(0f, false, pulse)).isEmpty());

@@ -22,7 +22,6 @@ import exiledsector.loot.LootMultipliers;
 import exiledsector.skills.skilleffect.logistics.FoundItemQuantity;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -62,13 +61,6 @@ class BattleItemDropsTest {
                 .put(rateRow("hull_item", "0.6", "linear"))
                 .put(rateRow("refit_schematic", "0.1", "linear"))
                 .put(rateRow("master_schematic", "0.1", "linear")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        MasterSchematic.requiredWhen(null);
-        BattleLootRates.clear();
-        ItemDefinitions.clear();
     }
 
     private static JSONObject rateRow(String drop, String rate, String curve) throws Exception {

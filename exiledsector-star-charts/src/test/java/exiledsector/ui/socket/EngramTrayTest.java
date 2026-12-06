@@ -1,13 +1,12 @@
 package exiledsector.ui.socket;
 
-import exiledsector.MockSector;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.items.ItemType;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.crafting.material.Engram;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.awt.Color;
 import java.util.List;
@@ -22,21 +21,12 @@ class EngramTrayTest {
 
     private static final Engram REVENANT = engram("exiledSector_test_revenant");
     private static final Engram VIGIL = engram("exiledSector_test_vigil");
-    private MockSector mockSector;
+
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     private static Engram engram(String itemId) {
         return new Engram(itemId, itemId, "HULL_PERCENT", Set.of(ItemType.HULL_ITEM), 1, 1f, Color.WHITE);
-    }
-
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
     }
 
     @Test

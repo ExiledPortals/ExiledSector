@@ -8,9 +8,9 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
 import com.fs.starfarer.api.impl.campaign.FleetEncounterContext;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -21,28 +21,18 @@ import static org.mockito.Mockito.when;
 
 class CurrentDialogTest {
 
-    private MockSector mockSector;
-    private final CampaignUIAPI campaignUi = mock(CampaignUIAPI.class);
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private final InteractionDialogAPI dialog = mock(InteractionDialogAPI.class);
 
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-    }
-
     private void openDialog() {
-        when(mockSector.sector.getCampaignUI()).thenReturn(campaignUi);
-        when(campaignUi.getCurrentInteractionDialog()).thenReturn(dialog);
+        when(game.campaignUI().getCurrentInteractionDialog()).thenReturn(dialog);
     }
 
     @Test
     void everythingIsNullWithoutASectorCampaignUiOrDialog() {
-        mockSector.global.when(Global::getSector).thenReturn(null);
+        game.global().when(Global::getSector).thenReturn(null);
         assertNull(CurrentDialog.campaignUiOrNull());
         assertNull(CurrentDialog.orNull());
         assertNull(CurrentDialog.targetOrNull());
@@ -50,12 +40,12 @@ class CurrentDialogTest {
         assertNull(CurrentDialog.pluginContextOrNull());
         assertFalse(CurrentDialog.isOpen(null));
 
-        mockSector.global.when(Global::getSector).thenReturn(mockSector.sector);
+        game.global().when(Global::getSector).thenReturn(game.sector());
         assertNull(CurrentDialog.orNull());
-        when(mockSector.sector.getCampaignUI()).thenReturn(campaignUi);
+        CampaignUIAPI campaignUi = game.campaignUI();
         assertEquals(campaignUi, CurrentDialog.campaignUiOrNull());
         assertNull(CurrentDialog.orNull());
-        assertFalse(CurrentDialog.isOpen(mockSector.sector));
+        assertFalse(CurrentDialog.isOpen(game.sector()));
         assertNull(CurrentDialog.encounterContextOrNull());
     }
 
@@ -68,7 +58,7 @@ class CurrentDialogTest {
         when(dialog.getTextPanel()).thenReturn(textPanel);
 
         assertEquals(dialog, CurrentDialog.orNull());
-        assertTrue(CurrentDialog.isOpen(mockSector.sector));
+        assertTrue(CurrentDialog.isOpen(game.sector()));
         assertEquals(target, CurrentDialog.targetOrNull());
         assertEquals(textPanel, CurrentDialog.textPanelOrNull());
     }
@@ -76,6 +66,7 @@ class CurrentDialogTest {
     @Test
     void anExplicitSectorIsReadInsteadOfTheGlobalOne() {
         SectorAPI otherSector = mock(SectorAPI.class);
+        CampaignUIAPI campaignUi = mock(CampaignUIAPI.class);
         SectorEntityToken target = mock(SectorEntityToken.class);
         when(otherSector.getCampaignUI()).thenReturn(campaignUi);
         when(campaignUi.getCurrentInteractionDialog()).thenReturn(dialog);

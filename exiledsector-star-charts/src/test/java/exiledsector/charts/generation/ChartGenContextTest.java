@@ -36,7 +36,6 @@ import exiledsector.loot.DropType;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -92,15 +91,6 @@ class ChartGenContextTest {
         assertTrue(context.anomalyOn(raised.anomalyTuningKey()));
         assertFalse(ChartGenContext.none().anomalyOn(raised));
         assertEquals(0, ChartGenContext.none().anomalyCount(halfway));
-    }
-
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.clear();
-        ChartPrefixRewards.resetForTests();
-        ChartTiers.resetForTests();
-        ChartPois.resetForTests();
-        ChartFactions.resetForTests();
     }
 
     private static ChartGenContext with(ChartModifier effect, float value) {

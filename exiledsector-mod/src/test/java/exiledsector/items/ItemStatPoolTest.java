@@ -9,7 +9,6 @@ import exiledsector.modifiers.ModifierLine;
 import exiledsector.skills.skilleffect.aura.AuraReservations;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,12 +25,6 @@ class ItemStatPoolTest {
     @BeforeEach
     void loadRealData() throws Exception {
         ShippedModifierParts.load();
-    }
-
-    @AfterEach
-    void clear() {
-        ShippedModifierParts.clear();
-        AuraReservations.clear();
     }
 
     private static Set<String> statsOf(List<Modifier> modifiers) {

@@ -1,24 +1,21 @@
 package exiledsector.skills.skilleffect.onhit;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEngineLayers;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.motes.MoteKind;
 import exiledsector.motes.Motes;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -37,8 +34,11 @@ import static org.mockito.Mockito.when;
 
 class StardustMoteListenerTest {
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCombat();
+
     private static ShipAPI ship(String id, int owner, Map<String, Float> magnitudes) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id(id).owner(owner).dynamic(magnitudes).alive().at(new Vector2f()).build();
+        return TestShip.ship(id).owner(owner).dynamic(magnitudes).at(new Vector2f()).build();
     }
 
     @Test
@@ -53,32 +53,28 @@ class StardustMoteListenerTest {
         DamageAPI tick = mock(DamageAPI.class);
         when(tick.isDps()).thenReturn(true);
         when(tick.getDpsDuration()).thenReturn(0.1f);
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        when(engine.getCustomData()).thenReturn(new HashMap<>());
+        CombatEngineAPI engine = game.engine();
         MissileAPI mote = mock(MissileAPI.class, RETURNS_DEEP_STUBS);
         when(mote.getActiveLayers()).thenReturn(EnumSet.noneOf(CombatEngineLayers.class));
         when(engine.spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any())).thenReturn(mote);
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getCombatEngine).thenReturn(engine);
 
-            for (int ticks = 0; ticks < 19; ticks++) {
-                corrosion.modifyDamageDealt(beam, enemy, tick, new Vector2f(), false);
-            }
-            verify(engine, never()).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
-
-            for (int ticks = 0; ticks < 2; ticks++) {
-                corrosion.modifyDamageDealt(beam, enemy, tick, new Vector2f(), false);
-            }
-            verify(engine).spawnProjectile(eq(ship), eq(null), eq(MoteKind.STARDUST.launcherWeaponId()), any(), anyFloat(), any());
-            verify(mote.getDamage()).setDamage(200f);
-            verify(mote.getDamage()).setFluxComponent(200f);
-
-            float contactBefore = corrosion.contactSeconds(weapon, 0);
-            corrosion.modifyDamageDealt(beam, ship("ally", 0, Map.of()), tick, new Vector2f(), false);
-            corrosion.modifyDamageDealt(new Object(), enemy, tick, new Vector2f(), false);
-            corrosion.modifyDamageDealt(beam, enemy, tick, new Vector2f(), true);
-            assertEquals(contactBefore, corrosion.contactSeconds(weapon, 0), 0.0001f);
+        for (int ticks = 0; ticks < 19; ticks++) {
+            corrosion.modifyDamageDealt(beam, enemy, tick, new Vector2f(), false);
         }
+        verify(engine, never()).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
+
+        for (int ticks = 0; ticks < 2; ticks++) {
+            corrosion.modifyDamageDealt(beam, enemy, tick, new Vector2f(), false);
+        }
+        verify(engine).spawnProjectile(eq(ship), eq(null), eq(MoteKind.STARDUST.launcherWeaponId()), any(), anyFloat(), any());
+        verify(mote.getDamage()).setDamage(200f);
+        verify(mote.getDamage()).setFluxComponent(200f);
+
+        float contactBefore = corrosion.contactSeconds(weapon, 0);
+        corrosion.modifyDamageDealt(beam, ship("ally", 0, Map.of()), tick, new Vector2f(), false);
+        corrosion.modifyDamageDealt(new Object(), enemy, tick, new Vector2f(), false);
+        corrosion.modifyDamageDealt(beam, enemy, tick, new Vector2f(), true);
+        assertEquals(contactBefore, corrosion.contactSeconds(weapon, 0), 0.0001f);
         assertTrue(corrosion.contactSeconds(weapon, 0) < StardustMoteListener.CONTACT_SECONDS_PER_MOTE);
     }
 

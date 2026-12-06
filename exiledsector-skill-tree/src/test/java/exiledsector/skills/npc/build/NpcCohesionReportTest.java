@@ -13,7 +13,6 @@ import exiledsector.skills.npc.scoring.NpcMomentum;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.tags.ThemeTags;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -42,13 +41,6 @@ class NpcCohesionReportTest {
         RealSkillData.load();
         NpcTestAnchors.install();
         NpcCohesionData.load();
-    }
-
-    @AfterAll
-    static void clear() {
-        NpcCohesionData.clear();
-        NpcTestAnchors.uninstall();
-        RealSkillData.clear();
     }
 
     private record Tally(Map<String, Integer> roleCounts, int builds, int payoffsReached, int chargedNodes, int directionNodes,

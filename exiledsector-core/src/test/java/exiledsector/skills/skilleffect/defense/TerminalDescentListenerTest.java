@@ -4,15 +4,15 @@ import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipCommand;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
 
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -22,7 +22,7 @@ import static org.mockito.Mockito.when;
 class TerminalDescentListenerTest {
 
     private static ShipAPI ship(String id, int owner, Map<String, Float> magnitudes) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id(id).owner(owner).dynamic(magnitudes).alive().at(new Vector2f()).build();
+        return TestShip.ship(id).owner(owner).dynamic(magnitudes).build();
     }
 
     @Test
@@ -53,17 +53,17 @@ class TerminalDescentListenerTest {
         descent.advance(0.1f);
         descent.advance(0.1f);
         assertTrue(descent.inDescent());
-        verify(stats.getHullDamageTakenMult()).modifyPercent(modId, -25f);
-        verify(stats.getFluxDissipation()).modifyPercent(modId, 17f);
-        verify(stats.getSystemRegenBonus()).modifyPercent(modId, 17f);
-        verify(stats.getShieldDamageTakenMult()).modifyPercent(modId, 10f);
-        verify(stats.getPeakCRDuration()).modifyMult(modId, 0f);
+        assertEquals(-25f, stats.getHullDamageTakenMult().getPercentStatMod(modId).getValue(), 1e-4f);
+        assertEquals(17f, stats.getFluxDissipation().getPercentStatMod(modId).getValue(), 1e-4f);
+        assertEquals(17f, stats.getSystemRegenBonus().getPercentBonus(modId).getValue(), 1e-4f);
+        assertEquals(10f, stats.getShieldDamageTakenMult().getPercentStatMod(modId).getValue(), 1e-4f);
+        assertEquals(0f, stats.getPeakCRDuration().getMultBonus(modId).getValue(), 1e-4f);
         verify(ship, times(2)).blockCommandForOneFrame(ShipCommand.VENT_FLUX);
 
         hull[0] = 450f;
         descent.advance(0.1f);
         assertFalse(descent.inDescent());
-        verify(stats.getPeakCRDuration()).unmodify(modId);
+        assertNull(stats.getPeakCRDuration().getMultBonus(modId));
     }
 
     @Test

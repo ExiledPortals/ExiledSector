@@ -6,7 +6,6 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.starchart.StarChartFixtures;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -25,11 +24,6 @@ class StarChartBrowserTest {
     @BeforeEach
     void setUp() throws Exception {
         StarChartFixtures.registerShipped();
-    }
-
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.clear();
     }
 
     private Item stored(String definitionId, long seed, int tier) {

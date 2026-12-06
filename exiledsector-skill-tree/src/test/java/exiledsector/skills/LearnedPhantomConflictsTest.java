@@ -1,14 +1,12 @@
 package exiledsector.skills;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.Set;
 
@@ -22,17 +20,17 @@ import static org.mockito.Mockito.when;
 
 class LearnedPhantomConflictsTest {
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private final String[] stored = {null};
-    private MockedStatic<Global> globalMock;
     private SettingsAPI settings;
 
     @BeforeEach
     void setUp() {
-        settings = mock(SettingsAPI.class);
+        settings = game.settings();
         when(settings.getHullModSpec(anyString())).thenReturn(mock(HullModSpecAPI.class));
         when(settings.getHullSpec(anyString())).thenReturn(mock(ShipHullSpecAPI.class));
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
         LearnedPhantomConflicts.useStorage(new LearnedPhantomConflicts.Storage() {
             @Override
             public String read() {
@@ -44,12 +42,6 @@ class LearnedPhantomConflictsTest {
                 stored[0] = contents;
             }
         });
-    }
-
-    @AfterEach
-    void tearDown() {
-        LearnedPhantomConflicts.useCommonFolder();
-        globalMock.close();
     }
 
     @Test

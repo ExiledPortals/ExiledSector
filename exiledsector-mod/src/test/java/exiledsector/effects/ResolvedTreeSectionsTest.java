@@ -11,7 +11,6 @@ import exiledsector.skills.ShipSections;
 import exiledsector.skills.ShipSkillData;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -21,13 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 class ResolvedTreeSectionsTest {
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-        NpcItems.clearCache();
-        ResolvedTree.clearCache();
-    }
 
     @Test
     void sectionItemsApplyUnderTheirOwnSlotModIdsAndAFitChangeRebuildsTheTree() throws Exception {

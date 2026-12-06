@@ -17,7 +17,6 @@ import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
 import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -35,11 +34,6 @@ class AffinityTooltipLinesTest {
     @BeforeAll
     static void loadRealTree() throws Exception {
         RealSkillData.load();
-    }
-
-    @AfterAll
-    static void clear() {
-        RealSkillData.clear();
     }
 
     @Test

@@ -2,8 +2,6 @@ package exiledsector.ui.inspect;
 
 import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -11,24 +9,19 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.codex.CodexDataV2;
 import com.fs.starfarer.api.impl.codex.CodexEntryPlugin;
 import com.fs.starfarer.api.impl.codex.CodexEntryV2;
-import exiledsector.MockShips;
 import exiledsector.i18n.Catalogue;
 import exiledsector.i18n.I18n;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.PhantomHullModStatus;
-import exiledsector.skills.SkillDataResolver;
-import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillTree;
-import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestHullSpec;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -39,7 +32,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class SkillTreeCodexListenerTest {
 
     private static final String NPC_TAG = "exiledSector_npcTree|bulwark|2|root_1,a_1";
@@ -47,22 +39,17 @@ class SkillTreeCodexListenerTest {
     @BeforeEach
     void setUp() {
         CodexDataV2.ENTRIES.clear();
-        SkillDataResolver.clearCache();
-        SkillTree.register(new SkillNode("root_1", new SkillType.Builder("root", "Root", "a.png", SkillTier.ROOT).build(), List.of(), 0f, 0f));
-        SkillTree.register(new SkillNode("a_1", new SkillType.Builder("a", "A", "a.png", SkillTier.SMALL).tags(List.of("ballistic")).build(), List.of("root_1"), 0f, 0f));
+        TestTrees.root("root_1", "Root");
+        TestTrees.node("a_1", TestTrees.type("a", "A", SkillTier.SMALL).tags(List.of("ballistic")).build(), "root_1");
     }
 
     @AfterEach
     void tearDown() {
         CodexDataV2.ENTRIES.clear();
-        SkillDataResolver.clearCache();
-        PhantomHullModStatus.clear();
     }
 
     private static FleetMemberAPI npc(String... tags) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.getTags()).thenReturn(List.of(tags));
-        return MockShips.member().variant(variant).build();
+        return TestMember.member().variantTags(tags).build();
     }
 
     private static CodexEntryPlugin memberEntry(String id, FleetMemberAPI member) {
@@ -126,13 +113,7 @@ class SkillTreeCodexListenerTest {
     }
 
     private static FleetMemberAPI shipWithPhantom(String phantomId, String... otherHullMods) {
-        FleetMemberAPI member = npc();
-        ShipVariantAPI variant = member.getVariant();
-        List<String> hullMods = new ArrayList<>(List.of(otherHullMods));
-        hullMods.add(phantomId);
-        when(variant.getHullMods()).thenReturn(hullMods);
-        when(variant.hasTag("exiledSector_installed_" + phantomId)).thenReturn(true);
-        return member;
+        return TestMember.member().mods(otherHullMods).mods(phantomId).variantTags("exiledSector_installed_" + phantomId).build();
     }
 
     private static void link(CodexEntryPlugin a, CodexEntryPlugin b) {
@@ -162,9 +143,7 @@ class SkillTreeCodexListenerTest {
     void aHullModTheHullItselfRelatesToKeepsItsLink() {
         PhantomHullModStatus.markActive("heavyarmor");
         FleetMemberAPI member = shipWithPhantom("heavyarmor");
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        when(hullSpec.isDefaultDHull()).thenReturn(false);
-        when(hullSpec.getHullId()).thenReturn("onslaught");
+        ShipHullSpecAPI hullSpec = TestHullSpec.hullSpec("onslaught").build();
         when(member.getHullSpec()).thenReturn(hullSpec);
         CodexEntryPlugin heavyArmor = hullModEntry("heavyarmor");
         String hullEntryId = CodexDataV2.getFleetMemberEntryId(member);
@@ -221,19 +200,14 @@ class SkillTreeCodexListenerTest {
         FleetMemberAPI stationMember = npc(NPC_TAG);
         FleetMemberAPI moduleMember = npc();
         ShipVariantAPI moduleVariant = moduleMember.getVariant();
-        ShipAPI station = mock(ShipAPI.class);
-        when(station.getFleetMember()).thenReturn(stationMember);
-        ShipAPI module = mock(ShipAPI.class);
-        when(module.getParentStation()).thenReturn(station);
-        when(module.getVariant()).thenReturn(moduleVariant);
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        when(engine.getShips()).thenReturn(List.of(station, module));
+        ShipAPI station = TestShip.ship().member(stationMember).build();
+        ShipAPI module = TestShip.ship().parentStation(station).variant(moduleVariant).build();
         CodexEntryPlugin moduleEntry = memberEntry("temp-1", moduleMember);
 
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
-            global.when(Global::getCurrentState).thenReturn(GameState.COMBAT);
-            global.when(Global::getCombatEngine).thenReturn(engine);
+        try (TestGame game = TestGame.openInCombat()) {
+            game.settings();
+            game.global().when(Global::getCurrentState).thenReturn(GameState.COMBAT);
+            game.combat().add(station, module);
 
             new SkillTreeCodexListener().reportAboutToOpenCodex();
         }

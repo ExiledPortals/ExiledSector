@@ -1,6 +1,5 @@
 package exiledsector.skills.skilleffect.fighter;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ArmorGridAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
@@ -19,12 +18,13 @@ import com.fs.starfarer.api.combat.listeners.CombatListenerManagerAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
 import exiledsector.skills.skilleffect.HullLoss;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,6 +46,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class PhaseEntangledWingsListenerTest {
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private static final float FLUX_CAPACITY = 200f;
 
@@ -186,15 +189,14 @@ class PhaseEntangledWingsListenerTest {
     private static PhaseEntangledWingsListener attachedTo(ShipAPI fighter, float sharedPercent) {
         ArgumentCaptor<Object> listener = ArgumentCaptor.forClass(Object.class);
         FighterSkillEffect.FIGHTER_WING_SHARED_DAMAGE_PERCENT.applyToFighterSpawnedByShip(fighter,
-                FighterCarriers.with(PhaseEntangledWingsListener.SHARED_PERCENT_KEY, sharedPercent), "mod_id", sharedPercent);
+                TestShip.withDynamic(PhaseEntangledWingsListener.SHARED_PERCENT_KEY, sharedPercent), "mod_id", sharedPercent);
         verify(fighter).addListener(listener.capture());
         return (PhaseEntangledWingsListener) listener.getValue();
     }
 
-    private static CombatEngineAPI engineWithEverythingInPlay(MockedStatic<Global> global) {
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
+    private CombatEngineAPI engineWithEverythingInPlay() {
+        CombatEngineAPI engine = game.engine();
         when(engine.isEntityInPlay(any())).thenReturn(true);
-        global.when(Global::getCombatEngine).thenReturn(engine);
         return engine;
     }
 
@@ -259,7 +261,7 @@ class PhaseEntangledWingsListenerTest {
         when(wingmate.getArmorGrid()).thenReturn(armor);
         wingOf(hit, wingmate);
         FighterSkillEffect.FIGHTER_WING_DAMAGE_TAKEN_MULT_PER_FIGHTER.applyToFighterSpawnedByShip(wingmate,
-                FighterCarriers.with(WingNumbersDamageListener.REDUCTION_PERCENT_PER_FIGHTER_KEY, 10f), "mod_id", 10f);
+                TestShip.withDynamic(WingNumbersDamageListener.REDUCTION_PERCENT_PER_FIGHTER_KEY, 10f), "mod_id", 10f);
         ArgumentCaptor<Object> wingNumbers = ArgumentCaptor.forClass(Object.class);
         verify(wingmate).addListener(wingNumbers.capture());
         ShipAPI attacker = mock(ShipAPI.class);
@@ -267,21 +269,19 @@ class PhaseEntangledWingsListenerTest {
         when(projectile.getSource()).thenReturn(attacker);
         AtomicBoolean wingNumbersStoodAside = new AtomicBoolean();
 
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            CombatEngineAPI engine = engineWithEverythingInPlay(global);
-            doAnswer(invocation -> {
-                DamageAPI blow = mock(DamageAPI.class);
-                wingNumbersStoodAside.set(PhaseEntangledWingsListener.isApplyingSharedDamage()
-                        && ((WingNumbersDamageListener) wingNumbers.getValue()).modifyDamageTaken(null, wingmate, blow, new Vector2f(), false) == null);
-                return null;
-            }).when(engine).applyDamage(any(CombatEntityAPI.class), any(Vector2f.class), anyFloat(), any(DamageType.class), anyFloat(), anyBoolean(), anyBoolean(), any());
+        CombatEngineAPI engine = engineWithEverythingInPlay();
+        doAnswer(invocation -> {
+            DamageAPI blow = mock(DamageAPI.class);
+            wingNumbersStoodAside.set(PhaseEntangledWingsListener.isApplyingSharedDamage()
+                    && ((WingNumbersDamageListener) wingNumbers.getValue()).modifyDamageTaken(null, wingmate, blow, new Vector2f(), false) == null);
+            return null;
+        }).when(engine).applyDamage(any(CombatEntityAPI.class), any(Vector2f.class), anyFloat(), any(DamageType.class), anyFloat(), anyBoolean(), anyBoolean(), any());
 
-            new Hit(attachedTo(hit, 100f), hit, projectile).lands(0f, 30f);
+        new Hit(attachedTo(hit, 100f), hit, projectile).lands(0f, 30f);
 
-            verify(wingmate).setHitpoints(HullLoss.KILLING_BLOW_HULL_LEFT);
-            verify(engine).applyDamage(eq(wingmate), any(Vector2f.class), about(3f * (HullLoss.KILLING_BLOW_HULL_LEFT + 50f), 0.01f),
-                    eq(DamageType.ENERGY), eq(0f), eq(true), eq(false), eq(attacker));
-        }
+        verify(wingmate).setHitpoints(HullLoss.KILLING_BLOW_HULL_LEFT);
+        verify(engine).applyDamage(eq(wingmate), any(Vector2f.class), about(3f * (HullLoss.KILLING_BLOW_HULL_LEFT + 50f), 0.01f),
+                eq(DamageType.ENERGY), eq(0f), eq(true), eq(false), eq(attacker));
         assertTrue(wingNumbersStoodAside.get(), "the wing's damage reduction was already applied to the shared hit");
         assertFalse(PhaseEntangledWingsListener.isApplyingSharedDamage());
     }
@@ -340,15 +340,13 @@ class PhaseEntangledWingsListenerTest {
         ShipAPI flying = fighter(300f);
         wingOf(hit, phased, landing, liftingOff, docked, removed, flying);
 
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            CombatEngineAPI engine = engineWithEverythingInPlay(global);
-            when(engine.isEntityInPlay(removed)).thenReturn(false);
-            Hit hitOnPhaseWing = new Hit(attachedTo(hit, 100f), hit, new Object());
+        CombatEngineAPI engine = engineWithEverythingInPlay();
+        when(engine.isEntityInPlay(removed)).thenReturn(false);
+        Hit hitOnPhaseWing = new Hit(attachedTo(hit, 100f), hit, new Object());
 
-            hitOnPhaseWing.lands(0f, 30f);
+        hitOnPhaseWing.lands(0f, 30f);
 
-            hitOnPhaseWing.keeps(0.5f);
-        }
+        hitOnPhaseWing.keeps(0.5f);
         verify(flying).setHitpoints(about(270f, 0.001f));
         for (ShipAPI absent : List.of(phased, landing, liftingOff, docked, removed)) {
             verify(absent, never()).setHitpoints(anyFloat());
@@ -451,23 +449,21 @@ class PhaseEntangledWingsListenerTest {
 
     @Test
     void empIsLeftWholeOnTheStruckFighterAndRestoredByTheSharedRestorerAfterTheHit() {
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            CombatListenerManagerAPI listeners = mock(CombatListenerManagerAPI.class);
-            when(engineWithEverythingInPlay(global).getListenerManager()).thenReturn(listeners);
-            ShipAPI hit = fighter(300f);
-            wingOf(hit, fighter(300f));
-            Hit empHit = new Hit(attachedTo(hit, 100f), hit, new Object());
-            when(empHit.damage().getFluxComponent()).thenReturn(60f);
+        CombatListenerManagerAPI listeners = mock(CombatListenerManagerAPI.class);
+        when(engineWithEverythingInPlay().getListenerManager()).thenReturn(listeners);
+        ShipAPI hit = fighter(300f);
+        wingOf(hit, fighter(300f));
+        Hit empHit = new Hit(attachedTo(hit, 100f), hit, new Object());
+        when(empHit.damage().getFluxComponent()).thenReturn(60f);
 
-            empHit.lands(0f, 30f);
-            ArgumentCaptor<Object> restorer = ArgumentCaptor.forClass(Object.class);
-            verify(listeners).addListener(restorer.capture());
-            ((DamageListener) restorer.getValue()).reportDamageApplied(null, hit, null);
+        empHit.lands(0f, 30f);
+        ArgumentCaptor<Object> restorer = ArgumentCaptor.forClass(Object.class);
+        verify(listeners).addListener(restorer.capture());
+        ((DamageListener) restorer.getValue()).reportDamageApplied(null, hit, null);
 
-            InOrder order = inOrder(empHit.damage());
-            order.verify(empHit.damage()).setFluxComponent(about(120f, 0.001f));
-            order.verify(empHit.damage()).setFluxComponent(about(60f, 0.001f));
-        }
+        InOrder order = inOrder(empHit.damage());
+        order.verify(empHit.damage()).setFluxComponent(about(120f, 0.001f));
+        order.verify(empHit.damage()).setFluxComponent(about(60f, 0.001f));
     }
 
     @Test
@@ -477,14 +473,12 @@ class PhaseEntangledWingsListenerTest {
         wingOf(hit, wingmate);
         Hit lethal = new Hit(attachedTo(hit, 100f), hit, new Object());
 
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            CombatEngineAPI engine = engineWithEverythingInPlay(global);
-            lethal.strikes(false);
-            when(hit.getHitpoints()).thenReturn(0f);
-            lethal.applies(0f, 100f);
+        CombatEngineAPI engine = engineWithEverythingInPlay();
+        lethal.strikes(false);
+        when(hit.getHitpoints()).thenReturn(0f);
+        lethal.applies(0f, 100f);
 
-            verify(engine, never()).applyDamage(any(CombatEntityAPI.class), any(Vector2f.class), anyFloat(), any(DamageType.class), anyFloat(), anyBoolean(), anyBoolean(), any());
-        }
+        verify(engine, never()).applyDamage(any(CombatEntityAPI.class), any(Vector2f.class), anyFloat(), any(DamageType.class), anyFloat(), anyBoolean(), anyBoolean(), any());
         verify(hit, never()).setHitpoints(anyFloat());
         verify(wingmate, never()).setHitpoints(anyFloat());
     }

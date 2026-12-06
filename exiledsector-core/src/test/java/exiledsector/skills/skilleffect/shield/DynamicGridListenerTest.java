@@ -1,32 +1,26 @@
 package exiledsector.skills.skilleffect.shield;
 
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShieldAPI;
-import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.skilleffect.weapon.BallisticAsEnergy;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class DynamicGridListenerTest {
 
     private static ShipAPI ship(String id, int owner, Map<String, Float> magnitudes) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id(id).owner(owner).dynamic(magnitudes).alive().at(new Vector2f()).build();
+        return TestShip.ship(id).owner(owner).dynamic(magnitudes).build();
     }
 
     @Test
@@ -44,13 +38,13 @@ class DynamicGridListenerTest {
         assertFalse(grid.bonusActive());
         grid.advance(0.6f);
         assertTrue(grid.bonusActive());
-        verify(ship.getMutableStats().getEnergyRoFMult()).modifyPercent(modId, 15f);
-        verify(ship.getMutableStats().getEnergyWeaponFluxCostMod()).modifyPercent(modId, -15f);
+        assertEquals(15f, ship.getMutableStats().getEnergyRoFMult().getPercentStatMod(modId).getValue(), 1e-4f);
+        assertEquals(-15f, ship.getMutableStats().getEnergyWeaponFluxCostMod().getPercentBonus(modId).getValue(), 1e-4f);
 
         when(shield.isOn()).thenReturn(true);
         grid.advance(0.1f);
         assertFalse(grid.bonusActive());
-        verify(ship.getMutableStats().getEnergyRoFMult()).unmodify(modId);
+        assertNull(ship.getMutableStats().getEnergyRoFMult().getPercentStatMod(modId));
 
         when(shield.isOn()).thenReturn(false);
         when(flux.isVenting()).thenReturn(true);
@@ -64,15 +58,15 @@ class DynamicGridListenerTest {
         when(ship.getShield()).thenReturn(mock(ShieldAPI.class));
         when(ship.getFluxTracker()).thenReturn(mock(FluxTrackerAPI.class));
         when(ship.getHullSize()).thenReturn(HullSize.FRIGATE);
-        when(ship.getMutableStats().getDynamic().getMod(BallisticAsEnergy.KEY).computeEffective(0f)).thenReturn(1f);
+        TestShip.setDynamic(ship, BallisticAsEnergy.KEY, 1f);
         DynamicGridListener grid = new DynamicGridListener(ship);
         String modId = "exiledSector_dynamicGrid_grid";
 
         grid.advance(1f);
 
         assertTrue(grid.bonusActive());
-        verify(ship.getMutableStats().getBallisticRoFMult()).modifyPercent(modId, 15f);
-        verify(ship.getMutableStats().getBallisticWeaponFluxCostMod()).modifyPercent(modId, -15f);
+        assertEquals(15f, ship.getMutableStats().getBallisticRoFMult().getPercentStatMod(modId).getValue(), 1e-4f);
+        assertEquals(-15f, ship.getMutableStats().getBallisticWeaponFluxCostMod().getPercentBonus(modId).getValue(), 1e-4f);
     }
 
     @Test
@@ -86,7 +80,7 @@ class DynamicGridListenerTest {
         grid.advance(1f);
 
         assertTrue(grid.bonusActive());
-        verify(ship.getMutableStats().getBallisticRoFMult(), never()).modifyPercent(anyString(), anyFloat());
+        assertTrue(ship.getMutableStats().getBallisticRoFMult().getPercentMods().isEmpty());
     }
 
     @Test

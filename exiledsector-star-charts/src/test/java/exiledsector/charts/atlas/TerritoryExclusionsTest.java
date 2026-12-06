@@ -1,29 +1,24 @@
 package exiledsector.charts.atlas;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import exiledsector.charts.ChartTables;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class TerritoryExclusionsTest {
 
-    @AfterEach
-    void tearDown() {
-        TerritoryExclusions.useForTests(Set.of());
-    }
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @Test
     void theShippedListKeepsFactionsWithoutTerritoryOffTheBoard() throws Exception {
@@ -44,16 +39,13 @@ class TerritoryExclusionsTest {
 
     @Test
     void loadingJoinsTheNewListWithFactionsModsStillMergeIntoTheOldOne() throws Exception {
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         when(settings.getMergedSpreadsheetDataForMod(TerritoryExclusions.FACTION_COLUMN, TerritoryExclusions.PATH, "exiledSector"))
                 .thenReturn(rows("remnant"));
         when(settings.getMergedSpreadsheetDataForMod(TerritoryExclusions.FACTION_COLUMN, TerritoryExclusions.OLD_PATH, "exiledSector"))
                 .thenReturn(rows("some_mod_faction"));
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getSettings).thenReturn(settings);
 
-            TerritoryExclusions.load();
-        }
+        TerritoryExclusions.load();
 
         assertTrue(TerritoryExclusions.excludes("remnant"));
         assertTrue(TerritoryExclusions.excludes("some_mod_faction"));

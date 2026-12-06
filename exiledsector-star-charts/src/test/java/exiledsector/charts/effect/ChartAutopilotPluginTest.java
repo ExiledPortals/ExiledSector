@@ -1,14 +1,12 @@
 package exiledsector.charts.effect;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -24,6 +22,9 @@ class ChartAutopilotPluginTest {
     private static final int TOGGLE_KEY = 44;
     private static final int OTHER_KEY = 17;
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private CombatEngineAPI engine;
     private SettingsAPI settings;
 
@@ -31,16 +32,10 @@ class ChartAutopilotPluginTest {
     void setUp() {
         engine = mock(CombatEngineAPI.class);
         when(engine.isInCampaign()).thenReturn(true);
-        settings = mock(SettingsAPI.class);
+        settings = game.settings();
         when(settings.getBoolean(ChartAutopilotPlugin.TURN_OFF_SETTING)).thenReturn(true);
         when(settings.getControlStringForEnumName(ChartAutopilotPlugin.TOGGLE_CONTROL)).thenReturn("Z");
         when(settings.getCodeFor("Z")).thenReturn(TOGGLE_KEY);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartAutopilotPlugin.holdTurnOffSetting(settings, false);
-        ChartPlayerModifiers.clear(null);
     }
 
     @Test
@@ -86,10 +81,7 @@ class ChartAutopilotPluginTest {
 
     private ChartAutopilotPlugin initialised() {
         ChartAutopilotPlugin plugin = new ChartAutopilotPlugin();
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class)) {
-            globalMock.when(Global::getSettings).thenReturn(settings);
-            plugin.init(engine);
-        }
+        plugin.init(engine);
         return plugin;
     }
 

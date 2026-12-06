@@ -10,7 +10,6 @@ import exiledsector.items.crafting.ForgeOperation;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -42,11 +41,6 @@ class ItemOverchargeTest {
                 .put(row(SMALL, "BURN_LEVEL_FLAT:1:2", ""))
                 .put(row(BURN, "BURN_LEVEL_FLAT:2:4", ""))
                 .put(row(MILD, "WEAPON_DAMAGE_PERCENT:-2:-1", "")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
     }
 
     private static JSONObject row(String id, String prefixes, String suffixes) throws Exception {

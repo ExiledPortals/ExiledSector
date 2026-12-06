@@ -13,7 +13,6 @@ import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.TierGroup;
 import org.json.JSONArray;
 import org.json.JSONException;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -53,13 +52,6 @@ class ItemEffectsTest {
 
     private final ModifierEffects plunderEffects = new PlunderEffects();
     private final ItemStore store = new ItemStore();
-
-    @AfterEach
-    void restore() {
-        ItemEffects.register(ItemType.HULL_ITEM, ItemEffects.SKILL_EFFECTS);
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-    }
 
     @Test
     void shipItemTypesResolveTheirEffectsThroughTheSkillEffects() {

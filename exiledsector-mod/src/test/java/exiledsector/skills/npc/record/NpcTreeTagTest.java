@@ -1,9 +1,6 @@
 package exiledsector.skills.npc.record;
 
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.skills.NodeReplacements;
-import exiledsector.skills.AnchorLinks;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.IntegratedEffects;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
@@ -17,16 +14,14 @@ import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.build.NpcTreeRoots;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.items.hull.HullUpgradePoints;
-import exiledsector.items.drop.NpcItems;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.anchor.WormholeAnchorLinks;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.testkit.TestVariant;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 import java.util.Map;
@@ -38,10 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class NpcTreeTagTest {
 
     private static final String HEGEMONY_ANCHOR = "npc:wormhole_anchor_hegemony/0";
@@ -57,14 +49,6 @@ class NpcTreeTagTest {
         register("b", type("b_type", SkillTier.NOTABLE), "optional_1");
         registerVolumeSubroutine();
         registerHegemonyAnchor();
-    }
-
-    @AfterEach
-    void tearDown() {
-        AnchorLinks.install(null);
-        WormholeAnchorDefinitions.clear();
-        NpcItems.clearCache();
-        ItemDefinitions.clear();
     }
 
     private static SkillType type(String id, SkillTier tier) {
@@ -103,12 +87,6 @@ class NpcTreeTagTest {
             }
         }
         return data;
-    }
-
-    private static ShipVariantAPI variantWithTags(String... tags) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.getTags()).thenReturn(List.of(tags));
-        return variant;
     }
 
     private static ShipSkillData withSocket() {
@@ -175,13 +153,9 @@ class NpcTreeTagTest {
         withSocket();
         ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", "gunners").put("section", "weapon_mount")
                 .put("name", "Gunners").put("prefixes", "HULL_MULT:4:6")));
-        try {
-            ShipSkillData decoded = NpcTreeTag.decode("exiledSector_npcTree|generated|2|root,a,socket_1|sockets:socket_1=npc:gunners/5");
+        ShipSkillData decoded = NpcTreeTag.decode("exiledSector_npcTree|generated|2|root,a,socket_1|sockets:socket_1=npc:gunners/5");
 
-            assertNull(decoded.getSocketedItem("socket_1"));
-        } finally {
-            ItemDefinitions.clear();
-        }
+        assertNull(decoded.getSocketedItem("socket_1"));
     }
 
     @Test
@@ -293,8 +267,8 @@ class NpcTreeTagTest {
     void findsTheNpcTreeTagAmongAVariantsTags() {
         String tag = NpcTreeTag.encode(build(1));
 
-        assertEquals(tag, NpcTreeTag.find(variantWithTags("exiledSector_installed_x", tag)));
-        assertNull(NpcTreeTag.find(variantWithTags("exiledSector_installed_x")));
+        assertEquals(tag, NpcTreeTag.find(TestVariant.variant().tags("exiledSector_installed_x", tag).build()));
+        assertNull(NpcTreeTag.find(TestVariant.variant().tags("exiledSector_installed_x").build()));
         assertNull(NpcTreeTag.find(null));
     }
 
@@ -332,13 +306,9 @@ class NpcTreeTagTest {
     @Test
     void aRenamedRootStillDecodesItsTree() throws Exception {
         NodeReplacements.register(new JSONArray().put(new JSONObject().put("old", "old_root").put("new", "root")));
-        try {
-            ShipSkillData restored = NpcTreeTag.decode("exiledSector_npcTree|bulwark|3|old_root,a");
+        ShipSkillData restored = NpcTreeTag.decode("exiledSector_npcTree|bulwark|3|old_root,a");
 
-            assertEquals(List.of("root", "a"), List.copyOf(restored.getAllocatedNodeIds()));
-        } finally {
-            NodeReplacements.clear();
-        }
+        assertEquals(List.of("root", "a"), List.copyOf(restored.getAllocatedNodeIds()));
     }
 
     private static SkillType integrableType(String id) {

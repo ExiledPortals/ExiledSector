@@ -7,14 +7,12 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
-import exiledsector.items.modifier.ItemModifiers;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.ItemRoll;
-import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.loot.DropOrigin;
 import exiledsector.modifiers.ModifierSlot;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,19 +34,11 @@ class ImmutableDropsTest {
         ItemDefinitions.register(List.of(definition(BRIDGE, ItemKind.BRIDGE), definition(SUBROUTINE, ItemKind.SUBROUTINE)));
     }
 
-    @AfterEach
-    void tearDown() {
-        ModifierSources.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-    }
-
     private static ItemDefinition definition(String id, ItemKind kind) {
-        return new ItemDefinition(id, kind, id, ItemDefinition.FALLBACK_ICON, 1f, false, "",
-                List.of(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f),
-                        PoolEntry.of(ModifierSlot.PREFIX, "FLUX_CAPACITY_PERCENT", 4f, 6f, 1f)),
-                List.of(PoolEntry.of(ModifierSlot.SUFFIX, "ARMOR_PERCENT", 4f, 6f, 1f),
-                        PoolEntry.of(ModifierSlot.SUFFIX, "FLUX_DISSIPATION_PERCENT", 4f, 6f, 1f)), "");
+        return TestItemDefinition.definition(id, kind)
+                .prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f), PoolEntry.of(ModifierSlot.PREFIX, "FLUX_CAPACITY_PERCENT", 4f, 6f, 1f))
+                .suffixes(PoolEntry.of(ModifierSlot.SUFFIX, "ARMOR_PERCENT", 4f, 6f, 1f), PoolEntry.of(ModifierSlot.SUFFIX, "FLUX_DISSIPATION_PERCENT", 4f, 6f, 1f))
+                .build();
     }
 
     private static ItemData dropped(String definitionId, long seed, int modifierCount) {

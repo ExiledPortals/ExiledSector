@@ -10,8 +10,8 @@ import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,14 +45,14 @@ class LionsGazeListenerTest {
 
     private final List<ShipAPI> ships = new ArrayList<>();
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private MockedStatic<MagicFakeBeam> fakeBeamMock;
     private MockedStatic<MagicFakeBeamPlugin> fakeBeamPluginMock;
     private CombatEngineAPI engine;
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
+        engine = game.engine();
         CollisionGridAPI shipGrid = mock(CollisionGridAPI.class);
         when(engine.getShipGrid()).thenReturn(shipGrid);
         when(shipGrid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(invocation -> new ArrayList<Object>(ships).iterator());
@@ -67,7 +67,7 @@ class LionsGazeListenerTest {
     }
 
     private static ShipAPI shipAt(float x, int owner) {
-        return CombatTestShips.ship().at(new Vector2f(x, 0f)).owner(owner).alive().build();
+        return TestShip.ship().at(new Vector2f(x, 0f)).owner(owner).build();
     }
 
     private static BeamAPI beamFrom(WeaponAPI weapon) {
@@ -109,8 +109,8 @@ class LionsGazeListenerTest {
     @Test
     void aSimulatedSplitHitTurnsTheStatedShareOfTheShieldFluxItAddedIntoHardFluxAfterTheEngineFinishes() {
         ShipAPI firing = shipAt(0f, 0);
-        when(firing.getMutableStats().getDynamic().getValue(LionsGazeListener.TARGETS_KEY, 0f)).thenReturn(1f);
-        when(firing.getMutableStats().getDynamic().getValue(BeamHardFluxListener.HARD_FLUX_PERCENT_KEY, 0f)).thenReturn(50f);
+        firing.getMutableStats().getDynamic().getMod(LionsGazeListener.TARGETS_KEY).modifyFlat("test", 1f);
+        firing.getMutableStats().getDynamic().getMod(BeamHardFluxListener.HARD_FLUX_PERCENT_KEY).modifyFlat("test", 50f);
         ShipAPI primary = shipAt(100f, 1);
         ShipAPI splitTarget = shipAt(200f, 1);
         ships.addAll(List.of(firing, primary, splitTarget));
@@ -127,7 +127,7 @@ class LionsGazeListenerTest {
     @Test
     void aBeamReusesItsSplitTargetsBrieflyAndSearchesAgainWhenOneDies() {
         ShipAPI firing = shipAt(0f, 0);
-        when(firing.getMutableStats().getDynamic().getValue(LionsGazeListener.TARGETS_KEY, 0f)).thenReturn(1f);
+        firing.getMutableStats().getDynamic().getMod(LionsGazeListener.TARGETS_KEY).modifyFlat("test", 1f);
         ShipAPI primary = shipAt(100f, 1);
         ShipAPI splitTarget = shipAt(200f, 1);
         ships.addAll(List.of(firing, primary, splitTarget));
@@ -149,8 +149,8 @@ class LionsGazeListenerTest {
     @Test
     void aSimulatedSplitHitThatIsAlreadyHardFluxIsNotConvertedAgain() {
         ShipAPI firing = shipAt(0f, 0);
-        when(firing.getMutableStats().getDynamic().getValue(LionsGazeListener.TARGETS_KEY, 0f)).thenReturn(1f);
-        when(firing.getMutableStats().getDynamic().getValue(BeamHardFluxListener.HARD_FLUX_PERCENT_KEY, 0f)).thenReturn(50f);
+        firing.getMutableStats().getDynamic().getMod(LionsGazeListener.TARGETS_KEY).modifyFlat("test", 1f);
+        firing.getMutableStats().getDynamic().getMod(BeamHardFluxListener.HARD_FLUX_PERCENT_KEY).modifyFlat("test", 50f);
         ShipAPI primary = shipAt(100f, 1);
         ShipAPI splitTarget = shipAt(200f, 1);
         ships.addAll(List.of(firing, primary, splitTarget));
@@ -164,7 +164,7 @@ class LionsGazeListenerTest {
     @Test
     void fightersAreNeverChosenAsSplitTargets() {
         ShipAPI firing = shipAt(0f, 0);
-        when(firing.getMutableStats().getDynamic().getValue(LionsGazeListener.TARGETS_KEY, 0f)).thenReturn(1f);
+        firing.getMutableStats().getDynamic().getMod(LionsGazeListener.TARGETS_KEY).modifyFlat("test", 1f);
         ShipAPI primary = shipAt(100f, 1);
         ShipAPI fighter = shipAt(120f, 1);
         when(fighter.isFighter()).thenReturn(true);
@@ -181,7 +181,7 @@ class LionsGazeListenerTest {
     @Test
     void aBeamHittingAModularShipSkipsItsSiblingModulesAndParentButNotOtherShips() {
         ShipAPI firing = shipAt(0f, 0);
-        when(firing.getMutableStats().getDynamic().getValue(LionsGazeListener.TARGETS_KEY, 0f)).thenReturn(3f);
+        firing.getMutableStats().getDynamic().getMod(LionsGazeListener.TARGETS_KEY).modifyFlat("test", 3f);
         ShipAPI parent = shipAt(150f, 1);
         ShipAPI primaryModule = shipAt(100f, 1);
         when(primaryModule.getParentStation()).thenReturn(parent);
@@ -201,7 +201,7 @@ class LionsGazeListenerTest {
     @Test
     void aBeamHittingAStationStillSplitsToItsModules() {
         ShipAPI firing = shipAt(0f, 0);
-        when(firing.getMutableStats().getDynamic().getValue(LionsGazeListener.TARGETS_KEY, 0f)).thenReturn(1f);
+        firing.getMutableStats().getDynamic().getMod(LionsGazeListener.TARGETS_KEY).modifyFlat("test", 1f);
         ShipAPI station = shipAt(100f, 1);
         when(station.isStation()).thenReturn(true);
         ShipAPI module = shipAt(200f, 1);
@@ -217,7 +217,7 @@ class LionsGazeListenerTest {
     @Test
     void aBeamWithOnlyFightersNearbyDoesNotSplit() {
         ShipAPI firing = shipAt(0f, 0);
-        when(firing.getMutableStats().getDynamic().getValue(LionsGazeListener.TARGETS_KEY, 0f)).thenReturn(1f);
+        firing.getMutableStats().getDynamic().getMod(LionsGazeListener.TARGETS_KEY).modifyFlat("test", 1f);
         ShipAPI primary = shipAt(100f, 1);
         ShipAPI fighter = shipAt(120f, 1);
         when(fighter.isFighter()).thenReturn(true);
@@ -233,7 +233,7 @@ class LionsGazeListenerTest {
     @Test
     void theNearestEnemyIsSplitToOnceEvenWhenTheGridListsItInSeveralCells() {
         ShipAPI firing = shipAt(0f, 0);
-        when(firing.getMutableStats().getDynamic().getValue(LionsGazeListener.TARGETS_KEY, 0f)).thenReturn(1f);
+        firing.getMutableStats().getDynamic().getMod(LionsGazeListener.TARGETS_KEY).modifyFlat("test", 1f);
         ShipAPI primary = shipAt(100f, 1);
         ShipAPI farTarget = shipAt(450f, 1);
         ShipAPI nearTarget = shipAt(200f, 1);
@@ -251,7 +251,7 @@ class LionsGazeListenerTest {
     @Test
     void aFullDamageSplitHitsAtTheBeamsFullDamageAndLeavesThePrimaryHitWhole() {
         ShipAPI firing = shipAt(0f, 0);
-        when(firing.getMutableStats().getDynamic().getValue(LionsGazeListener.FULL_DAMAGE_TARGETS_KEY, 0f)).thenReturn(1f);
+        firing.getMutableStats().getDynamic().getMod(LionsGazeListener.FULL_DAMAGE_TARGETS_KEY).modifyFlat("test", 1f);
         ShipAPI primary = shipAt(100f, 1);
         ShipAPI splitTarget = shipAt(200f, 1);
         ships.addAll(List.of(firing, primary, splitTarget));
@@ -267,8 +267,8 @@ class LionsGazeListenerTest {
     @Test
     void fullDamageSplitsTakeTheNearestTargetsWhileSharedSplitsDivideTheRest() {
         ShipAPI firing = shipAt(0f, 0);
-        when(firing.getMutableStats().getDynamic().getValue(LionsGazeListener.TARGETS_KEY, 0f)).thenReturn(1f);
-        when(firing.getMutableStats().getDynamic().getValue(LionsGazeListener.FULL_DAMAGE_TARGETS_KEY, 0f)).thenReturn(1f);
+        firing.getMutableStats().getDynamic().getMod(LionsGazeListener.TARGETS_KEY).modifyFlat("test", 1f);
+        firing.getMutableStats().getDynamic().getMod(LionsGazeListener.FULL_DAMAGE_TARGETS_KEY).modifyFlat("test", 1f);
         ShipAPI primary = shipAt(100f, 1);
         ShipAPI nearTarget = shipAt(200f, 1);
         ShipAPI farTarget = shipAt(300f, 1);
@@ -287,7 +287,7 @@ class LionsGazeListenerTest {
     @Test
     void aBeamHitThatNoLongerSplitsStopsThatWeaponsDronesFromAddingDamageOnTopOfTheFullPrimaryHit() {
         ShipAPI firing = shipAt(0f, 0);
-        when(firing.getMutableStats().getDynamic().getValue(LionsGazeListener.TARGETS_KEY, 0f)).thenReturn(1f);
+        firing.getMutableStats().getDynamic().getMod(LionsGazeListener.TARGETS_KEY).modifyFlat("test", 1f);
         ShipAPI primary = shipAt(100f, 1);
         ships.addAll(List.of(firing, primary));
         WeaponAPI weapon = simulatedWeapon();

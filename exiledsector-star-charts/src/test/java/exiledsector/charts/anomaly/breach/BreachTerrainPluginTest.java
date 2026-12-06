@@ -10,21 +10,21 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetLogisticsAPI;
-import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
-import exiledsector.MockSector;
-import org.junit.jupiter.api.AfterEach;
+import com.fs.starfarer.campaign.rules.Memory;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -32,7 +32,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -42,7 +41,8 @@ class BreachTerrainPluginTest {
 
     private static final BreachRules.Growth GROWTH = new BreachRules.Growth(2000f, 60f, 60f);
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private StarSystemAPI system;
     private SectorEntityToken terrainEntity;
     private final List<CampaignFleetAPI> fleets = new ArrayList<>();
@@ -50,37 +50,20 @@ class BreachTerrainPluginTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         system = mock(StarSystemAPI.class);
         when(system.getFleets()).thenReturn(fleets);
         when(system.getEntitiesWithTag(SpatialBreach.CACHE_TAG)).thenReturn(breachCaches);
         terrainEntity = mock(SectorEntityToken.class);
         when(terrainEntity.getLocation()).thenReturn(new Vector2f());
         when(terrainEntity.getContainingLocation()).thenReturn(system);
-        CampaignClockAPI clock = mock(CampaignClockAPI.class);
+        CampaignClockAPI clock = game.clock();
         when(clock.convertToDays(anyFloat())).thenAnswer(invocation -> (float) invocation.getArgument(0) / 10f);
-        when(mockSector.sector.getClock()).thenReturn(clock);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     private BreachTerrainPlugin breach(List<BreachRules.CacheSite> caches) {
         BreachTerrainPlugin plugin = new BreachTerrainPlugin();
         plugin.init(SpatialBreach.TERRAIN_ID, terrainEntity, new BreachTerrainPlugin.Params("run1", 5, GROWTH, caches, 1.5f, 9L));
         return plugin;
-    }
-
-    private static MemoryAPI memory() {
-        Map<String, Object> stored = new HashMap<>();
-        MemoryAPI memory = mock(MemoryAPI.class);
-        doAnswer(invocation -> stored.put(invocation.getArgument(0), invocation.getArgument(1))).when(memory).set(anyString(), any());
-        when(memory.contains(anyString())).thenAnswer(invocation -> stored.containsKey((String) invocation.getArgument(0)));
-        when(memory.getFloat(anyString())).thenAnswer(invocation -> stored.get((String) invocation.getArgument(0)) instanceof Number number
-                ? number.floatValue() : 0f);
-        return memory;
     }
 
     private CampaignFleetAPI fleetAt(float x, float y, boolean player) {
@@ -95,7 +78,7 @@ class BreachTerrainPluginTest {
     @Test
     void theBreachStaysClosedUntilThePlayerFleetFliesOverItsCore() {
         BreachTerrainPlugin plugin = breach(List.of());
-        CampaignFleetAPI player = mockSector.playerFleet();
+        CampaignFleetAPI player = game.playerFleet();
         Vector2f playerAt = new Vector2f(3000f, 0f);
         when(player.getLocation()).thenReturn(playerAt);
         when(player.getContainingLocation()).thenReturn(system);
@@ -156,10 +139,7 @@ class BreachTerrainPluginTest {
         BreachTerrainPlugin plugin = breach(List.of());
         CampaignFleetAPI player = fleetAt(0f, 0f, true);
         BuffManagerAPI buffs = mock(BuffManagerAPI.class);
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getBuffManager()).thenReturn(buffs);
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(fleetData.getMembersListCopy()).thenReturn(List.of(member));
+        FleetDataAPI fleetData = TestFleet.of(TestMember.member().buffManager(buffs).build()).getFleetData();
         when(player.getFleetData()).thenReturn(fleetData);
         FleetLogisticsAPI logistics = mock(FleetLogisticsAPI.class);
         when(logistics.getFuelCostPerLightYear()).thenReturn(10f);
@@ -188,10 +168,7 @@ class BreachTerrainPluginTest {
                 List.of(), 1f, 9L, new BreachTuning(3f, false, false, null)));
         CampaignFleetAPI player = fleetAt(0f, 0f, true);
         BuffManagerAPI buffs = mock(BuffManagerAPI.class);
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getBuffManager()).thenReturn(buffs);
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(fleetData.getMembersListCopy()).thenReturn(List.of(member));
+        FleetDataAPI fleetData = TestFleet.of(TestMember.member().buffManager(buffs).build()).getFleetData();
         when(player.getFleetData()).thenReturn(fleetData);
         FleetLogisticsAPI logistics = mock(FleetLogisticsAPI.class);
         when(logistics.getFuelCostPerLightYear()).thenReturn(10f);
@@ -303,7 +280,7 @@ class BreachTerrainPluginTest {
         SectorEntityToken leftover = mock(SectorEntityToken.class);
         breachCaches.add(leftover);
         CampaignFleetAPI inside = fleetAt(0f, 0f, false);
-        CampaignFleetAPI player = mockSector.playerFleet();
+        CampaignFleetAPI player = game.playerFleet();
 
         plugin.elapse(GROWTH.openSeconds() + GROWTH.collapseSeconds());
 
@@ -324,7 +301,7 @@ class BreachTerrainPluginTest {
         BreachTerrainPlugin plugin = breach(List.of());
         SectorEntityToken core = mock(SectorEntityToken.class);
         when(system.getEntityById(SpatialBreach.coreId("run1"))).thenReturn(core);
-        CampaignFleetAPI player = mockSector.playerFleet();
+        CampaignFleetAPI player = game.playerFleet();
         when(player.getLocation()).thenReturn(new Vector2f(5000f, 0f));
 
         plugin.advance(1f);
@@ -340,10 +317,10 @@ class BreachTerrainPluginTest {
     @Test
     void cachesCarryTheBreachsItemQuantityAndAMissingValueCountsAsOne() {
         List<BreachRules.CacheSite> sites = List.of(new BreachRules.CacheSite(200f, 0f, 0.1f));
-        MemoryAPI boostedMemory = memory();
+        MemoryAPI boostedMemory = new Memory();
         SectorEntityToken boosted = mock(SectorEntityToken.class);
         when(boosted.getMemoryWithoutUpdate()).thenReturn(boostedMemory);
-        MemoryAPI plainMemory = memory();
+        MemoryAPI plainMemory = new Memory();
         SectorEntityToken plain = mock(SectorEntityToken.class);
         when(plain.getMemoryWithoutUpdate()).thenReturn(plainMemory);
         BreachTerrainPlugin unboosted = new BreachTerrainPlugin();

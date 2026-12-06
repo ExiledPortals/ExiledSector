@@ -51,11 +51,7 @@ class ChartSystemSketcherTest {
     @Test
     void aNebulaKeepsBeltsOffItsCentreAndHoldsItsWorldsStill() throws Exception {
         ChartTables.loadAnomalies();
-        try {
-            assertNebulaKeepsBeltsOffItsCentreAndHoldsItsWorldsStill();
-        } finally {
-            ChartTables.resetAnomalies();
-        }
+        assertNebulaKeepsBeltsOffItsCentreAndHoldsItsWorldsStill();
     }
 
     private static void assertNebulaKeepsBeltsOffItsCentreAndHoldsItsWorldsStill() {

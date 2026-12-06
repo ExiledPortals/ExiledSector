@@ -1,0 +1,182 @@
+package exiledsector.testkit;
+
+import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+public final class TestHullSpec {
+
+    private String hullId = "test_hull";
+    private String baseHullId;
+    private boolean baseHullIdSet;
+    private String shipSystemId;
+    private float minCrew;
+    private float suppliesToRecover;
+    private String hullName = "Test";
+    private HullSize hullSize = HullSize.FRIGATE;
+    private ShieldType shieldType = ShieldType.NONE;
+    private final List<String> builtInMods = new ArrayList<>();
+    private final List<String> builtInWings = new ArrayList<>();
+    private final Set<String> tags = new LinkedHashSet<>();
+    private final EnumSet<ShipTypeHints> hints = EnumSet.noneOf(ShipTypeHints.class);
+    private String designation = "";
+    private String manufacturer = "";
+    private int ordnancePoints;
+    private int fleetPoints;
+    private boolean dHull;
+
+    private TestHullSpec() {
+    }
+
+    public static TestHullSpec hullSpec() {
+        return new TestHullSpec();
+    }
+
+    public static TestHullSpec hullSpec(String hullId) {
+        return new TestHullSpec().hullId(hullId);
+    }
+
+    public static ShipHullSpecAPI of(HullSize hullSize) {
+        return hullSpec().hullSize(hullSize).build();
+    }
+
+    public TestHullSpec hullId(String hullId) {
+        this.hullId = hullId;
+        return this;
+    }
+
+    public TestHullSpec baseHullId(String baseHullId) {
+        this.baseHullId = baseHullId;
+        this.baseHullIdSet = true;
+        return this;
+    }
+
+    public TestHullSpec hullName(String hullName) {
+        this.hullName = hullName;
+        return this;
+    }
+
+    public TestHullSpec hullSize(HullSize hullSize) {
+        this.hullSize = hullSize;
+        return this;
+    }
+
+    public TestHullSpec shieldType(ShieldType shieldType) {
+        this.shieldType = shieldType;
+        return this;
+    }
+
+    public TestHullSpec phase() {
+        this.shieldType = ShieldType.PHASE;
+        return this;
+    }
+
+    public TestHullSpec builtInMods(String... hullModIds) {
+        builtInMods.addAll(Arrays.asList(hullModIds));
+        return this;
+    }
+
+    public TestHullSpec builtInWings(String... wingIds) {
+        builtInWings.addAll(Arrays.asList(wingIds));
+        return this;
+    }
+
+    public TestHullSpec tags(String... hullTags) {
+        tags.addAll(Arrays.asList(hullTags));
+        return this;
+    }
+
+    public TestHullSpec hints(ShipTypeHints... typeHints) {
+        hints.addAll(Arrays.asList(typeHints));
+        return this;
+    }
+
+    public TestHullSpec designation(String designation) {
+        this.designation = designation;
+        return this;
+    }
+
+    public TestHullSpec manufacturer(String manufacturer) {
+        this.manufacturer = manufacturer;
+        return this;
+    }
+
+    public TestHullSpec ordnancePoints(int ordnancePoints) {
+        this.ordnancePoints = ordnancePoints;
+        return this;
+    }
+
+    public TestHullSpec fleetPoints(int fleetPoints) {
+        this.fleetPoints = fleetPoints;
+        return this;
+    }
+
+    public TestHullSpec shipSystemId(String shipSystemId) {
+        this.shipSystemId = shipSystemId;
+        return this;
+    }
+
+    public TestHullSpec minCrew(float minCrew) {
+        this.minCrew = minCrew;
+        return this;
+    }
+
+    public TestHullSpec suppliesToRecover(float suppliesToRecover) {
+        this.suppliesToRecover = suppliesToRecover;
+        return this;
+    }
+
+    public TestHullSpec dHull() {
+        this.dHull = true;
+        return this;
+    }
+
+    public HullSize hullSize() {
+        return hullSize;
+    }
+
+    public ShipHullSpecAPI build() {
+        ShipHullSpecAPI spec = mock(ShipHullSpecAPI.class);
+        when(spec.getHullId()).thenReturn(hullId);
+        when(spec.getBaseHullId()).thenReturn(baseHullIdSet ? baseHullId : hullId);
+        when(spec.getHullName()).thenReturn(hullName);
+        when(spec.hasHullName()).thenReturn(!hullName.isEmpty());
+        when(spec.getHullNameWithDashClass()).thenReturn(hullName + "-class");
+        when(spec.getHullSize()).thenReturn(hullSize);
+        when(spec.getShieldType()).thenReturn(shieldType);
+        when(spec.getDefenseType()).thenReturn(shieldType);
+        when(spec.isPhase()).thenReturn(shieldType == ShieldType.PHASE);
+        when(spec.getBuiltInMods()).thenReturn(builtInMods);
+        when(spec.isBuiltInMod(anyString())).thenAnswer(call -> builtInMods.contains(call.<String>getArgument(0)));
+        doAnswer(call -> builtInMods.add(call.getArgument(0))).when(spec).addBuiltInMod(anyString());
+        when(spec.getBuiltInWings()).thenReturn(builtInWings);
+        when(spec.getTags()).thenReturn(tags);
+        when(spec.hasTag(anyString())).thenAnswer(call -> tags.contains(call.<String>getArgument(0)));
+        doAnswer(call -> tags.add(call.getArgument(0))).when(spec).addTag(anyString());
+        when(spec.getHints()).thenReturn(hints);
+        when(spec.getDesignation()).thenReturn(designation);
+        when(spec.hasDesignation()).thenReturn(designation != null && !designation.isEmpty());
+        when(spec.getManufacturer()).thenReturn(manufacturer);
+        when(spec.getOrdnancePoints(any())).thenReturn(ordnancePoints);
+        when(spec.getFleetPoints()).thenReturn(fleetPoints);
+        when(spec.isDHull()).thenReturn(dHull);
+        when(spec.getShipSystemId()).thenReturn(shipSystemId);
+        when(spec.getMinCrew()).thenReturn(minCrew);
+        when(spec.getSuppliesToRecover()).thenReturn(suppliesToRecover);
+        return spec;
+    }
+}

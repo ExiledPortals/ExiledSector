@@ -12,7 +12,6 @@ import exiledsector.charts.effect.ChartModifier;
 import exiledsector.loot.DropType;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -33,11 +32,6 @@ import static org.mockito.Mockito.when;
 class ChartLootTest {
 
     private static final Set<String> KNOWN_GROUPS = Set.of("weapons1", "weapons2", "basic", "goods", "ai_cores3", "rare_tech", "blueprints_low");
-
-    @AfterEach
-    void tearDown() {
-        ChartLoot.clear();
-    }
 
     private static JSONObject row(String id, String dropType, String scope, String group, String mode, String amount, String minTier) throws Exception {
         return new JSONObject().put("id", id).put("drop_type", dropType).put("scope", scope).put("group", group).put("mode", mode)

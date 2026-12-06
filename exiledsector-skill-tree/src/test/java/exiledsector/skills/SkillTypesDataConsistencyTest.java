@@ -314,15 +314,11 @@ class SkillTypesDataConsistencyTest {
     @Test
     void npcBuildsConvertTheHeavyArmorHullModOnlyIntoTheHeavyArmorNode() throws Exception {
         RealSkillData.load();
-        try {
-            List<String> standIns = SkillTree.getAllTypes().values().stream()
-                    .filter(type -> "heavyarmor".equals(type.getEquivalentHullModId()))
-                    .map(SkillType::getId)
-                    .toList();
+        List<String> standIns = SkillTree.getAllTypes().values().stream()
+                .filter(type -> "heavyarmor".equals(type.getEquivalentHullModId()))
+                .map(SkillType::getId)
+                .toList();
 
-            assertEquals(List.of("heavy_armor"), standIns);
-        } finally {
-            RealSkillData.clear();
-        }
+        assertEquals(List.of("heavy_armor"), standIns);
     }
 }

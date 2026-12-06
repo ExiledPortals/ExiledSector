@@ -1,7 +1,6 @@
 package exiledsector.ui.util;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.opengl.GL11;
@@ -19,8 +18,6 @@ class TexturedQuadBatchTest {
 
     private final List<String> calls = new ArrayList<>();
     private final SpriteAPI texture = mock(SpriteAPI.class);
-    private GlScope.Backend previousScopeBackend;
-    private TexturedQuadBatch.Backend previousQuadBackend;
 
     @BeforeEach
     void useRecorders() {
@@ -28,14 +25,8 @@ class TexturedQuadBatchTest {
         when(texture.getTexY()).thenReturn(0f);
         when(texture.getTexWidth()).thenReturn(0.5f);
         when(texture.getTexHeight()).thenReturn(0.25f);
-        previousScopeBackend = GlScope.useBackend(new RecordingScopeBackend());
-        previousQuadBackend = TexturedQuadBatch.useBackend(new RecordingQuadBackend());
-    }
-
-    @AfterEach
-    void restoreBackends() {
-        GlScope.useBackend(previousScopeBackend);
-        TexturedQuadBatch.useBackend(previousQuadBackend);
+        GlScope.useBackend(new RecordingScopeBackend());
+        TexturedQuadBatch.useBackend(new RecordingQuadBackend());
     }
 
     @Test

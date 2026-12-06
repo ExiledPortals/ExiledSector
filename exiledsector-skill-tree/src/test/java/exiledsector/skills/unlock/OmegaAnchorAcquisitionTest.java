@@ -4,11 +4,9 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.items.Item;
-import exiledsector.items.ItemDefinitions;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -34,12 +32,6 @@ class OmegaAnchorAcquisitionTest {
         WormholeAnchorDefinitions.register(new JSONArray()
                 .put(anchor("wormhole_anchor_omega", "omega", "omega_wormhole_1"))
                 .put(anchor("wormhole_anchor_hegemony", "hegemony", "hegemony_2")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        WormholeAnchorDefinitions.clear();
-        ItemDefinitions.clear();
     }
 
     @Test

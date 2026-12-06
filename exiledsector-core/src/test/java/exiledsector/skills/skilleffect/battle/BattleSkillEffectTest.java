@@ -1,7 +1,5 @@
 package exiledsector.skills.skilleffect.battle;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
@@ -10,7 +8,8 @@ import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -25,9 +24,7 @@ class BattleSkillEffectTest {
     private static final float EPSILON = 1e-4f;
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
-
-    private SettingsAPI settings;
+    final TestGame game = TestGame.inCombat();
 
     private MutableShipStatsAPI stats;
 
@@ -37,25 +34,14 @@ class BattleSkillEffectTest {
 
     @BeforeEach
     void setUp() {
-        settings = mock(SettingsAPI.class);
-        combat.global().when(Global::getSettings).thenReturn(settings);
-        stats = mock(MutableShipStatsAPI.class);
-        dynamic = mock(DynamicStatsAPI.class);
-        ship = mock(ShipAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(ship.getMutableStats()).thenReturn(stats);
-    }
-
-    private StatBonus realDynamicMod(String key) {
-        StatBonus bonus = new StatBonus();
-        when(dynamic.getMod(key)).thenReturn(bonus);
-        return bonus;
+        ship = TestShip.create();
+        stats = ship.getMutableStats();
+        dynamic = stats.getDynamic();
     }
 
     @Test
     void objectiveCaptureRateIsAMultiplierOnTheVanillaStat() {
-        MutableStat captureRate = new MutableStat(1f);
-        when(dynamic.getStat(Stats.SHIP_OBJECTIVE_CAP_RATE_MULT)).thenReturn(captureRate);
+        MutableStat captureRate = dynamic.getStat(Stats.SHIP_OBJECTIVE_CAP_RATE_MULT);
 
         BattleSkillEffect.OBJECTIVE_CAPTURE_RATE_MULT.apply(stats, "mod_id", 50f);
 
@@ -64,7 +50,7 @@ class BattleSkillEffectTest {
 
     @Test
     void instantNeuralTransferSetsVanillasSModFlagWhateverTheMagnitude() {
-        StatBonus instantTransfer = realDynamicMod(Stats.INSTANT_NEURAL_TRANSFER_FROM);
+        StatBonus instantTransfer = dynamic.getMod(Stats.INSTANT_NEURAL_TRANSFER_FROM);
 
         BattleSkillEffect.INSTANT_NEURAL_TRANSFER_FROM.apply(stats, "mod_id", 0f);
 
@@ -73,7 +59,7 @@ class BattleSkillEffectTest {
     }
 
     private float commandPointRecoveryFor(FleetMemberAPI member, PersonAPI captain) {
-        StatBonus commandPointRate = realDynamicMod("command_point_rate_flat");
+        StatBonus commandPointRate = dynamic.getMod("command_point_rate_flat");
         when(stats.getFleetMember()).thenReturn(member);
         when(ship.getCaptain()).thenReturn(captain);
         BattleSkillEffect.COMMAND_POINT_RECOVERY_WHILE_FLAGSHIP.advanceInCombat(ship, "mod_id", 250f);

@@ -1,17 +1,14 @@
 package exiledsector.skills.skilleffect.defense;
 
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -20,9 +17,9 @@ import static org.mockito.Mockito.when;
 class HullfoamListenerTest {
 
     private static ShipAPI ship(float poolPercent) {
-        ShipAPI ship = CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id("foam")
-                .dynamic(Map.of(HullfoamListener.REGEN_PERCENT_KEY, 1f, HullfoamListener.POOL_PERCENT_KEY, poolPercent)).alive()
-                .at(new Vector2f()).build();
+        ShipAPI ship = TestShip.ship("foam")
+                .dynamic(Map.of(HullfoamListener.REGEN_PERCENT_KEY, 1f, HullfoamListener.POOL_PERCENT_KEY, poolPercent))
+                .build();
         ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
         when(hullSpec.getHitpoints()).thenReturn(1000f);
         when(ship.getHullSpec()).thenReturn(hullSpec);

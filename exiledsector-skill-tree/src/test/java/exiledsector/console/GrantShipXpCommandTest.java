@@ -1,10 +1,10 @@
 package exiledsector.console;
 
 import com.fs.starfarer.api.campaign.FleetDataAPI;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.effects.ShipTreeSync;
 import exiledsector.skills.progression.ShipLevelSystem;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -57,13 +57,7 @@ class GrantShipXpCommandTest {
     }
 
     private static FleetMemberAPI member(String id, String name, String hullName) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        ShipHullSpecAPI hull = mock(ShipHullSpecAPI.class);
-        when(hull.getHullName()).thenReturn(hullName);
-        when(member.getId()).thenReturn(id);
-        when(member.getShipName()).thenReturn(name);
-        when(member.getHullSpec()).thenReturn(hull);
-        return member;
+        return TestMember.member(id).shipName(name).hullName(hullName).build();
     }
 
     private static CommandResult run(String args) {

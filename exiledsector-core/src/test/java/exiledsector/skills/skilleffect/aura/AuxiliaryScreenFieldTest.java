@@ -1,13 +1,11 @@
 package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
-import exiledsector.skills.skilleffect.CombatTestShips.ShipBuilder;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
@@ -26,7 +24,7 @@ class AuxiliaryScreenFieldTest {
     private static final float EPSILON = 1e-4f;
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     private static AuxiliaryScreenListener source(HullSize hullSize, float reductionPercent) {
         return source(hullSize, reductionPercent, 0f);
@@ -42,12 +40,7 @@ class AuxiliaryScreenFieldTest {
     }
 
     private static ShipAPI shipAt(Vector2f location, int owner, HullSize hullSize) {
-        ShipBuilder ship = CombatTestShips.ship().alive().owner(owner).at(location).hullSize(hullSize);
-        MutableShipStatsAPI stats = ship.stats();
-        when(stats.getHullDamageTakenMult()).thenReturn(new MutableStat(1f));
-        when(stats.getArmorDamageTakenMult()).thenReturn(new MutableStat(1f));
-        when(stats.getShieldDamageTakenMult()).thenReturn(new MutableStat(1f));
-        return ship.build();
+        return TestShip.ship().owner(owner).at(location).hullSize(hullSize).build();
     }
 
     private static AuraField.ShipsNear among(List<ShipAPI> ships) {
@@ -115,7 +108,7 @@ class AuxiliaryScreenFieldTest {
     void theFieldLowersDamageTakenAndRestoresItWhenTheAllyLeaves() {
         Vector2f allyLocation = new Vector2f(300f, 0f);
         ShipAPI frigate = shipAt(allyLocation, 0, HullSize.FRIGATE);
-        combat.shipGridOver(List.of(frigate));
+        game.combat().shipGridOver(List.of(frigate));
         AuxiliaryScreenField field = new AuxiliaryScreenField();
         field.sources.add(source(HullSize.CRUISER, 10f));
 

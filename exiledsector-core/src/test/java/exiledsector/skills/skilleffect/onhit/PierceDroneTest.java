@@ -9,7 +9,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,7 +42,7 @@ class PierceDroneTest {
     private static final float FRAME = 0.016f;
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private MockedStatic<WeaponDroneStats> stats;
     private CombatEngineAPI engine;
     private CollisionGridAPI objectGrid;
@@ -57,7 +57,7 @@ class PierceDroneTest {
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
+        engine = game.engine();
         objectGrid = mock(CollisionGridAPI.class);
         when(engine.getAllObjectGrid()).thenReturn(objectGrid);
         when(objectGrid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(invocation -> new ArrayList<Object>(projectiles).iterator());

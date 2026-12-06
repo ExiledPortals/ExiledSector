@@ -8,21 +8,20 @@ import com.fs.starfarer.api.campaign.SectorEntityToken.VisibilityLevel;
 import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
 import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -41,20 +40,14 @@ class DepotNodesTest {
     private static final float EPSILON = 1e-4f;
     private static final Vector2f ENTRY = new Vector2f(9000f, 0f);
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private ChartRun run;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         run = new ChartRun(PostSystem.RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
         ChartRuns.store(run);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        mockSector.close();
     }
 
     private static ChartGenContext withLines(AppliedEffect... lines) {
@@ -68,17 +61,12 @@ class DepotNodesTest {
     private PostScript place(PostSystem postSystem, AppliedEffect... lines) {
         run.recordAtlasTreeLines(List.of(lines));
         PostScript script = PostSystem.placeIn(postSystem.site(withLines(lines), ENTRY, 4L), run);
-        when(mockSector.playerFleet().getContainingLocation()).thenReturn(postSystem.system);
+        when(game.playerFleet().getContainingLocation()).thenReturn(postSystem.system);
         return script;
     }
 
     private static void withMembers(CampaignFleetAPI fleet) {
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        List<FleetMemberAPI> members = new ArrayList<>();
-        members.add(mock(FleetMemberAPI.class));
-        when(fleetData.getMembersListCopy()).thenAnswer(invocation -> new ArrayList<>(members));
-        doAnswer(invocation -> members.remove((FleetMemberAPI) invocation.getArgument(0))).when(fleetData).removeFleetMember(any());
-        doAnswer(invocation -> members.add(invocation.getArgument(0))).when(fleetData).addFleetMember(any(FleetMemberAPI.class));
+        FleetDataAPI fleetData = TestFleet.of(mock(FleetMemberAPI.class)).getFleetData();
         when(fleet.getFleetData()).thenReturn(fleetData);
         doAnswer(invocation -> {
             when(fleet.isAlive()).thenReturn(false);
@@ -135,7 +123,7 @@ class DepotNodesTest {
         PostScript script = place(postSystem, line(ChartModifier.CHART_LISTENING_POST_INSTANT_ALARM, 1f));
         when(script.livingPickets().get(0).getVisibilityLevelOfPlayerFleet()).thenReturn(VisibilityLevel.COMPOSITION_DETAILS);
 
-        script.check(mockSector.sector, run, ListeningPostRules.CHECK_DAYS);
+        script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
 
         assertTrue(PostState.of(run).alarm());
     }
@@ -151,7 +139,7 @@ class DepotNodesTest {
         for (CampaignFleetAPI picket : pickets) {
             FakeChartContentEngine.Assignment assignment = postSystem.assignments(picket).get(0);
             assertEquals(FleetAssignment.INTERCEPT, assignment.assignment());
-            assertSame(mockSector.playerFleet(), assignment.target());
+            assertSame(game.playerFleet(), assignment.target());
             assertTrue(Pickets.isHunting(picket));
             assertTrue(picket.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE));
             assertTrue(picket.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_NO_JUMP));
@@ -161,7 +149,7 @@ class DepotNodesTest {
         for (CampaignFleetAPI picket : pickets) {
             picket.setLocation(postSystem.post().getLocation().x, postSystem.post().getLocation().y);
         }
-        script.check(mockSector.sector, run, ListeningPostRules.CHECK_DAYS);
+        script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
         assertNull(script.guard());
         assertEquals(pickets.size(), script.livingPickets().size());
     }
@@ -172,10 +160,10 @@ class DepotNodesTest {
         PostScript script = place(postSystem, line(ChartModifier.CHART_LISTENING_POST_HUNTING_PICKETS, 1f));
         script.raiseAlarm(run);
         CampaignFleetAPI picket = script.livingPickets().get(0);
-        when(mockSector.playerFleet().getContainingLocation()).thenReturn(null);
+        when(game.playerFleet().getContainingLocation()).thenReturn(null);
         picket.clearAssignments();
 
-        script.check(mockSector.sector, run, ListeningPostRules.CHECK_DAYS);
+        script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
 
         assertEquals(FleetAssignment.PATROL_SYSTEM, postSystem.assignments(picket).get(0).assignment());
     }
@@ -195,7 +183,7 @@ class DepotNodesTest {
         assertTrue(station.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_NO_JUMP));
 
         script.raiseAlarm(run);
-        script.check(mockSector.sector, run, 1f);
+        script.check(game.sector(), run, 1f);
         assertEquals(1f, PostState.of(run).vaultShare(), EPSILON);
         assertTrue(script.purgeHeld(run));
         assertSame(station, script.gatherDefenders());
@@ -203,7 +191,7 @@ class DepotNodesTest {
         assertTrue(script.defended());
 
         when(station.isAlive()).thenReturn(false);
-        script.check(mockSector.sector, run, 1f);
+        script.check(game.sector(), run, 1f);
         assertEquals(1f - ListeningPostRules.PURGE_PER_DAY, PostState.of(run).vaultShare(), EPSILON);
     }
 
@@ -213,7 +201,7 @@ class DepotNodesTest {
         PostScript script = place(postSystem, line(ChartModifier.CHART_LISTENING_POST_ARMED_STATION, 1f));
 
         script.raiseAlarm(run);
-        script.check(mockSector.sector, run, 1f);
+        script.check(game.sector(), run, 1f);
 
         assertFalse(script.purgeHeld(run));
         assertEquals(1f - ListeningPostRules.PURGE_PER_DAY, PostState.of(run).vaultShare(), EPSILON);

@@ -7,11 +7,9 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierSources;
-import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -79,13 +77,6 @@ class ItemForgingGraftTest {
                 .put(HullItemRows.row(RELIC, "bridge", "@T_RELIC_TIMEFLOW", "").put("unique", "TRUE")));
         ModifierSources.reserve(ENGINE_FUEL, "biome:test", ItemKind.sectionItemTypes());
         ModifierSources.reserve(BIOME_VENTS, "biome:test", ItemKind.sectionItemTypes());
-    }
-
-    @AfterEach
-    void tearDown() {
-        ModifierSources.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     private static RolledModifier rolled(String modifierId, long seed) {

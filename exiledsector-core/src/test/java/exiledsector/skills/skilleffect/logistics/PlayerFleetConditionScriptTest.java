@@ -4,10 +4,10 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.Answers;
 
 import java.util.List;
@@ -26,7 +26,9 @@ class PlayerFleetConditionScriptTest {
     private static final float SLOW_BURN_LEVEL = 1f;
     private static final float FAST_BURN_LEVEL = 20f;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private CampaignFleetAPI playerFleet;
     private MutableStat suppliesPerMonth;
     private StatBonus fuelUse;
@@ -34,7 +36,6 @@ class PlayerFleetConditionScriptTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         suppliesPerMonth = new MutableStat(10f);
         fuelUse = new StatBonus();
         FleetMemberAPI member = mock(FleetMemberAPI.class, Answers.RETURNS_DEEP_STUBS);
@@ -52,16 +53,11 @@ class PlayerFleetConditionScriptTest {
         when(playerFleet.getCurrBurnLevel()).thenReturn(FAST_BURN_LEVEL);
         when(playerFleet.getCargo().getFuel()).thenReturn(20f);
         when(playerFleet.getCargo().getMaxFuel()).thenReturn(100f);
-        when(mockSector.sector.getPlayerFleet()).thenReturn(playerFleet);
+        when(game.sector().getPlayerFleet()).thenReturn(playerFleet);
         PlayerFleetConditionScript.markPlayerFleetSynced();
         script = new PlayerFleetConditionScript();
         script.advance(0f);
         clearInvocations(playerFleet.getFleetData());
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     private void check() {

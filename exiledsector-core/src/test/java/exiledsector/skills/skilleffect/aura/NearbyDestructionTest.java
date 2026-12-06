@@ -1,29 +1,23 @@
 package exiledsector.skills.skilleffect.aura;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ArmorGridAPI;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.FighterLaunchBayAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.MockSector;
-import exiledsector.skills.skilleffect.CombatTestShips;
 import exiledsector.skills.skilleffect.DestructionWatchHarness;
 import exiledsector.skills.skilleffect.weapon.PirateFrenzy;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -34,27 +28,19 @@ class NearbyDestructionTest {
     private static final int ENEMY = 1;
     private static final int NEUTRAL = 100;
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private final List<Object> battleShips = new ArrayList<>();
-    private MockSector mockSector;
     private DestructionWatchHarness destructionWatch;
 
     @BeforeEach
     void setUp() {
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        mockSector = new MockSector();
-        mockSector.global.when(Global::getCombatEngine).thenReturn(engine);
-        destructionWatch = new DestructionWatchHarness(mockSector.global, engine, battleShips);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
+        destructionWatch = new DestructionWatchHarness(game.global(), game.engine(), battleShips);
     }
 
     private static ShipAPI ship(float x, int owner) {
-        ShipAPI ship = CombatTestShips.ship().at(new Vector2f(x, 0f)).owner(owner).alive().build();
-        when(ship.getHitpoints()).thenReturn(1000f);
-        return ship;
+        return TestShip.ship().at(x, 0f).owner(owner).build();
     }
 
     private static void destroy(ShipAPI ship) {
@@ -77,7 +63,7 @@ class NearbyDestructionTest {
 
     private static ShipAPI carrier(float percent, List<FighterLaunchBayAPI> bays) {
         ShipAPI carrier = ship(0f, PLAYER);
-        when(carrier.getMutableStats().getDynamic().getValue(WreckReclaimListener.RESTORE_PERCENT_KEY, 0f)).thenReturn(percent);
+        TestShip.setDynamic(carrier, WreckReclaimListener.RESTORE_PERCENT_KEY, percent);
         when(carrier.hasLaunchBays()).thenReturn(!bays.isEmpty());
         when(carrier.getLaunchBaysCopy()).thenReturn(bays);
         return carrier;
@@ -106,7 +92,7 @@ class NearbyDestructionTest {
     @Test
     void enemyShipsDestroyedInRangeRepairArmorUntilTheDeploymentCap() {
         ShipAPI plated = ship(0f, PLAYER);
-        when(plated.getMutableStats().getDynamic().getValue(WreckPlatingListener.REPAIR_CAP_PERCENT_KEY, 0f)).thenReturn(10f);
+        TestShip.setDynamic(plated, WreckPlatingListener.REPAIR_CAP_PERCENT_KEY, 10f);
         float[][] cells = {{0f, 50f}, {100f, 0f}};
         ArmorGridAPI armorGrid = grid(100f, cells);
         when(plated.getArmorGrid()).thenReturn(armorGrid);
@@ -131,15 +117,7 @@ class NearbyDestructionTest {
     }
 
     private static ShipAPI frenziedShip(float range) {
-        ShipAPI raider = ship(0f, PLAYER);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS);
-        when(raider.getMutableStats()).thenReturn(stats);
-        when(raider.getId()).thenReturn("raider");
-        when(stats.getDynamic().getValue(FrenzyOnNearbyDestructionListener.RANGE_KEY, 0f)).thenReturn(range);
-        List<Object> listeners = new ArrayList<>();
-        doAnswer(call -> listeners.add(call.getArgument(0))).when(raider).addListener(any());
-        when(raider.getListeners(any())).thenAnswer(call -> listeners.stream().filter(((Class<?>) call.getArgument(0))::isInstance).toList());
-        return raider;
+        return TestShip.ship("raider").owner(PLAYER).dynamic(FrenzyOnNearbyDestructionListener.RANGE_KEY, range).build();
     }
 
     @Test

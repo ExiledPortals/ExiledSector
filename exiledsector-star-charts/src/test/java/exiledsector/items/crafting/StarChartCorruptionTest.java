@@ -7,7 +7,6 @@ import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.modifiers.ModifierSlot;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,11 +27,6 @@ class StarChartCorruptionTest {
     @BeforeEach
     void setUp() throws Exception {
         StarChartFixtures.registerShipped();
-    }
-
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.clear();
     }
 
     @Test

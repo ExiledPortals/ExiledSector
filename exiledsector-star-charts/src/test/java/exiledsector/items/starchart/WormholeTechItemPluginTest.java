@@ -1,19 +1,14 @@
 package exiledsector.items.starchart;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.SpecialItemSpecAPI;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.MockSector;
-import exiledsector.charts.MapMemory;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.wormhole.WormholeGateway;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
 import exiledsector.i18n.Translation;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -24,23 +19,12 @@ import static org.mockito.Mockito.when;
 
 class WormholeTechItemPluginTest {
 
-    private MockSector mockSector;
-    private final ModManagerAPI modManager = mock(ModManagerAPI.class);
-    private final MemoryAPI sectorMemory = MapMemory.create();
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getModManager()).thenReturn(modManager);
-        when(settings.getSpecialItemSpec(anyString())).thenReturn(mock(SpecialItemSpecAPI.class));
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
+        when(game.settings().getSpecialItemSpec(anyString())).thenReturn(mock(SpecialItemSpecAPI.class));
     }
 
     private static WormholeTechItemPlugin plugin(String itemId) {
@@ -55,41 +39,37 @@ class WormholeTechItemPluginTest {
 
         assertTrue(blueprint.hasRightClickAction());
         assertTrue(blueprint.shouldRemoveOnRightClickAction());
-        assertFalse(WormholeGateway.isUnlocked(mockSector.sector));
+        assertFalse(WormholeGateway.isUnlocked(game.sector()));
 
         blueprint.performRightClickAction();
 
-        assertTrue(WormholeGateway.isUnlocked(mockSector.sector));
+        assertTrue(WormholeGateway.isUnlocked(game.sector()));
     }
 
     @Test
     void withVaultsOfKnowledgeTheBlueprintHasNoRightClickAction() {
-        when(modManager.isModEnabled(VaultsOfKnowledgeCompat.MOD_ID)).thenReturn(true);
+        game.enableMods(VaultsOfKnowledgeCompat.MOD_ID);
         WormholeTechItemPlugin blueprint = plugin(WormholeTechItems.BLUEPRINT);
 
         assertFalse(blueprint.hasRightClickAction());
         assertFalse(blueprint.shouldRemoveOnRightClickAction());
         blueprint.performRightClickAction();
-        assertFalse(WormholeGateway.isUnlocked(mockSector.sector));
+        assertFalse(WormholeGateway.isUnlocked(game.sector()));
     }
 
     @Test
     void withoutAColonyRequirementTheBlueprintIsRightClickedEvenWithVaultsOfKnowledge() {
-        when(modManager.isModEnabled(VaultsOfKnowledgeCompat.MOD_ID)).thenReturn(true);
+        game.enableMods(VaultsOfKnowledgeCompat.MOD_ID);
         StarChartSettings.setNoColonyForTests(true);
-        try {
-            WormholeTechItemPlugin blueprint = plugin(WormholeTechItems.BLUEPRINT);
+        WormholeTechItemPlugin blueprint = plugin(WormholeTechItems.BLUEPRINT);
 
-            assertTrue(blueprint.hasRightClickAction());
-            blueprint.performRightClickAction();
-            assertTrue(WormholeGateway.isUnlocked(mockSector.sector));
-            assertEquals("Right-click to unlock the Outer Reach Atlas ability.",
-                    Translation.text(WormholeTechItemPlugin.usageKey(WormholeTechItems.BLUEPRINT, false, true)));
-            assertEquals(WormholeTechItemPlugin.usageKey(WormholeTechItems.UPGRADE_ARRAY, false),
-                    WormholeTechItemPlugin.usageKey(WormholeTechItems.UPGRADE_ARRAY, false, true));
-        } finally {
-            StarChartSettings.setNoColonyForTests(StarChartSettings.DEFAULT_NO_COLONY);
-        }
+        assertTrue(blueprint.hasRightClickAction());
+        blueprint.performRightClickAction();
+        assertTrue(WormholeGateway.isUnlocked(game.sector()));
+        assertEquals("Right-click to unlock the Outer Reach Atlas ability.",
+                Translation.text(WormholeTechItemPlugin.usageKey(WormholeTechItems.BLUEPRINT, false, true)));
+        assertEquals(WormholeTechItemPlugin.usageKey(WormholeTechItems.UPGRADE_ARRAY, false),
+                WormholeTechItemPlugin.usageKey(WormholeTechItems.UPGRADE_ARRAY, false, true));
     }
 
     @Test

@@ -1,15 +1,14 @@
 package exiledsector.skills.skilleffect.fighter;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
-import exiledsector.MockSector;
-import exiledsector.skills.skilleffect.CombatTestShips;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,25 +22,20 @@ import static org.mockito.Mockito.when;
 
 class AutoforgeEscortsListenerTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private CombatEngineAPI engine;
     private final List<ShipAPI> forged = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        engine = mock(CombatEngineAPI.class);
+        engine = game.engine();
         when(engine.isEntityInPlay(any())).thenReturn(true);
-        mockSector.global.when(Global::getCombatEngine).thenReturn(engine);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     private static ShipAPI mothership(float drones) {
-        return CombatTestShips.shipWithDeepStats().dynamic(AutoforgeEscortsListener.DRONES_KEY, drones).alive().build();
+        return TestShip.ship().dynamic(AutoforgeEscortsListener.DRONES_KEY, drones).build();
     }
 
     private ShipAPI forgeDrone(ShipAPI ownerShip) {

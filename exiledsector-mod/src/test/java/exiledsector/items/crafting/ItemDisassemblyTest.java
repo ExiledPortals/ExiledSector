@@ -8,7 +8,6 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.modifier.ItemRarity;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipTrees;
 import org.mockito.Mockito;
 import exiledsector.skills.ShipSkillData;
@@ -16,10 +15,8 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.HashMap;
 import java.util.List;
@@ -29,12 +26,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ItemDisassemblyTest {
 
     private final ItemStore store = new ItemStore();
@@ -44,11 +39,6 @@ class ItemDisassemblyTest {
     @BeforeEach
     void setUp() throws Exception {
         HullItemRows.registerMilitary();
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
     }
 
     @Test

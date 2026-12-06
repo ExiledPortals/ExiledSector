@@ -1,25 +1,21 @@
 package exiledsector.effects;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.loading.VariantSource;
-import exiledsector.MockShips;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.DiminishingReturns;
 import exiledsector.skills.ShipSkillData;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -30,37 +26,29 @@ import static org.mockito.Mockito.when;
 
 class ModuleParentsTest {
 
-    @AfterEach
-    void leaveCombat() {
-        Global.setCombatEngine(null);
-        DiminishingReturns.reloadSettings();
-    }
-
-    private static CombatEngineAPI enterCombat() {
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        when(engine.getCustomData()).thenReturn(new HashMap<>());
-        Global.setCombatEngine(engine);
-        return engine;
-    }
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private static FleetMemberAPI member(String id, ShipVariantAPI variant, FleetDataAPI fleetData) {
-        FleetMemberAPI member = MockShips.member(id).variant(variant).build();
-        when(member.getFleetData()).thenReturn(fleetData);
-        return member;
+        return TestMember.member(id).variant(variant).fleetData(fleetData).build();
+    }
+
+    private static ShipVariantAPI parentOf(ShipVariantAPI module) {
+        return TestVariant.variant().module("WS0001", module).build();
     }
 
     private static ShipEffectContext parentContext(String parentMemberId) {
-        ShipVariantAPI parentVariant = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", ModuleVariants.variant(VariantSource.REFIT)));
+        ShipVariantAPI parentVariant = parentOf(TestVariant.create());
         return new ShipEffectContext(new ShipSkillData(), member(parentMemberId, parentVariant, null), parentVariant, HullSize.CRUISER);
     }
 
     @Test
     void inCombatTheModuleFindsTheParentRegisteredUnderItsTag() {
-        enterCombat();
+        game.combat();
         ShipEffectContext parentContext = parentContext("parent");
         ResolvedTree parentTree = mock(ResolvedTree.class);
         ModuleParents.register(parentContext, parentTree);
-        ShipVariantAPI module = ModuleVariants.linkedModule("parent");
+        ShipVariantAPI module = TestVariant.linkedModule("parent");
 
         ModuleParent parent = ModuleParents.find(member("temp", module, null), module);
 
@@ -68,13 +56,13 @@ class ModuleParentsTest {
         assertSame(parentContext, parent.context());
         assertSame(parentTree, parent.resolvedTree());
         assertEquals("parent", parent.memberId());
-        assertNull(ModuleParents.find(member("temp", ModuleVariants.linkedModule("someone-else"), null), ModuleVariants.linkedModule("someone-else")));
+        assertNull(ModuleParents.find(member("temp", TestVariant.linkedModule("someone-else"), null), TestVariant.linkedModule("someone-else")));
     }
 
     @Test
     void onlyParentsWithModuleSlotsAreRegistered() {
-        CombatEngineAPI engine = enterCombat();
-        ShipVariantAPI plainVariant = ModuleVariants.variant(VariantSource.REFIT);
+        CombatEngineAPI engine = game.engine();
+        ShipVariantAPI plainVariant = TestVariant.create();
 
         ModuleParents.register(new ShipEffectContext(new ShipSkillData(), member("plain", plainVariant, null), plainVariant, HullSize.CRUISER),
                 mock(ResolvedTree.class));
@@ -85,15 +73,14 @@ class ModuleParentsTest {
     @Test
     void inARefitModuleTabTheParentIsTheFleetMemberNamedByTheTag() {
         FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        ShipVariantAPI parentVariant = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", ModuleVariants.linkedModule("parent")));
+        ShipVariantAPI parentVariant = parentOf(TestVariant.linkedModule("parent"));
         FleetMemberAPI parentMember = member("parent", parentVariant, fleetData);
-        FleetMemberAPI otherMember = member("other", ModuleVariants.variant(VariantSource.REFIT), fleetData);
+        FleetMemberAPI otherMember = member("other", TestVariant.create(), fleetData);
         when(fleetData.getMembersListCopy()).thenReturn(List.of(otherMember, parentMember));
-        ShipVariantAPI module = ModuleVariants.linkedModule("parent");
+        ShipVariantAPI module = TestVariant.linkedModule("parent");
 
         ModuleParent parent;
-        try (MockedStatic<ShipSkillDataManager> records = Mockito.mockStatic(ShipSkillDataManager.class);
-             MockedStatic<LunaSettings> settings = Mockito.mockStatic(LunaSettings.class)) {
+        try (MockedStatic<ShipSkillDataManager> records = Mockito.mockStatic(ShipSkillDataManager.class)) {
             parent = ModuleParents.find(member("stand-in", module, fleetData), module);
         }
 
@@ -105,14 +92,14 @@ class ModuleParentsTest {
 
     @Test
     void noTagNoMemberAFleetMembersOwnShipOrAMissingParentGiveNoParent() {
-        enterCombat();
+        game.combat();
         ModuleParents.register(parentContext("parent"), mock(ResolvedTree.class));
         FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        ShipVariantAPI ejectedShip = ModuleVariants.linkedModule("parent");
+        ShipVariantAPI ejectedShip = TestVariant.linkedModule("parent");
         FleetMemberAPI ejectedMember = member("ejected", ejectedShip, fleetData);
         when(fleetData.getMembersListCopy()).thenReturn(List.of(ejectedMember));
-        ShipVariantAPI untagged = ModuleVariants.variant(VariantSource.REFIT);
-        ShipVariantAPI linked = ModuleVariants.linkedModule("parent");
+        ShipVariantAPI untagged = TestVariant.create();
+        ShipVariantAPI linked = TestVariant.linkedModule("parent");
 
         assertNull(ModuleParents.find(member("temp", untagged, null), untagged));
         assertNull(ModuleParents.find(null, linked));
@@ -122,7 +109,7 @@ class ModuleParentsTest {
 
     @Test
     void outsideCombatAModuleWithoutFleetDataHasNoParent() {
-        ShipVariantAPI module = ModuleVariants.linkedModule("parent");
+        ShipVariantAPI module = TestVariant.linkedModule("parent");
 
         assertNull(ModuleParents.find(member("codex", module, null), module));
     }

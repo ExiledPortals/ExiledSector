@@ -3,12 +3,13 @@ package exiledsector.skills.skilleffect.onhit;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
 import exiledsector.skills.skilleffect.HitMix;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.Mockito;
 
 import java.util.List;
 
@@ -25,20 +26,22 @@ class IonSpillListenerTest {
     private static final float TOLERANCE = 1e-4f;
 
     @RegisterExtension
-    final CombatEngineExtension combat = CombatEngineExtension.withListenerManager();
+    final TestGame game = TestGame.inCombat();
+
+    @BeforeEach
+    void setUp() {
+        game.combat().listeners();
+    }
 
     private static ShipAPI ship(int owner) {
-        ShipAPI ship = mock(ShipAPI.class, Mockito.RETURNS_DEEP_STUBS);
-        when(ship.getOwner()).thenReturn(owner);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.getParentStation()).thenReturn(null);
+        ShipAPI ship = TestShip.ship().owner(owner).shield().build();
         when(ship.getShield().isWithinArc(any())).thenReturn(true);
         return ship;
     }
 
     private static ShipAPI owner(float sharePercent) {
-        ShipAPI owner = ship(0);
-        when(owner.getMutableStats().getDynamic().getValue(IonSpillListener.ENERGY_SHARE_PERCENT_KEY, 0f)).thenReturn(sharePercent);
+        ShipAPI owner = TestShip.ship().dynamic(IonSpillListener.ENERGY_SHARE_PERCENT_KEY, sharePercent).shield().build();
+        when(owner.getShield().isWithinArc(any())).thenReturn(true);
         return owner;
     }
 

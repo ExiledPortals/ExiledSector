@@ -1,7 +1,5 @@
 package exiledsector.items;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.loading.IndustrySpecAPI;
 import exiledsector.ModTestSaves;
 import exiledsector.charts.objective.ChartObjectiveIntel;
@@ -15,16 +13,13 @@ import exiledsector.charts.atlas.AtlasState;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.hull.HullItem;
-import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.skills.ShipSkillData;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -56,22 +51,11 @@ class SaveFixtureTest {
         ItemIdAliases.register(HullItemRows.shippedRows(ItemIdAliases.dataPath()));
     }
 
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.clear();
-        ItemIdAliases.clear();
-        WormholeAnchorDefinitions.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-    }
-
     // the fixture is a Map<String, Object> keyed like the sector's persistent data
     @SuppressWarnings("unchecked")
     private static Map<String, Object> load() throws IOException {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getIndustrySpec(WormholeGateway.INDUSTRY_ID)).thenReturn(mock(IndustrySpecAPI.class));
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getSettings).thenReturn(settings);
+        try (TestGame game = TestGame.open()) {
+            when(game.settings().getIndustrySpec(WormholeGateway.INDUSTRY_ID)).thenReturn(mock(IndustrySpecAPI.class));
             return (Map<String, Object>) ModTestSaves.withPlugin().fromXML(Files.readString(FIXTURE, StandardCharsets.UTF_8));
         }
     }

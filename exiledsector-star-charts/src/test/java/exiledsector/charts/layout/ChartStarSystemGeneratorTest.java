@@ -17,7 +17,6 @@ import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.GenContext
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.GenResult;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
 import com.fs.starfarer.api.impl.campaign.procgen.TerrainGenDataSpec;
-import exiledsector.MockSector;
 import com.fs.starfarer.api.impl.campaign.terrain.StarCoronaTerrainPlugin.CoronaParams;
 import exiledsector.charts.wormhole.ChartWormholePlacement;
 import exiledsector.charts.anomaly.AnomalyLayoutSite;
@@ -28,6 +27,8 @@ import exiledsector.charts.layout.abyss.AbyssPalette;
 import exiledsector.charts.layout.abyss.AbyssalDarknessTerrainPlugin;
 import exiledsector.charts.layout.abyss.ChartAbyss;
 import exiledsector.charts.layout.abyss.ChartPhotospherePlugin;
+import exiledsector.testkit.TestGame;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,14 +64,13 @@ class ChartStarSystemGeneratorTest {
     private static final List<String> STARS = List.of("star_yellow", "star_red_dwarf", "black_hole", "star_neutron");
     private static final List<String> CATEGORIES = List.of("cat_barren", "cat_frozen", "cat_magfield");
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private Random previousRandom;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        SettingsAPI settings = game.settings();
         List<PlanetSpecAPI> specs = new ArrayList<>();
         for (String id : STARS) {
             PlanetSpecAPI spec = mock(PlanetSpecAPI.class);
@@ -98,7 +98,6 @@ class ChartStarSystemGeneratorTest {
     @AfterEach
     void tearDown() {
         StarSystemGenerator.random = previousRandom;
-        mockSector.close();
     }
 
     private static ChartLayoutRecipe recipe(Map<String, Float> stars, Map<String, Float> categories) {

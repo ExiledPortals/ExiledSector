@@ -5,13 +5,13 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.skilleffect.aura.AuraReservations;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,19 +26,13 @@ class ItemAuraReservationTest {
     private static final Modifier GRAVITY_DRAG = Modifier.single(ModifierSlot.PREFIX, ModifierLine.range("GRAVITY_DRAG_TIMEFLOW_MULT", 5f, 8f));
     private static final Modifier PHASED_GRAVITY_DRAG = Modifier.single(ModifierSlot.SUFFIX,
             ModifierLine.range("GRAVITY_DRAG_PHASED_TIMEFLOW_MULT", 10f, 15f));
-    private static final ItemDefinition COIL = new ItemDefinition("coil", ItemKind.PHASE_COIL, "Coil", ItemDefinition.FALLBACK_ICON,
-            1f, false, "", List.of(new PoolEntry(GRAVITY_DRAG, 1f)), List.of(new PoolEntry(PHASED_GRAVITY_DRAG, 1f)), "");
+    private static final ItemDefinition COIL = TestItemDefinition.definition("coil", ItemKind.PHASE_COIL).name("Coil")
+            .prefixes(GRAVITY_DRAG).suffixes(PHASED_GRAVITY_DRAG).build();
 
     @BeforeEach
     void setUp() throws Exception {
         ItemDefinitions.register(List.of(COIL));
         AuraReservations.register(new JSONArray().put(new JSONObject().put("aura", "gravity_drag").put("percent", "20")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-        AuraReservations.clear();
     }
 
     private static RolledModifier gravityDrag() {

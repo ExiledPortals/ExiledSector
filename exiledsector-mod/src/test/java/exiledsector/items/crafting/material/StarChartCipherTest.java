@@ -17,7 +17,6 @@ import exiledsector.items.crafting.ItemCraftingCosts;
 import exiledsector.items.drop.CraftingDrops;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.ItemImplicits;
-import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.modifier.RolledModifier;
@@ -30,7 +29,6 @@ import exiledsector.modifiers.ModifierCategory;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.ScaleContext;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -78,16 +76,6 @@ class StarChartCipherTest {
         StarChartCipher.registerAll();
         when(cargo.getQuantity(eq(CargoAPI.CargoItemType.SPECIAL), any())).thenReturn(1000f);
         materials = CraftingMaterials.cargoOnly(cargo);
-    }
-
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.unregisterCraftingItems();
-        ItemCraftingCosts.clear();
-        StarChartFixtures.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-        ItemImplicits.clear();
     }
 
     private StarChart stored(String definitionId, long seed, int tier) {
@@ -439,17 +427,13 @@ class StarChartCipherTest {
     @Test
     void theShippedCraftingDropTableGivesCiphersOnlyInsideChartsAndNanoswarmsEverywhere() throws Exception {
         CraftingDrops.register(ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
-        try {
-            for (StarChartCipher craftingItem : StarChartCipher.values()) {
-                assertTrue(CraftingDrops.weight(craftingItem.itemId()) > 0f, craftingItem.name());
-                assertTrue(CraftingDrops.chartOnly(craftingItem.itemId()), craftingItem.name());
-            }
-            for (Nanoswarm kernel : Nanoswarm.values()) {
-                assertTrue(CraftingDrops.weight(kernel.itemId()) > 0f, kernel.name());
-                assertFalse(CraftingDrops.chartOnly(kernel.itemId()), kernel.name());
-            }
-        } finally {
-            CraftingDrops.clear();
+        for (StarChartCipher craftingItem : StarChartCipher.values()) {
+            assertTrue(CraftingDrops.weight(craftingItem.itemId()) > 0f, craftingItem.name());
+            assertTrue(CraftingDrops.chartOnly(craftingItem.itemId()), craftingItem.name());
+        }
+        for (Nanoswarm kernel : Nanoswarm.values()) {
+            assertTrue(CraftingDrops.weight(kernel.itemId()) > 0f, kernel.name());
+            assertFalse(CraftingDrops.chartOnly(kernel.itemId()), kernel.name());
         }
     }
 }

@@ -2,7 +2,6 @@ package exiledsector.charts.anomaly.excavation;
 
 import com.fs.starfarer.api.FactoryAPI;
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CharacterDataAPI;
@@ -17,15 +16,14 @@ import com.fs.starfarer.api.impl.campaign.ids.Conditions;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.MarketCMD.RaidDangerLevel;
-import exiledsector.MockSector;
-import exiledsector.charts.MapMemory;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.SectorAnomalyHost;
 import exiledsector.charts.anomaly.sector.SectorSystems;
 import exiledsector.i18n.Translation;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
 
 import java.util.ArrayList;
@@ -51,17 +49,8 @@ import static org.mockito.Mockito.when;
 
 class ExcavationSectorSitesTest {
 
-    private MockSector mockSector;
-
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     private static PlanetAPI world(String planetId, StarSystemAPI system, boolean gasGiant, String... conditions) {
         PlanetAPI planet = SectorSystems.planet(conditions);
@@ -69,7 +58,7 @@ class ExcavationSectorSitesTest {
         when(planet.getName()).thenReturn(planetId);
         when(planet.isGasGiant()).thenReturn(gasGiant);
         when(planet.getFaction()).thenReturn(mock(FactionAPI.class));
-        MemoryAPI memory = MapMemory.create();
+        MemoryAPI memory = new Memory();
         when(planet.getMemoryWithoutUpdate()).thenReturn(memory);
         if (system != null) {
             when(planet.getContainingLocation()).thenReturn(system);
@@ -160,8 +149,8 @@ class ExcavationSectorSitesTest {
 
     @Test
     void aSectorSiteOpensItsDialogAndClearingTheShaftsStaysClearedForGood() {
-        mockSector.global.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
-        when(mockSector.sector.getCharacterData()).thenReturn(mock(CharacterDataAPI.class));
+        game.settings();
+        when(game.sector().getCharacterData()).thenReturn(mock(CharacterDataAPI.class));
         List<PlanetAPI> planets = new ArrayList<>();
         StarSystemAPI system = SectorSystems.eligible("host", planets, List.of());
         PlanetAPI rock = world("rock", system, false);
@@ -193,7 +182,7 @@ class ExcavationSectorSitesTest {
 
         CargoAPI raided = mock(CargoAPI.class);
         FactoryAPI factory = mock(FactoryAPI.class);
-        mockSector.global.when(Global::getFactory).thenReturn(factory);
+        game.global().when(Global::getFactory).thenReturn(factory);
         when(factory.createCargo(true)).thenReturn(raided);
         ExcavationSiteObjective objective = new ExcavationSiteObjective(rock.getMarket(), ExcavationStates.at(ExcavationStates.of(host), "rock"),
                 RaidDangerLevel.LOW, () -> 1d);

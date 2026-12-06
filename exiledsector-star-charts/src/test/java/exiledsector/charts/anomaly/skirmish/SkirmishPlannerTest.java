@@ -14,7 +14,6 @@ import exiledsector.charts.content.ChartFactions;
 import exiledsector.charts.content.ChartPois;
 import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.officer.turn.Intent;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -38,14 +37,6 @@ class SkirmishPlannerTest {
         ChartTables.loadShipped();
         ChartBosses.useForTests(List.of(new ChartBosses.Definition(ChartBossType.FLEET, 1f, 1, 15, 1f)),
                 List.of(new ChartBosses.Station("station2_midline_Standard", Set.of(), 1, 15, 1f)));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartBosses.resetForTests();
-        ChartTiers.resetForTests();
-        ChartPois.resetForTests();
-        ChartFactions.resetForTests();
     }
 
     private static String lowestRank() {

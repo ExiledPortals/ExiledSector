@@ -26,7 +26,6 @@ class GrantUniqueHullItemsCommandTest {
 
     @AfterEach
     void tearDown() {
-        ItemDefinitions.clear();
         fixture.close();
     }
 

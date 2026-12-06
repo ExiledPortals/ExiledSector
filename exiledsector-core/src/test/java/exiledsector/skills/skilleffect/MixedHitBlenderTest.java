@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.skills.skilleffect.DamageTypeMults.Mults;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -32,7 +33,7 @@ class MixedHitBlenderTest {
     private static final Mults SIXTY_FORTY_KINETIC_HIGH_EXPLOSIVE = new Mults(1.4f, 1.1f, 1f);
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     @RegisterExtension
     final DamageTypeMultsExtension typeMults = new DamageTypeMultsExtension();
@@ -42,7 +43,7 @@ class MixedHitBlenderTest {
 
     @BeforeEach
     void setUp() {
-        mixedHits = new MixedHitCombat(combat.engine());
+        mixedHits = new MixedHitCombat(game.combat());
         blender = mixedHits.blender();
     }
 

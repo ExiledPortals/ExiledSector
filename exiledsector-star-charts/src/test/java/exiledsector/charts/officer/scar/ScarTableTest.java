@@ -88,27 +88,19 @@ class ScarTableTest {
 
     @Test
     void aRowWithAnUnknownDetectorIsSkippedAndReported() throws Exception {
-        try {
-            JSONArray rows = new JSONArray()
-                    .put(new JSONObject().put("id", "made_up").put("detector", "no_such_detector").put("threshold", "1"))
-                    .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID).put("dmods", "random"));
-            assertFalse(ScarTable.register(rows).isEmpty());
-            assertFalse(ScarTable.exists("made_up"));
-            assertTrue(ScarTable.exists(ScarTable.FALLBACK_SCAR_ID));
-        } finally {
-            ScarFixtures.loadShipped();
-        }
+        JSONArray rows = new JSONArray()
+                .put(new JSONObject().put("id", "made_up").put("detector", "no_such_detector").put("threshold", "1"))
+                .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID).put("dmods", "random"));
+        assertFalse(ScarTable.register(rows).isEmpty());
+        assertFalse(ScarTable.exists("made_up"));
+        assertTrue(ScarTable.exists(ScarTable.FALLBACK_SCAR_ID));
     }
 
     @Test
     void aTableWithoutTheFallbackIsReported() throws Exception {
-        try {
-            JSONArray rows = new JSONArray()
-                    .put(new JSONObject().put("id", "overloaded").put("detector", "overloads").put("threshold", "1"));
-            assertFalse(ScarTable.register(rows).isEmpty());
-        } finally {
-            ScarFixtures.loadShipped();
-        }
+        JSONArray rows = new JSONArray()
+                .put(new JSONObject().put("id", "overloaded").put("detector", "overloads").put("threshold", "1"));
+        assertFalse(ScarTable.register(rows).isEmpty());
     }
 
     @Test

@@ -2,12 +2,12 @@ package exiledsector.skills.unlock;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.EngagementResultForFleetAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.EngagementResultAPI;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -86,14 +86,11 @@ class DefeatedHullGateTest {
 
     private static EngagementResultAPI result(boolean playerWon, List<FleetMemberAPI> destroyed, List<FleetMemberAPI> disabled,
                                               List<FleetMemberAPI> remaining) {
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(fleetData.getMembersListCopy()).thenReturn(remaining);
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-        when(fleet.getFleetData()).thenReturn(fleetData);
+        CampaignFleetAPI loserFleet = TestFleet.of(remaining.toArray(FleetMemberAPI[]::new));
         EngagementResultForFleetAPI losers = mock(EngagementResultForFleetAPI.class);
         when(losers.getDestroyed()).thenReturn(destroyed);
         when(losers.getDisabled()).thenReturn(disabled);
-        when(losers.getFleet()).thenReturn(fleet);
+        when(losers.getFleet()).thenReturn(loserFleet);
         EngagementResultAPI result = mock(EngagementResultAPI.class);
         when(result.didPlayerWin()).thenReturn(playerWon);
         when(result.getLoserResult()).thenReturn(losers);
@@ -101,11 +98,6 @@ class DefeatedHullGateTest {
     }
 
     private static FleetMemberAPI member(String hullId) {
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        when(hullSpec.getHullId()).thenReturn(hullId);
-        when(hullSpec.getBaseHullId()).thenReturn(hullId);
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getHullSpec()).thenReturn(hullSpec);
-        return member;
+        return TestMember.member().hullId(hullId).build();
     }
 }

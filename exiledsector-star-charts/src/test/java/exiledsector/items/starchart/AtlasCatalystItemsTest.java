@@ -2,7 +2,6 @@ package exiledsector.items.starchart;
 
 import exiledsector.charts.atlas.AtlasCatalysts;
 import exiledsector.items.crafting.material.CraftingMaterials;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -19,11 +18,6 @@ class AtlasCatalystItemsTest {
             1f, 1);
     private static final AtlasCatalysts.Catalyst UNCARRIED = new AtlasCatalysts.Catalyst("test_uncarried", "magnetic_storm",
             AtlasCatalysts.Family.TERMINUS, 1f, 1);
-
-    @AfterEach
-    void tearDown() {
-        AtlasCatalysts.resetForTests();
-    }
 
     @Test
     void carriedCatalystsAreGroupedByFamilyAndSkipWhatTheFleetDoesNotCarry() {

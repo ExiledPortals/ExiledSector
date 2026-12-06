@@ -1,38 +1,32 @@
 package exiledsector.items.anchor;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.MockSector;
 import exiledsector.effects.SkillTreeLootSource;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.items.drop.NpcItems;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.UnlockCondition;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.util.HashSet;
 import java.util.List;
@@ -46,13 +40,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class AnchorObtainabilityTest {
 
     private static final String HEGEMONY_ANCHOR = "wormhole_anchor_hegemony";
@@ -66,26 +57,21 @@ class AnchorObtainabilityTest {
     private static final String FREE_GATE_FLAG = "$test_nightcrossOpen";
     private static final String EXIT_TYPE_FLAG = "$test_exitTypeOpen";
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private MemoryAPI sectorMemory;
 
     @BeforeEach
     void setUp() throws Exception {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
-        sectorMemory = mock(MemoryAPI.class);
-        when(sectorMemory.getBoolean(JanusDevice.FLAG)).thenReturn(true);
-        mockSector = new MockSector();
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getModManager()).thenReturn(mock(ModManagerAPI.class));
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        sectorMemory = game.memory();
+        sectorMemory.set(JanusDevice.FLAG, true);
+        game.modManager();
         NodeGates.register(new JSONObject("{\"gate_withheld\": {\"unlockConditions\": [{\"type\": \"memoryFlag\", \"key\": \"" + WITHHELD_GATE_FLAG
                 + "\"}]}, \"gate_free\": {\"anchors\": \"free\", \"unlockConditions\": [{\"type\": \"memoryFlag\", \"key\": \"" + FREE_GATE_FLAG + "\"}]}}"));
 
-        SkillType exitType = new SkillType.Builder("wormhole_exit", "Wormhole Exit", "", SkillTier.WORMHOLE_EXIT).build();
-        SkillType lockedExitType = new SkillType.Builder("wormhole_exit_locked", "Wormhole Exit", "", SkillTier.WORMHOLE_EXIT)
+        SkillType exitType = TestTrees.type("wormhole_exit", "Wormhole Exit", SkillTier.WORMHOLE_EXIT).build();
+        SkillType lockedExitType = TestTrees.type("wormhole_exit_locked", "Wormhole Exit", SkillTier.WORMHOLE_EXIT)
                 .unlockConditions(List.of(UnlockCondition.memoryFlag(EXIT_TYPE_FLAG))).build();
         for (SkillNode node : List.of(
                 exit("hegemony_2", exitType, "hegemony"),
@@ -107,15 +93,6 @@ class AnchorObtainabilityTest {
                 .put(anchorRow(MELODIC_ANCHOR, SkillTags.MELODIC_VOLUME, "melodic_wormhole_1").put("drop_factions", "hegemony")
                         .put("story_only", "true")));
         NpcFactionVolumes.register(new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}, {\"faction\": \"rat_abyssals\", \"volume\": \"abyss\"}]"));
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        NpcFactionVolumes.clear();
-        WormholeAnchorDefinitions.clear();
-        NodeGates.register(new JSONObject("{}"));
-        mockSector.close();
-        lunaSettingsMock.close();
     }
 
     private static SkillNode exit(String id, SkillType type, String volume, String... gateTags) {
@@ -161,8 +138,8 @@ class AnchorObtainabilityTest {
 
     @Test
     void aWithheldAnchorBecomesObtainableOnceItsGateOpensAndTheExitTypeOnceItUnlocks() {
-        when(sectorMemory.getBoolean(WITHHELD_GATE_FLAG)).thenReturn(true);
-        when(sectorMemory.getBoolean(EXIT_TYPE_FLAG)).thenReturn(true);
+        sectorMemory.set(WITHHELD_GATE_FLAG, true);
+        sectorMemory.set(EXIT_TYPE_FLAG, true);
 
         assertTrue(obtainable(ABYSS_ANCHOR));
         assertTrue(obtainable(TRITACHYON_ANCHOR));
@@ -175,7 +152,7 @@ class AnchorObtainabilityTest {
         assertEquals(expected, droppedIds());
         assertEquals(expected, stockedIds());
 
-        when(sectorMemory.getBoolean(WITHHELD_GATE_FLAG)).thenReturn(true);
+        sectorMemory.set(WITHHELD_GATE_FLAG, true);
 
         assertTrue(droppedIds().contains(ABYSS_ANCHOR));
         assertTrue(stockedIds().contains(ABYSS_ANCHOR));
@@ -198,7 +175,7 @@ class AnchorObtainabilityTest {
 
     @Test
     void aStoryOnlyAnchorIsNeverObtainableYetOpensItsWormhole() {
-        when(sectorMemory.getBoolean(JanusDevice.FLAG)).thenReturn(false);
+        sectorMemory.set(JanusDevice.FLAG, false);
 
         assertTrue(WormholeAnchorDefinitions.storyOnly(MELODIC_ANCHOR));
         assertFalse(obtainable(MELODIC_ANCHOR));

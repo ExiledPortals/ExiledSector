@@ -2,7 +2,6 @@ package exiledsector.effects;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
@@ -15,10 +14,11 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
-import exiledsector.skills.layout.SkillNodeDecoration;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.npc.build.NpcTreeRoots;
 import exiledsector.skills.npc.build.RealSkillData;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestHullSpec;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,8 +26,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class SkillTreeGrantedNodeEffectsTest {
 
@@ -39,21 +37,8 @@ class SkillTreeGrantedNodeEffectsTest {
         RealSkillData.load();
     }
 
-    @AfterEach
-    void tearDown() {
-        SkillTreeSetting.setEnabledForTests(true);
-        RealSkillData.clear();
-    }
-
     private static ShipVariantAPI destroyer() {
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        when(hullSpec.getHullSize()).thenReturn(HullSize.DESTROYER);
-        when(hullSpec.getShieldType()).thenReturn(ShieldType.FRONT);
-        when(hullSpec.getHullId()).thenReturn("test_destroyer");
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.getHullSpec()).thenReturn(hullSpec);
-        when(variant.getHullSize()).thenReturn(HullSize.DESTROYER);
-        return variant;
+        return TestVariant.of(TestHullSpec.hullSpec("test_destroyer").hullSize(HullSize.DESTROYER).shieldType(ShieldType.FRONT).build());
     }
 
     private static List<EffectContribution> grantTo(ShipSkillData shipData, String... nodeIds) {
@@ -62,10 +47,9 @@ class SkillTreeGrantedNodeEffectsTest {
     }
 
     private static void registerGrant(String nodeId, List<String> exclusiveTypeIds) {
-        SkillType type = new SkillType.Builder(nodeId + "_type", nodeId, "a.png", SkillTier.NOTABLE)
-                .effects(SkillTree.get(FREEBOOTERS_CHARGE).getType().getEffects()).exclusiveSkillTypeIds(exclusiveTypeIds).build();
-        SkillTree.registerType(type);
-        SkillTree.register(new SkillNode(nodeId, type, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
+        SkillType type = TestTrees.registered(TestTrees.type(nodeId + "_type", nodeId, SkillTier.NOTABLE)
+                .effects(SkillTree.get(FREEBOOTERS_CHARGE).getType().getEffects()).exclusiveSkillTypeIds(exclusiveTypeIds).build());
+        TestTrees.node(nodeId, type);
     }
 
     private static ShipSkillData npcTreeHolding(String nodeId) {

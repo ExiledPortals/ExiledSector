@@ -11,10 +11,9 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,21 +35,12 @@ class SectionFitMigrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        SkillTree.clearNodes();
         SkillType sectionKind = new SkillType.Builder("socket_type", "Socket", "", SkillTier.SOCKET).build();
-        firstSocket = new SkillNode("socket_a", sectionKind, List.of(), 0f, 0f);
-        secondSocket = new SkillNode("socket_b", sectionKind, List.of(), 0f, 0f);
-        SkillTree.register(firstSocket);
-        SkillTree.register(secondSocket);
+        firstSocket = TestTrees.node("socket_a", sectionKind);
+        secondSocket = TestTrees.node("socket_b", sectionKind);
         ItemDefinitions.register(new JSONArray()
                 .put(ItemFixtures.subroutineRow("chip"))
                 .put(HullItemRows.row("gunners", "weapon_mount", "HULL_MULT:4:6").put("unique", "TRUE")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        SkillTree.clearNodes();
-        ItemDefinitions.clear();
     }
 
     private ShipSkillData shipWith(Item inFirst, Item inSecond) {

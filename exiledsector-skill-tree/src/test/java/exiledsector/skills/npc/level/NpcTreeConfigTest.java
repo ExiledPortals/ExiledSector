@@ -1,11 +1,8 @@
 package exiledsector.skills.npc.level;
 
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -13,17 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcTreeConfigTest {
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-
-    @BeforeEach
-    void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaSettingsMock.close();
-    }
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @Test
     void fallsBackToTheDefaultsWhenNothingIsConfigured() {
@@ -36,11 +24,11 @@ class NpcTreeConfigTest {
 
     @Test
     void usesTheConfiguredSettings() {
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", NpcTreeConfig.ENABLED_FIELD_ID)).thenReturn(false);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", NpcTreeConfig.OFFICERED_SHIPS_FIELD_ID)).thenReturn(false);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", NpcTreeConfig.FLAGSHIP_FIELD_ID)).thenReturn(false);
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID)).thenReturn(75);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", NpcTreeConfig.STATIONS_FIELD_ID)).thenReturn(false);
+        game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, false)
+                .set(NpcTreeConfig.OFFICERED_SHIPS_FIELD_ID, false)
+                .set(NpcTreeConfig.FLAGSHIP_FIELD_ID, false)
+                .set(NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID, 75)
+                .set(NpcTreeConfig.STATIONS_FIELD_ID, false);
 
         assertFalse(NpcTreeConfig.isEnabled());
         assertFalse(NpcTreeConfig.levelsOfficeredShips());
@@ -51,10 +39,10 @@ class NpcTreeConfigTest {
 
     @Test
     void theOtherShipChanceIsClampedToAValidProbability() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID)).thenReturn(250);
+        game.luna().set(NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID, 250);
         assertEquals(1f, NpcTreeConfig.otherShipChance(), 0.0001f);
 
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID)).thenReturn(-10);
+        game.luna().set(NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID, -10);
         assertEquals(0f, NpcTreeConfig.otherShipChance(), 0.0001f);
     }
 }

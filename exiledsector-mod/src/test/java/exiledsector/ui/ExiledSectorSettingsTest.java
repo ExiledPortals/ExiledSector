@@ -1,6 +1,7 @@
 package exiledsector.ui;
 
 import exiledsector.ExiledSectorModPlugin;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.cargo.ItemAnimationSetting;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.i18n.I18n;
@@ -23,6 +24,7 @@ import lunalib.lunaSettings.LunaSettings;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -38,14 +40,15 @@ import static org.mockito.ArgumentMatchers.eq;
 
 class ExiledSectorSettingsTest {
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private MockedStatic<LunaSettings.SettingsCreator> settingsCreatorMock;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
     private final List<String> registeredTexts = new ArrayList<>();
     private final Map<String, List<String>> headersByTab = new LinkedHashMap<>();
 
     @BeforeEach
     void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
         settingsCreatorMock = Mockito.mockStatic(LunaSettings.SettingsCreator.class, invocation -> {
             int argumentCount = invocation.getArguments().length;
             if (argumentCount > 1 && !invocation.getMethod().getName().equals("refresh")) {
@@ -68,7 +71,6 @@ class ExiledSectorSettingsTest {
     @AfterEach
     void tearDown() {
         settingsCreatorMock.close();
-        lunaSettingsMock.close();
     }
 
     @Test

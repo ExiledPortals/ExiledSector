@@ -9,7 +9,6 @@ import exiledsector.skills.skilleffect.EffectAliases;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -62,11 +61,6 @@ class ItemCodecTest {
                 .put(HullItemRows.row("sub", "bridge", PREFIXES, SUFFIXES))
                 .put(HullItemRows.row("gadget", "bridge", PREFIXES, SUFFIXES))
                 .put(HullItemRows.row("relic", "bridge", PREFIXES, SUFFIXES)));
-    }
-
-    @AfterEach
-    void clearDefinitions() {
-        ItemDefinitions.clear();
     }
 
     private static RolledModifier prefix(String effectName, float magnitude) {
@@ -255,12 +249,8 @@ class ItemCodecTest {
     @Test
     void aSavedItemWithARenamedEffectDecodesToTheCurrentName() throws Exception {
         EffectAliases.register(new JSONArray().put(new JSONObject().put("alias", "OLD_HULL_MULT").put("effect", "HULL_MULT")));
-        try {
-            assertEquals(COMMON_ITEM, ItemCodec.decode(COMMON_CARGO.replace("HULL_MULT", "OLD_HULL_MULT")));
-            assertEquals(List.of(suffix("HULL_MULT", 5f)), ItemCodec.decodeModifiers("S=OLD_HULL_MULT=OLD_HULL_MULT:5", "sub"));
-        } finally {
-            EffectAliases.clear();
-        }
+        assertEquals(COMMON_ITEM, ItemCodec.decode(COMMON_CARGO.replace("HULL_MULT", "OLD_HULL_MULT")));
+        assertEquals(List.of(suffix("HULL_MULT", 5f)), ItemCodec.decodeModifiers("S=OLD_HULL_MULT=OLD_HULL_MULT:5", "sub"));
     }
 
     @Test

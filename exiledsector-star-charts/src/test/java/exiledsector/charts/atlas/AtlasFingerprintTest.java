@@ -1,7 +1,6 @@
 package exiledsector.charts.atlas;
 
 import exiledsector.charts.ChartTables;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -17,12 +16,6 @@ class AtlasFingerprintTest {
     private static final long SEED = 0x41544c4153L;
     private static final int RADIUS = 36;
     private static final String FINGERPRINT = "4eaf12d8c2f2abb4089ea55aa150d41c4174824bcf77315e35ccbb8ae63d6228";
-
-    @AfterEach
-    void tearDown() {
-        AtlasData.resetForTests();
-        ChartTables.resetAnomalies();
-    }
 
     @Test
     void theShippedAtlasBuildsTheSameMapFromTheSameSeed() throws Exception {

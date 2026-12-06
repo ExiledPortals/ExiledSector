@@ -1,6 +1,7 @@
 package exiledsector;
 
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import exiledsector.testkit.TestHullSpec;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -9,8 +10,6 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class HullIdsTest {
 
@@ -47,9 +46,6 @@ class HullIdsTest {
     }
 
     private static ShipHullSpecAPI hullSpec(String hullId, String baseHullId) {
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        when(hullSpec.getHullId()).thenReturn(hullId);
-        when(hullSpec.getBaseHullId()).thenReturn(baseHullId);
-        return hullSpec;
+        return TestHullSpec.hullSpec(hullId).baseHullId(baseHullId).build();
     }
 }

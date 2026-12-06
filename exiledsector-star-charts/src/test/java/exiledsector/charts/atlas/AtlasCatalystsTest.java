@@ -1,9 +1,5 @@
 package exiledsector.charts.atlas;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.facility.PreCollapseFacility;
@@ -11,11 +7,12 @@ import exiledsector.charts.anomaly.hypershunt.CoronalHypershunt;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
 import exiledsector.items.RetiredItems;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashSet;
 import java.util.List;
@@ -27,8 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class AtlasCatalystsTest {
 
@@ -36,15 +31,12 @@ class AtlasCatalystsTest {
     private static final String HYPERSHUNT_SURVEY = "exiledSector_hypershunt_survey";
     private static final String SHATTERED_TERMINUS = "exiledSector_shattered_terminus";
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     @BeforeEach
     void setUp() throws Exception {
         ChartTables.loadAnomalies();
-    }
-
-    @AfterEach
-    void tearDown() {
-        AtlasCatalysts.resetForTests();
-        ChartTables.resetAnomalies();
     }
 
     @Test
@@ -107,23 +99,17 @@ class AtlasCatalystsTest {
         assertEquals(List.of(), AtlasCatalysts.register(ChartTables.csvRows(AtlasCatalysts.PATH)));
         assertNull(AtlasCatalysts.byItemId(FACILITY_SURVEY));
 
-        SettingsAPI settings = mock(SettingsAPI.class);
-        ModManagerAPI modManager = mock(ModManagerAPI.class);
-        when(settings.getModManager()).thenReturn(modManager);
-        when(modManager.isModEnabled(VaultsOfKnowledgeCompat.MOD_ID)).thenReturn(true);
-        try (MockSector mockSector = new MockSector()) {
-            mockSector.global.when(Global::getSettings).thenReturn(settings);
+        game.enableMods(VaultsOfKnowledgeCompat.MOD_ID);
 
-            assertEquals(List.of(), AtlasCatalysts.register(ChartTables.csvRows(AtlasCatalysts.PATH)));
-            AtlasCatalysts.Catalyst survey = AtlasCatalysts.byItemId(FACILITY_SURVEY);
-            assertNotNull(survey);
-            assertEquals(PreCollapseFacility.ANOMALY_ID, survey.anomalyId());
-            assertEquals(0f, survey.weight());
-            Random random = new Random(5L);
-            for (int roll = 0; roll < 2000; roll++) {
-                AtlasCatalysts.Catalyst dropped = AtlasCatalysts.pickDrop(ChartTiers.HIGHEST_DROP_TIER, random);
-                assertTrue(dropped == null || !FACILITY_SURVEY.equals(dropped.itemId()));
-            }
+        assertEquals(List.of(), AtlasCatalysts.register(ChartTables.csvRows(AtlasCatalysts.PATH)));
+        AtlasCatalysts.Catalyst survey = AtlasCatalysts.byItemId(FACILITY_SURVEY);
+        assertNotNull(survey);
+        assertEquals(PreCollapseFacility.ANOMALY_ID, survey.anomalyId());
+        assertEquals(0f, survey.weight());
+        Random random = new Random(5L);
+        for (int roll = 0; roll < 2000; roll++) {
+            AtlasCatalysts.Catalyst dropped = AtlasCatalysts.pickDrop(ChartTiers.HIGHEST_DROP_TIER, random);
+            assertTrue(dropped == null || !FACILITY_SURVEY.equals(dropped.itemId()));
         }
     }
 

@@ -9,7 +9,6 @@ import exiledsector.skills.skilleffect.aura.AuraReservations;
 import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,11 +32,6 @@ class AuraOverflowTest {
                 .put(row("malfunction", 40f))
                 .put(row("rate_of_fire", 40f))
                 .put(row("gravity_drag", 40f)));
-    }
-
-    @AfterEach
-    void tearDown() {
-        AuraReservations.clear();
     }
 
     private static JSONObject row(String auraId, float percent) throws Exception {

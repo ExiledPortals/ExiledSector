@@ -4,8 +4,8 @@ import com.fs.starfarer.api.combat.CollisionClass;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -30,13 +30,13 @@ class CinderBurstListenerTest {
 
     private final List<Object> gridShips = new ArrayList<>();
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
-        combat.shipGridOver(gridShips);
+        engine = game.engine();
+        game.combat().shipGridOver(gridShips);
     }
 
     private static ShipAPI ship(int owner, float x, float collisionRadius) {
@@ -52,7 +52,7 @@ class CinderBurstListenerTest {
     }
 
     private static ShipAPI carrier(float burstDamage) {
-        return CombatTestShips.withDynamic(CinderBurstListener.DAMAGE_KEY, burstDamage);
+        return TestShip.withDynamic(CinderBurstListener.DAMAGE_KEY, burstDamage);
     }
 
     @Test

@@ -7,7 +7,6 @@ import exiledsector.charts.anomaly.MagneticStorm;
 import exiledsector.charts.layout.abyss.AbyssPalette;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Color;
@@ -20,12 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AtlasDataTest {
-
-    @AfterEach
-    void tearDown() {
-        AtlasData.resetForTests();
-        ChartTables.resetAnomalies();
-    }
 
     @Test
     void theShippedAtlasTablesParseWithoutProblems() throws Exception {

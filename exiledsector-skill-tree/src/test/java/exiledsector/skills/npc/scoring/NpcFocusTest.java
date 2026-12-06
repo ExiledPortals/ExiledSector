@@ -4,7 +4,6 @@ import exiledsector.ProjectFiles;
 import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONException;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -17,11 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcFocusTest {
-
-    @AfterEach
-    void tearDown() {
-        NpcFocus.clear();
-    }
 
     @Test
     void focusEntriesNeedAShipThemeTagAndAPositiveWeight() {

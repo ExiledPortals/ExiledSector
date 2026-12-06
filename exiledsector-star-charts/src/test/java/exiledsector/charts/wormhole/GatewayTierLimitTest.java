@@ -60,8 +60,6 @@ class GatewayTierLimitTest {
         StarChartSettings.setNoColonyForTests(true);
         try (MockedStatic<VaultsOfKnowledgeCompat> ignored = vaults(true)) {
             assertEquals(ChartTiers.HIGHEST_TIER, GatewayTierLimit.maxTier(sectorWithGateway(WormholeGateway.INDUSTRY_ID)));
-        } finally {
-            StarChartSettings.setNoColonyForTests(StarChartSettings.DEFAULT_NO_COLONY);
         }
     }
 

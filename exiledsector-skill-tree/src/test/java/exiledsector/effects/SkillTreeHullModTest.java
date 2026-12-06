@@ -3,13 +3,12 @@ package exiledsector.effects;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.HullModEffect;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
-import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
@@ -17,15 +16,6 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.MockSector;
-import exiledsector.skills.SkillTypeEffect;
-import exiledsector.skills.skilleffect.battle.BattleSkillEffect;
-import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
-import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
-import exiledsector.skills.skilleffect.logistics.LogisticsSkillEffect;
-import exiledsector.skills.skilleffect.phase.PhaseSkillEffect;
-import exiledsector.ExiledSector;
-import exiledsector.MockShips;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
@@ -35,34 +25,40 @@ import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.progression.SkillNodeOpCost;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.battle.BattleSkillEffect;
+import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
+import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
+import exiledsector.skills.skilleffect.logistics.LogisticsSkillEffect;
+import exiledsector.skills.skilleffect.phase.PhaseSkillEffect;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestStats;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.magiclib.util.MagicIncompatibleHullmods;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.mockito.InOrder;
 
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.startsWith;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -70,224 +66,127 @@ import static org.mockito.Mockito.when;
 
 class SkillTreeHullModTest {
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private Map<String, Object> persistentData;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
-    @BeforeEach
-    void setUp() {
-        SkillDataResolver.clearCache();
-        mockSector = new MockSector();
-        persistentData = mockSector.persistentData;
-
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-
-        SkillTree.clearNodes();
-        SkillTree.clearTypes();
+    private static FleetMemberAPI memberWithId(String id) {
+        return TestMember.member(id).build();
     }
 
-    @AfterEach
-    void tearDown() {
-        PhantomHullMods.clearForTests();
-        PhantomConflictWatch.clearPendingReverts();
-        mockSector.close();
-        lunaSettingsMock.close();
-        SkillTree.clearNodes();
-        SkillTree.clearTypes();
+    private static MutableShipStatsAPI statsOf(FleetMemberAPI member) {
+        MutableShipStatsAPI stats = TestStats.create();
+        when(stats.getFleetMember()).thenReturn(member);
+        return stats;
+    }
+
+    private static ShipAPI shipOf(FleetMemberAPI member) {
+        return TestShip.ship().member(member).build();
+    }
+
+    private static SkillNode allocateOnShipA(SkillNode node) {
+        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), node, 1);
+        return node;
+    }
+
+    private static SkillType typeWithEffects(String id, SkillTier tier, SkillTypeEffect... effects) {
+        return TestTrees.type(id, tier).effects(List.of(effects)).build();
+    }
+
+    private static SkillType exclusiveType(String id, String exclusiveHullModId) {
+        return TestTrees.type(id, SkillTier.NOTABLE).exclusiveHullModIds(List.of(exclusiveHullModId)).build();
+    }
+
+    private static MutableShipStatsAPI statsAfterBeforeShipCreation(String memberId, HullSize hullSize) {
+        MutableShipStatsAPI stats = statsOf(memberWithId(memberId));
+        new SkillTreeHullMod().applyEffectsBeforeShipCreation(hullSize, stats, "exiledSector_core");
+        return stats;
     }
 
     @Test
     void appliesTheEffectOfEachAllocatedNodeWithOneRegisteredOnTheTree() {
-        SkillType hullType = new SkillType.Builder("hull", "Reinforced Hull", "graphics/hullmods/reinforced_bulkheads.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode hullNode = new SkillNode("hull_1", hullType, List.of(), 0f, 0f);
-        SkillTree.register(hullNode);
+        allocateOnShipA(TestTrees.node("hull_1", TestTrees.typeWithEffect("hull", "Reinforced Hull", SkillTier.SMALL, DefenseSkillEffect.HULL_PERCENT, 10f)));
 
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), hullNode, 1);
+        MutableShipStatsAPI stats = statsAfterBeforeShipCreation("ship-a", HullSize.FRIGATE);
 
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-        com.fs.starfarer.api.combat.StatBonus hullStatBonus = mock(com.fs.starfarer.api.combat.StatBonus.class);
-        when(stats.getHullBonus()).thenReturn(hullStatBonus);
-
-        new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, "exiledSector_core");
-
-        verify(hullStatBonus).modifyPercent("exiledSector_skill_hull_1_HULL_PERCENT", 10f);
+        assertEquals(10f, stats.getHullBonus().getPercentBonus("exiledSector_skill_hull_1_HULL_PERCENT").getValue());
     }
 
-    private com.fs.starfarer.api.combat.StatBonus hullBonusAfterAllocating(float... hullMultMagnitudes) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
+    private StatBonus hullBonusAfterAllocating(float... hullMultMagnitudes) {
         for (int i = 0; i < hullMultMagnitudes.length; i++) {
-            SkillType type = new SkillType.Builder("hull_mult_" + i, "Hull", "a.png", SkillTier.SMALL)
-                    .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_MULT, hullMultMagnitudes[i]))).build();
-            SkillNode node = new SkillNode("hull_mult_node_" + i, type, List.of(), 0f, 0f);
-            SkillTree.register(node);
-            ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), node, 1);
+            allocateOnShipA(TestTrees.node("hull_mult_node_" + i,
+                    TestTrees.typeWithEffect("hull_mult_" + i, "Hull", SkillTier.SMALL, DefenseSkillEffect.HULL_MULT, hullMultMagnitudes[i])));
         }
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-        com.fs.starfarer.api.combat.StatBonus hullBonus = mock(com.fs.starfarer.api.combat.StatBonus.class);
-        when(stats.getHullBonus()).thenReturn(hullBonus);
-
-        new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, "exiledSector_core");
-        return hullBonus;
+        return statsAfterBeforeShipCreation("ship-a", HullSize.FRIGATE).getHullBonus();
     }
 
     @Test
     void moreMultipliersFromSeveralNodesCompoundIntoOneModifier() {
-        com.fs.starfarer.api.combat.StatBonus hullBonus = hullBonusAfterAllocating(2f, 2f, 5f);
+        StatBonus hullBonus = hullBonusAfterAllocating(2f, 2f, 5f);
 
-        verify(hullBonus).modifyMult(eq("exiledSector_skillMult_HULL_MULT"), org.mockito.AdditionalMatchers.eq(1.02f * 1.02f * 1.05f, 0.0001f));
-        verify(hullBonus, never()).modifyMult(org.mockito.ArgumentMatchers.startsWith("exiledSector_skill_"), anyFloat());
+        assertEquals(1.02f * 1.02f * 1.05f, hullBonus.getMultBonus("exiledSector_skillMult_HULL_MULT").getValue(), 0.0001f);
+        assertTrue(hullBonus.getMultBonuses().keySet().stream().noneMatch(modId -> modId.startsWith("exiledSector_skill_")));
     }
 
     @Test
     void moreAndLessMultipliersOnOneEffectCompound() {
-        com.fs.starfarer.api.combat.StatBonus hullBonus = hullBonusAfterAllocating(15f, -30f);
+        StatBonus hullBonus = hullBonusAfterAllocating(15f, -30f);
 
-        verify(hullBonus).modifyMult(eq("exiledSector_skillMult_HULL_MULT"), org.mockito.AdditionalMatchers.eq(1.15f * 0.7f, 0.0001f));
+        assertEquals(1.15f * 0.7f, hullBonus.getMultBonus("exiledSector_skillMult_HULL_MULT").getValue(), 0.0001f);
     }
 
     @Test
     void lessMultipliersCompoundSoTheyNeverReachOneHundredPercentLess() {
-        com.fs.starfarer.api.combat.StatBonus hullBonus = hullBonusAfterAllocating(-75f, -50f);
+        StatBonus hullBonus = hullBonusAfterAllocating(-75f, -50f);
 
-        verify(hullBonus).modifyMult(eq("exiledSector_skillMult_HULL_MULT"), org.mockito.AdditionalMatchers.eq(0.125f, 0.0001f));
+        assertEquals(0.125f, hullBonus.getMultBonus("exiledSector_skillMult_HULL_MULT").getValue(), 0.0001f);
     }
 
     @Test
     void appliesTheSelectedOptionsEffectForAChoiceNodeNotThePlaceholders() {
-        SkillType placeholder = new SkillType.Builder("slot", "Optional Skill", "a.png", SkillTier.SMALL)
-                .effects(List.of())
-                .hullSizeEffects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .choiceOptionIds(List.of("hull"))
-                .build();
-        SkillType hullOption = new SkillType.Builder("hull", "Reinforced Hull", "graphics/hullmods/reinforced_bulkheads.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillTree.registerType(hullOption);
-        SkillNode slotNode = new SkillNode("slot_1", placeholder, List.of(), 0f, 0f);
-        SkillTree.register(slotNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
+        SkillType hullOption = TestTrees.registered(TestTrees.typeWithEffect("hull", "Reinforced Hull", SkillTier.SMALL, DefenseSkillEffect.HULL_PERCENT, 10f));
+        SkillNode slotNode = TestTrees.node("slot_1", TestTrees.type("slot", "Optional Skill", SkillTier.SMALL).choiceOptionIds(List.of("hull")).build());
         ShipTrees.selectOption(ShipSkillDataManager.get("ship-a"), slotNode, hullOption, 1);
 
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-        com.fs.starfarer.api.combat.StatBonus hullStatBonus = mock(com.fs.starfarer.api.combat.StatBonus.class);
-        when(stats.getHullBonus()).thenReturn(hullStatBonus);
+        MutableShipStatsAPI stats = statsAfterBeforeShipCreation("ship-a", HullSize.FRIGATE);
 
-        new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, "exiledSector_core");
-
-        verify(hullStatBonus).modifyPercent("exiledSector_skill_slot_1_HULL_PERCENT", 10f);
+        assertEquals(10f, stats.getHullBonus().getPercentBonus("exiledSector_skill_slot_1_HULL_PERCENT").getValue());
     }
 
     @Test
     void appliesEachEffectOnANodeWithMultipleEffectsIndependently() {
-        SkillType multiType = new SkillType.Builder("heavyarmor", "Heavy Armor", "graphics/icons/notable_hullmods/heavy_armor.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.ARMOR_PERCENT, 15f), new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 5f)))
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode multiNode = new SkillNode("heavy_armor_1", multiType, List.of(), 0f, 0f);
-        SkillTree.register(multiNode);
+        allocateOnShipA(TestTrees.node("heavy_armor_1", typeWithEffects("heavyarmor", SkillTier.NOTABLE,
+                new SkillTypeEffect(DefenseSkillEffect.ARMOR_PERCENT, 15f), new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 5f))));
 
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), multiNode, 1);
+        MutableShipStatsAPI stats = statsAfterBeforeShipCreation("ship-a", HullSize.FRIGATE);
 
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-        com.fs.starfarer.api.combat.StatBonus armorBonus = mock(com.fs.starfarer.api.combat.StatBonus.class);
-        com.fs.starfarer.api.combat.StatBonus hullBonus = mock(com.fs.starfarer.api.combat.StatBonus.class);
-        when(stats.getArmorBonus()).thenReturn(armorBonus);
-        when(stats.getHullBonus()).thenReturn(hullBonus);
-
-        new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, "exiledSector_core");
-
-        verify(armorBonus).modifyPercent("exiledSector_skill_heavy_armor_1_ARMOR_PERCENT", 15f);
-        verify(hullBonus).modifyPercent("exiledSector_skill_heavy_armor_1_HULL_PERCENT", 5f);
+        assertEquals(15f, stats.getArmorBonus().getPercentBonus("exiledSector_skill_heavy_armor_1_ARMOR_PERCENT").getValue());
+        assertEquals(5f, stats.getHullBonus().getPercentBonus("exiledSector_skill_heavy_armor_1_HULL_PERCENT").getValue());
     }
 
     @Test
     void theSameEffectTwiceOnOneNodeStacksInsteadOfOverwritingItself() {
-        SkillType doubled = new SkillType.Builder("doubled", "Doubled", "a.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f), new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 5f)))
-                .build();
-        SkillNode doubledNode = new SkillNode("doubled_1", doubled, List.of(), 0f, 0f);
-        SkillTree.register(doubledNode);
+        allocateOnShipA(TestTrees.node("doubled_1", typeWithEffects("doubled", SkillTier.NOTABLE,
+                new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f), new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 5f))));
 
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), doubledNode, 1);
+        MutableShipStatsAPI stats = statsAfterBeforeShipCreation("ship-a", HullSize.FRIGATE);
 
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-        com.fs.starfarer.api.combat.StatBonus hullBonus = mock(com.fs.starfarer.api.combat.StatBonus.class);
-        when(stats.getHullBonus()).thenReturn(hullBonus);
-
-        new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, "exiledSector_core");
-
-        verify(hullBonus).modifyPercent("exiledSector_skill_doubled_1_HULL_PERCENT", 10f);
-        verify(hullBonus).modifyPercent("exiledSector_skill_doubled_1_HULL_PERCENT_2", 5f);
+        assertEquals(10f, stats.getHullBonus().getPercentBonus("exiledSector_skill_doubled_1_HULL_PERCENT").getValue());
+        assertEquals(5f, stats.getHullBonus().getPercentBonus("exiledSector_skill_doubled_1_HULL_PERCENT_2").getValue());
     }
 
     @Test
     void skipsNodesWithNoEffectDefinedYet() {
-        SkillType cosmeticType = new SkillType.Builder("capacitors", "Capacitors", "graphics/hullmods/flux_coil_adjunct.png", SkillTier.SMALL)
-                .effects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode cosmeticNode = new SkillNode("capacitors_1", cosmeticType, List.of(), 0f, 0f);
-        SkillTree.register(cosmeticNode);
+        allocateOnShipA(TestTrees.node("capacitors_1", SkillTier.SMALL));
 
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), cosmeticNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-
-        new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, "exiledSector_core");
+        MutableShipStatsAPI stats = statsAfterBeforeShipCreation("ship-a", HullSize.FRIGATE);
 
         verify(stats, never()).getHullBonus();
     }
 
     @Test
     void delegatesToTheRealVanillaHullModEffectWhenTypeSpecifiesOne() {
-        SkillType keystoneType = new SkillType.Builder("safety_overrides", "Safety Overrides", "graphics/icons/skills/helmsmanship.png", SkillTier.KEYSTONE)
-                .effects(List.of())
-                .vanillaHullModId("safetyoverrides")
-                .todo(null)
-                .build();
-        SkillNode keystoneNode = new SkillNode("safety_overrides_1", keystoneType, List.of(), 0f, 0f);
-        SkillTree.register(keystoneNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), keystoneNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        HullModSpecAPI spec = mock(HullModSpecAPI.class);
-        when(settings.getHullModSpec("safetyoverrides")).thenReturn(spec);
-        HullModEffect vanillaEffect = mock(HullModEffect.class);
-        when(spec.getEffect()).thenReturn(vanillaEffect);
+        HullModEffect vanillaEffect = allocateVanillaHullModNode("safetyoverrides");
+        MutableShipStatsAPI stats = statsOf(memberWithId("ship-a"));
 
         new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, "exiledSector_core");
 
@@ -296,8 +195,7 @@ class SkillTreeHullModTest {
 
     @Test
     void doesNothingWhenTheShipHasNoFleetMember() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(null);
+        MutableShipStatsAPI stats = TestStats.create();
 
         new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, "exiledSector_core");
 
@@ -306,32 +204,11 @@ class SkillTreeHullModTest {
 
     @Test
     void beforeShipCreationRemovesARealHullModThatConflictsWithAnAllocatedSkill() {
-        SkillType frontType = new SkillType.Builder("frontemitter", "Shield Conversion - Front", "a.png", SkillTier.NOTABLE)
-                .effects(List.of())
-                .hullSizeEffects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .choiceOptionIds(List.of())
-                .exclusiveHullModIds(List.of("adaptiveshields"))
-                .build();
-        SkillNode frontNode = new SkillNode("shield_conversion_front_1", frontType, List.of(), 0f, 0f);
-        SkillTree.register(frontNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), frontNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        RealVariantTags.attach(variant);
+        allocateOnShipA(TestTrees.node("shield_conversion_front_1", exclusiveType("frontemitter", "adaptiveshields")));
+        MutableShipStatsAPI stats = statsOf(memberWithId("ship-a"));
+        ShipVariantAPI variant = TestVariant.variant().mods("adaptiveshields").build();
         when(stats.getVariant()).thenReturn(variant);
-        when(variant.hasHullMod("adaptiveshields")).thenReturn(true);
-        when(variant.getHullMods()).thenReturn(new LinkedHashSet<>(List.of("adaptiveshields")));
-        when(variant.getSMods()).thenReturn(new LinkedHashSet<>());
-
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        game.settings();
 
         new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, "exiledSector_core");
 
@@ -339,38 +216,16 @@ class SkillTreeHullModTest {
         verify(variant).removeMod("ML_incompatibleHullmodWarning");
         verify(variant).addMod("exiledSector_conflictWarning");
         verify(variant, never()).removeMod(SkillTreeHullMod.ID);
-
-        SkillConflictWarnings.Removal removal = SkillConflictWarnings.get(variant);
-        assertEquals(new SkillConflictWarnings.Removal("adaptiveshields", "frontemitter"), removal);
+        assertEquals(new SkillConflictWarnings.Removal("adaptiveshields", "frontemitter"), SkillConflictWarnings.get(variant));
     }
 
     @Test
     void beforeShipCreationNeverRemovesTheUmbrellaHullModEvenWhenTheConflictingHullModIsSModded() {
-        SkillType hullType = new SkillType.Builder("hull", "Reinforced Hull", "graphics/hullmods/reinforced_bulkheads.png", SkillTier.SMALL)
-                .effects(List.of())
-                .hullSizeEffects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .choiceOptionIds(List.of())
-                .exclusiveHullModIds(List.of("armoredcladding"))
-                .build();
-        SkillNode hullNode = new SkillNode("hull_1", hullType, List.of(), 0f, 0f);
-        SkillTree.register(hullNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), hullNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
+        allocateOnShipA(TestTrees.node("hull_1", exclusiveType("hull", "armoredcladding")));
+        MutableShipStatsAPI stats = statsOf(memberWithId("ship-a"));
+        ShipVariantAPI variant = TestVariant.variant().sMods("armoredcladding").build();
         when(stats.getVariant()).thenReturn(variant);
-        when(variant.hasHullMod("armoredcladding")).thenReturn(true);
-        when(variant.getHullMods()).thenReturn(new LinkedHashSet<>(List.of("armoredcladding")));
-        when(variant.getSMods()).thenReturn(new LinkedHashSet<>(List.of("armoredcladding")));
-
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        game.settings();
 
         new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, "exiledSector_core");
 
@@ -382,24 +237,8 @@ class SkillTreeHullModTest {
 
     @Test
     void aPermaModThatConflictsIsNeverReportedAsRemoved() {
-        SkillType hullType = new SkillType.Builder("hull", "Reinforced Hull", "graphics/hullmods/reinforced_bulkheads.png", SkillTier.SMALL)
-                .effects(List.of())
-                .hullSizeEffects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .choiceOptionIds(List.of())
-                .exclusiveHullModIds(List.of("armoredcladding"))
-                .build();
-        SkillNode hullNode = new SkillNode("hull_1", hullType, List.of(), 0f, 0f);
-        SkillTree.register(hullNode);
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), hullNode, 1);
-
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        RealVariantTags.attach(variant);
-        when(variant.hasHullMod("armoredcladding")).thenReturn(true);
-        when(variant.getHullMods()).thenReturn(new LinkedHashSet<>(List.of("armoredcladding")));
-        when(variant.getPermaMods()).thenReturn(new LinkedHashSet<>(List.of("armoredcladding")));
-        when(variant.getSMods()).thenReturn(new LinkedHashSet<>());
+        allocateOnShipA(TestTrees.node("hull_1", exclusiveType("hull", "armoredcladding")));
+        ShipVariantAPI variant = TestVariant.variant().permaMods("armoredcladding").build();
 
         HullModConflictResolver.removeConflicts(memberWithId("ship-a"), variant);
 
@@ -409,37 +248,18 @@ class SkillTreeHullModTest {
 
     @Test
     void theWarningStaysAfterTheConflictIsResolvedUntilThePlayerRemovesIt() {
-        SkillType frontType = new SkillType.Builder("frontemitter", "Shield Conversion - Front", "a.png", SkillTier.NOTABLE)
-                .effects(List.of())
-                .hullSizeEffects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .choiceOptionIds(List.of())
-                .exclusiveHullModIds(List.of("adaptiveshields"))
-                .build();
-        SkillNode frontNode = new SkillNode("shield_conversion_front_1", frontType, List.of(), 0f, 0f);
-        SkillTree.register(frontNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
+        SkillNode frontNode = allocateOnShipA(TestTrees.node("shield_conversion_front_1", exclusiveType("frontemitter", "adaptiveshields")));
+        FleetMemberAPI member = memberWithId("ship-a");
         ShipSkillData data = ShipSkillDataManager.get("ship-a");
-        ShipTrees.allocate(data, frontNode, 1);
-
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        RealVariantTags.attach(variant);
-        when(variant.hasHullMod("adaptiveshields")).thenReturn(true);
-        when(variant.getHullMods()).thenReturn(new LinkedHashSet<>(List.of("adaptiveshields")));
-        when(variant.getSMods()).thenReturn(new LinkedHashSet<>());
-
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        ShipVariantAPI variant = TestVariant.variant().mods("adaptiveshields").build();
+        game.settings();
 
         HullModConflictResolver.removeConflicts(member, variant);
         verify(variant).addMod("exiledSector_conflictWarning");
 
         ShipTrees.deallocate(data, frontNode);
-        when(variant.hasHullMod("adaptiveshields")).thenReturn(false);
-        when(variant.hasHullMod("exiledSector_conflictWarning")).thenReturn(true);
+        assertFalse(variant.hasHullMod("adaptiveshields"));
+        assertTrue(variant.hasHullMod("exiledSector_conflictWarning"));
 
         HullModConflictResolver.removeConflicts(member, variant);
 
@@ -455,32 +275,22 @@ class SkillTreeHullModTest {
 
     @Test
     void aWarningWithNoRecordedRemovalIsTakenOff() {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        RealVariantTags.attach(variant);
-        when(variant.hasHullMod("exiledSector_conflictWarning")).thenReturn(true);
+        ShipVariantAPI variant = TestVariant.variant().mods("exiledSector_conflictWarning").build();
 
         HullModConflictResolver.removeConflicts(List.of(), variant);
 
         verify(variant).removeMod("exiledSector_conflictWarning");
     }
 
-    private static SkillNode registerMilitarizedNode() {
-        SkillType militarizedType = new SkillType.Builder("militarized_subsystems", "Militarized Subsystems", "a.png", SkillTier.NOTABLE)
-                .phantomHullModIds(List.of("militarized_subsystems"))
-                .build();
+    private static SkillNode registerMilitarizedNode(String... connectedTo) {
         PhantomHullModStatus.markActive("militarized_subsystems");
-        SkillNode militarizedNode = new SkillNode("militarized_subsystems_1", militarizedType, List.of(), 0f, 0f);
-        SkillTree.register(militarizedNode);
-        return militarizedNode;
-    }
-
-    private static FleetMemberAPI memberWithId(String id) {
-        return MockShips.member(id).build();
+        return TestTrees.node("militarized_subsystems_1", TestTrees.type("militarized_subsystems", "Militarized Subsystems", SkillTier.NOTABLE)
+                .phantomHullModIds(List.of("militarized_subsystems")).build(), connectedTo);
     }
 
     @Test
     void syncInstalledHullModsInstallsTheHullModAsATaggedPermaModWhileTheNodeIsAllocated() {
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), registerMilitarizedNode(), 1);
+        allocateOnShipA(registerMilitarizedNode());
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(variant.getTags()).thenReturn(List.of());
 
@@ -491,21 +301,12 @@ class SkillTreeHullModTest {
     }
 
     private static SkillNode registerPhantomSafetyOverridesNode() {
-        SkillType type = new SkillType.Builder("safety_overrides", "Safety Overrides", "a.png", SkillTier.KEYSTONE)
-                .phantomHullModIds(List.of("safetyoverrides"))
-                .build();
-        SkillNode node = new SkillNode("safety_overrides_1", type, List.of(), 0f, 0f);
-        SkillTree.register(node);
-        return node;
+        return TestTrees.node("safety_overrides_1", TestTrees.type("safety_overrides", SkillTier.KEYSTONE)
+                .phantomHullModIds(List.of("safetyoverrides")).build());
     }
 
     private void makeSafetyOverridesAPhantom() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        when(settings.getScriptClassLoader()).thenReturn(SkillTreeHullModTest.class.getClassLoader());
-        HullModSpecAPI spec = mock(HullModSpecAPI.class);
-        when(settings.getHullModSpec("safetyoverrides")).thenReturn(spec);
-        when(spec.getId()).thenReturn("safetyoverrides");
+        HullModSpecAPI spec = game.hullMod("safetyoverrides");
         when(spec.getEffectClass()).thenReturn(RecordingHullModEffect.class.getName());
         when(spec.getEffect()).thenAnswer(invocation -> {
             PhantomHullModEffect effect = new PhantomHullModEffect();
@@ -517,8 +318,7 @@ class SkillTreeHullModTest {
 
     @Test
     void aPhantomHullModIsPlacedAsATaggedPermaModOnlyOnceItsVanillaEffectIsWrapped() {
-        PhantomHullMods.clearForTests();
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), registerPhantomSafetyOverridesNode(), 1);
+        allocateOnShipA(registerPhantomSafetyOverridesNode());
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(variant.getTags()).thenReturn(List.of());
 
@@ -533,24 +333,22 @@ class SkillTreeHullModTest {
     }
 
     private static ShipVariantAPI variantWhereAModTriedToStripThePhantomFor(String causeId) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
+        ShipVariantAPI variant = TestVariant.create();
         when(variant.hasHullMod("ML_incompatibleHullmodWarning")).thenReturn(true);
         when(variant.hasHullMod("safetyoverrides")).thenReturn(true);
         when(variant.hasHullMod(causeId)).thenReturn(true);
         when(variant.hasTag("exiledSector_installed_safetyoverrides")).thenReturn(true);
         when(variant.getHullMods()).thenReturn(new LinkedHashSet<>(List.of("safetyoverrides", causeId)));
-        when(variant.getSMods()).thenReturn(new LinkedHashSet<>());
         MagicIncompatibleHullmods.removeHullmodWithWarning(variant, "safetyoverrides", causeId);
         return variant;
     }
 
     @Test
     void aHullModThatTriesToStripAPhantomIsRemovedInsteadAndThePlayerIsWarned() {
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), registerPhantomSafetyOverridesNode(), 1);
+        allocateOnShipA(registerPhantomSafetyOverridesNode());
         makeSafetyOverridesAPhantom();
-        when(Global.getSettings().getHullModSpec("nskr_volatile")).thenReturn(mock(HullModSpecAPI.class));
+        game.hullMod("nskr_volatile");
         ShipVariantAPI variant = variantWhereAModTriedToStripThePhantomFor("nskr_volatile");
-        RealVariantTags.attach(variant);
 
         HullModConflictResolver.removeConflicts(memberWithId("ship-a"), variant);
 
@@ -562,9 +360,9 @@ class SkillTreeHullModTest {
 
     @Test
     void aPermanentHullModThatTriesToStripAPhantomIsNeverReportedAsRemoved() {
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), registerPhantomSafetyOverridesNode(), 1);
+        allocateOnShipA(registerPhantomSafetyOverridesNode());
         makeSafetyOverridesAPhantom();
-        when(Global.getSettings().getHullModSpec("nskr_volatile")).thenReturn(mock(HullModSpecAPI.class));
+        game.hullMod("nskr_volatile");
         ShipVariantAPI variant = variantWhereAModTriedToStripThePhantomFor("nskr_volatile");
         when(variant.getPermaMods()).thenReturn(new LinkedHashSet<>(List.of("safetyoverrides", "nskr_volatile")));
 
@@ -577,9 +375,9 @@ class SkillTreeHullModTest {
 
     @Test
     void aStripAttemptAgainstAHullModTheTreeDoesNotProvideIsLeftToMagicLib() {
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), registerMilitarizedNode(), 1);
+        allocateOnShipA(registerMilitarizedNode());
         makeSafetyOverridesAPhantom();
-        when(Global.getSettings().getHullModSpec("nskr_volatile")).thenReturn(mock(HullModSpecAPI.class));
+        game.hullMod("nskr_volatile");
         ShipVariantAPI variant = variantWhereAModTriedToStripThePhantomFor("nskr_volatile");
 
         HullModConflictResolver.removeConflicts(memberWithId("ship-a"), variant);
@@ -617,7 +415,7 @@ class SkillTreeHullModTest {
 
     @Test
     void syncMakesOnlyTheTreesOwnCopiesThatTheBuildInDialogMadeNormalPermanentAgain() {
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), registerMilitarizedNode(), 1);
+        allocateOnShipA(registerMilitarizedNode());
         ShipVariantAPI demoted = variantWithTreeInstalledMilitarizedSubsystems(false);
         ShipVariantAPI intact = variantWithTreeInstalledMilitarizedSubsystems(true);
 
@@ -631,7 +429,7 @@ class SkillTreeHullModTest {
 
     @Test
     void aCopyOfTheHullModThePlayerInstalledThemselvesIsNeitherTakenOverNorMadePermanent() {
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), registerMilitarizedNode(), 1);
+        allocateOnShipA(registerMilitarizedNode());
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(variant.hasHullMod("militarized_subsystems")).thenReturn(true);
         when(variant.getPermaMods()).thenReturn(new LinkedHashSet<>());
@@ -658,7 +456,7 @@ class SkillTreeHullModTest {
 
     @Test
     void removeHullModsConflictingWithAllocatedSkillsLeavesAHullModTheSkillTreeInstalledItself() {
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), registerMilitarizedNode(), 1);
+        allocateOnShipA(registerMilitarizedNode());
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(variant.hasHullMod("militarized_subsystems")).thenReturn(true);
         when(variant.hasTag("exiledSector_installed_militarized_subsystems")).thenReturn(true);
@@ -671,17 +469,8 @@ class SkillTreeHullModTest {
 
     @Test
     void removeHullModsConflictingWithAllocatedSkillsNeverStripsABuiltInHullMod() {
-        SkillType targetingType = new SkillType.Builder("targetingunit", "Integrated Targeting Unit", "a.png", SkillTier.NOTABLE)
-                .exclusiveHullModIds(List.of("advancedcore"))
-                .build();
-        SkillNode targetingNode = new SkillNode("integrated_targeting_unit_1", targetingType, List.of(), 0f, 0f);
-        SkillTree.register(targetingNode);
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), targetingNode, 1);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        when(variant.getHullSpec()).thenReturn(hullSpec);
-        when(hullSpec.isBuiltInMod("advancedcore")).thenReturn(true);
-        when(variant.hasHullMod("advancedcore")).thenReturn(true);
+        allocateOnShipA(TestTrees.node("integrated_targeting_unit_1", exclusiveType("targetingunit", "advancedcore")));
+        ShipVariantAPI variant = TestVariant.variant().builtInMods("advancedcore").build();
 
         HullModConflictResolver.removeConflicts(memberWithId("ship-a"), variant);
 
@@ -691,20 +480,15 @@ class SkillTreeHullModTest {
 
     @Test
     void removeHullModsConflictingWithAllocatedSkillsAlsoStripsWhatAChoiceNodesContainerExcludes() {
-        SkillType plain = new SkillType.Builder("plain", "Plain", "a.png", SkillTier.SMALL).build();
-        SkillTree.registerType(plain);
-        SkillType slotType = new SkillType.Builder("slot", "Slot", "a.png", SkillTier.SMALL)
-                .exclusiveHullModIds(List.of("heavyarmor"))
-                .choiceOptionIds(List.of("plain"))
-                .build();
-        SkillNode slotNode = new SkillNode("slot_1", slotType, List.of(), 0f, 0f);
-        SkillTree.register(slotNode);
+        SkillType plain = TestTrees.registered(TestTrees.type("plain", SkillTier.SMALL).build());
+        SkillNode slotNode = TestTrees.node("slot_1", TestTrees.type("slot", SkillTier.SMALL)
+                .exclusiveHullModIds(List.of("heavyarmor")).choiceOptionIds(List.of("plain")).build());
         ShipTrees.selectOption(ShipSkillDataManager.get("ship-a"), slotNode, plain, 1);
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(variant.hasHullMod("heavyarmor")).thenReturn(true);
         when(variant.getHullMods()).thenReturn(new LinkedHashSet<>(List.of("heavyarmor")));
         when(variant.getSMods()).thenReturn(new LinkedHashSet<>());
-        mockSector.global.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
+        game.settings();
 
         HullModConflictResolver.removeConflicts(memberWithId("ship-a"), variant);
 
@@ -714,43 +498,21 @@ class SkillTreeHullModTest {
 
     @Test
     void removeHullModsConflictingWithAllocatedSkillsDoesNothingWhenNoConflictWasEverPresent() {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(variant.hasHullMod("exiledSector_conflictWarning")).thenReturn(false);
 
-        HullModConflictResolver.removeConflicts(member, variant);
+        HullModConflictResolver.removeConflicts(memberWithId("ship-a"), variant);
 
         verify(variant, never()).removeMod("exiledSector_conflictWarning");
     }
 
     @Test
     void beforeShipCreationDoesNotRemoveAnythingWhenNoConflictingHullModIsInstalled() {
-        SkillType frontType = new SkillType.Builder("frontemitter", "Shield Conversion - Front", "a.png", SkillTier.NOTABLE)
-                .effects(List.of())
-                .hullSizeEffects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .choiceOptionIds(List.of())
-                .exclusiveHullModIds(List.of("adaptiveshields"))
-                .build();
-        SkillNode frontNode = new SkillNode("shield_conversion_front_1", frontType, List.of(), 0f, 0f);
-        SkillTree.register(frontNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), frontNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
+        allocateOnShipA(TestTrees.node("shield_conversion_front_1", exclusiveType("frontemitter", "adaptiveshields")));
+        MutableShipStatsAPI stats = statsOf(memberWithId("ship-a"));
+        ShipVariantAPI variant = TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + "ship-a").build();
         when(stats.getVariant()).thenReturn(variant);
-        when(variant.hasHullMod("adaptiveshields")).thenReturn(false);
-        when(variant.hasTag(ShipRecords.SHIP_TAG_PREFIX + "ship-a")).thenReturn(true);
-
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        game.settings();
 
         new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, "exiledSector_core");
 
@@ -759,29 +521,13 @@ class SkillTreeHullModTest {
 
     @Test
     void beforeShipCreationReservesThePaidNodesAtTheCurrentPerNodeCost() {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipHullSpecAPI hull = mock(ShipHullSpecAPI.class);
-        when(hull.getHullSize()).thenReturn(HullSize.FRIGATE);
-        when(member.getHullSpec()).thenReturn(hull);
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, SkillNodeOpCost.FRIGATE_FIELD_ID)).thenReturn(2);
-        SkillType type = new SkillType.Builder("t", "t", "a.png", SkillTier.SMALL)
-                .effects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode node = new SkillNode("armor_1", type, List.of(), 0f, 0f);
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), node, 4);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
+        FleetMemberAPI member = TestMember.member("ship-a").hullSize(HullSize.FRIGATE).build();
+        game.luna().set(SkillNodeOpCost.FRIGATE_FIELD_ID, 2);
+        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), TestTrees.unregistered("armor_1", TestTrees.type("t", SkillTier.SMALL).build()), 4);
+        MutableShipStatsAPI stats = statsOf(member);
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(stats.getVariant()).thenReturn(variant);
-
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        HullModSpecAPI reserveSpec = mock(HullModSpecAPI.class);
-        when(settings.getHullModSpec("exiledSector_opReserve_2")).thenReturn(reserveSpec);
+        HullModSpecAPI reserveSpec = game.hullMod("exiledSector_opReserve_2");
 
         new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, "exiledSector_core");
 
@@ -791,12 +537,8 @@ class SkillTreeHullModTest {
 
     @Test
     void beforeShipCreationRemovesEveryReserveWhenNoOpHasBeenSpentOnAllocatedNodes() {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
         ShipSkillDataManager.get("ship-a");
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
+        MutableShipStatsAPI stats = statsOf(memberWithId("ship-a"));
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(stats.getVariant()).thenReturn(variant);
         when(variant.getHullMods()).thenReturn(List.of("exiledSector_opReserve_5", "exiledSector_opReserve_1"));
@@ -810,9 +552,7 @@ class SkillTreeHullModTest {
 
     @Test
     void aShipWithoutARecordGetsNoReserveAndNoSkillRecord() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        FleetMemberAPI copy = memberWithId("temporary-copy");
-        when(stats.getFleetMember()).thenReturn(copy);
+        MutableShipStatsAPI stats = statsOf(memberWithId("temporary-copy"));
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(stats.getVariant()).thenReturn(variant);
 
@@ -848,17 +588,11 @@ class SkillTreeHullModTest {
 
     @Test
     void stalePaidReservesAreSwappedForTheCoinsMatchingThisShipsSpentOp() {
-        FleetMemberAPI member = memberWithId("ship-a");
-        ShipHullSpecAPI hull = mock(ShipHullSpecAPI.class);
-        when(hull.getHullSize()).thenReturn(HullSize.FRIGATE);
-        when(member.getHullSpec()).thenReturn(hull);
-        SkillType type = new SkillType.Builder("t", "t", "a.png", SkillTier.SMALL).effects(List.of()).build();
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), new SkillNode("armor_1", type, List.of(), 0f, 0f), 1);
+        FleetMemberAPI member = TestMember.member("ship-a").hullSize(HullSize.FRIGATE).build();
+        allocateOnShipA(TestTrees.unregistered("armor_1", TestTrees.type("t", SkillTier.SMALL).build()));
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(variant.getHullMods()).thenReturn(List.of("hardenedshieldemitter", "exiledSector_opReserve_7", "exiledSector_opReserve_30"));
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        when(settings.getHullModSpec("exiledSector_opReserve_1")).thenReturn(mock(HullModSpecAPI.class));
+        game.hullMod("exiledSector_opReserve_1");
 
         OpReserveHullMods.sync(member, variant);
 
@@ -886,27 +620,8 @@ class SkillTreeHullModTest {
 
     @Test
     void delegatesToTheRealVanillaHullModEffectAfterShipCreationWhenTypeSpecifiesOne() {
-        SkillType keystoneType = new SkillType.Builder("frontshield", "Makeshift Shield Generator", "graphics/icons/skills/front_shield_generator.png", SkillTier.KEYSTONE)
-                .effects(List.of())
-                .vanillaHullModId("frontshield")
-                .todo(null)
-                .build();
-        SkillNode keystoneNode = new SkillNode("makeshift_shield_generator_1", keystoneType, List.of(), 0f, 0f);
-        SkillTree.register(keystoneNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), keystoneNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipAPI ship = mockShip(member, stats);
-
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        HullModSpecAPI spec = mock(HullModSpecAPI.class);
-        when(settings.getHullModSpec("frontshield")).thenReturn(spec);
-        HullModEffect vanillaEffect = mock(HullModEffect.class);
-        when(spec.getEffect()).thenReturn(vanillaEffect);
+        HullModEffect vanillaEffect = allocateVanillaHullModNode("frontshield");
+        ShipAPI ship = shipOf(memberWithId("ship-a"));
 
         new SkillTreeHullMod().applyEffectsAfterShipCreation(ship, "exiledSector_core");
 
@@ -914,29 +629,16 @@ class SkillTreeHullModTest {
     }
 
     private HullModEffect allocateVanillaHullModNode(String hullModId) {
-        SkillType keystoneType = new SkillType.Builder(hullModId, hullModId, "graphics/icons/" + hullModId + ".png", SkillTier.KEYSTONE)
-                .effects(List.of())
-                .vanillaHullModId(hullModId)
-                .build();
-        SkillNode keystoneNode = new SkillNode(hullModId + "_1", keystoneType, List.of(), 0f, 0f);
-        SkillTree.register(keystoneNode);
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), keystoneNode, 1);
-
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        HullModSpecAPI spec = mock(HullModSpecAPI.class);
-        when(settings.getHullModSpec(hullModId)).thenReturn(spec);
+        allocateOnShipA(TestTrees.node(hullModId + "_1", TestTrees.type(hullModId, SkillTier.KEYSTONE).vanillaHullModId(hullModId).build()));
         HullModEffect vanillaEffect = mock(HullModEffect.class);
-        when(spec.getEffect()).thenReturn(vanillaEffect);
+        when(game.hullMod(hullModId).getEffect()).thenReturn(vanillaEffect);
         return vanillaEffect;
     }
 
     @Test
     void advanceInCombatDelegatesToTheRealVanillaHullModEffect() {
         HullModEffect vanillaEffect = allocateVanillaHullModNode("missile_autoloader");
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipAPI ship = mockShip(member, mock(MutableShipStatsAPI.class));
+        ShipAPI ship = shipOf(memberWithId("ship-a"));
 
         new SkillTreeHullMod().advanceInCombat(ship, 0.1f);
 
@@ -945,23 +647,9 @@ class SkillTreeHullModTest {
 
     @Test
     void afterShipCreationSkipsNodesWithoutAVanillaHullMod() {
-        SkillType hullType = new SkillType.Builder("hull", "Reinforced Hull", "graphics/hullmods/reinforced_bulkheads.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode hullNode = new SkillNode("hull_1", hullType, List.of(), 0f, 0f);
-        SkillTree.register(hullNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), hullNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipAPI ship = mockShip(member, stats);
-
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        allocateOnShipA(TestTrees.node("hull_1", TestTrees.typeWithEffect("hull", "Reinforced Hull", SkillTier.SMALL, DefenseSkillEffect.HULL_PERCENT, 10f)));
+        ShipAPI ship = shipOf(memberWithId("ship-a"));
+        SettingsAPI settings = game.settings();
 
         new SkillTreeHullMod().applyEffectsAfterShipCreation(ship, "exiledSector_core");
 
@@ -970,53 +658,31 @@ class SkillTreeHullModTest {
 
     @Test
     void fighterSpawnDelegatesToTheRealVanillaHullModEffectWhenTypeSpecifiesOne() {
-        SkillType passthroughType = new SkillType.Builder("defensive_targeting_array", "Defensive Targeting Array", "graphics/icons/skills/defensive_targeting_array.png", SkillTier.NOTABLE)
-                .effects(List.of())
-                .vanillaHullModId("defensive_targeting_array")
-                .todo(null)
-                .build();
-        SkillNode passthroughNode = new SkillNode("defensive_targeting_array_1", passthroughType, List.of(), 0f, 0f);
-        SkillTree.register(passthroughNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), passthroughNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipAPI ship = mockShip(member, stats);
-        ShipAPI fighter = mock(ShipAPI.class);
-
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        HullModSpecAPI spec = mock(HullModSpecAPI.class);
-        when(settings.getHullModSpec("defensive_targeting_array")).thenReturn(spec);
-        HullModEffect vanillaEffect = mock(HullModEffect.class);
-        when(spec.getEffect()).thenReturn(vanillaEffect);
+        HullModEffect vanillaEffect = allocateVanillaHullModNode("defensive_targeting_array");
+        ShipAPI ship = shipOf(memberWithId("ship-a"));
+        ShipAPI fighter = TestShip.fighter().build();
 
         new SkillTreeHullMod().applyEffectsToFighterSpawnedByShip(fighter, ship, "exiledSector_core");
 
         verify(vanillaEffect).applyEffectsToFighterSpawnedByShip(fighter, ship, "defensive_targeting_array");
     }
 
+    private static SkillEffect mockEffect(String name) {
+        SkillEffect effect = mock(SkillEffect.class);
+        when(effect.name()).thenReturn(name);
+        return effect;
+    }
+
+    private static void allocateEffectNode(String nodeId, SkillEffect effect, float magnitude) {
+        allocateOnShipA(TestTrees.node(nodeId, TestTrees.typeWithEffect(nodeId + "_type", nodeId, SkillTier.NOTABLE, effect, magnitude)));
+    }
+
     @Test
     void fighterSpawnCallsApplyToFighterSpawnedByShipOnNonPassthroughEffects() {
-        exiledsector.skills.skilleffect.SkillEffect fighterEffect = mock(exiledsector.skills.skilleffect.SkillEffect.class);
-        when(fighterEffect.name()).thenReturn("TEST_EFFECT");
-        SkillType fighterType = new SkillType.Builder("fighter_weapon_damage", "Fighter Weapon Damage", "graphics/hullmods/fighter_uplink2.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(fighterEffect, 15f)))
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode fighterNode = new SkillNode("strikecraft_weapon_damage_1", fighterType, List.of(), 0f, 0f);
-        SkillTree.register(fighterNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), fighterNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipAPI ship = mockShip(member, stats);
-        ShipAPI fighter = mock(ShipAPI.class);
+        SkillEffect fighterEffect = mockEffect("TEST_EFFECT");
+        allocateEffectNode("strikecraft_weapon_damage_1", fighterEffect, 15f);
+        ShipAPI ship = shipOf(memberWithId("ship-a"));
+        ShipAPI fighter = TestShip.fighter().build();
 
         new SkillTreeHullMod().applyEffectsToFighterSpawnedByShip(fighter, ship, "exiledSector_core");
 
@@ -1025,64 +691,35 @@ class SkillTreeHullModTest {
 
     @Test
     void laterFighterLaunchesReuseTheTreeResolvedForTheCarriersCombatPlan() {
-        exiledsector.skills.skilleffect.SkillEffect fighterEffect = mock(exiledsector.skills.skilleffect.SkillEffect.class);
-        when(fighterEffect.name()).thenReturn("TEST_EFFECT");
-        SkillType fighterType = new SkillType.Builder("fighter_weapon_damage", "Fighter Weapon Damage", "graphics/hullmods/fighter_uplink2.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(fighterEffect, 15f)))
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode fighterNode = new SkillNode("strikecraft_weapon_damage_1", fighterType, List.of(), 0f, 0f);
-        SkillTree.register(fighterNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), fighterNode, 1);
-
-        ShipAPI ship = withRealCustomData(mockShip(member, mock(MutableShipStatsAPI.class)));
-        ShipAPI firstFighter = mock(ShipAPI.class);
-        ShipAPI secondFighter = mock(ShipAPI.class);
+        SkillEffect fighterEffect = mockEffect("TEST_EFFECT");
+        allocateEffectNode("strikecraft_weapon_damage_1", fighterEffect, 15f);
+        ShipAPI ship = shipOf(memberWithId("ship-a"));
+        ShipAPI firstFighter = TestShip.fighter().build();
+        ShipAPI secondFighter = TestShip.fighter().build();
 
         new SkillTreeHullMod().applyEffectsToFighterSpawnedByShip(firstFighter, ship, "exiledSector_core");
         ShipCombatPlan plan = (ShipCombatPlan) ship.getCustomData().values().stream().filter(ShipCombatPlan.class::isInstance).findFirst().orElseThrow();
         new SkillTreeHullMod().applyEffectsToFighterSpawnedByShip(secondFighter, ship, "exiledSector_core");
 
-        assertTrue(plan.resolvedTree() != null);
+        assertNotNull(plan.resolvedTree());
         assertTrue(ship.getCustomData().containsValue(plan));
         verify(fighterEffect).applyToFighterSpawnedByShip(secondFighter, ship, "exiledSector_skill_strikecraft_weapon_damage_1_TEST_EFFECT", 15f);
     }
 
     @Test
     void fighterSpawnDoesNothingWhenTheShipHasNoFleetMember() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(null);
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getMutableStats()).thenReturn(stats);
-        ShipAPI fighter = mock(ShipAPI.class);
+        ShipAPI ship = TestShip.create();
 
-        new SkillTreeHullMod().applyEffectsToFighterSpawnedByShip(fighter, ship, "exiledSector_core");
+        new SkillTreeHullMod().applyEffectsToFighterSpawnedByShip(TestShip.fighter().build(), ship, "exiledSector_core");
 
-        mockSector.global.verify(Global::getSettings, never());
+        game.global().verify(Global::getSettings, never());
     }
 
     @Test
     void afterShipCreationCallsApplyAfterShipCreationOnNonPassthroughEffects() {
-        exiledsector.skills.skilleffect.SkillEffect listenerEffect = mock(exiledsector.skills.skilleffect.SkillEffect.class);
-        when(listenerEffect.name()).thenReturn("TEST_EFFECT");
-        SkillType listenerType = new SkillType.Builder("high_scatter_amp", "High Scatter Amplifier", "graphics/hullmods/high_scatter_amp.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(listenerEffect, 50f)))
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode listenerNode = new SkillNode("high_scatter_amplifier_1", listenerType, List.of(), 0f, 0f);
-        SkillTree.register(listenerNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), listenerNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipAPI ship = mockShip(member, stats);
+        SkillEffect listenerEffect = mockEffect("TEST_EFFECT");
+        allocateEffectNode("high_scatter_amplifier_1", listenerEffect, 50f);
+        ShipAPI ship = shipOf(memberWithId("ship-a"));
 
         new SkillTreeHullMod().applyEffectsAfterShipCreation(ship, "exiledSector_core");
 
@@ -1091,54 +728,32 @@ class SkillTreeHullModTest {
 
     @Test
     void damageReshapingEffectsAreAppliedBeforeEveryOtherEffectWhateverTheAllocationOrder() {
-        exiledsector.skills.skilleffect.SkillEffect reader = mock(exiledsector.skills.skilleffect.SkillEffect.class);
-        when(reader.name()).thenReturn("READER");
-        exiledsector.skills.skilleffect.SkillEffect reshaper = mock(exiledsector.skills.skilleffect.SkillEffect.class);
-        when(reshaper.name()).thenReturn("RESHAPER");
+        SkillEffect reader = mockEffect("READER");
+        SkillEffect reshaper = mockEffect("RESHAPER");
         when(reshaper.reshapesDealtDamage()).thenReturn(true);
-        SkillNode readerNode = new SkillNode("reader_1", new SkillType.Builder("reader", "Reader", "a.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(reader, 1f))).build(), List.of(), 0f, 0f);
-        SkillNode reshaperNode = new SkillNode("reshaper_1", new SkillType.Builder("reshaper", "Reshaper", "a.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(reshaper, 1f))).build(), List.of(), 0f, 0f);
-        SkillTree.register(readerNode);
-        SkillTree.register(reshaperNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), readerNode, 1);
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), reshaperNode, 1);
-        ShipAPI ship = mockShip(member, mock(MutableShipStatsAPI.class));
+        allocateEffectNode("reader_1", reader, 1f);
+        allocateEffectNode("reshaper_1", reshaper, 1f);
+        ShipAPI ship = shipOf(memberWithId("ship-a"));
 
         new SkillTreeHullMod().applyEffectsAfterShipCreation(ship, "exiledSector_core");
 
-        org.mockito.InOrder order = org.mockito.Mockito.inOrder(reshaper, reader);
+        InOrder order = inOrder(reshaper, reader);
         order.verify(reshaper).applyAfterShipCreation(ship, "exiledSector_skill_reshaper_1_RESHAPER", 1f);
         order.verify(reader).applyAfterShipCreation(ship, "exiledSector_skill_reader_1_READER", 1f);
     }
 
     @Test
     void finalDamageReadingEffectsAreAppliedAfterEveryOtherEffectWhateverTheAllocationOrder() {
-        exiledsector.skills.skilleffect.SkillEffect finalReader = mock(exiledsector.skills.skilleffect.SkillEffect.class);
-        when(finalReader.name()).thenReturn("FINAL_READER");
+        SkillEffect finalReader = mockEffect("FINAL_READER");
         when(finalReader.readsFinalDealtDamage()).thenReturn(true);
-        exiledsector.skills.skilleffect.SkillEffect modifier = mock(exiledsector.skills.skilleffect.SkillEffect.class);
-        when(modifier.name()).thenReturn("MODIFIER");
-        SkillNode finalReaderNode = new SkillNode("final_reader_1", new SkillType.Builder("final_reader", "Final Reader", "a.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(finalReader, 1f))).build(), List.of(), 0f, 0f);
-        SkillNode modifierNode = new SkillNode("modifier_1", new SkillType.Builder("modifier", "Modifier", "a.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(modifier, 1f))).build(), List.of(), 0f, 0f);
-        SkillTree.register(finalReaderNode);
-        SkillTree.register(modifierNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), finalReaderNode, 1);
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), modifierNode, 1);
-        ShipAPI ship = mockShip(member, mock(MutableShipStatsAPI.class));
+        SkillEffect modifier = mockEffect("MODIFIER");
+        allocateEffectNode("final_reader_1", finalReader, 1f);
+        allocateEffectNode("modifier_1", modifier, 1f);
+        ShipAPI ship = shipOf(memberWithId("ship-a"));
 
         new SkillTreeHullMod().applyEffectsAfterShipCreation(ship, "exiledSector_core");
 
-        org.mockito.InOrder order = org.mockito.Mockito.inOrder(modifier, finalReader);
+        InOrder order = inOrder(modifier, finalReader);
         order.verify(modifier).applyAfterShipCreation(ship, "exiledSector_skill_modifier_1_MODIFIER", 1f);
         order.verify(finalReader).applyAfterShipCreation(ship, "exiledSector_skill_final_reader_1_FINAL_READER", 1f);
         verify(finalReader, times(1)).applyAfterShipCreation(ship, "exiledSector_skill_final_reader_1_FINAL_READER", 1f);
@@ -1146,69 +761,37 @@ class SkillTreeHullModTest {
 
     @Test
     void afterShipCreationDoesNothingWhenTheShipHasNoFleetMember() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(null);
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getMutableStats()).thenReturn(stats);
+        ShipAPI ship = TestShip.create();
 
         new SkillTreeHullMod().applyEffectsAfterShipCreation(ship, "exiledSector_core");
 
-        mockSector.global.verify(Global::getSettings, never());
-    }
-
-    private ShipAPI mockShip(FleetMemberAPI member, MutableShipStatsAPI stats) {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getMutableStats()).thenReturn(stats);
-        when(ship.getHullSize()).thenReturn(HullSize.FRIGATE);
-        when(stats.getFleetMember()).thenReturn(member);
-        return ship;
-    }
-
-    private static ShipAPI withRealCustomData(ShipAPI ship) {
-        Map<String, Object> customData = new HashMap<>();
-        when(ship.getCustomData()).thenReturn(customData);
-        doAnswer(invocation -> customData.put(invocation.getArgument(0), invocation.getArgument(1)))
-                .when(ship).setCustomData(anyString(), any());
-        return ship;
+        game.global().verify(Global::getSettings, never());
     }
 
     private static SkillNode registerTemporaryHullNode() {
-        SkillType temporaryType = new SkillType.Builder("surge", "Surge", "graphics/icons/surge.png", SkillTier.SMALL)
+        return TestTrees.node("surge_1", TestTrees.type("surge", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
                 .temporaryAfterDeploymentSeconds(60f)
-                .build();
-        SkillNode node = new SkillNode("surge_1", temporaryType, List.of(), 0f, 0f);
-        SkillTree.register(node);
-        return node;
+                .build());
     }
 
     @Test
     void aTemporaryNodeIsLeftAloneWhileItsWindowIsOpen() {
-        SkillNode node = registerTemporaryHullNode();
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), node, 1);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus hull = mock(StatBonus.class);
-        when(stats.getHullBonus()).thenReturn(hull);
-        ShipAPI ship = withRealCustomData(mockShip(member, stats));
+        allocateOnShipA(registerTemporaryHullNode());
+        ShipAPI ship = shipOf(memberWithId("ship-a"));
         when(ship.getFullTimeDeployed()).thenReturn(30f);
 
         new SkillTreeHullMod().advanceInCombat(ship, 0.1f);
 
-        verify(hull, never()).modifyPercent(anyString(), anyFloat());
+        assertTrue(ship.getMutableStats().getHullBonus().getPercentBonuses().isEmpty());
     }
 
     @Test
     void aTemporaryNodeIsZeroedOnceWhenItsWindowCloses() {
-        SkillNode node = registerTemporaryHullNode();
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), node, 1);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
+        allocateOnShipA(registerTemporaryHullNode());
+        ShipAPI ship = shipOf(memberWithId("ship-a"));
         StatBonus hull = mock(StatBonus.class);
-        when(stats.getHullBonus()).thenReturn(hull);
-        ShipAPI ship = withRealCustomData(mockShip(member, stats));
+        when(ship.getMutableStats().getHullBonus()).thenReturn(hull);
         when(ship.getFullTimeDeployed()).thenReturn(59f, 61f, 62f);
         SkillTreeHullMod hullMod = new SkillTreeHullMod();
 
@@ -1222,12 +805,8 @@ class SkillTreeHullModTest {
 
     @Test
     void advanceInCombatResolvesTheShipsTreeOnlyOnce() {
-        SkillNode node = registerTemporaryHullNode();
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), node, 1);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipAPI ship = withRealCustomData(mockShip(member, stats));
+        allocateOnShipA(registerTemporaryHullNode());
+        ShipAPI ship = shipOf(memberWithId("ship-a"));
         SkillTreeHullMod hullMod = new SkillTreeHullMod();
 
         hullMod.advanceInCombat(ship, 0.1f);
@@ -1237,55 +816,29 @@ class SkillTreeHullModTest {
         verify(ship, times(1)).getVariant();
     }
 
+    private static ShipAPI ventingShip(boolean venting) {
+        allocateOnShipA(TestTrees.node("resistant_flux_conduits_1", TestTrees.typeWithEffect("fluxbreakers", "Resistant Flux Conduits", SkillTier.NOTABLE,
+                FluxSkillEffect.FLUX_DISSIPATION_WHILE_VENTING_PERCENT, 25f)));
+        FluxTrackerAPI fluxTracker = mock(FluxTrackerAPI.class);
+        when(fluxTracker.isVenting()).thenReturn(venting);
+        return TestShip.ship().member(memberWithId("ship-a")).fluxTracker(fluxTracker).build();
+    }
+
     @Test
     void advanceInCombatAppliesConditionalEffectWhileVenting() {
-        SkillType ventType = new SkillType.Builder("fluxbreakers", "Resistant Flux Conduits", "graphics/icons/notable_hullmods/resistant_flux_conduits.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_DISSIPATION_WHILE_VENTING_PERCENT, 25f)))
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode ventNode = new SkillNode("resistant_flux_conduits_1", ventType, List.of(), 0f, 0f);
-        SkillTree.register(ventNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), ventNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipAPI ship = mockShip(member, stats);
-        FluxTrackerAPI fluxTracker = mock(FluxTrackerAPI.class);
-        when(ship.getFluxTracker()).thenReturn(fluxTracker);
-        when(fluxTracker.isVenting()).thenReturn(true);
-        MutableStat dissipation = mock(MutableStat.class);
-        when(stats.getFluxDissipation()).thenReturn(dissipation);
+        ShipAPI ship = ventingShip(true);
 
         new SkillTreeHullMod().advanceInCombat(ship, 0.1f);
 
-        verify(dissipation).modifyPercent("exiledSector_skill_resistant_flux_conduits_1_FLUX_DISSIPATION_WHILE_VENTING_PERCENT", 25f);
-        verify(dissipation, never()).unmodify(anyString());
+        assertEquals(25f, ship.getMutableStats().getFluxDissipation()
+                .getPercentStatMod("exiledSector_skill_resistant_flux_conduits_1_FLUX_DISSIPATION_WHILE_VENTING_PERCENT").getValue());
     }
 
     @Test
     void advanceInCombatRemovesConditionalEffectWhenNotVenting() {
-        SkillType ventType = new SkillType.Builder("fluxbreakers", "Resistant Flux Conduits", "graphics/icons/notable_hullmods/resistant_flux_conduits.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(FluxSkillEffect.FLUX_DISSIPATION_WHILE_VENTING_PERCENT, 25f)))
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode ventNode = new SkillNode("resistant_flux_conduits_1", ventType, List.of(), 0f, 0f);
-        SkillTree.register(ventNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), ventNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipAPI ship = mockShip(member, stats);
-        FluxTrackerAPI fluxTracker = mock(FluxTrackerAPI.class);
-        when(ship.getFluxTracker()).thenReturn(fluxTracker);
-        when(fluxTracker.isVenting()).thenReturn(false);
+        ShipAPI ship = ventingShip(false);
         MutableStat dissipation = mock(MutableStat.class);
-        when(stats.getFluxDissipation()).thenReturn(dissipation);
+        when(ship.getMutableStats().getFluxDissipation()).thenReturn(dissipation);
 
         new SkillTreeHullMod().advanceInCombat(ship, 0.1f);
 
@@ -1294,109 +847,46 @@ class SkillTreeHullModTest {
 
     @Test
     void advanceInCombatDoesNotTouchNonConditionalEffects() {
-        SkillType hullType = new SkillType.Builder("hull", "Reinforced Hull", "graphics/hullmods/reinforced_bulkheads.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode hullNode = new SkillNode("hull_1", hullType, List.of(), 0f, 0f);
-        SkillTree.register(hullNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), hullNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipAPI ship = mockShip(member, stats);
+        allocateOnShipA(TestTrees.node("hull_1", TestTrees.typeWithEffect("hull", "Reinforced Hull", SkillTier.SMALL, DefenseSkillEffect.HULL_PERCENT, 10f)));
+        ShipAPI ship = shipOf(memberWithId("ship-a"));
 
         new SkillTreeHullMod().advanceInCombat(ship, 0.1f);
 
         verify(ship, never()).getFluxTracker();
-        verify(stats, never()).getHullBonus();
+        verify(ship.getMutableStats(), never()).getHullBonus();
     }
 
     @Test
     void advanceInCombatDoesNothingWhenTheShipHasNoFleetMember() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(null);
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getMutableStats()).thenReturn(stats);
+        ShipAPI ship = TestShip.create();
 
         new SkillTreeHullMod().advanceInCombat(ship, 0.1f);
 
         verify(ship, never()).getFluxTracker();
     }
 
+    private static TestShip shipWithPhaseAnchor() {
+        allocateOnShipA(TestTrees.node("phase_anchor_1", TestTrees.typeWithEffect("phase_anchor", "Phase Anchor", SkillTier.NOTABLE,
+                PhaseSkillEffect.COMBAT_BOOST_WHILE_PHASED, 100f)));
+        return TestShip.ship().member(memberWithId("ship-a"));
+    }
+
     @Test
     void advanceInCombatDoublesStatsWhilePhased() {
-        SkillType phaseType = new SkillType.Builder("phase_anchor", "Phase Anchor", "graphics/icons/notable_hullmods/phase_anchor.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(PhaseSkillEffect.COMBAT_BOOST_WHILE_PHASED, 100f)))
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode phaseNode = new SkillNode("phase_anchor_1", phaseType, List.of(), 0f, 0f);
-        SkillTree.register(phaseNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), phaseNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipAPI ship = mockShip(member, stats);
-        when(ship.isPhased()).thenReturn(true);
-        when(ship.getPhaseCloak()).thenReturn(null);
-        MutableStat dissipation = mock(MutableStat.class);
-        when(stats.getFluxDissipation()).thenReturn(dissipation);
-        MutableStat ballisticRoF = mock(MutableStat.class);
-        MutableStat energyRoF = mock(MutableStat.class);
-        MutableStat missileRoF = mock(MutableStat.class);
-        MutableStat ballisticAmmoRegen = mock(MutableStat.class);
-        MutableStat energyAmmoRegen = mock(MutableStat.class);
-        MutableStat missileAmmoRegen = mock(MutableStat.class);
-        when(stats.getBallisticRoFMult()).thenReturn(ballisticRoF);
-        when(stats.getEnergyRoFMult()).thenReturn(energyRoF);
-        when(stats.getMissileRoFMult()).thenReturn(missileRoF);
-        when(stats.getBallisticAmmoRegenMult()).thenReturn(ballisticAmmoRegen);
-        when(stats.getEnergyAmmoRegenMult()).thenReturn(energyAmmoRegen);
-        when(stats.getMissileAmmoRegenMult()).thenReturn(missileAmmoRegen);
+        ShipAPI ship = shipWithPhaseAnchor().phased().build();
 
         new SkillTreeHullMod().advanceInCombat(ship, 0.1f);
 
-        verify(dissipation).modifyMult("exiledSector_skillMult_COMBAT_BOOST_WHILE_PHASED", 2f);
-        verify(dissipation, never()).unmodifyMult(anyString());
+        assertEquals(2f, ship.getMutableStats().getFluxDissipation().getMultStatMod("exiledSector_skillMult_COMBAT_BOOST_WHILE_PHASED").getValue());
     }
 
     @Test
     void advanceInCombatUndoesTheBoostWhenNotPhased() {
-        SkillType phaseType = new SkillType.Builder("phase_anchor", "Phase Anchor", "graphics/icons/notable_hullmods/phase_anchor.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(PhaseSkillEffect.COMBAT_BOOST_WHILE_PHASED, 100f)))
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode phaseNode = new SkillNode("phase_anchor_1", phaseType, List.of(), 0f, 0f);
-        SkillTree.register(phaseNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), phaseNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipAPI ship = mockShip(member, stats);
-        when(ship.isPhased()).thenReturn(false);
+        ShipAPI ship = shipWithPhaseAnchor().build();
         MutableStat dissipation = mock(MutableStat.class);
-        when(stats.getFluxDissipation()).thenReturn(dissipation);
-        MutableStat ballisticRoF = mock(MutableStat.class);
-        MutableStat energyRoF = mock(MutableStat.class);
-        MutableStat missileRoF = mock(MutableStat.class);
-        MutableStat ballisticAmmoRegen = mock(MutableStat.class);
-        MutableStat energyAmmoRegen = mock(MutableStat.class);
         MutableStat missileAmmoRegen = mock(MutableStat.class);
-        when(stats.getBallisticRoFMult()).thenReturn(ballisticRoF);
-        when(stats.getEnergyRoFMult()).thenReturn(energyRoF);
-        when(stats.getMissileRoFMult()).thenReturn(missileRoF);
-        when(stats.getBallisticAmmoRegenMult()).thenReturn(ballisticAmmoRegen);
-        when(stats.getEnergyAmmoRegenMult()).thenReturn(energyAmmoRegen);
-        when(stats.getMissileAmmoRegenMult()).thenReturn(missileAmmoRegen);
+        when(ship.getMutableStats().getFluxDissipation()).thenReturn(dissipation);
+        when(ship.getMutableStats().getMissileAmmoRegenMult()).thenReturn(missileAmmoRegen);
 
         new SkillTreeHullMod().advanceInCombat(ship, 0.1f);
 
@@ -1404,62 +894,30 @@ class SkillTreeHullModTest {
         verify(missileAmmoRegen).modifyMult("exiledSector_skillMult_COMBAT_BOOST_WHILE_PHASED", 1f);
     }
 
+    private static void allocateOperationsCenter() {
+        allocateOnShipA(TestTrees.node("operations_center_1", TestTrees.typeWithEffect("operations_center", "Operations Center", SkillTier.NOTABLE,
+                BattleSkillEffect.COMMAND_POINT_RECOVERY_WHILE_FLAGSHIP, 250f)));
+    }
+
     @Test
     void advanceInCombatGrantsCommandPointRecoveryWhenFlagship() {
-        SkillType opsType = new SkillType.Builder("operations_center", "Operations Center", "graphics/icons/notable_hullmods/operations_center.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(BattleSkillEffect.COMMAND_POINT_RECOVERY_WHILE_FLAGSHIP, 250f)))
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode opsNode = new SkillNode("operations_center_1", opsType, List.of(), 0f, 0f);
-        SkillTree.register(opsNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), opsNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipAPI ship = mockShip(member, stats);
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        mockSector.global.when(Global::getCombatEngine).thenReturn(engine);
-        when(engine.getPlayerShip()).thenReturn(ship);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        StatBonus commandPointRate = mock(StatBonus.class);
-        when(dynamic.getMod("command_point_rate_flat")).thenReturn(commandPointRate);
+        allocateOperationsCenter();
+        ShipAPI ship = shipOf(memberWithId("ship-a"));
+        game.combat().playerShip(ship);
 
         new SkillTreeHullMod().advanceInCombat(ship, 0.1f);
 
-        verify(commandPointRate).modifyFlat("exiledSector_skill_operations_center_1_COMMAND_POINT_RECOVERY_WHILE_FLAGSHIP", 2.5f);
-        verify(commandPointRate, never()).unmodify(anyString());
+        assertEquals(2.5f, ship.getMutableStats().getDynamic().getMod("command_point_rate_flat")
+                .getFlatBonus("exiledSector_skill_operations_center_1_COMMAND_POINT_RECOVERY_WHILE_FLAGSHIP").getValue());
     }
 
     @Test
     void advanceInCombatWithholdsCommandPointRecoveryWhenNotFlagship() {
-        SkillType opsType = new SkillType.Builder("operations_center", "Operations Center", "graphics/icons/notable_hullmods/operations_center.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(BattleSkillEffect.COMMAND_POINT_RECOVERY_WHILE_FLAGSHIP, 250f)))
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode opsNode = new SkillNode("operations_center_1", opsType, List.of(), 0f, 0f);
-        SkillTree.register(opsNode);
-
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), opsNode, 1);
-
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipAPI ship = mockShip(member, stats);
-        ShipAPI otherShip = mock(ShipAPI.class);
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        mockSector.global.when(Global::getCombatEngine).thenReturn(engine);
-        when(engine.getPlayerShip()).thenReturn(otherShip);
-        PersonAPI captain = mock(PersonAPI.class);
-        when(ship.getCaptain()).thenReturn(captain);
-        when(member.getFleetCommander()).thenReturn(null);
-        when(member.getFleetCommanderForStats()).thenReturn(null);
+        allocateOperationsCenter();
+        ShipAPI ship = TestShip.ship().member(memberWithId("ship-a")).captain(mock(PersonAPI.class)).build();
+        game.combat().playerShip(TestShip.create());
         DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
+        when(ship.getMutableStats().getDynamic()).thenReturn(dynamic);
         StatBonus commandPointRate = mock(StatBonus.class);
         when(dynamic.getMod("command_point_rate_flat")).thenReturn(commandPointRate);
 
@@ -1468,49 +926,25 @@ class SkillTreeHullModTest {
         verify(commandPointRate).modifyFlat("exiledSector_skill_operations_center_1_COMMAND_POINT_RECOVERY_WHILE_FLAGSHIP", 0f);
     }
 
-    private static MutableShipStatsAPI statsWithHullAndRecovery(String memberId, StatBonus hull, StatBonus recovery) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn(memberId);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-        when(stats.getHullBonus()).thenReturn(hull);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getMod(Stats.INDIVIDUAL_SHIP_RECOVERY_MOD)).thenReturn(recovery);
-        return stats;
-    }
-
     @Test
     void anNpcBuildSkipsTheRecoveryBonusButKeepsTheNodesOtherEffects() {
-        SkillType bulkheads = new SkillType.Builder("reinforcedhull", "Reinforced Bulkheads", "a.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 40f),
-                        new SkillTypeEffect(DefenseSkillEffect.SHIP_RECOVERY_CHANCE_BONUS, 1000f)))
-                .build();
-        SkillNode bulkheadsNode = new SkillNode("reinforced_bulkheads_1", bulkheads, List.of(), 0f, 0f);
-        SkillTree.register(bulkheadsNode);
+        SkillNode bulkheadsNode = TestTrees.node("reinforced_bulkheads_1", typeWithEffects("reinforcedhull", SkillTier.NOTABLE,
+                new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 40f), new SkillTypeEffect(DefenseSkillEffect.SHIP_RECOVERY_CHANCE_BONUS, 1000f)));
         ShipSkillDataManager.get("npc-ship").markNpcBuild();
         ShipTrees.allocate(ShipSkillDataManager.get("npc-ship"), bulkheadsNode, 1);
         ShipTrees.allocate(ShipSkillDataManager.get("player-ship"), bulkheadsNode, 1);
-        StatBonus npcHull = mock(StatBonus.class);
-        StatBonus npcRecovery = mock(StatBonus.class);
-        StatBonus playerHull = mock(StatBonus.class);
-        StatBonus playerRecovery = mock(StatBonus.class);
 
-        new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.CRUISER,
-                statsWithHullAndRecovery("npc-ship", npcHull, npcRecovery), SkillTreeHullMod.ID);
-        new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.CRUISER,
-                statsWithHullAndRecovery("player-ship", playerHull, playerRecovery), SkillTreeHullMod.ID);
+        MutableShipStatsAPI npcStats = statsOf(memberWithId("npc-ship"));
+        MutableShipStatsAPI playerStats = statsOf(memberWithId("player-ship"));
+        new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.CRUISER, npcStats, SkillTreeHullMod.ID);
+        new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.CRUISER, playerStats, SkillTreeHullMod.ID);
 
-        verify(npcHull).modifyPercent("exiledSector_skill_reinforced_bulkheads_1_HULL_PERCENT", 40f);
-        verify(npcRecovery, never()).modifyFlat(anyString(), anyFloat());
-        verify(playerHull).modifyPercent("exiledSector_skill_reinforced_bulkheads_1_HULL_PERCENT", 40f);
-        verify(playerRecovery).modifyFlat("exiledSector_skill_reinforced_bulkheads_1_SHIP_RECOVERY_CHANCE_BONUS", 1000f);
-    }
-
-    private static SkillNode registerNpcRoot() {
-        SkillNode root = new SkillNode("root_1", new SkillType.Builder("root", "Root", "a.png", SkillTier.ROOT).build(), List.of(), 0f, 0f);
-        SkillTree.register(root);
-        return root;
+        String hullModId = "exiledSector_skill_reinforced_bulkheads_1_HULL_PERCENT";
+        assertEquals(40f, npcStats.getHullBonus().getPercentBonus(hullModId).getValue());
+        assertTrue(npcStats.getDynamic().getMod(Stats.INDIVIDUAL_SHIP_RECOVERY_MOD).getFlatBonuses().isEmpty());
+        assertEquals(40f, playerStats.getHullBonus().getPercentBonus(hullModId).getValue());
+        assertEquals(1000f, playerStats.getDynamic().getMod(Stats.INDIVIDUAL_SHIP_RECOVERY_MOD)
+                .getFlatBonus("exiledSector_skill_reinforced_bulkheads_1_SHIP_RECOVERY_CHANCE_BONUS").getValue());
     }
 
     private static ShipVariantAPI npcVariant(String... nodeIds) {
@@ -1520,94 +954,63 @@ class SkillTreeHullModTest {
         return variant;
     }
 
+    private static MutableShipStatsAPI npcStats(String memberId, ShipVariantAPI variant) {
+        MutableShipStatsAPI stats = statsOf(memberWithId(memberId));
+        when(stats.getVariant()).thenReturn(variant);
+        return stats;
+    }
+
     @Test
     void crewBasedGroundSupportCountsCrewBonusesFromNodesAllocatedAfterIt() {
-        registerNpcRoot();
-        SkillType groundType = new SkillType.Builder("ground", "Ground", "a.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(LogisticsSkillEffect.GROUND_SUPPORT_PER_MAX_CREW_PERCENT, 25f)))
-                .build();
-        SkillType crewType = new SkillType.Builder("crew", "Crew", "a.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(LogisticsSkillEffect.CREW_CAPACITY_PERCENT, 50f)))
-                .build();
-        SkillTree.register(new SkillNode("ground_1", groundType, List.of("root_1"), 0f, 0f));
-        SkillTree.register(new SkillNode("crew_1", crewType, List.of("root_1"), 0f, 0f));
+        TestTrees.root("root_1", "Root");
+        TestTrees.node("ground_1", TestTrees.typeWithEffect("ground", "Ground", SkillTier.NOTABLE, LogisticsSkillEffect.GROUND_SUPPORT_PER_MAX_CREW_PERCENT, 25f), "root_1");
+        TestTrees.node("crew_1", TestTrees.typeWithEffect("crew", "Crew", SkillTier.SMALL, LogisticsSkillEffect.CREW_CAPACITY_PERCENT, 50f), "root_1");
         ShipVariantAPI variant = npcVariant("ground_1", "crew_1");
         ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
         when(hullSpec.getMaxCrew()).thenReturn(400f);
         when(variant.getHullSpec()).thenReturn(hullSpec);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        StatBonus groundSupport = new StatBonus();
-        FleetMemberAPI raider = memberWithId("npc-raider");
-        when(stats.getFleetMember()).thenReturn(raider);
-        when(stats.getVariant()).thenReturn(variant);
-        when(stats.getMaxCrewMod()).thenReturn(new StatBonus());
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getMod(Stats.FLEET_GROUND_SUPPORT)).thenReturn(groundSupport);
+        MutableShipStatsAPI stats = npcStats("npc-raider", variant);
 
         new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.CRUISER, stats, SkillTreeHullMod.ID);
 
-        assertEquals(150f, groundSupport.getFlatBonus(), 0.001f);
+        assertEquals(150f, stats.getDynamic().getMod(Stats.FLEET_GROUND_SUPPORT).getFlatBonus(), 0.001f);
     }
 
     @Test
     void anNpcTaggedShipGetsItsTaggedNodesEffectsWithoutCreatingASavedTree() {
-        registerNpcRoot();
-        SkillType hullType = new SkillType.Builder("hull", "Hull", "a.png", SkillTier.SMALL)
-                .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
-                .build();
-        SkillTree.register(new SkillNode("hull_1", hullType, List.of("root_1"), 0f, 0f));
-        FleetMemberAPI member = memberWithId("npc-ship");
-        ShipVariantAPI variant = npcVariant("hull_1");
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-        when(stats.getVariant()).thenReturn(variant);
-        StatBonus hullBonus = mock(StatBonus.class);
-        when(stats.getHullBonus()).thenReturn(hullBonus);
+        TestTrees.root("root_1", "Root");
+        TestTrees.node("hull_1", TestTrees.typeWithEffect("hull", "Hull", SkillTier.SMALL, DefenseSkillEffect.HULL_PERCENT, 10f), "root_1");
+        MutableShipStatsAPI stats = npcStats("npc-ship", npcVariant("hull_1"));
 
         new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, SkillTreeHullMod.ID);
 
-        verify(hullBonus).modifyPercent("exiledSector_skill_hull_1_HULL_PERCENT", 10f);
-        assertTrue(persistentData.isEmpty());
+        assertEquals(10f, stats.getHullBonus().getPercentBonus("exiledSector_skill_hull_1_HULL_PERCENT").getValue());
+        assertTrue(game.persistentData().isEmpty());
     }
 
     @Test
     void anNpcTaggedShipNeverReservesOpOrStripsConflictingHullmods() {
-        registerNpcRoot();
-        SkillType frontType = new SkillType.Builder("frontemitter", "Shield Conversion - Front", "a.png", SkillTier.NOTABLE)
-                .exclusiveHullModIds(List.of("adaptiveshields"))
-                .build();
-        SkillTree.register(new SkillNode("shield_conversion_front_1", frontType, List.of("root_1"), 0f, 0f));
+        TestTrees.root("root_1", "Root");
+        TestTrees.node("shield_conversion_front_1", exclusiveType("frontemitter", "adaptiveshields"), "root_1");
         ShipVariantAPI variant = npcVariant("shield_conversion_front_1");
         when(variant.hasHullMod("adaptiveshields")).thenReturn(true);
-        FleetMemberAPI member = memberWithId("npc-ship");
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-        when(stats.getVariant()).thenReturn(variant);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        MutableShipStatsAPI stats = npcStats("npc-ship", variant);
+        SettingsAPI settings = game.settings();
 
         new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, SkillTreeHullMod.ID);
 
         verify(variant, never()).removeMod(anyString());
         verify(variant, never()).addMod(anyString());
         verify(settings, never()).getHullModSpec(anyString());
-        assertTrue(persistentData.isEmpty());
+        assertTrue(game.persistentData().isEmpty());
     }
 
     @Test
     void anNpcTaggedShipStillGetsThePhantomHullModsItsNodesPlace() {
-        registerNpcRoot();
-        SkillType militarizedType = new SkillType.Builder("militarized_subsystems", "Militarized Subsystems", "a.png", SkillTier.NOTABLE)
-                .phantomHullModIds(List.of("militarized_subsystems"))
-                .build();
-        PhantomHullModStatus.markActive("militarized_subsystems");
-        SkillTree.register(new SkillNode("militarized_subsystems_1", militarizedType, List.of("root_1"), 0f, 0f));
+        TestTrees.root("root_1", "Root");
+        registerMilitarizedNode("root_1");
         ShipVariantAPI variant = npcVariant("militarized_subsystems_1");
-        FleetMemberAPI member = memberWithId("npc-ship");
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getVariant()).thenReturn(variant);
-        when(stats.getFleetMember()).thenReturn(member);
+        MutableShipStatsAPI stats = npcStats("npc-ship", variant);
 
         new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, SkillTreeHullMod.ID);
 
@@ -1617,22 +1020,19 @@ class SkillTreeHullModTest {
 
     @Test
     void theGamesOpCostPassAppliesNodeStatsButNeverEditsTheVariant() {
-        registerNpcRoot();
-        SkillType militarizedType = new SkillType.Builder("militarized_subsystems", "Militarized Subsystems", "a.png", SkillTier.NOTABLE)
+        TestTrees.root("root_1", "Root");
+        PhantomHullModStatus.markActive("militarized_subsystems");
+        TestTrees.node("militarized_subsystems_1", TestTrees.type("militarized_subsystems", "Militarized Subsystems", SkillTier.NOTABLE)
                 .phantomHullModIds(List.of("militarized_subsystems"))
                 .effects(List.of(new SkillTypeEffect(LogisticsSkillEffect.BURN_LEVEL_FLAT, 1f)))
-                .build();
-        PhantomHullModStatus.markActive("militarized_subsystems");
-        SkillTree.register(new SkillNode("militarized_subsystems_1", militarizedType, List.of("root_1"), 0f, 0f));
+                .build(), "root_1");
         ShipVariantAPI variant = npcVariant("militarized_subsystems_1");
-        MutableShipStatsAPI opCostStats = mock(MutableShipStatsAPI.class);
-        MutableStat burnLevel = mock(MutableStat.class);
+        MutableShipStatsAPI opCostStats = TestStats.create();
         when(opCostStats.getVariant()).thenReturn(variant);
-        when(opCostStats.getMaxBurnLevel()).thenReturn(burnLevel);
 
         new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, opCostStats, SkillTreeHullMod.ID);
 
-        verify(burnLevel).modifyFlat("exiledSector_skill_militarized_subsystems_1_BURN_LEVEL_FLAT", 1f);
+        assertEquals(1f, opCostStats.getMaxBurnLevel().getFlatStatMod("exiledSector_skill_militarized_subsystems_1_BURN_LEVEL_FLAT").getValue());
         verify(variant, never()).addPermaMod(anyString());
         verify(variant, never()).addTag(anyString());
         verify(variant, never()).addMod(anyString());
@@ -1641,10 +1041,9 @@ class SkillTreeHullModTest {
 
     @Test
     void publicSyncHelpersLeaveNpcTaggedShipsAlone() {
-        registerNpcRoot();
+        TestTrees.root("root_1", "Root");
         ShipVariantAPI variant = npcVariant();
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        SettingsAPI settings = game.settings();
 
         OpReserveHullMods.sync(memberWithId("npc-ship"), variant);
         HullModConflictResolver.removeConflicts(memberWithId("npc-ship"), variant);
@@ -1652,85 +1051,61 @@ class SkillTreeHullModTest {
         verify(settings, never()).getHullModSpec(anyString());
         verify(variant, never()).addMod(anyString());
         verify(variant, never()).removeMod(anyString());
-        assertTrue(persistentData.isEmpty());
+        assertTrue(game.persistentData().isEmpty());
     }
 
     @Test
     void combatHooksReadTheNpcTreeFromTheShipsVariant() {
-        registerNpcRoot();
-        exiledsector.skills.skilleffect.SkillEffect listenerEffect = mock(exiledsector.skills.skilleffect.SkillEffect.class);
-        when(listenerEffect.name()).thenReturn("TEST_EFFECT");
+        TestTrees.root("root_1", "Root");
+        SkillEffect listenerEffect = mockEffect("TEST_EFFECT");
         when(listenerEffect.appliesToNpcShips()).thenReturn(true);
-        SkillType listenerType = new SkillType.Builder("listener", "Listener", "a.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(listenerEffect, 50f)))
-                .build();
-        SkillTree.register(new SkillNode("listener_1", listenerType, List.of("root_1"), 0f, 0f));
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipVariantAPI variant = npcVariant("listener_1");
-        ShipAPI ship = mockShip(null, stats);
-        when(ship.getVariant()).thenReturn(variant);
+        TestTrees.node("listener_1", TestTrees.typeWithEffect("listener", "Listener", SkillTier.NOTABLE, listenerEffect, 50f), "root_1");
+        ShipAPI ship = TestShip.ship().variant(npcVariant("listener_1")).build();
 
         new SkillTreeHullMod().applyEffectsAfterShipCreation(ship, SkillTreeHullMod.ID);
 
         verify(listenerEffect).applyAfterShipCreation(ship, "exiledSector_skill_listener_1_TEST_EFFECT", 50f);
-        assertTrue(persistentData.isEmpty());
+        assertTrue(game.persistentData().isEmpty());
     }
 
-    private record DamageTakenStats(MutableStat emp, MutableStat energy, MutableStat energyOnShields) {
-    }
-
-    private DamageTakenStats damageTakenAfterAllocating(SkillTypeEffect... nodeEffects) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship-a");
+    private MutableShipStatsAPI damageTakenAfterAllocating(SkillTypeEffect... nodeEffects) {
         for (int i = 0; i < nodeEffects.length; i++) {
-            SkillType type = new SkillType.Builder("damage_taken_" + i, "Damage Taken", "a.png", SkillTier.SMALL)
-                    .effects(List.of(nodeEffects[i])).build();
-            SkillNode node = new SkillNode("damage_taken_node_" + i, type, List.of(), 0f, 0f);
-            SkillTree.register(node);
-            ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), node, 1);
+            allocateOnShipA(TestTrees.node("damage_taken_node_" + i, typeWithEffects("damage_taken_" + i, SkillTier.SMALL, nodeEffects[i])));
         }
-        DamageTakenStats damageTaken = new DamageTakenStats(mock(MutableStat.class), mock(MutableStat.class), mock(MutableStat.class));
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-        when(stats.getEmpDamageTakenMult()).thenReturn(damageTaken.emp());
-        when(stats.getEnergyDamageTakenMult()).thenReturn(damageTaken.energy());
-        when(stats.getEnergyShieldDamageTakenMult()).thenReturn(damageTaken.energyOnShields());
-
-        new SkillTreeHullMod().applyEffectsBeforeShipCreation(HullSize.FRIGATE, stats, "exiledSector_core");
-        return damageTaken;
+        return statsAfterBeforeShipCreation("ship-a", HullSize.FRIGATE);
     }
 
     @Test
     void empDamageTakenReductionsUnderTheCapApplyAsUsual() {
-        DamageTakenStats damageTaken = damageTakenAfterAllocating(new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT, -30f),
-                new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT, -10f));
+        MutableStat empTaken = damageTakenAfterAllocating(new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT, -30f),
+                new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT, -10f)).getEmpDamageTakenMult();
 
-        verify(damageTaken.emp()).modifyMult("exiledSector_skillMult_EMP_DAMAGE_TAKEN_MULT", 0.7f);
-        verify(damageTaken.emp()).modifyPercent("exiledSector_skill_damage_taken_node_1_EMP_DAMAGE_TAKEN_PERCENT", -10f);
-        verify(damageTaken.emp(), never()).modifyMult(eq("exiledSector_skillCapped_EMP_DAMAGE_TAKEN_MULT"), anyFloat());
+        assertEquals(0.7f, empTaken.getMultStatMod("exiledSector_skillMult_EMP_DAMAGE_TAKEN_MULT").getValue());
+        assertEquals(-10f, empTaken.getPercentStatMod("exiledSector_skill_damage_taken_node_1_EMP_DAMAGE_TAKEN_PERCENT").getValue());
+        assertNull(empTaken.getMultStatMod("exiledSector_skillCapped_EMP_DAMAGE_TAKEN_MULT"));
     }
 
     @Test
     void empDamageTakenReductionsFromMultipliersAndPercentagesTogetherStopAtEightyPercent() {
-        DamageTakenStats damageTaken = damageTakenAfterAllocating(new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT, -50f),
+        MutableStat empTaken = damageTakenAfterAllocating(new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT, -50f),
                 new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT, -40f),
                 new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT, -15f),
                 new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT, -15f),
-                new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT, -15f));
+                new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT, -15f)).getEmpDamageTakenMult();
 
-        verify(damageTaken.emp()).modifyMult(eq("exiledSector_skillCapped_EMP_DAMAGE_TAKEN_MULT"), org.mockito.AdditionalMatchers.eq(0.2f, 0.0001f));
-        verify(damageTaken.emp(), never()).modifyMult(eq("exiledSector_skillMult_EMP_DAMAGE_TAKEN_MULT"), anyFloat());
-        verify(damageTaken.emp(), never()).modifyPercent(anyString(), anyFloat());
+        assertEquals(0.2f, empTaken.getMultStatMod("exiledSector_skillCapped_EMP_DAMAGE_TAKEN_MULT").getValue(), 0.0001f);
+        assertNull(empTaken.getMultStatMod("exiledSector_skillMult_EMP_DAMAGE_TAKEN_MULT"));
+        assertTrue(empTaken.getPercentMods().isEmpty());
     }
 
     @Test
     void energyDamageTakenReductionsStopAtEightyPercentOnHullAndShields() {
         SkillTypeEffect[] reductions = new SkillTypeEffect[16];
-        java.util.Arrays.fill(reductions, new SkillTypeEffect(DefenseSkillEffect.ENERGY_DAMAGE_TAKEN_PERCENT, -6f));
-        DamageTakenStats damageTaken = damageTakenAfterAllocating(reductions);
+        Arrays.fill(reductions, new SkillTypeEffect(DefenseSkillEffect.ENERGY_DAMAGE_TAKEN_PERCENT, -6f));
+        MutableShipStatsAPI stats = damageTakenAfterAllocating(reductions);
 
-        verify(damageTaken.energy()).modifyPercent("exiledSector_skillCapped_ENERGY_DAMAGE_TAKEN_PERCENT", -80f);
-        verify(damageTaken.energyOnShields()).modifyPercent("exiledSector_skillCapped_ENERGY_DAMAGE_TAKEN_PERCENT", -80f);
-        verify(damageTaken.energy(), never()).modifyPercent(org.mockito.ArgumentMatchers.startsWith("exiledSector_skill_"), anyFloat());
+        assertEquals(-80f, stats.getEnergyDamageTakenMult().getPercentStatMod("exiledSector_skillCapped_ENERGY_DAMAGE_TAKEN_PERCENT").getValue());
+        assertEquals(-80f, stats.getEnergyShieldDamageTakenMult().getPercentStatMod("exiledSector_skillCapped_ENERGY_DAMAGE_TAKEN_PERCENT").getValue());
+        assertTrue(stats.getEnergyDamageTakenMult().getPercentMods().keySet().stream().noneMatch(modId -> modId.startsWith("exiledSector_skill_")));
     }
 }

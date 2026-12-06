@@ -1,7 +1,6 @@
 package exiledsector.skills.skilleffect.onhit;
 
 import com.fs.starfarer.api.combat.BeamAPI;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
@@ -13,20 +12,17 @@ import com.fs.starfarer.api.combat.listeners.CombatListenerManagerAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
-import exiledsector.skills.skilleffect.CombatTestShips.ShipBuilder;
 import exiledsector.skills.skilleffect.EngineArcs;
 import exiledsector.skills.skilleffect.HitDamageRestorer;
 import exiledsector.skills.skilleffect.HitMix;
 import exiledsector.skills.skilleffect.TypeShares;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -48,39 +44,28 @@ class DamageConversionListenerTest {
     private static final float TOLERANCE = 1e-4f;
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
-    private final List<Object> registered = new ArrayList<>();
-    private float elapsedTime;
+    final TestGame game = TestGame.inCombat();
+    private CombatListenerManagerAPI listeners;
     private DynamicStatsAPI dynamic;
     private ShipAPI ownerShip;
 
     @BeforeEach
     void setUp() {
-        CombatEngineAPI engine = combat.engine();
-        CombatListenerManagerAPI listeners = mock(CombatListenerManagerAPI.class);
-        when(engine.getListenerManager()).thenReturn(listeners);
-        when(engine.getCustomData()).thenReturn(new HashMap<>());
-        when(engine.getTotalElapsedTime(false)).thenAnswer(call -> elapsedTime);
-        doAnswer(call -> registered.add(call.getArgument(0))).when(listeners).addListener(any());
-        when(listeners.getListeners(any())).thenAnswer(call -> {
-            Class<?> listenerType = call.getArgument(0);
-            return registered.stream().filter(listenerType::isInstance).toList();
-        });
-        ShipBuilder owner = CombatTestShips.ship();
-        ownerShip = owner.build();
-        dynamic = owner.dynamicStats();
+        listeners = game.combat().listeners();
+        ownerShip = TestShip.create();
+        dynamic = ownerShip.getMutableStats().getDynamic();
     }
 
     private void owns(OnHitSkillEffect effect) {
-        when(dynamic.getValue(effect.damageConversion().flagKey(), 0f)).thenReturn(1f);
+        dynamic.getMod(effect.damageConversion().flagKey()).modifyFlat("test", 1f);
     }
 
     private void adaptsWithChance(float chancePercent) {
-        when(dynamic.getValue(DamageConversionListener.ADAPTIVE_CHANCE_PERCENT_KEY, 0f)).thenReturn(chancePercent);
+        dynamic.getMod(DamageConversionListener.ADAPTIVE_CHANCE_PERCENT_KEY).modifyFlat("test", chancePercent);
     }
 
     private void nextFrame() {
-        elapsedTime += 0.016f;
+        game.combat().advance(0.016f);
     }
 
     private static WeaponSlotAPI mount(WeaponType type, WeaponSize size, boolean hardpoint) {
@@ -132,7 +117,7 @@ class DamageConversionListenerTest {
     }
 
     private DamageListener registeredRestorer() {
-        return registered.stream().filter(HitDamageRestorer.class::isInstance).map(DamageListener.class::cast).findFirst().orElseThrow();
+        return listeners.getListeners(HitDamageRestorer.class).get(0);
     }
 
     @Test
@@ -163,7 +148,7 @@ class DamageConversionListenerTest {
         listener.modifyDamageDealt(turretBeam, missile, beamDamage, null, false);
         assertEquals(DamageType.HIGH_EXPLOSIVE, beamDamage.getType());
 
-        when(dynamic.getValue(OnHitSkillEffect.BEAM_ENERGY_TO_HIGH_EXPLOSIVE.damageConversion().flagKey(), 0f)).thenReturn(0f);
+        dynamic.getMod(OnHitSkillEffect.BEAM_ENERGY_TO_HIGH_EXPLOSIVE.damageConversion().flagKey()).modifyFlat("test", 0f);
         nextFrame();
         listener.modifyDamageDealt(turretBeam, missile, beamDamage, null, false);
 
@@ -267,8 +252,7 @@ class DamageConversionListenerTest {
     void anAdaptedTypeSharesTheWholeHitWithAPartialConversion() {
         adaptsWithChance(100f);
         HitMix.Resolver partialConversion = hit -> hit.convert(DamageType.ENERGY, DamageType.HIGH_EXPLOSIVE, 0.4f);
-        when(ownerShip.hasListenerOfClass(HitMix.Resolver.class)).thenReturn(true);
-        when(ownerShip.getListeners(HitMix.Resolver.class)).thenReturn(List.of(partialConversion));
+        ownerShip.addListener(partialConversion);
         DamageConversionListener listener = new DamageConversionListener(ownerShip, rolling(0f));
         DamagingProjectileAPI energyShot = shell(weapon(mount(WeaponType.ENERGY, WeaponSize.MEDIUM, false), false, DamageType.ENERGY));
         DamageAPI damage = damage(DamageType.ENERGY, 100f, 0f);

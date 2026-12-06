@@ -1,19 +1,13 @@
 package exiledsector.skills.skilleffect.aura;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
-import com.fs.starfarer.api.combat.StatBonus;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.MockSector;
-import exiledsector.skills.skilleffect.CombatTestShips;
 import exiledsector.skills.skilleffect.DestructionWatchHarness;
 import exiledsector.skills.skilleffect.logistics.FleetCrewLedger;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,8 +15,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class CrewStealTest {
@@ -31,50 +23,28 @@ class CrewStealTest {
     private static final int ENEMY = 1;
     private static final int NEUTRAL = 100;
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private final List<Object> battleShips = new ArrayList<>();
-    private MockSector mockSector;
-    private CombatEngineAPI engine;
     private DestructionWatchHarness destructionWatch;
 
     @BeforeEach
     void setUp() {
-        engine = mock(CombatEngineAPI.class);
-        when(engine.isInCampaign()).thenReturn(true);
-        mockSector = new MockSector();
-        when(mockSector.cargo().getCrew()).thenReturn(2);
-        mockSector.global.when(Global::getCombatEngine).thenReturn(engine);
-        destructionWatch = new DestructionWatchHarness(mockSector.global, engine, battleShips);
-        FleetCrewLedger.drain();
-    }
-
-    @AfterEach
-    void tearDown() {
-        FleetCrewLedger.drain();
-        mockSector.close();
-    }
-
-    private static ShipAPI ship(float x, int owner) {
-        ShipAPI ship = CombatTestShips.ship().at(new Vector2f(x, 0f)).owner(owner).alive().build();
-        when(ship.getHitpoints()).thenReturn(1000f);
-        return ship;
+        game.combat().inCampaign();
+        when(game.cargo().getCrew()).thenReturn(2);
+        destructionWatch = new DestructionWatchHarness(game.global(), game.engine(), battleShips);
     }
 
     private static ShipAPI thief(float x, float percent) {
-        ShipAPI thief = ship(x, PLAYER);
-        DynamicStatsAPI dynamic = thief.getMutableStats().getDynamic();
-        when(dynamic.getValue(CrewStealListener.RANGE_KEY, 0f)).thenReturn(1500f);
-        when(dynamic.getValue(CrewStealListener.SKELETON_CREW_PERCENT_KEY, 0f)).thenReturn(percent);
-        return thief;
+        return TestShip.ship().at(x, 0f).owner(PLAYER)
+                .dynamic(CrewStealListener.RANGE_KEY, 1500f)
+                .dynamic(CrewStealListener.SKELETON_CREW_PERCENT_KEY, percent).build();
     }
 
     private static ShipAPI enemy(float x, float skeletonCrew) {
-        ShipAPI enemy = ship(x, ENEMY);
-        ShipHullSpecAPI hull = mock(ShipHullSpecAPI.class);
-        when(hull.getMinCrew()).thenReturn(skeletonCrew);
-        when(enemy.getHullSpec()).thenReturn(hull);
-        StatBonus minCrew = mock(StatBonus.class);
-        when(minCrew.computeEffective(anyFloat())).thenAnswer(invocation -> invocation.getArgument(0));
-        when(enemy.getMutableStats().getMinCrewMod()).thenReturn(minCrew);
+        ShipAPI enemy = TestShip.ship().at(x, 0f).owner(ENEMY).build();
+        when(enemy.getHullSpec().getMinCrew()).thenReturn(skeletonCrew);
         return enemy;
     }
 
@@ -183,7 +153,7 @@ class CrewStealTest {
 
     @Test
     void simulatorBattlesNeverReachTheFleet() {
-        when(engine.isSimulation()).thenReturn(true);
+        game.combat().simulation();
         ShipAPI thief = thief(0f, 10f);
         ShipAPI enemy = enemy(800f, 30f);
         battleShips.addAll(List.of(thief, enemy));
@@ -195,7 +165,7 @@ class CrewStealTest {
 
     @Test
     void withoutAPlayerFleetTheCrewPoolNeverRunsOutEvenAfterSacrificesAndCredits() {
-        when(Global.getSector().getPlayerFleet()).thenReturn(null);
+        when(game.sector().getPlayerFleet()).thenReturn(null);
         FleetCrewLedger ledger = FleetCrewLedger.forCurrentCombat();
 
         ledger.sacrifice();

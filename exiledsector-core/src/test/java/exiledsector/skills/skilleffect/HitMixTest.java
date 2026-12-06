@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -27,7 +28,7 @@ class HitMixTest {
     private static final float TOLERANCE = 1e-4f;
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     @RegisterExtension
     final DamageTypeMultsExtension typeMults = new DamageTypeMultsExtension();
@@ -37,7 +38,7 @@ class HitMixTest {
 
     @BeforeEach
     void setUp() {
-        mixedHits = new MixedHitCombat(combat.engine());
+        mixedHits = new MixedHitCombat(game.combat());
     }
 
     private HitMix.Resolver resolver(String name) {

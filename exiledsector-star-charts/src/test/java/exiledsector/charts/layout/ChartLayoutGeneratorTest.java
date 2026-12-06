@@ -15,7 +15,6 @@ import com.fs.starfarer.api.impl.campaign.ids.Conditions;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.procgen.ProcgenUsedNames;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
-import exiledsector.MockSector;
 import exiledsector.Seeds;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.FakeSystem;
@@ -24,9 +23,10 @@ import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.generation.ChartSystemFactory;
 import exiledsector.charts.layout.abyss.AbyssPalette;
 import exiledsector.charts.run.cleanup.ChartUsedNames;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.Mockito;
 
 import java.awt.Color;
@@ -53,24 +53,18 @@ class ChartLayoutGeneratorTest {
 
     private static final String RUN_ID = "abc";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private SectorAPI sector;
     private EconomyAPI economy;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        sector = mockSector.sector;
+        sector = game.sector();
         economy = mock(EconomyAPI.class);
         when(sector.getEconomy()).thenReturn(economy);
         ProcgenUsedNames.notifyUsed("Corvus");
         ProcgenUsedNames.notifyUsed(ChartIds.SYSTEM_BASE_NAME);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        ChartLayoutGenerator.resetForTests();
     }
 
     private static void buildLike(FakeSystem fake, String starId, StarSystemType systemType, Random random) {
@@ -319,21 +313,17 @@ class ChartLayoutGeneratorTest {
     void aFailedGenerationKeepsOnlyTheAnomaliesThatNeedNoLayout() {
         ChartTables.useAnomalies(List.of(new ChartAnomalies.Definition("black_hole", 1f, 1, 15, "", "", false, Set.of(), true),
                 new ChartAnomalies.Definition("faction_skirmish", 1f, 1, 15, "", "", true, Set.of(), false)));
-        try {
-            FakeSystem fake = new FakeSystem();
-            when(fake.system.initStar(anyString(), anyString(), anyFloat(), anyFloat())).thenReturn(mock(PlanetAPI.class));
-            FakeChartLayoutEngine.install(new FakeChartLayoutEngine((system, starId, systemType, random) -> {
-                throw new IllegalStateException("spec missing");
-            }));
+        FakeSystem fake = new FakeSystem();
+        when(fake.system.initStar(anyString(), anyString(), anyFloat(), anyFloat())).thenReturn(mock(PlanetAPI.class));
+        FakeChartLayoutEngine.install(new FakeChartLayoutEngine((system, starId, systemType, random) -> {
+            throw new IllegalStateException("spec missing");
+        }));
 
-            ChartLayout layout = ChartLayoutGenerator.generate(sector, fake.system, RUN_ID,
-                    new ChartLayoutRequest(4L, null).withAnomalies(List.of("black_hole", "faction_skirmish")));
+        ChartLayout layout = ChartLayoutGenerator.generate(sector, fake.system, RUN_ID,
+                new ChartLayoutRequest(4L, null).withAnomalies(List.of("black_hole", "faction_skirmish")));
 
-            assertFalse(layout.generated());
-            assertEquals(List.of("faction_skirmish"), layout.anomalyIds());
-        } finally {
-            ChartTables.resetAnomalies();
-        }
+        assertFalse(layout.generated());
+        assertEquals(List.of("faction_skirmish"), layout.anomalyIds());
     }
 
     @Test

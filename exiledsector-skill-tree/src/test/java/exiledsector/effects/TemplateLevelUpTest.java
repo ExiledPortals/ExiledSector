@@ -1,10 +1,7 @@
 package exiledsector.effects;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
@@ -12,7 +9,6 @@ import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.persistence.InMemoryTemplateFile;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.persistence.SkillTreeTemplateStore;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.LogisticsNodes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
@@ -23,15 +19,12 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.progression.ShipLevelSystem;
 import exiledsector.skills.template.SkillTreeTemplate;
 import exiledsector.skills.template.TemplateStep;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.Arrays;
 import java.util.List;
@@ -45,28 +38,21 @@ import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class TemplateLevelUpTest {
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private FleetMemberAPI member;
     private ShipSkillData shipData;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        mockSector.global.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getInt(anyString(), anyString())).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getFloat(anyString(), anyString())).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
+        game.settings();
         InMemoryTemplateFile.install();
 
         SkillNode root = node("root", SkillTier.ROOT);
@@ -80,13 +66,6 @@ class TemplateLevelUpTest {
         when(member.getHullSpec().getHullSize()).thenReturn(HullSize.FRIGATE);
         shipData = ShipSkillDataManager.get("planned");
         ShipTrees.chooseStartingRoot(shipData, root);
-    }
-
-    @AfterEach
-    void tearDown() {
-        SkillTreeTemplateStore.useCommonFolder();
-        mockSector.close();
-        lunaSettingsMock.close();
     }
 
     private void assignTemplate(String... nodeIds) {
@@ -105,21 +84,16 @@ class TemplateLevelUpTest {
         node("abyss_exit", SkillTier.WORMHOLE_EXIT);
         WormholeAnchorDefinitions.register(new JSONArray().put(new JSONObject().put("id", "wormhole_anchor_abyss").put("volume", "abyss")
                 .put("exit_node", "abyss_exit").put("name", "Abyss Wormhole Anchor").put("description", "Opens a wormhole.")));
-        try {
-            Item anchor = ItemStore.get().add(ItemDefinitions.get("wormhole_anchor_abyss"), 1L);
-            List<TemplateStep> steps = List.of(new TemplateStep("first", null), new TemplateStep("socket", null));
-            SkillTreeTemplate template = SkillTreeTemplateStore.save("plan", "root", HullSize.FRIGATE, steps, Map.of("socket", "wormhole_anchor_abyss"));
-            SkillTreeTemplateStore.assign("planned", template.id());
-            shipData.setAutoAllocateTemplate(true);
+        Item anchor = ItemStore.get().add(ItemDefinitions.get("wormhole_anchor_abyss"), 1L);
+        List<TemplateStep> steps = List.of(new TemplateStep("first", null), new TemplateStep("socket", null));
+        SkillTreeTemplate template = SkillTreeTemplateStore.save("plan", "root", HullSize.FRIGATE, steps, Map.of("socket", "wormhole_anchor_abyss"));
+        SkillTreeTemplateStore.assign("planned", template.id());
+        shipData.setAutoAllocateTemplate(true);
 
-            levelUp(2);
-            assertEquals(2, TemplateLevelUp.spendFreeAllocations(member));
+        levelUp(2);
+        assertEquals(2, TemplateLevelUp.spendFreeAllocations(member));
 
-            assertEquals(anchor.id(), shipData.getSocketedItem("socket"));
-        } finally {
-            WormholeAnchorDefinitions.clear();
-            ItemDefinitions.clear();
-        }
+        assertEquals(anchor.id(), shipData.getSocketedItem("socket"));
     }
 
     @Test

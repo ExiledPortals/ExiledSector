@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 
+import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -33,7 +34,7 @@ class SkillTypeModuleShareTest {
     }
 
     private static SkillType.Builder builder(SkillTypeEffect... effects) {
-        return new SkillType.Builder("test", "Test", "icon.png", SkillTier.SMALL).effects(List.of(effects));
+        return type("test", "Test", SkillTier.SMALL).effects(List.of(effects));
     }
 
     @Test

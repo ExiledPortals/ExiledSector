@@ -1,27 +1,22 @@
 package exiledsector.skills.skilleffect.weapon;
 
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.CombatListenerManagerAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
 import exiledsector.skills.skilleffect.DamageTypeMultsExtension;
 import exiledsector.skills.skilleffect.HitMix;
 import exiledsector.skills.skilleffect.MixedHitBlender;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doAnswer;
@@ -31,36 +26,29 @@ import static org.mockito.Mockito.when;
 class EmpDamageListenerTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     @RegisterExtension
     final DamageTypeMultsExtension typeMults = new DamageTypeMultsExtension();
 
-    private final List<Object> engineListeners = new ArrayList<>();
+    private CombatListenerManagerAPI engineListeners;
 
     @BeforeEach
     void setUp() {
-        CombatEngineAPI engine = combat.engine();
-        CombatListenerManagerAPI listeners = mock(CombatListenerManagerAPI.class);
-        when(engine.getListenerManager()).thenReturn(listeners);
-        when(engine.getCustomData()).thenReturn(new HashMap<>());
-        doAnswer(call -> engineListeners.add(call.getArgument(0))).when(listeners).addListener(any());
-        when(listeners.getListeners(any())).thenAnswer(call -> {
-            Class<?> listenerType = call.getArgument(0);
-            return engineListeners.stream().filter(listenerType::isInstance).toList();
-        });
+        engineListeners = game.combat().listeners();
     }
 
     private static ShipAPI owner(float increasedPercent, float morePercent) {
-        ShipAPI owner = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(owner.getMutableStats().getDynamic().getValue(EmpDamageListener.EMP_INCREASED_PERCENT_KEY, 0f)).thenReturn(increasedPercent);
-        when(owner.getMutableStats().getDynamic().getValue(EmpDamageListener.EMP_MORE_PERCENT_KEY, 0f)).thenReturn(morePercent);
-        return owner;
+        return TestShip.ship()
+                .dynamic(EmpDamageListener.EMP_INCREASED_PERCENT_KEY, increasedPercent)
+                .dynamic(EmpDamageListener.EMP_MORE_PERCENT_KEY, morePercent)
+                .build();
     }
 
     private static HitMix.EmpOnlyResult empOnlyHit(ShipAPI owner, HitMix.Resolver... resolvers) {
-        when(owner.hasListenerOfClass(HitMix.Resolver.class)).thenReturn(true);
-        when(owner.getListeners(HitMix.Resolver.class)).thenReturn(List.of(resolvers));
+        for (HitMix.Resolver resolver : resolvers) {
+            owner.addListener(resolver);
+        }
         return HitMix.resolveEmpOnly(owner, null, mock(ShipAPI.class), new Vector2f(), false, 200f);
     }
 
@@ -83,7 +71,7 @@ class EmpDamageListenerTest {
     }
 
     private MixedHitBlender blender() {
-        return engineListeners.stream().filter(MixedHitBlender.class::isInstance).map(MixedHitBlender.class::cast).findFirst().orElseThrow();
+        return engineListeners.getListeners(MixedHitBlender.class).get(0);
     }
 
     @Test

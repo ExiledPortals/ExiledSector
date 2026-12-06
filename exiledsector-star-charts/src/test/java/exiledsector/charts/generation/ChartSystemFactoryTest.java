@@ -9,13 +9,10 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
-import exiledsector.charts.layout.ChartLayoutGenerator;
 import exiledsector.charts.layout.ChartLayoutRequest;
 import exiledsector.charts.layout.FakeChartLayoutEngine;
 import exiledsector.charts.wormhole.ChartWormholePlacement;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
@@ -70,12 +67,6 @@ class ChartSystemFactoryTest {
         when(star.getLocation()).thenReturn(new Vector2f());
         engine = FakeChartLayoutEngine.install(FakeChartLayoutEngine.doingNothing());
         FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing());
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartLayoutGenerator.resetForTests();
-        ChartContentGenerator.resetForTests();
     }
 
     @Test

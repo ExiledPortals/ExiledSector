@@ -7,26 +7,23 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.run.ChartRun;
-import exiledsector.charts.run.ChartRunActions;
-import exiledsector.charts.run.ChartRunActions.OpenResult;
-import exiledsector.charts.run.ChartRuns;
 import exiledsector.charts.StarChartSettings;
+import exiledsector.charts.run.ChartRun;
+import exiledsector.charts.run.ChartRunActions.OpenResult;
+import exiledsector.charts.run.ChartRunActions;
+import exiledsector.charts.run.ChartRuns;
+import exiledsector.charts.wormhole.WormholeOpenCheck.Blocker;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.ItemStore;
+import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.starchart.StarChartFixtures;
-import exiledsector.charts.wormhole.WormholeOpenCheck.Blocker;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,8 +38,8 @@ import static org.mockito.Mockito.when;
 
 class StarChartOpeningTest {
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaMock;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private SectorAPI sector;
     private ItemStore store;
     private Item chart;
@@ -51,21 +48,11 @@ class StarChartOpeningTest {
     @BeforeEach
     void setUp() throws Exception {
         StarChartFixtures.registerShipped();
-        mockSector = new MockSector();
-        sector = mockSector.sector;
-        when(mockSector.playerFleet().getContainingLocation()).thenReturn(mock(LocationAPI.class));
-        lunaMock = Mockito.mockStatic(LunaSettings.class);
+        sector = game.sector();
+        when(game.playerFleet().getContainingLocation()).thenReturn(mock(LocationAPI.class));
         StarChartSettings.setNoColonyForTests(true);
         store = ItemStore.starCharts();
         chart = store.add(ItemData.rolled(ItemDefinitions.get("star_chart"), 12L, ItemRoll.atTier(4)));
-    }
-
-    @AfterEach
-    void tearDown() {
-        StarChartSettings.setNoColonyForTests(StarChartSettings.DEFAULT_NO_COLONY);
-        lunaMock.close();
-        mockSector.close();
-        StarChartFixtures.clear();
     }
 
     private StarChartOpening.Opener answering(OpenResult result) {
@@ -127,12 +114,11 @@ class StarChartOpeningTest {
     }
 
     private void dockAtColonyWithWorkingGateway() {
-        CampaignUIAPI campaignUi = mock(CampaignUIAPI.class);
+        CampaignUIAPI campaignUi = game.campaignUI();
         InteractionDialogAPI dialog = mock(InteractionDialogAPI.class);
         SectorEntityToken colony = mock(SectorEntityToken.class);
         MarketAPI market = mock(MarketAPI.class);
         Industry gateway = mock(Industry.class);
-        when(sector.getCampaignUI()).thenReturn(campaignUi);
         when(campaignUi.getCurrentInteractionDialog()).thenReturn(dialog);
         when(dialog.getInteractionTarget()).thenReturn(colony);
         when(colony.getMarket()).thenReturn(market);

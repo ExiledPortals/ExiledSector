@@ -4,7 +4,6 @@ import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.charts.anomaly.convoy.SupplyConvoy;
@@ -17,10 +16,11 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.loot.DropType;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -36,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 public class ChartAnomaliesTest {
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     public static final class PlacesNothing implements ContentPlacer {
 
@@ -94,11 +97,6 @@ public class ChartAnomaliesTest {
 
     private static SectorEntityToken entityIn(StarSystemAPI system) {
         return LiveAnomalyRuns.placedIn(mock(SectorEntityToken.class), system);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartAnomalies.resetForTests();
     }
 
     private static ChartAnomalies.Definition definition(String id, int minTier, int maxTier, String requiredMod, Set<String> excludes) {
@@ -273,29 +271,27 @@ public class ChartAnomaliesTest {
         OpensDialog opensFirst = new OpensDialog("first", first);
         OpensDialog opensSecond = new OpensDialog("second", second);
         ChartAnomalies.useForTests(List.of(new PlacesNothing(), opensFirst, opensSecond), List.of());
-        try (MockSector ignored = new MockSector()) {
-            SectorEntityToken outside = entityIn(mock(StarSystemAPI.class));
-            assertNull(ChartAnomalies.dialogFor(outside));
-            SectorEntityToken target = entityIn(liveRunWith("first", "second"));
+        game.sector();
+        SectorEntityToken outside = entityIn(mock(StarSystemAPI.class));
+        assertNull(ChartAnomalies.dialogFor(outside));
+        SectorEntityToken target = entityIn(liveRunWith("first", "second"));
 
-            assertSame(first, ChartAnomalies.dialogFor(target));
-            assertSame(second, ChartAnomalies.dialogAfter(opensFirst, target));
-            assertNull(ChartAnomalies.dialogAfter(opensSecond, target));
-            assertNull(ChartAnomalies.dialogFor(outside));
+        assertSame(first, ChartAnomalies.dialogFor(target));
+        assertSame(second, ChartAnomalies.dialogAfter(opensFirst, target));
+        assertNull(ChartAnomalies.dialogAfter(opensSecond, target));
+        assertNull(ChartAnomalies.dialogFor(outside));
 
-            SectorEntityToken withoutFirst = entityIn(liveRunWith("second"));
-            assertSame(second, ChartAnomalies.dialogFor(withoutFirst));
-            assertNull(ChartAnomalies.dialogAfter(opensFirst, withoutFirst));
-        }
+        SectorEntityToken withoutFirst = entityIn(liveRunWith("second"));
+        assertSame(second, ChartAnomalies.dialogFor(withoutFirst));
+        assertNull(ChartAnomalies.dialogAfter(opensFirst, withoutFirst));
     }
 
     @Test
     void anAnomalyWhoseDialogHookThrowsIsSkipped() {
         InteractionDialogPlugin second = mock(InteractionDialogPlugin.class);
         ChartAnomalies.useForTests(List.of(new OpensDialog("first", null), new OpensDialog("second", second)), List.of());
-        try (MockSector ignored = new MockSector()) {
-            assertSame(second, ChartAnomalies.dialogFor(entityIn(liveRunWith("first", "second"))));
-        }
+        game.sector();
+        assertSame(second, ChartAnomalies.dialogFor(entityIn(liveRunWith("first", "second"))));
     }
 
     @Test
@@ -304,17 +300,16 @@ public class ChartAnomaliesTest {
         CountsChecks working = new CountsChecks("working", false);
         CountsChecks elsewhere = new CountsChecks("elsewhere", false);
         ChartAnomalies.useForTests(List.of(failing, working, elsewhere), List.of());
-        try (MockSector mockSector = new MockSector()) {
-            StarSystemAPI system = liveRunWith("failing", "working");
-            AnomalyRun run = new AnomalyRun(ChartRuns.currentOrNull(), system);
+        game.sector();
+        StarSystemAPI system = liveRunWith("failing", "working");
+        AnomalyRun run = new AnomalyRun(ChartRuns.currentOrNull(), system);
 
-            ChartAnomalies.checkRun(mockSector.sector, run);
-            ChartAnomalies.checkRun(mockSector.sector, run);
+        ChartAnomalies.checkRun(game.sector(), run);
+        ChartAnomalies.checkRun(game.sector(), run);
 
-            assertEquals(2, failing.checks);
-            assertEquals(2, working.checks);
-            assertEquals(0, elsewhere.checks);
-        }
+        assertEquals(2, failing.checks);
+        assertEquals(2, working.checks);
+        assertEquals(0, elsewhere.checks);
     }
 
     @Test

@@ -1,25 +1,22 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.DamageAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class FurorListenerTest {
 
     private static ShipAPI ship(String id, int owner, Map<String, Float> magnitudes) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id(id).owner(owner).dynamic(magnitudes).alive().at(new Vector2f()).build();
+        return TestShip.ship(id).owner(owner).dynamic(magnitudes).build();
     }
 
     private static DamageAPI damage(float amount, float emp) {
@@ -73,7 +70,7 @@ class FurorListenerTest {
         furor.modifyDamageDealt(null, enemy, hit, new Vector2f(), false);
         furor.modifyDamageDealt(null, enemy, hit, new Vector2f(), false);
         assertEquals(15f, furor.furorPercent(), 0.001f);
-        verify(ship.getMutableStats().getEnergyRoFMult()).modifyPercent("exiledSector_furor_furor", 15f);
+        assertEquals(15f, ship.getMutableStats().getEnergyRoFMult().getPercentStatMod("exiledSector_furor_furor").getValue(), 0.001f);
 
         furor.advance(5f);
         assertEquals(10f, furor.furorPercent(), 0.001f);

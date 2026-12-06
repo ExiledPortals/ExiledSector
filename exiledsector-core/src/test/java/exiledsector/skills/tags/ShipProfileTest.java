@@ -1,8 +1,6 @@
 package exiledsector.skills.tags;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ModSpecAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
@@ -14,12 +12,10 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
-import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.MockShips;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -35,12 +31,18 @@ import static org.mockito.Mockito.when;
 
 class ShipProfileTest {
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private static FleetMemberAPI member(HullSize hullSize, ShieldType shieldType, int fighterBays,
                                          ShipVariantAPI variant, boolean flagship) {
-        MockShips.MemberBuilder builder = MockShips.member().hullSize(hullSize).variant(variant);
-        when(builder.hullSpec().getShieldType()).thenReturn(shieldType);
-        when(builder.hullSpec().getFighterBays()).thenReturn(fighterBays);
-        FleetMemberAPI member = builder.build();
+        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
+        when(hullSpec.getHullSize()).thenReturn(hullSize);
+        when(hullSpec.getShieldType()).thenReturn(shieldType);
+        when(hullSpec.getFighterBays()).thenReturn(fighterBays);
+        FleetMemberAPI member = mock(FleetMemberAPI.class);
+        when(member.getHullSpec()).thenReturn(hullSpec);
+        when(member.getVariant()).thenReturn(variant);
         when(member.isFlagship()).thenReturn(flagship);
         return member;
     }
@@ -239,25 +241,17 @@ class ShipProfileTest {
 
     @Test
     void aHullIsScriptedWhenABuiltInHullModOrItsSystemComesFromAMod() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        HullModSpecAPI vanillaMod = mock(HullModSpecAPI.class);
-        HullModSpecAPI moddedMod = mock(HullModSpecAPI.class);
-        when(moddedMod.getSourceMod()).thenReturn(mock(ModSpecAPI.class));
+        game.hullMod("vanilla_mod");
+        when(game.hullMod("modded_mod").getSourceMod()).thenReturn(mock(ModSpecAPI.class));
         ShipSystemSpecAPI moddedSystem = mock(ShipSystemSpecAPI.class);
         when(moddedSystem.getSourceMod()).thenReturn(mock(ModSpecAPI.class));
-        when(settings.getHullModSpec("vanilla_mod")).thenReturn(vanillaMod);
-        when(settings.getHullModSpec("modded_mod")).thenReturn(moddedMod);
-        when(settings.getShipSystemSpec("vanilla_system")).thenReturn(mock(ShipSystemSpecAPI.class));
-        when(settings.getShipSystemSpec("modded_system")).thenReturn(moddedSystem);
+        when(game.settings().getShipSystemSpec("vanilla_system")).thenReturn(mock(ShipSystemSpecAPI.class));
+        when(game.settings().getShipSystemSpec("modded_system")).thenReturn(moddedSystem);
 
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getSettings).thenReturn(settings);
-
-            assertFalse(ShipProfile.scriptedHull(hull(List.of("vanilla_mod"), "vanilla_system")));
-            assertTrue(ShipProfile.scriptedHull(hull(List.of("vanilla_mod", "modded_mod"), "vanilla_system")));
-            assertTrue(ShipProfile.scriptedHull(hull(List.of(), "modded_system")));
-            assertFalse(ShipProfile.scriptedHull(hull(null, null)));
-        }
+        assertFalse(ShipProfile.scriptedHull(hull(List.of("vanilla_mod"), "vanilla_system")));
+        assertTrue(ShipProfile.scriptedHull(hull(List.of("vanilla_mod", "modded_mod"), "vanilla_system")));
+        assertTrue(ShipProfile.scriptedHull(hull(List.of(), "modded_system")));
+        assertFalse(ShipProfile.scriptedHull(hull(null, null)));
     }
 
     private static ShipHullSpecAPI hull(List<String> builtInMods, String systemId) {

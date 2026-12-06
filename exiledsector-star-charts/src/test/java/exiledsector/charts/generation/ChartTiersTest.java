@@ -6,7 +6,6 @@ import exiledsector.charts.loot.ChartLootContext;
 import exiledsector.items.ItemTraits;
 import exiledsector.items.drop.CraftingDrops;
 import exiledsector.loot.DropType;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -15,11 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChartTiersTest {
-
-    @AfterEach
-    void tearDown() {
-        ChartTiers.resetForTests();
-    }
 
     @Test
     void theTierBoundsComeFromTheItemTraitsAndTheTopTierSitsOneAboveTheHighestDrop() {

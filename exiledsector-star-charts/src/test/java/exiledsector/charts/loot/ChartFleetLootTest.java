@@ -6,12 +6,10 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec;
-import exiledsector.MockSector;
 import exiledsector.charts.anomaly.stormfront.StormFront;
 import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.content.ChartContentPlanner;
@@ -36,13 +34,15 @@ import exiledsector.items.crafting.material.StarChartCipher;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.loot.BattleLootRates;
 import exiledsector.loot.DropType;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import exiledsector.loot.FleetLootRules;
 import exiledsector.loot.Loot;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.Mockito;
 
 import java.util.List;
@@ -53,7 +53,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -65,30 +64,20 @@ class ChartFleetLootTest {
     private static final String CORRUPTION = Nanoswarm.CORRUPTION.itemId();
     private static final String REFORGE_CIPHER = StarChartCipher.REFORGE.itemId();
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private SectorAPI sector;
 
     @BeforeEach
     void setUp() throws Exception {
         StarChartFixtures.registerShipped();
         StarChartCipher.registerAll();
-        mockSector = new MockSector();
-        sector = mockSector.sector;
-        MemoryAPI sectorMemory = mock(MemoryAPI.class);
-        when(sectorMemory.contains(anyString())).thenReturn(false);
-        when(sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
+        sector = game.sector();
+        game.intelManager();
         MutableCharacterStatsAPI playerStats = mock(MutableCharacterStatsAPI.class);
         when(playerStats.getLevel()).thenReturn(10);
         when(sector.getPlayerStats()).thenReturn(playerStats);
-        when(sector.getIntelManager()).thenReturn(mock(IntelManagerAPI.class));
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        ChartDropRules.clear();
-        StarChartFixtures.unregisterCraftingItems();
-        StarChartFixtures.clear();
     }
 
     private static JSONObject rule(String source, float chartsPerHundredFleetPoints, int tier) throws Exception {
@@ -124,10 +113,8 @@ class ChartFleetLootTest {
         MemoryAPI fleetMemory = FakeChartContentEngine.memory();
         when(fleet.getMemoryWithoutUpdate()).thenReturn(fleetMemory);
         FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        FleetMemberAPI frigate = mock(FleetMemberAPI.class);
-        when(frigate.getDeploymentPointsCost()).thenReturn(10f);
-        FleetMemberAPI cruiser = mock(FleetMemberAPI.class);
-        when(cruiser.getDeploymentPointsCost()).thenReturn(15f);
+        FleetMemberAPI frigate = TestMember.member().deploymentPoints(10f).build();
+        FleetMemberAPI cruiser = TestMember.member().deploymentPoints(15f).build();
         when(fleetData.getMembersListCopy()).thenReturn(List.of(frigate, cruiser));
         when(fleet.getFleetData()).thenReturn(fleetData);
         when(fleet.getFleetPoints()).thenReturn(30);
@@ -227,8 +214,7 @@ class ChartFleetLootTest {
         MemoryAPI fleetMemory = FakeChartContentEngine.memory();
         when(fleet.getMemoryWithoutUpdate()).thenReturn(fleetMemory);
         FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        FleetMemberAPI drone = mock(FleetMemberAPI.class);
-        when(drone.getDeploymentPointsCost()).thenReturn(deploymentPoints);
+        FleetMemberAPI drone = TestMember.member().deploymentPoints(deploymentPoints).build();
         when(fleetData.getMembersListCopy()).thenReturn(List.of(drone));
         when(fleet.getFleetData()).thenReturn(fleetData);
         when(fleet.getFleetPoints()).thenReturn(200);
@@ -240,28 +226,24 @@ class ChartFleetLootTest {
         ChartDropRules.register(new JSONArray().put(rule("chart_fleet", 1f, 9)));
         ChartLoot.register(new JSONArray().put(new JSONObject().put("id", "fleet_weapons1").put("drop_type", "weapon").put("scope", "fleet")
                 .put("group", "weapons1").put("mode", "random").put("amount", "1")), group -> true);
-        try {
-            storeLiveRun(9);
-            CampaignFleetAPI drones = defenders(40f);
-            SectorEntityToken probe = siteDefendedBy(drones);
-            StarSystemAPI system = chartSystem(probe);
+        storeLiveRun(9);
+        CampaignFleetAPI drones = defenders(40f);
+        SectorEntityToken probe = siteDefendedBy(drones);
+        StarSystemAPI system = chartSystem(probe);
 
-            assertTrue(ChartFleetLedger.adoptDefender(drones, system));
-            assertTrue(ChartFleetLedger.hasLootLedger(drones));
-            assertEquals(40f, probe.getMemoryWithoutUpdate().getFloat(ChartIds.START_DP_MEMORY_KEY));
-            assertEquals(200f, probe.getMemoryWithoutUpdate().getFloat(ChartIds.START_FP_MEMORY_KEY));
-            Mockito.verify(drones).addDropRandom(Mockito.<SalvageEntityGenDataSpec.DropData>argThat(drop -> "weapons1".equals(drop.group)));
-            assertEquals(1, chartCount(rollAlone(sector, drones, 20f, new Random(3L))));
+        assertTrue(ChartFleetLedger.adoptDefender(drones, system));
+        assertTrue(ChartFleetLedger.hasLootLedger(drones));
+        assertEquals(40f, probe.getMemoryWithoutUpdate().getFloat(ChartIds.START_DP_MEMORY_KEY));
+        assertEquals(200f, probe.getMemoryWithoutUpdate().getFloat(ChartIds.START_FP_MEMORY_KEY));
+        Mockito.verify(drones).addDropRandom(Mockito.<SalvageEntityGenDataSpec.DropData>argThat(drop -> "weapons1".equals(drop.group)));
+        assertEquals(1, chartCount(rollAlone(sector, drones, 20f, new Random(3L))));
 
-            MemoryAPI wipedByVanilla = FakeChartContentEngine.memory();
-            when(drones.getMemoryWithoutUpdate()).thenReturn(wipedByVanilla);
-            assertTrue(ChartFleetLedger.adoptDefender(drones, system));
-            Mockito.verify(drones, Mockito.times(1)).addDropRandom(Mockito.any(SalvageEntityGenDataSpec.DropData.class));
-            assertEquals(1, chartCount(rollAlone(sector, drones, 40f, new Random(3L))), "a rematch drops only the half not yet dropped");
-            assertTrue(rollAlone(sector, drones, 40f, new Random(3L)).isEmpty());
-        } finally {
-            ChartLoot.clear();
-        }
+        MemoryAPI wipedByVanilla = FakeChartContentEngine.memory();
+        when(drones.getMemoryWithoutUpdate()).thenReturn(wipedByVanilla);
+        assertTrue(ChartFleetLedger.adoptDefender(drones, system));
+        Mockito.verify(drones, Mockito.times(1)).addDropRandom(Mockito.any(SalvageEntityGenDataSpec.DropData.class));
+        assertEquals(1, chartCount(rollAlone(sector, drones, 40f, new Random(3L))), "a rematch drops only the half not yet dropped");
+        assertTrue(rollAlone(sector, drones, 40f, new Random(3L)).isEmpty());
     }
 
     @Test
@@ -394,40 +376,30 @@ class ChartFleetLootTest {
     void aChartFleetRollsCraftingItemsOnlyFromTheDeploymentPointsItStillOwesSoARebuiltFleetCannotBeFarmed() throws Exception {
         registerCraftingRate("2");
         registerCraftingDrops(craftingDrop(AUGMENTATION, "1", "FALSE"));
-        try {
-            ChartRun run = storeLiveRun(6);
-            CampaignFleetAPI guard = ChartFleetFixtures.chartFleet("guard", RUN_ID, 100f);
+        ChartRun run = storeLiveRun(6);
+        CampaignFleetAPI guard = ChartFleetFixtures.chartFleet("guard", RUN_ID, 100f);
 
-            Loot halfKilled = rollAlone(sector, guard, run, ChartGenContext.none(), 50f, new Random(1L));
-            Loot rebuiltAndKilled = rollAlone(sector, guard, run, ChartGenContext.none(), 100f, new Random(1L));
-            Loot farmedAgain = rollAlone(sector, guard, run, ChartGenContext.none(), 100f, new Random(1L));
+        Loot halfKilled = rollAlone(sector, guard, run, ChartGenContext.none(), 50f, new Random(1L));
+        Loot rebuiltAndKilled = rollAlone(sector, guard, run, ChartGenContext.none(), 100f, new Random(1L));
+        Loot farmedAgain = rollAlone(sector, guard, run, ChartGenContext.none(), 100f, new Random(1L));
 
-            assertEquals(Map.of(AUGMENTATION, 1), halfKilled.materials());
-            assertEquals(Map.of(AUGMENTATION, 1), rebuiltAndKilled.materials());
-            assertTrue(farmedAgain.isEmpty());
-        } finally {
-            BattleLootRates.clear();
-            CraftingDrops.clear();
-        }
+        assertEquals(Map.of(AUGMENTATION, 1), halfKilled.materials());
+        assertEquals(Map.of(AUGMENTATION, 1), rebuiltAndKilled.materials());
+        assertTrue(farmedAgain.isEmpty());
     }
 
     @Test
     void aChartFleetDropsTheRatePerDeploymentPointWhateverTheBattleAndCanDropChartOnlyItems() throws Exception {
         registerCraftingRate("1");
         registerCraftingDrops(craftingDrop(AUGMENTATION, "1", "FALSE"), craftingDrop(REFORGE_CIPHER, "1", "TRUE"));
-        try {
-            ChartRun run = storeLiveRun(8);
-            ChartFleetLoot.Battle hardBattle = new ChartFleetLoot.Battle(200000f, 3f, List.of());
+        ChartRun run = storeLiveRun(8);
+        ChartFleetLoot.Battle hardBattle = new ChartFleetLoot.Battle(200000f, 3f, List.of());
 
-            Map<String, Integer> drops = ChartFleetLoot.roll(sector, ChartFleetFixtures.chartFleet("guard", RUN_ID, 100000f), run,
-                    new ChartLootContext(ChartGenContext.none(), run.tier()), 100000f, hardBattle, new Random(1L)).materials();
+        Map<String, Integer> drops = ChartFleetLoot.roll(sector, ChartFleetFixtures.chartFleet("guard", RUN_ID, 100000f), run,
+                new ChartLootContext(ChartGenContext.none(), run.tier()), 100000f, hardBattle, new Random(1L)).materials();
 
-            assertEquals(1000, total(drops));
-            assertTrue(drops.getOrDefault(REFORGE_CIPHER, 0) > 400, drops.toString());
-        } finally {
-            BattleLootRates.clear();
-            CraftingDrops.clear();
-        }
+        assertEquals(1000, total(drops));
+        assertTrue(drops.getOrDefault(REFORGE_CIPHER, 0) > 400, drops.toString());
     }
 
     @Test
@@ -437,21 +409,15 @@ class ChartFleetLootTest {
         ChartTiers.register(new JSONArray().put(new JSONObject().put("tier", "8").put("crafting_rarity", "1.5")));
         double exponent = Math.pow(3, -CraftingDrops.RARITY_FLATTENING);
         double corruptionShare = Math.pow(0.25, exponent) / (Math.pow(0.25, exponent) + Math.pow(0.75, exponent));
-        try {
-            ChartRun run = storeLiveRun(8);
-            ChartGenContext treasure = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_ITEM_RARITY_PERCENT, 100f)));
+        ChartRun run = storeLiveRun(8);
+        ChartGenContext treasure = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_ITEM_RARITY_PERCENT, 100f)));
 
-            Map<String, Integer> drops = rollAlone(sector, ChartFleetFixtures.chartFleet("guard", RUN_ID, 100000f), run, treasure,
-                    100000f, new Random(1L)).materials();
+        Map<String, Integer> drops = rollAlone(sector, ChartFleetFixtures.chartFleet("guard", RUN_ID, 100000f), run, treasure,
+                100000f, new Random(1L)).materials();
 
-            assertEquals(3f, new ChartLootContext(treasure, 8).craftingRarity(DropType.BASIC_CRAFTING_ITEM), 1e-6f);
-            assertEquals(1000, total(drops));
-            assertEquals(corruptionShare, drops.get(CORRUPTION) / 1000.0, 0.04);
-        } finally {
-            BattleLootRates.clear();
-            CraftingDrops.clear();
-            ChartTiers.resetForTests();
-        }
+        assertEquals(3f, new ChartLootContext(treasure, 8).craftingRarity(DropType.BASIC_CRAFTING_ITEM), 1e-6f);
+        assertEquals(1000, total(drops));
+        assertEquals(corruptionShare, drops.get(CORRUPTION) / 1000.0, 0.04);
     }
 
     @Test

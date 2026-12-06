@@ -13,7 +13,6 @@ import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.anomaly.SectorAnomalyHost;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -65,12 +64,6 @@ class SectorAnomaliesTest {
         public void clearFrom(StarSystemAPI system) {
             cleared.add(system);
         }
-    }
-
-    @AfterEach
-    void tearDown() {
-        SectorAnomalies.resetForTests();
-        StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
     }
 
     @Test

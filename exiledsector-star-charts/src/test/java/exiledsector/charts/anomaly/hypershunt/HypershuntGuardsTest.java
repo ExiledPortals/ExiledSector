@@ -8,17 +8,17 @@ import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropData;
-import exiledsector.MockSector;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.anomaly.VanillaDefenders;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -39,7 +39,8 @@ class HypershuntGuardsTest {
 
     private static final long SEED = 42L;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private FakeChartContentEngine engine;
     private StarSystemAPI system;
     private CustomCampaignEntityAPI hypershunt;
@@ -47,23 +48,14 @@ class HypershuntGuardsTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        MemoryAPI globalMemory = FakeChartContentEngine.memory();
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(globalMemory);
         engine = FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing());
         system = mock(StarSystemAPI.class);
         hypershunt = engine.tagged(mock(CustomCampaignEntityAPI.class));
-        hypershuntMemory = FakeChartContentEngine.memory();
+        hypershuntMemory = new Memory();
         when(hypershunt.getMemoryWithoutUpdate()).thenReturn(hypershuntMemory);
         when(hypershunt.getContainingLocation()).thenReturn(system);
         when(hypershunt.getLocation()).thenReturn(new Vector2f(300f, 400f));
         VanillaDefenders.arm(hypershunt, SEED);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        mockSector.close();
     }
 
     private static ChartRun run(int tier) {

@@ -15,7 +15,6 @@ import exiledsector.modifiers.ModifierCategory;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -35,13 +34,6 @@ class ItemImplicitsTest {
         ItemModifiers.register(csvRows(ItemModifiers.dataPath()));
         ItemDefinitions.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
         ItemImplicits.register(csvRows(ItemImplicits.dataPath()));
-    }
-
-    @AfterEach
-    void clear() {
-        ItemImplicits.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     @Test

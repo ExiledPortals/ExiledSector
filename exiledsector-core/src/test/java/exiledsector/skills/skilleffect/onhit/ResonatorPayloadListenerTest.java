@@ -4,15 +4,14 @@ import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
 import exiledsector.skills.skilleffect.weapon.RiftExplosions;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -39,17 +38,17 @@ class ResonatorPayloadListenerTest {
     private CombatEngineAPI engine;
     private MissileAPI rift;
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     @BeforeEach
     void setUp() {
         rift = mock(MissileAPI.class, RETURNS_DEEP_STUBS);
-        engine = combat.engine();
+        engine = game.engine();
         when(engine.spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any())).thenReturn(rift);
     }
 
     private static ShipAPI ship(int owner, float chancePercent) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).owner(owner).alive().dynamic(ResonatorPayloadListener.CHANCE_PERCENT_KEY, chancePercent).build();
+        return TestShip.ship().owner(owner).dynamic(ResonatorPayloadListener.CHANCE_PERCENT_KEY, chancePercent).build();
     }
 
     private static WeaponSpecAPI spec(float damagePerShot) {
@@ -105,7 +104,7 @@ class ResonatorPayloadListenerTest {
     @Test
     void additionalRiftsLengthenEverySeries() {
         ShipAPI ship = ship(0, 5f);
-        when(ship.getMutableStats().getDynamic().getValue(ResonatorPayloadListener.ADDITIONAL_RIFTS_KEY, 0f)).thenReturn(1f);
+        ship.getMutableStats().getDynamic().getMod(ResonatorPayloadListener.ADDITIONAL_RIFTS_KEY).modifyFlat("test", 1f);
         ResonatorPayloadListener listener = new ResonatorPayloadListener(ship, rolling(0.04f));
 
         listener.modifyDamageDealt(missile(ship, WeaponType.MISSILE, 750f), ship(1, 0f), mock(DamageAPI.class), new Vector2f(), false);

@@ -1,17 +1,14 @@
 package exiledsector.charts.generation;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.ExiledSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
 import exiledsector.skills.npc.level.NpcNodeRange;
 import exiledsector.skills.progression.ShipLevelConfig;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.Random;
 
@@ -25,27 +22,20 @@ class ChartTierLevelsTest {
 
     private static final int OPEN_WORLD_FACTION_CAP = 25;
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @BeforeEach
     void setUp() throws Exception {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
         ChartTiers.register(ChartTables.csvRows(ChartTiers.PATH));
     }
 
-    @AfterEach
-    void tearDown() {
-        lunaSettingsMock.close();
-        ChartTiers.resetForTests();
-    }
-
     private void setMaxLevel(int maxLevel) {
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, ShipLevelConfig.MAX_LEVEL_FIELD_ID)).thenReturn(maxLevel);
+        game.luna().set(ShipLevelConfig.MAX_LEVEL_FIELD_ID, maxLevel);
     }
 
     private void setMaxAllocatedNodes(int maxAllocatedNodes) {
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, ShipLevelConfig.MAX_ALLOCATED_NODES_FIELD_ID))
-                .thenReturn(maxAllocatedNodes);
+        game.luna().set(ShipLevelConfig.MAX_ALLOCATED_NODES_FIELD_ID, maxAllocatedNodes);
     }
 
     private static NpcNodeRange range(MemoryAPI fleetMemory) {

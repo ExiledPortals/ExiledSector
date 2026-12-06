@@ -1,11 +1,8 @@
 package exiledsector.domain;
 
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -17,29 +14,17 @@ class DomainSwitchTest {
 
     private static final String FIELD_ID = "exiledSector_testDomainEnabled";
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private final AtomicInteger switches = new AtomicInteger();
     private final DomainSwitch domainSwitch = new DomainSwitch(FIELD_ID, true, switches::incrementAndGet);
-
-    @BeforeEach
-    void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaSettingsMock.close();
-    }
-
-    private void configure(Boolean value) {
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(Mockito.any(), Mockito.eq(FIELD_ID))).thenReturn(value);
-    }
 
     @Test
     void itStartsAtItsDefaultAndKeepsItWhileTheSettingIsUnset() {
         assertTrue(domainSwitch.on());
 
-        configure(null);
+        game.luna().set(FIELD_ID, null);
         domainSwitch.reload();
 
         assertTrue(domainSwitch.on());
@@ -48,14 +33,14 @@ class DomainSwitchTest {
 
     @Test
     void theCallbackRunsOnlyWhenTheSettingChanges() {
-        configure(false);
+        game.luna().set(FIELD_ID, false);
         domainSwitch.reload();
         domainSwitch.reload();
 
         assertFalse(domainSwitch.on());
         assertEquals(1, switches.get());
 
-        configure(true);
+        game.luna().set(FIELD_ID, true);
         domainSwitch.reload();
 
         assertTrue(domainSwitch.on());

@@ -5,7 +5,6 @@ import exiledsector.ProjectFiles;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -22,11 +21,6 @@ class ChartPrefixRewardsTest {
     private static final int LOW_TIER = 3;
     private static final int MID_TIER = 8;
     private static final int HIGH_TIER = 13;
-
-    @AfterEach
-    void tearDown() {
-        ChartPrefixRewards.resetForTests();
-    }
 
     @Test
     void aPrefixGrantsEachListedRewardAtItsTierGroupValue() throws Exception {

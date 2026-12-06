@@ -1,11 +1,9 @@
 package exiledsector.items;
 
 import exiledsector.i18n.StyledText;
-import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.modifiers.ModifierLine;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -19,12 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ItemRollRangeTest {
 
     private static final Pattern ROLL_RANGE = Pattern.compile(" \\(([^()]+)-([^()]+)\\)");
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-    }
 
     @Test
     void everyShippedRollRangeFollowsTheValueThatRollsAndNeverRepeatsOneNumber() throws Exception {

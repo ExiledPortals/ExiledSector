@@ -1,9 +1,9 @@
 package exiledsector.skills.skilleffect.shipsystem;
 
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
 import exiledsector.skills.skilleffect.ShipDestructionWatch.DestroyedShip;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
@@ -17,13 +17,13 @@ import static org.mockito.Mockito.when;
 class StardustFromNearbyDestructionListenerTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private final FakeStardust stardust = new FakeStardust();
-    private final ShipAPI ship = CombatTestShips.ship().id("gazer").alive().owner(0).at(new Vector2f())
+    private final ShipAPI ship = TestShip.ship("gazer").owner(0)
             .dynamic(StardustFromNearbyDestructionListener.MOTES_KEY, 2f).build();
 
     private static DestroyedShip wreck(Vector2f location, int ownerWhileAlive) {
-        ShipAPI wreck = CombatTestShips.ship().owner(ownerWhileAlive).at(location).build();
+        ShipAPI wreck = TestShip.ship().owner(ownerWhileAlive).at(location).build();
         when(wreck.getCollisionRadius()).thenReturn(120f);
         return new DestroyedShip(wreck, ownerWhileAlive);
     }

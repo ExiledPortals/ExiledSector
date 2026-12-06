@@ -1,7 +1,6 @@
 package exiledsector.items;
 
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -17,12 +16,6 @@ class ItemVolumesTest {
 
     private final Set<String> installed = new HashSet<>();
     private final Set<String> switchedOn = new HashSet<>();
-
-    @AfterEach
-    void tearDown() {
-        ItemVolumes.bind(null);
-        ItemDefinitions.clear();
-    }
 
     private void bindAreas() {
         ItemVolumes.bind(new ItemVolumes.Toggles() {

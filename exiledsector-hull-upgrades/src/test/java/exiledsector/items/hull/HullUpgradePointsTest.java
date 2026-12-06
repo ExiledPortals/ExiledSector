@@ -12,7 +12,6 @@ import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -27,12 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class HullUpgradePointsTest {
 
     private final ItemStore store = new ItemStore();
-
-    @AfterEach
-    void tearDown() {
-        HullUpgradesSetting.setPointsModeForTests(HullUpgradesSetting.PointsMode.REFIT_SCHEMATICS);
-        SalvageSiteDrops.clear();
-    }
 
     private static ShipProfile fit() {
         return ShipProfileFixture.of(HullSize.CRUISER, ShieldType.FRONT).baseArmor(1000f).build();

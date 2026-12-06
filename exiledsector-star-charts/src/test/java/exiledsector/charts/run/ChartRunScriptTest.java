@@ -8,12 +8,12 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.characters.AbilityPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Abilities;
-import exiledsector.MockSector;
 import exiledsector.charts.FakeCampaignUiData;
 import exiledsector.charts.ChartIds;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -33,7 +33,8 @@ class ChartRunScriptTest {
 
     private static final String RUN_ID = "abc";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private SectorAPI sector;
     private StarSystemAPI system;
     private LocationAPI hyperspace;
@@ -45,16 +46,14 @@ class ChartRunScriptTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        sector = mockSector.sector;
+        sector = game.sector();
         system = mock(StarSystemAPI.class);
         hyperspace = mock(LocationAPI.class);
-        playerFleet = mockSector.playerFleet();
+        playerFleet = game.playerFleet();
         transverseJump = mock(AbilityPlugin.class);
         outer = mock(CustomCampaignEntityAPI.class);
-        campaignUi = mock(CampaignUIAPI.class);
+        campaignUi = game.campaignUI();
         when(sector.getHyperspace()).thenReturn(hyperspace);
-        when(sector.getCampaignUI()).thenReturn(campaignUi);
         when(sector.getStarSystem(ChartIds.systemId(RUN_ID))).thenReturn(system);
         when(sector.getStarSystems()).thenReturn(List.of(system));
         when(sector.getEntityById(ChartIds.outerWormholeId(RUN_ID))).thenReturn(outer);
@@ -62,11 +61,6 @@ class ChartRunScriptTest {
         when(playerFleet.getAbility(Abilities.TRANSVERSE_JUMP)).thenReturn(transverseJump);
         when(playerFleet.getContainingLocation()).thenReturn(hyperspace);
         watchdog = new ChartRunScript();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     private ChartRun storeRun(int entries) {
@@ -125,13 +119,13 @@ class ChartRunScriptTest {
     @Test
     void arrivingBurnsTheEntryFuelOnce() {
         ChartRun run = storeRun(2);
-        when(mockSector.cargo().getFuel()).thenReturn(5000f);
+        when(game.cargo().getFuel()).thenReturn(5000f);
         playerIn(system);
 
         watchdog.advance(0.1f);
         watchdog.advance(0.1f);
 
-        verify(mockSector.cargo()).removeFuel(ChartEntryFuel.cost(run));
+        verify(game.cargo()).removeFuel(ChartEntryFuel.cost(run));
     }
 
     @Test

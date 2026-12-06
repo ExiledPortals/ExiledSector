@@ -25,13 +25,6 @@ final class NpcCohesionData {
         NpcFocus.registerPersonalities(rows(NpcFocus.PERSONALITY_PATH));
     }
 
-    static void clear() {
-        NpcNodeTags.clear();
-        NpcSynergies.clear();
-        NpcRoles.clear();
-        NpcFocus.clear();
-    }
-
     static JSONArray rows(String path) throws IOException, JSONException {
         String csv = Files.readString(ProjectFiles.projectRoot().resolve(path), StandardCharsets.UTF_8);
         return CDL.toJSONArray(csv.replace("\r\n", "\n"));

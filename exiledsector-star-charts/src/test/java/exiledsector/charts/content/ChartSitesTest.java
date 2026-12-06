@@ -7,7 +7,6 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.ChartIds;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
@@ -33,12 +32,6 @@ class ChartSitesTest {
                         .put("min_tier", "1").put("max_tier", "15"))
                 .put(new JSONObject().put("id", "derelict").put("kind", "derelict").put("entity", "wreck").put("derelict_type", "SMALL")
                         .put("cost", "1").put("weight", "1")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        ChartPois.resetForTests();
     }
 
     @Test

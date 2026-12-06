@@ -25,7 +25,6 @@ import com.fs.starfarer.api.characters.OfficerDataAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.impl.campaign.enc.StrandedGiveTJScript;
 import com.fs.starfarer.api.impl.campaign.intel.misc.SalvorsTallyIntel;
-import exiledsector.MockSector;
 import exiledsector.charts.FakeCampaignUiData;
 import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.ChartIds;
@@ -34,9 +33,10 @@ import exiledsector.charts.run.ChartRunBound;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.charts.objective.ChartObjectiveIntel;
 import exiledsector.charts.objective.ChartObjectives;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.InOrder;
 import org.mockito.Mockito;
 
@@ -59,7 +59,8 @@ class ChartRunCloserTest {
 
     private static final String RUN_ID = "abc";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private SectorAPI sector;
     private StarSystemAPI system;
     private StarSystemAPI realSystem;
@@ -79,19 +80,18 @@ class ChartRunCloserTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        sector = mockSector.sector;
+        sector = game.sector();
 
         system = mock(StarSystemAPI.class);
         realSystem = mock(StarSystemAPI.class);
         hyperspace = mock(LocationAPI.class);
-        playerFleet = mockSector.playerFleet();
+        playerFleet = game.playerFleet();
         systemFleet = mock(CampaignFleetAPI.class);
         star = mock(PlanetAPI.class);
         inner = mock(CustomCampaignEntityAPI.class);
         outer = mock(CustomCampaignEntityAPI.class);
-        campaignUi = mock(CampaignUIAPI.class);
-        intelManager = mock(IntelManagerAPI.class);
+        campaignUi = game.campaignUI();
+        intelManager = game.intelManager();
         systemIntel = mock(IntelInfoPlugin.class);
         otherIntel = mock(IntelInfoPlugin.class);
         uiData = new FakeCampaignUiData();
@@ -100,9 +100,7 @@ class ChartRunCloserTest {
         when(sector.getStarSystem(ChartIds.systemId(RUN_ID))).thenReturn(system);
         when(sector.getStarSystems()).thenReturn(List.of(realSystem, system));
         when(sector.getHyperspace()).thenReturn(hyperspace);
-        when(sector.getCampaignUI()).thenReturn(campaignUi);
         when(sector.getUIData()).thenReturn(uiData);
-        when(sector.getIntelManager()).thenReturn(intelManager);
         when(sector.hasScript(StrandedGiveTJScript.class)).thenReturn(true);
         when(sector.getMemoryWithoutUpdate()).thenReturn(globalMemory);
         when(sector.getEntityById(ChartIds.outerWormholeId(RUN_ID))).thenReturn(outer);
@@ -125,11 +123,6 @@ class ChartRunCloserTest {
 
         run = new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
         ChartRuns.store(run);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     @Test

@@ -1,24 +1,21 @@
 package exiledsector.effects;
 
 import com.fs.starfarer.api.campaign.FactionAPI;
-import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.comm.IntelInfoPlugin;
-import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.intel.PersonBountyIntel;
-import exiledsector.MockShips;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.anchor.AnchorRows;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;
-import exiledsector.skills.ClearedSkillTreeExtension;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,30 +26,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class DeserterBountyAnchorsTest {
 
     private static final String HEGEMONY_ANCHOR = "wormhole_anchor_hegemony";
     private static final String PIRATE_ANCHOR = "wormhole_anchor_pirate";
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private final List<IntelInfoPlugin> bounties = new ArrayList<>();
-    private SectorAPI sector;
 
     @BeforeEach
     void setUp() throws Exception {
         WormholeAnchorDefinitions.register(new JSONArray()
                 .put(AnchorRows.row(HEGEMONY_ANCHOR, "hegemony", "hegemony_2").put("drop_factions", "hegemony"))
                 .put(AnchorRows.row(PIRATE_ANCHOR, "pirate", "pirate_wormhole_2").put("drop_factions", "pirates")));
-        IntelManagerAPI intelManager = mock(IntelManagerAPI.class);
-        when(intelManager.getIntel(PersonBountyIntel.class)).thenReturn(bounties);
-        sector = mock(SectorAPI.class);
-        when(sector.getIntelManager()).thenReturn(intelManager);
-    }
-
-    @AfterEach
-    void tearDown() {
-        WormholeAnchorDefinitions.clear();
-        ItemDefinitions.clear();
+        when(game.intelManager().getIntel(PersonBountyIntel.class)).thenReturn(bounties);
     }
 
     @Test
@@ -108,7 +97,7 @@ class DeserterBountyAnchorsTest {
     }
 
     private List<ItemData> fight(BattleLoot battle, List<FleetMemberAPI> lostEnemies, List<ItemData> rolledDrops) {
-        DeserterBountyAnchors.recordEngagement(battle, new BattleEngagement(member -> null, 1f, 0f, lostEnemies), sector);
+        DeserterBountyAnchors.recordEngagement(battle, new BattleEngagement(member -> null, 1f, 0f, lostEnemies), game.sector());
         return DeserterBountyAnchors.claim(battle, rolledDrops, definition -> true);
     }
 
@@ -119,7 +108,7 @@ class DeserterBountyAnchorsTest {
     }
 
     private static FleetMemberAPI member(String id) {
-        return MockShips.member(id).build();
+        return TestMember.member(id).build();
     }
 
     private static PersonBountyIntel bounty(PersonBountyIntel.BountyType type, String factionId, FleetMemberAPI flagship) {

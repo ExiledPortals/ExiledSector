@@ -4,13 +4,13 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.combat.StatBonus;
-import exiledsector.MockSector;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.generation.ChartGenContext;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -26,20 +26,15 @@ import static org.mockito.Mockito.when;
 
 class AnomalousDebrisTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private StarSystemAPI system;
     private final List<CampaignFleetAPI> fleets = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         system = mock(StarSystemAPI.class);
         when(system.getFleets()).thenReturn(fleets);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     private AnomalyContentSite site(List<SectorEntityToken> pois) {
@@ -85,7 +80,7 @@ class AnomalousDebrisTest {
         DormantFleets.hide(dormant);
         AnomalousDebrisTerrainPlugin field = new AnomalousDebrisTerrainPlugin();
         field.init(AnomalousDebris.TERRAIN_ID, entity, new AnomalousDebrisTerrainPlugin.Params("run1", "dormant1", 400f, 9L));
-        CampaignFleetAPI player = mockSector.playerFleet();
+        CampaignFleetAPI player = game.playerFleet();
         Vector2f playerAt = new Vector2f(5000f, 0f);
         when(player.getLocation()).thenReturn(playerAt);
         when(player.getContainingLocation()).thenReturn(system);

@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -10,8 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -19,19 +18,16 @@ import static org.mockito.Mockito.when;
 class SlowerShipDamageListenerTest {
 
     private static ShipAPI ship(String id, int owner, float topSpeed) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getId()).thenReturn(id);
-        when(ship.getOwner()).thenReturn(owner);
+        return withTopSpeed(TestShip.ship(id).owner(owner).build(), topSpeed);
+    }
+
+    private static ShipAPI withTopSpeed(ShipAPI ship, float topSpeed) {
         when(ship.getMaxSpeed()).thenReturn(topSpeed);
-        when(ship.getMutableStats().getTimeMult().getModifiedValue()).thenReturn(1f);
-        when(ship.getEngineController().isFlamedOut()).thenReturn(false);
         return ship;
     }
 
     private static SlowerShipDamageListener listener(float topSpeed, float percent) {
-        ShipAPI owner = ship("hunter", 0, topSpeed);
-        when(owner.getMutableStats().getDynamic().getValue(SlowerShipDamageListener.DAMAGE_PERCENT_KEY, 0f)).thenReturn(percent);
-        return new SlowerShipDamageListener(owner);
+        return new SlowerShipDamageListener(withTopSpeed(TestShip.ship("hunter").dynamic(SlowerShipDamageListener.DAMAGE_PERCENT_KEY, percent).build(), topSpeed));
     }
 
     @Test
@@ -49,7 +45,7 @@ class SlowerShipDamageListenerTest {
         ShipAPI flamedOut = ship("flamed out", 1, 200f);
         when(flamedOut.getEngineController().isFlamedOut()).thenReturn(true);
         ShipAPI dilated = ship("dilated", 1, 150f);
-        when(dilated.getMutableStats().getTimeMult().getModifiedValue()).thenReturn(0.5f);
+        dilated.getMutableStats().getTimeMult().setBaseValue(0.5f);
         SlowerShipDamageListener listener = listener(120f, 8f);
 
         DamageAPI flamedOutHit = damage();
@@ -68,8 +64,7 @@ class SlowerShipDamageListenerTest {
     void fasterOrEqualShipsStrikecraftAndAlliesTakeNormalDamage() {
         SlowerShipDamageListener listener = listener(120f, 8f);
         DamageAPI hit = damage();
-        ShipAPI fighter = ship("fighter", 1, 50f);
-        when(fighter.isFighter()).thenReturn(true);
+        ShipAPI fighter = withTopSpeed(TestShip.fighter().id("fighter").enemy().build(), 50f);
 
         assertNull(listener.modifyDamageDealt(null, ship("faster", 1, 150f), hit, new Vector2f(), false));
         assertNull(listener.modifyDamageDealt(null, ship("equal", 1, 120f), hit, new Vector2f(), false));

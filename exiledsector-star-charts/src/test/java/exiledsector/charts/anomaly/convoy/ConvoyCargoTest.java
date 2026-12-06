@@ -3,7 +3,6 @@ package exiledsector.charts.anomaly.convoy;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
 import com.fs.starfarer.api.campaign.FleetAssignment;
@@ -13,14 +12,14 @@ import com.fs.starfarer.api.impl.campaign.CargoPodsEntityPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Entities;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropData;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.loot.ChartLoot;
 import exiledsector.charts.loot.ChartVanillaLoot;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -43,12 +42,6 @@ class ConvoyCargoTest {
                 .put("amount", amount).put("min_tier", minTier);
     }
 
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        ChartLoot.clear();
-    }
-
     @Test
     void eachLostFreighterShareIsDroppedOnceAndTheRestStaysAboardForTheCache() {
         ConvoyState convoy = new ConvoyState(0, List.of(), "dest", 0f, 0f, 0f, 0f, 1L);
@@ -67,15 +60,9 @@ class ConvoyCargoTest {
 
     @Test
     void onlyTheFreightersAndTankersCountTowardsTheCargo() {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-        FleetDataAPI data = mock(FleetDataAPI.class);
-        FleetMemberAPI freighter = mock(FleetMemberAPI.class);
-        FleetMemberAPI guard = mock(FleetMemberAPI.class);
-        when(freighter.isCivilian()).thenReturn(true);
-        when(freighter.getFleetPointCost()).thenReturn(10);
-        when(guard.getFleetPointCost()).thenReturn(5);
-        when(data.getMembersListCopy()).thenReturn(List.of(freighter, guard));
-        when(fleet.getFleetData()).thenReturn(data);
+        FleetMemberAPI freighter = TestMember.member().civilian().fleetPoints(10).build();
+        FleetMemberAPI guard = TestMember.member().fleetPoints(5).build();
+        CampaignFleetAPI fleet = TestFleet.of(freighter, guard);
         when(fleet.getFleetPoints()).thenReturn(15);
 
         assertEquals(10f, ConvoyCargo.freighterPoints(fleet, true), 0.001f);

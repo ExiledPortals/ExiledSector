@@ -1,14 +1,8 @@
 package exiledsector.compat;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.econ.CommoditySpecAPI;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.MockSector;
 import exiledsector.ProjectFiles;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
@@ -16,14 +10,10 @@ import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
-import lunalib.lunaSettings.LunaSettings;
-import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,38 +23,19 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class RandomAssortmentVolumesWithoutRatTest {
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() throws Exception {
-        RandomAssortmentCompat.clearCachedLookups();
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        ModManagerAPI modManager = mock(ModManagerAPI.class);
-        when(settings.getModManager()).thenReturn(modManager);
-        when(modManager.isModEnabled(anyString())).thenReturn(false);
-        when(settings.getCommoditySpec(anyString())).thenAnswer(invocation ->
+        when(game.settings().getCommoditySpec(anyString())).thenAnswer(invocation ->
                 ((String) invocation.getArgument(0)).startsWith("rat_") ? null : mock(CommoditySpecAPI.class));
-        mockSector = new MockSector();
-        MemoryAPI sectorMemory = mock(MemoryAPI.class);
-        when(sectorMemory.getBoolean("$playerCanUseGates")).thenReturn(true);
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        game.memory().set("$playerCanUseGates", true);
 
         RealSkillData.load();
         NodeGates.register(ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(NodeGates.DATA_PATH)));
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        NodeGates.register(new JSONObject("{}"));
-        mockSector.close();
-        lunaSettingsMock.close();
-        RandomAssortmentCompat.clearCachedLookups();
     }
 
     private static List<SkillNode> ratVolumeNodes() {

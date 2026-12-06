@@ -8,14 +8,12 @@ import exiledsector.items.subroutine.ModspecCaches;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.loot.BattleLootRates;
 import exiledsector.loot.Loot;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 import java.util.Random;
@@ -23,7 +21,6 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
 
 class ChartFleetSubroutinesTest {
 
@@ -31,24 +28,15 @@ class ChartFleetSubroutinesTest {
     private static final int TRIALS = 20000;
     private static final float LOOT_DEPLOYMENT_POINTS = 100f;
 
-    private MockedStatic<LunaSettings> lunaSettings;
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @BeforeEach
     void setUp() throws Exception {
-        lunaSettings = Mockito.mockStatic(LunaSettings.class);
-        lunaSettings.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
         JSONArray rows = new JSONArray().put(new JSONObject().put("id", CACHE).put("name", "Test Cache").put("icon", "graphics/icons/cargo/chip1.png")
                 .put("rarity", "20").put("kind", SubroutineKind.MODSPEC_CACHE.id()).put("salvage_chance", "0.5"));
         ItemDefinitions.register(rows);
         ModspecCaches.register(rows);
-    }
-
-    @AfterEach
-    void tearDown() {
-        BattleLootRates.clear();
-        ModspecCaches.clear();
-        ItemDefinitions.clear();
-        lunaSettings.close();
     }
 
     private static void registerCacheRate(String perHundredDeploymentPoints) throws Exception {

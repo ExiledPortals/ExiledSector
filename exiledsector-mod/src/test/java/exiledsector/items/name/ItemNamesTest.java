@@ -17,7 +17,6 @@ import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -72,13 +71,6 @@ class ItemNamesTest {
         return models.isEmpty() ? wordsJson : wordsJson.put("models", new JSONArray(models));
     }
 
-    @AfterEach
-    void tearDown() {
-        ItemNames.clear();
-        ItemModifiers.clear();
-        ItemDefinitions.clear();
-    }
-
     private static ItemName name(String definitionId, long seed, List<RolledLine> effects) {
         ItemDefinition definition = ItemDefinitions.get(definitionId);
         return ItemNames.nameFor(definition, definition.kind(), seed, TestItems.explicits(definition, effects));
@@ -113,14 +105,10 @@ class ItemNamesTest {
         ModifierIdAliases.register(new JSONArray().put(new JSONObject().put("alias", "HULL_MULT_OLD_SECTION").put("id", "HULL_MULT")));
         ItemDefinition definition = ItemDefinitions.get("military_bridge");
 
-        try {
-            ItemName name = ItemNames.render(definition, definition.kind(), TestItems.explicits(definition, List.of(DISSIPATION, SHIELDING)),
-                    new FrozenName("FLUX_DISSIPATION_MULT", "HULL_MULT_OLD_SECTION", null, null));
+        ItemName name = ItemNames.render(definition, definition.kind(), TestItems.explicits(definition, List.of(DISSIPATION, SHIELDING)),
+                new FrozenName("FLUX_DISSIPATION_MULT", "HULL_MULT_OLD_SECTION", null, null));
 
-            assertEquals("Vent-efficient command suite of Fortitude", name.title());
-        } finally {
-            ModifierIdAliases.clear();
-        }
+        assertEquals("Vent-efficient command suite of Fortitude", name.title());
     }
 
     @Test

@@ -10,7 +10,6 @@ import exiledsector.skills.skilleffect.EffectAliases;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,11 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ItemSaveTest {
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-    }
 
     @Test
     void anImmutableModifierKeepsItsSavedLockedFieldName() {
@@ -59,14 +53,10 @@ class ItemSaveTest {
         store.add(military, 1L);
         String xml = TestSaves.withItemAliases().toXML(store).replace("HULL_MULT", "OLD_HULL_MULT");
         EffectAliases.register(new JSONArray().put(new JSONObject().put("alias", "OLD_HULL_MULT").put("effect", "HULL_MULT")));
-        try {
-            Item restored = ((ItemStore) TestSaves.withItemAliases().fromXML(xml)).owned().get(0);
+        Item restored = ((ItemStore) TestSaves.withItemAliases().fromXML(xml)).owned().get(0);
 
-            assertTrue(restored.explicits().stream().noneMatch(modifier -> modifier.modifierId().startsWith("OLD_")), restored.explicits().toString());
-            assertTrue(restored.explicits().stream().flatMap(modifier -> modifier.lines().stream()).noneMatch(line -> line.effectName().startsWith("OLD_")));
-        } finally {
-            EffectAliases.clear();
-        }
+        assertTrue(restored.explicits().stream().noneMatch(modifier -> modifier.modifierId().startsWith("OLD_")), restored.explicits().toString());
+        assertTrue(restored.explicits().stream().flatMap(modifier -> modifier.lines().stream()).noneMatch(line -> line.effectName().startsWith("OLD_")));
     }
 
     @Test
@@ -125,17 +115,13 @@ class ItemSaveTest {
         String rolledXml = TestSaves.withItemAliases().toXML(new RolledLine("HULL_MULT", 5f)).replace("HULL_MULT", "OLD_HULL_MULT");
         String nameXml = TestSaves.withItemAliases().toXML(new FrozenName("HULL_MULT", "HULL_MULT", null, null)).replace("HULL_MULT", "OLD_HULL_MULT");
         EffectAliases.register(new JSONArray().put(new JSONObject().put("alias", "OLD_HULL_MULT").put("effect", "HULL_MULT")));
-        try {
-            RolledLine loadedEffect = (RolledLine) TestSaves.withItemAliases().fromXML(rolledXml);
-            FrozenName loadedName = (FrozenName) TestSaves.withItemAliases().fromXML(nameXml);
+        RolledLine loadedEffect = (RolledLine) TestSaves.withItemAliases().fromXML(rolledXml);
+        FrozenName loadedName = (FrozenName) TestSaves.withItemAliases().fromXML(nameXml);
 
-            assertTrue(rolledXml.contains("OLD_HULL_MULT"), rolledXml);
-            assertEquals(new RolledLine("HULL_MULT", 5f), loadedEffect);
-            assertEquals("HULL_MULT", loadedName.prefixModifierId());
-            assertEquals("HULL_MULT", loadedName.suffixModifierId());
-        } finally {
-            EffectAliases.clear();
-        }
+        assertTrue(rolledXml.contains("OLD_HULL_MULT"), rolledXml);
+        assertEquals(new RolledLine("HULL_MULT", 5f), loadedEffect);
+        assertEquals("HULL_MULT", loadedName.prefixModifierId());
+        assertEquals("HULL_MULT", loadedName.suffixModifierId());
     }
 
     @Test

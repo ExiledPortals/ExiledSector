@@ -1,12 +1,12 @@
 package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.skills.decoration.RingBelt;
 import exiledsector.skills.decoration.Star;
 import exiledsector.skills.layout.Rotation;
 import exiledsector.skills.tags.SkillTags;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -16,8 +16,6 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class SkillTreeFleetMotionTest {
 
@@ -120,11 +118,11 @@ class SkillTreeFleetMotionTest {
     void bigFleetsShowTheFirstEightAndLastTwelveShipsAndNeverFighterWings() {
         List<FleetMemberAPI> members = new ArrayList<>();
         for (int i = 0; i < 30; i++) {
-            FleetMemberAPI member = mock(FleetMemberAPI.class);
-            when(member.isFighterWing()).thenReturn(i == 3);
-            when(member.getId()).thenReturn("ship-" + i);
-            when(member.getHullSpec()).thenReturn(mock(ShipHullSpecAPI.class));
-            members.add(member);
+            TestMember member = TestMember.member("ship-" + i);
+            if (i == 3) {
+                member.fighterWing();
+            }
+            members.add(member.build());
         }
 
         List<String> shownIds = SkillTreeFleetRenderer.shownMembers(members, "ship-0").stream().map(FleetMemberAPI::getId).toList();
@@ -140,10 +138,7 @@ class SkillTreeFleetMotionTest {
     void theShipWhoseTreeIsOpenIsAlwaysAmongTheShownShips() {
         List<FleetMemberAPI> members = new ArrayList<>();
         for (int i = 0; i < 30; i++) {
-            FleetMemberAPI member = mock(FleetMemberAPI.class);
-            when(member.getId()).thenReturn("ship-" + i);
-            when(member.getHullSpec()).thenReturn(mock(ShipHullSpecAPI.class));
-            members.add(member);
+            members.add(TestMember.member("ship-" + i).build());
         }
 
         List<String> shownIds = SkillTreeFleetRenderer.shownMembers(members, "ship-12").stream().map(FleetMemberAPI::getId).toList();

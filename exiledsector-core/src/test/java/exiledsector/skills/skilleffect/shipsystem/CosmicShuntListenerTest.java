@@ -1,15 +1,16 @@
 package exiledsector.skills.skilleffect.shipsystem;
 
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.Random;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class CosmicShuntListenerTest {
@@ -17,9 +18,9 @@ class CosmicShuntListenerTest {
     private static final String MOD_ID = "exiledSector_cosmicShunt_gazer";
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private final FakeStardust stardust = new FakeStardust();
-    private final ShipAPI ship = CombatTestShips.shipWithDeepStats().id("gazer").alive()
+    private final ShipAPI ship = TestShip.ship("gazer")
             .dynamic(CosmicShuntListener.DISSIPATION_PER_MOTE_KEY, 4f).build();
 
     private CosmicShuntListener listener() {
@@ -34,13 +35,13 @@ class CosmicShuntListenerTest {
 
         listener().advance(0.1f);
 
-        verify(ship.getMutableStats().getFluxDissipation()).modifyFlat(MOD_ID, 120f);
+        assertEquals(120f, ship.getMutableStats().getFluxDissipation().getFlatStatMod(MOD_ID).getValue(), 1e-4f);
     }
 
     @Test
     void removesTheDissipationWithoutASwarm() {
         listener().advance(0.1f);
 
-        verify(ship.getMutableStats().getFluxDissipation()).unmodifyFlat(MOD_ID);
+        assertNull(ship.getMutableStats().getFluxDissipation().getFlatStatMod(MOD_ID));
     }
 }

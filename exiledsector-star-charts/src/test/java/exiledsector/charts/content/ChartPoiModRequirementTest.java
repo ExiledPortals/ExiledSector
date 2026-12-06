@@ -1,19 +1,15 @@
 package exiledsector.charts.content;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.content.ChartContentPlan.PlannedPoi;
 import exiledsector.compat.IndustrialEvolutionCompat;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 import java.util.Random;
@@ -21,8 +17,6 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class ChartPoiModRequirementTest {
 
@@ -31,33 +25,21 @@ class ChartPoiModRequirementTest {
     private static final String DERELICT_STATIONS_FIELD_ID = "IndEvo_enable_derelict_stations";
     private static final int HIGHEST_TIER = ChartTiers.HIGHEST_DROP_TIER;
 
-    private MockedStatic<Global> globalMock;
-    private MockedStatic<LunaSettings> lunaMock;
-    private final ModManagerAPI modManager = mock(ModManagerAPI.class);
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @BeforeEach
     void setUp() throws Exception {
         ChartTables.loadShipped();
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getModManager()).thenReturn(modManager);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        lunaMock = Mockito.mockStatic(LunaSettings.class);
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaMock.close();
-        globalMock.close();
-        ChartTiers.resetForTests();
-        ChartPois.resetForTests();
-        ChartFactions.resetForTests();
+        game.settings();
     }
 
     private void configure(boolean indEvoEnabled, Boolean derelicts, Boolean derelictStations) {
-        when(modManager.isModEnabled(IndustrialEvolutionCompat.MOD_ID)).thenReturn(indEvoEnabled);
-        lunaMock.when(() -> LunaSettings.getBoolean(IndustrialEvolutionCompat.MOD_ID, DERELICTS_FIELD_ID)).thenReturn(derelicts);
-        lunaMock.when(() -> LunaSettings.getBoolean(IndustrialEvolutionCompat.MOD_ID, DERELICT_STATIONS_FIELD_ID)).thenReturn(derelictStations);
+        if (indEvoEnabled) {
+            game.enableMods(IndustrialEvolutionCompat.MOD_ID);
+        }
+        game.luna().set(IndustrialEvolutionCompat.MOD_ID, DERELICTS_FIELD_ID, derelicts);
+        game.luna().set(IndustrialEvolutionCompat.MOD_ID, DERELICT_STATIONS_FIELD_ID, derelictStations);
     }
 
     private static ChartPoi arsenal() {
@@ -142,7 +124,7 @@ class ChartPoiModRequirementTest {
 
     @Test
     void theArsenalIsSkippedWhenTheGameSettingsAreMissing() {
-        globalMock.when(Global::getSettings).thenReturn(null);
+        game.global().when(Global::getSettings).thenReturn(null);
 
         assertFalse(eligible());
     }

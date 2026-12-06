@@ -1,8 +1,5 @@
 package exiledsector.items.anchor;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
@@ -13,27 +10,25 @@ import com.fs.starfarer.api.util.Misc;
 import exerelin.campaign.SectorManager;
 import exerelin.utilities.NexConfig;
 import exerelin.utilities.NexFactionConfig;
-import exiledsector.MockSector;
 import exiledsector.ProjectFiles;
 import exiledsector.compat.NexerelinCompat;
 import exiledsector.effects.SkillTreeLootSource;
 import exiledsector.effects.TechMiningItemListener;
 import exiledsector.items.ItemData;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
-import exiledsector.skills.unlock.NodeGates;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -57,7 +52,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class FactionlessAnchorsTest {
 
     private static final String HEGEMONY_ANCHOR = "wormhole_anchor_hegemony";
@@ -65,29 +59,20 @@ class FactionlessAnchorsTest {
     private static final String ENIGMA_ANCHOR = "wormhole_anchor_enigma";
     private static final String SITE = "station_research";
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private final Set<String> existingFactionIds = new HashSet<>(Set.of("hegemony", "luddic_church"));
-    private final ModManagerAPI modManager = mock(ModManagerAPI.class);
     private SectorAPI sector;
 
     @BeforeEach
     void setUp() throws Exception {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
-        MemoryAPI sectorMemory = mock(MemoryAPI.class);
-        when(sectorMemory.getBoolean(JanusDevice.FLAG)).thenReturn(true);
-        mockSector = new MockSector();
-        sector = mockSector.sector;
-        when(sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
+        sector = game.sector();
+        game.memory().set(JanusDevice.FLAG, true);
         when(sector.getFaction(anyString())).thenAnswer(call -> existingFactionIds.contains(call.<String>getArgument(0)) ? mock(FactionAPI.class) : null);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getModManager()).thenReturn(modManager);
-        when(settings.getScriptClassLoader()).thenReturn(FactionlessAnchorsTest.class.getClassLoader());
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        NodeGates.register(new JSONObject("{}"));
+        game.modManager();
 
-        SkillType exitType = new SkillType.Builder("wormhole_exit", "Wormhole Exit", "", SkillTier.WORMHOLE_EXIT).build();
+        SkillType exitType = TestTrees.type("wormhole_exit", "Wormhole Exit", SkillTier.WORMHOLE_EXIT).build();
         for (String exit : List.of("hegemony_2", "kesteven_wormhole1", "enigma_wormhole1")) {
             SkillTree.register(new SkillNode(exit, exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of(exit.split("_")[0])));
         }
@@ -101,14 +86,9 @@ class FactionlessAnchorsTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
-        FactionlessAnchors.clear();
-        NpcFactionVolumes.clear();
-        WormholeAnchorDefinitions.clear();
+    void tearDown() {
         SectorManager.LIVE_FACTION_IDS.clear();
         NexConfig.CONFIGS_BY_FACTION.clear();
-        mockSector.close();
-        lunaSettingsMock.close();
     }
 
     private static JSONObject anchorRow(String id, String volume, String exitNode) throws Exception {
@@ -140,7 +120,7 @@ class FactionlessAnchorsTest {
 
     @Test
     void aPlayableFactionNexerelinHasEliminatedCountsAsGoneButANonPlayableOneNeverDoes() {
-        when(modManager.isModEnabled(NexerelinCompat.MOD_ID)).thenReturn(true);
+        game.enableMods(NexerelinCompat.MOD_ID);
         NexFactionConfig playable = new NexFactionConfig();
         NexFactionConfig unplayable = new NexFactionConfig();
         unplayable.playableFaction = false;
@@ -157,7 +137,7 @@ class FactionlessAnchorsTest {
 
     @Test
     void anUnplayableAuxiliaryDoesNotKeepAnEliminatedFactionsAnchorAlive() throws Exception {
-        when(modManager.isModEnabled(NexerelinCompat.MOD_ID)).thenReturn(true);
+        game.enableMods(NexerelinCompat.MOD_ID);
         existingFactionIds.add("lions_guard");
         NpcFactionVolumes.register(new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}, {\"faction\": \"lions_guard\", \"volume\": \"hegemony\"}]"));
         NexFactionConfig auxiliary = new NexFactionConfig();

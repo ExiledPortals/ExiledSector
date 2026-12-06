@@ -1,6 +1,5 @@
 package exiledsector.charts.anomaly.forge;
 
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.effect.ChartModifier;
@@ -20,14 +19,14 @@ import exiledsector.items.crafting.ForgeResult;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.crafting.material.InfusedFeedstock;
 import exiledsector.items.modifier.ItemModifiers;
-import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashMap;
 import java.util.List;
@@ -48,7 +47,9 @@ class ChartForgeTest {
     private static final String BIOME = "forge_test_biome";
     private static final String BIOME_MODIFIER = "TIMEFLOW_PERCENT_FORGE_TEST_BIOME";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private final Map<String, Integer> storedMaterials = new HashMap<>();
     private final CraftingMaterials materials = CraftingMaterials.storedForTests(storedMaterials);
     private ForgePrograms.Program excise;
@@ -56,7 +57,6 @@ class ChartForgeTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
         ItemModifiers.register(new JSONArray().put(new JSONObject().put("id", BIOME_MODIFIER).put("affix", "prefix").put("scopes", "hull_item")
                 .put("lines", "TIMEFLOW_PERCENT:3:5").put("name", "Chronal")));
         BiomeModifiers.register(new JSONArray().put(new JSONObject().put("modifier", BIOME_MODIFIER).put("biome", BIOME).put("item", "armor_plating")));
@@ -68,16 +68,6 @@ class ChartForgeTest {
                 .put(program("twice_corrupt", "hull_item;subroutine", 10, 0)));
         excise = ForgePrograms.byId("excise");
         biomeInfuse = ForgePrograms.byId("biome_infuse");
-    }
-
-    @AfterEach
-    void tearDown() {
-        ForgePrograms.resetForTests();
-        BiomeModifiers.unregisterAll();
-        ModifierSources.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-        mockSector.close();
     }
 
     private static JSONObject program(String id, String itemTypes, int feedstock, int infusedFeedstockEach) throws Exception {

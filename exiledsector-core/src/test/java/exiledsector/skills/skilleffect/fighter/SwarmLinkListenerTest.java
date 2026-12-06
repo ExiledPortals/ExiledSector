@@ -3,7 +3,7 @@ package exiledsector.skills.skilleffect.fighter;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import exiledsector.skills.skilleffect.CombatQueries;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,11 +29,11 @@ class SwarmLinkListenerTest {
     private final List<ShipAPI> ships = new ArrayList<>();
     private final SwarmLinkCensus census = new SwarmLinkCensus();
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     @BeforeEach
     void setUp() {
-        CombatEngineAPI engine = combat.engine();
+        CombatEngineAPI engine = game.engine();
         when(engine.getShips()).thenAnswer(invocation -> new ArrayList<>(ships));
     }
 

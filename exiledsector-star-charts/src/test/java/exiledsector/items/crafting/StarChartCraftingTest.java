@@ -19,7 +19,6 @@ import exiledsector.items.crafting.material.StarChartCipher;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.starchart.StarChartFixtures;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -97,14 +96,6 @@ class StarChartCraftingTest {
     void setUp() throws Exception {
         StarChartFixtures.registerShipped();
         chart = store.add(ItemData.rolled(ItemDefinitions.get("star_chart"), 8L, ItemRoll.atTier(6)));
-    }
-
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.unregisterCraftingItems();
-        CraftingMaterialFamilies.unregister(survey);
-        CraftingMaterialFamilies.unregister(copier);
-        StarChartFixtures.clear();
     }
 
     private void owns(String itemId, float quantity) {

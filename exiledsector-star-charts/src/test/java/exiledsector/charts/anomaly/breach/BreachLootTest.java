@@ -7,21 +7,22 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.ItemModifiers;
-import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
@@ -42,23 +43,15 @@ class BreachLootTest {
     private static final String BRIDGE = "test_bridge";
     private static final int SEEDS = 2000;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
-        CampaignClockAPI clock = mock(CampaignClockAPI.class);
+        CampaignClockAPI clock = game.clock();
         when(clock.convertToDays(anyFloat())).thenAnswer(invocation -> (float) invocation.getArgument(0) / 10f);
-        when(mockSector.sector.getClock()).thenReturn(clock);
         ItemModifiers.register(new JSONArray().put(modifierRow("T_ARMOR", "ARMOR_PERCENT:4:6")).put(modifierRow("T_VENTS", "VENT_RATE_PERCENT:10:20")));
         ItemDefinitions.register(List.of(definition(BRIDGE, ItemKind.BRIDGE, "T_ARMOR"), definition("test_reactor", ItemKind.REACTOR, "T_VENTS")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-        mockSector.close();
     }
 
     private static JSONObject modifierRow(String id, String lines) throws Exception {
@@ -66,8 +59,7 @@ class BreachLootTest {
     }
 
     private static ItemDefinition definition(String id, ItemKind kind, String prefixId) {
-        return new ItemDefinition(id, kind, id, ItemDefinition.FALLBACK_ICON, 1f, false, "", List.of(new PoolEntry(ItemModifiers.get(prefixId), 1f)),
-                List.of(), "");
+        return TestItemDefinition.definition(id, kind).prefixes(ItemModifiers.get(prefixId)).build();
     }
 
     private static ItemData item(long seed) {
@@ -111,10 +103,8 @@ class BreachLootTest {
     void anomalousFleetsShareOfTheDefeatedDeploymentPointsCountsOnlyTheLatestBattle() {
         CampaignFleetAPI debris = mock(CampaignFleetAPI.class);
         CampaignFleetAPI pirates = mock(CampaignFleetAPI.class);
-        FleetMemberAPI debrisShip = mock(FleetMemberAPI.class);
-        when(debrisShip.getDeploymentPointsCost()).thenReturn(30f);
-        FleetMemberAPI pirateShip = mock(FleetMemberAPI.class);
-        when(pirateShip.getDeploymentPointsCost()).thenReturn(10f);
+        FleetMemberAPI debrisShip = TestMember.member().deploymentPoints(30f).build();
+        FleetMemberAPI pirateShip = TestMember.member().deploymentPoints(10f).build();
         Map<FleetMemberAPI, CampaignFleetAPI> sources = Map.of(debrisShip, debris, pirateShip, pirates);
         BattleEngagement engagement = new BattleEngagement(sources::get, 1f, 40f, List.of(debrisShip, pirateShip));
         BattleLoot first = new BattleLoot(new Random(1L), new Random(2L));
@@ -160,7 +150,7 @@ class BreachLootTest {
         CampaignTerrainAPI terrain = mock(CampaignTerrainAPI.class);
         when(terrain.getPlugin()).thenReturn(breach);
         when(system.getTerrainCopy()).thenReturn(List.of(terrain));
-        CampaignFleetAPI player = mockSector.playerFleet();
+        CampaignFleetAPI player = game.playerFleet();
         Vector2f playerAt = new Vector2f(500f, 0f);
         when(player.getLocation()).thenReturn(playerAt);
         breach.elapse(30f);
@@ -168,7 +158,7 @@ class BreachLootTest {
         int changed = 0;
         for (long seed = 0L; seed < 50L; seed++) {
             ItemData dropped = item(seed);
-            ItemData shaped = SpatialBreach.INSTANCE.shapeDrop(mockSector.sector, dropped, system);
+            ItemData shaped = SpatialBreach.INSTANCE.shapeDrop(game.sector(), dropped, system);
             assertEquals(BreachLoot.warped(dropped), shaped);
             changed += warped(shaped) ? 1 : 0;
         }
@@ -177,7 +167,7 @@ class BreachLootTest {
         playerAt.set(5000f, 0f);
         for (long seed = 0L; seed < 50L; seed++) {
             ItemData dropped = item(seed);
-            assertSame(dropped, SpatialBreach.INSTANCE.shapeDrop(mockSector.sector, dropped, system));
+            assertSame(dropped, SpatialBreach.INSTANCE.shapeDrop(game.sector(), dropped, system));
         }
     }
 }

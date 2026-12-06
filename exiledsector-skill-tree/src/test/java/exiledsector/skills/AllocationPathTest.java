@@ -2,12 +2,10 @@ package exiledsector.skills;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.Arrays;
 import java.util.List;
@@ -21,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class AllocationPathTest {
 
     private static final ShipFacts FRIGATE = ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build();
@@ -47,8 +44,7 @@ class AllocationPathTest {
     }
 
     private static SkillNode wormhole(String id, String pairedNodeId, String... connectedTo) {
-        SkillType type = type(id + "_type", SkillTier.WORMHOLE).build();
-        SkillNode node = new SkillNode(id, type, Arrays.asList(connectedTo), 0f, 0f, new SkillNodeDecoration(null, null, null, null, pairedNodeId));
+        SkillNode node = TestTrees.wormhole(id, type(id + "_type", SkillTier.WORMHOLE).build(), pairedNodeId, connectedTo);
         SkillTree.register(node);
         return node;
     }

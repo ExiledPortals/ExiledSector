@@ -3,10 +3,8 @@ package exiledsector.charts.officer.reward;
 import exiledsector.charts.ChartTables;
 import exiledsector.items.crafting.material.StarChartCipher;
 import exiledsector.items.drop.CraftingDrops;
-import exiledsector.items.starchart.StarChartFixtures;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -23,13 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OfficerRewardTableTest {
-
-    @AfterEach
-    void tearDown() {
-        OfficerRewardTable.clear();
-        CraftingDrops.clear();
-        StarChartFixtures.unregisterCraftingItems();
-    }
 
     private static JSONObject row(String id, String category, String share, String tier) throws Exception {
         return new JSONObject().put("id", id).put("category", category).put("share", share).put("tier", tier);

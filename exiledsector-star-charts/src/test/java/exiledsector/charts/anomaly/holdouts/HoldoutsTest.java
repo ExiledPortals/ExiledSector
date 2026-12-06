@@ -11,7 +11,6 @@ import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.atlas.AtlasUnlocks;
 import exiledsector.charts.atlas.TestAtlasRules;
 import exiledsector.charts.atlas.TestTerritories;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -40,11 +39,6 @@ class HoldoutsTest {
         AtlasRules rules = TestAtlasRules.over(regions).factionWeights(Map.of("pirates", 5f, "hegemony", 3f, "luddic_church", 2f)).build();
         state = new AtlasState(SEED);
         generator = new AtlasGenerator(SEED, rules, AtlasUnlocks.NONE, state);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartTables.resetAnomalies();
     }
 
     private AtlasCell systemIn(String regionId) {

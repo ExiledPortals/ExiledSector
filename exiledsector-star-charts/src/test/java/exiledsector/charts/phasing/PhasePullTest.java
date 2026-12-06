@@ -1,6 +1,5 @@
 package exiledsector.charts.phasing;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
@@ -12,11 +11,12 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MarketConditionSpecAPI;
 import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.Pair;
-import exiledsector.MockSector;
 import exiledsector.charts.StarChartSettings;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -41,7 +41,8 @@ import static org.mockito.Mockito.when;
 
 class PhasePullTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private SettingsAPI settings;
     private MockedStatic<Misc> miscMock;
     private MockedStatic<HypershuntPower> hypershuntMock;
@@ -60,10 +61,8 @@ class PhasePullTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        settings = mock(SettingsAPI.class);
+        settings = game.settings();
         when(settings.getMarketConditionSpec(anyString())).thenReturn(mock(MarketConditionSpecAPI.class));
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
         miscMock = Mockito.mockStatic(Misc.class, Mockito.CALLS_REAL_METHODS);
         miscMock.when(() -> Misc.initConditionMarket(any())).thenAnswer(invocation -> null);
         miscMock.when(() -> Misc.fadeAndExpire(any())).thenAnswer(invocation -> null);
@@ -79,7 +78,7 @@ class PhasePullTest {
         when(market.getMemoryWithoutUpdate()).thenReturn(memory);
         EconomyAPI economy = mock(EconomyAPI.class);
         when(economy.getMarket("home")).thenReturn(market);
-        when(mockSector.sector.getEconomy()).thenReturn(economy);
+        when(game.sector().getEconomy()).thenReturn(economy);
         system = mock(StarSystemAPI.class);
         star = mock(PlanetAPI.class);
         when(star.getRadius()).thenReturn(500f);
@@ -100,7 +99,7 @@ class PhasePullTest {
         MemoryAPI phaseGateMemoryApi = PhaseLockTest.mapMemory(phaseGateMemory);
         when(phaseGate.getMemoryWithoutUpdate()).thenReturn(phaseGateMemoryApi);
         when(system.addCustomEntity(anyString(), anyString(), eq(PhasePull.GATE_TYPE), anyString())).thenAnswer(invocation -> {
-            when(mockSector.sector.getEntityById(PhasePull.gateId(market))).thenReturn(phaseGate);
+            when(game.sector().getEntityById(PhasePull.gateId(market))).thenReturn(phaseGate);
             return phaseGate;
         });
         arrived = mock(PlanetAPI.class);
@@ -112,11 +111,9 @@ class PhasePullTest {
 
     @AfterEach
     void tearDown() {
-        StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
         rulesMock.close();
         hypershuntMock.close();
         miscMock.close();
-        mockSector.close();
     }
 
     private static Pair<String, Integer> deficit(int amount) {
@@ -127,8 +124,8 @@ class PhasePullTest {
 
     @Test
     void thePullPlacesOnePhaseGateAtTheDestinationThatShowsItsProgress() {
-        assertNull(PhasePull.advance(mockSector.sector, gate, 30f));
-        assertNull(PhasePull.advance(mockSector.sector, gate, 30f));
+        assertNull(PhasePull.advance(game.sector(), gate, 30f));
+        assertNull(PhasePull.advance(game.sector(), gate, 30f));
 
         verify(system, times(1)).addCustomEntity(anyString(), anyString(), eq(PhasePull.GATE_TYPE), anyString());
         float orbit = PhaseGateState.jobOrbit(market);
@@ -142,7 +139,7 @@ class PhasePullTest {
 
     @Test
     void startingThePullPlacesThePhaseGateAtOnce() {
-        PhasePull.started(mockSector.sector, market);
+        PhasePull.started(game.sector(), market);
 
         verify(system, times(1)).addCustomEntity(anyString(), anyString(), eq(PhasePull.GATE_TYPE), anyString());
         assertEquals(0f, gatePlugin.progressShare());
@@ -160,7 +157,7 @@ class PhasePullTest {
 
     @Test
     void theGateIsSizedToFitTheIncomingPlanetInsideItsRing() {
-        PhasePull.advance(mockSector.sector, gate, 10f);
+        PhasePull.advance(game.sector(), gate, 10f);
 
         float gateRadius = PhaseGateEntityPlugin.frameRadiusFor(job.radius());
         verify(phaseGate).setRadius(gateRadius);
@@ -184,20 +181,20 @@ class PhasePullTest {
     @Test
     void aWatchedGatePlaysItsArrivalBeforeThePlanetAppears() {
         when(phaseGate.isInCurrentLocation()).thenReturn(true);
-        PhasePull.advance(mockSector.sector, gate, 100f);
+        PhasePull.advance(game.sector(), gate, 100f);
 
-        assertNull(PhasePull.advance(mockSector.sector, gate, 20f));
+        assertNull(PhasePull.advance(game.sector(), gate, 20f));
 
         assertTrue(gatePlugin.isArriving());
         assertTrue(PhaseGateState.hasJob(market));
         assertEquals(1f, gatePlugin.progressShare());
         verify(system, times(0)).addPlanet(anyString(), any(), anyString(), anyString(), anyFloat(), anyFloat(), anyFloat(), anyFloat());
 
-        assertNull(PhasePull.advance(mockSector.sector, gate, 1f));
-        assertSame(arrived, PhasePull.finishArrival(mockSector.sector, phaseGate));
+        assertNull(PhasePull.advance(game.sector(), gate, 1f));
+        assertSame(arrived, PhasePull.finishArrival(game.sector(), phaseGate));
         assertFalse(PhaseGateState.hasJob(market));
         verify(system, times(0)).removeEntity(phaseGate);
-        assertNull(PhasePull.finishArrival(mockSector.sector, phaseGate));
+        assertNull(PhasePull.finishArrival(game.sector(), phaseGate));
         verify(system, times(1)).addPlanet(anyString(), any(), anyString(), anyString(), anyFloat(), anyFloat(), anyFloat(), anyFloat());
     }
 
@@ -218,24 +215,24 @@ class PhasePullTest {
 
     @Test
     void cancellingDropsTheJobAndFadesTheGate() {
-        PhasePull.advance(mockSector.sector, gate, 10f);
+        PhasePull.advance(game.sector(), gate, 10f);
 
-        assertTrue(PhasePull.cancel(mockSector.sector, market));
+        assertTrue(PhasePull.cancel(game.sector(), market));
 
         assertFalse(PhaseGateState.hasJobEntry(market));
         miscMock.verify(() -> Misc.fadeAndExpire(phaseGate));
         verify(market).reapplyIndustries();
         assertNull(PhasePull.statusLine(market));
-        assertFalse(PhasePull.cancel(mockSector.sector, market));
+        assertFalse(PhasePull.cancel(game.sector(), market));
     }
 
     @Test
     void anOldSavesWormholeIsReplacedByThePhaseGate() {
         CustomCampaignEntityAPI legacyWormhole = mock(CustomCampaignEntityAPI.class);
         when(legacyWormhole.getContainingLocation()).thenReturn(system);
-        when(mockSector.sector.getEntityById(PhasePull.LEGACY_WORMHOLE_ID_PREFIX + "home")).thenReturn(legacyWormhole);
+        when(game.sector().getEntityById(PhasePull.LEGACY_WORMHOLE_ID_PREFIX + "home")).thenReturn(legacyWormhole);
 
-        PhasePull.advance(mockSector.sector, gate, 10f);
+        PhasePull.advance(game.sector(), gate, 10f);
 
         verify(system).removeEntity(legacyWormhole);
         verify(system, times(1)).addCustomEntity(anyString(), anyString(), eq(PhasePull.GATE_TYPE), anyString());
@@ -244,7 +241,7 @@ class PhasePullTest {
     @Test
     void aShortageOrMissingPowerPausesThePull() {
         when(gate.getMaxDeficit(any(String[].class))).thenReturn(deficit(3));
-        PhasePull.advance(mockSector.sector, gate, 30f);
+        PhasePull.advance(game.sector(), gate, 30f);
         assertEquals(PhasePull.Pause.SHORTAGE, PhasePull.pauseFor(gate));
         assertEquals(0f, PhaseGateState.jobDays(market));
 
@@ -259,13 +256,13 @@ class PhasePullTest {
     @Test
     void aDisruptedGateOrAMissingGatewayPausesThePull() {
         when(gate.isFunctional()).thenReturn(false);
-        PhasePull.advance(mockSector.sector, gate, 30f);
+        PhasePull.advance(game.sector(), gate, 30f);
         assertEquals(PhasePull.Pause.NOT_FUNCTIONAL, PhasePull.pauseFor(gate));
         assertEquals(0f, PhaseGateState.jobDays(market));
 
         when(gate.isFunctional()).thenReturn(true);
         rulesMock.when(() -> PhaseGateRules.holdsRequiredGateway(any())).thenReturn(false);
-        PhasePull.advance(mockSector.sector, gate, 30f);
+        PhasePull.advance(game.sector(), gate, 30f);
         assertEquals(PhasePull.Pause.NO_GATEWAY, PhasePull.pauseFor(gate));
         assertEquals(0f, PhaseGateState.jobDays(market));
     }
@@ -275,7 +272,7 @@ class PhasePullTest {
         when(market.isPlayerOwned()).thenReturn(false);
         when(market.getFactionId()).thenReturn("hegemony");
 
-        assertNull(PhasePull.advance(mockSector.sector, gate, PhasePull.PULL_DAYS + 1f));
+        assertNull(PhasePull.advance(game.sector(), gate, PhasePull.PULL_DAYS + 1f));
 
         assertEquals(PhasePull.Pause.NOT_PLAYER_OWNED, PhasePull.pauseFor(gate));
         assertEquals(0f, PhaseGateState.jobDays(market));
@@ -285,10 +282,10 @@ class PhasePullTest {
 
     @Test
     void theFullPullReplacesThePhaseGateWithThePlanet() {
-        PhasePull.advance(mockSector.sector, gate, 100f);
+        PhasePull.advance(game.sector(), gate, 100f);
         float orbit = PhaseGateState.jobOrbit(market);
 
-        PlanetAPI placed = PhasePull.advance(mockSector.sector, gate, 20f);
+        PlanetAPI placed = PhasePull.advance(game.sector(), gate, 20f);
 
         assertSame(arrived, placed);
         verify(system).removeEntity(phaseGate);
@@ -300,9 +297,9 @@ class PhasePullTest {
 
     @Test
     void abandoningTheGateDropsTheJobAndThePhaseGate() {
-        PhasePull.advance(mockSector.sector, gate, 10f);
+        PhasePull.advance(game.sector(), gate, 10f);
 
-        PhasePull.abandon(mockSector.sector, market);
+        PhasePull.abandon(game.sector(), market);
 
         assertFalse(PhaseGateState.hasJobEntry(market));
         verify(system).removeEntity(phaseGate);

@@ -1,7 +1,5 @@
 package exiledsector.skills.skilleffect.fighter;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.StatBonus;
@@ -9,10 +7,10 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.MockSector;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.Answers;
 
 import java.util.List;
@@ -25,17 +23,16 @@ import static org.mockito.Mockito.when;
 
 class ConvertedHangarPenaltyTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private MutableShipStatsAPI stats;
     private StatBonus deploymentPointsMod;
     private StatBonus deploymentWaiver;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getModManager()).thenReturn(mock(ModManagerAPI.class));
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        SettingsAPI settings = game.settings();
 
         stats = mock(MutableShipStatsAPI.class, Answers.RETURNS_DEEP_STUBS);
         FighterWingSpecAPI wing = mock(FighterWingSpecAPI.class);
@@ -54,11 +51,6 @@ class ConvertedHangarPenaltyTest {
         when(stats.getDynamic()).thenReturn(dynamic);
         when(dynamic.getMod(Stats.DEPLOYMENT_POINTS_MOD)).thenReturn(deploymentPointsMod);
         when(dynamic.getMod(Stats.CONVERTED_HANGAR_NO_DP_INCREASE)).thenReturn(deploymentWaiver);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     @Test

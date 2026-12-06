@@ -2,7 +2,6 @@ package exiledsector.items.modifier;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -20,11 +19,6 @@ class ModifierIdAliasesTest {
 
     private static final Path ALIASES = Path.of("data/config/exiledSector/modifier_id_aliases.csv");
     private static final Path MODIFIERS = Path.of("data/config/exiledSector/item_modifiers.csv");
-
-    @AfterEach
-    void clear() {
-        ModifierIdAliases.clear();
-    }
 
     private static List<String[]> rows(Path csv) throws IOException {
         List<String> lines = Files.readAllLines(csv, StandardCharsets.UTF_8);

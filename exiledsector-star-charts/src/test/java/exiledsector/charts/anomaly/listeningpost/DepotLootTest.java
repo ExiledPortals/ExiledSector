@@ -1,9 +1,7 @@
 package exiledsector.charts.anomaly.listeningpost;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
@@ -12,10 +10,11 @@ import exiledsector.charts.officer.reward.CarriedItem;
 import exiledsector.charts.officer.reward.RewardKind;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.loot.BattleLootRates;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.HashSet;
@@ -29,31 +28,27 @@ import static org.mockito.Mockito.mock;
 
 class DepotLootTest {
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private static final float EPSILON = 1e-4f;
     private static final ChartGenContext HUNTING_PARTY = ChartGenContext.of(List.of(
             new AppliedEffect(ChartModifier.CHART_LISTENING_POST_HUNTING_PICKETS, 1f),
             new AppliedEffect(ChartModifier.CHART_LISTENING_POST_PICKET_PROTOTYPES, 1f)));
 
-    @AfterEach
-    void tearDown() {
-        BattleLootRates.clear();
-        ChartContentGenerator.resetForTests();
-    }
-
     @Test
     void picketsAndTheGuardDropPrototypesOnlyWithTheHuntingPartyLine() {
-        try (MockSector ignored = new MockSector()) {
-            PostSystem postSystem = new PostSystem();
-            PostSystem.placeIn(postSystem.site(HUNTING_PARTY, new Vector2f(9000f, 0f), 4L),
-                    new ChartRun(PostSystem.RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1));
-            CampaignFleetAPI picket = postSystem.pickets().get(0);
-            CampaignFleetAPI stranger = FakeChartContentEngine.offeringNothing().createFleet(null);
+        game.sector();
+        PostSystem postSystem = new PostSystem();
+        PostSystem.placeIn(postSystem.site(HUNTING_PARTY, new Vector2f(9000f, 0f), 4L),
+                new ChartRun(PostSystem.RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1));
+        CampaignFleetAPI picket = postSystem.pickets().get(0);
+        CampaignFleetAPI stranger = FakeChartContentEngine.offeringNothing().createFleet(null);
 
-            assertTrue(PicketPrototypes.dropsFrom(picket, HUNTING_PARTY));
-            assertFalse(PicketPrototypes.dropsFrom(picket, ChartGenContext.none()));
-            assertFalse(PicketPrototypes.dropsFrom(stranger, HUNTING_PARTY));
-            assertFalse(PicketPrototypes.dropsFrom(mock(CampaignFleetAPI.class), HUNTING_PARTY));
-        }
+        assertTrue(PicketPrototypes.dropsFrom(picket, HUNTING_PARTY));
+        assertFalse(PicketPrototypes.dropsFrom(picket, ChartGenContext.none()));
+        assertFalse(PicketPrototypes.dropsFrom(stranger, HUNTING_PARTY));
+        assertFalse(PicketPrototypes.dropsFrom(mock(CampaignFleetAPI.class), HUNTING_PARTY));
     }
 
     @Test
@@ -87,11 +82,10 @@ class DepotLootTest {
 
     @Test
     void aRunOutsideTheAtlasHasNoOfficerTerritoryToCopy() {
-        try (MockSector mockSector = new MockSector()) {
-            ChartRun run = new ChartRun(PostSystem.RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
+        game.sector();
+        ChartRun run = new ChartRun(PostSystem.RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
 
-            assertTrue(VaultExtras.territoryRewards(mockSector.sector, run).isEmpty());
-            assertTrue(VaultExtras.territoryRewards(mockSector.sector, null).isEmpty());
-        }
+        assertTrue(VaultExtras.territoryRewards(game.sector(), run).isEmpty());
+        assertTrue(VaultExtras.territoryRewards(game.sector(), null).isEmpty());
     }
 }

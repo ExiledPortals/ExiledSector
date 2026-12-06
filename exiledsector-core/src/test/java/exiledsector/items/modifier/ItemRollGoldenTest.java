@@ -10,11 +10,11 @@ import exiledsector.items.ItemKind;
 import exiledsector.items.ItemTraits;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.UnresolvedItem;
 import exiledsector.items.name.ItemNames;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.TierRange;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -48,14 +48,12 @@ class ItemRollGoldenTest {
             PoolEntry.of(ModifierSlot.SUFFIX, "SHIELD_DAMAGE_TAKEN_MULT", -15f, -10f, 1f).withTiers(TierRange.between(1, 4)),
             PoolEntry.of(ModifierSlot.SUFFIX, "HULL_PERCENT", 5f, 10f, 2f));
 
-    private static final ItemDefinition SUBROUTINE = new ItemDefinition("golden_chip", ItemKind.SUBROUTINE, "Chip", ItemDefinition.FALLBACK_ICON, 1f,
-            false, "", PREFIXES, SUFFIXES, "");
-    private static final ItemDefinition HULL_ITEM = new ItemDefinition("golden_plate", ItemKind.ARMOR_PLATING, "Plate", ItemDefinition.FALLBACK_ICON,
-            1f, false, "", PREFIXES, SUFFIXES, "");
-    private static final ItemDefinition UNIQUE = new ItemDefinition("golden_relic", ItemKind.REACTOR, "Relic", ItemDefinition.FALLBACK_ICON, 1f,
-            true, "", PREFIXES.subList(0, 2), SUFFIXES.subList(0, 2), "");
-    private static final ItemDefinition KEEPS_ONE = new ItemDefinition("golden_one_of", ItemKind.BRIDGE, "One Of", ItemDefinition.FALLBACK_ICON, 1f,
-            true, "", PREFIXES, SUFFIXES, "").withMechanic(ItemDefinition.ONE_OF_MECHANIC);
+    private static final ItemDefinition SUBROUTINE = golden("golden_chip", "Chip", PREFIXES, SUFFIXES).kind(ItemKind.SUBROUTINE).build();
+    private static final ItemDefinition HULL_ITEM = golden("golden_plate", "Plate", PREFIXES, SUFFIXES).kind(ItemKind.ARMOR_PLATING).build();
+    private static final ItemDefinition UNIQUE = golden("golden_relic", "Relic", PREFIXES.subList(0, 2), SUFFIXES.subList(0, 2))
+            .kind(ItemKind.REACTOR).unique().build();
+    private static final ItemDefinition KEEPS_ONE = golden("golden_one_of", "One Of", PREFIXES, SUFFIXES).kind(ItemKind.BRIDGE).unique()
+            .mechanic(ItemDefinition.ONE_OF_MECHANIC).build();
     private static final ItemDefinition CHART = chart("golden_chart");
     private static final ItemDefinition CHART_FROM_TIER_FIVE = chart(CHART_WITH_MINIMUM_TIER);
     private static final List<ItemDefinition> DEFINITIONS = List.of(SUBROUTINE, HULL_ITEM, UNIQUE, KEEPS_ONE, CHART, CHART_FROM_TIER_FIVE);
@@ -68,9 +66,12 @@ class ItemRollGoldenTest {
         ItemData roll(ItemDefinition definition, long seed);
     }
 
+    private static TestItemDefinition golden(String definitionId, String name, List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
+        return TestItemDefinition.definition(definitionId).name(name).prefixes(prefixes).suffixes(suffixes);
+    }
+
     private static ItemDefinition chart(String definitionId) {
-        return new ItemDefinition(definitionId, null, "Chart", ItemDefinition.FALLBACK_ICON, 1f, false, "", PREFIXES, SUFFIXES, "",
-                ItemType.STAR_CHART, null, List.of(), ItemDefinition.NO_SOCKET_LIMIT);
+        return golden(definitionId, "Chart", PREFIXES, SUFFIXES).type(ItemType.STAR_CHART).build();
     }
 
     @BeforeEach
@@ -112,14 +113,6 @@ class ItemRollGoldenTest {
         ItemNames.useTypeWords(ItemType.HULL_ITEM, new ItemNames.NameWords(ItemNames.Style.PRODUCT, List.of("Kite", "Lance"),
                 List.of("Works", "Yards"), List.of("A", "B", "C")));
         ItemDefinitions.register(DEFINITIONS);
-    }
-
-    @AfterEach
-    void restore() {
-        ItemTypes.unregister(ItemType.HULL_ITEM);
-        ItemTypes.unregister(ItemType.STAR_CHART);
-        ItemNames.clear();
-        ItemDefinitions.clear();
     }
 
     @Test

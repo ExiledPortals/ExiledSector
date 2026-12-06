@@ -2,16 +2,12 @@ package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
-
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -24,8 +20,7 @@ import static org.mockito.Mockito.when;
 class HardlightFocusListenerTest {
 
     private static ShipAPI ship(float percentPerStep) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id("lumen")
-                .dynamic(Map.of(HardlightFocusListener.DAMAGE_PERCENT_PER_RANGE_KEY, percentPerStep)).alive().at(new Vector2f()).build();
+        return TestShip.ship("lumen").dynamic(HardlightFocusListener.DAMAGE_PERCENT_PER_RANGE_KEY, percentPerStep).build();
     }
 
     private static WeaponAPI beam(WeaponSize size, float baseRange) {

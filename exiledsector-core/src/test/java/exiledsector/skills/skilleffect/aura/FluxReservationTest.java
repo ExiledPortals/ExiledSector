@@ -9,7 +9,6 @@ import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.shipsystem.FragmentSwarms;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,11 +35,6 @@ class FluxReservationTest {
                 .put(row("terrifying_presence", 10f))
                 .put(row("auxiliary_screen", 40f))
                 .put(row("dmod", 50f)));
-    }
-
-    @AfterEach
-    void tearDown() {
-        AuraReservations.clear();
     }
 
     private static JSONObject row(String auraId, float percent) throws Exception {

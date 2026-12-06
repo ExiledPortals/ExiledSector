@@ -8,7 +8,6 @@ import exiledsector.charts.ChartTables;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.i18n.Translation;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -23,11 +22,6 @@ class ChartAnomalyFleetsTest {
     @BeforeEach
     void setUp() throws Exception {
         ChartTables.loadShipped();
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartTiers.resetForTests();
     }
 
     @Test

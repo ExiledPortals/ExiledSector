@@ -23,7 +23,7 @@ class HullModConflictsTest {
     }
 
     private static SkillType.Builder type(String id) {
-        return new SkillType.Builder(id, id, "a.png", SkillTier.NOTABLE);
+        return TestTrees.type(id, id, SkillTier.NOTABLE);
     }
 
     @Test

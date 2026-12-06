@@ -11,7 +11,7 @@ import com.fs.starfarer.api.combat.ShipEngineControllerAPI.ShipEngineAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import exiledsector.skills.skilleffect.DestructionWatchHarness;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,14 +41,14 @@ class HeartlessTest {
     private final List<Object> gridShips = new ArrayList<>();
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     private CombatEngineAPI combatEngine;
 
     @BeforeEach
     void setUp() {
-        combatEngine = combat.engine();
-        combat.shipGridOver(gridShips);
+        combatEngine = game.engine();
+        game.combat().shipGridOver(gridShips);
     }
 
     private static ShipAPI ship(String id, float x, Map<String, Float> dynamicValues) {
@@ -221,7 +221,7 @@ class HeartlessTest {
         Armored heart = heartShip(FROZEN_HEART);
         ShipAPI enemy = other(800f, false);
         gridShips.addAll(List.of(heart.ship(), enemy));
-        DestructionWatchHarness destructionWatch = new DestructionWatchHarness(combat.global(), combatEngine, gridShips);
+        DestructionWatchHarness destructionWatch = new DestructionWatchHarness(game.global(), combatEngine, gridShips);
         new NearbyDestructionHeartless(heart.ship());
 
         destructionWatch.tick();
@@ -239,7 +239,7 @@ class HeartlessTest {
         ShipAPI alreadyDead = other(300f, false);
         destroy(alreadyDead);
         gridShips.addAll(List.of(heart.ship(), fighter, far, alreadyDead));
-        DestructionWatchHarness destructionWatch = new DestructionWatchHarness(combat.global(), combatEngine, gridShips);
+        DestructionWatchHarness destructionWatch = new DestructionWatchHarness(game.global(), combatEngine, gridShips);
         new NearbyDestructionHeartless(heart.ship());
 
         destructionWatch.tick();
@@ -257,7 +257,7 @@ class HeartlessTest {
         ShipAPI module = other(500f, false);
         when(module.getParentStation()).thenReturn(mock(ShipAPI.class));
         gridShips.addAll(List.of(heart.ship(), retreating, module));
-        DestructionWatchHarness destructionWatch = new DestructionWatchHarness(combat.global(), combatEngine, gridShips);
+        DestructionWatchHarness destructionWatch = new DestructionWatchHarness(game.global(), combatEngine, gridShips);
         new NearbyDestructionHeartless(heart.ship());
 
         destructionWatch.tick();
@@ -274,7 +274,7 @@ class HeartlessTest {
         Armored heart = heartShip(FROZEN_HEART);
         ShipAPI enemy = other(800f, false);
         gridShips.addAll(List.of(heart.ship(), enemy));
-        DestructionWatchHarness destructionWatch = new DestructionWatchHarness(combat.global(), combatEngine, gridShips);
+        DestructionWatchHarness destructionWatch = new DestructionWatchHarness(game.global(), combatEngine, gridShips);
         new NearbyDestructionHeartless(heart.ship());
 
         destructionWatch.tick();

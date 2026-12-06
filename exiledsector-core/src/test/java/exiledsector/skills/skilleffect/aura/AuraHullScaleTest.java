@@ -1,23 +1,20 @@
 package exiledsector.skills.skilleffect.aura;
 
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
 
 class AuraHullScaleTest {
 
     private static final float EPSILON = 1e-4f;
 
     private static ShipAPI ship(HullSize hullSize) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS))
+        return TestShip.ship()
                 .dynamic(Map.of(RateOfFireAuraListener.RATE_OF_FIRE_PERCENT_KEY, 6f)).hullSize(hullSize).build();
     }
 

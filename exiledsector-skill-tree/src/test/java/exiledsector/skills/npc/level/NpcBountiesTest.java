@@ -11,11 +11,10 @@ import com.fs.starfarer.api.impl.campaign.intel.PersonBountyIntel;
 import com.fs.starfarer.api.impl.campaign.missions.cb.BaseCustomBounty;
 import com.fs.starfarer.api.impl.campaign.missions.cb.CustomBountyCreator.CustomBountyData;
 import com.fs.starfarer.api.impl.campaign.missions.hub.MissionFleetAutoDespawn;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,19 +45,14 @@ class NpcBountiesTest {
         }
     }
 
-    private MockedStatic<Global> globalMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @BeforeEach
     void setUp() {
         FactoryAPI factory = mock(FactoryAPI.class);
         when(factory.createCargo(anyBoolean())).thenReturn(mock(CargoAPI.class));
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getFactory).thenReturn(factory);
-    }
-
-    @AfterEach
-    void tearDown() {
-        globalMock.close();
+        game.global().when(Global::getFactory).thenReturn(factory);
     }
 
     private static CampaignFleetAPI fleet(List<FleetEventListener> listeners, List<EveryFrameScript> scripts) {

@@ -1,13 +1,12 @@
 package exiledsector.skills;
 
-import exiledsector.MockSector;
 import exiledsector.persistence.ShipSkillDataManager;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -15,17 +14,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static exiledsector.skills.TestTrees.node;
+import static exiledsector.skills.TestTrees.type;
+import static exiledsector.skills.TestTrees.unregistered;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ShipTreeRenamesTest {
 
     private static final SkillItemCost LOBSTERS = new SkillItemCost("lobster", 50f);
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private final Map<String, SkillNode> declaredTree = new LinkedHashMap<>();
     private final Map<String, SkillType> types = new LinkedHashMap<>();
     private SkillType plainType;
@@ -34,13 +37,12 @@ class ShipTreeRenamesTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
-        SkillType rootType = type(new SkillType.Builder("root_type", "Root", "", SkillTier.ROOT));
-        plainType = type(new SkillType.Builder("plain_type", "Plain", "", SkillTier.SMALL));
-        socketType = type(new SkillType.Builder("socket_type", "Socket", "", SkillTier.SOCKET));
-        type(new SkillType.Builder("new_option", "New Option", "", SkillTier.SMALL));
-        type(new SkillType.Builder("other_option", "Other Option", "", SkillTier.SMALL));
-        choiceType = type(new SkillType.Builder("choice_type", "Choice", "", SkillTier.SMALL)
+        SkillType rootType = declareType(type("root_type", "Root", SkillTier.ROOT));
+        plainType = declareType(type("plain_type", "Plain", SkillTier.SMALL));
+        socketType = declareType(type("socket_type", "Socket", SkillTier.SOCKET));
+        declareType(type("new_option", "New Option", SkillTier.SMALL));
+        declareType(type("other_option", "Other Option", SkillTier.SMALL));
+        choiceType = declareType(type("choice_type", "Choice", SkillTier.SMALL)
                 .choiceOptionIds(List.of("other_option", "new_option")));
         declare("root", rootType);
         declare("new_socket", socketType);
@@ -58,13 +60,7 @@ class ShipTreeRenamesTest {
         NodeReplacements.registerTypeRenames(new JSONArray().put(new JSONObject().put("old", "old_option").put("new", "new_option")));
     }
 
-    @AfterEach
-    void tearDown() {
-        NodeReplacements.clear();
-        mockSector.close();
-    }
-
-    private SkillType type(SkillType.Builder builder) {
+    private SkillType declareType(SkillType.Builder builder) {
         SkillType type = builder.build();
         SkillTree.registerType(type);
         types.put(type.getId(), type);
@@ -72,27 +68,21 @@ class ShipTreeRenamesTest {
     }
 
     private void declare(String id, SkillType type) {
-        SkillNode node = new SkillNode(id, type, List.of(), 0f, 0f);
-        SkillTree.register(node);
-        declaredTree.put(id, node);
-    }
-
-    private static SkillNode saved(String id, SkillType type) {
-        return new SkillNode(id, type, List.of(), 0f, 0f);
+        declaredTree.put(id, node(id, type));
     }
 
     private ShipSkillData savedShip() {
         ShipSkillData data = ShipSkillDataManager.get("ship");
         ShipTrees.chooseStartingRoot(data, declaredTree.get("root"));
-        ShipTrees.allocate(data, saved("old_socket", socketType), 3);
+        ShipTrees.allocate(data, unregistered("old_socket", socketType), 3);
         data.socketItem("old_socket", "subroutine-1");
-        ShipTrees.allocate(data, saved("old_armor", plainType), 3);
+        ShipTrees.allocate(data, unregistered("old_armor", plainType), 3);
         ItemCostLedger.recordPaidItemCost(data, "old_armor", LOBSTERS);
         data.addFreeAllocation();
-        ShipTrees.allocate(data, saved("old_free", plainType), 3);
-        ShipTrees.allocate(data, saved("old_paired", plainType), 3);
+        ShipTrees.allocate(data, unregistered("old_free", plainType), 3);
+        ShipTrees.allocate(data, unregistered("old_paired", plainType), 3);
         data.pairGrantedNodeIds().add("old_paired");
-        ShipTrees.selectOption(data, saved("old_choice", choiceType), new SkillType.Builder("old_option", "Old", "", SkillTier.SMALL).build(), 3);
+        ShipTrees.selectOption(data, unregistered("old_choice", choiceType), type("old_option", "Old", SkillTier.SMALL).build(), 3);
         data.dormantNodeIds().add("old_dormant");
         return data;
     }
@@ -133,7 +123,7 @@ class ShipTreeRenamesTest {
     void aReplacedNodeStillDropsWhatWasSocketedInIt() {
         ShipSkillData data = ShipSkillDataManager.get("ship");
         ShipTrees.chooseStartingRoot(data, declaredTree.get("root"));
-        ShipTrees.allocate(data, saved("replaced_socket", socketType), 3);
+        ShipTrees.allocate(data, unregistered("replaced_socket", socketType), 3);
         data.socketItem("replaced_socket", "subroutine-1");
 
         loadSave();
@@ -161,7 +151,7 @@ class ShipTreeRenamesTest {
     @Test
     void aRenameLeavesTheShipAloneWhenItAlreadyHoldsTheNewId() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.allocate(data, saved("old_armor", plainType), 3);
+        ShipTrees.allocate(data, unregistered("old_armor", plainType), 3);
         ShipTrees.allocate(data, declaredTree.get("new_armor"), 3);
 
         assertFalse(ShipTrees.renameNode(data, "old_armor", "new_armor"));

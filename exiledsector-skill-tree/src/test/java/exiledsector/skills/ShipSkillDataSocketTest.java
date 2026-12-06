@@ -3,17 +3,18 @@ package exiledsector.skills;
 import exiledsector.TestSaves;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 import java.util.Map;
 
+import static exiledsector.skills.TestTrees.node;
+import static exiledsector.skills.TestTrees.type;
+import static exiledsector.skills.TestTrees.unregistered;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ShipSkillDataSocketTest {
 
     private SkillNode root;
@@ -21,15 +22,8 @@ class ShipSkillDataSocketTest {
 
     @BeforeEach
     void setUp() {
-        root = node("root", SkillTier.ROOT, List.of());
-        socket = node("socket", SkillTier.SOCKET, List.of("root"));
-        SkillTree.register(root);
-        SkillTree.register(socket);
-    }
-
-    private static SkillNode node(String id, SkillTier tier, List<String> connected) {
-        SkillType type = new SkillType.Builder(id + "_type", id, "", tier).build();
-        return new SkillNode(id, type, connected, 0f, 0f);
+        root = node("root", SkillTier.ROOT);
+        socket = node("socket", SkillTier.SOCKET, "root");
     }
 
     private ShipSkillData socketed() {
@@ -111,7 +105,7 @@ class ShipSkillDataSocketTest {
     @Test
     void aNodeThatStopsBeingASocketLetsGoOfItsItem() {
         ShipSkillData data = socketed();
-        SkillNode retyped = node("socket", SkillTier.SMALL, List.of("root"));
+        SkillNode retyped = unregistered("socket", type("socket_type", SkillTier.SMALL).build(), "root");
 
         ShipTrees.forgetUnknownNodes(data, Map.of("root", root, "socket", retyped), Map.of());
 

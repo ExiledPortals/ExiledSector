@@ -5,7 +5,6 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.MockSector;
 import exiledsector.effects.SkillTreeLootSource;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
@@ -15,24 +14,22 @@ import exiledsector.items.ItemType;
 import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.items.drop.NpcItems;
 import exiledsector.skills.AnchorLinks;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.tags.SkillTags;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
-import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.HashMap;
@@ -49,41 +46,33 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class AnchorJanusGateTest {
 
     private static final String HEGEMONY_ANCHOR = "wormhole_anchor_hegemony";
     private static final String BEACON = "wormhole_anchor_exotech";
     private static final String OMEGA_ANCHOR = "wormhole_anchor_omega";
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private final Map<String, Item> itemsById = new HashMap<>();
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private MockSector mockSector;
     private MemoryAPI sectorMemory;
-    private Boolean allowBeforeJanus;
     private SkillNode root;
     private SkillNode socket;
 
     @BeforeEach
     void setUp() throws Exception {
-        allowBeforeJanus = null;
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), Mockito.eq(AnchorJanusGate.ALLOW_BEFORE_JANUS_FIELD_ID)))
-                .thenAnswer(invocation -> allowBeforeJanus);
         sectorMemory = mock(MemoryAPI.class);
-        mockSector = new MockSector();
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
+        when(game.sector().getMemoryWithoutUpdate()).thenReturn(sectorMemory);
 
-        SkillType exitType = new SkillType.Builder("wormhole_exit", "Wormhole Exit", "", SkillTier.WORMHOLE_EXIT).build();
-        SkillType sectionKind = new SkillType.Builder("socket", "Socket", "", SkillTier.SOCKET).build();
-        root = new SkillNode("root", new SkillType.Builder("root_type", "Root", "", SkillTier.ROOT).build(), List.of(), 0f, 0f);
+        SkillType exitType = TestTrees.type("wormhole_exit", "Wormhole Exit", SkillTier.WORMHOLE_EXIT).build();
+        SkillType sectionKind = TestTrees.type("socket", "Socket", SkillTier.SOCKET).build();
+        root = TestTrees.unregistered("root", TestTrees.type("root_type", "Root", SkillTier.ROOT).build());
         socket = new SkillNode("socket", sectionKind, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
         for (SkillNode node : List.of(root, socket,
                 new SkillNode("hegemony_2", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("hegemony")),
@@ -111,15 +100,6 @@ class AnchorJanusGateTest {
                 return 0;
             }
         });
-    }
-
-    @AfterEach
-    void tearDown() {
-        AnchorLinks.install(null);
-        NpcFactionVolumes.clear();
-        WormholeAnchorDefinitions.clear();
-        mockSector.close();
-        lunaSettingsMock.close();
     }
 
     private void janusObtained(boolean obtained) {
@@ -158,7 +138,7 @@ class AnchorJanusGateTest {
         assertTrue(AnchorJanusGate.open(sector));
 
         janusObtained(false);
-        allowBeforeJanus = true;
+        game.luna().set(AnchorJanusGate.ALLOW_BEFORE_JANUS_FIELD_ID, true);
         assertTrue(AnchorJanusGate.open(sector));
     }
 

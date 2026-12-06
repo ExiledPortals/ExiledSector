@@ -2,12 +2,9 @@ package exiledsector.skills;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.layout.TreeTopology;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -16,12 +13,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static exiledsector.skills.TestTrees.type;
+import static exiledsector.skills.TestTrees.unregistered;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class WormholeAnchorLinksTest {
 
     private static final String ANCHOR = "anchor_1";
@@ -70,14 +68,8 @@ class WormholeAnchorLinksTest {
         });
     }
 
-    @AfterEach
-    void tearDown() {
-        AnchorLinks.install(null);
-    }
-
     private static SkillNode node(String id, SkillTier tier, String volume, String... connectedTo) {
-        SkillType type = new SkillType.Builder(id + "_type", id, "a.png", tier).effects(List.of()).build();
-        return new SkillNode(id, type, List.of(connectedTo), 0f, 0f, SkillNodeDecoration.NONE, List.of(volume));
+        return unregistered(id, type(id + "_type", id, tier).build(), List.of(volume), connectedTo);
     }
 
     private ShipSkillData shipWithSocket() {

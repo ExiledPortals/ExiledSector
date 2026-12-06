@@ -1,6 +1,5 @@
 package exiledsector.charts.phasing;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.PlanetSpecAPI;
@@ -13,10 +12,11 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MarketConditionSpecAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Conditions;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.MockSector;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -40,7 +40,8 @@ class PhasedPlanetPlacementTest {
     static final List<String> KNOWN_CONDITIONS = List.of("cold", "ore_moderate", PhasedPlanetTraits.PHASE_DISPLACED_CONDITION_ID,
             "exiledSector_time_slipped_crust");
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private MockedStatic<Misc> miscMock;
     private StarSystemAPI system;
     private SectorEntityToken star;
@@ -52,12 +53,10 @@ class PhasedPlanetPlacementTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         for (String conditionId : KNOWN_CONDITIONS) {
             when(settings.getMarketConditionSpec(conditionId)).thenReturn(mock(MarketConditionSpecAPI.class));
         }
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
         miscMock = Mockito.mockStatic(Misc.class, Mockito.CALLS_REAL_METHODS);
         miscMock.when(() -> Misc.initConditionMarket(any())).thenAnswer(invocation -> null);
 
@@ -79,7 +78,6 @@ class PhasedPlanetPlacementTest {
     @AfterEach
     void tearDown() {
         miscMock.close();
-        mockSector.close();
     }
 
     private static PhasedPlanetRecord record(String texture) {
@@ -90,7 +88,7 @@ class PhasedPlanetPlacementTest {
 
     @Test
     void thePlanetArrivesAtTheChosenOrbitWithItsConditionsAndTraits() {
-        PlanetAPI placed = PhasedPlanetPlacement.place(mockSector.sector, system, star, record(null), 4000f, 90f);
+        PlanetAPI placed = PhasedPlanetPlacement.place(game.sector(), system, star, record(null), 4000f, 90f);
 
         assertSame(planet, placed);
         verify(system).addPlanet("exiledSector_phased_run1", star, "Charted Space III", "frozen", 90f, 140f, 4000f,
@@ -116,7 +114,7 @@ class PhasedPlanetPlacementTest {
         when(market.getMemoryWithoutUpdate()).thenReturn(marketMemory);
         when(market.hasCondition(Conditions.RUINS_WIDESPREAD)).thenReturn(true);
 
-        PhasedPlanetPlacement.place(mockSector.sector, system, star, record(null), 4000f, 0f);
+        PhasedPlanetPlacement.place(game.sector(), system, star, record(null), 4000f, 0f);
 
         verify(marketMemory).set(PhasedPlanetPlacement.RUINS_EXPLORED_MEMORY_KEY, true);
     }
@@ -126,14 +124,14 @@ class PhasedPlanetPlacementTest {
         MemoryAPI marketMemory = mock(MemoryAPI.class);
         when(market.getMemoryWithoutUpdate()).thenReturn(marketMemory);
 
-        PhasedPlanetPlacement.place(mockSector.sector, system, star, record(null), 4000f, 0f);
+        PhasedPlanetPlacement.place(game.sector(), system, star, record(null), 4000f, 0f);
 
         verify(marketMemory, never()).set(eq(PhasedPlanetPlacement.RUINS_EXPLORED_MEMORY_KEY), any());
     }
 
     @Test
     void aRecordedTextureReplacesTheTypesOwn() {
-        PhasedPlanetPlacement.place(mockSector.sector, system, star, record("graphics/planets/unknown_skies.jpg"), 4000f, 0f);
+        PhasedPlanetPlacement.place(game.sector(), system, star, record("graphics/planets/unknown_skies.jpg"), 4000f, 0f);
 
         verify(planetSpec).setTexture("graphics/planets/unknown_skies.jpg");
         verify(planet).applySpecChanges();
@@ -141,7 +139,7 @@ class PhasedPlanetPlacementTest {
 
     @Test
     void theTypesOwnTextureIsLeftAlone() {
-        PhasedPlanetPlacement.place(mockSector.sector, system, star, record("graphics/planets/barren01.jpg"), 4000f, 0f);
+        PhasedPlanetPlacement.place(game.sector(), system, star, record("graphics/planets/barren01.jpg"), 4000f, 0f);
 
         verify(planetSpec, never()).setTexture(anyString());
         verify(planet, never()).applySpecChanges();
@@ -149,10 +147,10 @@ class PhasedPlanetPlacementTest {
 
     @Test
     void aTakenPlanetIdGetsASuffix() {
-        when(mockSector.sector.getEntityById("exiledSector_phased_run1")).thenReturn(mock(PlanetAPI.class));
+        when(game.sector().getEntityById("exiledSector_phased_run1")).thenReturn(mock(PlanetAPI.class));
 
-        assertEquals("exiledSector_phased_run1_2", PhasedPlanetPlacement.uniquePlanetId(mockSector.sector, record(null)));
-        PhasedPlanetPlacement.place(mockSector.sector, system, star, record(null), 4000f, 0f);
+        assertEquals("exiledSector_phased_run1_2", PhasedPlanetPlacement.uniquePlanetId(game.sector(), record(null)));
+        PhasedPlanetPlacement.place(game.sector(), system, star, record(null), 4000f, 0f);
         verify(system).addPlanet(eq("exiledSector_phased_run1_2"), any(), anyString(), anyString(), anyFloat(), anyFloat(), anyFloat(),
                 anyFloat());
     }

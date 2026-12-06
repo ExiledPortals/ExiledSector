@@ -6,8 +6,8 @@ import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
 class ProjectileEchoListenerTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
     private CombatEntityAPI echo;
     private ShipAPI ship;
@@ -39,10 +39,10 @@ class ProjectileEchoListenerTest {
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
+        engine = game.engine();
         echo = mock(CombatEntityAPI.class);
         when(engine.spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any())).thenReturn(echo);
-        ship = CombatTestShips.ship().owner(0).alive().dynamic(ProjectileEchoListener.CHANCE_KEY, 100f).build();
+        ship = TestShip.ship().owner(0).dynamic(ProjectileEchoListener.CHANCE_KEY, 100f).build();
         when(ship.getVelocity()).thenReturn(new Vector2f());
         enemy = mock(ShipAPI.class);
         when(enemy.getOwner()).thenReturn(1);

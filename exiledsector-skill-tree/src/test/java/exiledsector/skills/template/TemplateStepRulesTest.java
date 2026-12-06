@@ -1,7 +1,6 @@
 package exiledsector.skills.template;
 
 import exiledsector.skills.AllocationCheck;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillItemCost;
@@ -11,17 +10,16 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 import java.util.ArrayList;
 import java.util.function.BiFunction;
 
+import static exiledsector.skills.TestTrees.node;
 import static exiledsector.skills.TestTrees.registered;
 import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class TemplateStepRulesTest {
 
     private static final BiFunction<SkillNode, SkillType, AllocationCheck.Verdict> ALLOWED = (node, option) -> AllocationCheck.Verdict.GRANTED;
@@ -30,20 +28,14 @@ class TemplateStepRulesTest {
 
     @BeforeEach
     void setUp() {
-        SkillNode root = node("root", type("root", SkillTier.ROOT).build());
-        node("armor", type("armor_type", SkillTier.SMALL).build());
-        node("lobster", type("lobster_type", SkillTier.SMALL).itemCost(new SkillItemCost("lobster", 1000f)).build());
+        SkillNode root = node("root", type("root", SkillTier.ROOT).build(), "root");
+        node("armor", type("armor_type", SkillTier.SMALL).build(), "root");
+        node("lobster", type("lobster_type", SkillTier.SMALL).itemCost(new SkillItemCost("lobster", 1000f)).build(), "root");
         registered(type("hull", SkillTier.SMALL).build());
         registered(type("pricey", SkillTier.SMALL).itemCost(new SkillItemCost("alpha_core", 1f)).build());
-        node("slot", type("slot_type", SkillTier.SMALL).choiceOptionIds(List.of("hull", "pricey")).build());
+        node("slot", type("slot_type", SkillTier.SMALL).choiceOptionIds(List.of("hull", "pricey")).build(), "root");
         data = new ShipSkillData();
         ShipTrees.chooseStartingRoot(data, root);
-    }
-
-    private static SkillNode node(String id, SkillType type) {
-        SkillNode node = new SkillNode(id, type, List.of("root"), 0f, 0f);
-        SkillTree.register(node);
-        return node;
     }
 
     private StepVerdict verdict(String nodeId, String option) {

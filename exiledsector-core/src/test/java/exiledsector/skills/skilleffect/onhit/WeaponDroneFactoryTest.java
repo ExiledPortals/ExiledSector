@@ -16,8 +16,8 @@ import com.fs.starfarer.api.loading.MissileSpecAPI;
 import com.fs.starfarer.api.loading.ProjectileSpecAPI;
 import com.fs.starfarer.api.loading.ProjectileWeaponSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
 import exiledsector.skills.skilleffect.CsvIdList;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,7 +46,7 @@ import static org.mockito.Mockito.when;
 class WeaponDroneFactoryTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private MockedStatic<WeaponDroneStats> stats;
     private SettingsAPI settings;
     private CombatEngineAPI engine;
@@ -60,11 +60,11 @@ class WeaponDroneFactoryTest {
     @BeforeEach
     void setUp() {
         settings = mock(SettingsAPI.class);
-        engine = combat.engine();
-        combat.global().when(Global::getSettings).thenReturn(settings);
+        engine = game.engine();
+        game.global().when(Global::getSettings).thenReturn(settings);
         FactoryAPI factory = mock(FactoryAPI.class);
         when(factory.createPerson()).thenReturn(mock(PersonAPI.class, Answers.RETURNS_DEEP_STUBS));
-        combat.global().when(Global::getFactory).thenReturn(factory);
+        game.global().when(Global::getFactory).thenReturn(factory);
         stats = Mockito.mockStatic(WeaponDroneStats.class);
 
         ShipHullSpecAPI hull = mock(ShipHullSpecAPI.class);

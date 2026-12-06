@@ -1,7 +1,6 @@
 package exiledsector.charts.anomaly.relay;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
@@ -27,18 +26,16 @@ import exiledsector.charts.officer.scar.Scars;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.crafting.material.StarChartCipher;
 import exiledsector.items.drop.CraftingDrops;
-import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.PoolEntry;
-import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootMultipliers;
 import exiledsector.modifiers.ModifierSlot;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestFleet;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -73,16 +70,6 @@ class RelayChoicesTest {
         StarChartCipher.registerAll();
         CraftingDrops.register(ChartTables.csvRows(CraftingDrops.DATA_PATH));
         ScarTable.register(ChartTables.csvRows(SCARS_PATH));
-    }
-
-    @AfterEach
-    void tearDown() {
-        OfficerRewardTable.clear();
-        CraftingDrops.clear();
-        ScarTable.clear();
-        StarChartFixtures.unregisterCraftingItems();
-        ModifierSources.clear();
-        ItemDefinitions.clear();
     }
 
     private static RewardContext context() {
@@ -211,18 +198,14 @@ class RelayChoicesTest {
     @Test
     void pickingAChoiceScarsTheBossFlagshipAndAgainForEachPickOfTheSameScar() {
         ChartRun run = wokenRun("run1", RelayKind.NAV_BUOY, RelayKind.COMM_RELAY);
-        MemoryAPI bossMemory = RelayFixtures.memory();
         FleetMemberAPI flagship = mock(FleetMemberAPI.class);
         ShipVariantAPI flagshipVariant = mock(ShipVariantAPI.class);
         when(flagship.getId()).thenReturn("boss-flagship");
         when(flagship.getVariant()).thenReturn(flagshipVariant);
         when(flagshipVariant.getSource()).thenReturn(VariantSource.REFIT);
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(fleetData.getMembersListCopy()).thenReturn(List.of(flagship));
-        CampaignFleetAPI boss = mock(CampaignFleetAPI.class);
+        CampaignFleetAPI boss = TestFleet.of(flagship);
+        MemoryAPI bossMemory = boss.getMemoryWithoutUpdate();
         when(boss.getId()).thenReturn("boss");
-        when(boss.getMemoryWithoutUpdate()).thenReturn(bossMemory);
-        when(boss.getFleetData()).thenReturn(fleetData);
         when(boss.getFlagship()).thenReturn(flagship);
         StarSystemAPI system = mock(StarSystemAPI.class);
         when(system.getFleets()).thenReturn(List.of(boss));
@@ -244,8 +227,8 @@ class RelayChoicesTest {
 
     @Test
     void theBossDropsAnItemOfEachPickedGroupAsAnOfficerRewardOfThatGroupDrops() {
-        ItemDefinitions.register(List.of(new ItemDefinition(BRIDGE, ItemKind.BRIDGE, BRIDGE, ItemDefinition.FALLBACK_ICON, 1f, false, "",
-                List.of(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f)), List.of(), "")));
+        ItemDefinitions.register(List.of(TestItemDefinition.definition(BRIDGE, ItemKind.BRIDGE)
+                .prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f)).build()));
         ChartRun run = wokenRun("run1");
         List<RelayChoice> picks = List.of(new RelayChoice(RewardGroup.LOW_CRAFTING, "kited"), new RelayChoice(RewardGroup.FEEDSTOCK, "rammed"),
                 new RelayChoice(RewardGroup.HULL_ITEM, "overloaded"));

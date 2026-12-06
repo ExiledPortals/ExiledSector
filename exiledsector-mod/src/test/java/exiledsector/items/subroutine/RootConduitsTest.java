@@ -1,7 +1,6 @@
 package exiledsector.items.subroutine;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.MockSector;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
@@ -17,10 +16,11 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +33,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RootConduitsTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private SkillNode root;
     private SkillNode socket;
     private SkillNode shortcut;
@@ -41,8 +43,6 @@ class RootConduitsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
-        SkillTree.clear();
         SkillTree.registerType(new SkillType.Builder("root_type", "Root", "a.png", SkillTier.ROOT).build());
         SkillTree.registerType(new SkillType.Builder("small_type", "Small", "a.png", SkillTier.SMALL).build());
         SkillTree.registerType(new SkillType.Builder("socket_type", "Socket", "a.png", SkillTier.SOCKET).build());
@@ -56,13 +56,6 @@ class RootConduitsTest {
         shortcut = node("shortcut", "small_type", List.of(root.getId()));
         socket = node("socket", "socket_type", List.of(previous, shortcut.getId()));
         ItemDefinitions.register(new JSONArray().put(ItemFixtures.subroutineRow("conduit", SubroutineKind.ROOT_CONDUIT)));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-        SkillTree.clear();
-        mockSector.close();
     }
 
     private static SkillNode node(String id, String typeId, List<String> connections) {

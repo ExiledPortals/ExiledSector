@@ -5,11 +5,9 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.drop.ItemChances;
-import exiledsector.items.drop.NpcItems;
 import exiledsector.items.drop.SalvageSiteDrops;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,13 +35,6 @@ class SubroutineKindPoolsTest {
                         .put("source", "faction:pirates"))
                 .put(HullItemRows.row("plate", "armor_plating", "HULL_MULT:4:6")));
         SalvageSiteDrops.register(new JSONArray().put(new JSONObject().put("site", "derelict").put("chances", "1;1;1").put("hullItemUniqueChance", "0")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        SalvageSiteDrops.clear();
-        ItemDefinitions.clear();
-        NpcItems.clearCache();
     }
 
     @Test

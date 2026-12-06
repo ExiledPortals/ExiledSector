@@ -1,34 +1,26 @@
 package exiledsector.skills.skilleffect.movement;
 
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class HullLossLungeListenerTest {
 
     private static ShipAPI ship(float speedPercent) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getId()).thenReturn("ship");
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.isHulk()).thenReturn(false);
-        when(ship.getHullLevel()).thenReturn(1f);
-        when(ship.getMutableStats().getDynamic().getValue(HullLossLungeListener.SPEED_PERCENT_KEY, 0f)).thenReturn(speedPercent);
-        return ship;
+        return TestShip.ship("ship").dynamic(HullLossLungeListener.SPEED_PERCENT_KEY, speedPercent)
+                .stat(MutableShipStatsAPI::getMaxSpeed, 100f).build();
     }
 
     private static void loseHullTo(ShipAPI ship, HullLossLungeListener listener, float hullLevel) {
-        when(ship.getHullLevel()).thenReturn(hullLevel);
+        ship.setHitpoints(hullLevel * ship.getMaxHitpoints());
         listener.advance(0.1f);
     }
 
@@ -43,7 +35,7 @@ class HullLossLungeListenerTest {
         loseHullTo(ship, listener, 0.9f);
 
         assertTrue(listener.bursting());
-        verify(ship.getMutableStats().getMaxSpeed()).modifyPercent(anyString(), eq(25f));
+        assertEquals(125f, ship.getMutableStats().getMaxSpeed().getModifiedValue(), 1e-4f);
     }
 
     @Test
@@ -56,7 +48,7 @@ class HullLossLungeListenerTest {
 
         listener.advance(HullLossLungeListener.BURST_SECONDS);
         assertFalse(listener.bursting());
-        verify(topSpeed).unmodify(anyString());
+        assertEquals(100f, topSpeed.getModifiedValue(), 1e-4f);
 
         loseHullTo(ship, listener, 0.7f);
         assertFalse(listener.bursting());
@@ -69,7 +61,7 @@ class HullLossLungeListenerTest {
     @Test
     void aShipDeployedDamagedMeasuresLossFromItsDeploymentHull() {
         ShipAPI ship = ship(25f);
-        when(ship.getHullLevel()).thenReturn(0.5f);
+        ship.setHitpoints(500f);
         HullLossLungeListener listener = new HullLossLungeListener(ship, lungingShip -> false);
 
         listener.advance(0.1f);

@@ -2,14 +2,11 @@ package exiledsector.effects;
 
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import data.scripts.campaign.plugins.amemory.SotfAMemoryFEContext;
-import exiledsector.MockSector;
-import exiledsector.MockShips;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.drop.CraftingDrops;
 import exiledsector.charts.content.ChartContent;
@@ -22,18 +19,18 @@ import exiledsector.charts.run.ChartRuns;
 import exiledsector.items.starchart.StarChartFixtures;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import com.fs.starfarer.api.campaign.EngagementResultForFleetAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.FleetEncounterContextPlugin;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.combat.EngagementResultAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -43,14 +40,11 @@ import exiledsector.loot.FleetFactions;
 import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import exiledsector.items.crafting.ItemDisassembly;
-import lunalib.lunaSettings.LunaSettings;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
-import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.List;
@@ -66,26 +60,22 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ItemLootListenerTest {
 
     private static final String TAG = "exiledSector_npcTree|generated|1|root,socket_1|sockets:socket_1=npc:volume_subroutine/12";
     private static final String TEST_DROPS = "test_drops";
     private static final String SECTION_ITEM_TAG = TAG + "|frameworkTypes:bridge+reactor|frameworkSockets:bridge=npc:bridge_basic/3";
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private CargoAPI playerCargo;
     private final ItemLootListener listener = new ItemLootListener();
 
     @BeforeEach
     void setUp() throws Exception {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-        mockSector = new MockSector();
-        playerCargo = mockSector.cargo();
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(fleetData.getMembersListCopy()).thenReturn(List.of());
-        when(mockSector.playerFleet().getFleetData()).thenReturn(fleetData);
+        playerCargo = game.cargo();
+        game.playerFleetData();
         SkillType rootType = new SkillType.Builder("root_type", "root", "a.png", SkillTier.ROOT).build();
         SkillType sectionKind = new SkillType.Builder("socket", "socket", "a.png", SkillTier.SOCKET).build();
         SkillTree.registerType(rootType);
@@ -96,22 +86,12 @@ class ItemLootListenerTest {
         FactionFleetDrops.register(TEST_DROPS, Map.of("volume_subroutine", FactionFleetDrops.Source.anyFaction(1f)));
     }
 
-    @AfterEach
-    void tearDown() {
-        FactionFleetDrops.clear(TEST_DROPS);
-        ItemDefinitions.clear();
-        mockSector.close();
-        lunaSettingsMock.close();
-    }
-
     private static FleetMemberAPI flagship(String id) {
         return flagship(id, TAG);
     }
 
     private static FleetMemberAPI flagship(String id, String tag) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.getTags()).thenReturn(List.of(tag));
-        return MockShips.member(id).variant(variant).build();
+        return TestMember.member(id).variant(TestVariant.variant().tags(tag).build()).build();
     }
 
     private static EngagementResultAPI engagement(BattleAPI battle, List<FleetMemberAPI> destroyed, List<FleetMemberAPI> disabled) {
@@ -280,9 +260,7 @@ class ItemLootListenerTest {
         when(fightPlugin.getContext()).thenReturn(flashback);
         InteractionDialogAPI dialog = mock(InteractionDialogAPI.class);
         when(dialog.getPlugin()).thenReturn(fightPlugin);
-        CampaignUIAPI campaignUI = mock(CampaignUIAPI.class);
-        when(campaignUI.getCurrentInteractionDialog()).thenReturn(dialog);
-        when(mockSector.sector.getCampaignUI()).thenReturn(campaignUI);
+        when(game.campaignUI().getCurrentInteractionDialog()).thenReturn(dialog);
         return flashback;
     }
 
@@ -312,9 +290,7 @@ class ItemLootListenerTest {
     }
 
     private static FleetMemberAPI warship(String id, float deploymentPoints) {
-        FleetMemberAPI member = MockShips.member(id).variant(mock(ShipVariantAPI.class)).build();
-        when(member.getDeploymentPointsCost()).thenReturn(deploymentPoints);
-        return member;
+        return TestMember.member(id).deploymentPoints(deploymentPoints).build();
     }
 
     private static Random rollingAt(float roll) {
@@ -360,17 +336,13 @@ class ItemLootListenerTest {
         BattleLootRates.register(new JSONArray()
                 .put(new JSONObject().put("drop", BattleLootRates.FEEDSTOCK_RATE).put("per_100_dp", "5").put("curve", "linear")
                         .put("difficulty_scaling", "1")));
-        try {
-            BattleAPI battle = mock(BattleAPI.class);
-            listener.holdLoot(PlayerEngagement.of(engagement(battle, List.of(warship("a", 120f)), List.of(warship("b", 80f))), 1f));
-            CargoAPI loot = mock(CargoAPI.class);
+        BattleAPI battle = mock(BattleAPI.class);
+        listener.holdLoot(PlayerEngagement.of(engagement(battle, List.of(warship("a", 120f)), List.of(warship("b", 80f))), 1f));
+        CargoAPI loot = mock(CargoAPI.class);
 
-            listener.reportEncounterLootGenerated(context(battle), loot);
+        listener.reportEncounterLootGenerated(context(battle), loot);
 
-            verify(loot).addSpecial(MaterialItems.data(ItemDisassembly.FEEDSTOCK_ITEM_ID), 10);
-        } finally {
-            BattleLootRates.clear();
-        }
+        verify(loot).addSpecial(MaterialItems.data(ItemDisassembly.FEEDSTOCK_ITEM_ID), 10);
     }
 
     @Test
@@ -381,20 +353,15 @@ class ItemLootListenerTest {
         CraftingDrops.register(new JSONArray()
                 .put(new JSONObject().put("item", "exiledSector_augmentation_nanoswarm").put("weight", "1").put("chart_only", "false"))
                 .put(new JSONObject().put("item", "exiledSector_reforge_cipher").put("weight", "100").put("chart_only", "true")));
-        try {
-            ItemLootListener unluckyListener = new ItemLootListener(neverLucky());
-            BattleAPI battle = mock(BattleAPI.class);
-            unluckyListener.holdLoot(PlayerEngagement.of(engagement(battle, List.of(warship("a", 300f)), List.of(warship("b", 100f))), 1f));
-            CargoAPI loot = mock(CargoAPI.class);
+        ItemLootListener unluckyListener = new ItemLootListener(neverLucky());
+        BattleAPI battle = mock(BattleAPI.class);
+        unluckyListener.holdLoot(PlayerEngagement.of(engagement(battle, List.of(warship("a", 300f)), List.of(warship("b", 100f))), 1f));
+        CargoAPI loot = mock(CargoAPI.class);
 
-            unluckyListener.reportEncounterLootGenerated(context(battle), loot);
+        unluckyListener.reportEncounterLootGenerated(context(battle), loot);
 
-            verify(loot).addSpecial(MaterialItems.data("exiledSector_augmentation_nanoswarm"), 2);
-            verify(loot, never()).addSpecial(Mockito.eq(MaterialItems.data("exiledSector_reforge_cipher")), anyFloat());
-        } finally {
-            BattleLootRates.clear();
-            CraftingDrops.clear();
-        }
+        verify(loot).addSpecial(MaterialItems.data("exiledSector_augmentation_nanoswarm"), 2);
+        verify(loot, never()).addSpecial(Mockito.eq(MaterialItems.data("exiledSector_reforge_cipher")), anyFloat());
     }
 
     @Test
@@ -423,52 +390,47 @@ class ItemLootListenerTest {
                 .put(new JSONObject().put("source", "chart_fleet").put("chance", String.valueOf(ChartFleetLoot.expectedFleetPoints(8, false) / 20f)))
                 .put(new JSONObject().put("source", "battle").put("chance", "0.25").put("min_defeated_dp", "150").put("defeated_dp_per_tier", "100")
                         .put("max_tier", "6")));
-        try {
-            ChartRun run = new ChartRun("lootRun", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
-            run.recordContent(new ChartContent(8, "hegemony", "boss", 4, 6));
-            run.recordArrival();
-            ChartRuns.store(run);
-            StarSystemAPI system = mock(StarSystemAPI.class);
-            when(system.hasTag(ChartIds.SYSTEM_TAG)).thenReturn(true);
-            when(system.getTags()).thenReturn(List.of(ChartIds.SYSTEM_TAG, ChartIds.runTag("lootRun")));
-            CampaignFleetAPI playerFleet = mockSector.playerFleet();
-            when(playerFleet.getContainingLocation()).thenReturn(system);
-            ItemLootListener chartListener = new ItemLootListener(new Random(1L), new Random(2L));
+        ChartRun run = new ChartRun("lootRun", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
+        run.recordContent(new ChartContent(8, "hegemony", "boss", 4, 6));
+        run.recordArrival();
+        ChartRuns.store(run);
+        StarSystemAPI system = mock(StarSystemAPI.class);
+        when(system.hasTag(ChartIds.SYSTEM_TAG)).thenReturn(true);
+        when(system.getTags()).thenReturn(List.of(ChartIds.SYSTEM_TAG, ChartIds.runTag("lootRun")));
+        CampaignFleetAPI playerFleet = game.playerFleet();
+        when(playerFleet.getContainingLocation()).thenReturn(system);
+        ItemLootListener chartListener = new ItemLootListener(new Random(1L), new Random(2L));
 
-            BattleAPI strayBattle = mock(BattleAPI.class);
-            chartListener.holdLoot(PlayerEngagement.of(engagement(strayBattle, List.of(warship("stray", 400f)), List.of()), 1f));
-            CargoAPI strayLoot = mock(CargoAPI.class);
-            chartListener.reportEncounterLootGenerated(context(strayBattle), strayLoot);
-            assertEquals(List.of(), starCharts(strayLoot), "ships that are not from a chart fleet drop no charts inside the system");
+        BattleAPI strayBattle = mock(BattleAPI.class);
+        chartListener.holdLoot(PlayerEngagement.of(engagement(strayBattle, List.of(warship("stray", 400f)), List.of()), 1f));
+        CargoAPI strayLoot = mock(CargoAPI.class);
+        chartListener.reportEncounterLootGenerated(context(strayBattle), strayLoot);
+        assertEquals(List.of(), starCharts(strayLoot), "ships that are not from a chart fleet drop no charts inside the system");
 
-            BattleAPI systemBattle = mock(BattleAPI.class);
-            FleetMemberAPI guardShip = warship("a", 20f);
-            CampaignFleetAPI guardFleet = ChartFleetFixtures.chartFleet("g1", "lootRun", 20f);
-            when(systemBattle.getSourceFleet(guardShip)).thenReturn(guardFleet);
-            chartListener.holdLoot(PlayerEngagement.of(engagement(systemBattle, List.of(guardShip), List.of()), 1f));
-            CargoAPI systemLoot = mock(CargoAPI.class);
-            chartListener.reportEncounterLootGenerated(context(systemBattle), systemLoot);
-            List<SpecialItemData> systemCharts = starCharts(systemLoot);
-            assertEquals(1, systemCharts.size());
-            assertEquals(8, ItemData.ofStarChart(systemCharts.get(0)).preview().tier());
+        BattleAPI systemBattle = mock(BattleAPI.class);
+        FleetMemberAPI guardShip = warship("a", 20f);
+        CampaignFleetAPI guardFleet = ChartFleetFixtures.chartFleet("g1", "lootRun", 20f);
+        when(systemBattle.getSourceFleet(guardShip)).thenReturn(guardFleet);
+        chartListener.holdLoot(PlayerEngagement.of(engagement(systemBattle, List.of(guardShip), List.of()), 1f));
+        CargoAPI systemLoot = mock(CargoAPI.class);
+        chartListener.reportEncounterLootGenerated(context(systemBattle), systemLoot);
+        List<SpecialItemData> systemCharts = starCharts(systemLoot);
+        assertEquals(1, systemCharts.size());
+        assertEquals(8, ItemData.ofStarChart(systemCharts.get(0)).preview().tier());
 
-            when(playerFleet.getContainingLocation()).thenReturn(mock(LocationAPI.class));
-            BattleAPI weakBattle = mock(BattleAPI.class);
-            chartListener.holdLoot(PlayerEngagement.of(engagement(weakBattle, List.of(warship("b", 100f)), List.of()), 1f));
-            CargoAPI weakLoot = mock(CargoAPI.class);
-            chartListener.reportEncounterLootGenerated(context(weakBattle), weakLoot);
-            assertEquals(List.of(), starCharts(weakLoot));
+        when(playerFleet.getContainingLocation()).thenReturn(mock(LocationAPI.class));
+        BattleAPI weakBattle = mock(BattleAPI.class);
+        chartListener.holdLoot(PlayerEngagement.of(engagement(weakBattle, List.of(warship("b", 100f)), List.of()), 1f));
+        CargoAPI weakLoot = mock(CargoAPI.class);
+        chartListener.reportEncounterLootGenerated(context(weakBattle), weakLoot);
+        assertEquals(List.of(), starCharts(weakLoot));
 
-            BattleAPI strongBattle = mock(BattleAPI.class);
-            chartListener.holdLoot(PlayerEngagement.of(engagement(strongBattle, List.of(warship("c", 200f), warship("d", 200f)), List.of()), 1f));
-            chartListener.reportBattleFinished(null, strongBattle);
-            List<SpecialItemData> strongCharts = starCharts(playerCargo);
-            assertEquals(1, strongCharts.size());
-            assertEquals(1, ItemData.ofStarChart(strongCharts.get(0)).preview().tier(), "ships without NPC trees count as level 0");
-        } finally {
-            ChartDropRules.clear();
-            StarChartFixtures.clear();
-        }
+        BattleAPI strongBattle = mock(BattleAPI.class);
+        chartListener.holdLoot(PlayerEngagement.of(engagement(strongBattle, List.of(warship("c", 200f), warship("d", 200f)), List.of()), 1f));
+        chartListener.reportBattleFinished(null, strongBattle);
+        List<SpecialItemData> strongCharts = starCharts(playerCargo);
+        assertEquals(1, strongCharts.size());
+        assertEquals(1, ItemData.ofStarChart(strongCharts.get(0)).preview().tier(), "ships without NPC trees count as level 0");
     }
     private static Random neverLucky() {
         return new Random() {
@@ -489,24 +451,20 @@ class ItemLootListenerTest {
     private List<String> battleHullItems(int playerLevel, String treeTag) throws Exception {
         MutableCharacterStatsAPI playerStats = mock(MutableCharacterStatsAPI.class);
         when(playerStats.getLevel()).thenReturn(playerLevel);
-        when(mockSector.sector.getPlayerStats()).thenReturn(playerStats);
+        when(game.sector().getPlayerStats()).thenReturn(playerStats);
         ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", "test_bridge").put("section", "bridge").put("rarity", "10")
                 .put("prefixes", "HULL_PERCENT:4:6")));
         BattleLootRates.register(new JSONArray().put(new JSONObject().put("drop", "hull_item").put("per_100_dp", "3").put("curve", "linear")));
-        try {
-            ItemLootListener unluckyListener = new ItemLootListener(neverLucky());
-            BattleAPI battle = mock(BattleAPI.class);
-            FleetMemberAPI wreck = warship("wreck", 100f);
-            if (treeTag != null) {
-                when(wreck.getVariant().getTags()).thenReturn(List.of(treeTag));
-            }
-            unluckyListener.holdLoot(PlayerEngagement.of(engagement(battle, List.of(wreck), List.of()), 1f));
-            CargoAPI loot = mock(CargoAPI.class);
-            unluckyListener.reportEncounterLootGenerated(context(battle), loot);
-            return hullItemsAdded(loot);
-        } finally {
-            BattleLootRates.clear();
+        ItemLootListener unluckyListener = new ItemLootListener(neverLucky());
+        BattleAPI battle = mock(BattleAPI.class);
+        FleetMemberAPI wreck = warship("wreck", 100f);
+        if (treeTag != null) {
+            when(wreck.getVariant().getTags()).thenReturn(List.of(treeTag));
         }
+        unluckyListener.holdLoot(PlayerEngagement.of(engagement(battle, List.of(wreck), List.of()), 1f));
+        CargoAPI loot = mock(CargoAPI.class);
+        unluckyListener.reportEncounterLootGenerated(context(battle), loot);
+        return hullItemsAdded(loot);
     }
 
     @Test

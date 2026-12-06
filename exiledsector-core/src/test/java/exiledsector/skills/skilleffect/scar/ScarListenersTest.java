@@ -1,11 +1,9 @@
 package exiledsector.skills.skilleffect.scar;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.CollisionClass;
 import com.fs.starfarer.api.combat.CollisionGridAPI;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
@@ -16,18 +14,14 @@ import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import com.fs.starfarer.api.combat.listeners.CombatListenerManagerAPI;
-import com.fs.starfarer.api.impl.campaign.ids.Tags;
-import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import exiledsector.skills.skilleffect.EngineArcs;
 import exiledsector.skills.skilleffect.HitMix;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.util.List;
 import java.util.Random;
@@ -46,27 +40,15 @@ import static org.mockito.Mockito.when;
 
 class ScarListenersTest {
 
-    private MockedStatic<Global> global;
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @BeforeEach
     void setUp() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        HullModSpecAPI dModSpec = mock(HullModSpecAPI.class);
-        when(dModSpec.hasTag(Tags.HULLMOD_DMOD)).thenReturn(true);
-        when(settings.getHullModSpec("degraded_engines")).thenReturn(dModSpec);
-        when(settings.getHullModSpec("heavyarmor")).thenReturn(mock(HullModSpecAPI.class));
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        CombatListenerManagerAPI listeners = mock(CombatListenerManagerAPI.class);
-        when(engine.getListenerManager()).thenReturn(listeners);
-        when(listeners.getListeners(any())).thenReturn(List.of());
-        global = Mockito.mockStatic(Global.class);
-        global.when(Global::getSettings).thenReturn(settings);
-        global.when(Global::getCombatEngine).thenReturn(engine);
-    }
-
-    @AfterEach
-    void tearDown() {
-        global.close();
+        SettingsAPI settings = game.settings();
+        game.dMods("degraded_engines");
+        game.hullMod("heavyarmor");
+        game.combat().listeners();
     }
 
     private static ShipAPI ship(String id, int owner, String... hullMods) {
@@ -154,7 +136,7 @@ class ScarListenersTest {
         when(asteroid.getCollisionClass()).thenReturn(CollisionClass.ASTEROID);
         CollisionGridAPI shipGrid = mock(CollisionGridAPI.class);
         when(shipGrid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(invocation -> List.<Object>of(asteroid).iterator());
-        when(Global.getCombatEngine().getShipGrid()).thenReturn(shipGrid);
+        when(game.engine().getShipGrid()).thenReturn(shipGrid);
         CollisionDamageTakenListener listener = new CollisionDamageTakenListener(owner);
         DamageAPI hit = damage(DamageType.KINETIC);
 

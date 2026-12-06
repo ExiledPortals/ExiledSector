@@ -2,6 +2,7 @@ package exiledsector.loot;
 
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import org.junit.jupiter.api.Test;
 
@@ -73,7 +74,7 @@ class DropTypeTest {
     }
 
     private static ItemDefinition definition(ItemKind kind) {
-        return new ItemDefinition("test_" + kind.name(), kind, "test", ItemDefinition.FALLBACK_ICON, 10f, false, "", List.of(), List.of(), null);
+        return TestItemDefinition.definition("test_" + kind.name(), kind).build();
     }
 
     @Test

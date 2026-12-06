@@ -4,9 +4,9 @@ import exiledsector.charts.ChartTables;
 import exiledsector.i18n.RealCatalogue;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.PoolEntry;
@@ -15,7 +15,6 @@ import exiledsector.modifiers.ModifierSlot;
 import exiledsector.ui.inspect.CodexModifierTable;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -48,17 +47,9 @@ class BiomeModifiersTest {
                 .put(modifierRow(CHRONAL, "prefix", "TIMEFLOW_PERCENT:3:5", "Chronal"))
                 .put(modifierRow(PLASMATIC, "prefix", "SHIELD_UPKEEP_MULT:-20:-15", "Plasmatic")));
         ItemDefinitions.register(List.of(
-                definition(BRIDGE, ItemKind.BRIDGE, false),
-                definition(RELIC, ItemKind.BRIDGE, true),
-                definition(EMITTER, ItemKind.SHIELD_GENERATOR, false)));
-    }
-
-    @AfterEach
-    void tearDown() {
-        BiomeModifiers.unregisterAll();
-        ModifierSources.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
+                definition(BRIDGE, ItemKind.BRIDGE).build(),
+                definition(RELIC, ItemKind.BRIDGE).unique().build(),
+                definition(EMITTER, ItemKind.SHIELD_GENERATOR).build()));
     }
 
     private static JSONObject modifierRow(String id, String slot, String lines, String name) throws Exception {
@@ -69,9 +60,8 @@ class BiomeModifiersTest {
         return new JSONObject().put("modifier", modifierId).put("biome", biomeId).put("item", item);
     }
 
-    private static ItemDefinition definition(String id, ItemKind kind, boolean unique) {
-        return new ItemDefinition(id, kind, id, ItemDefinition.FALLBACK_ICON, 1f, unique, "",
-                List.of(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f)), List.of(), "");
+    private static TestItemDefinition definition(String id, ItemKind kind) {
+        return TestItemDefinition.definition(id, kind).prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f));
     }
 
     private static boolean carries(ItemData item, String modifierId) {

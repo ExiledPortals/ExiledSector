@@ -3,7 +3,6 @@ package exiledsector.items.modifier;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -27,11 +26,6 @@ class ItemRollerTest {
     @BeforeEach
     void setUp() throws Exception {
         military = HullItemRows.registerMilitary();
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
     }
 
     @Test

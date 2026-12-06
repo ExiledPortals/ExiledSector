@@ -1,16 +1,11 @@
 package exiledsector.items.hull;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -19,8 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -28,36 +21,18 @@ import static org.mockito.Mockito.when;
 
 class HullUpgradesSwitchTest {
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private FleetDataAPI fleetData;
-    private FleetMemberAPI firstMember;
-    private FleetMemberAPI secondMember;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+    private final FleetMemberAPI firstMember = mock(FleetMemberAPI.class);
+    private final FleetMemberAPI secondMember = mock(FleetMemberAPI.class);
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        CampaignFleetAPI playerFleet = mockSector.playerFleet();
-        fleetData = mock(FleetDataAPI.class);
-        firstMember = mock(FleetMemberAPI.class);
-        secondMember = mock(FleetMemberAPI.class);
-        when(playerFleet.getFleetData()).thenReturn(fleetData);
-        when(fleetData.getMembersListCopy()).thenReturn(List.of(firstMember, secondMember));
-
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getInt(anyString(), anyString())).thenReturn(null);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        lunaSettingsMock.close();
-        HullUpgradesSetting.setEnabledForTests(HullUpgradesSetting.DEFAULT_ENABLED);
-        HullUpgradesSetting.setUnlockLevelForTests(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL);
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(firstMember, secondMember));
     }
 
     private void switchTo(Boolean enabled) {
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), eq(HullUpgradesSetting.ENABLED_FIELD_ID))).thenReturn(enabled);
+        game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, enabled);
         HullUpgradesSetting.reloadSettings();
     }
 
@@ -70,7 +45,7 @@ class HullUpgradesSwitchTest {
         assertFalse(HullUpgradesSetting.enabled());
         verify(firstMember).setStatUpdateNeeded(true);
         verify(secondMember).setStatUpdateNeeded(true);
-        verify(fleetData).setSyncNeeded();
+        verify(game.playerFleetData()).setSyncNeeded();
     }
 
     @Test
@@ -82,7 +57,7 @@ class HullUpgradesSwitchTest {
         assertTrue(HullUpgradesSetting.enabled());
         verify(firstMember).setStatUpdateNeeded(true);
         verify(secondMember).setStatUpdateNeeded(true);
-        verify(fleetData).setSyncNeeded();
+        verify(game.playerFleetData()).setSyncNeeded();
     }
 
     @Test
@@ -92,29 +67,29 @@ class HullUpgradesSwitchTest {
         switchTo(true);
 
         verify(firstMember, never()).setStatUpdateNeeded(anyBoolean());
-        verify(fleetData, never()).setSyncNeeded();
+        verify(game.playerFleetData(), never()).setSyncNeeded();
     }
 
     @Test
     void changingOnlyTheUnlockLevelLeavesTheFleetAlone() {
         HullUpgradesSetting.setEnabledForTests(true);
-        lunaSettingsMock.when(() -> LunaSettings.getInt(anyString(), eq(HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID))).thenReturn(5);
+        game.luna().set(HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID, 5);
 
         switchTo(null);
 
         assertEquals(5, HullUpgradesSetting.unlockLevel());
         verify(firstMember, never()).setStatUpdateNeeded(anyBoolean());
-        verify(fleetData, never()).setSyncNeeded();
+        verify(game.playerFleetData(), never()).setSyncNeeded();
     }
 
     @Test
     void switchingWithoutASectorOnlyUpdatesTheSetting() {
-        mockSector.global.when(Global::getSector).thenReturn(null);
+        game.global().when(Global::getSector).thenReturn(null);
         HullUpgradesSetting.setEnabledForTests(true);
 
         assertDoesNotThrow(() -> switchTo(false));
 
         assertFalse(HullUpgradesSetting.enabled());
-        verify(fleetData, never()).setSyncNeeded();
+        verify(game.playerFleetData(), never()).setSyncNeeded();
     }
 }

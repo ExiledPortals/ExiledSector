@@ -36,8 +36,6 @@ class GrantDoctrineArchivesCommandTest {
 
     @AfterEach
     void tearDown() {
-        DoctrineArchives.clear();
-        ItemDefinitions.clear();
         fixture.close();
     }
 

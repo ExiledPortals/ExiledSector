@@ -2,13 +2,15 @@ package exiledsector.charts.effect;
 
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.compat.FirstFailureLog;
 import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestVariant;
 import org.apache.log4j.Logger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,22 +21,23 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class TimedStrikePluginTest {
 
     private static final float INTERVAL = 5f;
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCombat();
+
     private CombatEngineAPI engine;
     private ShipAPI target;
 
     @BeforeEach
     void setUp() {
-        engine = mock(CombatEngineAPI.class);
-        when(engine.isInCampaign()).thenReturn(true);
-        target = strikableShip();
-        when(engine.getShips()).thenReturn(List.of(target));
+        engine = game.engine();
+        target = TestShip.create();
+        game.combat().inCampaign().add(target);
     }
 
     @Test
@@ -122,20 +125,14 @@ class TimedStrikePluginTest {
 
     @Test
     void onlyLiveWholeShipsOutOfPhaseCanBeStruck() {
-        ShipAPI fighter = strikableShip();
-        when(fighter.isFighter()).thenReturn(true);
-        ShipAPI phased = strikableShip();
-        when(phased.isPhased()).thenReturn(true);
-        ShipAPI wreck = strikableShip();
+        ShipAPI fighter = TestShip.fighter().build();
+        ShipAPI phased = TestShip.ship().phased().build();
+        ShipAPI wreck = TestShip.create();
         when(wreck.isHulk()).thenReturn(true);
-        ShipAPI dead = strikableShip();
-        when(dead.isAlive()).thenReturn(false);
-        ShipAPI module = strikableShip();
+        ShipAPI dead = TestShip.ship().dead().build();
+        ShipAPI module = TestShip.create();
         when(module.getParentStation()).thenReturn(target);
-        ShipAPI afterimage = strikableShip();
-        ShipVariantAPI afterimageVariant = mock(ShipVariantAPI.class);
-        when(afterimageVariant.hasTag(CombatQueries.AFTERIMAGE_TAG)).thenReturn(true);
-        when(afterimage.getVariant()).thenReturn(afterimageVariant);
+        ShipAPI afterimage = TestShip.ship().variant(TestVariant.variant().tags(CombatQueries.AFTERIMAGE_TAG).build()).build();
 
         assertTrue(TimedStrikePlugin.isStrikable(target));
         for (ShipAPI spared : List.of(fighter, phased, wreck, dead, module, afterimage)) {
@@ -146,7 +143,7 @@ class TimedStrikePluginTest {
 
     @Test
     void theUniformPickDrawsOnlyFromStrikableShipsAndDrawsNothingWithoutOne() {
-        ShipAPI wreck = strikableShip();
+        ShipAPI wreck = TestShip.create();
         when(wreck.isHulk()).thenReturn(true);
         Random random = new Random(4L);
         Random sameSeed = new Random(4L);
@@ -160,13 +157,6 @@ class TimedStrikePluginTest {
     private CountingStrikes initialised(CountingStrikes plugin) {
         plugin.init(engine);
         return plugin;
-    }
-
-    private static ShipAPI strikableShip() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.getLocation()).thenReturn(new Vector2f());
-        return ship;
     }
 
     private static final class CountingStrikes extends TimedStrikePlugin {

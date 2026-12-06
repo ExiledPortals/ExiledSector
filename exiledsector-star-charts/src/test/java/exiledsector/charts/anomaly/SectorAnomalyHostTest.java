@@ -3,11 +3,11 @@ package exiledsector.charts.anomaly;
 import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.generation.ChartGenContext;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -22,17 +22,15 @@ import static org.mockito.Mockito.verify;
 
 class SectorAnomalyHostTest {
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private record OpensDialog(String id, InteractionDialogPlugin dialog) implements RunParticipant {
 
         @Override
         public InteractionDialogPlugin dialogFor(AnomalyRun run, SectorEntityToken target) {
             return run.inChart() ? null : dialog;
         }
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartAnomalies.resetForTests();
     }
 
     @Test
@@ -102,13 +100,12 @@ class SectorAnomalyHostTest {
         InteractionDialogPlugin first = mock(InteractionDialogPlugin.class);
         InteractionDialogPlugin second = mock(InteractionDialogPlugin.class);
         ChartAnomalies.useForTests(List.of(new OpensDialog("first", first), new OpensDialog("second", second)), List.of());
-        try (MockSector ignored = new MockSector()) {
-            SectorEntityToken inHost = LiveAnomalyRuns.placedIn(mock(SectorEntityToken.class), SectorHostSystems.hosting("corvus", "second"));
-            SectorEntityToken elsewhere = LiveAnomalyRuns.placedIn(mock(SectorEntityToken.class), SectorHostSystems.system("askonia"));
+        game.sector();
+        SectorEntityToken inHost = LiveAnomalyRuns.placedIn(mock(SectorEntityToken.class), SectorHostSystems.hosting("corvus", "second"));
+        SectorEntityToken elsewhere = LiveAnomalyRuns.placedIn(mock(SectorEntityToken.class), SectorHostSystems.system("askonia"));
 
-            assertSame(second, ChartAnomalies.dialogFor(inHost));
-            assertNull(ChartAnomalies.dialogFor(elsewhere));
-            assertNull(AnomalyRun.in(elsewhere.getContainingLocation()));
-        }
+        assertSame(second, ChartAnomalies.dialogFor(inHost));
+        assertNull(ChartAnomalies.dialogFor(elsewhere));
+        assertNull(AnomalyRun.in(elsewhere.getContainingLocation()));
     }
 }

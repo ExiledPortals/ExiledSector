@@ -8,9 +8,8 @@ import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
-import exiledsector.skills.skilleffect.CombatTestShips.ShipBuilder;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -34,7 +33,7 @@ class FlakBurstListenerTest {
     private static final float DAMAGE = 100f;
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
     private ShipAPI ship;
     private DynamicStatsAPI dynamic;
@@ -44,13 +43,12 @@ class FlakBurstListenerTest {
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
-        combat.shipGridOver(shipsNearby);
-        combat.missileGridOver(missilesNearby);
+        engine = game.engine();
+        game.combat().shipGridOver(shipsNearby);
+        game.combat().missileGridOver(missilesNearby);
 
-        ShipBuilder shooter = CombatTestShips.ship().owner(0).dynamic(FlakBurstListener.DAMAGE_KEY, DAMAGE);
-        ship = shooter.build();
-        dynamic = shooter.dynamicStats();
+        ship = TestShip.ship().owner(0).dynamic(FlakBurstListener.DAMAGE_KEY, DAMAGE).build();
+        dynamic = ship.getMutableStats().getDynamic();
         listener = new FlakBurstListener(ship);
     }
 
@@ -99,7 +97,7 @@ class FlakBurstListenerTest {
 
     @Test
     void aRadiusBonusWidensTheBurst() {
-        when(dynamic.getValue(FlakBurstListener.RADIUS_BONUS_KEY, 0f)).thenReturn(50f);
+        dynamic.getMod(FlakBurstListener.RADIUS_BONUS_KEY).modifyFlat("test", 50f);
         MissileAPI shotDown = missileAt(new Vector2f(), 1, 0f);
         MissileAPI widerMissile = missileAt(new Vector2f(FlakBurstListener.BURST_RADIUS + 30f, 0f), 1, 200f);
         MissileAPI farMissile = missileAt(new Vector2f(FlakBurstListener.BURST_RADIUS + 80f, 0f), 1, 200f);

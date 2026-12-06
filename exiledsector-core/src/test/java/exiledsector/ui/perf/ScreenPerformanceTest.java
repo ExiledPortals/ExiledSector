@@ -1,6 +1,5 @@
 package exiledsector.ui.perf;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -18,11 +17,6 @@ class ScreenPerformanceTest {
 
     private ScreenPerformance begin() {
         return ScreenPerformance.begin(new ScreenPerformance(() -> nowNanos, () -> loads, lines::add));
-    }
-
-    @AfterEach
-    void forgetOpeningScreen() {
-        ScreenPerformance.begin((ScreenPerformance) null);
     }
 
     private void frame(ScreenPerformance performance, long advanceMillis, long renderMillis, long idleMillis) {

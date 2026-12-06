@@ -4,14 +4,15 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.MockSector;
-import exiledsector.charts.MapMemory;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
 import exiledsector.items.starchart.WormholeTechItems;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -30,16 +31,16 @@ import static org.mockito.Mockito.when;
 
 class GatewayUpgradeRewardsTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private MockedStatic<VaultsOfKnowledgeCompat> vaults;
-    private final MemoryAPI sectorMemory = MapMemory.create();
+    private final MemoryAPI sectorMemory = new Memory();
     private CargoAPI cargo;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
-        cargo = mockSector.cargo();
+        when(game.sector().getMemoryWithoutUpdate()).thenReturn(sectorMemory);
+        cargo = game.cargo();
         vaults = Mockito.mockStatic(VaultsOfKnowledgeCompat.class);
         vaults.when(VaultsOfKnowledgeCompat::isModEnabled).thenReturn(true);
     }
@@ -47,7 +48,6 @@ class GatewayUpgradeRewardsTest {
     @AfterEach
     void tearDown() {
         vaults.close();
-        mockSector.close();
     }
 
     private static SpecialItemData item(String itemId) {
@@ -56,40 +56,40 @@ class GatewayUpgradeRewardsTest {
 
     @Test
     void aTierFourRunGrantsNothing() {
-        assertEquals(List.of(), GatewayUpgradeRewards.completed(mockSector.sector, 4));
+        assertEquals(List.of(), GatewayUpgradeRewards.completed(game.sector(), 4));
 
         verify(cargo, never()).addSpecial(any(), anyFloat());
-        verify(mockSector.sector, never()).addTransientScript(any());
+        verify(game.sector(), never()).addTransientScript(any());
     }
 
     @Test
     void aTierFiveRunGrantsTheArrayUpgradeOnceAndQueuesThePopup() {
-        assertEquals(List.of(WormholeTechItems.UPGRADE_ARRAY), GatewayUpgradeRewards.completed(mockSector.sector, 5));
-        assertEquals(List.of(), GatewayUpgradeRewards.completed(mockSector.sector, 7));
+        assertEquals(List.of(WormholeTechItems.UPGRADE_ARRAY), GatewayUpgradeRewards.completed(game.sector(), 5));
+        assertEquals(List.of(), GatewayUpgradeRewards.completed(game.sector(), 7));
 
         verify(cargo, times(1)).addSpecial(item(WormholeTechItems.UPGRADE_ARRAY), eq(1f));
-        assertEquals(List.of(WormholeTechItems.UPGRADE_ARRAY), GatewayUpgradeRewards.pending(mockSector.sector));
-        verify(mockSector.sector).addTransientScript(argThat((EveryFrameScript script) -> script instanceof GatewayUpgradeNotice));
+        assertEquals(List.of(WormholeTechItems.UPGRADE_ARRAY), GatewayUpgradeRewards.pending(game.sector()));
+        verify(game.sector()).addTransientScript(argThat((EveryFrameScript script) -> script instanceof GatewayUpgradeNotice));
     }
 
     @Test
     void aTierTenRunOnAFreshSaveGrantsBoth() {
         assertEquals(List.of(WormholeTechItems.UPGRADE_ARRAY, WormholeTechItems.UPGRADE_NEXUS),
-                GatewayUpgradeRewards.completed(mockSector.sector, 10));
+                GatewayUpgradeRewards.completed(game.sector(), 10));
 
         verify(cargo).addSpecial(item(WormholeTechItems.UPGRADE_ARRAY), eq(1f));
         verify(cargo).addSpecial(item(WormholeTechItems.UPGRADE_NEXUS), eq(1f));
         assertTrue(sectorMemory.getBoolean(GatewayUpgradeRewards.ARRAY_GRANTED));
         assertTrue(sectorMemory.getBoolean(GatewayUpgradeRewards.NEXUS_GRANTED));
         assertEquals(List.of(WormholeTechItems.UPGRADE_ARRAY, WormholeTechItems.UPGRADE_NEXUS),
-                new GatewayUpgradeDialog(GatewayUpgradeRewards.pending(mockSector.sector)).itemIds());
+                new GatewayUpgradeDialog(GatewayUpgradeRewards.pending(game.sector())).itemIds());
     }
 
     @Test
     void nothingDropsWithoutVaultsOfKnowledge() {
         vaults.when(VaultsOfKnowledgeCompat::isModEnabled).thenReturn(false);
 
-        assertEquals(List.of(), GatewayUpgradeRewards.completed(mockSector.sector, 16));
+        assertEquals(List.of(), GatewayUpgradeRewards.completed(game.sector(), 16));
         verify(cargo, never()).addSpecial(any(), anyFloat());
     }
 
@@ -98,24 +98,24 @@ class GatewayUpgradeRewardsTest {
         AtlasState state = new AtlasState(1L);
         state.clearTier(3);
         state.clearTier(11);
-        mockSector.persistentData.put(AtlasState.PERSISTENT_KEY, state);
+        game.persistentData().put(AtlasState.PERSISTENT_KEY, state);
         sectorMemory.set(GatewayUpgradeRewards.ARRAY_GRANTED, true);
 
-        GatewayUpgradeRewards.onGameLoad(mockSector.sector);
+        GatewayUpgradeRewards.onGameLoad(game.sector());
 
         verify(cargo, never()).addSpecial(item(WormholeTechItems.UPGRADE_ARRAY), anyFloat());
         verify(cargo).addSpecial(item(WormholeTechItems.UPGRADE_NEXUS), eq(1f));
-        assertEquals(List.of(WormholeTechItems.UPGRADE_NEXUS), GatewayUpgradeRewards.pending(mockSector.sector));
+        assertEquals(List.of(WormholeTechItems.UPGRADE_NEXUS), GatewayUpgradeRewards.pending(game.sector()));
     }
 
     @Test
     void aPopupQueuedBeforeASaveIsShownAgainAfterLoading() {
         sectorMemory.set(GatewayUpgradeRewards.PENDING_KEY, WormholeTechItems.UPGRADE_ARRAY);
 
-        GatewayUpgradeRewards.onGameLoad(mockSector.sector);
+        GatewayUpgradeRewards.onGameLoad(game.sector());
 
-        verify(mockSector.sector).addTransientScript(argThat((EveryFrameScript script) -> script instanceof GatewayUpgradeNotice));
-        GatewayUpgradeRewards.clearPending(mockSector.sector);
-        assertEquals(List.of(), GatewayUpgradeRewards.pending(mockSector.sector));
+        verify(game.sector()).addTransientScript(argThat((EveryFrameScript script) -> script instanceof GatewayUpgradeNotice));
+        GatewayUpgradeRewards.clearPending(game.sector());
+        assertEquals(List.of(), GatewayUpgradeRewards.pending(game.sector()));
     }
 }

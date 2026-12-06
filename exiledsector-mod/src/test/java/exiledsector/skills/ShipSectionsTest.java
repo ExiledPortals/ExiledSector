@@ -15,7 +15,6 @@ import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,8 +32,6 @@ class ShipSectionsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        SkillTree.clearNodes();
-        SkillTree.clearTypes();
         ItemDefinitions.register(new JSONArray()
                 .put(definition("bridge_item", "bridge", "HULL_PERCENT:5:5"))
                 .put(definition("emitter", "shield_generator", "HULL_PERCENT:10:10"))
@@ -49,14 +46,6 @@ class ShipSectionsTest {
         shipData.grantUnlockedSection("shield_generator");
         shipData.installInSection("bridge", NpcItems.id("bridge_item", 1L));
         shipData.installInSection("shield_generator", NpcItems.id("emitter", 2L));
-    }
-
-    @AfterEach
-    void tearDown() {
-        SkillTree.clearNodes();
-        SkillTree.clearTypes();
-        ItemDefinitions.clear();
-        NpcItems.clearCache();
     }
 
     private static JSONObject definition(String id, String kind, String prefixes) throws Exception {

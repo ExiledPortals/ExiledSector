@@ -3,6 +3,7 @@ package exiledsector.skills.skilleffect.flux;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -22,10 +23,7 @@ import static org.mockito.Mockito.when;
 class UndershieldFallbackListenerTest {
 
     private static ShipAPI ship(float pool) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.getMutableStats().getDynamic().getValue(UndershieldFallbackListener.ABSORBED_DAMAGE_KEY, 0f)).thenReturn(pool);
-        return ship;
+        return TestShip.ship().dynamic(UndershieldFallbackListener.ABSORBED_DAMAGE_KEY, pool).build();
     }
 
     private static DamageAPI hit(float amount) {

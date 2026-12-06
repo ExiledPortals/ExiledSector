@@ -6,7 +6,6 @@ import exiledsector.charts.generation.ChartTiers;
 import exiledsector.modifiers.ModifierLine;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -19,12 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChartColonyItemsTest {
-
-    @AfterEach
-    void tearDown() {
-        ChartColonyItems.clear();
-        ChartTiers.resetForTests();
-    }
 
     private static JSONObject row(String id, String value) throws Exception {
         return new JSONObject().put("id", id).put("value", value);

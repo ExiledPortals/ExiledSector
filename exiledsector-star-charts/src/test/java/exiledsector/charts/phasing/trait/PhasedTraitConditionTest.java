@@ -11,7 +11,6 @@ import exiledsector.ProjectFiles;
 import exiledsector.charts.StarChartSettings;
 import org.json.CDL;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -75,11 +74,6 @@ class PhasedTraitConditionTest {
         when(condition.getName()).thenReturn("Furnace Heart");
         plugin.init(market, condition);
         return plugin;
-    }
-
-    @AfterEach
-    void tearDown() {
-        StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
     }
 
     private float supplied(String commodityId) {

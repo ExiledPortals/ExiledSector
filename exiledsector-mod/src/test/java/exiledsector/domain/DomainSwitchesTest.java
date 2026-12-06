@@ -16,7 +16,6 @@ import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.ui.inspect.ShipSummaryParts;
 import exiledsector.ui.section.SectionShipSummary;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
@@ -26,12 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 class DomainSwitchesTest {
-
-    @AfterEach
-    void tearDown() {
-        SkillTreeSetting.setEnabledForTests(SkillTreeSetting.DEFAULT_ENABLED);
-        HullUpgradesSetting.setEnabledForTests(HullUpgradesSetting.DEFAULT_ENABLED);
-    }
 
     @Test
     void switchingHullUpgradesOffDropsItsEffectsLootAndSummaryUntilItIsSwitchedBackOn() {

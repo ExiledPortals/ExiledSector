@@ -10,7 +10,6 @@ import exiledsector.charts.generation.ChartTiers;
 import exiledsector.items.crafting.material.InfusedFeedstock;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -42,11 +41,6 @@ class ConvoyFeedstockTest {
     private static void registerAll(String lowestTier, String highestTier) throws Exception {
         ConvoyFeedstock.register(new JSONArray().put(row(THREAT, lowestTier, highestTier)).put(row(SHROUD, lowestTier, highestTier))
                 .put(row(PHASE, lowestTier, highestTier)));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ConvoyFeedstock.clear();
     }
 
     @Test

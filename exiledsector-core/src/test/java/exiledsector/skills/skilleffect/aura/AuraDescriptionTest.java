@@ -5,7 +5,6 @@ import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.skills.skilleffect.SkillEffect;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -22,11 +21,6 @@ class AuraDescriptionTest {
                 .put(new JSONObject().put("aura", "rate_of_fire").put("percent", "15"))
                 .put(new JSONObject().put("aura", "gravity_drag").put("percent", "20"))
                 .put(new JSONObject().put("aura", "ballistic_weapons").put("percent", "10")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        AuraReservations.clear();
     }
 
     private static String describe(SkillEffect effect, SkillTypeEffect... effects) {

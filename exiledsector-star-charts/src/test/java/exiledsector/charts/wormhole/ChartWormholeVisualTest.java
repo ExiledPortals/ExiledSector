@@ -1,6 +1,5 @@
 package exiledsector.charts.wormhole;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
@@ -8,13 +7,13 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
@@ -34,22 +33,17 @@ class ChartWormholeVisualTest {
     private static final String RUN_ID = "abc";
     private static final String ORIGIN_SYSTEM_ID = "corvus";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private SectorAPI sector;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        sector = mockSector.sector;
+        sector = game.sector();
         LocationAPI hyperspace = mock(LocationAPI.class);
         when(hyperspace.isHyperspace()).thenReturn(true);
         when(sector.getHyperspace()).thenReturn(hyperspace);
         when(sector.getStarSystem(ORIGIN_SYSTEM_ID)).thenReturn(mock(StarSystemAPI.class));
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     private static SectorEntityToken wormhole(String roleTag) {
@@ -141,10 +135,9 @@ class ChartWormholeVisualTest {
     }
 
     private ChartWormholeVisual closedVisualOf(SectorEntityToken wormhole) throws Exception {
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         when(settings.getSprite(anyString(), anyString())).thenReturn(mock(SpriteAPI.class));
         when(settings.getSprite(anyString())).thenReturn(mock(SpriteAPI.class));
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
         return ChartWormholeVisual.create(wormhole, false);
     }
 

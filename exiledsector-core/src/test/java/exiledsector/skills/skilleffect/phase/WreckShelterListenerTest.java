@@ -1,23 +1,18 @@
 package exiledsector.skills.skilleffect.phase;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.combat.CollisionGridAPI;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.StatBonus;
-import exiledsector.MockSector;
-import exiledsector.skills.skilleffect.CombatTestShips;
-import exiledsector.skills.skilleffect.CombatTestShips.ShipBuilder;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -28,28 +23,20 @@ import static org.mockito.Mockito.when;
 
 class WreckShelterListenerTest {
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private final List<Object> gridShips = new ArrayList<>();
-    private MockSector mockSector;
 
     @BeforeEach
     void setUp() {
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        CollisionGridAPI shipGrid = mock(CollisionGridAPI.class);
-        when(engine.getShipGrid()).thenReturn(shipGrid);
-        when(shipGrid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(invocation -> new ArrayList<>(gridShips).iterator());
-        mockSector = new MockSector();
-        mockSector.global.when(Global::getCombatEngine).thenReturn(engine);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
+        game.combat().shipGridOver(gridShips);
     }
 
     private static ShipAPI ship(float x) {
-        ShipBuilder ship = CombatTestShips.ship().id("ship" + x).at(new Vector2f(x, 0f)).alive();
-        when(ship.stats().getPhaseCloakUpkeepCostBonus()).thenReturn(mock(StatBonus.class));
-        return ship.build();
+        ShipAPI ship = TestShip.ship("ship" + x).at(x, 0f).collisionRadius(0f).build();
+        when(ship.getMutableStats().getPhaseCloakUpkeepCostBonus()).thenReturn(mock(StatBonus.class));
+        return ship;
     }
 
     private static ShipAPI wreck(float x) {
@@ -62,7 +49,7 @@ class WreckShelterListenerTest {
     private static ShipAPI phaseShip(float range) {
         ShipAPI phaseShip = ship(0f);
         when(phaseShip.getPhaseCloak()).thenReturn(mock(ShipSystemAPI.class));
-        when(phaseShip.getMutableStats().getDynamic().getValue(WreckShelterListener.RANGE_KEY, 0f)).thenReturn(range);
+        TestShip.setDynamic(phaseShip, WreckShelterListener.RANGE_KEY, range);
         return phaseShip;
     }
 
@@ -86,7 +73,7 @@ class WreckShelterListenerTest {
     @Test
     void theCappedShelterLastsFiveSecondsPerPhaseAndResetsOnUnphasing() {
         ShipAPI phaseShip = phaseShip(0f);
-        when(phaseShip.getMutableStats().getDynamic().getValue(WreckShelterListener.CAPPED_RANGE_KEY, 0f)).thenReturn(500f);
+        TestShip.setDynamic(phaseShip, WreckShelterListener.CAPPED_RANGE_KEY, 500f);
         when(phaseShip.isPhased()).thenReturn(true);
         gridShips.addAll(List.of(phaseShip, wreck(400f)));
         StatBonus upkeep = phaseShip.getMutableStats().getPhaseCloakUpkeepCostBonus();

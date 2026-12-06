@@ -1,8 +1,6 @@
 package exiledsector.effects;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
-import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.EngagementResultForFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
@@ -10,33 +8,25 @@ import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
 import com.fs.starfarer.api.combat.EngagementResultAPI;
-import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.FleetEncounterContext;
-import com.fs.starfarer.api.loading.VariantSource;
 import com.fs.starfarer.api.ui.LabelAPI;
-import exiledsector.MockSector;
-import exiledsector.MockShips;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
-import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.progression.ShipLevelConfig;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestHullSpec;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.awt.Color;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -46,58 +36,35 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class CombatXpAwardTest {
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private FleetDataAPI fleetData;
     private TextPanelAPI textPanel;
     private InteractionDialogAPI dialog;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        fleetData = mock(FleetDataAPI.class);
-        when(mockSector.playerFleet().getFleetData()).thenReturn(fleetData);
+        fleetData = game.playerFleetData();
         when(fleetData.getMembersListCopy()).thenReturn(List.of());
 
-        CampaignUIAPI campaignUi = mock(CampaignUIAPI.class);
         dialog = mock(InteractionDialogAPI.class);
         textPanel = mock(TextPanelAPI.class);
-        when(mockSector.sector.getCampaignUI()).thenReturn(campaignUi);
-        when(campaignUi.getCurrentInteractionDialog()).thenReturn(dialog);
+        when(game.campaignUI().getCurrentInteractionDialog()).thenReturn(dialog);
         when(dialog.getTextPanel()).thenReturn(textPanel);
 
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", ShipLevelConfig.MAX_LEVEL_FIELD_ID)).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", ShipLevelConfig.XP_BASE_FIELD_ID)).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", ShipLevelConfig.XP_GROWTH_PERCENT_FIELD_ID)).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", ShipLevelConfig.XP_GROWTH_CUTOFF_LEVEL_FIELD_ID)).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getFloat("exiledSector", ShipLevelConfig.XP_PER_DEPLOYMENT_POINT_FIELD_ID)).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getFloat("exiledSector", ShipLevelConfig.XP_LOSS_MULTIPLIER_FIELD_ID)).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getFloat("exiledSector", ShipLevelConfig.XP_DIFFICULTY_STRENGTH_FIELD_ID)).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getFloat("exiledSector", ShipLevelConfig.XP_DIFFICULTY_MAX_MULTIPLIER_FIELD_ID)).thenReturn(null);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getColor("buttonShortcut")).thenReturn(Color.YELLOW);
-        when(settings.getColor("textFriendColor")).thenReturn(Color.GREEN);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        when(game.settings().getColor("buttonShortcut")).thenReturn(Color.YELLOW);
+        when(game.settings().getColor("textFriendColor")).thenReturn(Color.GREEN);
         FactionAPI playerFaction = mock(FactionAPI.class);
         when(playerFaction.getBaseUIColor()).thenReturn(Color.CYAN);
-        when(mockSector.sector.getPlayerFaction()).thenReturn(playerFaction);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        lunaSettingsMock.close();
-        SkillTreeSetting.setEnabledForTests(SkillTreeSetting.DEFAULT_ENABLED);
+        when(game.sector().getPlayerFaction()).thenReturn(playerFaction);
     }
 
     private static void syncTreesThenAwardXp(EngagementResultAPI result) {
@@ -108,7 +75,7 @@ class CombatXpAwardTest {
 
     @Test
     void levelledShipsAreMarkedForAStatRebuildSoTheirReserveFollowsTheNewFreeNodes() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", ShipLevelConfig.XP_BASE_FIELD_ID)).thenReturn(30);
+        game.luna().set(ShipLevelConfig.XP_BASE_FIELD_ID, 30);
         FleetMemberAPI levelling = member("ship-a");
         when(fleetData.getMembersListCopy()).thenReturn(List.of(levelling));
 
@@ -119,17 +86,17 @@ class CombatXpAwardTest {
     }
 
     private static FleetMemberAPI member(String id) {
-        ShipVariantAPI installedVariant = mock(ShipVariantAPI.class);
-        when(installedVariant.getSource()).thenReturn(VariantSource.REFIT);
-        when(installedVariant.hasHullMod(SkillTreeHullMod.ID)).thenReturn(true);
-        return MockShips.member(id).shipName("ISS " + id).hullSize(HullSize.FRIGATE).hullName("Wolf-class").variant(installedVariant).build();
+        return member(id, TestVariant.variant().hullSpec(TestHullSpec.hullSpec().hullName("Wolf").build()).mods(SkillTreeHullMod.ID).build());
+    }
+
+    private static FleetMemberAPI member(String id, ShipVariantAPI variant) {
+        return TestMember.member(id).shipName("ISS " + id).variant(variant).build();
     }
 
     private static EngagementResultAPI engagement(boolean playerWon, float enemyDpDestroyed) {
         EngagementResultAPI result = mock(EngagementResultAPI.class);
         EngagementResultForFleetAPI enemy = mock(EngagementResultForFleetAPI.class);
-        FleetMemberAPI destroyed = mock(FleetMemberAPI.class);
-        when(destroyed.getDeploymentPointsCost()).thenReturn(enemyDpDestroyed);
+        FleetMemberAPI destroyed = TestMember.member().deploymentPoints(enemyDpDestroyed).build();
         when(enemy.getDestroyed()).thenReturn(List.of(destroyed));
         when(result.didPlayerWin()).thenReturn(playerWon);
         if (playerWon) {
@@ -167,9 +134,7 @@ class CombatXpAwardTest {
         List<FleetMemberAPI> members = List.of(member("ship-a"));
         when(fleetData.getMembersListCopy()).thenReturn(members);
         EngagementResultAPI result = engagement(true, 40f);
-        FleetMemberAPI disabled = mock(FleetMemberAPI.class);
-        when(disabled.getDeploymentPointsCost()).thenReturn(15f);
-        List<FleetMemberAPI> disabledShips = List.of(disabled);
+        List<FleetMemberAPI> disabledShips = List.of(TestMember.member().deploymentPoints(15f).build());
         when(result.getLoserResult().getDisabled()).thenReturn(disabledShips);
 
         syncTreesThenAwardXp(result);
@@ -190,18 +155,11 @@ class CombatXpAwardTest {
 
     @Test
     void aCapturedNpcShipThatFightsAgainBeforeItsTreeIsAdoptedStillKeepsTheTree() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", ShipLevelConfig.XP_BASE_FIELD_ID)).thenReturn(10000);
-        SkillTree.register(new SkillNode("root_1", new SkillType.Builder("root", "Root", "a.png", SkillTier.ROOT).build(),
-                List.of(), 0f, 0f));
-        SkillTree.register(new SkillNode("a_1", new SkillType.Builder("a", "A", "a.png", SkillTier.SMALL).build(),
-                List.of("root_1"), 0f, 0f));
-        FleetMemberAPI captured = member("captured");
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        List<String> tags = new ArrayList<>(List.of("exiledSector_npcTree|bulwark|3|root_1,a_1"));
-        when(captured.getVariant()).thenReturn(variant);
-        when(variant.getSource()).thenReturn(VariantSource.REFIT);
-        when(variant.getTags()).thenAnswer(invocation -> new ArrayList<>(tags));
-        doAnswer(invocation -> tags.remove((String) invocation.getArgument(0))).when(variant).removeTag(anyString());
+        game.luna().set(ShipLevelConfig.XP_BASE_FIELD_ID, 10000);
+        TestTrees.node("root_1", TestTrees.type("root", "Root", SkillTier.ROOT).build());
+        TestTrees.node("a_1", TestTrees.type("a", "A", SkillTier.SMALL).build(), "root_1");
+        ShipVariantAPI variant = TestVariant.variant().tags("exiledSector_npcTree|bulwark|3|root_1,a_1").build();
+        FleetMemberAPI captured = member("captured", variant);
         when(fleetData.getMembersListCopy()).thenReturn(List.of(captured));
 
         syncTreesThenAwardXp(engagement(true, 40f));
@@ -209,7 +167,7 @@ class CombatXpAwardTest {
         ShipSkillData data = ShipSkillDataManager.get("captured");
         assertEquals(List.of("root_1", "a_1"), List.copyOf(data.getAllocatedNodeIds()));
         assertEquals(3, data.getLevel());
-        assertTrue(tags.isEmpty());
+        assertTrue(variant.getTags().isEmpty());
         verify(textPanel, never()).addPara(eq("%s"), (Color) any(), (Color) any(), contains("reached level"));
     }
 
@@ -228,7 +186,7 @@ class CombatXpAwardTest {
 
     @Test
     void writesTheXpEarnedAndAnyLevelUpsToThePostBattleReport() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", ShipLevelConfig.XP_BASE_FIELD_ID)).thenReturn(30);
+        game.luna().set(ShipLevelConfig.XP_BASE_FIELD_ID, 30);
         List<FleetMemberAPI> members = List.of(member("ship-a"));
         when(fleetData.getMembersListCopy()).thenReturn(members);
         LabelAPI label = mock(LabelAPI.class);
@@ -247,7 +205,7 @@ class CombatXpAwardTest {
     }
 
     private void oneShipFleetThatWontLevelUp() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", ShipLevelConfig.XP_BASE_FIELD_ID)).thenReturn(10000);
+        game.luna().set(ShipLevelConfig.XP_BASE_FIELD_ID, 10000);
         List<FleetMemberAPI> members = List.of(member("ship-a"));
         when(fleetData.getMembersListCopy()).thenReturn(members);
     }
@@ -341,7 +299,7 @@ class CombatXpAwardTest {
     }
 
     private void vanillaDifficultyBonusOn() {
-        lunaSettingsMock.when(() -> LunaSettings.getFloat("exiledSector", ShipLevelConfig.XP_DIFFICULTY_STRENGTH_FIELD_ID)).thenReturn(1f);
+        game.luna().set(ShipLevelConfig.XP_DIFFICULTY_STRENGTH_FIELD_ID, 1f);
     }
 
     @Test
@@ -357,8 +315,8 @@ class CombatXpAwardTest {
 
     private float xpWithDifficultySettings(float difficulty, float strength, float cap) {
         oneShipFleetThatWontLevelUp();
-        lunaSettingsMock.when(() -> LunaSettings.getFloat("exiledSector", ShipLevelConfig.XP_DIFFICULTY_STRENGTH_FIELD_ID)).thenReturn(strength);
-        lunaSettingsMock.when(() -> LunaSettings.getFloat("exiledSector", ShipLevelConfig.XP_DIFFICULTY_MAX_MULTIPLIER_FIELD_ID)).thenReturn(cap);
+        game.luna().set(ShipLevelConfig.XP_DIFFICULTY_STRENGTH_FIELD_ID, strength);
+        game.luna().set(ShipLevelConfig.XP_DIFFICULTY_MAX_MULTIPLIER_FIELD_ID, cap);
         encounterWithDifficulty(encounterContext(difficulty, true));
 
         syncTreesThenAwardXp(engagement(true, 40f));

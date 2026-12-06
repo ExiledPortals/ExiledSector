@@ -7,19 +7,17 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.CombatListenerManagerAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.DamageTypeMults;
 import exiledsector.skills.skilleffect.DamageTypeMults.Mults;
+import exiledsector.skills.skilleffect.DamageTypeMults;
 import exiledsector.skills.skilleffect.DamageTypeMultsExtension;
 import exiledsector.skills.skilleffect.HitMix;
 import exiledsector.skills.skilleffect.MixedHitBlender;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -28,7 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -38,39 +35,30 @@ class DamageTypeListenerTest {
     private static final float TOLERANCE = 1e-4f;
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     @RegisterExtension
     final DamageTypeMultsExtension typeMults = new DamageTypeMultsExtension();
 
-    private final List<Object> registered = new ArrayList<>();
+    private CombatListenerManagerAPI listeners;
 
     @BeforeEach
     void setUp() {
-        CombatListenerManagerAPI listeners = mock(CombatListenerManagerAPI.class);
-        when(combat.engine().getListenerManager()).thenReturn(listeners);
-        when(combat.engine().getCustomData()).thenReturn(new HashMap<>());
-        doAnswer(call -> registered.add(call.getArgument(0))).when(listeners).addListener(any());
-        when(listeners.getListeners(any())).thenAnswer(call -> {
-            Class<?> listenerType = call.getArgument(0);
-            return registered.stream().filter(listenerType::isInstance).toList();
-        });
+        listeners = game.combat().listeners();
     }
 
     private static ShipAPI ship() {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getId()).thenReturn("ship");
-        when(ship.getMutableStats().getDynamic().getValue(DamageTypeListener.KINETIC_PERCENT_KEY, 0f)).thenReturn(15f);
-        when(ship.getMutableStats().getDynamic().getValue(DamageTypeListener.FRAGMENTATION_PERCENT_KEY, 0f)).thenReturn(30f);
-        when(ship.getMutableStats().getDynamic().getValue(DamageTypeListener.FRAGMENTATION_MORE_PERCENT_KEY, 0f)).thenReturn(-40f);
-        return ship;
+        return TestShip.ship("ship")
+                .dynamic(DamageTypeListener.KINETIC_PERCENT_KEY, 15f)
+                .dynamic(DamageTypeListener.FRAGMENTATION_PERCENT_KEY, 30f)
+                .dynamic(DamageTypeListener.FRAGMENTATION_MORE_PERCENT_KEY, -40f)
+                .build();
     }
 
     private static ShipAPI shipConverting(DamageType from, DamageType to, float share) {
         ShipAPI ship = ship();
         HitMix.Resolver converter = hit -> hit.convert(from, to, share);
-        when(ship.hasListenerOfClass(HitMix.Resolver.class)).thenReturn(true);
-        when(ship.getListeners(HitMix.Resolver.class)).thenReturn(List.of(converter));
+        ship.addListener(converter);
         return ship;
     }
 
@@ -112,8 +100,7 @@ class DamageTypeListenerTest {
 
     private String land(DamageTypeListener listener, CombatEntityAPI target, DamageAPI damage) {
         assertNull(listener.modifyDamageDealt(null, target, damage, null, false));
-        MixedHitBlender blender = registered.stream().filter(MixedHitBlender.class::isInstance).map(MixedHitBlender.class::cast).findFirst()
-                .orElseThrow();
+        MixedHitBlender blender = listeners.getListeners(MixedHitBlender.class).get(0);
         return blender.modifyDamageTaken(null, target, damage, null, false);
     }
 

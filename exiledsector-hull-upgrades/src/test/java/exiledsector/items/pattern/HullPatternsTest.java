@@ -1,10 +1,6 @@
 package exiledsector.items.pattern;
 
-import com.fs.starfarer.api.campaign.FleetDataAPI;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
@@ -15,13 +11,12 @@ import exiledsector.items.hull.ShipSection;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSections;
 import exiledsector.skills.ShipSkillData;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,7 +30,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class HullPatternsTest {
@@ -43,8 +37,8 @@ class HullPatternsTest {
     private static final String HULL_TYPE = "hammerhead";
     private static final String UNIQUE = "test_unique_bridge";
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private final List<FleetMemberAPI> fleetMembers = new ArrayList<>();
     private final Map<String, Integer> feedstock = new HashMap<>();
     private CraftingMaterials wallet;
@@ -56,11 +50,7 @@ class HullPatternsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(mockSector.playerFleet().getFleetData()).thenReturn(fleetData);
-        when(fleetData.getMembersListCopy()).thenAnswer(invocation -> new ArrayList<>(fleetMembers));
+        when(game.playerFleetData().getMembersListCopy()).thenAnswer(invocation -> new ArrayList<>(fleetMembers));
         ItemDefinitions.register(new JSONArray()
                 .put(HullItemRows.row(HullItemRows.MILITARY, HullItemRows.MILITARY_SECTION, HullItemRows.MILITARY_PREFIXES))
                 .put(HullItemRows.row("test_engine", "engine_room", HullItemRows.MILITARY_PREFIXES))
@@ -81,27 +71,8 @@ class HullPatternsTest {
         ShipSections.clearCache();
     }
 
-    @AfterEach
-    void tearDown() {
-        HullPatternActivity.reset();
-        ShipSections.clearCache();
-        ItemDefinitions.clear();
-        lunaSettingsMock.close();
-        mockSector.close();
-    }
-
     private FleetMemberAPI ship(String id, String hullType) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(hullSpec.getBaseHullId()).thenReturn(hullType);
-        when(hullSpec.getHullId()).thenReturn(hullType);
-        when(variant.getHullSpec()).thenReturn(hullSpec);
-        when(variant.getHullMods()).thenReturn(List.of());
-        when(member.getId()).thenReturn(id);
-        when(member.getShipName()).thenReturn("ISS " + id);
-        when(member.getHullSpec()).thenReturn(hullSpec);
-        when(member.getVariant()).thenReturn(variant);
+        FleetMemberAPI member = TestMember.member(id).shipName("ISS " + id).hullId(hullType).build();
         fleetMembers.add(member);
         return member;
     }

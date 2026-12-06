@@ -2,7 +2,7 @@ package exiledsector.ui.node;
 
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -18,10 +18,7 @@ class StartingRootChoiceTest {
     private static final float EPSILON = 0.001f;
 
     private static SkillNode node(String id, SkillTier tier, float x, float y) {
-        SkillType type = new SkillType.Builder(id, id, "a.png", tier)
-                .effects(List.of())
-                .build();
-        return new SkillNode(id, type, List.of(), x, y);
+        return TestTrees.placed(id, TestTrees.type(id, id, tier).build(), x, y);
     }
 
     private final SkillNode lowTech = node("root_low_tech_1", SkillTier.ROOT, 1082f, 616f);

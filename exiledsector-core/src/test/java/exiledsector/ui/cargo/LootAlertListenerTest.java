@@ -6,12 +6,11 @@ import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
-import exiledsector.MockSector;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.Nanoswarm;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -26,17 +25,8 @@ import static org.mockito.Mockito.when;
 
 class LootAlertListenerTest {
 
-    private MockSector mockSector;
-
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     private static CargoAPI cargoWith(String itemId) {
         CargoStackAPI stack = mock(CargoStackAPI.class);
@@ -65,7 +55,7 @@ class LootAlertListenerTest {
         listener.reportSubmarketCargoAndShipsUpdated(submarket("some_market", mock(CargoAPI.class)));
         listener.reportSubmarketCargoAndShipsUpdated(submarket(LootAlertListener.LOOT_MARKET_ID, shown));
 
-        verify(mockSector.sector).addTransientScript(any(EveryFrameScript.class));
+        verify(game.sector()).addTransientScript(any(EveryFrameScript.class));
         assertSame(shown, listener.activeWatcher().watchedCargo());
     }
 
@@ -87,7 +77,7 @@ class LootAlertListenerTest {
         LootAlertListener listener = new LootAlertListener();
         listener.reportAboutToShowLootToPlayer(cargoWith(ItemDisassembly.FEEDSTOCK_ITEM_ID), null);
 
-        verify(mockSector.sector, never()).addTransientScript(any(EveryFrameScript.class));
+        verify(game.sector(), never()).addTransientScript(any(EveryFrameScript.class));
         assertNull(listener.activeWatcher());
     }
 }

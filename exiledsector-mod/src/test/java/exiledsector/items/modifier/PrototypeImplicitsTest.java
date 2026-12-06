@@ -11,7 +11,6 @@ import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.EffectAliases;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,13 +36,6 @@ class PrototypeImplicitsTest {
         ItemDefinitions.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
         ItemImplicits.register(csvRows(ItemImplicits.dataPath()));
         PrototypeImplicits.register(csvRows(PrototypeImplicits.dataPath()));
-    }
-
-    @AfterEach
-    void clear() {
-        ItemImplicits.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     private static ItemData prototype(String baseId, long seed) {

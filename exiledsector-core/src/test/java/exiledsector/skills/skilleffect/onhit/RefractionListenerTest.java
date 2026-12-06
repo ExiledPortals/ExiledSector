@@ -1,21 +1,15 @@
 package exiledsector.skills.skilleffect.onhit;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.CollisionClass;
-import com.fs.starfarer.api.combat.CollisionGridAPI;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import com.fs.starfarer.api.combat.listeners.CombatListenerManagerAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
 import exiledsector.skills.skilleffect.CsvIdList;
 import exiledsector.skills.skilleffect.weapon.BallisticAsEnergy;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,7 +26,6 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -42,20 +35,15 @@ import static org.mockito.Mockito.when;
 class RefractionListenerTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private MockedStatic<WeaponDroneFactory> factory;
-    private MockedStatic<LunaSettings> luna;
-    private CombatEngineAPI engine;
     private RefractionDrones drones;
     private ShipAPI ship;
     private RefractionListener listener;
 
     @BeforeEach
     void setUp() {
-        luna = Mockito.mockStatic(LunaSettings.class);
-        luna.when(() -> LunaSettings.getInt(anyString(), anyString())).thenReturn(MaxRefractionCountConfig.DEFAULT);
-        engine = combat.engine();
-        when(engine.getListenerManager()).thenReturn(mock(CombatListenerManagerAPI.class));
+        game.combat().listeners();
         factory = Mockito.mockStatic(WeaponDroneFactory.class);
         factory.when(() -> WeaponDroneFactory.supportsProjectile(any())).thenReturn(true);
         ship = firingShip(20f);
@@ -66,22 +54,18 @@ class RefractionListenerTest {
     @AfterEach
     void tearDown() {
         factory.close();
-        luna.close();
     }
 
     private static ShipAPI firingShip(float falloffPercent) {
-        return CombatTestShips.ship().owner(0).alive()
+        return TestShip.ship()
                 .dynamic(RefractionListener.CHANCE_KEY, 100f)
                 .dynamic(RefractionListener.FALLOFF_KEY, falloffPercent)
                 .build();
     }
 
     private static ShipAPI enemy(Vector2f location) {
-        ShipAPI enemy = mock(ShipAPI.class);
-        when(enemy.getOwner()).thenReturn(1);
-        when(enemy.isAlive()).thenReturn(true);
+        ShipAPI enemy = TestShip.ship().enemy().at(location).build();
         when(enemy.getCollisionClass()).thenReturn(CollisionClass.SHIP);
-        when(enemy.getLocation()).thenReturn(location);
         return enemy;
     }
 
@@ -112,9 +96,7 @@ class RefractionListenerTest {
     }
 
     private void stubShips(ShipAPI... ships) {
-        CollisionGridAPI grid = mock(CollisionGridAPI.class);
-        when(engine.getShipGrid()).thenReturn(grid);
-        when(grid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(invocation -> List.<Object>of(ships).iterator());
+        game.combat().shipGridOver(List.of(ships));
     }
 
     private static DamageAPI damage(float base) {
@@ -179,7 +161,7 @@ class RefractionListenerTest {
 
     @Test
     void anArmorOrHullHitRefractsWithTheHullChance() {
-        when(ship.getMutableStats().getDynamic().getValue(RefractionListener.HULL_CHANCE_KEY, 0f)).thenReturn(100f);
+        ship.getMutableStats().getDynamic().getMod(RefractionListener.HULL_CHANCE_KEY).modifyFlat("test", 100f);
         WeaponAPI weapon = energyGun();
         ShipAPI hit = enemy(new Vector2f(0f, 0f));
         ShipAPI near = enemy(new Vector2f(100f, 0f));
@@ -243,9 +225,7 @@ class RefractionListenerTest {
 
     @Test
     void ballisticShotsRefractWhileBallisticCountsAsEnergy() {
-        StatBonus flag = new StatBonus();
-        flag.modifyFlat("fafnir", 1f);
-        when(ship.getMutableStats().getDynamic().getMod(BallisticAsEnergy.KEY)).thenReturn(flag);
+        ship.getMutableStats().getDynamic().getMod(BallisticAsEnergy.KEY).modifyFlat("fafnir", 1f);
         WeaponAPI gun = weapon("gun", false, WeaponAPI.WeaponType.BALLISTIC);
         when(gun.getShip()).thenReturn(ship);
         ShipAPI hit = enemy(new Vector2f(0f, 0f));
@@ -259,7 +239,7 @@ class RefractionListenerTest {
 
     @Test
     void blocklistedWeaponsNeverRefract() throws Exception {
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         org.json.JSONArray rows = new org.json.JSONArray().put(new org.json.JSONObject().put("weapon", "blocklisted_gun"));
         when(settings.getMergedSpreadsheetDataForMod("weapon", "data/config/exiledSector/energy_chain_blocklist.csv", "exiledSector"))
                 .thenReturn(rows);
@@ -267,7 +247,6 @@ class RefractionListenerTest {
                 .thenReturn(new org.json.JSONArray());
         when(settings.getMergedSpreadsheetDataForMod("hullmod", "data/config/exiledSector/drone_marker_hullmods.csv", "exiledSector"))
                 .thenReturn(new org.json.JSONArray());
-        combat.global().when(Global::getSettings).thenReturn(settings);
         when(settings.getMergedSpreadsheetDataForMod("weapon", "data/config/exiledSector/ballistic_pierce_blocklist.csv", "exiledSector"))
                 .thenReturn(new org.json.JSONArray());
         when(settings.getMergedSpreadsheetDataForMod("hullmod", "data/config/exiledSector/logistics_dmods.csv", "exiledSector"))

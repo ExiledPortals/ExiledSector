@@ -7,7 +7,6 @@ import exiledsector.charts.anomaly.AtlasRule;
 import exiledsector.charts.anomaly.ChartAnomaly;
 import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.charts.anomaly.StarAnomalies;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -76,11 +75,6 @@ class AtlasAnomaliesTest {
     @BeforeEach
     void setUp() throws Exception {
         ChartTables.loadAnomalies();
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartTables.resetAnomalies();
     }
 
     @Test

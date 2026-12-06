@@ -7,7 +7,6 @@ import exiledsector.charts.content.ChartBosses.Definition;
 import exiledsector.charts.content.ChartBosses.Station;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -22,11 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChartBossesTest {
-
-    @AfterEach
-    void tearDown() {
-        ChartBosses.resetForTests();
-    }
 
     private static List<String> variants(List<Station> stations) {
         return stations.stream().map(Station::variantId).toList();

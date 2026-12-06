@@ -3,12 +3,11 @@ package exiledsector.skills.skilleffect.weapon;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.impl.combat.RiftTorpedoEffect;
 import com.fs.starfarer.api.loading.DamagingExplosionSpec;
 import com.fs.starfarer.api.loading.MissileSpecAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -21,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -42,8 +40,7 @@ class RiftExplosionsTest {
     }
 
     private static RiftExplosionDamageListener listener(float percent) {
-        ShipAPI owner = CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id("rift_ship")
-                .dynamic(RiftExplosions.DAMAGE_PERCENT_KEY, percent).build();
+        ShipAPI owner = TestShip.ship("rift_ship").dynamic(RiftExplosions.DAMAGE_PERCENT_KEY, percent).build();
         return RiftExplosionDamageListener.forShip(owner);
     }
 
@@ -99,11 +96,9 @@ class RiftExplosionsTest {
 
     @Test
     void aStrikecraftsRiftExplosionsTakeItsCarriersBonus() {
-        ShipAPI fighter = mock(ShipAPI.class);
-        when(fighter.getId()).thenReturn("fighter");
-        ShipAPI carrier = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(carrier.getMutableStats().getDynamic().getValue(RiftExplosionDamageListener.STRIKECRAFT_DAMAGE_PERCENT_KEY, 0f)).thenReturn(10f);
-        when(carrier.getMutableStats().getDynamic().getValue(RiftExplosions.DAMAGE_PERCENT_KEY, 0f)).thenReturn(30f);
+        ShipAPI fighter = TestShip.fighter().id("fighter").build();
+        ShipAPI carrier = TestShip.ship().dynamic(RiftExplosionDamageListener.STRIKECRAFT_DAMAGE_PERCENT_KEY, 10f)
+                .dynamic(RiftExplosions.DAMAGE_PERCENT_KEY, 30f).build();
         DamageAPI hit = damage();
 
         String modId = RiftExplosionDamageListener.forStrikecraft(fighter, carrier)

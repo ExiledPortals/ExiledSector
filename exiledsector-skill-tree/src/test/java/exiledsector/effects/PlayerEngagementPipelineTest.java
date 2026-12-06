@@ -4,21 +4,20 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.EngagementResultForFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.EngagementResultAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.MockSector;
-import exiledsector.MockShips;
-import exiledsector.skills.skilleffect.logistics.FleetWideEffects;
 import exiledsector.effects.PlayerEngagementPipeline.Stage;
 import exiledsector.effects.PlayerEngagementPipeline.Step;
 import exiledsector.items.custody.SocketCustody;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.skills.skilleffect.logistics.FleetWideEffects;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -44,16 +43,16 @@ import static org.mockito.Mockito.when;
 
 class PlayerEngagementPipelineTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private FleetDataAPI fleetData;
     private MutableStat salvageMult;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        CampaignFleetAPI playerFleet = mockSector.playerFleet();
-        fleetData = mock(FleetDataAPI.class);
-        when(playerFleet.getFleetData()).thenReturn(fleetData);
+        CampaignFleetAPI playerFleet = game.playerFleet();
+        fleetData = game.playerFleetData();
         MutableFleetStatsAPI fleetStats = mock(MutableFleetStatsAPI.class);
         DynamicStatsAPI fleetDynamic = mock(DynamicStatsAPI.class);
         when(playerFleet.getStats()).thenReturn(fleetStats);
@@ -62,15 +61,8 @@ class PlayerEngagementPipelineTest {
         when(fleetDynamic.getStat(Stats.BATTLE_SALVAGE_MULT_FLEET)).thenReturn(salvageMult);
     }
 
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-    }
-
     private static FleetMemberAPI ship(String id, float deploymentPoints) {
-        FleetMemberAPI member = MockShips.member(id).build();
-        when(member.getDeploymentPointsCost()).thenReturn(deploymentPoints);
-        return member;
+        return TestMember.member(id).deploymentPoints(deploymentPoints).build();
     }
 
     private static EngagementResultAPI wonEngagement(List<FleetMemberAPI> playerLosses, List<FleetMemberAPI> enemyDestroyed,
@@ -188,12 +180,8 @@ class PlayerEngagementPipelineTest {
     }
 
     private static FleetMemberAPI memberContributing(String id, float percent) {
-        FleetMemberAPI member = MockShips.member(id).build();
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        when(member.getStats()).thenReturn(stats);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getValue("exiledSector_postBattleSalvageContribution", 0f)).thenReturn(percent);
+        FleetMemberAPI member = TestMember.member(id).build();
+        member.getStats().getDynamic().getMod("exiledSector_postBattleSalvageContribution").modifyFlat("test", percent);
         return member;
     }
 

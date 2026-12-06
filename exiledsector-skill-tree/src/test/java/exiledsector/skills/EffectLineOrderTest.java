@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class EffectLineOrderTest {
 
-    private static final SkillType MIXED = new SkillType.Builder("mixed", "Mixed", "a.png", SkillTier.NOTABLE)
+    private static final SkillType MIXED = TestTrees.type("mixed", "Mixed", SkillTier.NOTABLE)
             .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f), new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, -10f)))
             .hullSizeEffects(List.of(new HullSizeSkillEffect(DefenseSkillEffect.ARMOR_FLAT, 50f, 50f, 50f, 50f),
                     new HullSizeSkillEffect(FluxSkillEffect.FLUX_DISSIPATION_MULT, -5f, -5f, -5f, -5f)))

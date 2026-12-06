@@ -1,6 +1,5 @@
 package exiledsector.ui.util;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.opengl.GL11;
@@ -14,16 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class GlScopeTest {
 
     private final RecordingBackend recorder = new RecordingBackend();
-    private GlScope.Backend previousBackend;
 
     @BeforeEach
     void useRecorder() {
-        previousBackend = GlScope.useBackend(recorder);
-    }
-
-    @AfterEach
-    void restoreBackend() {
-        GlScope.useBackend(previousBackend);
+        GlScope.useBackend(recorder);
     }
 
     @Test

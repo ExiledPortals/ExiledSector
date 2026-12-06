@@ -5,8 +5,8 @@ import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.ai.CampaignFleetAIAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.content.ChartAnomalyFleets;
-import exiledsector.charts.content.FakeChartContentEngine;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -46,7 +46,7 @@ class HoldoutRestraintTest {
     }
 
     private CampaignFleetAPI fleet(String factionId, float strength) {
-        MemoryAPI memory = FakeChartContentEngine.memory();
+        MemoryAPI memory = new Memory();
         FactionAPI faction = mock(FactionAPI.class);
         when(faction.getId()).thenReturn(factionId);
         CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);

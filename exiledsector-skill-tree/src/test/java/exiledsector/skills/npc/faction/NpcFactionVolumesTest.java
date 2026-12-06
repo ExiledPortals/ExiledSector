@@ -2,18 +2,12 @@ package exiledsector.skills.npc.faction;
 
 import exiledsector.ProjectFiles;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class NpcFactionVolumesTest {
-
-    @AfterEach
-    void tearDown() {
-        NpcFactionVolumes.clear();
-    }
 
     @Test
     void factionsMapToTheirVanillaVolumes() throws Exception {

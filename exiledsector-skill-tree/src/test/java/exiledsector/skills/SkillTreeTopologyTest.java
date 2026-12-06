@@ -1,10 +1,7 @@
 package exiledsector.skills;
 
 import exiledsector.skills.layout.ConnectorCurve;
-import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.layout.TreeTopology;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -12,6 +9,7 @@ import org.mockito.Mockito;
 import java.util.List;
 import java.util.Set;
 
+import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -20,24 +18,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SkillTreeTopologyTest {
 
-    @BeforeEach
-    void setUp() {
-        SkillTree.clear();
-    }
-
-    @AfterEach
-    void tearDown() {
-        SkillTree.clear();
-    }
-
     private static SkillNode node(String id, SkillTier tier, float x, float y, String... connectedTo) {
-        SkillType type = new SkillType.Builder(id + "_type", id, "a.png", tier).effects(List.of()).build();
-        return new SkillNode(id, type, List.of(connectedTo), x, y);
+        return TestTrees.placedUnregistered(id, type(id + "_type", id, tier).build(), x, y, connectedTo);
     }
 
     private static SkillNode wormhole(String id, String pairedWith, String... connectedTo) {
-        SkillType type = new SkillType.Builder(id + "_type", id, "a.png", SkillTier.WORMHOLE).effects(List.of()).build();
-        return new SkillNode(id, type, List.of(connectedTo), 0f, 0f, new SkillNodeDecoration(null, null, null, null, pairedWith));
+        return TestTrees.wormhole(id, type(id + "_type", id, SkillTier.WORMHOLE).build(), pairedWith, connectedTo);
     }
 
     private static List<String> ids(List<SkillNode> nodes) {

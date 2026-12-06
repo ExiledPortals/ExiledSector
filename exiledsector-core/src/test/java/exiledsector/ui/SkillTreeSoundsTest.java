@@ -3,12 +3,10 @@ package exiledsector.ui;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SoundPlayerAPI;
 import exiledsector.ModSounds;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -19,26 +17,14 @@ import static org.mockito.Mockito.verify;
 
 class SkillTreeSoundsTest {
 
-    private MockedStatic<Global> globalMock;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private SoundPlayerAPI player;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
+    private final SoundPlayerAPI player = mock(SoundPlayerAPI.class);
 
     @BeforeEach
     void setUp() {
-        SkillTreeSounds.resetForTests();
-        player = mock(SoundPlayerAPI.class);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSoundPlayer).thenReturn(player);
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
-    }
-
-    @AfterEach
-    void tearDown() {
-        globalMock.close();
-        lunaSettingsMock.close();
-        SkillTreeSounds.resetForTests();
-        ModSounds.setEnabledForTests(ModSounds.DEFAULT_ENABLED);
+        game.global().when(Global::getSoundPlayer).thenReturn(player);
     }
 
     @Test
@@ -82,7 +68,7 @@ class SkillTreeSoundsTest {
 
     @Test
     void nothingPlaysWithoutASoundPlayer() {
-        globalMock.when(Global::getSoundPlayer).thenReturn(null);
+        game.global().when(Global::getSoundPlayer).thenReturn(null);
 
         SkillTreeSounds.socketed();
 

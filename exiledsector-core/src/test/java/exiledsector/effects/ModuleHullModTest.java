@@ -1,34 +1,33 @@
 package exiledsector.effects;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.skilleffect.SkillEffect;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -39,31 +38,25 @@ class ModuleHullModTest {
 
     private static final String PREFIX = "exiledSector_moduleShare_parent_";
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCombat();
+
     private ShipEffectContext parentContext;
 
     @BeforeEach
     void registerParent() {
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        when(engine.getCustomData()).thenReturn(new HashMap<>());
-        Global.setCombatEngine(engine);
-        ShipVariantAPI parentVariant = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", ModuleVariants.variant(VariantSource.REFIT)));
-        FleetMemberAPI parentMember = mock(FleetMemberAPI.class);
-        when(parentMember.getId()).thenReturn("parent");
+        ShipVariantAPI parentVariant = TestVariant.variant().hullSize(HullSize.CRUISER).module("WS0001", TestVariant.of(HullSize.CRUISER)).build();
+        FleetMemberAPI parentMember = TestMember.member("parent").build();
         parentContext = new ShipEffectContext(new ShipSkillData(), parentMember, parentVariant, HullSize.CRUISER);
         ModuleParents.register(parentContext, mock(ResolvedTree.class));
     }
 
-    @AfterEach
-    void leaveCombat() {
-        Global.setCombatEngine(null);
+    private static ShipAPI module(ShipVariantAPI moduleVariant) {
+        return TestShip.ship().variant(moduleVariant).member(mock(FleetMemberAPI.class)).build();
     }
 
     private static MutableShipStatsAPI moduleStats(ShipVariantAPI moduleVariant) {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS);
-        FleetMemberAPI tempMember = mock(FleetMemberAPI.class);
-        when(stats.getFleetMember()).thenReturn(tempMember);
-        when(stats.getVariant()).thenReturn(moduleVariant);
-        return stats;
+        return module(moduleVariant).getMutableStats();
     }
 
     private static ShipEffectSource source(Map<SkillEffect, Float> totals) {
@@ -81,7 +74,7 @@ class ModuleHullModTest {
 
     @Test
     void theTotalsLandInTheTwoPassesTheParentUsesUnderTheParentsModId() {
-        MutableShipStatsAPI stats = moduleStats(ModuleVariants.linkedModule("parent"));
+        MutableShipStatsAPI stats = moduleStats(TestVariant.linkedModule("parent"));
         SkillEffect readsOthers = effect("READS_OTHERS", true);
         SkillEffect plain = effect("PLAIN", false);
         ShipEffectSource source = source(Map.of(readsOthers, 5f, plain, 10f));
@@ -96,21 +89,17 @@ class ModuleHullModTest {
 
     @Test
     void everySourcesTotalsAddUpPerEffect() {
-        MutableShipStatsAPI stats = moduleStats(ModuleVariants.linkedModule("parent"));
+        MutableShipStatsAPI stats = moduleStats(TestVariant.linkedModule("parent"));
         SkillEffect fluxCapacity = SkillEffect.byName("FLUX_CAPACITY_PERCENT");
 
         ModuleHullMod.applyBeforeCreation(stats, List.of(source(Map.of(fluxCapacity, 5f)), source(Map.of(fluxCapacity, 10f))));
 
-        verify(stats.getFluxCapacity()).modifyPercent(PREFIX + "FLUX_CAPACITY_PERCENT", 15f);
+        assertEquals(15f, stats.getFluxCapacity().getPercentStatMod(PREFIX + "FLUX_CAPACITY_PERCENT").getValue());
     }
 
     @Test
     void afterCreationEachTotalAndEachSourceFinishesTheModule() {
-        ShipVariantAPI moduleVariant = ModuleVariants.linkedModule("parent");
-        ShipAPI module = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = moduleStats(moduleVariant);
-        when(module.getMutableStats()).thenReturn(stats);
-        when(module.getVariant()).thenReturn(moduleVariant);
+        ShipAPI module = module(TestVariant.linkedModule("parent"));
         WeaponAPI smallGun = mock(WeaponAPI.class);
         when(smallGun.getSize()).thenReturn(WeaponAPI.WeaponSize.SMALL);
         when(smallGun.getType()).thenReturn(WeaponAPI.WeaponType.ENERGY);
@@ -128,11 +117,7 @@ class ModuleHullModTest {
 
     @Test
     void fightersLaunchedByAModuleGetItsSharedTotals() {
-        ShipVariantAPI moduleVariant = ModuleVariants.linkedModule("parent");
-        ShipAPI module = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = moduleStats(moduleVariant);
-        when(module.getMutableStats()).thenReturn(stats);
-        when(module.getVariant()).thenReturn(moduleVariant);
+        ShipAPI module = module(TestVariant.linkedModule("parent"));
         ShipAPI fighter = mock(ShipAPI.class);
         SkillEffect fighterArmor = effect("FIGHTER_ARMOR", false);
 
@@ -143,11 +128,7 @@ class ModuleHullModTest {
 
     @Test
     void afterCreationDamageReshapersAttachFirstAndFinalDamageReadersLast() {
-        ShipVariantAPI moduleVariant = ModuleVariants.linkedModule("parent");
-        ShipAPI module = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = moduleStats(moduleVariant);
-        when(module.getMutableStats()).thenReturn(stats);
-        when(module.getVariant()).thenReturn(moduleVariant);
+        ShipAPI module = module(TestVariant.linkedModule("parent"));
         SkillEffect reader = effect("READER", false);
         when(reader.readsFinalDealtDamage()).thenReturn(true);
         SkillEffect plain = effect("PLAIN", false);
@@ -168,7 +149,7 @@ class ModuleHullModTest {
 
     @Test
     void aDockedShipWithATreeOfItsOwnBorrowsNothing() {
-        ShipVariantAPI dockedShip = ModuleVariants.linkedModule("parent");
+        ShipVariantAPI dockedShip = TestVariant.linkedModule("parent");
         dockedShip.addTag(ShipRecords.SHIP_TAG_PREFIX + "docked");
         MutableShipStatsAPI stats = moduleStats(dockedShip);
         ShipEffectSource source = source(Map.of(SkillEffect.byName("FLUX_CAPACITY_PERCENT"), 10f));
@@ -178,18 +159,18 @@ class ModuleHullModTest {
             ModuleHullMod.applyBeforeCreation(stats, List.of(source));
         }
 
-        verify(stats.getFluxCapacity(), never()).modifyPercent(anyString(), anyFloat());
+        assertTrue(stats.getFluxCapacity().getPercentMods().isEmpty());
         verify(source, never()).applyToModule(any(), any());
     }
 
     @Test
     void aModuleWithNoParentAroundBuildsAtItsPlainStats() {
-        MutableShipStatsAPI stats = moduleStats(ModuleVariants.linkedModule("gone"));
+        MutableShipStatsAPI stats = moduleStats(TestVariant.linkedModule("gone"));
         ShipEffectSource source = source(Map.of(SkillEffect.byName("FLUX_CAPACITY_PERCENT"), 10f));
 
         ModuleHullMod.applyBeforeCreation(stats, List.of(source));
 
         verify(source, never()).moduleContributions(any(), any(), any());
-        verify(stats.getFluxCapacity(), never()).modifyPercent(anyString(), anyFloat());
+        assertTrue(stats.getFluxCapacity().getPercentMods().isEmpty());
     }
 }

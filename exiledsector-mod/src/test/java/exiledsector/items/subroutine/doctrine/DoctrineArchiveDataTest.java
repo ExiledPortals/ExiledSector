@@ -1,7 +1,6 @@
 package exiledsector.items.subroutine.doctrine;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.MockSector;
 import exiledsector.ProjectFiles;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
@@ -21,7 +20,6 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.subroutine.SubroutineDataRules;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
@@ -32,11 +30,10 @@ import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.radius.NodeRadii;
 import exiledsector.skills.radius.RadiusSize;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.HashSet;
 import java.util.List;
@@ -51,20 +48,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class DoctrineArchiveDataTest {
 
     private static final Set<String> REWRITE_DOCTRINES = Set.of("doctrine_archive_tritachyon", "doctrine_archive_luddic", "doctrine_archive_remnant");
     private static final Set<String> AUGMENT_DOCTRINES = Set.of("doctrine_archive_hegemony", "doctrine_archive_sindrian_diktat",
             "doctrine_archive_pirate", "doctrine_archive_persean_league");
     private static final Set<String> INFESTED_DOCTRINES = Set.of("doctrine_archive_threat", "doctrine_archive_shrouded");
-
-    @AfterEach
-    void tearDown() {
-        DoctrineArchives.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-    }
 
     private static List<Violation> checkShipped() throws Exception {
         RealSkillData.load();
@@ -119,7 +108,7 @@ class DoctrineArchiveDataTest {
         DoctrineArchives.register(HullItemRows.shippedRows(DoctrineArchives.DATA_PATH));
         NodeRadii.register(ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(
                 NodeRadii.DATA_PATH)));
-        try (MockSector mockSector = new MockSector()) {
+        try (TestGame game = TestGame.openInCampaign()) {
             List<SkillNode> sockets = SkillTree.getAllNodes().values().stream()
                     .filter(node -> node.getType().getTier() == SkillTier.SOCKET).toList();
             assertTrue(sockets.size() >= 6);
@@ -147,9 +136,6 @@ class DoctrineArchiveDataTest {
                 }
                 assertTrue(rewrittenNodes > 0, archive.definitionId());
             }
-        } finally {
-            NodeRadii.reset();
-            DoctrineOverrides.clearCache();
         }
     }
 
@@ -259,76 +245,64 @@ class DoctrineArchiveDataTest {
     @Test
     void bossesDropADoctrineArchiveAtEveryTierButLessOftenBelowTierFourteen() throws Exception {
         loadShippedDoctrines();
-        try {
-            Random random = new Random(2L);
-            int tierFourteenDrops = 0;
-            int tierOneDrops = 0;
-            for (int trial = 0; trial < 20000; trial++) {
-                tierFourteenDrops += DoctrineArchives.rollForBoss(14, "hegemony", ItemQuantity.BASE, random, definition -> true) == null ? 0 : 1;
-                tierOneDrops += DoctrineArchives.rollForBoss(1, "hegemony", ItemQuantity.BASE, random, definition -> true) == null ? 0 : 1;
-                assertNotNull(DoctrineArchives.rollForBoss(15, "hegemony", ItemQuantity.increasedBy(9900f), random, definition -> true));
-            }
-
-            assertEquals(0.07f, tierFourteenDrops / 20000f, 0.01f);
-            assertEquals(0.01f, tierOneDrops / 20000f, 0.003f);
-            assertEquals(DoctrineArchives.bossChance(14), DoctrineArchives.bossChance(15));
-            assertTrue(DoctrineArchives.bossChance(ItemTraits.HIGHEST_TIER) > DoctrineArchives.bossChance(ItemTraits.HIGHEST_DROP_TIER));
-            assertEquals(DoctrineArchives.bossChance(ItemTraits.HIGHEST_TIER), DoctrineArchives.bossChance(ItemTraits.HIGHEST_TIER + 1));
-            for (int tier = 1; tier < 14; tier++) {
-                assertTrue(DoctrineArchives.bossChance(tier) > 0f);
-                assertTrue(DoctrineArchives.bossChance(tier) < DoctrineArchives.bossChance(tier + 1));
-            }
-            assertNull(DoctrineArchives.rollForBoss(15, "hegemony", ItemQuantity.increasedBy(9900f), random, definition -> false));
-        } finally {
-            NpcFactionVolumes.clear();
+        Random random = new Random(2L);
+        int tierFourteenDrops = 0;
+        int tierOneDrops = 0;
+        for (int trial = 0; trial < 20000; trial++) {
+            tierFourteenDrops += DoctrineArchives.rollForBoss(14, "hegemony", ItemQuantity.BASE, random, definition -> true) == null ? 0 : 1;
+            tierOneDrops += DoctrineArchives.rollForBoss(1, "hegemony", ItemQuantity.BASE, random, definition -> true) == null ? 0 : 1;
+            assertNotNull(DoctrineArchives.rollForBoss(15, "hegemony", ItemQuantity.increasedBy(9900f), random, definition -> true));
         }
+
+        assertEquals(0.07f, tierFourteenDrops / 20000f, 0.01f);
+        assertEquals(0.01f, tierOneDrops / 20000f, 0.003f);
+        assertEquals(DoctrineArchives.bossChance(14), DoctrineArchives.bossChance(15));
+        assertTrue(DoctrineArchives.bossChance(ItemTraits.HIGHEST_TIER) > DoctrineArchives.bossChance(ItemTraits.HIGHEST_DROP_TIER));
+        assertEquals(DoctrineArchives.bossChance(ItemTraits.HIGHEST_TIER), DoctrineArchives.bossChance(ItemTraits.HIGHEST_TIER + 1));
+        for (int tier = 1; tier < 14; tier++) {
+            assertTrue(DoctrineArchives.bossChance(tier) > 0f);
+            assertTrue(DoctrineArchives.bossChance(tier) < DoctrineArchives.bossChance(tier + 1));
+        }
+        assertNull(DoctrineArchives.rollForBoss(15, "hegemony", ItemQuantity.increasedBy(9900f), random, definition -> false));
     }
 
     @Test
     void aBossDropsItsOwnFactionsDoctrineAndAFactionWithoutOneDropsAny() throws Exception {
         loadShippedDoctrines();
-        try {
-            Random random = new Random(4L);
-            Set<String> independentDrops = new HashSet<>();
-            for (int trial = 0; trial < 300; trial++) {
-                assertEquals("doctrine_archive_sindrian_diktat", DoctrineArchives.pickFor("sindrian_diktat", random, definition -> true).id());
-                assertEquals("doctrine_archive_luddic", DoctrineArchives.pickFor("luddic_path", random, definition -> true).id());
-                assertEquals("doctrine_archive_pirate", DoctrineArchives.pickFor("pirates", random, definition -> true).id());
-                independentDrops.add(DoctrineArchives.pickFor("independent", random, definition -> true).id());
-            }
-
-            assertEquals(REWRITE_DOCTRINES.size() + AUGMENT_DOCTRINES.size(), independentDrops.size());
-        } finally {
-            NpcFactionVolumes.clear();
+        Random random = new Random(4L);
+        Set<String> independentDrops = new HashSet<>();
+        for (int trial = 0; trial < 300; trial++) {
+            assertEquals("doctrine_archive_sindrian_diktat", DoctrineArchives.pickFor("sindrian_diktat", random, definition -> true).id());
+            assertEquals("doctrine_archive_luddic", DoctrineArchives.pickFor("luddic_path", random, definition -> true).id());
+            assertEquals("doctrine_archive_pirate", DoctrineArchives.pickFor("pirates", random, definition -> true).id());
+            independentDrops.add(DoctrineArchives.pickFor("independent", random, definition -> true).id());
         }
+
+        assertEquals(REWRITE_DOCTRINES.size() + AUGMENT_DOCTRINES.size(), independentDrops.size());
     }
 
     @Test
     void theInfestedArchivesDropOnlyFromTheirOwnFleetsAndAreNotBornCorrupted() throws Exception {
         loadShippedDoctrines();
-        try {
-            assertEquals(DoctrineInfestation.THREAT, DoctrineArchives.get("doctrine_archive_threat").infestation());
-            assertEquals(DoctrineInfestation.SHROUD, DoctrineArchives.get("doctrine_archive_shrouded").infestation());
-            FactionFleetDrops.Source shrouded = FactionFleetDrops.source("doctrine_archive_shrouded");
-            assertTrue(shrouded.guaranteed());
-            assertEquals(Set.of("dweller"), shrouded.extraFactionIds());
-            FactionFleetDrops.Source threat = FactionFleetDrops.source("doctrine_archive_threat");
-            assertFalse(threat.guaranteed());
-            assertEquals(Set.of("threat"), threat.extraFactionIds());
-            assertEquals(0.15f, threat.chance(), 1e-6f);
-            Random random = new Random(6L);
-            for (int trial = 0; trial < 100; trial++) {
-                assertEquals("doctrine_archive_threat", DoctrineArchives.pickFor("threat", random, definition -> true).id());
-                assertFalse(INFESTED_DOCTRINES.contains(DoctrineArchives.pickFor("independent", random, definition -> true).id()));
-            }
-            for (String definitionId : DoctrineArchives.all().stream().map(DoctrineArchive::definitionId).toList()) {
-                boolean infested = INFESTED_DOCTRINES.contains(definitionId);
-                assertEquals(infested, DoctrineArchives.infested(definitionId), definitionId);
-                assertEquals(infested, FactionFleetDrops.source(definitionId) != null, definitionId);
-                assertFalse(Item.create("archive_" + definitionId, definitionId, 9L, List.of()).corrupted(), definitionId);
-            }
-        } finally {
-            NpcFactionVolumes.clear();
+        assertEquals(DoctrineInfestation.THREAT, DoctrineArchives.get("doctrine_archive_threat").infestation());
+        assertEquals(DoctrineInfestation.SHROUD, DoctrineArchives.get("doctrine_archive_shrouded").infestation());
+        FactionFleetDrops.Source shrouded = FactionFleetDrops.source("doctrine_archive_shrouded");
+        assertTrue(shrouded.guaranteed());
+        assertEquals(Set.of("dweller"), shrouded.extraFactionIds());
+        FactionFleetDrops.Source threat = FactionFleetDrops.source("doctrine_archive_threat");
+        assertFalse(threat.guaranteed());
+        assertEquals(Set.of("threat"), threat.extraFactionIds());
+        assertEquals(0.15f, threat.chance(), 1e-6f);
+        Random random = new Random(6L);
+        for (int trial = 0; trial < 100; trial++) {
+            assertEquals("doctrine_archive_threat", DoctrineArchives.pickFor("threat", random, definition -> true).id());
+            assertFalse(INFESTED_DOCTRINES.contains(DoctrineArchives.pickFor("independent", random, definition -> true).id()));
+        }
+        for (String definitionId : DoctrineArchives.all().stream().map(DoctrineArchive::definitionId).toList()) {
+            boolean infested = INFESTED_DOCTRINES.contains(definitionId);
+            assertEquals(infested, DoctrineArchives.infested(definitionId), definitionId);
+            assertEquals(infested, FactionFleetDrops.source(definitionId) != null, definitionId);
+            assertFalse(Item.create("archive_" + definitionId, definitionId, 9L, List.of()).corrupted(), definitionId);
         }
     }
 }

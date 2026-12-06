@@ -9,7 +9,6 @@ import exiledsector.ui.cargo.CargoIconLook;
 import exiledsector.ui.cargo.CargoIconLooks;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,12 +27,6 @@ class CacheIconLookTest {
         JSONArray rows = new JSONArray().put(ItemFixtures.subroutineRow(CACHE, SubroutineKind.MODSPEC_CACHE));
         ItemDefinitions.register(rows);
         ModspecCaches.register(rows);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ModspecCaches.clear();
-        ItemDefinitions.clear();
     }
 
     @Test

@@ -3,7 +3,6 @@ package exiledsector.charts.phasing;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.officer.OfficerRank;
 import exiledsector.charts.officer.OfficerRanks;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -16,11 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DisplacementTheoremTest {
 
     private static final int ROLLS = 2000;
-
-    @AfterEach
-    void restoreRanks() {
-        OfficerRanks.useForTests(List.of());
-    }
 
     private static int drops(String rankId, int tier) {
         Random random = new Random(7L);

@@ -5,9 +5,9 @@ import com.fs.starfarer.api.SoundPlayerAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
 import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,7 @@ import static org.mockito.Mockito.when;
 class DisplacerFailsafeListenerTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private MockedStatic<CombatQueries> queries;
     private ShipAPI ship;
     private ShipAPI enemy;
@@ -40,11 +40,11 @@ class DisplacerFailsafeListenerTest {
 
     @BeforeEach
     void setUp() {
-        CombatEngineAPI engine = combat.engine();
+        CombatEngineAPI engine = game.engine();
         when(engine.getMapWidth()).thenReturn(20000f);
         when(engine.getMapHeight()).thenReturn(20000f);
-        combat.global().when(Global::getSoundPlayer).thenReturn(mock(SoundPlayerAPI.class));
-        ship = CombatTestShips.ship().at(new Vector2f(0f, 0f)).dynamic(DisplacerFailsafeListener.HULL_PERCENT_KEY, 30f).build();
+        game.global().when(Global::getSoundPlayer).thenReturn(mock(SoundPlayerAPI.class));
+        ship = TestShip.ship().at(0f, 0f).dynamic(DisplacerFailsafeListener.HULL_PERCENT_KEY, 30f).build();
         enemy = mock(ShipAPI.class);
         when(ship.getVelocity()).thenReturn(new Vector2f(50f, 0f));
         when(enemy.getLocation()).thenReturn(new Vector2f(500f, 0f));

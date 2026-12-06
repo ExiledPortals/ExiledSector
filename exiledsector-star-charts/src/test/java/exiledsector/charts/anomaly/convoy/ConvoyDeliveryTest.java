@@ -5,17 +5,17 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.FleetAssignment;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.loot.ChartFleetLedger;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 
 import java.util.List;
@@ -34,7 +34,8 @@ import static org.mockito.Mockito.mockStatic;
 
 class ConvoyDeliveryTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private MockedStatic<ConvoyCargo> cargoRolls;
     private final CargoAPI rolledCache = mock(CargoAPI.class);
     private ConvoySystem convoySystem;
@@ -44,7 +45,6 @@ class ConvoyDeliveryTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         ChartRuns.store(new ChartRun(ConvoySystem.RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1));
         convoySystem = new ConvoySystem(5);
         convoySystem.engine.fleetPoints = 100;
@@ -60,8 +60,6 @@ class ConvoyDeliveryTest {
     @AfterEach
     void tearDown() {
         cargoRolls.close();
-        ChartContentGenerator.resetForTests();
-        mockSector.close();
     }
 
     @Test

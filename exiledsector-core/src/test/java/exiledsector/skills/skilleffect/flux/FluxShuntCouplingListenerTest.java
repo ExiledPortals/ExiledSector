@@ -2,13 +2,12 @@ package exiledsector.skills.skilleffect.flux;
 
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.clearInvocations;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -16,11 +15,9 @@ import static org.mockito.Mockito.when;
 class FluxShuntCouplingListenerTest {
 
     private static ShipAPI ship(float currentFlux, float hardFlux, float softPercent, float hardPercent) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.isHulk()).thenReturn(false);
-        when(ship.getMutableStats().getDynamic().getValue(FluxShuntCouplingListener.SOFT_FLUX_VENTED_PERCENT_KEY, 0f)).thenReturn(softPercent);
-        when(ship.getMutableStats().getDynamic().getValue(FluxShuntCouplingListener.HARD_FLUX_VENTED_PERCENT_KEY, 0f)).thenReturn(hardPercent);
+        ShipAPI ship = TestShip.ship().system()
+                .dynamic(FluxShuntCouplingListener.SOFT_FLUX_VENTED_PERCENT_KEY, softPercent)
+                .dynamic(FluxShuntCouplingListener.HARD_FLUX_VENTED_PERCENT_KEY, hardPercent).build();
         FluxTrackerAPI flux = ship.getFluxTracker();
         when(flux.getCurrFlux()).thenReturn(currentFlux);
         when(flux.getHardFlux()).thenReturn(hardFlux);

@@ -10,7 +10,6 @@ import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,12 +35,6 @@ class ForgeInfusionsTest {
         ItemDefinitions.register(new JSONArray()
                 .put(row(PLATE, "FLUX_CAPACITY_MULT:4:6; FLUX_DISSIPATION_MULT:4:6; HULL_MULT:4:6", "SHIELD_DAMAGE_TAKEN_MULT:-15:-10; ARMOR_PERCENT:6:9"))
                 .put(row(RELIC, "HULL_MULT:4:6", "").put("unique", "TRUE")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     private static JSONObject modifierRow(String id, String lines) throws Exception {

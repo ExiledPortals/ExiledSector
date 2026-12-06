@@ -8,7 +8,6 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.PrototypeImplicits;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.skills.skilleffect.EffectAliases;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,13 +27,6 @@ class VaultPrototypesTest {
         ItemDefinitions.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
         ItemImplicits.register(csvRows(ItemImplicits.dataPath()));
         PrototypeImplicits.register(csvRows(PrototypeImplicits.dataPath()));
-    }
-
-    @AfterEach
-    void clear() {
-        ItemImplicits.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     @Test

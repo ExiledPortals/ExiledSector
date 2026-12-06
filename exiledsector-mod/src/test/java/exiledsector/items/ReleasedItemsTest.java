@@ -11,7 +11,6 @@ import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.skills.skilleffect.EffectAliases;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -64,15 +63,6 @@ class ReleasedItemsTest {
         ItemModifiers.register(csvRows(ItemModifiers.dataPath()));
         ItemDefinitions.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
         StarChartFixtures.registerShipped();
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemModifiers.clear();
-        ItemIdAliases.clear();
-        StarChartFixtures.clear();
-        ItemDefinitions.clear();
-        EffectAliases.clear();
     }
 
     private static List<ReleasedPoolEffect> ledger() throws IOException {

@@ -2,21 +2,22 @@ package exiledsector.charts.anomaly.excavation;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
-import exiledsector.charts.MapMemory;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.loot.ChartLootContext;
 import exiledsector.charts.run.ChartRun;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -34,13 +35,12 @@ import static org.mockito.Mockito.when;
 
 class ExcavationDeliveriesTest {
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private static FleetMemberAPI member(HullSize size, boolean civilian) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        ShipHullSpecAPI hull = mock(ShipHullSpecAPI.class);
-        when(hull.getHullSize()).thenReturn(size);
-        when(member.getHullSpec()).thenReturn(hull);
-        when(member.isCivilian()).thenReturn(civilian);
-        return member;
+        TestMember member = TestMember.member().hullSize(size);
+        return (civilian ? member.civilian() : member).build();
     }
 
     private static SectorEntityToken planetWith(MemoryAPI memory) {
@@ -56,25 +56,20 @@ class ExcavationDeliveriesTest {
         FleetMemberAPI frigate = member(HullSize.FRIGATE, false);
         FleetMemberAPI destroyer = member(HullSize.DESTROYER, false);
         FleetMemberAPI cruiser = member(HullSize.CRUISER, false);
-        CampaignFleetAPI convoyFleet = mock(CampaignFleetAPI.class);
-        FleetDataAPI convoyData = mock(FleetDataAPI.class);
-        when(convoyFleet.getFleetData()).thenReturn(convoyData);
+        CampaignFleetAPI convoyFleet = TestFleet.of(flagship, freighter, frigate, destroyer, cruiser);
         when(convoyFleet.getFlagship()).thenReturn(flagship);
-        when(convoyData.getMembersListCopy()).thenReturn(List.of(flagship, freighter, frigate, destroyer, cruiser));
-        CampaignFleetAPI guardians = mock(CampaignFleetAPI.class);
-        FleetDataAPI guardianData = mock(FleetDataAPI.class);
-        when(guardians.getFleetData()).thenReturn(guardianData);
+        CampaignFleetAPI guardians = TestFleet.of();
 
         List<FleetMemberAPI> taken = ExcavationDeliveries.takeShaftShips(convoyFleet, ExcavationRules.MAX_SHIP_SIZE);
         assertEquals(List.of(frigate, destroyer), taken);
         ExcavationDeliveries.addShips(guardians, taken);
 
-        verify(convoyData).removeFleetMember(frigate);
-        verify(guardianData).addFleetMember(destroyer);
-        verify(guardianData, never()).addFleetMember(flagship);
-        verify(guardianData, never()).addFleetMember(freighter);
-        verify(guardianData, never()).addFleetMember(cruiser);
-        verify(guardianData).sort();
+        verify(convoyFleet.getFleetData()).removeFleetMember(frigate);
+        verify(guardians.getFleetData()).addFleetMember(destroyer);
+        verify(guardians.getFleetData(), never()).addFleetMember(flagship);
+        verify(guardians.getFleetData(), never()).addFleetMember(freighter);
+        verify(guardians.getFleetData(), never()).addFleetMember(cruiser);
+        verify(guardians.getFleetData()).sort();
         assertEquals(List.of(), ExcavationDeliveries.takeShaftShips(null, ExcavationRules.MAX_SHIP_SIZE));
     }
 
@@ -120,126 +115,108 @@ class ExcavationDeliveriesTest {
         FleetMemberAPI flagship = member(HullSize.FRIGATE, false);
         FleetMemberAPI frigate = member(HullSize.FRIGATE, false);
         FleetMemberAPI destroyer = member(HullSize.DESTROYER, false);
-        CampaignFleetAPI convoyFleet = mock(CampaignFleetAPI.class);
-        FleetDataAPI convoyData = mock(FleetDataAPI.class);
-        when(convoyFleet.getFleetData()).thenReturn(convoyData);
+        CampaignFleetAPI convoyFleet = TestFleet.of(flagship, frigate, destroyer);
         when(convoyFleet.getFlagship()).thenReturn(flagship);
-        when(convoyData.getMembersListCopy()).thenReturn(List.of(flagship, frigate, destroyer));
 
         assertEquals(List.of(frigate), ExcavationDeliveries.takeShaftShips(convoyFleet, ExcavationRules.FRIGATES_ONLY_SHIP_SIZE));
     }
 
     @Test
     void aTwinShaftSiteGivesTheOpenShaftsGuardiansTheLootLineAndHardensTheCollapsedShaftsRaid() {
-        try (MockSector ignored = new MockSector()) {
-            ChartRun run = LiveAnomalyRuns.run(4, ExcavationSites.ANOMALY_ID);
-            ExcavationStates.record(ExcavationStates.of(run), new ExcavationSite(0, "rock", ExcavationSite.Access.BOTH, 1L, false));
-            MemoryAPI planetMemory = MapMemory.create();
-            SectorEntityToken planet = planetWith(planetMemory);
-            when(planet.getId()).thenReturn("rock");
-            when(planet.getLocation()).thenReturn(new Vector2f());
-            CampaignFleetAPI guardians = mock(CampaignFleetAPI.class);
-            MemoryAPI guardianMemory = MapMemory.create();
-            when(guardians.getMemoryWithoutUpdate()).thenReturn(guardianMemory);
-            planetMemory.set(ExcavationFleets.SITE_FLEET_KEY, guardians);
+        game.sector();
+        ChartRun run = LiveAnomalyRuns.run(4, ExcavationSites.ANOMALY_ID);
+        ExcavationStates.record(ExcavationStates.of(run), new ExcavationSite(0, "rock", ExcavationSite.Access.BOTH, 1L, false));
+        MemoryAPI planetMemory = new Memory();
+        SectorEntityToken planet = planetWith(planetMemory);
+        when(planet.getId()).thenReturn("rock");
+        when(planet.getLocation()).thenReturn(new Vector2f());
+        CampaignFleetAPI guardians = TestFleet.of();
+        MemoryAPI guardianMemory = guardians.getMemoryWithoutUpdate();
+        planetMemory.set(ExcavationFleets.SITE_FLEET_KEY, guardians);
 
-            assertTrue(ExcavationDeliveries.accepts(run, planet));
-            ExcavationDeliveries.deliverCache(run, planet, null, 100f, 30f);
+        assertTrue(ExcavationDeliveries.accepts(run, planet));
+        ExcavationDeliveries.deliverCache(run, planet, null, 100f, 30f);
 
-            assertEquals(30f, ExcavationDeliveries.lootPercent(guardians), 0.001f);
-            assertEquals(30f, ExcavationDeliveries.lootPercent(planet), 0.001f);
-            assertEquals(2f, ExcavationDeliveries.raidDifficultyMult(planet), 0.001f);
-        }
+        assertEquals(30f, ExcavationDeliveries.lootPercent(guardians), 0.001f);
+        assertEquals(30f, ExcavationDeliveries.lootPercent(planet), 0.001f);
+        assertEquals(2f, ExcavationDeliveries.raidDifficultyMult(planet), 0.001f);
     }
 
     @Test
     void anOpenShaftDeliveryLeavesNoRaidToHarden() {
-        try (MockSector ignored = new MockSector()) {
-            ChartRun run = LiveAnomalyRuns.run(4, ExcavationSites.ANOMALY_ID);
-            ExcavationStates.record(ExcavationStates.of(run), new ExcavationSite(0, "rock", ExcavationSite.Access.OPEN, 1L, false));
-            MemoryAPI planetMemory = MapMemory.create();
-            SectorEntityToken planet = planetWith(planetMemory);
-            when(planet.getId()).thenReturn("rock");
-            when(planet.getLocation()).thenReturn(new Vector2f());
-            CampaignFleetAPI guardians = mock(CampaignFleetAPI.class);
-            MemoryAPI guardianMemory = MapMemory.create();
-            when(guardians.getMemoryWithoutUpdate()).thenReturn(guardianMemory);
-            planetMemory.set(ExcavationFleets.SITE_FLEET_KEY, guardians);
+        game.sector();
+        ChartRun run = LiveAnomalyRuns.run(4, ExcavationSites.ANOMALY_ID);
+        ExcavationStates.record(ExcavationStates.of(run), new ExcavationSite(0, "rock", ExcavationSite.Access.OPEN, 1L, false));
+        MemoryAPI planetMemory = new Memory();
+        SectorEntityToken planet = planetWith(planetMemory);
+        when(planet.getId()).thenReturn("rock");
+        when(planet.getLocation()).thenReturn(new Vector2f());
+        CampaignFleetAPI guardians = TestFleet.of();
+        MemoryAPI guardianMemory = guardians.getMemoryWithoutUpdate();
+        planetMemory.set(ExcavationFleets.SITE_FLEET_KEY, guardians);
 
-            ExcavationDeliveries.deliverCache(run, planet, null, 100f, 30f);
+        ExcavationDeliveries.deliverCache(run, planet, null, 100f, 30f);
 
-            assertEquals(30f, ExcavationDeliveries.lootPercent(guardians), 0.001f);
-            assertEquals(1f, ExcavationDeliveries.raidDifficultyMult(planet), 0.001f);
-        }
+        assertEquals(30f, ExcavationDeliveries.lootPercent(guardians), 0.001f);
+        assertEquals(1f, ExcavationDeliveries.raidDifficultyMult(planet), 0.001f);
     }
 
     @Test
     void aConvoyAtAnUnguardedOpenShaftWaitsForTheFirstCavernsGuardiansInsteadOfRaisingThem() {
-        try (MockSector ignored = new MockSector()) {
-            ChartRun run = LiveAnomalyRuns.run(4, ExcavationSites.ANOMALY_ID);
-            ExcavationStates.record(ExcavationStates.of(run), new ExcavationSite(0, "rock", ExcavationSite.Access.OPEN, 1L, false));
-            MemoryAPI planetMemory = MapMemory.create();
-            SectorEntityToken planet = planetWith(planetMemory);
-            when(planet.getId()).thenReturn("rock");
-            FleetMemberAPI flagship = member(HullSize.DESTROYER, false);
-            FleetMemberAPI frigate = member(HullSize.FRIGATE, false);
-            CampaignFleetAPI convoyFleet = mock(CampaignFleetAPI.class);
-            FleetDataAPI convoyData = mock(FleetDataAPI.class);
-            when(convoyFleet.getFleetData()).thenReturn(convoyData);
-            when(convoyFleet.getFlagship()).thenReturn(flagship);
-            when(convoyData.getMembersListCopy()).thenReturn(List.of(flagship, frigate));
-            CargoAPI cache = mock(CargoAPI.class);
+        game.sector();
+        ChartRun run = LiveAnomalyRuns.run(4, ExcavationSites.ANOMALY_ID);
+        ExcavationStates.record(ExcavationStates.of(run), new ExcavationSite(0, "rock", ExcavationSite.Access.OPEN, 1L, false));
+        MemoryAPI planetMemory = new Memory();
+        SectorEntityToken planet = planetWith(planetMemory);
+        when(planet.getId()).thenReturn("rock");
+        FleetMemberAPI flagship = member(HullSize.DESTROYER, false);
+        FleetMemberAPI frigate = member(HullSize.FRIGATE, false);
+        CampaignFleetAPI convoyFleet = TestFleet.of(flagship, frigate);
+        when(convoyFleet.getFlagship()).thenReturn(flagship);
+        CargoAPI cache = mock(CargoAPI.class);
 
-            assertTrue(ExcavationDeliveries.accepts(run, planet));
-            ExcavationDeliveries.joinGuardians(run, planet, convoyFleet);
-            ExcavationDeliveries.deliverCache(run, planet, cache, 100f, 30f);
+        assertTrue(ExcavationDeliveries.accepts(run, planet));
+        ExcavationDeliveries.joinGuardians(run, planet, convoyFleet);
+        ExcavationDeliveries.deliverCache(run, planet, cache, 100f, 30f);
 
-            assertFalse(ExcavationFleets.isHeld(planet));
-            assertEquals(List.of(frigate), planetMemory.get(ExcavationDeliveries.WAITING_SHIPS_KEY));
-            assertSame(cache, planetMemory.get(ExcavationDeliveries.WAITING_CACHE_KEY));
-            assertNull(planetMemory.get(ExcavationDeliveries.CACHE_KEY));
-            assertEquals(1f, ExcavationDeliveries.raidDifficultyMult(planet), 0.001f);
+        assertFalse(ExcavationFleets.isHeld(planet));
+        assertEquals(List.of(frigate), planetMemory.get(ExcavationDeliveries.WAITING_SHIPS_KEY));
+        assertSame(cache, planetMemory.get(ExcavationDeliveries.WAITING_CACHE_KEY));
+        assertNull(planetMemory.get(ExcavationDeliveries.CACHE_KEY));
+        assertEquals(1f, ExcavationDeliveries.raidDifficultyMult(planet), 0.001f);
 
-            CampaignFleetAPI guardians = mock(CampaignFleetAPI.class);
-            FleetDataAPI guardianData = mock(FleetDataAPI.class);
-            when(guardians.getFleetData()).thenReturn(guardianData);
-            MemoryAPI guardianMemory = MapMemory.create();
-            when(guardians.getMemoryWithoutUpdate()).thenReturn(guardianMemory);
-            planetMemory.unset(ExcavationDeliveries.WAITING_CACHE_KEY);
+        CampaignFleetAPI guardians = TestFleet.of();
+        MemoryAPI guardianMemory = guardians.getMemoryWithoutUpdate();
+        planetMemory.unset(ExcavationDeliveries.WAITING_CACHE_KEY);
 
-            assertSame(guardians, ExcavationDeliveries.withDeliveries(planet, guardians, ExcavationGuardians.FIRST_CAVERN.asCorrupted()));
-            verify(guardianData).addFleetMember(frigate);
-            assertEquals(30f, ExcavationDeliveries.lootPercent(guardians), 0.001f);
-            assertNull(planetMemory.get(ExcavationDeliveries.WAITING_SHIPS_KEY));
-        }
+        assertSame(guardians, ExcavationDeliveries.withDeliveries(planet, guardians, ExcavationGuardians.FIRST_CAVERN.asCorrupted()));
+        verify(guardians.getFleetData()).addFleetMember(frigate);
+        assertEquals(30f, ExcavationDeliveries.lootPercent(guardians), 0.001f);
+        assertNull(planetMemory.get(ExcavationDeliveries.WAITING_SHIPS_KEY));
     }
 
     @Test
     void aSecondCavernsFleetLeavesTheWaitingConvoyShipsAlone() {
-        MemoryAPI planetMemory = MapMemory.create();
+        MemoryAPI planetMemory = new Memory();
         FleetMemberAPI frigate = member(HullSize.FRIGATE, false);
         planetMemory.set(ExcavationDeliveries.WAITING_SHIPS_KEY, new ArrayList<>(List.of(frigate)));
-        CampaignFleetAPI secondCavern = mock(CampaignFleetAPI.class);
-        FleetDataAPI secondCavernData = mock(FleetDataAPI.class);
-        when(secondCavern.getFleetData()).thenReturn(secondCavernData);
-        MemoryAPI secondCavernMemory = MapMemory.create();
-        when(secondCavern.getMemoryWithoutUpdate()).thenReturn(secondCavernMemory);
+        CampaignFleetAPI secondCavern = TestFleet.of();
+        MemoryAPI secondCavernMemory = secondCavern.getMemoryWithoutUpdate();
 
         ExcavationDeliveries.withDeliveries(planetWith(planetMemory), secondCavern, new ExcavationGuardians(true, false));
 
-        verify(secondCavernData, never()).addFleetMember(frigate);
+        verify(secondCavern.getFleetData(), never()).addFleetMember(frigate);
         assertEquals(List.of(frigate), planetMemory.get(ExcavationDeliveries.WAITING_SHIPS_KEY));
     }
 
     @Test
     void aSecondCavernsFleetKeepsTheDeliveredSitesLootLine() {
-        MemoryAPI planetMemory = MapMemory.create();
+        MemoryAPI planetMemory = new Memory();
         planetMemory.set(ExcavationDeliveries.LOOT_KEY, 30f);
-        CampaignFleetAPI secondCavern = mock(CampaignFleetAPI.class);
-        MemoryAPI secondCavernMemory = MapMemory.create();
-        when(secondCavern.getMemoryWithoutUpdate()).thenReturn(secondCavernMemory);
+        CampaignFleetAPI secondCavern = TestFleet.of();
+        MemoryAPI secondCavernMemory = secondCavern.getMemoryWithoutUpdate();
         SectorEntityToken planet = planetWith(planetMemory);
-        SectorEntityToken undelivered = planetWith(MapMemory.create());
+        SectorEntityToken undelivered = planetWith(new Memory());
 
         assertSame(secondCavern, ExcavationDeliveries.withDeliveries(planet, secondCavern, new ExcavationGuardians(true, false)));
         assertEquals(30f, ExcavationDeliveries.lootPercent(secondCavern), 0.001f);

@@ -2,11 +2,10 @@ package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.AmmoTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -33,11 +32,7 @@ class SuperconductingConduitsListenerTest {
     }
 
     private static ShipAPI ship(List<WeaponAPI> weapons) {
-        ShipAPI ship = CombatTestShips.shipWithDeepStats()
-                .dynamic(SuperconductingConduitsListener.FIRE_RATE_PERCENT_KEY, 60f)
-                .alive()
-                .hullSize(HullSize.FRIGATE)
-                .build();
+        ShipAPI ship = TestShip.withDynamic(SuperconductingConduitsListener.FIRE_RATE_PERCENT_KEY, 60f);
         when(ship.getAllWeapons()).thenReturn(weapons);
         return ship;
     }

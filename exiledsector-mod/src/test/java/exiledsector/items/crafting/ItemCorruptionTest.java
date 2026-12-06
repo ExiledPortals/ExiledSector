@@ -15,7 +15,6 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.items.name.ItemNames;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.items.subroutine.SubroutineImplicits;
 import exiledsector.items.subroutine.SubroutineKind;
@@ -24,7 +23,6 @@ import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -75,15 +73,6 @@ class ItemCorruptionTest {
                 .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + HULL_CORRUPTION_IMPLICIT))
                 .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + RANGED_HULL_CORRUPTION_IMPLICIT)));
         SubroutineImplicits.register(new JSONArray().put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + SUBROUTINE_IMPLICIT)));
-    }
-
-    @AfterEach
-    void tearDown() {
-        SubroutineImplicits.clear();
-        ItemImplicits.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-        ItemNames.clear();
     }
 
     private Item plate(long seed) {

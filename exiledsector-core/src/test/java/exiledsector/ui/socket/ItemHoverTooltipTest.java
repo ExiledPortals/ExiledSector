@@ -1,15 +1,12 @@
 package exiledsector.ui.socket;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -29,19 +26,12 @@ class ItemHoverTooltipTest {
     private final CustomPanelAPI hostPanel = mock(CustomPanelAPI.class, RETURNS_DEEP_STUBS);
     private final CustomPanelAPI tooltipPanel = mock(CustomPanelAPI.class, RETURNS_DEEP_STUBS);
     private final ItemHoverTooltip hoverTooltip = new ItemHoverTooltip(hostPanel);
-    private MockedStatic<Global> global;
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @BeforeEach
     void mockSettings() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.createCustom(anyFloat(), anyFloat(), any(CustomUIPanelPlugin.class))).thenReturn(tooltipPanel);
-        global = Mockito.mockStatic(Global.class);
-        global.when(Global::getSettings).thenReturn(settings);
-    }
-
-    @AfterEach
-    void closeSettings() {
-        global.close();
+        when(game.settings().createCustom(anyFloat(), anyFloat(), any(CustomUIPanelPlugin.class))).thenReturn(tooltipPanel);
     }
 
     private void showTooltip() {

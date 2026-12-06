@@ -1,67 +1,40 @@
 package exiledsector.skills.skilleffect.weapon;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.impl.campaign.ids.Tags;
-import com.fs.starfarer.api.loading.HullModSpecAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
-
-import java.util.List;
 
 import static exiledsector.skills.skilleffect.TestHits.damage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class PristineShipDamageListenerTest {
 
-    private MockedStatic<Global> global;
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @BeforeEach
     void setUp() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        HullModSpecAPI dModSpec = mock(HullModSpecAPI.class);
-        when(dModSpec.hasTag(Tags.HULLMOD_DMOD)).thenReturn(true);
-        when(settings.getHullModSpec("degraded_engines")).thenReturn(dModSpec);
-        when(settings.getHullModSpec("heavyarmor")).thenReturn(mock(HullModSpecAPI.class));
-        global = Mockito.mockStatic(Global.class);
-        global.when(Global::getSettings).thenReturn(settings);
-    }
-
-    @AfterEach
-    void tearDown() {
-        global.close();
+        game.dMods("degraded_engines");
+        game.hullMod("heavyarmor");
     }
 
     private static ShipAPI ship(String id, int owner, String... hullMods) {
-        ShipAPI ship = CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id(id).owner(owner).build();
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(ship.getVariant()).thenReturn(variant);
-        when(variant.getHullMods()).thenReturn(List.of(hullMods));
-        return ship;
+        return TestShip.ship(id).owner(owner).mods(hullMods).build();
     }
 
     private static PristineShipDamageListener listener(float percent) {
-        ShipAPI owner = ship("reaper", 0);
-        when(owner.getMutableStats().getDynamic().getValue(PristineShipDamageListener.DAMAGE_PERCENT_KEY, 0f)).thenReturn(percent);
-        return new PristineShipDamageListener(owner);
+        return new PristineShipDamageListener(TestShip.ship("reaper").dynamic(PristineShipDamageListener.DAMAGE_PERCENT_KEY, percent).build());
     }
 
     @Test
@@ -83,8 +56,7 @@ class PristineShipDamageListenerTest {
     @Test
     void scarredShipsStrikecraftAndAlliesGetNoBonus() {
         PristineShipDamageListener listener = listener(8f);
-        ShipAPI fighter = ship("fighter", 1);
-        when(fighter.isFighter()).thenReturn(true);
+        ShipAPI fighter = TestShip.fighter().id("fighter").enemy().build();
         DamageAPI hit = damage();
 
         assertNull(listener.modifyDamageDealt(null, ship("scarred", 1, "heavyarmor", "degraded_engines"), hit, new Vector2f(), false));

@@ -6,7 +6,6 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.MagneticStorm;
@@ -22,9 +21,10 @@ import exiledsector.items.ItemData;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.loot.DropType;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.Mockito;
 
 import java.util.List;
@@ -45,7 +45,8 @@ class ChartRunEffectsTest {
 
     private static final String RUN_ID = "sensors";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private SectorAPI sector;
     private StarSystemAPI system;
     private LocationAPI hyperspace;
@@ -56,11 +57,10 @@ class ChartRunEffectsTest {
     @BeforeEach
     void setUp() throws Exception {
         StarChartFixtures.registerShipped();
-        mockSector = new MockSector();
-        sector = mockSector.sector;
+        sector = game.sector();
         system = mock(StarSystemAPI.class);
         hyperspace = mock(LocationAPI.class);
-        playerFleet = mockSector.playerFleet();
+        playerFleet = game.playerFleet();
         stats = mock(MutableFleetStatsAPI.class);
         sensorRange = new StatBonus();
         when(playerFleet.getStats()).thenReturn(stats);
@@ -69,13 +69,6 @@ class ChartRunEffectsTest {
         when(sector.getStarSystem(ChartIds.systemId(RUN_ID))).thenReturn(system);
         when(sector.getStarSystems()).thenReturn(List.of(system));
         when(playerFleet.getContainingLocation()).thenReturn(hyperspace);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        ChartPlayerModifiers.clear(null);
-        StarChartFixtures.clear();
     }
 
     private ChartRun storeRun(StarChart chart) {
@@ -121,16 +114,12 @@ class ChartRunEffectsTest {
     @Test
     void theRunsAnomaliesAddTheirLootToItsContext() throws Exception {
         ChartTables.loadAnomalies();
-        try {
-            ChartRun run = new ChartRun("storm", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
-            assertEquals(0f, ChartRunEffects.contextOf(run).dropPercent(DropType.CRAFTING_ITEM));
+        ChartRun run = new ChartRun("storm", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
+        assertEquals(0f, ChartRunEffects.contextOf(run).dropPercent(DropType.CRAFTING_ITEM));
 
-            run.recordContent(new ChartContent(1, "pirates", null, 0, 0, List.of(MagneticStorm.ANOMALY_ID)));
+        run.recordContent(new ChartContent(1, "pirates", null, 0, 0, List.of(MagneticStorm.ANOMALY_ID)));
 
-            assertTrue(ChartRunEffects.contextOf(run).dropPercent(DropType.CRAFTING_ITEM) > 0f);
-        } finally {
-            ChartTables.resetAnomalies();
-        }
+        assertTrue(ChartRunEffects.contextOf(run).dropPercent(DropType.CRAFTING_ITEM) > 0f);
     }
 
     @Test

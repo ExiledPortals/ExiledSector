@@ -1,32 +1,26 @@
 package exiledsector.skills.skilleffect;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.combat.StatBonus;
 import exiledsector.compat.LostSectorCompat;
 import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
 import exiledsector.skills.skilleffect.shipsystem.ShipSystemSkillEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestStats;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class LostSectorCompatEffectsTest {
@@ -35,27 +29,17 @@ class LostSectorCompatEffectsTest {
             FluxSkillEffect.AUGMENTED_FLUX_SCALED_PENALTY_REDUCTION_PERCENT,
             WeaponSkillEffect.AUGMENTED_INERTIAL_PROJECTILE_SPEED_PERCENT);
 
-    private MockedStatic<Global> globalMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
     private ModManagerAPI mods;
 
     @BeforeEach
     void setUp() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mods = mock(ModManagerAPI.class);
-        when(settings.getModManager()).thenReturn(mods);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-    }
-
-    @AfterEach
-    void tearDown() {
-        globalMock.close();
+        mods = game.modManager();
     }
 
     private static ShipVariantAPI variant(boolean augmented) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.hasHullMod(LostSectorCompat.AUGMENTED_SYSTEMS_HULLMOD_ID)).thenReturn(augmented);
-        return variant;
+        return augmented ? TestVariant.variant().mods(LostSectorCompat.AUGMENTED_SYSTEMS_HULLMOD_ID).build() : TestVariant.create();
     }
 
     @Test
@@ -86,21 +70,17 @@ class LostSectorCompatEffectsTest {
         when(mods.isModEnabled("lost_sector")).thenReturn(true);
         ShipVariantAPI augmentedVariant = variant(true);
         ShipVariantAPI plainVariant = variant(false);
-        MutableShipStatsAPI augmented = mock(MutableShipStatsAPI.class);
-        StatBonus augmentedRegen = mock(StatBonus.class);
+        MutableShipStatsAPI augmented = TestStats.create();
         when(augmented.getVariant()).thenReturn(augmentedVariant);
-        when(augmented.getSystemRegenBonus()).thenReturn(augmentedRegen);
-        MutableShipStatsAPI plain = mock(MutableShipStatsAPI.class);
-        StatBonus plainRegen = mock(StatBonus.class);
+        MutableShipStatsAPI plain = TestStats.create();
         when(plain.getVariant()).thenReturn(plainVariant);
-        when(plain.getSystemRegenBonus()).thenReturn(plainRegen);
+        plain.getSystemRegenBonus().modifyPercent("node", 10f);
 
         ShipSystemSkillEffect.AUGMENTED_SYSTEM_REGEN_PERCENT.apply(augmented, "node", 10f);
         ShipSystemSkillEffect.AUGMENTED_SYSTEM_REGEN_PERCENT.apply(plain, "node", 10f);
 
-        verify(augmentedRegen).modifyPercent("node", 10f);
-        verify(plainRegen, never()).modifyPercent(anyString(), anyFloat());
-        verify(plainRegen).unmodifyPercent("node");
+        assertEquals(10f, augmented.getSystemRegenBonus().getPercentBonuses().get("node").getValue());
+        assertTrue(plain.getSystemRegenBonus().getPercentBonuses().isEmpty());
     }
 
     @Test

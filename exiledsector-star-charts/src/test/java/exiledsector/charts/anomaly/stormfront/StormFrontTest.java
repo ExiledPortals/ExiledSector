@@ -8,7 +8,6 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.AnomalyRun;
@@ -17,9 +16,10 @@ import exiledsector.charts.anomaly.StarAnomalies;
 import exiledsector.charts.anomaly.StellarFlares;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.ArgumentCaptor;
 
@@ -46,26 +46,19 @@ import static org.mockito.Mockito.when;
 
 class StormFrontTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private StarSystemAPI system;
     private float elapsedDays;
     private final List<CampaignTerrainAPI> terrain = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        CampaignClockAPI clock = mock(CampaignClockAPI.class);
+        CampaignClockAPI clock = game.clock();
         when(clock.getTimestamp()).thenReturn(100L);
         when(clock.getElapsedDaysSince(anyLong())).thenAnswer(invocation -> elapsedDays);
-        when(mockSector.sector.getClock()).thenReturn(clock);
         system = mock(StarSystemAPI.class);
         when(system.getTerrainCopy()).thenReturn(terrain);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartTables.resetAnomalies();
-        mockSector.close();
     }
 
     private PlanetAPI planet(String id, float x, float y) {

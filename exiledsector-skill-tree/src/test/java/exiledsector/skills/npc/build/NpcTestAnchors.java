@@ -43,8 +43,4 @@ final class NpcTestAnchors {
             }
         });
     }
-
-    static void uninstall() {
-        AnchorLinks.install(null);
-    }
 }

@@ -1,15 +1,15 @@
 package exiledsector.skills.skilleffect.fighter;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.ArgumentCaptor;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.util.List;
 
@@ -21,6 +21,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class WingNumbersDamageListenerTest {
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @Test
     void eachLivingFighterInTheWingCutsTheDamageTakenFurther() {
@@ -72,7 +75,7 @@ class WingNumbersDamageListenerTest {
 
     @Test
     void theReductionIsTheCarriersTotalOverEverySourceNotTheFirstSourceAlone() {
-        ShipAPI carrier = FighterCarriers.with(WingNumbersDamageListener.REDUCTION_PERCENT_PER_FIGHTER_KEY, 15f);
+        ShipAPI carrier = TestShip.withDynamic(WingNumbersDamageListener.REDUCTION_PERCENT_PER_FIGHTER_KEY, 15f);
         ShipAPI fighter = flyingFighter();
         FighterSkillEffect.FIGHTER_WING_DAMAGE_TAKEN_MULT_PER_FIGHTER.applyToFighterSpawnedByShip(fighter, carrier, "node", 10f);
         when(fighter.hasListenerOfClass(WingNumbersDamageListener.class)).thenReturn(true);
@@ -81,9 +84,7 @@ class WingNumbersDamageListenerTest {
         verify(fighter).addListener(listener.capture());
         DamageAPI damage = mock(DamageAPI.class, RETURNS_DEEP_STUBS);
 
-        try (MockedStatic<Global> ignored = Mockito.mockStatic(Global.class)) {
-            ((WingNumbersDamageListener) listener.getValue()).modifyDamageTaken(null, fighter, damage, new Vector2f(), false);
-        }
+        ((WingNumbersDamageListener) listener.getValue()).modifyDamageTaken(null, fighter, damage, new Vector2f(), false);
 
         verify(damage.getModifier()).modifyMult(WingNumbersDamageListener.REDUCTION_MOD_ID, 0.85f);
     }

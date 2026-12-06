@@ -16,8 +16,6 @@ import exiledsector.charts.atlas.TestBorders.Border;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.officer.OfficerFleets;
 import exiledsector.charts.officer.turn.Intent;
-import exiledsector.charts.officer.turn.OfficerTurnTables;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -52,12 +50,6 @@ class FactionSkirmishTest {
         border = TestBorders.border(generator, state, "tritachyon", "hegemony");
         push = Intent.push(border.attacker().recordId(), border.contested(), border.defender().recordId());
         state.setDeclaredIntents(List.of(push.encode()));
-    }
-
-    @AfterEach
-    void tearDown() {
-        OfficerTurnTables.useForTests(null);
-        ChartTables.resetAnomalies();
     }
 
     @Test

@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -10,8 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -19,9 +18,7 @@ import static org.mockito.Mockito.when;
 class HelplessShipDamageListenerTest {
 
     private static ShipAPI ship(String id, int owner, boolean overloaded, boolean venting, boolean flamedOut) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getId()).thenReturn(id);
-        when(ship.getOwner()).thenReturn(owner);
+        ShipAPI ship = TestShip.ship(id).owner(owner).build();
         when(ship.getFluxTracker().isOverloaded()).thenReturn(overloaded);
         when(ship.getFluxTracker().isVenting()).thenReturn(venting);
         when(ship.getEngineController().isFlamedOut()).thenReturn(flamedOut);
@@ -29,9 +26,7 @@ class HelplessShipDamageListenerTest {
     }
 
     private static HelplessShipDamageListener listener(float percent) {
-        ShipAPI owner = ship("raider", 0, false, false, false);
-        when(owner.getMutableStats().getDynamic().getValue(HelplessShipDamageListener.DAMAGE_PERCENT_KEY, 0f)).thenReturn(percent);
-        return new HelplessShipDamageListener(owner);
+        return new HelplessShipDamageListener(TestShip.ship("raider").dynamic(HelplessShipDamageListener.DAMAGE_PERCENT_KEY, percent).build());
     }
 
     @Test

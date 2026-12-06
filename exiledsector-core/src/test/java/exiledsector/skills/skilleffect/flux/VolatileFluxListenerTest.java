@@ -12,7 +12,7 @@ import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
 import exiledsector.compat.LostSectorCompat;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -38,7 +38,7 @@ class VolatileFluxListenerTest {
     private static final String MOD_ID = "exiledSector_fluxScaled_ship";
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
     private ShipAPI ship;
     private FluxTrackerAPI flux;
@@ -46,7 +46,7 @@ class VolatileFluxListenerTest {
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
+        engine = game.engine();
         when(engine.getElapsedInLastFrame()).thenReturn(0.016f);
 
         ship = mock(ShipAPI.class);
@@ -157,7 +157,7 @@ class VolatileFluxListenerTest {
         ModManagerAPI mods = mock(ModManagerAPI.class);
         when(settings.getModManager()).thenReturn(mods);
         when(mods.isModEnabled("lost_sector")).thenReturn(enabled);
-        combat.global().when(Global::getSettings).thenReturn(settings);
+        game.global().when(Global::getSettings).thenReturn(settings);
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(variant.hasHullMod(LostSectorCompat.AUGMENTED_SYSTEMS_HULLMOD_ID)).thenReturn(true);
         when(ship.getVariant()).thenReturn(variant);

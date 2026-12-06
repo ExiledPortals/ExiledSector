@@ -2,15 +2,12 @@ package exiledsector.ui;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
 import exiledsector.persistence.ShipSkillDataManager;
+import exiledsector.testkit.TestGame;
 import lunalib.lunaRefit.BaseRefitButton;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
@@ -20,26 +17,18 @@ import static org.mockito.Mockito.when;
 
 class SectionEditorTest {
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private FleetMemberAPI member;
     private BaseRefitButton refitButton;
     private SectionEditor editor;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
         member = mock(FleetMemberAPI.class);
         when(member.getId()).thenReturn("ship");
         refitButton = mock(BaseRefitButton.class);
         editor = new SectionEditor(member, mock(ShipVariantAPI.class), refitButton);
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaSettingsMock.close();
-        mockSector.close();
     }
 
     @Test

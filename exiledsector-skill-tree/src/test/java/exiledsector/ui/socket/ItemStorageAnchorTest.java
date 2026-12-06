@@ -6,13 +6,10 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -24,7 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ItemStorageAnchorTest {
 
     private static final String ANCHOR_ID = "wormhole_anchor_abyss";
@@ -40,12 +36,6 @@ class ItemStorageAnchorTest {
                 .put(new JSONObject().put("id", OTHER_ANCHOR_ID).put("volume", "stargazer").put("exit_node", "stargazer_wormhole_1")
                         .put("name", "Stargazer Wormhole Anchor").put("description", "Opens a wormhole to the Stargazer volume.")));
         anchor = ItemData.rolled(ItemDefinitions.get(ANCHOR_ID), 5L).preview();
-    }
-
-    @AfterEach
-    void tearDown() {
-        WormholeAnchorDefinitions.clear();
-        ItemDefinitions.clear();
     }
 
     @Test

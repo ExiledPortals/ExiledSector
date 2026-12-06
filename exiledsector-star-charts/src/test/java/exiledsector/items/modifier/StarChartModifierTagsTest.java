@@ -5,7 +5,6 @@ import exiledsector.items.HullItemRows;
 import exiledsector.items.starchart.StarChartItems;
 import exiledsector.modifiers.Modifier;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -19,13 +18,7 @@ class StarChartModifierTagsTest {
 
     @BeforeEach
     void registerEffects() {
-        ItemModifiers.clear();
         ChartEffects.register();
-    }
-
-    @AfterEach
-    void clear() {
-        ItemModifiers.clear();
     }
 
     @Test

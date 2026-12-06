@@ -2,13 +2,12 @@ package exiledsector.skills.skilleffect;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
+import exiledsector.testkit.TestStats;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class CountdownTest {
 
@@ -68,9 +67,8 @@ class CountdownTest {
 
     @Test
     void aTaperedBonusAppliesItsShareEachAdvanceAndNothingOnceStopped() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat timeMult = new MutableStat(1f);
-        when(stats.getTimeMult()).thenReturn(timeMult);
+        MutableShipStatsAPI stats = TestStats.create();
+        MutableStat timeMult = stats.getTimeMult();
         ScaledBonus bonus = new ScaledBonus(ScaledBonus.fixed(StatTarget.liveStat(MutableShipStatsAPI::getTimeMult), StatMode.PERCENT, 40f));
         TaperedBonus tapered = new TaperedBonus(bonus, stats, "taper");
 

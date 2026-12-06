@@ -1,10 +1,10 @@
 package exiledsector.effects;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,17 +26,15 @@ import static org.mockito.Mockito.when;
 class FighterBayOverflowTest {
 
     private final List<String> wings = new ArrayList<>();
-    private final MutableStat bays = new MutableStat(0f);
+    private MutableStat bays;
     private FleetMemberAPI member;
     private ShipVariantAPI variant;
     private CargoAPI cargo;
 
     @BeforeEach
     void setUp() {
-        member = mock(FleetMemberAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(member.getStats()).thenReturn(stats);
-        when(stats.getNumFighterBays()).thenReturn(bays);
+        member = TestMember.create();
+        bays = member.getStats().getNumFighterBays();
         variant = mock(ShipVariantAPI.class, org.mockito.Mockito.RETURNS_DEEP_STUBS);
         when(variant.getWings()).thenReturn(wings);
         when(variant.getWingId(anyInt())).thenAnswer(call -> wings.get(call.<Integer>getArgument(0)));

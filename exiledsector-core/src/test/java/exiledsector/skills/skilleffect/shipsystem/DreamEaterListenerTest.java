@@ -1,12 +1,11 @@
 package exiledsector.skills.skilleffect.shipsystem;
 
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
-import org.lwjgl.util.vector.Vector2f;
 
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.Mockito.never;
@@ -16,9 +15,9 @@ import static org.mockito.Mockito.when;
 class DreamEaterListenerTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private final FakeStardust stardust = new FakeStardust();
-    private final ShipAPI ship = CombatTestShips.ship().id("gazer").alive().at(new Vector2f())
+    private final ShipAPI ship = TestShip.ship("gazer")
             .dynamic(DreamEaterListener.HULL_PER_MOTE_KEY, 10f).build();
 
     @BeforeEach

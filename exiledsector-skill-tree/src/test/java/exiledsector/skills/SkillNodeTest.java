@@ -1,26 +1,22 @@
 package exiledsector.skills;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CharacterDataAPI;
-import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.HullModEffect;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
-import exiledsector.skills.layout.SkillNodeDecoration;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static exiledsector.skills.TestTrees.registered;
+import static exiledsector.skills.TestTrees.type;
+import static exiledsector.skills.TestTrees.unregistered;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -29,30 +25,20 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class SkillNodeTest {
 
-    private MockedStatic<Global> globalMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private static String description(SkillType type) {
         return SkillNode.describeMechanics(type, null).all().stream().map(DescriptionLine::plain).collect(Collectors.joining("\n\n"));
     }
 
-    @BeforeEach
-    void setUp() {
-        globalMock = Mockito.mockStatic(Global.class);
-    }
-
-    @AfterEach
-    void tearDown() {
-        globalMock.close();
-    }
-
     @Test
     void descriptionListsTheHullSizesANodeIsRestrictedTo() {
-        SkillType escort = new SkillType.Builder("escort", "Escort", "a.png", SkillTier.SMALL)
+        SkillType escort = type("escort", "Escort", SkillTier.SMALL)
                 .requiredHullSizes(List.of(HullSize.CRUISER, HullSize.DESTROYER)).build();
-        SkillType frigateOnly = new SkillType.Builder("frigate_only", "Frigate Only", "a.png", SkillTier.SMALL)
+        SkillType frigateOnly = type("frigate_only", "Frigate Only", SkillTier.SMALL)
                 .requiredHullSizes(List.of(HullSize.FRIGATE)).build();
 
         assertEquals("Restricted to hull sizes: Destroyer, Cruiser.", description(escort));
@@ -61,19 +47,17 @@ class SkillNodeTest {
 
     @Test
     void descriptionDelegatesToTheTypesEffect() {
-        SkillType type = new SkillType.Builder("hull", "Hull", "graphics/hullmods/reinforced_bulkheads.png", SkillTier.SMALL)
+        SkillType type = type("hull", "Hull", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
-                .vanillaHullModId(null)
-                .todo(null)
                 .build();
-        SkillNode node = new SkillNode("hull_1", type, List.of(), 0f, 0f);
+        SkillNode node = unregistered("hull_1", type);
 
         assertEquals("10% increased hull points.", description(node.getType()));
     }
 
     @Test
     void descriptionStatesHowLongATemporaryAfterDeploymentNodeLasts() {
-        SkillType type = new SkillType.Builder("hull", "Hull", "a.png", SkillTier.SMALL)
+        SkillType type = type("hull", "Hull", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
                 .temporaryAfterDeploymentSeconds(60f)
                 .build();
@@ -84,24 +68,20 @@ class SkillNodeTest {
 
     @Test
     void descriptionJoinsMultipleEffectsOnSeparateLines() {
-        SkillType type = new SkillType.Builder("heavyarmor", "Heavy Armor", "graphics/icons/notable_hullmods/heavy_armor.png", SkillTier.NOTABLE)
+        SkillType type = type("heavyarmor", "Heavy Armor", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.ARMOR_PERCENT, 15f), new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 5f)))
-                .vanillaHullModId(null)
-                .todo(null)
                 .build();
-        SkillNode node = new SkillNode("heavy_armor_1", type, List.of(), 0f, 0f);
+        SkillNode node = unregistered("heavy_armor_1", type);
 
         assertEquals("15% increased armor.\n\n5% increased hull points.", description(node.getType()));
     }
 
     @Test
     void descriptionPutsDeallocationWarningsLastRegardlessOfEffectOrder() {
-        SkillType type = new SkillType.Builder("converted_hangar", "Converted Hangar", "graphics/icons/notable_hullmods/converted_hangar.png", SkillTier.KEYSTONE)
+        SkillType type = type("converted_hangar", "Converted Hangar", SkillTier.KEYSTONE)
                 .effects(List.of(new SkillTypeEffect(FighterSkillEffect.FIGHTER_BAYS_FLAT, 1f), new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 5f)))
-                .vanillaHullModId(null)
-                .todo(null)
                 .build();
-        SkillNode node = new SkillNode("converted_hangar_1", type, List.of(), 0f, 0f);
+        SkillNode node = unregistered("converted_hangar_1", type);
 
         assertEquals(
                 "+1 to number of strikecraft bays.\n\n5% increased hull points.\n\nUnallocating it returns any strikecraft wing in the bay it adds to your cargo.",
@@ -110,7 +90,7 @@ class SkillNodeTest {
 
     @Test
     void aSocketsLoreIsItsOnlyTextSoNothingSpoilsWhatCanBeInstalled() {
-        SkillType type = new SkillType.Builder("socket", "Socket", "", SkillTier.SOCKET)
+        SkillType type = type("socket", "Socket", SkillTier.SOCKET)
                 .flavour("An empty room.")
                 .build();
 
@@ -122,32 +102,26 @@ class SkillNodeTest {
 
     @Test
     void descriptionIsEmptyForATypeWithNoEffectsAndNoOverride() {
-        SkillType type = new SkillType.Builder("cosmetic", "Cosmetic", "graphics/hullmods/flux_coil_adjunct.png", SkillTier.SMALL)
-                .effects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
-        SkillNode node = new SkillNode("cosmetic_1", type, List.of(), 0f, 0f);
+        SkillType type = type("cosmetic", "Cosmetic", SkillTier.SMALL).build();
+        SkillNode node = unregistered("cosmetic_1", type);
 
         assertEquals("", description(node.getType()));
     }
 
     @Test
     void flavourIsNotAnEffectLine() {
-        SkillType type = new SkillType.Builder("hull", "Hull", "graphics/hullmods/reinforced_bulkheads.png", SkillTier.SMALL)
+        SkillType type = type("hull", "Hull", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
-                .vanillaHullModId(null)
                 .flavour("Custom flavor text.")
-                .todo(null)
                 .build();
-        SkillNode node = new SkillNode("hull_1", type, List.of(), 0f, 0f);
+        SkillNode node = unregistered("hull_1", type);
 
         assertEquals("10% increased hull points.", description(node.getType()));
     }
 
     @Test
     void effectTextFollowsTheGeneratedEffectLines() {
-        SkillType type = new SkillType.Builder("hull", "Hull", "a.png", SkillTier.SMALL)
+        SkillType type = type("hull", "Hull", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
                 .effectText(List.of("Holds <hl>one</hl> subroutine."))
                 .build();
@@ -166,37 +140,27 @@ class SkillNodeTest {
         when(effect.getDescriptionParam(1, HullSize.FRIGATE, null)).thenReturn("3");
         stubHullModNames();
         VanillaHullModLines.install(source("Links come first.\n\nRaises damage by %s.\r\n\r\nWorks %s times. ", effect));
-        try {
-            SkillType type = new SkillType.Builder("dta", "DTA", "a.png", SkillTier.KEYSTONE).vanillaHullModId("dta").build();
+        SkillType type = type("dta", "DTA", SkillTier.KEYSTONE).vanillaHullModId("dta").build();
 
-            List<DescriptionLine> effects = SkillNode.describeMechanics(type, HullSize.FRIGATE).effects();
+        List<DescriptionLine> effects = SkillNode.describeMechanics(type, HullSize.FRIGATE).effects();
 
-            assertEquals(List.of("Links come first.", "Raises damage by <hl>50%</hl>.", "Works <hl>3</hl> times."),
-                    effects.stream().map(line -> line.text().toMarkup()).toList());
-        } finally {
-            VanillaHullModLines.install(null);
-        }
+        assertEquals(List.of("Links come first.", "Raises damage by <hl>50%</hl>.", "Works <hl>3</hl> times."),
+                effects.stream().map(line -> line.text().toMarkup()).toList());
     }
 
     @Test
     void aHullModThatBuildsItsOwnTooltipAddsNoVanillaLines() {
         stubHullModNames();
         VanillaHullModLines.install(source("<tooltip created in the script>", mock(HullModEffect.class)));
-        try {
-            SkillType type = new SkillType.Builder("rangefinder", "Rangefinder", "a.png", SkillTier.KEYSTONE).vanillaHullModId("rangefinder").build();
+        SkillType type = type("rangefinder", "Rangefinder", SkillTier.KEYSTONE).vanillaHullModId("rangefinder").build();
 
-            assertTrue(SkillNode.describeMechanics(type, HullSize.FRIGATE).effects().isEmpty());
-        } finally {
-            VanillaHullModLines.install(null);
-        }
+        assertTrue(SkillNode.describeMechanics(type, HullSize.FRIGATE).effects().isEmpty());
     }
 
     private void stubHullModNames() {
-        SettingsAPI settings = mock(SettingsAPI.class);
         HullModSpecAPI spec = mock(HullModSpecAPI.class);
         when(spec.getDisplayName()).thenReturn("Hullmod");
-        when(settings.getHullModSpec(anyString())).thenReturn(spec);
-        globalMock.when(Global::getSettings).thenReturn(settings);
+        when(game.settings().getHullModSpec(anyString())).thenReturn(spec);
     }
 
     private static VanillaHullModLines.Source source(String descriptionFormat, HullModEffect effect) {
@@ -215,51 +179,35 @@ class SkillNodeTest {
 
     @Test
     void descriptionForAVanillaPassthroughTypeWithNoEffectsYetIsJustTheExclusivityLine() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        HullModSpecAPI spec = mock(HullModSpecAPI.class);
-        when(spec.getDisplayName()).thenReturn("Escort Package");
-        when(settings.getHullModSpec("escort_package")).thenReturn(spec);
+        game.hullMod("escort_package", "Escort Package");
 
-        SkillType type = new SkillType.Builder("escort_package", "Escort Package", "graphics/icons/notable_hullmods/escort_package.png", SkillTier.NOTABLE)
-                .effects(List.of())
+        SkillType type = type("escort_package", "Escort Package", SkillTier.NOTABLE)
                 .vanillaHullModId("escort_package")
                 .todo("Needs a real mechanic")
                 .build();
-        SkillNode node = new SkillNode("escort_package_1", type, List.of(), 0f, 0f);
+        SkillNode node = unregistered("escort_package_1", type);
 
         assertEquals("Mutually exclusive with hullmod:\n• Escort Package", description(node.getType()));
     }
 
     @Test
     void descriptionAppendsExclusivityLineAfterEffectsAndWarnings() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        HullModSpecAPI armoredCladding = mock(HullModSpecAPI.class);
-        when(armoredCladding.getDisplayName()).thenReturn("Armored Cladding");
-        when(settings.getHullModSpec("armoredcladding")).thenReturn(armoredCladding);
+        game.hullMod("armoredcladding", "Armored Cladding");
 
-        SkillType type = new SkillType.Builder("heavyarmor", "Heavy Armor", "graphics/icons/notable_hullmods/heavy_armor.png", SkillTier.NOTABLE)
+        SkillType type = type("heavyarmor", "Heavy Armor", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.ARMOR_PERCENT, 15f)))
-                .hullSizeEffects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .choiceOptionIds(List.of())
                 .exclusiveHullModIds(List.of("armoredcladding"))
                 .build();
-        SkillNode node = new SkillNode("heavy_armor_1", type, List.of(), 0f, 0f);
+        SkillNode node = unregistered("heavy_armor_1", type);
 
         assertEquals("15% increased armor.\n\nMutually exclusive with hullmod:\n• Armored Cladding", description(node.getType()));
     }
 
-    private static SkillType safetyOverridesWithConflicts(SettingsAPI settings) {
-        for (String[] hullMod : new String[][]{{"safetyoverrides", "Safety Overrides"}, {"armoredcladding", "Armored Cladding"}, {"secret_mod", "Secret Mod"}}) {
-            HullModSpecAPI spec = mock(HullModSpecAPI.class);
-            when(spec.getDisplayName()).thenReturn(hullMod[1]);
-            when(settings.getHullModSpec(hullMod[0])).thenReturn(spec);
-        }
-        return new SkillType.Builder("safety_overrides", "Safety Overrides", "a.png", SkillTier.NOTABLE)
-                .effects(List.of())
+    private SkillType safetyOverridesWithConflicts() {
+        game.hullMod("safetyoverrides", "Safety Overrides");
+        game.hullMod("armoredcladding", "Armored Cladding");
+        game.hullMod("secret_mod", "Secret Mod");
+        return type("safety_overrides", "Safety Overrides", SkillTier.NOTABLE)
                 .vanillaHullModId("safetyoverrides")
                 .exclusiveHullModIds(List.of("armoredcladding", "secret_mod"))
                 .build();
@@ -267,22 +215,16 @@ class SkillNodeTest {
 
     @Test
     void theExclusivityLineListsOnlyConflictingHullModsThePlayerKnowsButAlwaysItsOwnHullMod() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        SectorAPI sector = mock(SectorAPI.class);
         CharacterDataAPI playerCharacter = mock(CharacterDataAPI.class);
-        globalMock.when(Global::getSector).thenReturn(sector);
-        when(sector.getCharacterData()).thenReturn(playerCharacter);
+        when(game.sector().getCharacterData()).thenReturn(playerCharacter);
         when(playerCharacter.knowsHullMod("armoredcladding")).thenReturn(true);
 
-        assertEquals("Mutually exclusive with hullmods:\n• Armored Cladding\n• Safety Overrides", description(safetyOverridesWithConflicts(settings)));
+        assertEquals("Mutually exclusive with hullmods:\n• Armored Cladding\n• Safety Overrides", description(safetyOverridesWithConflicts()));
     }
 
     @Test
     void aShipAwareFilterAlsoListsAConflictingHullModTheShipHas() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        SkillType type = safetyOverridesWithConflicts(settings);
+        SkillType type = safetyOverridesWithConflicts();
 
         String description = SkillNode.describeMechanics(type, null, false, "secret_mod"::equals).all().stream()
                 .map(DescriptionLine::plain).collect(Collectors.joining("\n\n"));
@@ -292,115 +234,73 @@ class SkillNodeTest {
 
     @Test
     void aHullModFromAModThatIsNotInstalledIsLeftOutOfTheExclusivityLine() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        HullModSpecAPI escortPackage = mock(HullModSpecAPI.class);
-        when(escortPackage.getDisplayName()).thenReturn("Escort Package");
-        when(settings.getHullModSpec("escort_package")).thenReturn(escortPackage);
-        when(settings.getHullModSpec("unknown_hullmod")).thenReturn(null);
+        game.hullMod("escort_package", "Escort Package");
 
-        SkillType type = new SkillType.Builder("hull", "Hull", "a.png", SkillTier.SMALL)
-                .effects(List.of())
-                .hullSizeEffects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .choiceOptionIds(List.of())
+        SkillType type = type("hull", "Hull", SkillTier.SMALL)
                 .exclusiveHullModIds(List.of("unknown_hullmod", "escort_package"))
                 .build();
-        SkillNode node = new SkillNode("hull_1", type, List.of(), 0f, 0f);
+        SkillNode node = unregistered("hull_1", type);
 
         assertEquals("Mutually exclusive with hullmod:\n• Escort Package", description(node.getType()));
     }
 
     @Test
     void descriptionIncludesSkillTypeExclusivityLine() {
-        SkillType other = new SkillType.Builder("adaptiveshields", "Shield Conversion - Omni", "b.png", SkillTier.KEYSTONE)
-                .effects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
+        SkillType other = type("adaptiveshields", "Shield Conversion - Omni", SkillTier.KEYSTONE).build();
         SkillTree.registerType(other);
 
-        SkillType type = new SkillType.Builder("frontemitter", "Shield Conversion - Front", "a.png", SkillTier.NOTABLE)
-                .effects(List.of())
-                .hullSizeEffects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .choiceOptionIds(List.of())
+        SkillType type = type("frontemitter", "Shield Conversion - Front", SkillTier.NOTABLE)
                 .exclusiveHullModIds(List.of())
                 .exclusiveSkillTypeIds(List.of("adaptiveshields"))
                 .build();
-        SkillNode node = new SkillNode("shield_conversion_front_1", type, List.of(), 0f, 0f);
+        SkillNode node = unregistered("shield_conversion_front_1", type);
 
         assertEquals("Mutually exclusive with node:\n• Shield Conversion - Omni", description(node.getType()));
     }
 
     @Test
     void descriptionListsANodeThatDeclaresTheExclusivityOnlyOnItsOwnSide() {
-        SkillTree.registerType(new SkillType.Builder("adaptiveshields", "Shield Conversion - Omni", "a.png", SkillTier.NOTABLE)
+        SkillTree.registerType(type("adaptiveshields", "Shield Conversion - Omni", SkillTier.NOTABLE)
                 .exclusiveSkillTypeIds(List.of("frontemitter"))
                 .build());
-        SkillType type = new SkillType.Builder("frontemitter", "Shield Conversion - Front", "a.png", SkillTier.NOTABLE).build();
-        SkillNode node = new SkillNode("shield_conversion_front_1", type, List.of(), 0f, 0f);
+        SkillType type = type("frontemitter", "Shield Conversion - Front", SkillTier.NOTABLE).build();
+        SkillNode node = unregistered("shield_conversion_front_1", type);
 
         assertEquals("Mutually exclusive with node:\n• Shield Conversion - Omni", description(node.getType()));
     }
 
     @Test
     void descriptionFallsBackToRawIdWhenExclusiveSkillTypeIsUnknown() {
-        SkillType type = new SkillType.Builder("frontemitter", "Shield Conversion - Front", "a.png", SkillTier.NOTABLE)
-                .effects(List.of())
-                .hullSizeEffects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .choiceOptionIds(List.of())
+        SkillType type = type("frontemitter", "Shield Conversion - Front", SkillTier.NOTABLE)
                 .exclusiveHullModIds(List.of())
                 .exclusiveSkillTypeIds(List.of("unknown_type"))
                 .build();
-        SkillNode node = new SkillNode("shield_conversion_front_1", type, List.of(), 0f, 0f);
+        SkillNode node = unregistered("shield_conversion_front_1", type);
 
         assertEquals("Mutually exclusive with node:\n• unknown_type", description(node.getType()));
     }
 
     @Test
     void descriptionCombinesHullModAndSkillTypeExclusivityAsSeparateLines() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        HullModSpecAPI spec = mock(HullModSpecAPI.class);
-        when(spec.getDisplayName()).thenReturn("Escort Package");
-        when(settings.getHullModSpec("escort_package")).thenReturn(spec);
+        game.hullMod("escort_package", "Escort Package");
 
-        SkillType other = new SkillType.Builder("adaptiveshields", "Shield Conversion - Omni", "b.png", SkillTier.KEYSTONE)
-                .effects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
+        SkillType other = type("adaptiveshields", "Shield Conversion - Omni", SkillTier.KEYSTONE).build();
         SkillTree.registerType(other);
 
-        SkillType type = new SkillType.Builder("frontemitter", "Shield Conversion - Front", "a.png", SkillTier.NOTABLE)
-                .effects(List.of())
-                .hullSizeEffects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .choiceOptionIds(List.of())
+        SkillType type = type("frontemitter", "Shield Conversion - Front", SkillTier.NOTABLE)
                 .exclusiveHullModIds(List.of("escort_package"))
                 .exclusiveSkillTypeIds(List.of("adaptiveshields"))
                 .build();
-        SkillNode node = new SkillNode("shield_conversion_front_1", type, List.of(), 0f, 0f);
+        SkillNode node = unregistered("shield_conversion_front_1", type);
 
         assertEquals("Mutually exclusive with hullmod:\n• Escort Package\n\nMutually exclusive with node:\n• Shield Conversion - Omni", description(node.getType()));
     }
 
     @Test
     void descriptionPluralisesTheLabelWhenExclusiveWithSeveralHullMods() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        for (String[] hullMod : new String[][]{{"ground_support", "Ground Support"}, {"advanced_ground_support", "Advanced Ground Support"}}) {
-            HullModSpecAPI spec = mock(HullModSpecAPI.class);
-            when(spec.getDisplayName()).thenReturn(hullMod[1]);
-            when(settings.getHullModSpec(hullMod[0])).thenReturn(spec);
-        }
-        SkillType type = new SkillType.Builder("ground_support", "Ground Support", "a.png", SkillTier.NOTABLE)
+        game.hullMod("ground_support", "Ground Support");
+        game.hullMod("advanced_ground_support", "Advanced Ground Support");
+        SkillType type = type("ground_support", "Ground Support", SkillTier.NOTABLE)
                 .exclusiveHullModIds(List.of("ground_support", "advanced_ground_support"))
                 .build();
 
@@ -410,75 +310,50 @@ class SkillNodeTest {
 
     @Test
     void descriptionListsAHullModAndANodeSharingANameSeparately() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        HullModSpecAPI spec = mock(HullModSpecAPI.class);
-        when(spec.getDisplayName()).thenReturn("Shield Shunt");
-        when(settings.getHullModSpec("shield_shunt")).thenReturn(spec);
+        game.hullMod("shield_shunt", "Shield Shunt");
 
-        SkillType other = new SkillType.Builder("shield_shunt", "Shield Shunt", "b.png", SkillTier.NOTABLE)
-                .effects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .build();
+        SkillType other = type("shield_shunt", "Shield Shunt", SkillTier.NOTABLE).build();
         SkillTree.registerType(other);
 
-        SkillType type = new SkillType.Builder("frontemitter", "Shield Conversion - Front", "a.png", SkillTier.NOTABLE)
-                .effects(List.of())
-                .hullSizeEffects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .choiceOptionIds(List.of())
+        SkillType type = type("frontemitter", "Shield Conversion - Front", SkillTier.NOTABLE)
                 .exclusiveHullModIds(List.of("shield_shunt"))
                 .exclusiveSkillTypeIds(List.of("shield_shunt"))
                 .build();
-        SkillNode node = new SkillNode("shield_conversion_front_1", type, List.of(), 0f, 0f);
+        SkillNode node = unregistered("shield_conversion_front_1", type);
 
         assertEquals("Mutually exclusive with hullmod:\n• Shield Shunt\n\nMutually exclusive with node:\n• Shield Shunt", description(node.getType()));
     }
 
     @Test
     void resolveEffectiveTypeReturnsItsOwnTypeWhenNotChoice() {
-        SkillType type = new SkillType.Builder("hull", "Hull", "graphics/hullmods/reinforced_bulkheads.png", SkillTier.SMALL)
+        SkillType type = type("hull", "Hull", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
-                .vanillaHullModId(null)
-                .todo(null)
                 .build();
-        SkillNode node = new SkillNode("hull_1", type, List.of(), 0f, 0f);
+        SkillNode node = unregistered("hull_1", type);
 
         assertSame(type, node.resolveEffectiveType(new ShipSkillData()));
     }
 
     @Test
     void resolveEffectiveTypeReturnsThePlaceholderWhenChoiceAndUnselected() {
-        SkillType placeholder = new SkillType.Builder("slot", "Optional Skill", "a.png", SkillTier.SMALL)
-                .effects(List.of())
-                .hullSizeEffects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
+        SkillType placeholder = type("slot", "Optional Skill", SkillTier.SMALL)
                 .choiceOptionIds(List.of("hull", "armor"))
                 .build();
-        SkillNode node = new SkillNode("slot_1", placeholder, List.of(), 0f, 0f);
+        SkillNode node = unregistered("slot_1", placeholder);
 
         assertSame(placeholder, node.resolveEffectiveType(new ShipSkillData()));
     }
 
     @Test
     void resolveEffectiveTypeReturnsTheSelectedOptionsTypeOnceChosen() {
-        SkillType placeholder = new SkillType.Builder("slot", "Optional Skill", "a.png", SkillTier.SMALL)
-                .effects(List.of())
-                .hullSizeEffects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
+        SkillType placeholder = type("slot", "Optional Skill", SkillTier.SMALL)
                 .choiceOptionIds(List.of("hull"))
                 .build();
-        SkillType hullOption = new SkillType.Builder("hull", "Hull", "graphics/hullmods/reinforced_bulkheads.png", SkillTier.SMALL)
+        SkillType hullOption = type("hull", "Hull", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
-                .vanillaHullModId(null)
-                .todo(null)
                 .build();
         SkillTree.registerType(hullOption);
-        SkillNode node = new SkillNode("slot_1", placeholder, List.of(), 0f, 0f);
+        SkillNode node = unregistered("slot_1", placeholder);
         ShipSkillData data = new ShipSkillData();
         ShipTrees.selectOption(data, node, hullOption, 1);
 
@@ -486,14 +361,14 @@ class SkillNodeTest {
     }
 
     private static SkillType taggedType(String id, List<String> optionIds, List<String> tags) {
-        return new SkillType.Builder(id, id, "a.png", SkillTier.SMALL)
+        return type(id, id, SkillTier.SMALL)
                 .choiceOptionIds(optionIds)
                 .tags(tags)
                 .build();
     }
 
     private static SkillNode taggedNode(SkillType type, List<String> tags) {
-        return new SkillNode(type.getId() + "_1", type, List.of(), 0f, 0f, SkillNodeDecoration.NONE, tags);
+        return unregistered(type.getId() + "_1", type, tags);
     }
 
     @Test
@@ -555,13 +430,11 @@ class SkillNodeTest {
 
     @Test
     void aChoiceNodeOnlyResolvesToAChosenOptionItStillOffers() {
-        SkillType hull = new SkillType.Builder("hull", "Hull", "a.png", SkillTier.SMALL).effects(List.of()).build();
-        SkillType armor = new SkillType.Builder("armor", "Armor", "a.png", SkillTier.SMALL).effects(List.of()).build();
-        SkillTree.registerType(hull);
-        SkillTree.registerType(armor);
-        SkillType slot = new SkillType.Builder("slot", "Slot", "a.png", SkillTier.SMALL).effects(List.of()).choiceOptionIds(List.of("hull")).build();
-        SkillNode listed = new SkillNode("listed", slot, List.of(), 0f, 0f);
-        SkillNode unlisted = new SkillNode("unlisted", slot, List.of(), 0f, 0f);
+        SkillType hull = registered(type("hull", "Hull", SkillTier.SMALL).build());
+        SkillType armor = registered(type("armor", "Armor", SkillTier.SMALL).build());
+        SkillType slot = type("slot", "Slot", SkillTier.SMALL).choiceOptionIds(List.of("hull")).build();
+        SkillNode listed = unregistered("listed", slot);
+        SkillNode unlisted = unregistered("unlisted", slot);
         ShipSkillData data = new ShipSkillData();
         ShipTrees.selectOption(data, listed, hull, 0);
         ShipTrees.selectOption(data, unlisted, armor, 0);
@@ -572,13 +445,9 @@ class SkillNodeTest {
 
     @Test
     void effectsAndRestrictionsAreDescribedSeparately() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        HullModSpecAPI armoredCladding = mock(HullModSpecAPI.class);
-        when(armoredCladding.getDisplayName()).thenReturn("Armored Cladding");
-        when(settings.getHullModSpec("armoredcladding")).thenReturn(armoredCladding);
+        game.hullMod("armoredcladding", "Armored Cladding");
 
-        SkillType type = new SkillType.Builder("heavyarmor", "Heavy Armor", "a.png", SkillTier.NOTABLE)
+        SkillType type = type("heavyarmor", "Heavy Armor", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.ARMOR_PERCENT, 15f)))
                 .requiredHullSizes(List.of(HullSize.FRIGATE))
                 .exclusiveHullModIds(List.of("armoredcladding"))
@@ -593,20 +462,10 @@ class SkillNodeTest {
 
     @Test
     void aNodePlacingAPhantomCopyStillNamesTheRealHullModItExcludes() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        HullModSpecAPI navRelay = mock(HullModSpecAPI.class);
-        when(navRelay.getDisplayName()).thenReturn("Nav Relay");
-        when(settings.getHullModSpec("nav_relay")).thenReturn(navRelay);
+        game.hullMod("nav_relay", "Nav Relay");
         PhantomHullModStatus.markActive("nav_relay");
-        try {
-            SkillType type = new SkillType.Builder("nav_relay", "Nav Relay", "a.png", SkillTier.NOTABLE)
-                    .phantomHullModIds(List.of("nav_relay"))
-                    .build();
+        SkillType type = type("nav_relay", "Nav Relay", SkillTier.NOTABLE).phantomHullModIds(List.of("nav_relay")).build();
 
-            assertEquals("Mutually exclusive with hullmod:\n• Nav Relay", description(type));
-        } finally {
-            PhantomHullModStatus.clear();
-        }
+        assertEquals("Mutually exclusive with hullmod:\n• Nav Relay", description(type));
     }
 }

@@ -4,7 +4,6 @@ import exiledsector.ui.CanvasCamera;
 import exiledsector.ui.ShownScreens;
 import exiledsector.ui.ZoomableScreen;
 import org.apache.log4j.Level;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -27,11 +26,6 @@ class HarnessStepsTest {
         public CanvasCamera camera() {
             return camera;
         }
-    }
-
-    @AfterEach
-    void forgetShownScreens() {
-        ShownScreens.clear();
     }
 
     @Test

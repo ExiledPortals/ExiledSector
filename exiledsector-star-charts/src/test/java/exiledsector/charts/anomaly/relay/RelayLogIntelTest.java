@@ -2,12 +2,12 @@ package exiledsector.charts.anomaly.relay;
 
 import com.fs.starfarer.api.campaign.comm.IntelInfoPlugin;
 import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.atlas.AtlasAnomalyRecord;
 import exiledsector.charts.run.ChartRun;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,37 +18,30 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class RelayLogIntelTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private final List<IntelInfoPlugin> added = new ArrayList<>();
     private IntelManagerAPI intelManager;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        intelManager = mock(IntelManagerAPI.class);
-        when(mockSector.sector.getIntelManager()).thenReturn(intelManager);
+        intelManager = game.intelManager();
         when(intelManager.getIntel(RelayLogIntel.class)).thenAnswer(invocation -> added);
         doAnswer(invocation -> added.add(invocation.getArgument(0))).when(intelManager).addIntel(any(IntelInfoPlugin.class), eq(false));
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     @Test
     void aRelayWokenOutsideItsDialogAddsOneLogIntelPerRunWithANotification() {
         ChartRun run = ChartRelaysTest.liveRelayRun();
 
-        RelayLogIntel first = RelayLogIntel.report(mockSector.sector, run);
-        RelayLogIntel second = RelayLogIntel.report(mockSector.sector, run);
+        RelayLogIntel first = RelayLogIntel.report(game.sector(), run);
+        RelayLogIntel second = RelayLogIntel.report(game.sector(), run);
 
         assertSame(first, second);
         assertTrue(first.belongsToRun(run.runId()));

@@ -1,7 +1,6 @@
 package exiledsector.charts.officer.reward;
 
 import exiledsector.charts.ChartTables;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -27,11 +26,6 @@ class StartingItemOddsTest {
     @BeforeEach
     void setUp() throws Exception {
         OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
-    }
-
-    @AfterEach
-    void tearDown() {
-        OfficerRewardTable.clear();
     }
 
     private static RewardCandidate candidate(RewardKind kind, String id, float weight) {

@@ -12,7 +12,6 @@ import exiledsector.charts.atlas.TestBorders.Border;
 import exiledsector.charts.atlas.TestTerritories;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.turn.Intent;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -43,11 +42,6 @@ class SkirmishContestsTest {
                 List.of(new ChartAnomalies.Definition(FactionSkirmish.ANOMALY_ID, 1f, 1, 15, "", "", true, Set.of(), false)));
         state = new AtlasState(TestBorders.SEED);
         generator = TestBorders.generator(state);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartTables.resetAnomalies();
     }
 
     @Test

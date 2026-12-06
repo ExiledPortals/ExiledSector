@@ -6,17 +6,19 @@ import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.impl.campaign.intel.misc.GateHaulerIntel;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.ProjectFiles;
 import exiledsector.items.hull.HullItem;
 import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.items.subroutine.UniqueSubroutinesSetting;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,15 +29,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class ItemUnlockTest {
 
-    private final Map<String, Object> globals = new HashMap<>();
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private final List<StarSystemAPI> systems = new ArrayList<>();
     private SectorAPI sector;
     private IntelManagerAPI intel;
@@ -43,11 +44,8 @@ class ItemUnlockTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        sector = mock(SectorAPI.class);
-        MemoryAPI memory = memoryOver(globals);
-        when(sector.getMemoryWithoutUpdate()).thenReturn(memory);
-        intel = mock(IntelManagerAPI.class);
-        when(sector.getIntelManager()).thenReturn(intel);
+        sector = game.sector();
+        intel = game.intelManager();
         when(sector.getStarSystems()).thenReturn(systems);
         player = mock(MutableCharacterStatsAPI.class);
         when(player.getLevel()).thenReturn(15);
@@ -62,18 +60,6 @@ class ItemUnlockTest {
                 .put(HullItemRows.row("mystery", "bridge", "HULL_MULT:4:6").put("unique", "true").put("unlock", "found_something_else")));
     }
 
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-    }
-
-    private static MemoryAPI memoryOver(Map<String, Object> values) {
-        MemoryAPI memory = mock(MemoryAPI.class);
-        when(memory.getBoolean(anyString())).thenAnswer(call -> Boolean.TRUE.equals(values.get(call.<String>getArgument(0))));
-        doAnswer(call -> values.put(call.getArgument(0), call.getArgument(1))).when(memory).set(anyString(), any());
-        return memory;
-    }
-
     private boolean canDrop(String id) {
         return ItemUnlock.canDrop(ItemDefinitions.get(id), sector);
     }
@@ -84,22 +70,14 @@ class ItemUnlockTest {
         assertTrue(HullUpgradesSetting.hullItemDropsOpen(15));
 
         HullUpgradesSetting.setEnabledForTests(false);
-        try {
-            assertFalse(HullUpgradesSetting.hullItemDropsOpen(50));
-        } finally {
-            HullUpgradesSetting.setEnabledForTests(HullUpgradesSetting.DEFAULT_ENABLED);
-        }
+        assertFalse(HullUpgradesSetting.hullItemDropsOpen(50));
     }
 
     @Test
     void theHullUpgradesLevelSettingMovesTheSectionGate() {
         HullUpgradesSetting.setUnlockLevelForTests(5);
-        try {
-            assertFalse(HullUpgradesSetting.hullItemDropsOpen(4));
-            assertTrue(HullUpgradesSetting.hullItemDropsOpen(5));
-        } finally {
-            HullUpgradesSetting.setUnlockLevelForTests(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL);
-        }
+        assertFalse(HullUpgradesSetting.hullItemDropsOpen(4));
+        assertTrue(HullUpgradesSetting.hullItemDropsOpen(5));
     }
 
     @Test
@@ -109,18 +87,13 @@ class ItemUnlockTest {
                 .put(ItemFixtures.subroutineRow("unique_subroutine", SubroutineKind.UNIQUE).put("unique", "true")));
         when(player.getLevel()).thenReturn(5);
         HullUpgradesSetting.setUnlockLevelForTests(5);
-        try {
-            assertTrue(canDrop("open_unique"));
-            assertFalse(canDrop("unique_subroutine"));
+        assertTrue(canDrop("open_unique"));
+        assertFalse(canDrop("unique_subroutine"));
 
-            UniqueSubroutinesSetting.setUnlockLevelForTests(5);
-            HullUpgradesSetting.setUnlockLevelForTests(15);
-            assertTrue(canDrop("unique_subroutine"));
-            assertFalse(canDrop("open_unique"));
-        } finally {
-            HullUpgradesSetting.setUnlockLevelForTests(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL);
-            UniqueSubroutinesSetting.setUnlockLevelForTests(UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL);
-        }
+        UniqueSubroutinesSetting.setUnlockLevelForTests(5);
+        HullUpgradesSetting.setUnlockLevelForTests(15);
+        assertTrue(canDrop("unique_subroutine"));
+        assertFalse(canDrop("open_unique"));
     }
 
     @Test
@@ -152,7 +125,7 @@ class ItemUnlockTest {
     void vambracePlatingWaitsForTheOnslaughtMkOneToBeFound() {
         assertFalse(canDrop("vambrace"));
 
-        globals.put("$foundOneslaught", true);
+        game.memory().set("$foundOneslaught", true);
 
         assertTrue(canDrop("vambrace"));
     }
@@ -171,13 +144,12 @@ class ItemUnlockTest {
     @Test
     void aSystemWhereTheGateHaulerDeployedAGateAlsoCountsAsFindingIt() {
         StarSystemAPI system = mock(StarSystemAPI.class);
-        Map<String, Object> systemMemory = new HashMap<>();
-        MemoryAPI memory = memoryOver(systemMemory);
-        when(system.getMemoryWithoutUpdate()).thenReturn(memory);
+        MemoryAPI systemMemory = new Memory();
+        when(system.getMemoryWithoutUpdate()).thenReturn(systemMemory);
         systems.add(system);
         assertFalse(canDrop("coil"));
 
-        systemMemory.put("$deployedGateHaulerHere", true);
+        systemMemory.set("$deployedGateHaulerHere", true);
 
         assertTrue(canDrop("coil"));
     }
@@ -186,7 +158,7 @@ class ItemUnlockTest {
     void thePlanetkillerCircuitWaitsForTheFirstPlanetkillerToBeRecovered() {
         assertFalse(canDrop("circuit"));
 
-        globals.put("$pk_recovered", true);
+        game.memory().set("$pk_recovered", true);
 
         assertTrue(canDrop("circuit"));
     }
@@ -195,15 +167,15 @@ class ItemUnlockTest {
     void theAlphaSiteSurvivorWaitsForTheZigguratToBeDefeated() {
         assertFalse(canDrop("survivor"));
 
-        globals.put("$defeatedZiggurat", true);
+        game.memory().set("$defeatedZiggurat", true);
 
         assertTrue(canDrop("survivor"));
     }
 
     @Test
     void anUnknownConditionNeverUnlocks() {
-        globals.put("$foundOneslaught", true);
-        globals.put("$pk_recovered", true);
+        game.memory().set("$foundOneslaught", true);
+        game.memory().set("$pk_recovered", true);
         when(intel.hasIntelOfClass(GateHaulerIntel.class)).thenReturn(true);
 
         assertFalse(canDrop("mystery"));
@@ -233,11 +205,6 @@ class ItemUnlockTest {
 
     @Test
     void clearingAStarChartTierUnlocksUniquesThatAskForItAndStaysLatched() throws Exception {
-        Map<String, Object> values = new HashMap<>();
-        MemoryAPI memory = memoryOver(values);
-        when(memory.contains(anyString())).thenAnswer(call -> values.containsKey(call.<String>getArgument(0)));
-        when(memory.getInt(anyString())).thenAnswer(call -> ((Number) values.get(call.<String>getArgument(0))).intValue());
-        when(sector.getMemoryWithoutUpdate()).thenReturn(memory);
         ItemDefinitions.register(new JSONArray()
                 .put(HullItemRows.row("basic", "bridge", "HULL_MULT:4:6"))
                 .put(HullItemRows.row("charted", "bridge", "HULL_MULT:4:6").put("unique", "true").put("unlock", "cleared_chart_tier_4")));

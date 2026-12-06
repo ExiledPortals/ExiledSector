@@ -3,12 +3,12 @@ package exiledsector.charts.wormhole;
 import com.fs.starfarer.api.campaign.CharacterDataAPI;
 import com.fs.starfarer.api.campaign.PersistentUIDataAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.MockSector;
-import exiledsector.charts.MapMemory;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.StarChartSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -28,36 +28,30 @@ class ColonyFreeAtlasTest {
 
     private static final int SLOTS_PER_BAR = 10;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private final Set<String> abilities = new HashSet<>();
     private final FakeSlots slots = new FakeSlots();
-    private final MemoryAPI sectorMemory = MapMemory.create();
+    private final MemoryAPI sectorMemory = new Memory();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        mockSector.playerFleet();
+        game.playerFleet();
         CharacterDataAPI character = mock(CharacterDataAPI.class);
         when(character.getAbilities()).thenReturn(abilities);
         doAnswer(invocation -> abilities.add(invocation.getArgument(0))).when(character).addAbility(anyString());
         doAnswer(invocation -> abilities.remove(invocation.getArgument(0))).when(character).removeAbility(anyString());
-        when(mockSector.sector.getCharacterData()).thenReturn(character);
+        when(game.sector().getCharacterData()).thenReturn(character);
         PersistentUIDataAPI uiData = mock(PersistentUIDataAPI.class);
         when(uiData.getAbilitySlotsAPI()).thenReturn(slots);
-        when(mockSector.sector.getUIData()).thenReturn(uiData);
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
+        when(game.sector().getUIData()).thenReturn(uiData);
+        when(game.sector().getMemoryWithoutUpdate()).thenReturn(sectorMemory);
         StarChartSettings.setNoColonyForTests(true);
-    }
-
-    @AfterEach
-    void tearDown() {
-        StarChartSettings.setNoColonyForTests(StarChartSettings.DEFAULT_NO_COLONY);
-        mockSector.close();
     }
 
     @Test
     void theAbilityWaitsForTheBlueprint() {
-        ColonyFreeAtlas.syncAbility(mockSector.sector);
+        ColonyFreeAtlas.syncAbility(game.sector());
 
         assertFalse(abilities.contains(ColonyFreeAtlas.ABILITY_ID));
     }
@@ -66,10 +60,10 @@ class ColonyFreeAtlasTest {
     void theBlueprintGrantsTheAbilityIntoTheFirstFreeSlotOnce() {
         slots.bars.get(0).get(0).setAbilityId("transponder");
         slots.setCurrBarIndex(2);
-        WormholeGateway.unlock(mockSector.sector);
+        WormholeGateway.unlock(game.sector());
 
-        ColonyFreeAtlas.syncAbility(mockSector.sector);
-        ColonyFreeAtlas.syncAbility(mockSector.sector);
+        ColonyFreeAtlas.syncAbility(game.sector());
+        ColonyFreeAtlas.syncAbility(game.sector());
 
         assertTrue(abilities.contains(ColonyFreeAtlas.ABILITY_ID));
         assertEquals(ColonyFreeAtlas.ABILITY_ID, slots.bars.get(0).get(1).getAbilityId());
@@ -79,12 +73,12 @@ class ColonyFreeAtlasTest {
 
     @Test
     void switchingTheSettingOffTakesTheAbilityAndItsSlotsAway() {
-        WormholeGateway.unlock(mockSector.sector);
-        ColonyFreeAtlas.syncAbility(mockSector.sector);
+        WormholeGateway.unlock(game.sector());
+        ColonyFreeAtlas.syncAbility(game.sector());
         slots.bars.get(3).get(4).setInHyperAbilityId(ColonyFreeAtlas.ABILITY_ID);
         StarChartSettings.setNoColonyForTests(false);
 
-        ColonyFreeAtlas.syncAbility(mockSector.sector);
+        ColonyFreeAtlas.syncAbility(game.sector());
 
         assertFalse(abilities.contains(ColonyFreeAtlas.ABILITY_ID));
         assertNull(slots.bars.get(0).get(0).getAbilityId());
@@ -93,16 +87,12 @@ class ColonyFreeAtlasTest {
 
     @Test
     void starChartsSwitchedOffAlsoTakeTheAbilityAway() {
-        WormholeGateway.unlock(mockSector.sector);
-        ColonyFreeAtlas.syncAbility(mockSector.sector);
+        WormholeGateway.unlock(game.sector());
+        ColonyFreeAtlas.syncAbility(game.sector());
         StarChartSettings.setEnabledForTests(false);
-        try {
-            ColonyFreeAtlas.syncAbility(mockSector.sector);
+        ColonyFreeAtlas.syncAbility(game.sector());
 
-            assertFalse(abilities.contains(ColonyFreeAtlas.ABILITY_ID));
-        } finally {
-            StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
-        }
+        assertFalse(abilities.contains(ColonyFreeAtlas.ABILITY_ID));
     }
 
     private static final class FakeSlots implements PersistentUIDataAPI.AbilitySlotsAPI {

@@ -3,10 +3,10 @@ package exiledsector.charts.officer;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
+import exiledsector.testkit.TestHullSpec;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -16,8 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class FactionFlagshipsTest {
 
@@ -80,12 +78,7 @@ class FactionFlagshipsTest {
     }
 
     private static ShipHullSpecAPI spec(String designation, ShipTypeHints... hints) {
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        when(hullSpec.getDesignation()).thenReturn(designation);
-        EnumSet<ShipTypeHints> hintSet = EnumSet.noneOf(ShipTypeHints.class);
-        hintSet.addAll(List.of(hints));
-        when(hullSpec.getHints()).thenReturn(hintSet);
-        return hullSpec;
+        return TestHullSpec.hullSpec().designation(designation).hints(hints).build();
     }
 
     @Test

@@ -12,8 +12,8 @@ import exiledsector.skills.LogisticsNodes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
@@ -39,8 +39,7 @@ class NodeSearchTest {
     }
 
     private static SkillNode node(String id, String name) {
-        SkillType type = new SkillType.Builder(id, name, "", SkillTier.SMALL).build();
-        return new SkillNode(id + "_1", type, List.of(), 0f, 0f);
+        return TestTrees.unregistered(id + "_1", TestTrees.type(id, name, SkillTier.SMALL).build());
     }
 
     @Test
@@ -131,10 +130,9 @@ class NodeSearchTest {
 
     @Test
     void theLogisticsFocusLightsOnlyLogisticsNotablesOverAnyQuery() {
-        SkillType groundSupport = new SkillType.Builder("ground_support", "Ground Support", "", SkillTier.NOTABLE)
+        SkillNode logistics = TestTrees.unregistered("ground_support_1", TestTrees.type("ground_support", "Ground Support", SkillTier.NOTABLE)
                 .tags(List.of(LogisticsNodes.TAG))
-                .build();
-        SkillNode logistics = new SkillNode("ground_support_1", groundSupport, List.of(), 0f, 0f);
+                .build());
         SkillNode armor = node("armor", "Heavy Armor");
         NodeSearch search = new NodeSearch();
         search.setQuery("armor");
@@ -153,11 +151,11 @@ class NodeSearchTest {
     @Test
     void effectLinesMatchButTheDescriptionTextDoesNot() {
         I18n.install(RealCatalogue.english());
-        SkillType type = new SkillType.Builder("bulkheads", "Bulkheads", "", SkillTier.SMALL)
+        SkillType type = TestTrees.type("bulkheads", "Bulkheads", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
                 .flavour("The crew welded spare plating everywhere.")
                 .build();
-        SkillNode node = new SkillNode("bulkheads_1", type, List.of(), 0f, 0f);
+        SkillNode node = TestTrees.unregistered("bulkheads_1", type);
         NodeSearch search = new NodeSearch();
 
         search.setQuery("Hull Points");
@@ -170,29 +168,23 @@ class NodeSearchTest {
     void anAurasFluxReservationIsLeftOutOfTheSearchedText() throws Exception {
         I18n.install(RealCatalogue.english());
         AuraReservations.register(new JSONArray().put(new JSONObject().put("aura", "rate_of_fire").put("percent", "15")));
-        try {
-            SkillType type = new SkillType.Builder("lions_roar", "Lion's Roar", "", SkillTier.NOTABLE)
-                    .effects(List.of(new SkillTypeEffect(AuraSkillEffect.RATE_OF_FIRE_AURA_MULT, 10f)))
-                    .build();
-            SkillNode aura = new SkillNode("lions_roar_1", type, List.of(), 0f, 0f);
-            SkillNode armor = node("armor", "Heavy Armor");
-            NodeSearch search = new NodeSearch();
+        SkillNode aura = TestTrees.unregistered("lions_roar_1", TestTrees.typeWithEffect("lions_roar", "Lion's Roar", SkillTier.NOTABLE,
+                AuraSkillEffect.RATE_OF_FIRE_AURA_MULT, 10f));
+        SkillNode armor = node("armor", "Heavy Armor");
+        NodeSearch search = new NodeSearch();
 
+        search.setQuery("rate of fire");
+        assertTrue(search.matches(aura, tree));
+        search.setQuery("flux capacity");
+        assertFalse(search.matches(aura, tree));
+
+        try (MockedStatic<DoctrineOverrides> doctrines = Mockito.mockStatic(DoctrineOverrides.class)) {
+            doctrines.when(() -> DoctrineOverrides.addedEffects(tree.skillData(), armor, null))
+                    .thenReturn(List.of(new SkillTypeEffect(AuraSkillEffect.RATE_OF_FIRE_AURA_MULT, 10f)));
+
+            assertFalse(search.matches(armor, tree));
             search.setQuery("rate of fire");
-            assertTrue(search.matches(aura, tree));
-            search.setQuery("flux capacity");
-            assertFalse(search.matches(aura, tree));
-
-            try (MockedStatic<DoctrineOverrides> doctrines = Mockito.mockStatic(DoctrineOverrides.class)) {
-                doctrines.when(() -> DoctrineOverrides.addedEffects(tree.skillData(), armor, null))
-                        .thenReturn(List.of(new SkillTypeEffect(AuraSkillEffect.RATE_OF_FIRE_AURA_MULT, 10f)));
-
-                assertFalse(search.matches(armor, tree));
-                search.setQuery("rate of fire");
-                assertTrue(search.matches(armor, tree));
-            }
-        } finally {
-            AuraReservations.clear();
+            assertTrue(search.matches(armor, tree));
         }
     }
 
@@ -215,19 +207,14 @@ class NodeSearchTest {
 
     @Test
     void choiceNodesMatchOnAnyOfTheirOptionNames() {
-        SkillType shields = new SkillType.Builder("shields", "Shield Upgrade", "", SkillTier.NOTABLE).build();
-        SkillType choice = new SkillType.Builder("pick", "Pick One", "", SkillTier.NOTABLE)
+        TestTrees.registered(TestTrees.type("shields", "Shield Upgrade", SkillTier.NOTABLE).build());
+        SkillNode node = TestTrees.unregistered("pick_1", TestTrees.type("pick", "Pick One", SkillTier.NOTABLE)
                 .choiceOptionIds(List.of("shields"))
-                .build();
-        SkillNode node = new SkillNode("pick_1", choice, List.of(), 0f, 0f);
+                .build());
         NodeSearch search = new NodeSearch();
         search.setQuery("shield");
 
-        try (MockedStatic<SkillTree> skillTree = Mockito.mockStatic(SkillTree.class)) {
-            skillTree.when(() -> SkillTree.getType("shields")).thenReturn(shields);
-
-            assertTrue(search.matches(node, tree));
-        }
+        assertTrue(search.matches(node, tree));
     }
 
     @Test

@@ -2,35 +2,29 @@ package exiledsector.ui;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
-import exiledsector.MockSector;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.awt.Color;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class CampaignMessagesTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private CampaignUIAPI campaignUi;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        campaignUi = mock(CampaignUIAPI.class);
-        when(mockSector.sector.getCampaignUI()).thenReturn(campaignUi);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
+        campaignUi = game.campaignUI();
     }
 
     @Test
@@ -49,7 +43,7 @@ class CampaignMessagesTest {
 
     @Test
     void messagesAreDroppedQuietlyWithoutACampaignUi() {
-        when(mockSector.sector.getCampaignUI()).thenReturn(null);
+        when(game.sector().getCampaignUI()).thenReturn(null);
 
         assertFalse(CampaignMessages.available());
         assertDoesNotThrow(() -> CampaignMessages.plain("text", Color.WHITE));
@@ -58,7 +52,7 @@ class CampaignMessagesTest {
 
     @Test
     void messagesAreDroppedQuietlyWithoutASector() {
-        mockSector.global.when(Global::getSector).thenReturn(null);
+        game.global().when(Global::getSector).thenReturn(null);
 
         assertFalse(CampaignMessages.available());
         assertDoesNotThrow(() -> CampaignMessages.plain("text", Color.WHITE));

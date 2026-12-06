@@ -1,28 +1,26 @@
 package exiledsector.skills;
 
-import exiledsector.skills.layout.SkillNodeDecoration;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static exiledsector.skills.TestTrees.type;
+import static exiledsector.skills.TestTrees.unregistered;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RespecPlanTest {
 
     private static SkillNode node(String id, String... prerequisiteIds) {
-        SkillType type = new SkillType.Builder(id, id, "a.png", SkillTier.SMALL).effects(List.of()).build();
-        return new SkillNode(id, type, List.of(prerequisiteIds), 0f, 0f);
+        return unregistered(id, type(id, SkillTier.SMALL).build(), prerequisiteIds);
     }
 
     private static SkillNode root(String id) {
-        SkillType type = new SkillType.Builder(id, id, "a.png", SkillTier.ROOT).effects(List.of()).build();
-        return new SkillNode(id, type, List.of(), 0f, 0f);
+        return unregistered(id, type(id, SkillTier.ROOT).build());
     }
 
     private static SkillNode wormhole(String id, String pairedNodeId, String... prerequisiteIds) {
-        SkillType type = new SkillType.Builder(id + "_type", id, "a.png", SkillTier.WORMHOLE).effects(List.of()).build();
-        return new SkillNode(id, type, List.of(prerequisiteIds), 0f, 0f, new SkillNodeDecoration(null, null, null, null, pairedNodeId));
+        return TestTrees.wormhole(id, type(id + "_type", SkillTier.WORMHOLE).build(), pairedNodeId, prerequisiteIds);
     }
 
     private static List<String> ids(List<SkillNode> nodes) {

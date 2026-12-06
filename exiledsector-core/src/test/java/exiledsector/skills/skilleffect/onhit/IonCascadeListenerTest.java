@@ -4,12 +4,13 @@ import com.fs.starfarer.api.combat.ArmorGridAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
 import exiledsector.skills.skilleffect.HitMix;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
@@ -28,26 +29,11 @@ class IonCascadeListenerTest {
     private static final float TOLERANCE = 1e-4f;
 
     @RegisterExtension
-    final CombatEngineExtension combat = CombatEngineExtension.withListenerManager();
+    final TestGame game = TestGame.inCombat();
 
-    private static MutableStat stat(float value) {
-        MutableStat stat = mock(MutableStat.class);
-        when(stat.getModifiedValue()).thenReturn(value);
-        return stat;
-    }
-
-    private static MutableShipStatsAPI stats(float empTaken, float hullTaken) {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, Mockito.RETURNS_DEEP_STUBS);
-        MutableStat neutral = stat(1f);
-        MutableStat emp = stat(empTaken);
-        MutableStat hull = stat(hullTaken);
-        when(stats.getEmpDamageTakenMult()).thenReturn(emp);
-        when(stats.getHullDamageTakenMult()).thenReturn(hull);
-        when(stats.getWeaponDamageTakenMult()).thenReturn(neutral);
-        when(stats.getEngineDamageTakenMult()).thenReturn(neutral);
-        when(stats.getDamageToTargetWeaponsMult()).thenReturn(neutral);
-        when(stats.getDamageToTargetEnginesMult()).thenReturn(neutral);
-        return stats;
+    @BeforeEach
+    void setUp() {
+        game.combat().listeners();
     }
 
     private static WeaponAPI weaponAt(Vector2f location, boolean disabled) {
@@ -69,12 +55,7 @@ class IonCascadeListenerTest {
     }
 
     private static ShipAPI target(float empTaken, List<WeaponAPI> weapons, List<ShipEngineControllerAPI.ShipEngineAPI> engines) {
-        ShipAPI target = mock(ShipAPI.class);
-        when(target.getOwner()).thenReturn(1);
-        when(target.isAlive()).thenReturn(true);
-        when(target.getLocation()).thenReturn(new Vector2f());
-        MutableShipStatsAPI targetStats = stats(empTaken, 1f);
-        when(target.getMutableStats()).thenReturn(targetStats);
+        ShipAPI target = TestShip.ship().enemy().stat(MutableShipStatsAPI::getEmpDamageTakenMult, empTaken).build();
         ArmorGridAPI grid = mock(ArmorGridAPI.class);
         when(grid.getCellAtLocation(Mockito.any())).thenAnswer(call -> {
             Vector2f location = call.getArgument(0);
@@ -82,9 +63,7 @@ class IonCascadeListenerTest {
         });
         when(target.getArmorGrid()).thenReturn(grid);
         when(target.getAllWeapons()).thenReturn(weapons);
-        ShipEngineControllerAPI controller = mock(ShipEngineControllerAPI.class);
-        when(controller.getShipEngines()).thenReturn(engines);
-        when(target.getEngineController()).thenReturn(controller);
+        when(target.getEngineController().getShipEngines()).thenReturn(engines);
         return target;
     }
 
@@ -97,12 +76,8 @@ class IonCascadeListenerTest {
     }
 
     private static ShipAPI owner(float sharePercent, float damageToWeaponsMult) {
-        ShipAPI owner = mock(ShipAPI.class, Mockito.RETURNS_DEEP_STUBS);
-        when(owner.getOwner()).thenReturn(0);
-        when(owner.getMutableStats().getDynamic().getValue(IonCascadeListener.HIGH_EXPLOSIVE_SHARE_PERCENT_KEY, 0f)).thenReturn(sharePercent);
-        when(owner.getMutableStats().getDamageToTargetWeaponsMult().getModifiedValue()).thenReturn(damageToWeaponsMult);
-        when(owner.getMutableStats().getDamageToTargetEnginesMult().getModifiedValue()).thenReturn(1f);
-        return owner;
+        return TestShip.ship().dynamic(IonCascadeListener.HIGH_EXPLOSIVE_SHARE_PERCENT_KEY, sharePercent)
+                .stat(MutableShipStatsAPI::getDamageToTargetWeaponsMult, damageToWeaponsMult).build();
     }
 
     private static HitMix.EmpOnlyResult empOnlyHit(ShipAPI owner, ShipAPI target, boolean shieldHit, HitMix.Resolver... otherResolvers) {

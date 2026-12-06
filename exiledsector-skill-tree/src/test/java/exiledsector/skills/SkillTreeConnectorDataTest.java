@@ -98,10 +98,7 @@ class SkillTreeConnectorDataTest {
     @Test
     void everyWormholeIsPairedWithAnExistingWormholeThatPairsBack() throws Exception {
         RealSkillData.load();
-        try {
-            assertEquals(List.of(), WormholePairValidator.findIssues(SkillTree.getAllNodes().values()));
-        } finally {
-            RealSkillData.clear();
-        }
+
+        assertEquals(List.of(), WormholePairValidator.findIssues(SkillTree.getAllNodes().values()));
     }
 }

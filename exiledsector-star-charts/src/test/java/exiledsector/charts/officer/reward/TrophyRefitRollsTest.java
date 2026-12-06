@@ -2,7 +2,6 @@ package exiledsector.charts.officer.reward;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -20,11 +19,6 @@ class TrophyRefitRollsTest {
     private static final CarriedItem BIOME_HULL_ITEM = CarriedItem.of(RewardKind.BIOME_HULL_ITEM, "biome_a");
     private static final CarriedItem ENGRAM_A = CarriedItem.of(RewardKind.ENGRAM, "engram_a");
     private static final CarriedItem ENGRAM_B = CarriedItem.of(RewardKind.ENGRAM, "engram_b");
-
-    @AfterEach
-    void tearDown() {
-        OfficerRewardTable.clear();
-    }
 
     private static JSONObject craftingRow(String id, String tier) throws Exception {
         return new JSONObject().put("id", id).put("category", "crafting_item").put("share", "").put("tier", tier);

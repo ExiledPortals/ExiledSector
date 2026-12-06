@@ -4,9 +4,8 @@ import com.fs.starfarer.api.combat.ArmorGridAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageType;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.AdditionalMatchers;
@@ -17,7 +16,6 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.same;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -25,29 +23,8 @@ import static org.mockito.Mockito.when;
 
 class HullLossTest {
 
-    private static MutableStat stat(float value) {
-        MutableStat stat = mock(MutableStat.class);
-        when(stat.getModifiedValue()).thenReturn(value);
-        return stat;
-    }
-
     private static ShipAPI damagedShip(float hitpoints) {
-        ShipAPI ship = mock(ShipAPI.class);
-        float[] hull = {hitpoints};
-        when(ship.getHitpoints()).thenAnswer(invocation -> hull[0]);
-        doAnswer(invocation -> {
-            hull[0] = invocation.getArgument(0);
-            return null;
-        }).when(ship).setHitpoints(anyFloat());
-        when(ship.getLocation()).thenReturn(new Vector2f());
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat unchanged = stat(1f);
-        when(stats.getHullDamageTakenMult()).thenReturn(unchanged);
-        when(stats.getEnergyDamageTakenMult()).thenReturn(unchanged);
-        when(stats.getProjectileDamageTakenMult()).thenReturn(unchanged);
-        when(stats.getArmorDamageTakenMult()).thenReturn(unchanged);
-        when(ship.getMutableStats()).thenReturn(stats);
-        return ship;
+        return TestShip.ship().hitpoints(hitpoints, 1000f).build();
     }
 
     @Test
@@ -77,9 +54,8 @@ class HullLossTest {
     @Test
     void theKillingBlowGrowsToBeatTheShipsDamageResistance() {
         ShipAPI ship = damagedShip(40f);
-        MutableStat halved = stat(0.5f);
-        when(ship.getMutableStats().getHullDamageTakenMult()).thenReturn(halved);
-        when(ship.getMutableStats().getEnergyDamageTakenMult()).thenReturn(halved);
+        ship.getMutableStats().getHullDamageTakenMult().setBaseValue(0.5f);
+        ship.getMutableStats().getEnergyDamageTakenMult().setBaseValue(0.5f);
 
         assertEquals(3f * 40f / 0.25f, HullLoss.killingBlowDamage(ship), 0.01f);
     }
@@ -90,8 +66,7 @@ class HullLossTest {
         ArmorGridAPI armor = mock(ArmorGridAPI.class);
         when(armor.getArmorRating()).thenReturn(100f);
         when(ship.getArmorGrid()).thenReturn(armor);
-        MutableStat halved = stat(0.5f);
-        when(ship.getMutableStats().getArmorDamageTakenMult()).thenReturn(halved);
+        ship.getMutableStats().getArmorDamageTakenMult().setBaseValue(0.5f);
 
         assertEquals(3f * (10f + 100f / 0.5f), HullLoss.killingBlowDamage(ship), 0.01f);
     }
@@ -99,8 +74,7 @@ class HullLossTest {
     @Test
     void aStatThatMakesTheShipImmuneDoesNotTurnTheKillingBlowIntoNothing() {
         ShipAPI ship = damagedShip(10f);
-        MutableStat immune = stat(0f);
-        when(ship.getMutableStats().getEnergyDamageTakenMult()).thenReturn(immune);
+        ship.getMutableStats().getEnergyDamageTakenMult().setBaseValue(0f);
 
         assertEquals(30f, HullLoss.killingBlowDamage(ship), 0.01f);
     }

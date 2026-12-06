@@ -4,12 +4,12 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.loading.VariantSource;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.charts.MapMemory;
 import exiledsector.charts.officer.OfficerFleets;
 import exiledsector.charts.officer.scar.ScarEvidence.FiredAs;
 import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,33 +24,22 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ScarsTest {
 
-    private final MemoryAPI memory = MapMemory.create();
-    private final CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-    private final FleetMemberAPI flagship = mock(FleetMemberAPI.class);
-    private final FleetMemberAPI escort = mock(FleetMemberAPI.class);
-    private final ShipVariantAPI flagshipVariant = mock(ShipVariantAPI.class);
-    private final ShipVariantAPI escortVariant = mock(ShipVariantAPI.class);
+    private final FleetMemberAPI flagship = TestMember.member("flagship-id").build();
+    private final FleetMemberAPI escort = TestMember.member("escort-id").build();
+    private final ShipVariantAPI flagshipVariant = flagship.getVariant();
+    private final ShipVariantAPI escortVariant = escort.getVariant();
+    private final CampaignFleetAPI fleet = TestFleet.of(escort, flagship);
+    private final MemoryAPI memory = fleet.getMemoryWithoutUpdate();
 
     @BeforeEach
     void setUp() throws Exception {
         ScarFixtures.loadShipped();
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(fleet.getMemoryWithoutUpdate()).thenReturn(memory);
-        when(fleet.getFleetData()).thenReturn(fleetData);
-        when(fleetData.getMembersListCopy()).thenReturn(List.of(escort, flagship));
-        when(flagship.getId()).thenReturn("flagship-id");
-        when(escort.getId()).thenReturn("escort-id");
-        when(flagship.getVariant()).thenReturn(flagshipVariant);
-        when(escort.getVariant()).thenReturn(escortVariant);
-        when(flagshipVariant.getSource()).thenReturn(VariantSource.REFIT);
-        when(escortVariant.getSource()).thenReturn(VariantSource.REFIT);
     }
 
     @Test
@@ -94,34 +83,26 @@ class ScarsTest {
 
     @Test
     void aLaterEngagementAddsToTheEvidenceStillWaitingFromEarlierOnes() {
-        try {
-            ScarEvidence first = ScarBattleResults.pendingOrNew("flagship-id");
-            first.addFired(600f, EnumSet.of(FiredAs.PROJECTILE, FiredAs.ENERGY));
-            ScarBattleResults.publish("flagship-id", first);
+        ScarEvidence first = ScarBattleResults.pendingOrNew("flagship-id");
+        first.addFired(600f, EnumSet.of(FiredAs.PROJECTILE, FiredAs.ENERGY));
+        ScarBattleResults.publish("flagship-id", first);
 
-            ScarEvidence later = ScarBattleResults.pendingOrNew("flagship-id");
-            later.addFired(400f, EnumSet.of(FiredAs.PROJECTILE, FiredAs.ENERGY));
+        ScarEvidence later = ScarBattleResults.pendingOrNew("flagship-id");
+        later.addFired(400f, EnumSet.of(FiredAs.PROJECTILE, FiredAs.ENERGY));
 
-            assertSame(first, later);
-            assertEquals(1f, later.share(FiredAs.ENERGY));
-            assertSame(later, ScarBattleResults.take("flagship-id"));
-            assertNotSame(later, ScarBattleResults.pendingOrNew("flagship-id"));
-        } finally {
-            ScarBattleResults.clear();
-        }
+        assertSame(first, later);
+        assertEquals(1f, later.share(FiredAs.ENERGY));
+        assertSame(later, ScarBattleResults.take("flagship-id"));
+        assertNotSame(later, ScarBattleResults.pendingOrNew("flagship-id"));
     }
 
     @Test
     void onlyTheNewestBattlesAreKept() {
-        try {
-            for (int battle = 0; battle <= ScarBattleResults.MAX_KEPT; battle++) {
-                ScarBattleResults.publish("flagship-" + battle, new ScarEvidence());
-            }
-            assertNull(ScarBattleResults.of("flagship-0"));
-            assertNotNull(ScarBattleResults.of("flagship-" + ScarBattleResults.MAX_KEPT));
-        } finally {
-            ScarBattleResults.clear();
+        for (int battle = 0; battle <= ScarBattleResults.MAX_KEPT; battle++) {
+            ScarBattleResults.publish("flagship-" + battle, new ScarEvidence());
         }
+        assertNull(ScarBattleResults.of("flagship-0"));
+        assertNotNull(ScarBattleResults.of("flagship-" + ScarBattleResults.MAX_KEPT));
     }
 
     @Test
@@ -169,7 +150,6 @@ class ScarsTest {
     private FleetMemberAPI memberOf(FleetMemberAPI member) {
         FleetDataAPI fleetData = fleet.getFleetData();
         when(member.getFleetDataForStats()).thenReturn(fleetData);
-        when(fleetData.getFleet()).thenReturn(fleet);
         return member;
     }
 }
