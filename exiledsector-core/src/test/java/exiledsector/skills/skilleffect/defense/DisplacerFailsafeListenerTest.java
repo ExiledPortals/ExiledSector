@@ -17,7 +17,6 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -66,13 +65,12 @@ class DisplacerFailsafeListenerTest {
     void theFirstHitThatDropsHullBelowTheThresholdThrowsTheShipAwayFromTheNearestEnemyAndVentsOnce() {
         when(ship.getHullLevel()).thenReturn(0.5f);
         listener.reportDamageApplied(null, ship, null);
-        assertFalse(listener.used());
+        verify(flux, never()).ventFlux();
 
         when(ship.getHullLevel()).thenReturn(0.2f);
         listener.reportDamageApplied(null, ship, null);
         listener.reportDamageApplied(null, ship, null);
 
-        assertTrue(listener.used());
         assertEquals(-DisplacerFailsafeListener.DISPLACE_DISTANCE, ship.getLocation().x, 0.01f);
         assertEquals(0f, ship.getVelocity().x, 1e-4f);
         verify(flux, times(1)).ventFlux();
@@ -98,13 +96,12 @@ class DisplacerFailsafeListenerTest {
 
         listener.reportDamageApplied(null, enemy, null);
 
-        assertFalse(listener.used());
         verify(flux, never()).ventFlux();
     }
 
     @Test
     void theDestinationStaysInsideTheMap() {
-        Vector2f to = DisplacerFailsafeListener.destination(new Vector2f(-4000f, 0f), new Vector2f(-3500f, 0f), 9000f, 9000f);
+        Vector2f to = DisplacerFailsafeListener.destination(new Vector2f(-4000f, 0f), new Vector2f(-3500f, 0f), 9000f, 9000f, 0f);
 
         assertEquals(-4200f, to.x, 0.01f);
         assertEquals(0f, to.y, 0.01f);

@@ -25,7 +25,7 @@ public final class BattleLootRates {
     private static final Logger LOG = Logger.getLogger(BattleLootRates.class);
     private static final CsvTable<Map<String, Rate>> RATES = new CsvTable<>(DATA_PATH, DROP_COLUMN, LOG, Map.of(), BattleLootRates::parseTable);
 
-    public record Rate(String drop, float per100DeploymentPoints, LootCurve curve, float difficultyScaling) {
+    public record Rate(float per100DeploymentPoints, LootCurve curve, float difficultyScaling) {
 
         public Rate {
             per100DeploymentPoints = Math.max(0f, per100DeploymentPoints);
@@ -68,10 +68,6 @@ public final class BattleLootRates {
         RATES.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        RATES.register(rows);
-    }
-
     private static Map<String, Rate> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, Rate> loaded = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, DROP_COLUMN, (drop, row) -> {
@@ -81,14 +77,10 @@ public final class BattleLootRates {
                 csv.skipRow(drop, "unknown curve " + curveText + " (linear or diminishing)");
                 return;
             }
-            loaded.put(drop, new Rate(drop, csv.number(row, "per_100_dp", 0f, drop), curve,
+            loaded.put(drop, new Rate(csv.number(row, "per_100_dp", 0f, drop), curve,
                     csv.number(row, "difficulty_scaling", 1f, drop)));
         });
         return Collections.unmodifiableMap(loaded);
-    }
-
-    public static void clear() {
-        RATES.clear();
     }
 
     public static Rate rate(String drop) {

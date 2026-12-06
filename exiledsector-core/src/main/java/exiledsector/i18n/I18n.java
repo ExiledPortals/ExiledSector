@@ -43,10 +43,6 @@ public final class I18n {
         return new Languages(installed.uiCatalogue().locale(), installed.gameCatalogue().locale());
     }
 
-    public static void install(Catalogue catalogue) {
-        install(catalogue, catalogue);
-    }
-
     public static void install(Catalogue uiCatalogue, Catalogue gameCatalogue) {
         INSTALLED.set(new Installed(uiCatalogue, gameCatalogue));
     }
@@ -68,10 +64,6 @@ public final class I18n {
                 GAME_TEXT.remove();
             }
         }
-    }
-
-    public static void load(String locale) {
-        load(new Languages(locale, locale));
     }
 
     public static void load(Languages languages) {

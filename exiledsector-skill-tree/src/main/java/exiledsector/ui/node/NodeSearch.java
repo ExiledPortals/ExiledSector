@@ -38,10 +38,6 @@ public final class NodeSearch implements SearchQuery {
     private Set<String> statFocusNodeIds = Set.of();
     private int nextMatchIndex;
 
-    public NodeSearch() {
-        this(null);
-    }
-
     public NodeSearch(HullSize hullSize) {
         this.hullSize = hullSize;
     }

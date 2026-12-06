@@ -16,8 +16,8 @@ class TreeFactionColoursTest {
 
     @Test
     void factionsTakeTheColourOfTheirVolumesStar() {
-        List<Star> stars = List.of(new Star("tritach_star", 0f, 0f, 400f, "star_blue_giant", "#00479e", SkillTags.treeTags(List.of("tritachyon"))),
-                new Star("pirate_star", 0f, 0f, 300f, "star_red_dwarf", null, SkillTags.treeTags(List.of("pirate"))));
+        List<Star> stars = List.of(new Star("tritach_star", 0f, 0f, 400f, "star_blue_giant", "#00479e", null, true, SkillTags.treeTags(List.of("tritachyon"))),
+                new Star("pirate_star", 0f, 0f, 300f, "star_red_dwarf", null, null, true, SkillTags.treeTags(List.of("pirate"))));
         Map<String, List<String>> factions = Map.of("tritachyon", List.of("tritachyon"), "pirate", List.of("pirates", "pirate_raiders"),
                 "hegemony", List.of("hegemony"));
         Map<String, Color> colours = TreeFactionColours.colours(stars, List.of("tritachyon", "pirate", "hegemony"), factions::get,
@@ -32,8 +32,8 @@ class TreeFactionColoursTest {
 
     @Test
     void aVolumeTakesItsFirstKnownFactionsColourBeforeItsStars() {
-        List<Star> stars = List.of(new Star("luddic_star", 0f, 0f, 400f, "star_yellow", "#ffcc00", SkillTags.treeTags(List.of("luddic"))),
-                new Star("core_star", 0f, 0f, 400f, "star_white", "#ffffff", SkillTags.treeTags(List.of("core"))));
+        List<Star> stars = List.of(new Star("luddic_star", 0f, 0f, 400f, "star_yellow", "#ffcc00", null, true, SkillTags.treeTags(List.of("luddic"))),
+                new Star("core_star", 0f, 0f, 400f, "star_white", "#ffffff", null, true, SkillTags.treeTags(List.of("core"))));
         Map<String, List<String>> factions = Map.of("luddic", List.of("luddic_church", "luddic_path"), "core", List.of());
         Map<String, Color> factionColours = Map.of("luddic_path", new Color(10, 200, 20, 100));
 
@@ -44,7 +44,7 @@ class TreeFactionColoursTest {
 
     @Test
     void theAbyssKeepsItsRedStarOverItsFactionsColour() {
-        List<Star> stars = List.of(new Star("abyss_star", 0f, 0f, 400f, "star_yellow", "#ff0032", SkillTags.treeTags(List.of("abyss"))));
+        List<Star> stars = List.of(new Star("abyss_star", 0f, 0f, 400f, "star_yellow", "#ff0032", null, true, SkillTags.treeTags(List.of("abyss"))));
         Map<String, Color> factionColours = Map.of("rat_abyssals", new Color(16, 154, 100));
 
         assertEquals(new Color(0xff, 0x00, 0x32),

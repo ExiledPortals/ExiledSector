@@ -40,10 +40,6 @@ final class BenchScene {
         return mode.socketY() + SLOT_RADIUS * SOCKET_GLOW_SHARE;
     }
 
-    static float detailsLeft(BenchMode mode) {
-        return mode.socketX() - DETAILS_WIDTH / 2f;
-    }
-
     static float detailsTop(BenchMode mode) {
         return socketBottom(mode) + DETAILS_SOCKET_GAP;
     }

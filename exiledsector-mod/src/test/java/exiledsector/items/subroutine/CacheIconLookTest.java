@@ -3,6 +3,7 @@ package exiledsector.items.subroutine;
 import exiledsector.ProjectFiles;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.ui.cargo.CargoIconLook;
@@ -25,7 +26,7 @@ class CacheIconLookTest {
     @BeforeEach
     void setUp() throws Exception {
         JSONArray rows = new JSONArray().put(ItemFixtures.subroutineRow(CACHE, SubroutineKind.MODSPEC_CACHE));
-        ItemDefinitions.register(rows);
+        TestItemRows.register(rows);
         ModspecCaches.register(rows);
     }
 

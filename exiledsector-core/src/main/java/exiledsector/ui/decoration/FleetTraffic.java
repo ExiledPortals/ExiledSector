@@ -49,10 +49,6 @@ final class FleetTraffic {
         return random;
     }
 
-    int fleetCount() {
-        return fleets.size();
-    }
-
     int fleetAndRespawnCount() {
         return fleets.size() + respawns.size();
     }

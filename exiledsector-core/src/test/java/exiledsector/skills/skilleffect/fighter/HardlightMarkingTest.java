@@ -39,8 +39,8 @@ class HardlightMarkingTest {
         for (int hit = 0; hit < 20; hit++) {
             firstFighter.modifyDamageDealt(null, enemy, damage, new Vector2f(), false);
         }
-        assertEquals(30f, marks.markPercent(enemy), 0.0001f);
-        assertEquals(0f, marks.markPercent(ship("other", 1, Map.of())), 0.0001f);
+        assertEquals(30f, marks.hit(enemy, 0f), 0.0001f);
+        assertEquals(0f, marks.hit(ship("other", 1, Map.of()), 0f), 0.0001f);
     }
 
     @Test
@@ -58,7 +58,7 @@ class HardlightMarkingTest {
             beamFighter.modifyDamageDealt(null, enemy, beamTick, new Vector2f(), false);
         }
 
-        assertEquals(2f, marks.markPercent(enemy), 0.001f);
+        assertEquals(2f, marks.hit(enemy, 0f), 0.001f);
     }
 
     @Test
@@ -69,6 +69,6 @@ class HardlightMarkingTest {
 
         new HardlightMarking.FighterHits(marks).modifyDamageDealt(null, ally, mock(DamageAPI.class), new Vector2f(), false);
 
-        assertEquals(0f, marks.markPercent(ally), 0.0001f);
+        assertEquals(0f, marks.hit(ally, 0f), 0.0001f);
     }
 }

@@ -82,8 +82,8 @@ class BiomeModifiersTest {
 
         assertEquals(BiomeModifiers.OWNER_PREFIX + RIFT, ModifierSources.owner(CHRONAL));
         assertEquals(BiomeModifiers.headerKey(RIFT), ModifierSources.headerKey(PLASMATIC));
-        assertEquals(Set.of(ItemKind.BRIDGE), ModifierSources.parts(CHRONAL));
-        assertEquals(Set.of(ItemKind.SHIELD_GENERATOR), ModifierSources.parts(PLASMATIC));
+        assertEquals(Set.of(ItemKind.BRIDGE), ModifierSources.all().get(CHRONAL).parts());
+        assertEquals(Set.of(ItemKind.SHIELD_GENERATOR), ModifierSources.all().get(PLASMATIC).parts());
         assertEquals(List.of(CHRONAL), BiomeModifiers.modifiersFor(RIFT, ItemKind.BRIDGE));
         assertEquals(List.of(PLASMATIC), BiomeModifiers.modifiersFor(RIFT, ItemKind.SHIELD_GENERATOR));
         assertEquals(List.of(), BiomeModifiers.modifiersFor(RIFT, ItemKind.REACTOR));
@@ -94,7 +94,7 @@ class BiomeModifiersTest {
     void oneModifierOnTwoPartsOfABiomeReservesBothParts() throws Exception {
         BiomeModifiers.register(new JSONArray().put(biomeRow(CHRONAL, RIFT, "bridge")).put(biomeRow(CHRONAL, RIFT, "shield_generator")));
 
-        assertEquals(Set.of(ItemKind.BRIDGE, ItemKind.SHIELD_GENERATOR), ModifierSources.parts(CHRONAL));
+        assertEquals(Set.of(ItemKind.BRIDGE, ItemKind.SHIELD_GENERATOR), ModifierSources.all().get(CHRONAL).parts());
         assertEquals(List.of(CHRONAL), BiomeModifiers.modifiersFor(RIFT, ItemKind.SHIELD_GENERATOR));
     }
 

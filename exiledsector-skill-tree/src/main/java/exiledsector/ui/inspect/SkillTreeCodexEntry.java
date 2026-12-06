@@ -19,10 +19,6 @@ public class SkillTreeCodexEntry extends BoxedCodexEntry {
         this.shipTree = shipTree;
     }
 
-    ShipTreeLookup.ShipTree shipTree() {
-        return shipTree;
-    }
-
     @Override
     public void createTitleForList(TooltipMakerAPI info, float width, ListMode mode) {
         I18n.forGameText(() -> {

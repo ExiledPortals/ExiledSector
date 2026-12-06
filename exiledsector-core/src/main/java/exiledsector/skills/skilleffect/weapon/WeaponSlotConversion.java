@@ -39,10 +39,6 @@ public final class WeaponSlotConversion {
     private WeaponSlotConversion() {
     }
 
-    public static boolean converted(ShipHullSpecAPI hullSpec) {
-        return hullSpec != null && hullSpec.hasTag(HULL_TAG);
-    }
-
     public static void sync(ShipVariantAPI variant, List<Rule> rules) {
         ShipHullSpecAPI hullSpec = variant == null ? null : variant.getHullSpec();
         if (hullSpec == null) {

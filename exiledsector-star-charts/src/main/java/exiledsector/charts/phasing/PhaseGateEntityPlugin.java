@@ -106,20 +106,12 @@ public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
         planetRadius = radius;
     }
 
-    public float progressShare() {
-        return progressShare;
-    }
-
     void setProgressShare(float share) {
         progressShare = Fade.unit(share);
     }
 
     public boolean isArriving() {
         return arrivalSeconds >= 0f;
-    }
-
-    float arrivalSeconds() {
-        return arrivalSeconds;
     }
 
     void beginArrival() {

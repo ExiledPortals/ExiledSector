@@ -75,10 +75,6 @@ final class AtlasScenery {
         return depth;
     }
 
-    AtlasDecorations decorations() {
-        return decorations;
-    }
-
     AtlasTerritoryBorders borders() {
         return borders;
     }
@@ -147,10 +143,6 @@ final class AtlasScenery {
         fleets.render(lens, alphaMult);
         nearClouds.render(lens, alphaMult);
         clouds.renderFlashOver(lens, alphaMult);
-    }
-
-    Set<Long> territoryCells() {
-        return territoryCells;
     }
 
     boolean isKnown(AtlasCell cell) {

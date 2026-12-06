@@ -18,8 +18,4 @@ public final class FactionStarColours {
     public static Color colourOf(String factionId) {
         return factionId == null ? null : COLOUR_BY_FACTION.get().get(factionId);
     }
-
-    public static void clear() {
-        COLOUR_BY_FACTION.set(Map.of());
-    }
 }

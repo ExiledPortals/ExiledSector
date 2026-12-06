@@ -71,7 +71,6 @@ class UniquePoolRepairTest {
         register(false, null);
         assertEquals(List.of("speed", "penance"), modifierIds(Item.create("cell_1", "cell", 7L, List.of(RETIRED_SPEED, OWNED_PENANCE))));
 
-        ItemDefinitions.clear();
         register(true, ItemDefinition.ONE_OF_MECHANIC);
         assertEquals(List.of("penance"), modifierIds(Item.create("cell_2", "cell", 7L, List.of(OWNED_PENANCE))));
     }

@@ -68,10 +68,6 @@ public enum CraftingInhibitor implements GrowableMaterial {
         return tagInhibitors;
     }
 
-    public static Set<CraftingInhibitor> tagInhibitors() {
-        return tagInhibitors(EnumSet.allOf(CraftingInhibitor.class));
-    }
-
     public static Set<CraftingInhibitor> spentOn(Item item, Collection<CraftingInhibitor> inhibitors, boolean craftAddsModifiers,
                                                  Predicate<RolledModifier> craftWouldChange) {
         Set<CraftingInhibitor> spent = EnumSet.noneOf(CraftingInhibitor.class);
@@ -103,10 +99,6 @@ public enum CraftingInhibitor implements GrowableMaterial {
     @Override
     public int feedstockCost() {
         return ItemCraftingCosts.cost(itemId, defaultFeedstockCost);
-    }
-
-    public ModifierSlot inhibitedSlot() {
-        return inhibitedSlot;
     }
 
     public String inhibitedTag() {

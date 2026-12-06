@@ -10,16 +10,22 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetLogisticsAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.campaign.rules.Memory;
+import exiledsector.charts.content.ChartPois;
+import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
+import org.mockito.AdditionalMatchers;
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 
@@ -32,6 +38,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -39,7 +47,7 @@ import static org.mockito.Mockito.when;
 
 class BreachTerrainPluginTest {
 
-    private static final BreachRules.Growth GROWTH = new BreachRules.Growth(2000f, 60f, 60f);
+    private static final BreachRules.Growth GROWTH = new BreachRules.Growth(2000f, 60f, 60f, 0f);
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -62,8 +70,21 @@ class BreachTerrainPluginTest {
 
     private BreachTerrainPlugin breach(List<BreachRules.CacheSite> caches) {
         BreachTerrainPlugin plugin = new BreachTerrainPlugin();
-        plugin.init(SpatialBreach.TERRAIN_ID, terrainEntity, new BreachTerrainPlugin.Params("run1", 5, GROWTH, caches, 1.5f, 9L));
+        plugin.init(SpatialBreach.TERRAIN_ID, terrainEntity, new BreachTerrainPlugin.Params("run1", 5, GROWTH, caches, 1.5f, 9L, BreachTuning.NONE));
         return plugin;
+    }
+
+    private static void assertSuppliesRaisedBy(BuffManagerAPI.Buff buff, float percent) {
+        FleetMemberAPI member = mock(FleetMemberAPI.class, RETURNS_DEEP_STUBS);
+        buff.apply(member);
+        verify(member.getStats().getSuppliesPerMonth()).modifyPercent(eq(BreachTerrainPlugin.SUPPLY_BUFF_ID), AdditionalMatchers.eq(percent, 0.01f), any());
+    }
+
+    private static FakeChartContentEngine cacheEngine() throws Exception {
+        FakeChartContentEngine engine = FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing());
+        ChartPois.register(new JSONArray().put(new JSONObject().put("id", "supply").put("kind", "cache").put("entity", "supply_cache")
+                .put("cost", "1").put("weight", "1").put("min_tier", "1").put("max_tier", "15")));
+        return engine;
     }
 
     private CampaignFleetAPI fleetAt(float x, float y, boolean player) {
@@ -85,13 +106,11 @@ class BreachTerrainPluginTest {
         when(player.getRadius()).thenReturn(50f);
 
         plugin.advance(1f);
-        assertFalse(plugin.isOpened());
         assertEquals(0f, plugin.radius());
         assertFalse(plugin.containsPoint(new Vector2f(), 10f));
 
         playerAt.set(100f, 0f);
         plugin.advance(1f);
-        assertTrue(plugin.isOpened());
         assertTrue(plugin.radius() > 0f);
         playerAt.set(5000f, 0f);
         float opening = plugin.radius();
@@ -117,8 +136,6 @@ class BreachTerrainPluginTest {
         verify(system).removeEntity(terrainEntity);
         verify(system).removeEntity(core);
         assertEquals(1.5f, plugin.cacheItemMult());
-        assertEquals("run1", plugin.runId());
-        assertEquals(5, plugin.tier());
     }
 
     @Test
@@ -155,7 +172,7 @@ class BreachTerrainPluginTest {
         ArgumentCaptor<BuffManagerAPI.Buff> buff = ArgumentCaptor.forClass(BuffManagerAPI.Buff.class);
         verify(buffs).addBuffOnlyUpdateStat(buff.capture());
         assertEquals(BreachTerrainPlugin.SUPPLY_BUFF_ID, buff.getValue().getId());
-        assertEquals(BreachRules.SUPPLY_USE_PERCENT, ((BreachSupplyBuff) buff.getValue()).percent());
+        assertSuppliesRaisedBy(buff.getValue(), BreachRules.SUPPLY_USE_PERCENT);
         verify(cargo).removeFuel(10f * BreachRules.FUEL_LIGHT_YEARS_PER_DAY);
         verify(enemy, never()).getCargo();
         verify(enemy, never()).getFleetData();
@@ -184,7 +201,7 @@ class BreachTerrainPluginTest {
 
         ArgumentCaptor<BuffManagerAPI.Buff> buff = ArgumentCaptor.forClass(BuffManagerAPI.Buff.class);
         verify(buffs).addBuffOnlyUpdateStat(buff.capture());
-        assertEquals(BreachRules.SUPPLY_USE_PERCENT * 1.45f, ((BreachSupplyBuff) buff.getValue()).percent(), 0.01f);
+        assertSuppliesRaisedBy(buff.getValue(), BreachRules.SUPPLY_USE_PERCENT * 1.45f);
         verify(cargo).removeFuel(ArgumentMatchers.floatThat(fuel -> Math.abs(fuel - 10f * BreachRules.FUEL_LIGHT_YEARS_PER_DAY * 1.45f) < 0.001f));
 
         plugin.elapse(40f);
@@ -195,10 +212,11 @@ class BreachTerrainPluginTest {
     }
 
     @Test
-    void riftMagnetismMovesTheBreachItsCoreAndItsUnformedCachesTowardTheTarget() {
+    void riftMagnetismMovesTheBreachItsCoreAndItsUnformedCachesTowardTheTarget() throws Exception {
+        FakeChartContentEngine engine = cacheEngine();
         BreachTerrainPlugin plugin = new BreachTerrainPlugin();
         plugin.init(SpatialBreach.TERRAIN_ID, terrainEntity, new BreachTerrainPlugin.Params("run1", 5, GROWTH,
-                List.of(new BreachRules.CacheSite(1800f, 0f, 0.9f)), 1f, 9L, new BreachTuning(0f, true, false, null)));
+                List.of(new BreachRules.CacheSite(1800f, 0f)), 1f, 9L, new BreachTuning(0f, true, false, null)));
         SectorEntityToken core = mock(SectorEntityToken.class);
         when(system.getEntityById(SpatialBreach.coreId("run1"))).thenReturn(core);
 
@@ -209,20 +227,7 @@ class BreachTerrainPluginTest {
         verify(core).setFixedLocation(step, 0f);
         plugin.elapse(60f);
         plugin.tick(BreachTerrainPlugin.TICK_DAYS);
-        assertEquals(0, plugin.cachesFormed());
-    }
-
-    @Test
-    void riftMagnetismCarriesTheIncursionPointWithTheBreach() {
-        BreachTerrainPlugin plugin = new BreachTerrainPlugin();
-        plugin.init(SpatialBreach.TERRAIN_ID, terrainEntity, new BreachTerrainPlugin.Params("run1", 5, GROWTH,
-                List.of(), 1f, 9L, new BreachTuning(0f, true, false, new Vector2f(500f, 300f))));
-
-        plugin.drift(new Vector2f(1000f, 0f), 2f);
-
-        float step = BreachRules.DRIFT_SPEED * 2f;
-        assertEquals(500f + step, plugin.incursionPoint().x, 0.001f);
-        assertEquals(300f, plugin.incursionPoint().y, 0.001f);
+        assertTrue(engine.salvageEntities.isEmpty());
     }
 
     @Test
@@ -243,15 +248,16 @@ class BreachTerrainPluginTest {
     }
 
     @Test
-    void cachesFormOnlyOnceTheFieldReachesThem() {
-        BreachTerrainPlugin plugin = breach(List.of(new BreachRules.CacheSite(200f, 0f, 0.1f), new BreachRules.CacheSite(1800f, 0f, 0.9f)));
+    void cachesFormOnlyOnceTheFieldReachesThem() throws Exception {
+        FakeChartContentEngine engine = cacheEngine();
+        BreachTerrainPlugin plugin = breach(List.of(new BreachRules.CacheSite(200f, 0f), new BreachRules.CacheSite(1800f, 0f)));
 
         plugin.elapse(20f);
         plugin.tick(BreachTerrainPlugin.TICK_DAYS);
-        assertEquals(1, plugin.cachesFormed());
+        assertEquals(1, engine.salvageEntities.size());
         plugin.elapse(40f);
         plugin.tick(BreachTerrainPlugin.TICK_DAYS);
-        assertEquals(2, plugin.cachesFormed());
+        assertEquals(2, engine.salvageEntities.size());
     }
 
     @Test
@@ -316,7 +322,7 @@ class BreachTerrainPluginTest {
 
     @Test
     void cachesCarryTheBreachsItemQuantityAndAMissingValueCountsAsOne() {
-        List<BreachRules.CacheSite> sites = List.of(new BreachRules.CacheSite(200f, 0f, 0.1f));
+        List<BreachRules.CacheSite> sites = List.of(new BreachRules.CacheSite(200f, 0f));
         MemoryAPI boostedMemory = new Memory();
         SectorEntityToken boosted = mock(SectorEntityToken.class);
         when(boosted.getMemoryWithoutUpdate()).thenReturn(boostedMemory);
@@ -324,7 +330,7 @@ class BreachTerrainPluginTest {
         SectorEntityToken plain = mock(SectorEntityToken.class);
         when(plain.getMemoryWithoutUpdate()).thenReturn(plainMemory);
         BreachTerrainPlugin unboosted = new BreachTerrainPlugin();
-        unboosted.init(SpatialBreach.TERRAIN_ID, terrainEntity, new BreachTerrainPlugin.Params("run1", 5, GROWTH, sites, 1f, 9L));
+        unboosted.init(SpatialBreach.TERRAIN_ID, terrainEntity, new BreachTerrainPlugin.Params("run1", 5, GROWTH, sites, 1f, 9L, BreachTuning.NONE));
 
         breach(sites).markCache(boosted);
         unboosted.markCache(plain);

@@ -30,10 +30,6 @@ public final class PicketStation {
         this.fleetId = fleetId;
     }
 
-    SectorEntityToken point() {
-        return point;
-    }
-
     void setPoint(SectorEntityToken point) {
         this.point = point;
     }

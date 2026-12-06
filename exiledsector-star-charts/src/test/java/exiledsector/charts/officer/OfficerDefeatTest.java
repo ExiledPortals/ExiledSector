@@ -29,7 +29,7 @@ class OfficerDefeatTest {
 
     @Test
     void aDefeatAddsOneScarStackAndItsDMod() {
-        AtlasOfficer officer = officer(1).withScars(Map.of("veteran", 1)).withDModIds(List.of("faulty_grid"));
+        AtlasOfficer officer = officer(1).withScars(Map.of("veteran", 1)).withScarDMod("faulty_grid", null);
 
         AtlasOfficer scarred = OfficerDefeat.scarred(officer, "veteran", "degraded_engines");
 
@@ -40,7 +40,7 @@ class OfficerDefeatTest {
 
     @Test
     void aDefeatNeverRepeatsAHeldDModOrAddsAMissingOne() {
-        AtlasOfficer officer = officer(1).withDModIds(List.of("faulty_grid"));
+        AtlasOfficer officer = officer(1).withScarDMod("faulty_grid", null);
 
         assertEquals(List.of("faulty_grid"), OfficerDefeat.scarred(officer, "veteran", "faulty_grid").dmodIds());
         assertEquals(List.of("faulty_grid"), OfficerDefeat.scarred(officer, "veteran", null).dmodIds());

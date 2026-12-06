@@ -79,10 +79,6 @@ public final class AllocationCheck {
         this.spentOp = ShipTrees.getSpentOp(data, budget.opCostPerNode());
     }
 
-    public static AllocationCheck forShip(ShipSkillData data, ShipFacts shipFacts, String rootId, Budget budget, ToDoubleFunction<String> heldItems) {
-        return new AllocationCheck(data, SkillTree.topology(), rootId, budget, NodeEligibility.Context.forShip(data, shipFacts, heldItems));
-    }
-
     public static AllocationCheck forPlayerShip(ShipSkillData data, ShipFacts shipFacts, String rootId, Budget budget,
                                                 ToDoubleFunction<String> heldItems, boolean logisticsChangesAllowed) {
         NodeEligibility.Context eligibility = NodeEligibility.Context.forShip(data, shipFacts, heldItems)

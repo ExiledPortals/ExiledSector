@@ -1,8 +1,10 @@
 package exiledsector.items.modifier;
 
+import exiledsector.TestCsv;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemKind;
 import exiledsector.items.TestItems;
@@ -30,10 +32,10 @@ class ItemImplicitsTest {
 
     @BeforeEach
     void loadRealData() throws Exception {
-        EffectAliases.register(csvRows(EffectAliases.dataPath()));
+        TestCsv.load("alias", EffectAliases.dataPath(), csvRows(EffectAliases.dataPath()), EffectAliases::load);
         ItemModifiers.register(csvRows(ItemModifiers.dataPath()));
-        ItemDefinitions.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
-        ItemImplicits.register(csvRows(ItemImplicits.dataPath()));
+        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
+        TestImplicits.loadSections(csvRows(ItemImplicits.dataPath()));
     }
 
     @Test
@@ -64,13 +66,13 @@ class ItemImplicitsTest {
 
         assertEquals(2, firstRoll.size());
         assertEquals(magnitudes(firstRoll), magnitudes(RolledModifier.lines(sameSeed.implicits())));
-        ItemImplicits.register(new JSONArray().put(new JSONObject().put("section", "shield_generator").put("implicits", "HULL_PERCENT:50:60")));
+        TestImplicits.loadSections(new JSONArray().put(new JSONObject().put("section", "shield_generator").put("implicits", "HULL_PERCENT:50:60")));
         assertEquals(magnitudes(firstRoll), magnitudes(RolledModifier.lines(shieldItem.implicits())), "already-rolled implicits stay frozen");
     }
 
     @Test
     void uniquesGetTheirTypeImplicitsAndSubroutinesGetNone() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(ItemFixtures.subroutineRow(ItemFixtures.SUBROUTINE)), csvRows(HullItem.definitionsPath()));
+        TestItemRows.register(new JSONArray().put(ItemFixtures.subroutineRow(ItemFixtures.SUBROUTINE)), csvRows(HullItem.definitionsPath()));
         ItemDefinition unique = ItemDefinitions.all().stream()
                 .filter(definition -> definition.unique() && definition.kind() == ItemKind.WEAPON_MOUNT).findFirst().orElseThrow();
         ItemDefinition subroutine = ItemDefinitions.get(ItemFixtures.SUBROUTINE);
@@ -94,9 +96,9 @@ class ItemImplicitsTest {
         Item plate = TestItems.withLines("plate", "armor_plate", 9L,
                 List.of(new RolledLine("HULL_PERCENT", 5f), new RolledLine("KINETIC_DAMAGE_TAKEN_PERCENT", -5f)));
 
-        assertEquals(List.of(ModifierSlot.IMPLICIT), plate.rolls(ModifierCategory.IMPLICIT).stream().map(SlottedRoll::slot).toList());
+        assertEquals(List.of(ModifierSlot.IMPLICIT), plate.rolls().stream().filter(roll -> roll.category() == ModifierCategory.IMPLICIT).map(SlottedRoll::slot).toList());
         assertEquals(List.of(ModifierSlot.PREFIX, ModifierSlot.SUFFIX),
-                plate.rolls(ModifierCategory.EXPLICIT).stream().map(SlottedRoll::slot).toList());
+                plate.rolls().stream().filter(roll -> roll.category() == ModifierCategory.EXPLICIT).map(SlottedRoll::slot).toList());
     }
 
     private static List<Float> magnitudes(List<RolledLine> effects) {

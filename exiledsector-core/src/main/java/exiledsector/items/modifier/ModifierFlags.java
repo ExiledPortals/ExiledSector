@@ -4,10 +4,6 @@ public record ModifierFlags(boolean immutable, boolean overcharged, boolean warp
 
     public static final ModifierFlags NONE = new ModifierFlags(false, false, false, false);
 
-    public ModifierFlags(boolean immutable, boolean overcharged, boolean warped) {
-        this(immutable, overcharged, warped, false);
-    }
-
     public ModifierFlags asImmutable() {
         return new ModifierFlags(true, overcharged, warped, grafted);
     }

@@ -50,7 +50,7 @@ class PseudoLocaleLeakTest {
 
     @Test
     void everyDescriptionComesFromTheCatalogueOrData() {
-        I18n.install(RealCatalogue.of(PseudoLocale.LOCALE));
+        I18n.install(RealCatalogue.of(PseudoLocale.LOCALE), RealCatalogue.of(PseudoLocale.LOCALE));
         List<String> leaks = new ArrayList<>();
         for (String line : DescriptionGoldenTest.generate()) {
             String[] columns = line.split("\t", 3);
@@ -64,7 +64,7 @@ class PseudoLocaleLeakTest {
 
     @Test
     void everyDescriptionRendersInChineseWithNoMissingKeysOrUnfilledPlaceholders() throws IOException {
-        I18n.install(RealCatalogue.of(LocaleChain.SIMPLIFIED_CHINESE));
+        I18n.install(RealCatalogue.of(LocaleChain.SIMPLIFIED_CHINESE), RealCatalogue.of(LocaleChain.SIMPLIFIED_CHINESE));
         List<String> problems = new ArrayList<>();
         for (String line : DescriptionGoldenTest.generate()) {
             String[] columns = line.split("\t", 3);

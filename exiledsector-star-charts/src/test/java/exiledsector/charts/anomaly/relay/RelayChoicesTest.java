@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.ExiledSector;
+import exiledsector.TestCsv;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.content.ChartContent;
@@ -61,15 +62,15 @@ class RelayChoicesTest {
     private static final HullFacts SHIELDED_WARSHIP = new HullFacts(true, true, false, false, true, false, false, false, false, false);
     private static final String SCARS_PATH = ExiledSector.configPath("atlas_officer_scars.csv");
     private static final String BRIDGE = "test_bridge";
-    private static final List<RelayChoice> STORED_OFFERS = List.of(new RelayChoice(RewardGroup.LOW_CRAFTING, "kited"),
-            new RelayChoice(RewardGroup.ENGRAM, "rammed"), new RelayChoice(RewardGroup.UNIQUE, "overloaded"));
+    private static final List<RelayChoice> STORED_OFFERS = List.of(new RelayChoice(RewardGroup.LOW_CRAFTING, "kited", List.of()),
+            new RelayChoice(RewardGroup.ENGRAM, "rammed", List.of()), new RelayChoice(RewardGroup.UNIQUE, "overloaded", List.of()));
 
     @BeforeEach
     void setUp() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
+        TestCsv.load("id", OfficerRewardTable.PATH, ChartTables.csvRows(OfficerRewardTable.PATH), OfficerRewardTable::load);
         StarChartCipher.registerAll();
-        CraftingDrops.register(ChartTables.csvRows(CraftingDrops.DATA_PATH));
-        ScarTable.register(ChartTables.csvRows(SCARS_PATH));
+        TestCsv.load("item", CraftingDrops.DATA_PATH, ChartTables.csvRows(CraftingDrops.DATA_PATH), CraftingDrops::load);
+        TestCsv.load("id", SCARS_PATH, ChartTables.csvRows(SCARS_PATH), ScarTable::load);
     }
 
     private static RewardContext context() {
@@ -90,9 +91,9 @@ class RelayChoicesTest {
     void aRelayOffersTheSameThreeDistinctPairsFromItsSeedWithScarsFittingTheBossHull() {
         ChartRun run = wokenRun("run1", RelayKind.NAV_BUOY);
 
-        List<RelayChoice> offers = RelayChoices.roll(context(), SHIELDED_WARSHIP, RelayChoices.Offering.PLAIN, RelayChoices.offerRandom(run, RelaySlot.of(RelayKind.NAV_BUOY)));
+        List<RelayChoice> offers = RelayChoices.roll(context(), SHIELDED_WARSHIP, RelayChoices.Offering.of(ChartGenContext.none()), RelayChoices.offerRandom(run, RelaySlot.of(RelayKind.NAV_BUOY)));
 
-        assertEquals(offers, RelayChoices.roll(context(), SHIELDED_WARSHIP, RelayChoices.Offering.PLAIN, RelayChoices.offerRandom(run, RelaySlot.of(RelayKind.NAV_BUOY))));
+        assertEquals(offers, RelayChoices.roll(context(), SHIELDED_WARSHIP, RelayChoices.Offering.of(ChartGenContext.none()), RelayChoices.offerRandom(run, RelaySlot.of(RelayKind.NAV_BUOY))));
         assertEquals(3, offers.size());
         assertEquals(3, new HashSet<>(offers.stream().map(RelayChoice::group).toList()).size());
         assertEquals(3, new HashSet<>(offers.stream().map(RelayChoice::scarId).toList()).size());
@@ -142,11 +143,11 @@ class RelayChoicesTest {
 
         assertEquals(doubled, RelayChoice.decode(doubled.encoded()));
         assertEquals(List.of("kited", "rammed"), doubled.scarIds());
-        assertEquals(new RelayChoice(RewardGroup.ENGRAM, "kited"), RelayChoice.decode(RewardGroup.ENGRAM.id() + ":kited"));
+        assertEquals(new RelayChoice(RewardGroup.ENGRAM, "kited", List.of()), RelayChoice.decode(RewardGroup.ENGRAM.id() + ":kited"));
         assertNull(RelayChoice.decode(RewardGroup.ENGRAM.id() + ":kited:"));
         assertNull(RelayChoice.decode(RewardGroup.ENGRAM.id()));
-        assertEquals(Map.of("kited", 2, "rammed", 1), RelayChoices.scarStacks(List.of(doubled, new RelayChoice(RewardGroup.UNIQUE, "kited"))));
-        assertEquals(3, RelayChoices.scarCount(List.of(doubled, new RelayChoice(RewardGroup.UNIQUE, "kited"))));
+        assertEquals(Map.of("kited", 2, "rammed", 1), RelayChoices.scarStacks(List.of(doubled, new RelayChoice(RewardGroup.UNIQUE, "kited", List.of()))));
+        assertEquals(3, RelayChoices.scarCount(List.of(doubled, new RelayChoice(RewardGroup.UNIQUE, "kited", List.of()))));
     }
 
     @Test
@@ -221,7 +222,7 @@ class RelayChoicesTest {
         assertEquals("boss-flagship", ScarMemory.runFlagshipId(bossMemory));
         assertNull(Scars.flagshipIdOf(boss));
         assertEquals(Map.of("kited", 2), ScarMemory.fleetScars(bossMemory));
-        assertEquals(Map.of(), Scars.scarsOf(boss));
+        assertEquals(Map.of(), ScarMemory.scars(bossMemory));
         verify(flagshipVariant, atLeastOnce()).addMod(SkillTreeHullMod.ID);
     }
 
@@ -230,8 +231,8 @@ class RelayChoicesTest {
         ItemDefinitions.register(List.of(TestItemDefinition.definition(BRIDGE, ItemKind.BRIDGE)
                 .prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f)).build()));
         ChartRun run = wokenRun("run1");
-        List<RelayChoice> picks = List.of(new RelayChoice(RewardGroup.LOW_CRAFTING, "kited"), new RelayChoice(RewardGroup.FEEDSTOCK, "rammed"),
-                new RelayChoice(RewardGroup.HULL_ITEM, "overloaded"));
+        List<RelayChoice> picks = List.of(new RelayChoice(RewardGroup.LOW_CRAFTING, "kited", List.of()), new RelayChoice(RewardGroup.FEEDSTOCK, "rammed", List.of()),
+                new RelayChoice(RewardGroup.HULL_ITEM, "overloaded", List.of()));
 
         Loot loot = RelayBossReward.bossReward(picks, context(), run.tier(), RelayTuning.of(run), new Random(7L));
 

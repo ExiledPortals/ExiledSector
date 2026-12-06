@@ -1,6 +1,8 @@
 package exiledsector.items;
 
 import com.fs.starfarer.api.campaign.SpecialItemData;
+import exiledsector.ExiledSector;
+import exiledsector.TestCsv;
 import exiledsector.skills.ShipSkillData;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -40,7 +42,6 @@ class RetiredItemDefinitionsTest {
         Item socketed = store.add(new ItemData(RETIRED, 1L, List.of(), null));
         Item stored = store.add(new ItemData(RETIRED, 2L, List.of(), null));
         Item kept = store.add(new ItemData(CURRENT, 3L, List.of(), null));
-        ItemDefinitions.clear();
         ItemDefinitions.register(List.of(definition(CURRENT)));
         ShipSkillData retiredHolder = shipHolding(socketed.id(), stored.id());
         ShipSkillData currentHolder = shipHolding(kept.id(), kept.id());
@@ -57,7 +58,8 @@ class RetiredItemDefinitionsTest {
 
     @Test
     void cargoStacksMatchOnTheirItemDefinition() throws Exception {
-        RetiredItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", RETIRED)));
+        TestCsv.load("id", ExiledSector.configPath(RetiredItemDefinitions.DATA_FILE), new JSONArray().put(new JSONObject().put("id", RETIRED)),
+                RetiredItemDefinitions::load);
         Set<String> retiredIds = RetiredItemDefinitions.ids();
         SpecialItemData retiredStack = new SpecialItemData(ItemData.ITEM_ID, new ItemData(RETIRED, 1L).encode());
         SpecialItemData retiredListing = new SpecialItemData(ItemData.LISTING_ITEM_ID, new ItemData(RETIRED, 1L).encode());

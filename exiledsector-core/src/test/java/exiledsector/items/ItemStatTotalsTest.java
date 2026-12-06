@@ -21,7 +21,6 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ItemStatTotalsTest {
 
@@ -117,6 +116,6 @@ class ItemStatTotalsTest {
         ItemStatTotals totals = ItemStatTotals.of(List.of(), ROUNDED_EFFECTS, ScaleContext::ofHullSize);
 
         assertSame(ItemStatTotals.NONE, totals);
-        assertTrue(totals.stats().isEmpty());
+        assertEquals(List.of(), totals.totals("TEST_STAT", BOTH));
     }
 }

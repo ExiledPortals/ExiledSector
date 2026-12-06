@@ -1,11 +1,13 @@
 package exiledsector.charts.anomaly.listeningpost;
 
+import exiledsector.TestCsv;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.hull.HullItem;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.PrototypeImplicits;
+import exiledsector.items.modifier.TestImplicits;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.skills.skilleffect.EffectAliases;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,16 +24,15 @@ class VaultPrototypesTest {
 
     @BeforeEach
     void loadRealData() throws Exception {
-        EffectAliases.register(csvRows(EffectAliases.dataPath()));
+        TestCsv.load("alias", EffectAliases.dataPath(), csvRows(EffectAliases.dataPath()), EffectAliases::load);
         ItemModifiers.register(csvRows(ItemModifiers.dataPath()));
-        ItemDefinitions.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
-        ItemImplicits.register(csvRows(ItemImplicits.dataPath()));
-        PrototypeImplicits.register(csvRows(PrototypeImplicits.dataPath()));
+        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
+        TestImplicits.load(csvRows(ItemImplicits.dataPath()), null, csvRows(PrototypeImplicits.dataPath()));
     }
 
     @Test
     void theVaultOffersThreePrototypesOfDifferentBases() {
-        List<ItemData> offered = VaultPrototypes.roll(VaultPrototypes.PICKS, 42L);
+        List<ItemData> offered = VaultPrototypes.roll(VaultPrototypes.PICKS, 42L, definition -> true);
 
         assertEquals(VaultPrototypes.PICKS, offered.size());
         assertEquals(VaultPrototypes.PICKS, offered.stream().map(ItemData::definitionId).distinct().count());
@@ -40,14 +41,14 @@ class VaultPrototypesTest {
 
     @Test
     void theSameVaultOffersTheSamePrototypes() {
-        assertEquals(encoded(VaultPrototypes.roll(VaultPrototypes.PICKS, 42L)), encoded(VaultPrototypes.roll(VaultPrototypes.PICKS, 42L)));
+        assertEquals(encoded(VaultPrototypes.roll(VaultPrototypes.PICKS, 42L, definition -> true)), encoded(VaultPrototypes.roll(VaultPrototypes.PICKS, 42L, definition -> true)));
     }
 
     @Test
     void theOfferStopsWhenTheBasesRunOut() {
         int baseCount = PrototypeImplicits.bases().size();
 
-        assertEquals(baseCount, VaultPrototypes.roll(baseCount + 5, 7L).size());
+        assertEquals(baseCount, VaultPrototypes.roll(baseCount + 5, 7L, definition -> true).size());
     }
 
     @Test

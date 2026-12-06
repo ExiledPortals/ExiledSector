@@ -6,6 +6,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.layout.SkillNodeDecoration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,7 +30,7 @@ class WormholeOpennessTest {
     private WormholeOpenness openness;
 
     private static SkillNode node(String id, SkillTier tier) {
-        return new SkillNode(id, new SkillType.Builder(id + "_type", id, "", tier).build(), List.of(), 0f, 0f);
+        return new SkillNode(id, new SkillType.Builder(id + "_type", id, "", tier).build(), List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of());
     }
 
     @BeforeEach

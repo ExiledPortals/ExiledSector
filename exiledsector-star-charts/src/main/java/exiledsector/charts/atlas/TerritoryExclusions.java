@@ -37,8 +37,4 @@ public final class TerritoryExclusions {
     public static boolean excludes(String factionId) {
         return factionId == null || factionId.isEmpty() || excluded.contains(factionId);
     }
-
-    public static void useForTests(Set<String> factionIds) {
-        excluded = Set.copyOf(factionIds);
-    }
 }

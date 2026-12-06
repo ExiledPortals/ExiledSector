@@ -82,7 +82,8 @@ class WormholeGatewayOptionTest {
 
     @Test
     void aBuiltGatewayOffersNothingWhileStarChartsAreSwitchedOff() {
-        StarChartSettings.setEnabledForTests(false);
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
         assertTrue(provider.getIndustryOptions(gateway).isEmpty());
     }
 

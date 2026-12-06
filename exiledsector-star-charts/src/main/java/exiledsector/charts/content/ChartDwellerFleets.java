@@ -22,10 +22,6 @@ public final class ChartDwellerFleets {
     private ChartDwellerFleets() {
     }
 
-    static boolean builds(String factionId) {
-        return FACTION_ID.equals(factionId);
-    }
-
     static CampaignFleetAPI create(FleetParamsV3 params) {
         CampaignFleetAPI fleet = ChartAbyssalFleets.build(MAKEUP, params, ChartDwellerFleets::addDrops);
         fleet.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_MAKE_HOSTILE, true);

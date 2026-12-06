@@ -34,7 +34,7 @@ class SkillTreePanelStyleFontTest {
 
     @Test
     void chineseTitlesDrawAtTheAtlasNativeSize() throws IOException {
-        Path fnt = ProjectFiles.projectRoot().resolve(RealCatalogue.of(LocaleChain.SIMPLIFIED_CHINESE).raw("meta.font"));
+        Path fnt = ProjectFiles.projectRoot().resolve(RealCatalogue.entries(LocaleChain.SIMPLIFIED_CHINESE).get("meta.font"));
         Matcher lineHeight = LINE_HEIGHT.matcher(Files.readString(fnt, StandardCharsets.UTF_8));
 
         assertTrue(lineHeight.find(), "line height");

@@ -131,8 +131,4 @@ public final class ChartPois {
         }
         return members;
     }
-
-    public static void resetForTests() {
-        POIS.clear();
-    }
 }

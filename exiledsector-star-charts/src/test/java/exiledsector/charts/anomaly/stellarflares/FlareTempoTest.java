@@ -16,7 +16,6 @@ import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -54,7 +53,6 @@ class FlareTempoTest {
         ArgumentCaptor<EveryFrameScript> added = ArgumentCaptor.forClass(EveryFrameScript.class);
         verify(system).addScript(added.capture());
         FlareTempo tempo = (FlareTempo) added.getValue();
-        assertEquals(0.5f, tempo.extraShare(), 1e-6f);
 
         tempo.everyFrame(null, 2f);
 

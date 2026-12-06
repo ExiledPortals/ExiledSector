@@ -239,9 +239,4 @@ public final class ChartLayoutGenerator {
         engine = testEngine;
         FAILURES.reset();
     }
-
-    public static void resetForTests() {
-        engine = VANILLA_ENGINE;
-        FAILURES.reset();
-    }
 }

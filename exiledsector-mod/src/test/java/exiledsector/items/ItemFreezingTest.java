@@ -38,7 +38,7 @@ class ItemFreezingTest {
     }
 
     private static void registerBridge(String prefixes, String suffixes) throws Exception {
-        ItemDefinitions.register(new JSONArray().put(row("sub", "bridge", prefixes, suffixes)
+        TestItemRows.register(new JSONArray().put(row("sub", "bridge", prefixes, suffixes)
                 .put("name", "Military-grade Bridge")));
     }
 
@@ -59,7 +59,7 @@ class ItemFreezingTest {
     }
 
     private static void registerGadget() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(row("gadget", "bridge", BEFORE_PREFIXES, BEFORE_SUFFIXES)
+        TestItemRows.register(new JSONArray().put(row("gadget", "bridge", BEFORE_PREFIXES, BEFORE_SUFFIXES)
                 .put("name", "Consumer-grade Bridge")));
         ItemNames.registerWords(new JSONObject().put("gadget", new JSONObject().put("style", "product")
                 .put("first", new JSONArray(List.of("Sunny"))).put("second", new JSONArray(List.of("Pal")))));
@@ -107,7 +107,7 @@ class ItemFreezingTest {
         assertNotNull(dropped.frozenName());
         assertEquals(new ItemData("sub", 7L), legacy);
         assertNull(legacy.explicits());
-        assertEquals(RolledModifier.lines(dropped.explicits()), legacy.preview().effects());
+        assertEquals(RolledModifier.lines(dropped.explicits()), RolledModifier.lines(legacy.preview().explicits()));
     }
 
     @Test
@@ -123,9 +123,9 @@ class ItemFreezingTest {
         Item claimedRare = store.add(ItemData.of(rare.toSpecialItem()));
 
         assertEquals("Plated command suite of Fortitude", commonName);
-        assertEquals(COMMON, claimedCommon.effects());
+        assertEquals(COMMON, RolledModifier.lines(claimedCommon.explicits()));
         assertEquals(commonName, claimedCommon.name());
-        assertEquals(RARE, claimedRare.effects());
+        assertEquals(RARE, RolledModifier.lines(claimedRare.explicits()));
         assertEquals(rareName, claimedRare.name());
     }
 
@@ -176,23 +176,21 @@ class ItemFreezingTest {
 
     @Test
     void anNpcItemWithNoEffectsStaysFrozenAsNoEffects() throws Exception {
-        String id = NpcItems.id(new ItemData("sub", 42L, List.of(), null));
+        String id = "npc:sub/42/";
 
-        assertEquals("npc:sub/42/", id);
         assertEquals(List.of(), RolledModifier.lines(NpcItems.item(id).explicits()));
     }
 
     @Test
     void npcItemsCarryTheirRollsInTheirIdAndOldIdsStillResolve() throws Exception {
         ItemData item = frozen(RARE);
-        String id = NpcItems.id(item);
+        String id = "npc:sub/42/" + ItemCodec.modifiers(item.explicits());
 
         rebalance();
         ItemData parsed = NpcItems.item(id);
 
-        assertTrue(id.startsWith("npc:sub/42/"), id);
         assertEquals(RARE, RolledModifier.lines(parsed.explicits()));
-        assertEquals(RARE, ItemStore.lookup(id).effects());
+        assertEquals(RARE, RolledModifier.lines(ItemStore.lookup(id).explicits()));
         ItemData legacy = NpcItems.item("npc:sub/42");
         assertEquals(new ItemData("sub", 42L), legacy);
         assertNull(NpcItems.item("npc:sub/42/BROKEN"));

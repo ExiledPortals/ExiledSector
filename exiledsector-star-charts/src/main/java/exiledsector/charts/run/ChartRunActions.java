@@ -27,7 +27,6 @@ import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasOpening;
 import exiledsector.charts.atlas.AtlasProgress;
-import exiledsector.charts.atlas.AtlasRunChoice;
 import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.items.starchart.StarChart;
@@ -57,10 +56,6 @@ public final class ChartRunActions {
     private ChartRunActions() {
     }
 
-    public static OpenResult openBesidePlayer(SectorAPI sector, int entriesAllowed, Random random) {
-        return openBesidePlayer(sector, entriesAllowed, random, ChartLayoutRequest.randomFrom(random));
-    }
-
     public static OpenResult openBesidePlayer(SectorAPI sector, int entriesAllowed, Random random, ChartLayoutRequest layoutRequest) {
         return openBesidePlayer(sector, entriesAllowed, random, layoutRequest, List.of());
     }
@@ -78,7 +73,7 @@ public final class ChartRunActions {
     }
 
     public static OpenResult openFromAtlas(SectorAPI sector, int entriesAllowed, Random random, ItemStore store, Item storedChart,
-                                           AtlasCell cell, AtlasRunChoice choice) {
+                                           AtlasCell cell) {
         if (!(storedChart instanceof StarChart chart) || chart.definition() == null || store == null || !store.holdsStarCharts()
                 || store.find(chart.id()) != chart || cell == null) {
             return OpenResult.NO_CHART;
@@ -106,7 +101,7 @@ public final class ChartRunActions {
         List<ActiveCatalysts.Planned> catalysts = ActiveCatalysts.alsoApplyingIn(ActiveCatalysts.plan(generator, state, cell, materials::count), shownCatalysts);
         List<ChartGenContext.AppliedEffect> treeLines = AtlasTree.chartLines(state);
         AtlasRunNode opened = AtlasOpening.openedRunNode(generator, state, cell, chart.seed(), ActiveCatalysts.anomalyIds(catalysts), treeLines);
-        AtlasRunNode runNode = ChartAnomalies.joinRunNode(opened, generator, state, cell, choice);
+        AtlasRunNode runNode = ChartAnomalies.joinRunNode(opened, generator, state, cell);
         OpenResult result = openBesidePlayer(sector, entriesAllowed, random, AtlasOpening.request(generator, state, cell, chart, runNode, treeLines),
                 ItemData.of(chart).encode(), runNode, treeLines, generator.effects());
         if (result == OpenResult.OPENED) {

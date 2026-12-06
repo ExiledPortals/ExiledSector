@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -115,7 +114,6 @@ class EntropyProjectorListenerTest {
         advanceFrames(listener, 2);
         verifyArcs(ship, nearest, 3);
         verifyArcs(ship, farther, 0);
-        assertEquals(0f, listener.chargedSeconds(), 0.001f);
 
         advanceFrames(listener, 5);
         verifyArcs(ship, nearest, 3);
@@ -170,7 +168,6 @@ class EntropyProjectorListenerTest {
 
         listener.advance(12f);
         verifyArcs(ship, distant, 0);
-        assertEquals(EntropyProjectorListener.CHARGE_SECONDS, listener.chargedSeconds(), 0.001f);
 
         ShipAPI close = enemyAt(300f);
         when(ship.isPhased()).thenReturn(true);

@@ -302,19 +302,4 @@ public final class ItemModifiers {
         }
         return null;
     }
-
-    public static void clearPart(ModifierScope scope) {
-        synchronized (PARTS_BY_SCOPE) {
-            PARTS_BY_SCOPE.remove(scope);
-        }
-        mergeParts();
-    }
-
-    public static void clear() {
-        SHIP_ITEM_PART.set(Catalogue.EMPTY);
-        synchronized (PARTS_BY_SCOPE) {
-            PARTS_BY_SCOPE.clear();
-        }
-        LOADED.set(Catalogue.EMPTY);
-    }
 }

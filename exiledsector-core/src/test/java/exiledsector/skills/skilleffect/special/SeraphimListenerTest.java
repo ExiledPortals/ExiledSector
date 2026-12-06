@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.Mockito.mock;
@@ -65,7 +66,6 @@ class SeraphimListenerTest {
 
         seraphHunting.onDamageDealt(enemy, hit(0f, 5000f));
         assertEquals(700f, ship.getHitpoints(), 0.001f);
-        assertEquals(200f, seraphHunting.hullRepaired(), 0.001f);
 
         seraphHunting.onDamageDealt(enemy, hit(0f, 5000f));
         assertEquals(700f, ship.getHitpoints(), 0.001f);
@@ -94,7 +94,7 @@ class SeraphimListenerTest {
 
         seraphHunting.onDamageDealt(ship("ally", 0, Map.of()), hit(0f, 1000f));
 
-        assertEquals(0f, seraphHunting.damageDealt(), 0.001f);
+        assertNull(ship.getMutableStats().getEnergyWeaponDamageMult().getPercentStatMod(SERAPH_HUNTING_MOD_ID));
         assertEquals(500f, ship.getHitpoints(), 0.001f);
     }
 
@@ -108,7 +108,7 @@ class SeraphimListenerTest {
         seraphHunting.onDamageDealt(dyingEnemy, hit(0f, 2000f));
         seraphHunting.onDamageDealt(ship("wreck", Misc.OWNER_NEUTRAL, Map.of()), hit(0f, 2000f));
 
-        assertEquals(0f, seraphHunting.damageDealt(), 0.001f);
+        assertNull(ship.getMutableStats().getEnergyWeaponDamageMult().getPercentStatMod(SERAPH_HUNTING_MOD_ID));
         assertEquals(500f, ship.getHitpoints(), 0.001f);
     }
 
@@ -134,17 +134,17 @@ class SeraphimListenerTest {
     void theEngineWideRouterSendsEachHitToTheShipThatDealtItIncludingItsDrones() {
         CombatRouting routing = combatRouting(GameState.COMBAT);
         ShipAPI hunter = seraphHuntingShip(500f);
-        SeraphHuntingListener seraphHunting = new SeraphHuntingListener(hunter);
+        new SeraphHuntingListener(hunter);
         ShipAPI enemy = ship("enemy", 1, Map.of());
         ShipAPI drone = ship("drone", 0, Map.of());
         DealtDamage.creditDroneTo(drone, hunter);
 
         routing.router().reportDamageApplied(ship("bystander", 0, Map.of()), enemy, hit(0f, 1000f));
-        assertEquals(0f, seraphHunting.damageDealt(), 0.001f);
+        assertEquals(500f, hunter.getHitpoints(), 0.001f);
 
         routing.router().reportDamageApplied(hunter, enemy, hit(0f, 1000f));
         routing.router().reportDamageApplied(drone, enemy, hit(0f, 500f));
-        assertEquals(1500f, seraphHunting.damageDealt(), 0.001f);
+        assertEquals(650f, hunter.getHitpoints(), 0.001f);
     }
 
     @Test

@@ -170,7 +170,7 @@ class ConcordForgeTest {
 
         ConcordForge.silence(forge);
 
-        assertTrue(glow.silenced());
+        assertEquals(0f, glow.brightness());
         assertTrue(ghosts().isEmpty());
     }
 

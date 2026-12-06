@@ -36,7 +36,6 @@ class CyberwarfareCycleTest {
 
         CyberwarfareCycle cycle = new CyberwarfareCycle(CyberwarfareAttack.MAKESHIFT_SUITE, ship, 0f);
 
-        assertEquals(CyberwarfareAttack.MAKESHIFT_SUITE.baseCooldownSeconds() / 2f, cycle.cooldownRemaining(), 1e-6f);
         assertEquals(0.5f, cycle.chargedShare(ship, 0f), 1e-6f);
         assertFalse(cycle.ready());
     }
@@ -69,7 +68,7 @@ class CyberwarfareCycleTest {
         assertEquals(1f, cycle.chargedShare(ship, 0f), 1e-6f);
 
         cycle.restart(ship, 0f);
-        assertEquals(15f, cycle.cooldownRemaining(), 1e-6f);
+        assertEquals(0f, cycle.chargedShare(ship, 0f), 1e-6f);
         cycle.makeReady();
         assertTrue(cycle.ready());
     }

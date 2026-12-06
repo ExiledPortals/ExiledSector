@@ -95,14 +95,20 @@ class NpcCohesionDataTest {
     }
 
     @Test
-    void everySynergyNamesRealTypes() {
+    void everySynergyNamesRealTypes() throws Exception {
         List<String> problems = new ArrayList<>();
-        NpcSynergies.all().forEach((fromTypeId, weightByTarget) -> {
+        JSONArray rows = NpcCohesionData.rows(NpcSynergies.DATA_PATH);
+        for (int i = 0; i < rows.length(); i++) {
+            JSONObject row = rows.getJSONObject(i);
+            String fromTypeId = row.optString("from").trim();
+            String toTypeId = row.optString("to").trim();
             if (SkillTree.getType(fromTypeId) == null) {
                 problems.add("from " + fromTypeId);
             }
-            weightByTarget.keySet().stream().filter(toTypeId -> SkillTree.getType(toTypeId) == null).forEach(toTypeId -> problems.add("to " + toTypeId));
-        });
+            if (SkillTree.getType(toTypeId) == null) {
+                problems.add("to " + toTypeId);
+            }
+        }
 
         assertTrue(problems.isEmpty(), String.join("\n", problems));
         assertTrue(NpcSynergies.fedBy("sensor_strength").containsKey("league_picket_targeting"));

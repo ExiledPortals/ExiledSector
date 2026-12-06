@@ -9,6 +9,7 @@ import exiledsector.effects.ModuleShareSetting;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
+import exiledsector.skills.StatBaseline;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.testkit.TestGame;
@@ -57,21 +58,21 @@ class ShipTreeSummaryRendererTest {
 
     @Test
     void showsLevelBuildThemesStartAndNodeCountOnOneLine() {
-        ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of("ballistic", "armour")), 5f);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of("ballistic", "armour"), 1f), 5f);
 
         verify(info).addPara(eq("%s"), eq(5f), (Color) any(), (Color) any(), eq("Level 1  |  Ballistic / Armor build  |  Low Tech start  |  1 node"));
     }
 
     @Test
     void leavesTheBuildOutWhenTheTreeHasNoThemes() {
-        ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of()), 5f);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of(), 1f), 5f);
 
         verify(info).addPara(eq("%s"), eq(5f), (Color) any(), (Color) any(), eq("Level 1  |  Low Tech start  |  1 node"));
     }
 
     @Test
     void highlightsNotableNamesAndColoursBonusNumbers() {
-        ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of("ballistic", "armour")), 5f);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of("ballistic", "armour"), 1f), 5f);
 
         verify(info).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(), eq("Notables and keystones: Heavy Armor"));
         verify(label).setHighlight("Heavy Armor");
@@ -87,11 +88,11 @@ class ShipTreeSummaryRendererTest {
         String shareLine = "This ship's modules have 30% of its flux, hull, armor and weapon bonuses.";
 
         game.luna().set(ModuleShareSetting.FIELD_ID, 30);
-        ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of()), 5f);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of(), 1f), 5f);
         verify(info).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(), eq(shareLine));
 
         game.luna().set(ModuleShareSetting.FIELD_ID, 0);
-        ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of()), 5f);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of(), 1f), 5f);
         verify(info, Mockito.times(1)).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(), eq(shareLine));
     }
 
@@ -103,7 +104,7 @@ class ShipTreeSummaryRendererTest {
         when(member.isStation()).thenReturn(true);
         game.luna().set(ModuleShareSetting.FIELD_ID, 30);
 
-        ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of()), 5f);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of(), 1f), 5f);
 
         verify(info).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(),
                 eq("This ship's modules share its flux, hull, armor and weapon bonuses."));
@@ -111,7 +112,7 @@ class ShipTreeSummaryRendererTest {
 
     @Test
     void shipsWithoutModuleSlotsNeverShowTheModuleShare() {
-        ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of()), 5f);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of(), 1f), 5f);
 
         verify(info, Mockito.never()).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(),
                 eq("This ship's modules share its weapon, flux and defense bonuses."));
@@ -119,9 +120,13 @@ class ShipTreeSummaryRendererTest {
 
     @Test
     void scaledNpcTreesShowTheMultiplierAndTheScaledBonuses() {
-        ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of(), 2.5f), 5f);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of(), 2.5f), 5f);
 
         verify(info).addPara(eq("%s"), eq(5f), (Color) any(), (Color) any(), eq("Level 1  |  Low Tech start  |  1 node  |  2.5x bonuses"));
         verify(info).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(), eq("    - " + DefenseSkillEffect.HULL_PERCENT.description(25f).plain()));
+    }
+
+    private static ShipTreeLookup.ShipTree shipTree(ShipSkillData skillData, List<String> buildThemes, float bonusScale) {
+        return new ShipTreeLookup.ShipTree(skillData, buildThemes, bonusScale, null, StatBaseline.NONE);
     }
 }

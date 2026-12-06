@@ -58,10 +58,6 @@ public final class FleetLossTally {
         });
     }
 
-    public Map<String, Float> deploymentPointsByFaction() {
-        return deploymentPointsByFaction;
-    }
-
     public String mostDefeatedFaction() {
         String mostDefeated = null;
         for (Map.Entry<String, Float> defeated : deploymentPointsByFaction.entrySet()) {

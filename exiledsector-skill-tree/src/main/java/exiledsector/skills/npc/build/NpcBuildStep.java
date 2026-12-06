@@ -19,12 +19,4 @@ public record NpcBuildStep(String nodeId, String outcome) {
     public static final String GRANTED = "granted by the fleet, free";
     public static final String GRANT_SKIPPED = "fleet grant skipped, not allowed on this ship";
     public static final String ANCHOR_REMOVED = "wormhole anchor removed, no faction volume node within reach";
-
-    public boolean isAllocated() {
-        return outcome != null && outcome.startsWith(ALLOCATED);
-    }
-
-    public boolean isCharged() {
-        return isAllocated() && !WORMHOLE_EXIT.equals(outcome);
-    }
 }

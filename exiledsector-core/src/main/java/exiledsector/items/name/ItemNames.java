@@ -82,19 +82,6 @@ public final class ItemNames {
         WORDS.set(Map.copyOf(loaded));
     }
 
-    public static void clear() {
-        WORDS.set(Map.of());
-        TYPE_WORDS.clear();
-    }
-
-    public static boolean hasName(ItemDefinition definition, String modifierId, ModifierSlot slot) {
-        return namedModifier(definition, modifierId, slot) != null;
-    }
-
-    public static ItemName nameFor(ItemDefinition definition, ItemKind kind, long seed, List<RolledModifier> modifiers) {
-        return render(definition, kind, modifiers, freeze(definition, seed, modifiers));
-    }
-
     public static FrozenName freeze(ItemDefinition definition, long seed, List<RolledModifier> modifiers) {
         if (definition == null) {
             return null;

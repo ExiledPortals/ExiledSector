@@ -41,22 +41,6 @@ final class ConvoyLongHauls {
             this.looks = looks;
         }
 
-        Terminal from() {
-            return from;
-        }
-
-        Terminal to() {
-            return to;
-        }
-
-        ConvoyRun run() {
-            return run;
-        }
-
-        float distance() {
-            return distance;
-        }
-
         boolean arrived() {
             return distance >= run.length();
         }
@@ -114,18 +98,6 @@ final class ConvoyLongHauls {
             }
         }
         return null;
-    }
-
-    List<Terminal> terminals() {
-        return terminals;
-    }
-
-    List<Trip> trips() {
-        return trips;
-    }
-
-    long departures() {
-        return departures;
     }
 
     void advance(float amount) {

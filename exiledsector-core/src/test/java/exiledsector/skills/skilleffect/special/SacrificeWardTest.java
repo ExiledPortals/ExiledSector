@@ -25,6 +25,10 @@ class SacrificeWardTest {
         return ally;
     }
 
+    private static float appliedPercent(ShipAPI ally) {
+        return (ally.getMutableStats().getHullDamageTakenMult().getMultStatMod(SacrificeWard.MOD_ID).getValue() - 1f) * 100f;
+    }
+
     @Test
     void overlappingSacrificesApplyTheStrongestReductionForOnlyItsOwnDuration() {
         List<Object> listeners = new ArrayList<>();
@@ -35,13 +39,13 @@ class SacrificeWardTest {
         SacrificeWard second = SacrificeWard.refresh(ally, -10f, 20f);
 
         assertSame(first, second);
-        assertEquals(-15f, second.appliedPercent());
+        assertEquals(-15f, appliedPercent(ally), 1e-4f);
         second.advance(10f);
-        assertEquals(-10f, second.appliedPercent());
+        assertEquals(-10f, appliedPercent(ally), 1e-4f);
         assertEquals(1, listeners.size());
 
         SacrificeWard.refresh(ally, -20f, 20f);
-        assertEquals(-20f, second.appliedPercent());
+        assertEquals(-20f, appliedPercent(ally), 1e-4f);
     }
 
     @Test
@@ -50,12 +54,12 @@ class SacrificeWardTest {
         ShipAPI ally = ally(listeners);
 
         SacrificeWard ward = SacrificeWard.refresh(ally, 10f, 20f);
-        assertEquals(10f, ward.appliedPercent());
+        assertEquals(10f, appliedPercent(ally), 1e-4f);
 
         SacrificeWard.refresh(ally, 25f, 5f);
-        assertEquals(25f, ward.appliedPercent());
+        assertEquals(25f, appliedPercent(ally), 1e-4f);
         ward.advance(5f);
-        assertEquals(10f, ward.appliedPercent());
+        assertEquals(10f, appliedPercent(ally), 1e-4f);
     }
 
     @Test
@@ -66,7 +70,6 @@ class SacrificeWardTest {
         SacrificeWard ward = SacrificeWard.refresh(ally, -15f, 20f);
         ward.advance(20f);
 
-        assertEquals(0f, ward.appliedPercent());
         assertEquals(0, listeners.size());
         assertNull(ally.getMutableStats().getHullDamageTakenMult().getMultStatMod(SacrificeWard.MOD_ID));
     }

@@ -26,10 +26,6 @@ public final class FlareTempo extends AnomalyRunScript {
         this.extraShare = Math.max(0f, moreOftenPercent) / 100f;
     }
 
-    public float extraShare() {
-        return extraShare;
-    }
-
     @Override
     protected String anomalyId() {
         return StellarFlares.ANOMALY_ID;

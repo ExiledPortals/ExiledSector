@@ -53,7 +53,7 @@ class NpcLevelCapsTest {
 
     @Test
     void thePirateFlagAndAnAiCoreCommanderPickTheCategoryAndEverythingElseIsAFaction() throws Exception {
-        NpcLevelCaps.register(new JSONArray(VANILLA_ROWS));
+        TestLevelCaps.load(game.settings(), new JSONArray(VANILLA_ROWS));
 
         assertEquals(NpcLevelCategory.PIRATE, NpcLevelCaps.categoryFor("modded_raiders", true, false));
         assertEquals(NpcLevelCategory.AI, NpcLevelCaps.categoryFor("modded_raiders", true, true));
@@ -67,7 +67,7 @@ class NpcLevelCapsTest {
 
     @Test
     void categoryCapsComeFromLunaLibUnlessACsvRowSetsOne() throws Exception {
-        NpcLevelCaps.register(new JSONArray("[{\"id\": \"ai\", \"category\": \"ai\", \"cap\": \"40\"}]"));
+        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"ai\", \"category\": \"ai\", \"cap\": \"40\"}]"));
         game.luna().set(NpcLevelCategory.PIRATE.capFieldId(), 10);
         game.luna().set(NpcLevelCategory.AI.capFieldId(), 20);
 
@@ -78,7 +78,7 @@ class NpcLevelCapsTest {
 
     @Test
     void withCapsSwitchedOffShipsFollowYourFleetUpToTheMaxLevelButFixedRangesKeepTheirCaps() throws Exception {
-        NpcLevelCaps.register(new JSONArray(VANILLA_ROWS
+        TestLevelCaps.load(game.settings(), new JSONArray(VANILLA_ROWS
                 .replace("]", ",{\"id\": \"elite_guard\", \"category\": \"\", \"cap\": \"30\", \"min\": \"20\", \"mode\": \"fixed\"}]")));
         capsSwitchedOn(false);
         int maxLevelCap = Math.min(ShipLevelConfig.maxLevel(), ShipLevelConfig.maxAllocatedNodesBesidesRoot());
@@ -94,7 +94,7 @@ class NpcLevelCapsTest {
 
     @Test
     void csvRowsOverrideCategoryCapsAndSingleFactions() throws Exception {
-        NpcLevelCaps.register(new JSONArray("[{\"id\": \"pirate\", \"category\": \"pirate\", \"cap\": \"12\"},"
+        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"pirate\", \"category\": \"pirate\", \"cap\": \"12\"},"
                 + "{\"id\": \"wrongly_flagged\", \"category\": \"faction\", \"cap\": \"\"},"
                 + "{\"id\": \"elite_guard\", \"category\": \"\", \"cap\": \"30\"},"
                 + "{\"id\": \"elite_raiders\", \"category\": \"pirate\", \"cap\": \"20\"},"
@@ -116,7 +116,7 @@ class NpcLevelCapsTest {
 
     @Test
     void fixedRangesComeFromTheFactionRowThenTheCategoryRowThenLunaLib() throws Exception {
-        NpcLevelCaps.register(new JSONArray("[{\"id\": \"pirate\", \"category\": \"pirate\", \"cap\": \"15\", \"min\": \"5\", \"mode\": \"fixed\"},"
+        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"pirate\", \"category\": \"pirate\", \"cap\": \"15\", \"min\": \"5\", \"mode\": \"fixed\"},"
                 + "{\"id\": \"elite_guard\", \"category\": \"\", \"cap\": \"30\", \"min\": \"20\", \"mode\": \"Fixed\"},"
                 + "{\"id\": \"scaled_raiders\", \"category\": \"pirate\", \"mode\": \"player\"}]"));
 
@@ -134,7 +134,7 @@ class NpcLevelCapsTest {
 
     @Test
     void aMinimumAboveTheCapIsClampedAndABountyRaisesOnlyTheTopOfTheRange() throws Exception {
-        NpcLevelCaps.register(new JSONArray("[{\"id\": \"pirate\", \"category\": \"pirate\", \"min\": \"5\", \"mode\": \"fixed\"},"
+        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"pirate\", \"category\": \"pirate\", \"min\": \"5\", \"mode\": \"fixed\"},"
                 + "{\"id\": \"backwards\", \"category\": \"\", \"cap\": \"10\", \"min\": \"40\", \"mode\": \"fixed\"}]"));
         CampaignFleetAPI pirateBounty = fleet("pirates", true, false);
         when(pirateBounty.hasTag(NpcBounties.MAGICLIB_TARGET_TAG)).thenReturn(true);
@@ -158,7 +158,7 @@ class NpcLevelCapsTest {
 
     @Test
     void rowsWithAnUnknownModeKeepTreeOrMinAreIgnored() throws Exception {
-        NpcLevelCaps.register(new JSONArray("[{\"id\": \"bad_mode\", \"category\": \"\", \"cap\": \"5\", \"mode\": \"static\"},"
+        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"bad_mode\", \"category\": \"\", \"cap\": \"5\", \"mode\": \"static\"},"
                 + "{\"id\": \"bad_keep\", \"category\": \"\", \"cap\": \"5\", \"keep_tree\": \"yes\"},"
                 + "{\"id\": \"bad_min\", \"category\": \"\", \"cap\": \"5\", \"min\": \"some\"}]"));
 
@@ -169,7 +169,7 @@ class NpcLevelCapsTest {
 
     @Test
     void keepTreeComesFromTheFactionOrCategoryRowAndIsCarriedOnTheVariant() throws Exception {
-        NpcLevelCaps.register(new JSONArray("[{\"id\": \"pirate\", \"category\": \"pirate\", \"keep_tree\": \"wipe\"},"
+        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"pirate\", \"category\": \"pirate\", \"keep_tree\": \"wipe\"},"
                 + "{\"id\": \"salvagers\", \"category\": \"pirate\", \"keep_tree\": \"keep\"}]"));
         List<String> tags = new ArrayList<>();
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
@@ -192,7 +192,7 @@ class NpcLevelCapsTest {
 
     @Test
     void capsNeverExceedTheMaxLevelSetting() throws Exception {
-        NpcLevelCaps.register(new JSONArray(VANILLA_ROWS));
+        TestLevelCaps.load(game.settings(), new JSONArray(VANILLA_ROWS));
         game.luna().set(ShipLevelConfig.MAX_LEVEL_FIELD_ID, 20);
 
         assertEquals(15, NpcLevelCaps.capOf(NpcLevelCategory.PIRATE));
@@ -202,7 +202,7 @@ class NpcLevelCapsTest {
 
     @Test
     void capsNeverExceedTheMaxAllocatedNodes() throws Exception {
-        NpcLevelCaps.register(new JSONArray(VANILLA_ROWS));
+        TestLevelCaps.load(game.settings(), new JSONArray(VANILLA_ROWS));
         game.luna().set(ShipLevelConfig.MAX_ALLOCATED_NODES_FIELD_ID, 31);
 
         assertEquals(30, NpcLevelCaps.capOf(NpcLevelCategory.AI));
@@ -210,10 +210,10 @@ class NpcLevelCapsTest {
 
     @Test
     void fleetsAreReadFromTheirFactionFlagAndCommander() {
-        assertEquals(15, NpcLevelCaps.capFor(fleet("pirates", true, false)));
-        assertEquals(35, NpcLevelCaps.capFor(fleet("modded_ai", false, true)));
-        assertEquals(25, NpcLevelCaps.capFor(fleet("hegemony", false, false)));
-        assertEquals(25, NpcLevelCaps.capFor((CampaignFleetAPI) null));
+        assertEquals(15, NpcLevelCaps.limitFor(fleet("pirates", true, false)).cap());
+        assertEquals(35, NpcLevelCaps.limitFor(fleet("modded_ai", false, true)).cap());
+        assertEquals(25, NpcLevelCaps.limitFor(fleet("hegemony", false, false)).cap());
+        assertEquals(25, NpcLevelCaps.limitFor(null).cap());
     }
 
     @Test
@@ -226,7 +226,7 @@ class NpcLevelCapsTest {
 
         assertEquals(15, NpcLevelCaps.capFor(member));
         assertEquals(25, NpcLevelCaps.capFor(mock(FleetMemberAPI.class)));
-        assertEquals(25, NpcLevelCaps.capFor((FleetMemberAPI) null));
+        assertEquals(25, NpcLevelCaps.capFor(null));
     }
 
     @Test
@@ -304,7 +304,7 @@ class NpcLevelCapsTest {
 
     @Test
     void eliteComesFromTheFactionOrCategoryRowAndABountyCountsByItsDifficulty() throws Exception {
-        NpcLevelCaps.register(new JSONArray("[{\"id\": \"ai\", \"category\": \"ai\", \"elite\": \"40\"},"
+        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"ai\", \"category\": \"ai\", \"elite\": \"40\"},"
                 + "{\"id\": \"omega\", \"category\": \"ai\", \"elite\": \"100\"},"
                 + "{\"id\": \"zea_dusk\", \"category\": \"\", \"elite\": \"250\"},"
                 + "{\"id\": \"bad_elite\", \"category\": \"\", \"elite\": \"very\"}]"));
@@ -327,7 +327,7 @@ class NpcLevelCapsTest {
 
     @Test
     void chartFleetsAreNeverElite() throws Exception {
-        NpcLevelCaps.register(new JSONArray("[{\"id\": \"omega\", \"category\": \"ai\", \"elite\": \"100\"}]"));
+        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"omega\", \"category\": \"ai\", \"elite\": \"100\"}]"));
         CampaignFleetAPI chartFleet = fleet("omega", false, false);
         when(chartFleet.getMemoryWithoutUpdate().get(ChartIds.TIER_MEMORY_KEY)).thenReturn(3);
 
@@ -358,7 +358,7 @@ class NpcLevelCapsTest {
         CampaignFleetAPI chartFleet = fleet("pirates", true, false);
         when(chartFleet.getMemoryWithoutUpdate().get(ChartIds.TIER_MEMORY_KEY)).thenReturn(3);
 
-        assertEquals(NpcLevelCaps.UNCAPPED, NpcLevelCaps.capFor(chartFleet));
+        assertEquals(NpcLevelCaps.UNCAPPED, NpcLevelCaps.limitFor(chartFleet).cap());
     }
 
     private static CampaignFleetAPI fleet(String factionId, boolean pirateBehavior, boolean aiCommander) {

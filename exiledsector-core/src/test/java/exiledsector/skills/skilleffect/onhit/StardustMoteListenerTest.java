@@ -21,7 +21,6 @@ import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -29,6 +28,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -70,12 +70,18 @@ class StardustMoteListenerTest {
         verify(mote.getDamage()).setDamage(200f);
         verify(mote.getDamage()).setFluxComponent(200f);
 
-        float contactBefore = corrosion.contactSeconds(weapon, 0);
         corrosion.modifyDamageDealt(beam, ship("ally", 0, Map.of()), tick, new Vector2f(), false);
         corrosion.modifyDamageDealt(new Object(), enemy, tick, new Vector2f(), false);
         corrosion.modifyDamageDealt(beam, enemy, tick, new Vector2f(), true);
-        assertEquals(contactBefore, corrosion.contactSeconds(weapon, 0), 0.0001f);
-        assertTrue(corrosion.contactSeconds(weapon, 0) < StardustMoteListener.CONTACT_SECONDS_PER_MOTE);
+        for (int ticks = 0; ticks < 17; ticks++) {
+            corrosion.modifyDamageDealt(beam, enemy, tick, new Vector2f(), false);
+        }
+        verify(engine, times(1)).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
+
+        for (int ticks = 0; ticks < 3; ticks++) {
+            corrosion.modifyDamageDealt(beam, enemy, tick, new Vector2f(), false);
+        }
+        verify(engine, times(2)).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
     }
 
     @Test
@@ -99,16 +105,24 @@ class StardustMoteListenerTest {
         when(left.getWeapon()).thenReturn(weapon);
         when(right.getWeapon()).thenReturn(weapon);
         when(weapon.getBeams()).thenReturn(List.of(left, right));
+        when(weapon.getLocation()).thenReturn(new Vector2f());
         DamageAPI tick = mock(DamageAPI.class);
         when(tick.isDps()).thenReturn(true);
         when(tick.getDpsDuration()).thenReturn(0.1f);
+        CombatEngineAPI engine = game.engine();
+        MissileAPI mote = mock(MissileAPI.class, RETURNS_DEEP_STUBS);
+        when(mote.getActiveLayers()).thenReturn(EnumSet.noneOf(CombatEngineLayers.class));
+        when(engine.spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any())).thenReturn(mote);
 
         for (int ticks = 0; ticks < 15; ticks++) {
             corrosion.modifyDamageDealt(left, enemy, tick, new Vector2f(), false);
             corrosion.modifyDamageDealt(right, enemy, tick, new Vector2f(), false);
         }
+        verify(engine, never()).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
 
-        assertEquals(1.5f, corrosion.contactSeconds(weapon, 0), 0.0001f);
-        assertEquals(1.5f, corrosion.contactSeconds(weapon, 1), 0.0001f);
+        for (int ticks = 0; ticks < 6; ticks++) {
+            corrosion.modifyDamageDealt(left, enemy, tick, new Vector2f(), false);
+        }
+        verify(engine, times(1)).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
     }
 }

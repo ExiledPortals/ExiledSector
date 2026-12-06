@@ -25,10 +25,6 @@ final class SacrificeWard extends TimedGrantListener<SacrificeWard.Grant> {
         return ward;
     }
 
-    float appliedPercent() {
-        return appliedPercent;
-    }
-
     @Override
     protected void grantsChanged() {
         if (grants().isEmpty()) {

@@ -35,10 +35,6 @@ public enum AtlasModifier implements ModifierEffect {
         this.atlasChanceAnomalyId = atlasChance.anomalyId();
     }
 
-    public boolean isCounted() {
-        return counted;
-    }
-
     public String atlasChanceAnomalyId() {
         return atlasChanceAnomalyId;
     }

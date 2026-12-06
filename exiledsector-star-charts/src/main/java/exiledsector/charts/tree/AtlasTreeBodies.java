@@ -19,18 +19,7 @@ public final class AtlasTreeBodies {
     public record Body(String nodeId, int index, float x, float y, boolean highway, AtlasBodyArt art, String colour, int wheel, int spiral) {
     }
 
-    public enum Shape {
-        STRAIGHT,
-        BOWED,
-        ALONG_RING,
-        SPIRAL
-    }
-
-    public record Link(int first, int second, Shape shape, AtlasLinkPath path) {
-
-        public boolean alongRing() {
-            return shape == Shape.ALONG_RING;
-        }
+    public record Link(int first, int second, AtlasLinkPath path) {
     }
 
     private final List<Body> bodies;
@@ -106,7 +95,7 @@ public final class AtlasTreeBodies {
         for (Link link : links) {
             AtlasWheelRolls.Placement placement = placements.get(wheelOf(moved.get(link.first()), moved.get(link.second())));
             boolean rolled = placement != null && placement.holds(link.first()) && placement.holds(link.second());
-            rolledLinks.add(rolled ? new Link(link.first(), link.second(), Shape.SPIRAL, placement.path(link.first(), link.second())) : link);
+            rolledLinks.add(rolled ? new Link(link.first(), link.second(), placement.path(link.first(), link.second())) : link);
         }
         return new AtlasTreeBodies(moved, rolledLinks, star);
     }
@@ -117,20 +106,20 @@ public final class AtlasTreeBodies {
 
     private static Link link(List<Body> bodies, Body first, Body second, Body star) {
         if (alongRing(first, second, star)) {
-            return new Link(first.index(), second.index(), Shape.ALONG_RING, AtlasLinkPath.arc(star.x(), star.y(), distanceFrom(star, first),
+            return new Link(first.index(), second.index(), AtlasLinkPath.arc(star.x(), star.y(), distanceFrom(star, first),
                     first.x(), first.y(), second.x(), second.y()));
         }
         int wheel = first.wheel() != NO_WHEEL ? first.wheel() : second.wheel();
         if (wheel != NO_WHEEL) {
             Body centre = bodies.get(wheel);
             int turn = centre.spiral() == 0 ? 1 : centre.spiral();
-            return new Link(first.index(), second.index(), Shape.SPIRAL, AtlasLinkPath.spiral(centre.x(), centre.y(), turn, first.x(), first.y(),
+            return new Link(first.index(), second.index(), AtlasLinkPath.spiral(centre.x(), centre.y(), turn, first.x(), first.y(),
                     second.x(), second.y()));
         }
         if (star != null) {
-            return new Link(first.index(), second.index(), Shape.BOWED, AtlasLinkPath.bowed(first.x(), first.y(), second.x(), second.y(), star.x(), star.y()));
+            return new Link(first.index(), second.index(), AtlasLinkPath.bowed(first.x(), first.y(), second.x(), second.y(), star.x(), star.y()));
         }
-        return new Link(first.index(), second.index(), Shape.STRAIGHT, AtlasLinkPath.straight(first.x(), first.y(), second.x(), second.y()));
+        return new Link(first.index(), second.index(), AtlasLinkPath.straight(first.x(), first.y(), second.x(), second.y()));
     }
 
     private static boolean alongRing(Body first, Body second, Body star) {
@@ -157,9 +146,5 @@ public final class AtlasTreeBodies {
 
     public Body star() {
         return star;
-    }
-
-    public float ringRadius(Link link) {
-        return distanceFrom(star, bodies.get(link.first()));
     }
 }

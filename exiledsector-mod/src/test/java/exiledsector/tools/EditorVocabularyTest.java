@@ -14,6 +14,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -49,6 +52,20 @@ class EditorVocabularyTest {
         }
         JSONArray effects = manifest.getJSONArray("effects");
         assertTrue(effects.getJSONObject(0).has("name"));
+    }
+
+    @Test
+    void noTagBelongsToMoreThanOneGroup() throws JSONException {
+        JSONObject tags = new JSONObject(EditorVocabulary.generate()).getJSONObject("tags");
+        List<String> vocabulary = new ArrayList<>();
+        for (String group : new String[]{"theme", "volume", "requirement", "gate", "rule"}) {
+            JSONArray groupTags = tags.getJSONArray(group);
+            for (int i = 0; i < groupTags.length(); i++) {
+                vocabulary.add(groupTags.getString(i));
+            }
+        }
+
+        assertEquals(vocabulary.size(), new HashSet<>(vocabulary).size());
     }
 
     @Test

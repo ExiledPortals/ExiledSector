@@ -4,6 +4,7 @@ import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.TestItems;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.modifiers.ModifierSlot;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import exiledsector.skills.tags.TagWeights;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -39,11 +41,11 @@ class AffixLayoutTest {
     }
 
     private boolean prefixesOpen(List<List<PoolEntry>> sides) {
-        return sides.stream().anyMatch(side -> military.isPrefix(side.get(0).effectName()));
+        return sides.stream().anyMatch(side -> TestItems.isPrefix(military, side.get(0).effectName()));
     }
 
     private boolean suffixesOpen(List<List<PoolEntry>> sides) {
-        return sides.stream().anyMatch(side -> military.isSuffix(side.get(0).effectName()));
+        return sides.stream().anyMatch(side -> TestItems.isSuffix(military, side.get(0).effectName()));
     }
 
     @Test
@@ -53,7 +55,7 @@ class AffixLayoutTest {
         assertEquals(ItemRarity.RARE, AffixLayout.rarityFor(military, 3));
         assertEquals(ItemRarity.RARE, AffixLayout.rarityFor(military, 4));
         assertEquals(ItemRarity.COMMON, AffixLayout.rarityFor(null, 2));
-        ItemDefinitions.register(new JSONArray().put(HullItemRows.row("relic", "reactor", "HULL_MULT:4:6").put("unique", "TRUE")));
+        TestItemRows.register(new JSONArray().put(HullItemRows.row("relic", "reactor", "HULL_MULT:4:6").put("unique", "TRUE")));
         assertEquals(ItemRarity.UNIQUE, AffixLayout.rarityFor(ItemDefinitions.get("relic"), 1));
     }
 
@@ -69,13 +71,13 @@ class AffixLayoutTest {
 
     @Test
     void theModifierCountThresholdsFollowTheProposedOdds() {
-        assertEquals(1, AffixLayout.rolledModifierCount(0f));
-        assertEquals(1, AffixLayout.rolledModifierCount(0.349f));
-        assertEquals(2, AffixLayout.rolledModifierCount(0.35f));
-        assertEquals(2, AffixLayout.rolledModifierCount(0.549f));
-        assertEquals(3, AffixLayout.rolledModifierCount(0.55f));
-        assertEquals(3, AffixLayout.rolledModifierCount(0.899f));
-        assertEquals(4, AffixLayout.rolledModifierCount(0.9f));
+        assertEquals(1, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, 0f));
+        assertEquals(1, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, 0.349f));
+        assertEquals(2, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, 0.35f));
+        assertEquals(2, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, 0.549f));
+        assertEquals(3, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, 0.55f));
+        assertEquals(3, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, 0.899f));
+        assertEquals(4, AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, 0.9f));
     }
 
     @Test
@@ -119,11 +121,11 @@ class AffixLayoutTest {
             Item item = TestItems.withLines("socketable_" + seed, HullItemRows.MILITARY, seed,
                     List.of(PREFIX_CAPACITY, SUFFIX_SHIELDS, RETIRED));
 
-            ItemCrafting.augment(item, new Random(seed));
+            ItemCrafting.augment(item, new Random(seed), TagWeights.NONE);
 
-            long suffixes = item.effects().stream().filter(effect -> military.isSuffix(effect.effectName())).count();
-            assertEquals(1, suffixes, item.effects().toString());
-            assertEquals(4, item.effects().size());
+            long suffixes = RolledModifier.lines(item.explicits()).stream().filter(effect -> TestItems.isSuffix(military, effect.effectName())).count();
+            assertEquals(1, suffixes, RolledModifier.lines(item.explicits()).toString());
+            assertEquals(4, RolledModifier.lines(item.explicits()).size());
         }
     }
 }

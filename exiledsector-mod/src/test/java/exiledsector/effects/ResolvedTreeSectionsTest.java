@@ -3,7 +3,7 @@ package exiledsector.effects;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.items.Item;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemStore;
 import exiledsector.items.drop.NpcItems;
 import exiledsector.items.hull.ShipSection;
@@ -23,7 +23,7 @@ class ResolvedTreeSectionsTest {
 
     @Test
     void sectionItemsApplyUnderTheirOwnSlotModIdsAndAFitChangeRebuildsTheTree() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", "officer").put("section", "bridge").put("name", "Officer")
+        TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "officer").put("section", "bridge").put("name", "Officer")
                 .put("rarity", "10").put("prefixes", "HULL_PERCENT:5:5")));
         ShipSkillData shipData = new ShipSkillData();
         shipData.grantUnlockedSection("bridge");
@@ -45,7 +45,7 @@ class ResolvedTreeSectionsTest {
 
     @Test
     void aClonedSectionItemIsNamedAfterTheItemNotAsAHullItem() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", "officer").put("section", "bridge").put("name", "Officer")
+        TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "officer").put("section", "bridge").put("name", "Officer")
                 .put("rarity", "10").put("prefixes", "HULL_PERCENT:5:5")));
         ShipSkillData follower = new ShipSkillData();
         Item clonedItem = ItemStore.lookup(NpcItems.id("officer", 1L));

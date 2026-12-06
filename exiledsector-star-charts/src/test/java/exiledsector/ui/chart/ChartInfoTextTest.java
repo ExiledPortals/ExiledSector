@@ -123,7 +123,7 @@ class ChartInfoTextTest {
         ChartInfoText.Content content = ChartInfoText.of(run);
 
         List<StyledText> modifiers = new ArrayList<>(chart.implicitLines(false));
-        modifiers.addAll(chart.effectLines());
+        modifiers.addAll(chart.effectLines(false));
         assertEquals(chart.displayName().title(), content.chartName().title());
         assertEquals(modifiers, content.modifierLines().stream().map(SlottedLine::text).toList());
         assertFalse(content.modifierLines().isEmpty());

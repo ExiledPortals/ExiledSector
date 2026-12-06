@@ -28,12 +28,17 @@ class IntegratedNodesTest {
     private SkillNode notable;
     private SkillNode plain;
 
+    private void useCostMode(String option) {
+        game.luna().set(IntegrationCostSetting.FIELD_ID, option);
+        IntegrationCostSetting.reloadSettings();
+    }
+
     @BeforeEach
     void setUp() {
         notable = node("bulkheads_1", type("bulkheads", SkillTier.NOTABLE)
                 .effects(List.of(NORMAL_HULL))
                 .integratedEffects(new IntegratedEffects(List.of(INTEGRATED_HULL),
-                        List.of(new HullSizeSkillEffect(DefenseSkillEffect.ARMOR_FLAT, 0f, 0f, 50f, 100f))))
+                        List.of(new HullSizeSkillEffect(DefenseSkillEffect.ARMOR_FLAT, 0f, 0f, 50f, 100f)), List.of()))
                 .build());
         plain = node("hull_1", type("hull", SkillTier.SMALL).effects(List.of(NORMAL_HULL)).build());
     }
@@ -98,7 +103,7 @@ class IntegratedNodesTest {
 
     @Test
     void additiveCostsOneMoreStoryPointPerIntegration() {
-        IntegrationCostSetting.setModeForTests(IntegrationCostSetting.Mode.ADDITIVE);
+        useCostMode(IntegrationCostSetting.ADDITIVE);
         ShipSkillData data = new ShipSkillData();
         int[] expectedCosts = {1, 2, 3, 4};
         for (int index = 0; index < expectedCosts.length; index++) {
@@ -109,7 +114,7 @@ class IntegratedNodesTest {
 
     @Test
     void staticCostsTwoStoryPointsPerIntegration() {
-        IntegrationCostSetting.setModeForTests(IntegrationCostSetting.Mode.STATIC);
+        useCostMode(IntegrationCostSetting.STATIC);
         ShipSkillData data = new ShipSkillData();
         for (int index = 0; index < 4; index++) {
             assertEquals(2, IntegratedNodes.nextCost(data));
@@ -124,11 +129,11 @@ class IntegratedNodesTest {
         assertEquals(6, IntegratedNodes.costOfLast(3, 2));
         assertEquals(7, IntegratedNodes.costOfLast(3, 3));
 
-        IntegrationCostSetting.setModeForTests(IntegrationCostSetting.Mode.ADDITIVE);
+        useCostMode(IntegrationCostSetting.ADDITIVE);
         assertEquals(3, IntegratedNodes.costOfLast(3, 1));
         assertEquals(6, IntegratedNodes.costOfLast(3, 3));
 
-        IntegrationCostSetting.setModeForTests(IntegrationCostSetting.Mode.STATIC);
+        useCostMode(IntegrationCostSetting.STATIC);
         assertEquals(4, IntegratedNodes.costOfLast(3, 2));
         assertEquals(6, IntegratedNodes.costOfLast(3, 3));
     }

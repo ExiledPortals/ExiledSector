@@ -12,7 +12,7 @@ class SkillEffectStackingTest {
 
     @Test
     void everyStatEffectNamedAsAMultiplierDeclaresTheMultiplierMode() {
-        for (String name : SkillEffectRegistry.names()) {
+        for (String name : SkillEffectNames.all()) {
             StatMode mode = SkillEffect.byName(name).statMode();
             if (name.endsWith("_MULT") && mode != null) {
                 assertEquals(StatMode.MULT, mode, name);
@@ -22,7 +22,7 @@ class SkillEffectStackingTest {
 
     @Test
     void noEffectNamedAsAPercentDeclaresTheMultiplierMode() {
-        for (String name : SkillEffectRegistry.names()) {
+        for (String name : SkillEffectNames.all()) {
             if (name.endsWith("_PERCENT")) {
                 assertNotEquals(StatMode.MULT, SkillEffect.byName(name).statMode(), name);
             }

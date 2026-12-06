@@ -18,7 +18,7 @@ class HarnessScenarioTest {
 
     @Test
     void everyKnownStepParsesIntoItsStepInOrder() throws JSONException {
-        HarnessScenario scenario = HarnessScenario.parse("""
+        HarnessScenario scenario = parse("""
                 {"steps": [
                   {"step": "wait", "frames": 5, "seconds": 1.5},
                   {"step": "mark", "text": "before"},
@@ -43,7 +43,7 @@ class HarnessScenarioTest {
 
     @Test
     void simulatorStepsParseWithTheirDefaults() throws JSONException {
-        HarnessScenario scenario = HarnessScenario.parse("""
+        HarnessScenario scenario = parse("""
                 {"steps": [
                   {"step": "simulate"},
                   {"step": "spawn", "variant": "hound_Standard"},
@@ -66,15 +66,15 @@ class HarnessScenarioTest {
 
     @Test
     void simulatorStepsRejectImpossibleSettings() {
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"spawn\", \"variant\": \"x\", \"side\": \"neutral\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"spawn\", \"variant\": \"x\", \"count\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"speed\", \"mult\": 0}]}"));
-        assertThrows(JSONException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"spawn\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"spawn\", \"variant\": \"x\", \"side\": \"neutral\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"spawn\", \"variant\": \"x\", \"count\": 0}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"speed\", \"mult\": 0}]}"));
+        assertThrows(JSONException.class, () -> parse("{\"steps\": [{\"step\": \"spawn\"}]}"));
     }
 
     @Test
     void openSkillTreeDefaultsToTheFlagshipAndTheRunCanStayOpen() throws JSONException {
-        HarnessScenario scenario = HarnessScenario.parse("{\"quitWhenDone\": false, \"steps\": [{\"step\": \"openSkillTree\"}]}");
+        HarnessScenario scenario = parse("{\"quitWhenDone\": false, \"steps\": [{\"step\": \"openSkillTree\"}]}");
 
         assertEquals("openSkillTree " + OpenSkillTreeStep.FLAGSHIP, scenario.steps().get(0).name());
         assertFalse(scenario.quitWhenDone());
@@ -82,7 +82,7 @@ class HarnessScenarioTest {
 
     @Test
     void aNewGameScenarioKeepsItsChoicesAndSetupSteps() throws JSONException {
-        HarnessScenario scenario = HarnessScenario.parse("""
+        HarnessScenario scenario = parse("""
                 {"newGame": {"choices": ["nex_NGCDevStart"], "characterName": "Tester"},
                  "steps": [{"step": "addShip", "variant": "eagle_Assault", "count": 2}, {"step": "saveGame"}]}
                 """);
@@ -93,7 +93,7 @@ class HarnessScenarioTest {
 
     @Test
     void fleetSetupStepsParseTheirLoadoutsAndDefaults() throws JSONException {
-        HarnessScenario scenario = HarnessScenario.parse("""
+        HarnessScenario scenario = parse("""
                 {"steps": [
                   {"step": "addShip", "variant": "astral_Elite", "name": "ISS Aldebaran Rising", "weapons": {"WS 001": "harpoon"},
                    "wings": ["dagger_wing"], "hullMods": ["eccm"], "flagship": true, "replaceFleet": true},
@@ -112,12 +112,13 @@ class HarnessScenarioTest {
         assertEquals(new AddShipStep.Loadout("ISS Aldebaran Rising", fitting, true, true, null), AddShipStep.Loadout.parse(new JSONObject("""
                 {"name": "ISS Aldebaran Rising", "strip": true, "weapons": {"WS 001": "harpoon"}, "wings": ["dagger_wing"], "hullMods": ["eccm"],
                  "vents": 44, "capacitors": 0, "flagship": true, "replaceFleet": true}""")));
-        assertEquals(AddShipStep.Loadout.STOCK, AddShipStep.Loadout.parse(new JSONObject("{}")));
+        AddShipStep.Fitting stock = new AddShipStep.Fitting(false, Map.of(), List.of(), List.of(), null, null);
+        assertEquals(new AddShipStep.Loadout(null, stock, false, false, null), AddShipStep.Loadout.parse(new JSONObject("{}")));
         assertEquals("sotf_sierra", AddShipStep.Loadout.parse(new JSONObject("{\"captain\": \"sotf_sierra\"}")).captainId());
-        assertEquals("addShip 1 sotf_pledge_Base as Voidwretch captained by sotf_sierra", HarnessScenario.parse(
+        assertEquals("addShip 1 sotf_pledge_Base as Voidwretch captained by sotf_sierra", parse(
                 "{\"steps\": [{\"step\": \"addShip\", \"variant\": \"sotf_pledge_Base\", \"name\": \"Voidwretch\", \"captain\": \"sotf_sierra\"}]}")
                 .steps().get(0).name());
-        assertFalse(AddShipStep.Fitting.STOCK.customisesVariant());
+        assertFalse(stock.customisesVariant());
         assertTrue(AddShipStep.Fitting.parse(new JSONObject("{\"strip\": true}")).customisesVariant());
         assertTrue(AddShipStep.Fitting.parse(new JSONObject("{\"vents\": 0}")).customisesVariant());
     }
@@ -125,26 +126,26 @@ class HarnessScenarioTest {
     @Test
     void fleetSetupStepsRejectImpossibleSettings() {
         assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 2, \"flagship\": true}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 2, \"flagship\": true}]}"));
         assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 2, \"captain\": \"c\"}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 2, \"captain\": \"c\"}]}"));
         assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addShip\", \"variant\": \"x\", \"flagship\": true, \"captain\": \"c\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"levelShip\", \"level\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"buildTree\", \"root\": \"r\", \"goals\": []}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"addShip\", \"variant\": \"x\", \"flagship\": true, \"captain\": \"c\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"levelShip\", \"level\": 0}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"buildTree\", \"root\": \"r\", \"goals\": []}]}"));
         assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"buildTree\", \"root\": \"r\", \"goals\": [\"g\"], \"nodes\": -1}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addItem\", \"item\": \" \"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addSchematic\", \"tier\": \"golden\"}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"buildTree\", \"root\": \"r\", \"goals\": [\"g\"], \"nodes\": -1}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"addItem\", \"item\": \" \"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"addSchematic\", \"tier\": \"golden\"}]}"));
         assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addSchematic\", \"tier\": \"standard\", \"count\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"readyFleet\", \"suppliesShare\": 2}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"clearFleets\", \"radius\": -1}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"addSchematic\", \"tier\": \"standard\", \"count\": 0}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"readyFleet\", \"suppliesShare\": 2}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"clearFleets\", \"radius\": -1}]}"));
     }
 
     @Test
     void showcaseSetupStepsParseTheirOptionsAndDefaults() throws JSONException {
-        HarnessScenario scenario = HarnessScenario.parse("""
+        HarnessScenario scenario = parse("""
                 {"steps": [
                   {"step": "addItem", "item": "armor_plate"},
                   {"step": "addItem", "item": "star_chart", "count": 3, "seed": 7, "modifiers": 4},
@@ -173,9 +174,9 @@ class HarnessScenarioTest {
     @Test
     void aCountBelowOneNamesTheStepAndTheValueItGot() {
         IllegalArgumentException noCargo = assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addCargo\", \"commodity\": \"metals\", \"amount\": 0}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"addCargo\", \"commodity\": \"metals\", \"amount\": 0}]}"));
         IllegalArgumentException noLevel = assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"levelShip\", \"level\": -2}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"levelShip\", \"level\": -2}]}"));
 
         assertEquals("addCargo needs an amount of at least 1, not 0", noCargo.getMessage());
         assertEquals("levelShip needs a level of at least 1, not -2", noLevel.getMessage());
@@ -184,26 +185,26 @@ class HarnessScenarioTest {
     @Test
     void showcaseSetupStepsRejectImpossibleSettings() {
         assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addItem\", \"item\": \"star_chart\", \"modifiers\": -2}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addItem\", \"item\": \"star_chart\", \"count\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addSpecial\", \"item\": \" \"}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"addItem\", \"item\": \"star_chart\", \"modifiers\": -2}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"addItem\", \"item\": \"star_chart\", \"count\": 0}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"addSpecial\", \"item\": \" \"}]}"));
         assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addSpecial\", \"item\": \"exiledSector_reforge_cipher\", \"count\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"growAtlas\", \"systems\": -1}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"visitNearest\", \"type\": \" \"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"console\", \"command\": \" \"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"growAtlas\", \"tier\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"officerTurns\", \"turns\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"officerTurns\", \"moves\": -1}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"addSpecial\", \"item\": \"exiledSector_reforge_cipher\", \"count\": 0}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"growAtlas\", \"systems\": -1}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"visitNearest\", \"type\": \" \"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"console\", \"command\": \" \"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"growAtlas\", \"tier\": 0}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"officerTurns\", \"turns\": 0}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"officerTurns\", \"moves\": -1}]}"));
         assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"dressOfficers\", \"scars\": [5, 3], \"rewards\": 3}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"dressOfficers\", \"scars\": [5, 3], \"rewards\": 3}]}"));
         assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"dressOfficers\", \"scars\": [3], \"rewards\": 3}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"dressOfficers\", \"scars\": [3], \"rewards\": 3}]}"));
     }
 
     @Test
     void campaignMovementStepsParseTheirTargets() throws JSONException {
-        HarnessScenario scenario = HarnessScenario.parse("""
+        HarnessScenario scenario = parse("""
                 {"steps": [
                   {"step": "moveFleet", "to": "picketGap:outside", "teleport": true},
                   {"step": "moveFleet", "to": "entity:exiledSector_chart_listening_post", "slow": true, "seconds": 4, "arrive": false},
@@ -225,7 +226,7 @@ class HarnessScenarioTest {
 
     @Test
     void ruleDialogStepsParseTheirTriggerKeyAndValue() throws JSONException {
-        HarnessScenario scenario = HarnessScenario.parse("""
+        HarnessScenario scenario = parse("""
                 {"steps": [
                   {"step": "openRuleDialog", "trigger": "SierraConvOpen"},
                   {"step": "setMemory", "key": "$global.sotf_timeWithSierra", "value": 200},
@@ -238,11 +239,11 @@ class HarnessScenarioTest {
 
     @Test
     void ruleDialogStepsRejectMissingTriggersAndNonGlobalKeys() {
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"openRuleDialog\", \"trigger\": \" \"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"openRuleDialog\", \"trigger\": \" \"}]}"));
         assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"setMemory\", \"key\": \"$player.flag\", \"value\": true}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"setMemory\", \"key\": \"$player.flag\", \"value\": true}]}"));
         assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"setMemory\", \"key\": \"$global.flag\", \"value\": [1]}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"setMemory\", \"key\": \"$global.flag\", \"value\": [1]}]}"));
     }
 
     @Test
@@ -253,19 +254,19 @@ class HarnessScenarioTest {
 
     @Test
     void campaignMovementStepsRejectUnknownTargets() {
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveFleet\", \"to\": \"somewhere\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveFleet\", \"to\": \"fleet: \"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveFleet\", \"to\": \"somewhere\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveFleet\", \"to\": \"fleet: \"}]}"));
         assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveFleet\", \"to\": \"boltHole\", \"distance\": -1}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"destroyFleet\", \"target\": \"entity:cargo_pods\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"visitNearest\", \"target\": \"nowhere\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"campaignZoom\", \"to\": -1}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"openCoreTab\", \"tab\": \"command\"}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"moveFleet\", \"to\": \"boltHole\", \"distance\": -1}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"destroyFleet\", \"target\": \"entity:cargo_pods\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"visitNearest\", \"target\": \"nowhere\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"campaignZoom\", \"to\": -1}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"openCoreTab\", \"tab\": \"command\"}]}"));
     }
 
     @Test
     void mouseStepsParseTheirTargetsAndDefaults() throws JSONException {
-        HarnessScenario scenario = HarnessScenario.parse("""
+        HarnessScenario scenario = parse("""
                 {"steps": [
                   {"step": "openRefit", "ship": "ISS Tereshkova III"},
                   {"step": "moveMouse", "to": "skillTreeButton", "seconds": 0.8},
@@ -303,39 +304,39 @@ class HarnessScenarioTest {
 
     @Test
     void mouseStepsRejectUnknownTargetsAndDirections() {
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"somewhere\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"12,ab\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"schematic:golden\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"button:\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"panel:IconTileCell#0\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"atlasSystem:0\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"atlasTerritory:x\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"officer:0\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"battleMark:\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"atlasNode:first\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"volume:\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"somewhere\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"12,ab\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"schematic:golden\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"button:\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"panel:IconTileCell#0\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"atlasSystem:0\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"atlasTerritory:x\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"officer:0\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"battleMark:\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"atlasNode:first\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"volume:\"}]}"));
         assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"centre\", \"seconds\": -1}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"scroll\", \"direction\": \"up\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"scroll\", \"notches\": 0}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"click\", \"button\": \"middle\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"key\", \"key\": \"F13\"}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"key\", \"key\": \"ctrl\"}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"moveMouse\", \"to\": \"centre\", \"seconds\": -1}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"scroll\", \"direction\": \"up\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"scroll\", \"notches\": 0}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"click\", \"button\": \"middle\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"key\", \"key\": \"F13\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"key\", \"key\": \"ctrl\"}]}"));
     }
 
     @Test
     void expectPhasedNamesItsShipStateAndWindow() throws JSONException {
-        HarnessScenario scenario = HarnessScenario.parse("""
+        HarnessScenario scenario = parse("""
                 {"steps": [{"step": "expectPhased"}, {"step": "expectPhased", "ship": "afflictor", "phased": false, "seconds": 1}]}""");
 
         assertEquals(List.of("expectPhased player phased for 2.0 s", "expectPhased afflictor not phased for 1.0 s"),
                 scenario.steps().stream().map(HarnessStep::name).toList());
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"expectPhased\", \"seconds\": 0}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"expectPhased\", \"seconds\": 0}]}"));
     }
 
     @Test
     void keyStepsNameFunctionKeysLettersAndNamedKeys() throws JSONException {
-        assertEquals("key F1", HarnessScenario.parse("{\"steps\": [{\"step\": \"key\", \"key\": \"f1\"}]}").steps().get(0).name());
+        assertEquals("key F1", parse("{\"steps\": [{\"step\": \"key\", \"key\": \"f1\"}]}").steps().get(0).name());
         assertEquals(112, KeyStep.keyCode("F1"));
         assertEquals(123, KeyStep.keyCode("F12"));
         assertEquals(65, KeyStep.keyCode("A"));
@@ -355,18 +356,18 @@ class HarnessScenarioTest {
 
     @Test
     void aNewGameDefaultsToTheVanillaDevStartAndASaveScenarioHasNone() throws JSONException {
-        HarnessScenario newGame = HarnessScenario.parse("{\"newGame\": {}, \"steps\": []}");
-        HarnessScenario loadSave = HarnessScenario.parse("{\"steps\": []}");
+        HarnessScenario newGame = parse("{\"newGame\": {}, \"steps\": []}");
+        HarnessScenario loadSave = parse("{\"steps\": []}");
 
         assertEquals(new NewGameSetup(NewGameSetup.DEFAULT_CHOICES, NewGameSetup.DEFAULT_CHARACTER_NAME), newGame.newGame());
         assertNull(loadSave.newGame());
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"newGame\": {\"choices\": []}, \"steps\": []}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 0}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"newGame\": {\"choices\": []}, \"steps\": []}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 0}]}"));
     }
 
     @Test
     void thePhasePullStepsParseWithTheirDefaults() throws JSONException {
-        HarnessScenario scenario = HarnessScenario.parse("""
+        HarnessScenario scenario = parse("""
                 {"steps": [
                   {"step": "foundColony", "nearHypershunt": true, "industries": ["exiledSector_phase_displacement_gate"], "supply": {"volatiles": 10}},
                   {"step": "foundColony", "size": 6},
@@ -387,15 +388,15 @@ class HarnessScenarioTest {
                 "defeatChartBoss", "leaveChart", "passDays 60.0 at x50", "passDays 2.5 at x10", "expectPhasePull phasePull", "expectPhasePull halfway",
                 "expectPhasedPlanet"), scenario.steps().stream().map(HarnessStep::name).toList());
         assertTrue(scenario.steps().get(8).timeoutSeconds() > HarnessStep.DEFAULT_TIMEOUT_SECONDS);
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"foundColony\", \"size\": 2}]}"));
-        assertThrows(IllegalArgumentException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"passDays\", \"days\": 0}]}"));
-        assertThrows(JSONException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"passDays\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"foundColony\", \"size\": 2}]}"));
+        assertThrows(IllegalArgumentException.class, () -> parse("{\"steps\": [{\"step\": \"passDays\", \"days\": 0}]}"));
+        assertThrows(JSONException.class, () -> parse("{\"steps\": [{\"step\": \"passDays\"}]}"));
     }
 
     @Test
     void anUnknownStepNamesTheKnownOnes() {
         IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class,
-                () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"openEverything\"}]}"));
+                () -> parse("{\"steps\": [{\"step\": \"openEverything\"}]}"));
 
         assertTrue(thrown.getMessage().contains("openEverything"));
         assertTrue(thrown.getMessage().contains(HarnessScenario.KNOWN_STEPS));
@@ -403,13 +404,13 @@ class HarnessScenarioTest {
 
     @Test
     void aStepMissingItsRequiredFieldIsRejected() {
-        assertThrows(JSONException.class, () -> HarnessScenario.parse("{\"steps\": [{\"step\": \"zoom\"}]}"));
-        assertThrows(JSONException.class, () -> HarnessScenario.parse("{\"steps\": [{\"wait\": 3}]}"));
+        assertThrows(JSONException.class, () -> parse("{\"steps\": [{\"step\": \"zoom\"}]}"));
+        assertThrows(JSONException.class, () -> parse("{\"steps\": [{\"wait\": 3}]}"));
     }
 
     @Test
     void errorChecksInOneScenarioShareTheirCursor() throws Throwable {
-        HarnessScenario scenario = HarnessScenario.parse("{\"steps\": [{\"step\": \"ignoreErrorsSoFar\"}, {\"step\": \"expectNoErrors\"}]}");
+        HarnessScenario scenario = parse("{\"steps\": [{\"step\": \"ignoreErrorsSoFar\"}, {\"step\": \"expectNoErrors\"}]}");
         HarnessLog log = new HarnessLog();
         log.doAppend(HarnessLogTest.event(org.apache.log4j.Level.ERROR, "loading broke"));
         StepContext context = HarnessStepsTest.context(log, 0, 0f);
@@ -419,5 +420,9 @@ class HarnessScenarioTest {
 
         assertInstanceOf(ErrorCheckStep.class, scenario.steps().get(1));
         assertTrue(afterIgnoring.passed(), afterIgnoring.detail());
+    }
+
+    private static HarnessScenario parse(String scenarioText) throws JSONException {
+        return HarnessScenario.parse(scenarioText, new SuiteCase.Filter(null, null, null, null), modId -> true);
     }
 }

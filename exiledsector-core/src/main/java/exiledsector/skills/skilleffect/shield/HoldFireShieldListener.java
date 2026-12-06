@@ -31,10 +31,6 @@ final class HoldFireShieldListener extends ShipCombatListener implements Advance
         super(ownerShip, MOD_ID_PREFIX);
     }
 
-    float holdFireLevel() {
-        return holdFireLevel;
-    }
-
     static float nextHoldFireLevel(float level, boolean holdingFire, float seconds) {
         float step = seconds / TAPER_SECONDS;
         return holdingFire ? Math.min(1f, level + step) : Math.max(0f, level - step);

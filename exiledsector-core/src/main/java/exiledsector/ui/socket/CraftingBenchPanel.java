@@ -276,10 +276,6 @@ public final class CraftingBenchPanel extends HoloPanel {
         return loadedItem;
     }
 
-    public BenchMode mode() {
-        return benchMode;
-    }
-
     public ScreenRect socketBounds() {
         if (!laidOut()) {
             return null;
@@ -1589,11 +1585,6 @@ public final class CraftingBenchPanel extends HoloPanel {
         @Override
         public Item loaded() {
             return loadedItem;
-        }
-
-        @Override
-        public ItemStore store() {
-            return support().store();
         }
 
         @Override

@@ -11,6 +11,7 @@ import exerelin.campaign.SectorManager;
 import exerelin.utilities.NexConfig;
 import exerelin.utilities.NexFactionConfig;
 import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import exiledsector.compat.NexerelinCompat;
 import exiledsector.effects.SkillTreeLootSource;
 import exiledsector.effects.TechMiningItemListener;
@@ -21,7 +22,7 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
-import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -80,8 +81,8 @@ class FactionlessAnchorsTest {
                 .put(anchorRow(HEGEMONY_ANCHOR, "hegemony", "hegemony_2"))
                 .put(anchorRow(KESTEVEN_ANCHOR, "kesteven", "kesteven_wormhole1").put("drop_factions", "kesteven"))
                 .put(anchorRow(ENIGMA_ANCHOR, "enigma", "enigma_wormhole1").put("drop_factions", "enigma;luddic_church")));
-        NpcFactionVolumes.register(new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}, {\"faction\": \"kesteven\", \"volume\": \"kesteven\"}]"));
-        FactionlessAnchors.register(new JSONArray().put(new JSONObject().put("site", SITE).put("chance", "1"))
+        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}, {\"faction\": \"kesteven\", \"volume\": \"kesteven\"}]"));
+        loadSalvageChances(new JSONArray().put(new JSONObject().put("site", SITE).put("chance", "1"))
                 .put(new JSONObject().put("site", "derelict_probe").put("chance", "0")));
     }
 
@@ -89,6 +90,11 @@ class FactionlessAnchorsTest {
     void tearDown() {
         SectorManager.LIVE_FACTION_IDS.clear();
         NexConfig.CONFIGS_BY_FACTION.clear();
+    }
+
+    private void loadSalvageChances(JSONArray rows) {
+        TestCsv.serve(game.settings(), FactionlessAnchors.SITE_COLUMN, FactionlessAnchors.DATA_PATH, rows);
+        FactionlessAnchors.load();
     }
 
     private static JSONObject anchorRow(String id, String volume, String exitNode) throws Exception {
@@ -139,7 +145,7 @@ class FactionlessAnchorsTest {
     void anUnplayableAuxiliaryDoesNotKeepAnEliminatedFactionsAnchorAlive() throws Exception {
         game.enableMods(NexerelinCompat.MOD_ID);
         existingFactionIds.add("lions_guard");
-        NpcFactionVolumes.register(new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}, {\"faction\": \"lions_guard\", \"volume\": \"hegemony\"}]"));
+        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}, {\"faction\": \"lions_guard\", \"volume\": \"hegemony\"}]"));
         NexFactionConfig auxiliary = new NexFactionConfig();
         auxiliary.playableFaction = false;
         NexConfig.CONFIGS_BY_FACTION.put("hegemony", new NexFactionConfig());
@@ -186,7 +192,7 @@ class FactionlessAnchorsTest {
     void techMiningAddsAFactionlessAnchorToItsFinds() throws Exception {
         TechMiningItemListener.Find find = new TechMiningItemListener.Find(sector, null, 0, "techmining_first_find", 1f, new Random(3L),
                 new ArrayList<>());
-        FactionlessAnchors.register(new JSONArray().put(new JSONObject().put("site", "techmining_first_find").put("chance", "1")));
+        loadSalvageChances(new JSONArray().put(new JSONObject().put("site", "techmining_first_find").put("chance", "1")));
 
         SkillTreeLootSource.INSTANCE.addTechMiningFinds(find);
 
@@ -195,7 +201,7 @@ class FactionlessAnchorsTest {
 
     @Test
     void noAnchorWhenTheSiteRollMisses() throws Exception {
-        FactionlessAnchors.register(new JSONArray().put(new JSONObject().put("site", SITE).put("chance", "0.0001")));
+        loadSalvageChances(new JSONArray().put(new JSONObject().put("site", SITE).put("chance", "0.0001")));
 
         assertNull(FactionlessAnchors.roll(SITE, new Random(3L), sector));
     }

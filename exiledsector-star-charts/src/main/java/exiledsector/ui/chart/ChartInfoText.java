@@ -78,7 +78,7 @@ final class ChartInfoText {
             return List.of();
         }
         List<SlottedLine> lines = new ArrayList<>();
-        chart.implicitLines(false).forEach(line -> lines.add(new SlottedLine(null, line)));
+        chart.implicitLines(false).forEach(line -> lines.add(new SlottedLine(line)));
         lines.addAll(chart.slottedEffectLines(false, null));
         return lines;
     }

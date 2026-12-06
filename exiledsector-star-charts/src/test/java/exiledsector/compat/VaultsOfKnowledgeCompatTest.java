@@ -25,6 +25,9 @@ import static org.mockito.Mockito.when;
 
 class VaultsOfKnowledgeCompatTest {
 
+    private static final List<String> GATEWAY_RESEARCH_IDS = List.of(VaultsOfKnowledgeCompat.GATEWAY_RESEARCH_ID,
+            VaultsOfKnowledgeCompat.GATEWAY_ARRAY_RESEARCH_ID, VaultsOfKnowledgeCompat.GATEWAY_NEXUS_RESEARCH_ID);
+
     @RegisterExtension
     final TestGame game = new TestGame();
 
@@ -152,7 +155,7 @@ class VaultsOfKnowledgeCompatTest {
     @Test
     void showingTheGatewayResearchRebuildsItFromTheSpecsOnlyWhenItIsMissing() {
         AoTDMainResearchManager.instance = new AoTDMainResearchManager();
-        AoTDMainResearchManager.SPEC_IDS.addAll(VaultsOfKnowledgeCompat.GATEWAY_RESEARCH_IDS);
+        AoTDMainResearchManager.SPEC_IDS.addAll(GATEWAY_RESEARCH_IDS);
         AoTDFactionResearchManager player = factionWithGatewayResearch();
         AoTDMainResearchManager.instance.factionResearchManagers.add(player);
         vaultsInstalled(VaultsOfKnowledgeCompatTest.class.getClassLoader());
@@ -163,7 +166,7 @@ class VaultsOfKnowledgeCompatTest {
             VaultsOfKnowledgeCompat.showGatewayResearch(false);
             VaultsOfKnowledgeCompat.showGatewayResearch(true);
             assertEquals(1, AoTDMainResearchManager.instance.specUpdates);
-            assertTrue(repoIds(player).containsAll(VaultsOfKnowledgeCompat.GATEWAY_RESEARCH_IDS));
+            assertTrue(repoIds(player).containsAll(GATEWAY_RESEARCH_IDS));
         } finally {
             AoTDMainResearchManager.instance = null;
             AoTDMainResearchManager.SPEC_IDS.clear();

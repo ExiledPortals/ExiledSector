@@ -20,9 +20,7 @@ class HexTest {
         pool.add(700f, 7f);
 
         assertEquals(100f, pool.take(1f), EPSILON);
-        assertEquals(600f, pool.pending(), EPSILON);
         assertEquals(600f, pool.take(10f), EPSILON);
-        assertEquals(0f, pool.pending(), EPSILON);
         assertEquals(0f, pool.take(1f), EPSILON);
     }
 

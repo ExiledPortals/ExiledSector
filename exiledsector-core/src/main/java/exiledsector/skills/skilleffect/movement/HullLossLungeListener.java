@@ -39,10 +39,6 @@ final class HullLossLungeListener extends ShipCombatListener implements Advancea
         speedBurst = new TimedBonus(SPEED_BURST, ownerShip.getMutableStats(), modId);
     }
 
-    boolean bursting() {
-        return speedBurst.isRunning();
-    }
-
     @Override
     public void advance(float amount) {
         if (!ownerIsAliveNotHulk()) {

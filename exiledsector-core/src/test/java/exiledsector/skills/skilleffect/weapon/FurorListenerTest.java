@@ -1,6 +1,7 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.DamageAPI;
+import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.testkit.TestShip;
@@ -17,6 +18,11 @@ class FurorListenerTest {
 
     private static ShipAPI ship(String id, int owner, Map<String, Float> magnitudes) {
         return TestShip.ship(id).owner(owner).dynamic(magnitudes).build();
+    }
+
+    private static float rateOfFirePercent(ShipAPI ship) {
+        MutableStat.StatMod mod = ship.getMutableStats().getEnergyRoFMult().getPercentStatMod("exiledSector_furor_furor");
+        return mod == null ? 0f : mod.getValue();
     }
 
     private static DamageAPI damage(float amount, float emp) {
@@ -63,20 +69,19 @@ class FurorListenerTest {
         ShipAPI enemyFighter = ship("fighter", 1, Map.of());
         when(enemyFighter.isFighter()).thenReturn(true);
         furor.modifyDamageDealt(null, enemyFighter, hit, new Vector2f(), false);
-        assertEquals(0f, furor.furorPercent(), 0.001f);
+        assertEquals(0f, rateOfFirePercent(ship), 0.001f);
 
         furor.modifyDamageDealt(null, enemy, hit, new Vector2f(), false);
-        assertEquals(7.5f, furor.furorPercent(), 0.001f);
+        assertEquals(8f, rateOfFirePercent(ship), 0.001f);
         furor.modifyDamageDealt(null, enemy, hit, new Vector2f(), false);
         furor.modifyDamageDealt(null, enemy, hit, new Vector2f(), false);
-        assertEquals(15f, furor.furorPercent(), 0.001f);
-        assertEquals(15f, ship.getMutableStats().getEnergyRoFMult().getPercentStatMod("exiledSector_furor_furor").getValue(), 0.001f);
+        assertEquals(15f, rateOfFirePercent(ship), 0.001f);
 
         furor.advance(5f);
-        assertEquals(10f, furor.furorPercent(), 0.001f);
+        assertEquals(10f, rateOfFirePercent(ship), 0.001f);
 
         furor.modifyDamageDealt(null, ship("ally", 0, Map.of()), hit, new Vector2f(), false);
-        assertEquals(10f, furor.furorPercent(), 0.001f);
+        assertEquals(10f, rateOfFirePercent(ship), 0.001f);
     }
 
     @Test

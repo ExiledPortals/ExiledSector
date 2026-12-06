@@ -1,5 +1,6 @@
 package exiledsector.tools;
 
+import com.fs.starfarer.api.Global;
 import exiledsector.i18n.HeadlessGameText;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.RealCatalogue;
@@ -7,7 +8,6 @@ import exiledsector.ExiledSector;
 import exiledsector.charts.StarChartsDomain;
 import exiledsector.items.hull.HullUpgradesDomain;
 import exiledsector.skills.SkillTreeDomain;
-import exiledsector.skills.VanillaHullModLines;
 import exiledsector.skills.npc.build.RealSkillData;
 
 import java.io.BufferedReader;
@@ -30,10 +30,10 @@ public final class EditorDescribeServer {
         System.setOut(System.err);
         ExiledSector.install(List.of(new SkillTreeDomain(), new HullUpgradesDomain(), new StarChartsDomain()));
         try (HeadlessGameText ignored = HeadlessGameText.install(() -> true)) {
-            I18n.install(RealCatalogue.english());
+            I18n.install(RealCatalogue.english(), RealCatalogue.english());
             RealSkillData.load();
             if (args.length > 0 && Files.isRegularFile(Path.of(args[0], "data/hullmods/hull_mods.csv"))) {
-                VanillaHullModLines.install(VanillaHullModCsv.read(Path.of(args[0])));
+                VanillaHullModCsv.read(Path.of(args[0])).stubSpecs(Global.getSettings());
             }
             EditorDescriber describer = new EditorDescriber();
             BufferedReader requests = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));

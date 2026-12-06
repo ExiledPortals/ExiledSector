@@ -61,26 +61,4 @@ public record ChartContentPlan(int tier, ChartFaction faction, List<PlannedPoi> 
     public Object anomalyPlan(String anomalyId) {
         return anomalyPlans.get(anomalyId);
     }
-
-    public float lootSpent() {
-        float spent = 0f;
-        for (PlannedPoi planned : pois) {
-            spent += planned.poi().cost();
-        }
-        return spent;
-    }
-
-    public float fleetPoints(FleetRole role) {
-        float points = 0f;
-        for (PlannedFleet fleet : fleets) {
-            if (fleet.role() == role) {
-                points += fleet.strength().combatPoints();
-            }
-        }
-        return points;
-    }
-
-    public long count(FleetRole role) {
-        return fleets.stream().filter(fleet -> fleet.role() == role).count();
-    }
 }

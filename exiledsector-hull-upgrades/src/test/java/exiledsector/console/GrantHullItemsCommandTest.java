@@ -2,6 +2,7 @@ package exiledsector.console;
 
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemKind;
 import exiledsector.items.TestItemDefinition;
@@ -30,7 +31,7 @@ class GrantHullItemsCommandTest {
     @BeforeEach
     void setUp() throws Exception {
         fixture = new ConsoleFixture();
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(definition("first_bridge_item", "bridge", false))
                 .put(definition("second_bridge_item", "bridge", false))
                 .put(definition("reactor_item", "reactor", false))

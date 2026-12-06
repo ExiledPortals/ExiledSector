@@ -36,7 +36,7 @@ class ShipPartsStateTest {
         state.advance(ShipPartsState.EXPAND_SECONDS / 2f, true, ShipPartsLayout.NO_PART, false);
 
         assertTrue(state.isExpanded());
-        assertEquals(0.5f, state.expansion(), TOLERANCE);
+        assertEquals(0.5f, state.explodeShare(), TOLERANCE);
         state.advance(ShipPartsState.EXPAND_SECONDS, true, ShipPartsLayout.NO_PART, false);
         assertEquals(1f, state.explodeShare(), TOLERANCE);
     }

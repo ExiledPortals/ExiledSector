@@ -4,6 +4,7 @@ import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemStore;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.drop.NpcItems;
@@ -49,7 +50,7 @@ class SubroutineSocketLimitsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(subroutineRow(VOLUME, SubroutineKind.MODSPEC_CACHE))
                 .put(subroutineRow(BYPASS, SubroutineKind.BYPASS))
                 .put(subroutineRow(DOCTRINE, SubroutineKind.DOCTRINE))
@@ -104,8 +105,8 @@ class SubroutineSocketLimitsTest {
 
         assertFalse(SubroutineSocketLimits.limitReached(owned(VOLUME, 2L), "socket_3", shipData.getSocketedItems()));
         assertTrue(SubroutineSocketLimits.limitReached(owned(BYPASS, 3L), "socket_3", shipData.getSocketedItems()));
-        assertTrue(SubroutineSocketLimits.limitReached(ItemDefinitions.get(DOCTRINE), "socket_3", shipData.getSocketedItems()));
-        assertFalse(SubroutineSocketLimits.limitReached(ItemDefinitions.get(HULL_ITEM), "socket_3", shipData.getSocketedItems()));
+        assertTrue(SubroutineSocketLimits.limitReached(owned(DOCTRINE, 9L), "socket_3", shipData.getSocketedItems()));
+        assertFalse(SubroutineSocketLimits.limitReached(owned(HULL_ITEM, 9L), "socket_3", shipData.getSocketedItems()));
     }
 
     @Test
@@ -178,7 +179,7 @@ class SubroutineSocketLimitsTest {
         assertTrue(SubroutineSocketLimits.refusal(second, "socket_1", shipData.getSocketedItems()).allowed(), "swapping a copy into the same socket is fine");
         assertTrue(SubroutineSocketLimits.refusal(first, "socket_2", shipData.getSocketedItems()).allowed(), "moving the same item is not a second copy");
         assertTrue(SubroutineSocketLimits.refusal(owned(UNIQUE, 3L), "socket_2", shipData.getSocketedItems()).allowed(), "another definition does not count");
-        assertTrue(SubroutineSocketLimits.limitReached(ItemDefinitions.get(LIMITED_UNIQUE), "socket_2", shipData.getSocketedItems()));
+        assertTrue(SubroutineSocketLimits.limitReached(owned(LIMITED_UNIQUE, 9L), "socket_2", shipData.getSocketedItems()));
     }
 
     @Test
@@ -198,8 +199,8 @@ class SubroutineSocketLimitsTest {
     void npcCopiesCountTowardsTheDefinitionLimitSoFleetsRollAtMostTheLimit() {
         shipData.socketItem("socket_1", NpcItems.id(LIMITED_UNIQUE, 5L));
 
-        assertTrue(SubroutineSocketLimits.limitReached(ItemDefinitions.get(LIMITED_UNIQUE), "socket_2", shipData.getSocketedItems()));
-        assertFalse(SubroutineSocketLimits.limitReached(ItemDefinitions.get(LIMITED_UNIQUE), "socket_1", shipData.getSocketedItems()));
+        assertTrue(SubroutineSocketLimits.limitReached(owned(LIMITED_UNIQUE, 9L), "socket_2", shipData.getSocketedItems()));
+        assertFalse(SubroutineSocketLimits.limitReached(owned(LIMITED_UNIQUE, 9L), "socket_1", shipData.getSocketedItems()));
         assertNull(SubroutineSocketLimits.reachedLimit(ItemDefinitions.get(UNIQUE), null, "socket_2", shipData.getSocketedItems(),
                 SubroutineSocketLimits::definitionOf));
     }

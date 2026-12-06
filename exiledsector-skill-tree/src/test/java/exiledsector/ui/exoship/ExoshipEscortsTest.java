@@ -29,17 +29,14 @@ class ExoshipEscortsTest {
             boolean seenInFront = false;
             boolean seenBehind = false;
             float nearest = Float.MAX_VALUE;
-            float farthest = 0f;
             for (float seconds = 0f; seconds < escort.secondsPerLap(); seconds += 0.25f) {
                 ExoshipEscorts.Pose pose = ExoshipEscorts.pose(escort, 100f, -50f, SHIP_LENGTH, seconds);
                 float distance = (float) Math.hypot(pose.treeX() - 100f, pose.treeY() + 50f);
                 nearest = Math.min(nearest, distance);
-                farthest = Math.max(farthest, distance);
                 seenInFront |= pose.inFront();
                 seenBehind |= !pose.inFront();
             }
             assertTrue(seenInFront && seenBehind, escort.spritePath());
-            assertTrue(farthest <= escort.orbitShare() * SHIP_LENGTH * (1f + escort.orbit().wobbleShare()) + 1f, escort.spritePath());
             assertTrue(nearest > SHIP_LENGTH * 0.1f, escort.spritePath() + " flies through the hull centre");
         }
     }

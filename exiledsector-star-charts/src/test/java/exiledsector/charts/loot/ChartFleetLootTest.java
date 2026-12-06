@@ -10,6 +10,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec;
+import exiledsector.TestCsv;
 import exiledsector.charts.anomaly.stormfront.StormFront;
 import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.content.ChartContentPlanner;
@@ -94,13 +95,13 @@ class ChartFleetLootTest {
     }
 
     private static Loot rollAlone(SectorAPI sector, CampaignFleetAPI fleet, float defeatedDeploymentPoints, Random random) {
-        return ChartFleetLoot.roll(sector, fleet, defeatedDeploymentPoints, ChartFleetLoot.Battle.of(defeatedDeploymentPoints), random);
+        return ChartFleetLoot.roll(sector, fleet, defeatedDeploymentPoints, new ChartFleetLoot.Battle(defeatedDeploymentPoints, 1f, List.of(), 1f), random);
     }
 
     private static Loot rollAlone(SectorAPI sector, CampaignFleetAPI fleet, ChartRun run, ChartGenContext context,
                                                 float defeatedDeploymentPoints, Random random) {
         return ChartFleetLoot.roll(sector, fleet, run, new ChartLootContext(context, run.tier()), defeatedDeploymentPoints,
-                ChartFleetLoot.Battle.of(defeatedDeploymentPoints), random);
+                new ChartFleetLoot.Battle(defeatedDeploymentPoints, 1f, List.of(), 1f), random);
     }
 
     private static int chartCount(Loot loot) {
@@ -149,7 +150,7 @@ class ChartFleetLootTest {
 
     @Test
     void aSplitFleetRollsItsLootInProportionToTheDeploymentPointsDestroyed() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("chart_fleet", 2f, 7)));
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_fleet", 2f, 7)));
         storeLiveRun(7);
         CampaignFleetAPI fleet = ChartFleetFixtures.chartFleet("guard", RUN_ID, 100f);
         Random random = new Random(3L);
@@ -166,13 +167,13 @@ class ChartFleetLootTest {
 
     @Test
     void aBattleInTheStormFrontDropsMoreItems() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("chart_fleet", 2f, 7)));
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_fleet", 2f, 7)));
         storeLiveRun(7);
 
         Loot calm = ChartFleetLoot.roll(sector, ChartFleetFixtures.chartFleet("calm", RUN_ID, 100f), 100f,
-                new ChartFleetLoot.Battle(100f, 1f, List.of()), new Random(3L));
+                new ChartFleetLoot.Battle(100f, 1f, List.of(), 1f), new Random(3L));
         Loot stormy = ChartFleetLoot.roll(sector, ChartFleetFixtures.chartFleet("stormy", RUN_ID, 100f), 100f,
-                new ChartFleetLoot.Battle(100f, 1f, List.of(StormFront.INSTANCE)), new Random(3L));
+                new ChartFleetLoot.Battle(100f, 1f, List.of(StormFront.INSTANCE), 1f), new Random(3L));
 
         assertEquals(2, chartCount(calm));
         assertEquals(3, chartCount(stormy));
@@ -180,7 +181,7 @@ class ChartFleetLootTest {
 
     @Test
     void onlyFleetsOfTheLiveRunRollAnything() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("chart_fleet", 1f, 5)));
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_fleet", 1f, 5)));
         CampaignFleetAPI fleet = ChartFleetFixtures.chartFleet("guard", RUN_ID, 100f);
 
         assertTrue(rollAlone(sector, fleet, 100f, new Random(1L)).isEmpty(), "no run stored");
@@ -223,9 +224,9 @@ class ChartFleetLootTest {
 
     @Test
     void aSitesSpawnedDefendersBecomeAChartFleetWithTheirLedgerOnTheSite() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("chart_fleet", 1f, 9)));
-        ChartLoot.register(new JSONArray().put(new JSONObject().put("id", "fleet_weapons1").put("drop_type", "weapon").put("scope", "fleet")
-                .put("group", "weapons1").put("mode", "random").put("amount", "1")), group -> true);
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_fleet", 1f, 9)));
+        TestChartLoot.use(game.settings(), new JSONArray().put(new JSONObject().put("id", "fleet_weapons1").put("drop_type", "weapon").put("scope", "fleet")
+                .put("group", "weapons1").put("mode", "random").put("amount", "1")));
         storeLiveRun(9);
         CampaignFleetAPI drones = defenders(40f);
         SectorEntityToken probe = siteDefendedBy(drones);
@@ -259,7 +260,7 @@ class ChartFleetLootTest {
 
     @Test
     void theBossRollsItsOwnShareAndTheHoardScalesOnlyIt() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("chart_fleet", 1f, 6)).put(rule("chart_boss", 1f, 6)));
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_fleet", 1f, 6)).put(rule("chart_boss", 1f, 6)));
         ChartRun run = storeLiveRun(6);
         ChartGenContext hoard = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_BOSS_SPOILS_PERCENT, 100f)));
 
@@ -277,7 +278,7 @@ class ChartFleetLootTest {
 
     @Test
     void theBossStarChartLineScalesOnlyTheBosssStarCharts() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("chart_fleet", 1f, 6)).put(rule("chart_boss", 1f, 6)));
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_fleet", 1f, 6)).put(rule("chart_boss", 1f, 6)));
         ChartRun run = storeLiveRun(6);
         ChartGenContext recovery = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_BOSS_STAR_CHART_PERCENT, 100f)));
 
@@ -292,7 +293,7 @@ class ChartFleetLootTest {
 
     @Test
     void aTwinnedBossRollsAsABossWithTheBossStarChartLine() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("chart_fleet", 1f, 6)).put(rule("chart_boss", 1f, 6)));
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_fleet", 1f, 6)).put(rule("chart_boss", 1f, 6)));
         ChartRun run = storeLiveRun(6);
         ChartGenContext recovery = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_BOSS_STAR_CHART_PERCENT, 100f)));
         CampaignFleetAPI twin = ChartFleetFixtures.chartFleet("twin", RUN_ID, 200f);
@@ -314,7 +315,7 @@ class ChartFleetLootTest {
 
     @Test
     void settlingDustScalesOnlyTheBosssStarCharts() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("chart_fleet", 1f, 6)).put(rule("chart_boss", 1f, 6)));
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_fleet", 1f, 6)).put(rule("chart_boss", 1f, 6)));
         ChartRun run = new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
         run.recordContent(new ChartContent(6, "hegemony", BOSS_ID, 4, 6, List.of(DenseNebula.ANOMALY_ID)));
         run.recordArrival();
@@ -334,7 +335,7 @@ class ChartFleetLootTest {
 
     @Test
     void aWholeTiersWorthOfFleetPointsDropsTheRowsChanceAndBiggerFleetsDropMore() throws Exception {
-        ChartDropRules.register(new JSONArray().put(new JSONObject().put("source", "chart_fleet").put("chance", "1.5")));
+        TestChartDrops.use(game.settings(), new JSONArray().put(new JSONObject().put("source", "chart_fleet").put("chance", "1.5")));
         ChartRun run = storeLiveRun(10);
         float wholeChart = ChartFleetLoot.expectedFleetPoints(10, false);
         int charts = 0;
@@ -351,17 +352,19 @@ class ChartFleetLootTest {
         assertEquals(3.0, doubledCharts / 2000.0, 0.08);
     }
 
-    private static void registerCraftingRate(String per100DeploymentPoints) throws Exception {
-        BattleLootRates.register(new JSONArray().put(new JSONObject().put("drop", BattleLootRates.CRAFTING_ITEM_RATE).put("per_100_dp", per100DeploymentPoints)
+    private void registerCraftingRate(String per100DeploymentPoints) throws Exception {
+        TestCsv.serve(game.settings(), "drop", BattleLootRates.DATA_PATH, new JSONArray().put(new JSONObject().put("drop", BattleLootRates.CRAFTING_ITEM_RATE).put("per_100_dp", per100DeploymentPoints)
                 .put("curve", "linear").put("difficulty_scaling", "0")));
+        BattleLootRates.load();
     }
 
-    private static void registerCraftingDrops(JSONObject... rows) throws Exception {
+    private void registerCraftingDrops(JSONObject... rows) throws Exception {
         JSONArray table = new JSONArray();
         for (JSONObject row : rows) {
             table.put(row);
         }
-        CraftingDrops.register(table);
+        TestCsv.serve(game.settings(), "item", CraftingDrops.DATA_PATH, table);
+        CraftingDrops.load();
     }
 
     private static JSONObject craftingDrop(String itemId, String weight, String chartOnly) throws Exception {
@@ -393,7 +396,7 @@ class ChartFleetLootTest {
         registerCraftingRate("1");
         registerCraftingDrops(craftingDrop(AUGMENTATION, "1", "FALSE"), craftingDrop(REFORGE_CIPHER, "1", "TRUE"));
         ChartRun run = storeLiveRun(8);
-        ChartFleetLoot.Battle hardBattle = new ChartFleetLoot.Battle(200000f, 3f, List.of());
+        ChartFleetLoot.Battle hardBattle = new ChartFleetLoot.Battle(200000f, 3f, List.of(), 1f);
 
         Map<String, Integer> drops = ChartFleetLoot.roll(sector, ChartFleetFixtures.chartFleet("guard", RUN_ID, 100000f), run,
                 new ChartLootContext(ChartGenContext.none(), run.tier()), 100000f, hardBattle, new Random(1L)).materials();
@@ -415,7 +418,7 @@ class ChartFleetLootTest {
         Map<String, Integer> drops = rollAlone(sector, ChartFleetFixtures.chartFleet("guard", RUN_ID, 100000f), run, treasure,
                 100000f, new Random(1L)).materials();
 
-        assertEquals(3f, new ChartLootContext(treasure, 8).craftingRarity(DropType.BASIC_CRAFTING_ITEM), 1e-6f);
+        assertEquals(3f, new ChartLootContext(treasure, 8).multipliers(1f).craftingRarity(DropType.BASIC_CRAFTING_ITEM), 1e-6f);
         assertEquals(1000, total(drops));
         assertEquals(corruptionShare, drops.get(CORRUPTION) / 1000.0, 0.04);
     }

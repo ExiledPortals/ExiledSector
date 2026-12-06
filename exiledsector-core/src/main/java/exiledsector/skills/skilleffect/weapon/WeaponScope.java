@@ -35,10 +35,6 @@ public enum WeaponScope {
         return namePrefix;
     }
 
-    public String qualify(String statKey) {
-        return qualify(List.of(this), statKey);
-    }
-
     public static String qualify(List<WeaponScope> scopes, String statKey) {
         if (scopes.size() == 1 && scopes.get(0) == ALL) {
             return Translation.text(statKey);

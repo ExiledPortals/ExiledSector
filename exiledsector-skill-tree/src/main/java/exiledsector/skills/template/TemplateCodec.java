@@ -22,10 +22,6 @@ public final class TemplateCodec {
     private TemplateCodec() {
     }
 
-    public static String encode(SkillTreeTemplate template) {
-        return toJson(template).toString();
-    }
-
     public static JSONObject toJson(SkillTreeTemplate template) {
         JSONArray encodedSteps = new JSONArray();
         for (TemplateStep step : template.steps()) {

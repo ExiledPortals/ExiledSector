@@ -7,7 +7,6 @@ import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.ChartAnomalies;
-import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasTraits;
 import exiledsector.charts.layout.abyss.AbyssalFogTerrainPlugin;
 import exiledsector.testkit.TestGame;
@@ -38,7 +37,7 @@ class AbyssalStormTest {
     private static final float FRAME = 0.05f;
 
     private static AtlasTraits traitsIn(String regionId) {
-        return new AtlasTraits(new AtlasCell(1, 1), 20f, regionId, "rat_abyssals", "t1", "abyssal_depths", Set.of(), List.of(), null, null);
+        return new AtlasTraits(20f, regionId, "t1", "abyssal_depths", Set.of(), null, null);
     }
 
     @Test

@@ -18,7 +18,6 @@ class SensorGhostRendererTest {
         SensorGhostRenderer renderer = new SensorGhostRenderer(7, 0.3f, SCATTER_RADIUS_RATIO);
 
         assertEquals(7, renderer.ghosts("officer_1").size());
-        assertEquals(0.3f, renderer.ghostSizeRatio());
     }
 
     @Test

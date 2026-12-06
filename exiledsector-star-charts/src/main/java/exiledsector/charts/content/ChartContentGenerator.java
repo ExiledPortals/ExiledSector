@@ -101,21 +101,6 @@ public final class ChartContentGenerator {
     private ChartContentGenerator() {
     }
 
-    public static ChartContent generate(SectorAPI sector, StarSystemAPI system, String runId, long seed, int tier, Vector2f innerWormhole) {
-        return generate(sector, system, runId, seed, tier, innerWormhole, ChartGenContext.none());
-    }
-
-    public static ChartContent generate(SectorAPI sector, StarSystemAPI system, String runId, long seed, int tier, Vector2f innerWormhole,
-                                        ChartGenContext chartContext) {
-        return generate(sector, system, runId, seed, tier, innerWormhole, chartContext, null);
-    }
-
-    public static ChartContent generate(SectorAPI sector, StarSystemAPI system, String runId, long seed, int tier, Vector2f innerWormhole,
-                                        ChartGenContext chartContext, SectorEntityToken featureAnchor) {
-        return generate(sector, system, runId, seed, tier, innerWormhole, chartContext, featureAnchor,
-                ChartAnomalies.planned(chartContext));
-    }
-
     public static ChartContent generate(SectorAPI sector, StarSystemAPI system, String runId, long seed, int tier, Vector2f innerWormhole,
                                         ChartGenContext chartContext, SectorEntityToken featureAnchor, List<String> anomalyIds) {
         int clampedTier = ChartTiers.clamp(tier);
@@ -320,11 +305,6 @@ public final class ChartContentGenerator {
 
     static void useEngineForTests(ChartContentEngine testEngine) {
         engine = testEngine;
-        FAILURES.reset();
-    }
-
-    public static void resetForTests() {
-        engine = VANILLA_ENGINE;
         FAILURES.reset();
     }
 

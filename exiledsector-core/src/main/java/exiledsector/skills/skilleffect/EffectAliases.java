@@ -30,10 +30,6 @@ public final class EffectAliases {
         CURRENT_NAMES_BY_ALIAS.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        CURRENT_NAMES_BY_ALIAS.register(rows);
-    }
-
     private static Map<String, String> parseTable(JSONArray rows) throws JSONException {
         Map<String, String> loaded = new HashMap<>();
         ModCsv.forEach(rows, (index, row) -> {
@@ -51,10 +47,6 @@ public final class EffectAliases {
             }
         });
         return Map.copyOf(loaded);
-    }
-
-    public static void clear() {
-        CURRENT_NAMES_BY_ALIAS.clear();
     }
 
     static String currentName(String alias) {

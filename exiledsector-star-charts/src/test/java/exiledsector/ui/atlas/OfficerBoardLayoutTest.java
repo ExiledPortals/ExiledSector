@@ -32,7 +32,6 @@ class OfficerBoardLayoutTest {
 
         assertEquals(new OfficerBoardLayout.Seat(2, 3, 4), layout.seat(4));
         assertEquals(new OfficerBoardLayout.Seat(2, 0, 4), layout.seat(2));
-        assertEquals(List.of(2, 4), layout.row(2));
         assertEquals(Integer.valueOf(4), layout.recordIdAt(new OfficerBoardLayout.Seat(2, 3, 4)));
         assertNull(layout.recordIdAt(new OfficerBoardLayout.Seat(2, 1, 4)));
     }
@@ -52,7 +51,6 @@ class OfficerBoardLayoutTest {
         OfficerBoardLayout layout = OfficerBoardLayout.of(RANKS, List.of(new OfficerBoardLayout.Entry(7, "retired_rank", 0, AtlasOfficer.UNSEATED)));
 
         assertEquals(2, layout.seat(7).row());
-        assertEquals(2, layout.rowOfRank("retired_rank"));
     }
 
     @Test

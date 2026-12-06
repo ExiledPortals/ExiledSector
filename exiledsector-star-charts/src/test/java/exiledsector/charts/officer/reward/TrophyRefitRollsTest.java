@@ -1,5 +1,6 @@
 package exiledsector.charts.officer.reward;
 
+import exiledsector.TestCsv;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
@@ -54,8 +55,8 @@ class TrophyRefitRollsTest {
 
     @Test
     void aCraftingItemRerollsOnlyIntoItsTierOrHigher() throws Exception {
-        OfficerRewardTable.register(new JSONArray().put(craftingRow("low_item", "low")).put(craftingRow("mid_item", "mid"))
-                .put(craftingRow("high_item", "high")));
+        TestCsv.load(OfficerRewardTable.ID_COLUMN, OfficerRewardTable.PATH, new JSONArray().put(craftingRow("low_item", "low"))
+                .put(craftingRow("mid_item", "mid")).put(craftingRow("high_item", "high")), OfficerRewardTable::load);
         Map<RewardKind, List<RewardCandidate>> candidates = Map.of(RewardKind.CRAFTING_ITEM, List.of(candidate(RewardKind.CRAFTING_ITEM, "low_item"),
                 candidate(RewardKind.CRAFTING_ITEM, "mid_item"), candidate(RewardKind.CRAFTING_ITEM, "high_item")));
         Set<String> rerolledIds = new HashSet<>();

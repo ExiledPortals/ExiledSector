@@ -21,10 +21,6 @@ public final class OfficerBoardGenerator {
     private OfficerBoardGenerator() {
     }
 
-    public static List<AtlasOfficer> generate(long seed, List<OfficerRank> ranks, Map<String, Float> factionWeights, FlagshipCatalogue catalogue) {
-        return generate(seed, ranks, factionWeights, catalogue, StartingItemRoll.NONE);
-    }
-
     public static List<AtlasOfficer> generate(long seed, List<OfficerRank> ranks, Map<String, Float> factionWeights, FlagshipCatalogue catalogue,
                                               StartingItemRoll startingItems) {
         List<AtlasOfficer> board = new ArrayList<>();

@@ -122,7 +122,7 @@ class AuraFieldTest {
         List<ShipAPI> removed = new ArrayList<>();
         AppliedAuraValues exact = new AppliedAuraValues(AppliedAuraValues.Change.EXACT);
         AppliedAuraValues loose = new AppliedAuraValues(AppliedAuraValues.Change.beyond(0.01f));
-        AppliedAuraValues always = new AppliedAuraValues(AppliedAuraValues.Change.ALWAYS);
+        AppliedAuraValues always = new AppliedAuraValues((appliedValue, wantedValue) -> true);
         AppliedAuraValues.Apply recordApplied = (target, value) -> applied.computeIfAbsent(target, ignored -> new ArrayList<>()).add(value);
         for (AppliedAuraValues values : List.of(exact, loose, always)) {
             values.update(Map.of(first, 1f, second, 2f), removed::add, recordApplied);

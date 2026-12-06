@@ -17,14 +17,6 @@ final class BreachCharge {
     private BreachCharge() {
     }
 
-    static void rally(LocationAPI location, SectorEntityToken breach) {
-        rally(location, breach, false);
-    }
-
-    static void rally(LocationAPI location, SectorEntityToken breach, boolean wakesAnomalousFleets) {
-        rally(location, breach, wakesAnomalousFleets, false);
-    }
-
     static void rally(LocationAPI location, SectorEntityToken breach, boolean wakesAnomalousFleets, boolean onlyHostileFleets) {
         String chargingText = null;
         CampaignFleetAPI player = onlyHostileFleets ? PlayerFleet.orNull() : null;

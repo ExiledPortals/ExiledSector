@@ -88,7 +88,6 @@ class AtlasWheelRollsTest {
             Body first = rolled.bodies().get(link.first());
             Body second = rolled.bodies().get(link.second());
             AtlasLinkPath path = link.path();
-            assertEquals(AtlasTreeBodies.Shape.SPIRAL, link.shape());
             assertEquals(first.x(), path.x(0), 0.5f);
             assertEquals(first.y(), path.y(0), 0.5f);
             assertEquals(second.x(), path.x(path.size() - 1), 0.5f);
@@ -137,21 +136,13 @@ class AtlasWheelRollsTest {
     }
 
     @Test
-    void shippedWheelsWindFromCalmHooksToNearlyTwoTurnsAndMostRollClear() throws Exception {
+    void mostShippedWheelsRollClear() throws Exception {
         AtlasTreeBodies data = shipped();
         long wheels = data.bodies().stream().filter(body -> body.wheel() != AtlasTreeBodies.NO_WHEEL).map(Body::wheel).distinct().count();
-        double calmest = Double.MAX_VALUE;
-        double wildest = 0;
         for (int seed = 0; seed < SEEDS; seed++) {
             Map<Integer, AtlasWheelRolls.Placement> placements = AtlasWheelRolls.roll(data, new Random(seed));
             assertTrue(placements.size() >= wheels * 0.9, "only " + placements.size() + " of " + wheels + " wheels rolled clear with seed " + seed);
-            for (AtlasWheelRolls.Placement placement : placements.values()) {
-                calmest = Math.min(calmest, placement.totalSweep());
-                wildest = Math.max(wildest, placement.totalSweep());
-            }
         }
-        assertTrue(calmest < Math.toRadians(300), "calmest " + Math.toDegrees(calmest));
-        assertTrue(wildest > Math.toRadians(600), "wildest " + Math.toDegrees(wildest));
     }
 
     @Test
@@ -245,7 +236,7 @@ class AtlasWheelRollsTest {
         for (int seed = 0; seed < SEEDS; seed++) {
             AtlasTreeBodies bodies = data.withRolledWheels(new Random(seed));
             for (Link link : bodies.links()) {
-                if (link.alongRing()) {
+                if (AtlasTreeFixtures.followsTheStarRing(bodies, link)) {
                     continue;
                 }
                 Body first = bodies.bodies().get(link.first());

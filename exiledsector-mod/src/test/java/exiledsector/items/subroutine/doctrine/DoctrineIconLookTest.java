@@ -6,6 +6,7 @@ import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
@@ -46,7 +47,7 @@ class DoctrineIconLookTest {
         FactionAPI hegemony = mock(FactionAPI.class);
         when(hegemony.getBaseUIColor()).thenReturn(HEGEMONY_UI);
         when(game.sector().getFaction("hegemony")).thenReturn(hegemony);
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(stillRow(HEGEMONY, "hegemony"))
                 .put(stillRow(MODDED, "modded"))
                 .put(ItemFixtures.subroutineRow(PLAIN_ICON, SubroutineKind.DOCTRINE))

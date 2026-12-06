@@ -1,9 +1,12 @@
 package exiledsector.items.name;
 
+import exiledsector.ExiledSector;
 import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemType;
 import exiledsector.items.TestItems;
 import exiledsector.items.hull.HullItem;
@@ -55,7 +58,7 @@ class ItemNamesTest {
                         List.of("Pal", "Helper", "Buddy", "Assist", "Companion", "Navigator"), List.of("3000", "Plus", "Pro", "Max"))));
         HullItemRows.registerModifierNames("FLUX_DISSIPATION_MULT,prefix,FLUX_DISSIPATION_MULT:4:6,Vent-efficient",
                 "SHIELD_DAMAGE_TAKEN_MULT,suffix,SHIELD_DAMAGE_TAKEN_MULT:-15:-10,Shielding", "HULL_MULT,suffix,HULL_MULT:4:6,Fortitude");
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row("military_bridge", "bridge", HullItemRows.MILITARY_PREFIXES,
                         HullItemRows.MILITARY_SUFFIXES))
                 .put(HullItemRows.row("industrial_bridge", "bridge", "HULL_MULT:4:6")
@@ -73,7 +76,8 @@ class ItemNamesTest {
 
     private static ItemName name(String definitionId, long seed, List<RolledLine> effects) {
         ItemDefinition definition = ItemDefinitions.get(definitionId);
-        return ItemNames.nameFor(definition, definition.kind(), seed, TestItems.explicits(definition, effects));
+        List<RolledModifier> explicits = TestItems.explicits(definition, effects);
+        return ItemNames.render(definition, definition.kind(), explicits, ItemNames.freeze(definition, seed, explicits));
     }
 
     @Test
@@ -102,7 +106,8 @@ class ItemNamesTest {
 
     @Test
     void aFrozenWordWhoseModifierWasRenamedKeepsItsWord() throws Exception {
-        ModifierIdAliases.register(new JSONArray().put(new JSONObject().put("alias", "HULL_MULT_OLD_SECTION").put("id", "HULL_MULT")));
+        TestCsv.load("alias", ExiledSector.configPath("modifier_id_aliases.csv"),
+                new JSONArray().put(new JSONObject().put("alias", "HULL_MULT_OLD_SECTION").put("id", "HULL_MULT")), ModifierIdAliases::load);
         ItemDefinition definition = ItemDefinitions.get("military_bridge");
 
         ItemName name = ItemNames.render(definition, definition.kind(), TestItems.explicits(definition, List.of(DISSIPATION, SHIELDING)),
@@ -169,14 +174,14 @@ class ItemNamesTest {
         List<RolledModifier> modifiers = ItemRoller.roll(relic, 3L);
 
         assertEquals(List.of("HULL_MULT", "ARMOR_PERCENT", "FLUX_CAPACITY_MULT"), RolledModifier.lines(modifiers).stream().map(RolledLine::effectName).toList());
-        ItemName name = ItemNames.nameFor(relic, relic.kind(), 3L, modifiers);
+        ItemName name = ItemNames.render(relic, relic.kind(), modifiers, ItemNames.freeze(relic, 3L, modifiers));
         assertEquals(new ItemName("Omega Shard", "Reactor", ItemRarity.UNIQUE), name);
     }
 
     @Test
     void everyShippedPoolModifierHasANameAndEveryCommonHullItemHasRareNameWords() throws Exception {
         ItemModifiers.register(csvRows(ItemModifiers.dataPath()));
-        ItemDefinitions.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
+        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
         JSONObject words = new JSONObject(Files.readString(ProjectFiles.projectRoot().resolve(NAMES), StandardCharsets.UTF_8));
         for (ItemDefinition definition : ItemDefinitions.all()) {
             if (definition.unique() || definition.type() == ItemType.SUBROUTINE) {
@@ -184,7 +189,7 @@ class ItemNamesTest {
             }
             assertTrue(words.has(definition.id()), definition.id() + " has no rare name words");
             for (PoolEntry entry : definition.pool()) {
-                assertTrue(ItemNames.hasName(definition, entry.modifier().id(), entry.slot()), entry.modifier().id() + " has no name");
+                assertTrue(TestItemNames.hasName(definition, entry.modifier().id(), entry.slot()), entry.modifier().id() + " has no name");
                 assertFalse(name(definition.id(), 1L, List.of(new RolledLine(entry.effectName(), 1f),
                         new RolledLine(entry.effectName(), 1f))).title().contains("  "));
             }

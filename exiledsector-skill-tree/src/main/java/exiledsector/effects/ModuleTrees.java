@@ -65,10 +65,6 @@ public final class ModuleTrees {
         return member != null && isModuleRecordId(member.getId());
     }
 
-    public static FleetMemberAPI parentOf(FleetMemberAPI moduleMember) {
-        return isModule(moduleMember) ? PlayerFleet.member(parentIdOf(moduleMember.getId())) : null;
-    }
-
     public static String slotOf(FleetMemberAPI moduleMember) {
         return isModule(moduleMember) ? slotIdOf(moduleMember.getId()) : null;
     }

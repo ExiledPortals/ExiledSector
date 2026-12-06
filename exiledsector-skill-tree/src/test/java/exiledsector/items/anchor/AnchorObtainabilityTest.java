@@ -16,7 +16,7 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
-import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.UnlockCondition;
@@ -92,7 +92,7 @@ class AnchorObtainabilityTest {
                         .put("unlock", ItemUnlock.RAT_PLAYER_EXOSHIP.id()))
                 .put(anchorRow(MELODIC_ANCHOR, SkillTags.MELODIC_VOLUME, "melodic_wormhole_1").put("drop_factions", "hegemony")
                         .put("story_only", "true")));
-        NpcFactionVolumes.register(new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}, {\"faction\": \"rat_abyssals\", \"volume\": \"abyss\"}]"));
+        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}, {\"faction\": \"rat_abyssals\", \"volume\": \"abyss\"}]"));
     }
 
     private static SkillNode exit(String id, SkillType type, String volume, String... gateTags) {
@@ -111,9 +111,10 @@ class AnchorObtainabilityTest {
 
     private static Set<String> droppedIds() {
         Random random = new Random(3L);
+        Map<String, Float> defeated = Map.of("hegemony", 10000f);
         Set<String> droppedIds = new HashSet<>();
         for (int battle = 0; battle < 200; battle++) {
-            FactionFleetDrops.roll(Map.of("hegemony", 10000f), random, FactionFleetDrops::available)
+            FactionFleetDrops.roll(defeated, defeated, defeated, random, FactionFleetDrops::available)
                     .forEach(item -> droppedIds.add(item.definition().id()));
         }
         return droppedIds;
@@ -121,7 +122,7 @@ class AnchorObtainabilityTest {
 
     private static Set<String> stockedIds() {
         Set<String> stockedIds = new HashSet<>();
-        WormholeAnchorDefinitions.rollMarketStock("hegemony", new Random(3L)).forEach(definition -> stockedIds.add(definition.id()));
+        WormholeAnchorDefinitions.rollMarketStock("hegemony", 1f, new Random(3L)).forEach(definition -> stockedIds.add(definition.id()));
         return stockedIds;
     }
 

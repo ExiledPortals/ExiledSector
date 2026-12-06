@@ -23,6 +23,10 @@ class DynamicGridListenerTest {
         return TestShip.ship(id).owner(owner).dynamic(magnitudes).build();
     }
 
+    private static boolean energyBoosted(ShipAPI ship) {
+        return !ship.getMutableStats().getEnergyRoFMult().getPercentMods().isEmpty();
+    }
+
     @Test
     void dynamicGridWaitsForShieldsToStayDownThenDropsTheBonusWhenTheyRise() {
         ShipAPI ship = ship("grid", 0, Map.of(DynamicGridListener.ENERGY_BONUS_PERCENT_KEY, 15f));
@@ -35,21 +39,21 @@ class DynamicGridListenerTest {
         String modId = "exiledSector_dynamicGrid_grid";
 
         grid.advance(1.5f);
-        assertFalse(grid.bonusActive());
+        assertFalse(energyBoosted(ship));
         grid.advance(0.6f);
-        assertTrue(grid.bonusActive());
+        assertTrue(energyBoosted(ship));
         assertEquals(15f, ship.getMutableStats().getEnergyRoFMult().getPercentStatMod(modId).getValue(), 1e-4f);
         assertEquals(-15f, ship.getMutableStats().getEnergyWeaponFluxCostMod().getPercentBonus(modId).getValue(), 1e-4f);
 
         when(shield.isOn()).thenReturn(true);
         grid.advance(0.1f);
-        assertFalse(grid.bonusActive());
+        assertFalse(energyBoosted(ship));
         assertNull(ship.getMutableStats().getEnergyRoFMult().getPercentStatMod(modId));
 
         when(shield.isOn()).thenReturn(false);
         when(flux.isVenting()).thenReturn(true);
         grid.advance(5f);
-        assertFalse(grid.bonusActive());
+        assertFalse(energyBoosted(ship));
     }
 
     @Test
@@ -64,7 +68,7 @@ class DynamicGridListenerTest {
 
         grid.advance(1f);
 
-        assertTrue(grid.bonusActive());
+        assertTrue(energyBoosted(ship));
         assertEquals(15f, ship.getMutableStats().getBallisticRoFMult().getPercentStatMod(modId).getValue(), 1e-4f);
         assertEquals(-15f, ship.getMutableStats().getBallisticWeaponFluxCostMod().getPercentBonus(modId).getValue(), 1e-4f);
     }
@@ -79,7 +83,7 @@ class DynamicGridListenerTest {
 
         grid.advance(1f);
 
-        assertTrue(grid.bonusActive());
+        assertTrue(energyBoosted(ship));
         assertTrue(ship.getMutableStats().getBallisticRoFMult().getPercentMods().isEmpty());
     }
 
@@ -92,7 +96,7 @@ class DynamicGridListenerTest {
 
         grid.advance(10f);
 
-        assertFalse(grid.bonusActive());
+        assertFalse(energyBoosted(ship));
     }
 
     @Test

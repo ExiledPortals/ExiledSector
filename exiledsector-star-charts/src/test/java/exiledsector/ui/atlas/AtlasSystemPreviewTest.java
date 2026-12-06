@@ -90,7 +90,8 @@ class AtlasSystemPreviewTest {
 
     @Test
     void anEmptyNebulaStillGetsAPreviewScale() {
-        ChartSystemSketch nebula = new ChartSystemSketch(null, List.of(new Body("nebula_center_old", 0f, 0f, 0f, 0f)), List.of(), List.of());
+        ChartSystemSketch nebula = new ChartSystemSketch(null, List.of(new Body("nebula_center_old", 0f, 0f, 0f, 0f)), List.of(), List.of(),
+                List.of(), List.of(), null);
 
         assertTrue(AtlasSystemPreview.Prepared.of("k", nebula).outerRadius() >= AtlasSystemPreview.MIN_OUTER_RADIUS);
     }

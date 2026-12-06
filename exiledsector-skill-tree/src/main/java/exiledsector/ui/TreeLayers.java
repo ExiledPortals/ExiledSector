@@ -20,10 +20,6 @@ public record TreeLayers(TreeViewport treeViewport, TreeViewport carriedViewport
         this(treeViewport, carriedViewport, treeAlpha, carriedAlpha, carriedInteractive, exoshipRadius, ResearchStationLayer.NONE, Focus.NONE);
     }
 
-    public static TreeLayers treeOnly(TreeViewport viewport, float treeAlpha) {
-        return new TreeLayers(viewport, viewport, treeAlpha, 0f, false, 0f);
-    }
-
     public TreeLayers withStation(ResearchStationLayer stationLayer) {
         return new TreeLayers(treeViewport, carriedViewport, treeAlpha, carriedAlpha, carriedInteractive, exoshipRadius, stationLayer, focus);
     }

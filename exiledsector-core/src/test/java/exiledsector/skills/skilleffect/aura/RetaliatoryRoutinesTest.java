@@ -55,13 +55,12 @@ class RetaliatoryRoutinesTest {
         ShipAPI allyFighter = ship(200f, PLAYER);
         when(allyFighter.isFighter()).thenReturn(true);
         battleShips.addAll(List.of(balanced, nearAlly, farAlly, nearEnemy, allyFighter));
-        RetaliatoryRoutinesListener listener = new RetaliatoryRoutinesListener(balanced);
+        new RetaliatoryRoutinesListener(balanced);
 
         destructionWatch.tick();
         List.of(nearAlly, farAlly, nearEnemy, allyFighter).forEach(RetaliatoryRoutinesTest::destroy);
         destructionWatch.tick();
 
-        assertEquals(1, listener.stacks());
         assertEquals(5f, balanced.getMutableStats().getBallisticWeaponDamageMult().getPercentStatMod("exiledSector_terribleBalance").getValue(), 1e-4f);
         assertEquals(5f, balanced.getMutableStats().getMissileRoFMult().getPercentStatMod("exiledSector_terribleBalance").getValue(), 1e-4f);
     }
@@ -75,12 +74,13 @@ class RetaliatoryRoutinesTest {
         }
         battleShips.add(balanced);
         battleShips.addAll(allies);
-        RetaliatoryRoutinesListener listener = new RetaliatoryRoutinesListener(balanced);
+        new RetaliatoryRoutinesListener(balanced);
 
         destructionWatch.tick();
         allies.forEach(RetaliatoryRoutinesTest::destroy);
         destructionWatch.tick();
 
-        assertEquals(RetaliatoryRoutinesListener.MAX_STACKS, listener.stacks());
+        assertEquals(5f * RetaliatoryRoutinesListener.MAX_STACKS,
+                balanced.getMutableStats().getBallisticWeaponDamageMult().getPercentStatMod("exiledSector_terribleBalance").getValue(), 1e-4f);
     }
 }

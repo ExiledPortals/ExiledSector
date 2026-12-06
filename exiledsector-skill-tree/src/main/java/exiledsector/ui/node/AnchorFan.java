@@ -131,10 +131,6 @@ public final class AnchorFan {
         return open ? socket : null;
     }
 
-    public List<Slot> slots() {
-        return slots;
-    }
-
     public void showRefusal(Slot slot, String text) {
         refusedSlot = slot;
         refusalText = text;

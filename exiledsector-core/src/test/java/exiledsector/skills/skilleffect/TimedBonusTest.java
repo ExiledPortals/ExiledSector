@@ -39,7 +39,7 @@ class TimedBonusTest {
         timedBonus.start(3f);
 
         assertTrue(timedBonus.isRunning());
-        assertEquals(3f, timedBonus.secondsLeft());
+        assertEquals(1f, timedBonus.share(), 0.0001f);
         verify(maxSpeed, times(1)).modifyPercent(MOD_ID, 20f);
     }
 

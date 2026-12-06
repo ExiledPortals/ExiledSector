@@ -119,8 +119,8 @@ class NodeAllocatorTest {
     void theStartingRootIsFreeAndEveryOtherNodeCostsThePerNodeOp() {
         NodeAllocator.Snapshot snapshot = allocatorStartingAt(root).snapshot();
 
-        assertEquals(0, snapshot.opCostFor(root));
-        assertEquals(SkillNodeOpCost.perNode(HullSize.CRUISER), snapshot.opCostFor(frontShield));
+        assertEquals(0, snapshot.gate().opCostFor(root));
+        assertEquals(SkillNodeOpCost.perNode(HullSize.CRUISER), snapshot.gate().opCostFor(frontShield));
     }
 
     private void reserveOnVariant(int cost) {

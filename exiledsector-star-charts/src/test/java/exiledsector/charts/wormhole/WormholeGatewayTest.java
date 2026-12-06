@@ -98,7 +98,8 @@ class WormholeGatewayTest {
     @Test
     void switchingStarChartsOffHidesItFromTheBuildMenu() {
         MarketAPI colony = colony("Home");
-        StarChartSettings.setEnabledForTests(false);
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
         assertFalse(gatewayOn(colony).isAvailableToBuild());
         assertFalse(gatewayOn(colony).showWhenUnavailable());
     }
@@ -231,7 +232,8 @@ class WormholeGatewayTest {
 
     @Test
     void withoutAColonyRequirementTheGatewayIsHiddenAndCannotBeBuilt() {
-        StarChartSettings.setNoColonyForTests(true);
+        game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, true);
+        StarChartSettings.reloadSettings();
         WormholeGateway gateway = gatewayOn(colony("Home"));
 
         assertFalse(gateway.isAvailableToBuild());
@@ -241,7 +243,8 @@ class WormholeGatewayTest {
     @Test
     void withoutAColonyRequirementVaultsOfKnowledgeNeedsOnlyTheBlueprint() {
         when(modManager.isModEnabled(VaultsOfKnowledgeCompat.MOD_ID)).thenReturn(true);
-        StarChartSettings.setNoColonyForTests(true);
+        game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, true);
+        StarChartSettings.reloadSettings();
         assertFalse(WormholeGateway.researchGated());
         when(sectorMemory.getBoolean(WormholeGateway.UNLOCKED_FLAG)).thenReturn(false);
         assertFalse(WormholeGateway.isUnlockedFor(colony("Home")));

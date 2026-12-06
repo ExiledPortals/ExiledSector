@@ -128,7 +128,8 @@ class PhaseDisplacementGateTest {
     void switchingStarChartsOffHidesIt() {
         unlockWithTheTheorem();
         PhaseDisplacementGate gate = gateOn(colonyWithGateway(WormholeGateway.INDUSTRY_ID));
-        StarChartSettings.setEnabledForTests(false);
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
         assertFalse(gate.isAvailableToBuild());
         assertFalse(gate.showWhenUnavailable());
     }

@@ -1,5 +1,6 @@
 package exiledsector.charts.tree;
 
+import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.AtlasGenerator;
@@ -9,8 +10,11 @@ import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
+import exiledsector.testkit.TestGame;
+import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashMap;
 import java.util.List;
@@ -27,13 +31,21 @@ import static org.mockito.Mockito.when;
 
 class AtlasTreeTest {
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private AtlasTreeData data;
     private AtlasState state;
 
     @BeforeEach
-    void setUp() {
-        data = AtlasTreeFixtures.data();
-        AtlasTreeData.use(data);
+    void setUp() throws Exception {
+        JSONObject types = new JSONObject(AtlasTreeFixtures.TYPES);
+        JSONObject tree = new JSONObject(AtlasTreeFixtures.TREE);
+        SettingsAPI settings = game.settings();
+        when(settings.loadJSON(AtlasTreeData.TYPES_PATH)).thenReturn(types);
+        when(settings.loadJSON(AtlasTreeData.TREE_PATH)).thenReturn(tree);
+        AtlasTreeData.load();
+        data = AtlasTreeData.get();
         state = new AtlasState(1L);
     }
 

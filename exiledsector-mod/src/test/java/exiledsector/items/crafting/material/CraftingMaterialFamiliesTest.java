@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
@@ -95,7 +96,7 @@ class CraftingMaterialFamiliesTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row(HullItemRows.MILITARY, "bridge", HullItemRows.MILITARY_PREFIXES, HullItemRows.MILITARY_SUFFIXES))
                 .put(ItemFixtures.subroutineRow("volume")));
     }
@@ -192,7 +193,7 @@ class CraftingMaterialFamiliesTest {
         assertEquals(Color.CYAN, MaterialItems.color(PURGE_ID));
         assertFalse(ItemCrafting.canUse(purge, subroutine, definition -> true));
         assertTrue(ItemCrafting.canUse(purge, hullItem, definition -> true));
-        assertSame(hullItem, ItemCrafting.use(purge, hullItem, CraftingMaterials.cargoOnly(cargo), store, new Random(2L), definition -> true));
+        assertSame(hullItem, ItemCrafting.use(purge, hullItem, TestCraftingMaterials.cargoOnly(cargo), store, new Random(2L), definition -> true, Set.of()));
         assertEquals(explicitsBefore - 1, hullItem.explicits().size());
         verify(cargo).removeItems(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(PURGE_ID), 1);
         assertTrue(ItemCrafting.inhibitorsSpentBy(purge, hullItem, List.of(CraftingInhibitor.PREFIX, CraftingInhibitor.SUFFIX)).isEmpty());

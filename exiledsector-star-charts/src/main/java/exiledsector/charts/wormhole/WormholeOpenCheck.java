@@ -43,10 +43,6 @@ public final class WormholeOpenCheck {
                 CurrentDialog.targetOrNull(sector));
     }
 
-    public static Blocker evaluate(Item chart, ItemStore store, boolean openAnywhere, CampaignFleetAPI playerFleet) {
-        return evaluate(chart, store, openAnywhere, playerFleet, null);
-    }
-
     public static Blocker evaluate(Item chart, ItemStore store, boolean openAnywhere, CampaignFleetAPI playerFleet, SectorEntityToken dialogTarget) {
         if (!StarChartSettings.enabled()) {
             return Blocker.DISABLED;

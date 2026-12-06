@@ -1,9 +1,11 @@
 package exiledsector.items.crafting;
 
+import exiledsector.TestCsv;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.material.Nanoswarm;
@@ -15,6 +17,7 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
+import exiledsector.items.modifier.TestImplicits;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.items.subroutine.SubroutineImplicits;
 import exiledsector.items.subroutine.SubroutineKind;
@@ -60,19 +63,23 @@ class ItemCorruptionTest {
                 .put(HullItemRows.modifierRow(SUBROUTINE_IMPLICIT, "implicit", "subroutine", "SENSOR_STRENGTH_PERCENT:5:10", ""))
                 .put(HullItemRows.modifierRow(HULL_CORRUPTION_IMPLICIT, "implicit", "hull_item", "CARGO_CAPACITY_PERCENT:7:7", ""))
                 .put(HullItemRows.modifierRow(RANGED_HULL_CORRUPTION_IMPLICIT, "implicit", "hull_item", "FLUX_CAPACITY_PERCENT:10:20", "")));
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row(PLATE, "armor_plating", "HULL_MULT:4:6; FLUX_CAPACITY_MULT:4:6; FLUX_DISSIPATION_MULT:4:6",
                         "ARMOR_PERCENT:10:20; SHIELD_DAMAGE_TAKEN_MULT:-15:-10; BEAM_WEAPON_DAMAGE_PERCENT:10:15"))
                 .put(HullItemRows.row(RELIC, "armor_plating", "HULL_MULT:8:8; ARMOR_PERCENT:25:25").put("unique", "true"))
                 .put(HullItemRows.row(OTHER_RELIC, "armor_plating", "HULL_MULT:6:10; FLUX_CAPACITY_MULT:5:5").put("unique", "true"))
                 .put(ItemFixtures.subroutineRow(DOCTRINE, SubroutineKind.DOCTRINE)));
-        ItemImplicits.register(new JSONArray()
-                .put(new JSONObject().put("section", "armor_plating").put("implicits", "ARMOR_PERCENT:10:20"))
-                .put(new JSONObject().put("section", "reactor").put("implicits", "FLUX_DISSIPATION_PERCENT:10:20")));
-        ItemImplicits.registerCorruptionPool(new JSONArray()
+        TestImplicits.load(sectionRows(), new JSONArray()
                 .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + HULL_CORRUPTION_IMPLICIT))
-                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + RANGED_HULL_CORRUPTION_IMPLICIT)));
-        SubroutineImplicits.register(new JSONArray().put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + SUBROUTINE_IMPLICIT)));
+                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + RANGED_HULL_CORRUPTION_IMPLICIT)), null);
+        TestCsv.load(SubroutineImplicits.IMPLICIT_COLUMN, SubroutineImplicits.DATA_PATH,
+                new JSONArray().put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + SUBROUTINE_IMPLICIT)), SubroutineImplicits::load);
+    }
+
+    private static JSONArray sectionRows() throws Exception {
+        return new JSONArray()
+                .put(new JSONObject().put("section", "armor_plating").put("implicits", "ARMOR_PERCENT:10:20"))
+                .put(new JSONObject().put("section", "reactor").put("implicits", "FLUX_DISSIPATION_PERCENT:10:20"));
     }
 
     private Item plate(long seed) {
@@ -253,7 +260,7 @@ class ItemCorruptionTest {
         boolean beyondRange = false;
         for (long seed = 0; seed < 80; seed++) {
             Item item = plate(seed);
-            ItemCorruption.randomiseValues(item, new Random(seed));
+            ItemCorruption.randomiseValues(item, new Random(seed), ItemCorruption.CORRUPTION_RANGE_STRETCH);
             for (RolledModifier rolled : item.explicits()) {
                 ModifierLine line = item.definition().poolEntryFor(rolled.modifierId()).modifier().line();
                 float magnitude = rolled.lines().get(0).magnitude();
@@ -292,7 +299,7 @@ class ItemCorruptionTest {
             if (item.explicits().size() < ItemCrafting.MIN_IMMUTABLE_MODIFIERS) {
                 continue;
             }
-            ItemCrafting.makeImmutable(item, new Random(seed));
+            ItemCrafting.makeImmutable(item, new Random(seed), Set.of());
             RolledModifier locked = item.explicits().stream().filter(RolledModifier::immutable).findFirst().orElseThrow();
             Set<String> before = new HashSet<>(item.explicits().stream().map(RolledModifier::modifierId).toList());
 
@@ -464,11 +471,11 @@ class ItemCorruptionTest {
                 .put(HullItemRows.modifierRow(tierTwoAura, "implicit", "hull_item", "AURA_AREA_OF_EFFECT_PERCENT:10:10", ""))
                 .put(HullItemRows.modifierRow(tierThreeAura, "implicit", "hull_item", "AURA_AREA_OF_EFFECT_PERCENT:15:15", ""))
                 .put(HullItemRows.modifierRow(tierThreeOnly, "implicit", "hull_item", "AURA_EFFECT_PERCENT:10:10", "")));
-        ItemImplicits.registerCorruptionPool(new JSONArray()
+        TestImplicits.load(sectionRows(), new JSONArray()
                 .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + HULL_CORRUPTION_IMPLICIT))
                 .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + tierTwoAura).put(CorruptionTier.FIRST_TIER_COLUMN, "2")
                         .put(CorruptionTier.THIRD.overrideColumn(), "@" + tierThreeAura))
-                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + tierThreeOnly).put(CorruptionTier.FIRST_TIER_COLUMN, "3")));
+                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + tierThreeOnly).put(CorruptionTier.FIRST_TIER_COLUMN, "3")), null);
 
         assertEquals(Set.of(HULL_CORRUPTION_IMPLICIT, HULL_CORRUPTION_IMPLICIT + "_TIER_2", HULL_CORRUPTION_IMPLICIT + "_TIER_3", tierTwoAura, tierThreeAura, tierThreeOnly),
                 ItemImplicits.corruptionPool().stream().map(Modifier::id).collect(Collectors.toSet()));
@@ -499,8 +506,8 @@ class ItemCorruptionTest {
         ItemModifiers.register(new JSONArray()
                 .put(HullItemRows.modifierRow(firstTier, "implicit", "hull_item", "CARGO_CAPACITY_PERCENT:5:5", ""))
                 .put(HullItemRows.modifierRow(handMadeThirdTier, "implicit", "hull_item", "CARGO_CAPACITY_PERCENT:12:12", "")));
-        ItemImplicits.registerCorruptionPool(new JSONArray()
-                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + firstTier).put(CorruptionTier.THIRD.overrideColumn(), "@" + handMadeThirdTier)));
+        TestImplicits.load(sectionRows(), new JSONArray()
+                .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + firstTier).put(CorruptionTier.THIRD.overrideColumn(), "@" + handMadeThirdTier)), null);
         assertEquals(CorruptionTier.FIRST, ItemImplicits.corruptionTier(firstTier));
         assertEquals(CorruptionTier.SECOND, ItemImplicits.corruptionTier(secondTier));
         assertEquals(CorruptionTier.THIRD, ItemImplicits.corruptionTier(handMadeThirdTier));

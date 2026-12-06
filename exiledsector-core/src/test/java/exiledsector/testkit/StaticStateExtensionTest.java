@@ -1,5 +1,6 @@
 package exiledsector.testkit;
 
+import exiledsector.TestCsv;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
 import exiledsector.items.TestItemDefinition;
@@ -38,7 +39,7 @@ class StaticStateExtensionTest {
     @Test
     @Order(3)
     void aTestLoadsATableHeldInsideAStaticObject() throws JSONException {
-        ItemCraftingCosts.register(new JSONArray().put(new JSONObject().put("item", "leaked").put("partsCost", "5")));
+        TestCsv.load("item", ItemCraftingCosts.dataPath(), new JSONArray().put(new JSONObject().put("item", "leaked").put("partsCost", "5")), ItemCraftingCosts::load);
 
         assertEquals(5, ItemCraftingCosts.cost("leaked", -1));
     }

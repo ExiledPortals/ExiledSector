@@ -91,17 +91,8 @@ final class OfficerBoardLayout {
         return rows.size();
     }
 
-    List<Integer> row(int row) {
-        return rows.get(row);
-    }
-
     String rankIdOfRow(int row) {
         return rankIdsTopFirst.get(row);
-    }
-
-    int rowOfRank(String rankId) {
-        int row = rankIdsTopFirst.indexOf(rankId);
-        return row < 0 ? rankIdsTopFirst.size() - 1 : row;
     }
 
     Seat seat(int recordId) {

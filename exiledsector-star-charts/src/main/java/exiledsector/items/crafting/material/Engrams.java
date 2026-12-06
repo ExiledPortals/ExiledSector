@@ -163,8 +163,4 @@ public final class Engrams {
         }
         return scopes;
     }
-
-    public static void resetForTests() {
-        unregisterAll();
-    }
 }

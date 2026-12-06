@@ -43,10 +43,6 @@ public record AtlasRegion(String id, float weight, int minSteps, String required
                 neighbourWeights, 0f, 0f);
     }
 
-    public boolean isNormal() {
-        return NORMAL.equals(id);
-    }
-
     public float anomalyWeight(String markerId) {
         return anomalyWeights.getOrDefault(markerId, anomalyWeights.getOrDefault(ANY_ANOMALY, 1f));
     }

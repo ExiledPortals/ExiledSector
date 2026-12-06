@@ -1,11 +1,14 @@
 package exiledsector.charts.phasing;
 
+import exiledsector.ExiledSector;
+import exiledsector.TestCsv;
 import exiledsector.charts.generation.ChartTiers;
-import exiledsector.charts.officer.OfficerRank;
 import exiledsector.charts.officer.OfficerRanks;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,12 +30,17 @@ class DisplacementTheoremTest {
         return dropped;
     }
 
+    private static JSONObject rank(String rankId) throws JSONException {
+        return new JSONObject().put("id", rankId).put("boss_size", "0").put("fleet_strength", "0").put("actions", "1").put("places", "1");
+    }
+
     @Test
-    void onlyTheTopRankCounts() {
+    void onlyTheTopRankCounts() throws Exception {
         assertTrue(DisplacementTheorem.isTopRank("admiral"));
         assertFalse(DisplacementTheorem.isTopRank("commodore"));
         assertFalse(DisplacementTheorem.isTopRank(null));
-        OfficerRanks.useForTests(List.of(new OfficerRank("ensign", 0, 0, 1, 1), new OfficerRank("grand_admiral", 0, 0, 1, 1)));
+        JSONArray ranks = new JSONArray().put(rank("ensign")).put(rank("grand_admiral"));
+        TestCsv.load("id", ExiledSector.configPath("atlas_officer_ranks.csv"), ranks, OfficerRanks::load);
         assertTrue(DisplacementTheorem.isTopRank("grand_admiral"));
         assertFalse(DisplacementTheorem.isTopRank("admiral"));
     }

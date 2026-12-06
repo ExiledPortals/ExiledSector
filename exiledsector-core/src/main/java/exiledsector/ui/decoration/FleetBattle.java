@@ -143,16 +143,8 @@ final class FleetBattle {
         }
     }
 
-    boolean isFighting() {
-        return fighting && !over;
-    }
-
     boolean isOver() {
         return over;
-    }
-
-    FactionFleet winner() {
-        return winner;
     }
 
     FactionFleet loser() {

@@ -21,7 +21,7 @@ public final class LearnedPhantomConflicts {
     private static final String HULL_PREFIX = "hull:";
     private static final Logger LOG = Logger.getLogger(LearnedPhantomConflicts.class);
     private static final Map<String, Set<String>> CONFLICT_KEYS_BY_PHANTOM = new LinkedHashMap<>();
-    private static Storage storage = new CommonFolderStorage();
+    private static final Storage STORAGE = new CommonFolderStorage();
 
     public record Conflict(String hullModId) {
 
@@ -30,7 +30,7 @@ public final class LearnedPhantomConflicts {
         }
     }
 
-    interface Storage {
+    private interface Storage {
         String read() throws IOException;
 
         void write(String contents) throws IOException;
@@ -43,7 +43,7 @@ public final class LearnedPhantomConflicts {
         CONFLICT_KEYS_BY_PHANTOM.clear();
         String contents;
         try {
-            contents = storage.read();
+            contents = STORAGE.read();
         } catch (IOException e) {
             LOG.warn("[ExiledSector] Could not read learned hull mod conflicts from " + COMMON_FILE, e);
             return;
@@ -111,19 +111,10 @@ public final class LearnedPhantomConflicts {
             for (Map.Entry<String, Set<String>> entry : CONFLICT_KEYS_BY_PHANTOM.entrySet()) {
                 root.put(entry.getKey(), new JSONArray(entry.getValue()));
             }
-            storage.write(root.toString(2));
+            STORAGE.write(root.toString(2));
         } catch (IOException | JSONException e) {
             LOG.warn("[ExiledSector] Could not save learned hull mod conflicts to " + COMMON_FILE, e);
         }
-    }
-
-    static synchronized void useStorage(Storage replacement) {
-        storage = replacement;
-        CONFLICT_KEYS_BY_PHANTOM.clear();
-    }
-
-    static void useCommonFolder() {
-        useStorage(new CommonFolderStorage());
     }
 
     private static final class CommonFolderStorage implements Storage {

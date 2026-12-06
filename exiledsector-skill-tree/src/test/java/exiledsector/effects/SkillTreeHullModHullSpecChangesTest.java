@@ -11,7 +11,6 @@ import exiledsector.skills.TestTrees;
 import exiledsector.skills.skilleffect.CloneableTestHullSpec;
 import exiledsector.skills.skilleffect.shipsystem.ShipSystemSkillEffect;
 import exiledsector.skills.skilleffect.shipsystem.ShipSystemSwap;
-import exiledsector.skills.skilleffect.weapon.WeaponSlotConversion;
 import exiledsector.skills.skilleffect.weapon.RetypableTestSlot;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import exiledsector.persistence.ShipSkillDataManager;
@@ -33,7 +32,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
@@ -94,7 +92,6 @@ class SkillTreeHullModHullSpecChangesTest {
         SkillTreeHullMod.syncHullSpecChanges(member(), variant);
 
         assertNotSame(stockHull, variant.getHullSpec());
-        assertTrue(WeaponSlotConversion.converted(variant.getHullSpec()));
         assertEquals(WeaponType.HYBRID, slotType(variant));
     }
 
@@ -112,7 +109,6 @@ class SkillTreeHullModHullSpecChangesTest {
         SkillTreeHullMod.syncHullSpecChanges(member, variant);
 
         assertNotSame(hybridHull, variant.getHullSpec());
-        assertFalse(WeaponSlotConversion.converted(variant.getHullSpec()));
         assertEquals(WeaponType.BALLISTIC, slotType(variant));
     }
 

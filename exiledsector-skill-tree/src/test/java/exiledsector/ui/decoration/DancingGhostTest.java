@@ -2,9 +2,9 @@ package exiledsector.ui.decoration;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.EnumSet;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,62 +12,69 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DancingGhostTest {
 
     private static final float FRAME_SECONDS = 1f / 60f;
+    private static final float MAX_FADE_STEP = FRAME_SECONDS / DancingGhost.FADE_SECONDS * 1.5f + 1e-4f;
     private static final RoamVolume VOLUME = new RoamVolume(0f, 0f, 0f, 3000f);
 
     @Test
     void aGhostFadesInStaysShownFadesOutAndHidesInTurn() {
         DancingGhost ghost = new DancingGhost(VOLUME, new Random(3L));
-        Set<DancingGhost.Phase> seen = EnumSet.noneOf(DancingGhost.Phase.class);
-        DancingGhost.Phase previous = ghost.phase();
+        boolean hidden = false;
+        boolean shown = false;
+        boolean fadedIn = false;
+        boolean fadedOut = false;
+        float previous = ghost.visibility();
         for (int frame = 0; frame < 60 * 120; frame++) {
             ghost.advance(FRAME_SECONDS);
-            DancingGhost.Phase current = ghost.phase();
-            if (current != previous) {
-                assertEquals(next(previous), current);
-                previous = current;
-            }
-            seen.add(current);
+            float current = ghost.visibility();
+            assertTrue(Math.abs(current - previous) <= MAX_FADE_STEP);
+            hidden |= current == 0f;
+            shown |= current == 1f;
+            fadedIn |= current > previous && current < 1f;
+            fadedOut |= current < previous && current > 0f;
+            previous = current;
         }
-        assertEquals(EnumSet.allOf(DancingGhost.Phase.class), seen);
+        assertTrue(hidden && shown && fadedIn && fadedOut);
     }
 
     @Test
-    void visibilityRisesWhileFadingInAndIsZeroWhileHidden() {
+    void eachFadeRunsAllTheWayInOneDirection() {
         DancingGhost ghost = new DancingGhost(VOLUME, new Random(8L));
-        float lastFadeInVisibility = -1f;
+        float previous = ghost.visibility();
+        float fadeDirection = 0f;
         for (int frame = 0; frame < 60 * 120; frame++) {
             ghost.advance(FRAME_SECONDS);
-            switch (ghost.phase()) {
-                case HIDDEN -> assertEquals(0f, ghost.visibility());
-                case SHOWN -> assertEquals(1f, ghost.visibility());
-                case FADING_IN -> {
-                    assertTrue(ghost.visibility() >= lastFadeInVisibility);
-                    lastFadeInVisibility = ghost.visibility();
-                }
-                case FADING_OUT -> lastFadeInVisibility = -1f;
+            float current = ghost.visibility();
+            float step = Math.signum(current - previous);
+            if (step != 0f && fadeDirection != 0f) {
+                assertEquals(fadeDirection, step);
             }
+            if (current == 0f || current == 1f) {
+                fadeDirection = 0f;
+            } else if (step != 0f) {
+                fadeDirection = step;
+            }
+            previous = current;
         }
     }
 
     @Test
     void aHiddenGhostStaysPutUntilItReappearsSomewhereElse() {
         DancingGhost ghost = new DancingGhost(VOLUME, new Random(21L));
-        float hiddenX = Float.NaN;
-        float hiddenY = Float.NaN;
+        List<float[]> hiddenPositions = new ArrayList<>();
         int relocations = 0;
         for (int frame = 0; frame < 60 * 300; frame++) {
-            DancingGhost.Phase before = ghost.phase();
             ghost.advance(FRAME_SECONDS);
-            if (ghost.phase() == DancingGhost.Phase.HIDDEN) {
-                if (before != DancingGhost.Phase.HIDDEN) {
-                    hiddenX = ghost.positionX();
-                    hiddenY = ghost.positionY();
+            if (ghost.visibility() == 0f) {
+                hiddenPositions.add(new float[]{ghost.positionX(), ghost.positionY()});
+            } else if (!hiddenPositions.isEmpty()) {
+                float[] hiddenAt = hiddenPositions.get(0);
+                for (float[] position : hiddenPositions.subList(0, hiddenPositions.size() - 1)) {
+                    assertEquals(hiddenAt[0], position[0]);
+                    assertEquals(hiddenAt[1], position[1]);
                 }
-                assertEquals(hiddenX, ghost.positionX());
-                assertEquals(hiddenY, ghost.positionY());
-            } else if (before == DancingGhost.Phase.HIDDEN && !Float.isNaN(hiddenX)) {
-                assertTrue(ghost.positionX() != hiddenX || ghost.positionY() != hiddenY);
+                assertTrue(ghost.positionX() != hiddenAt[0] || ghost.positionY() != hiddenAt[1]);
                 relocations++;
+                hiddenPositions.clear();
             }
         }
         assertTrue(relocations > 0);
@@ -83,17 +90,12 @@ class DancingGhostTest {
                 float fromX = ghost.positionX();
                 float fromY = ghost.positionY();
                 ghost.advance(FRAME_SECONDS);
-                if (ghost.phase() != DancingGhost.Phase.HIDDEN) {
+                if (ghost.visibility() > 0f) {
                     travelled += (float) Math.hypot(ghost.positionX() - fromX, ghost.positionY() - fromY);
                 }
                 assertTrue(Math.hypot(ghost.positionX(), ghost.positionY()) <= VOLUME.outerRadius() + turningMargin);
             }
             assertTrue(travelled > 0f);
         }
-    }
-
-    private static DancingGhost.Phase next(DancingGhost.Phase phase) {
-        DancingGhost.Phase[] phases = DancingGhost.Phase.values();
-        return phases[(phase.ordinal() + 1) % phases.length];
     }
 }

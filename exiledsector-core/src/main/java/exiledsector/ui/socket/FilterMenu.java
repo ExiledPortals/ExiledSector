@@ -133,13 +133,6 @@ final class FilterMenu {
         openMenuId = null;
     }
 
-    void setOpacity(float opacity) {
-        if (isOpen()) {
-            blocker.setOpacity(opacity);
-            menuPanel.setOpacity(opacity);
-        }
-    }
-
     UIComponentAPI panel() {
         return menuPanel;
     }

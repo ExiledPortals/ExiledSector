@@ -14,7 +14,7 @@ import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropD
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
-import exiledsector.charts.loot.ChartLoot;
+import exiledsector.charts.loot.TestChartLoot;
 import exiledsector.charts.loot.ChartVanillaLoot;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestMember;
@@ -25,6 +25,7 @@ import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -149,12 +150,12 @@ class ConvoyCargoTest {
 
     @Test
     void theConvoyLootRowsScaleWithTheCargoSteps() throws Exception {
-        ChartLoot.register(new JSONArray()
+        TestChartLoot.use(new JSONArray()
                 .put(row("supply", "resource", "", "supply", "", "", ""))
                 .put(row("weapons1", "weapon", "", "weapons1", "", "", ""))
                 .put(row("convoy_supply", "resource", "convoy", "supply", "value", "2000", "1"))
                 .put(row("convoy_weapons", "weapon", "convoy", "weapons1", "random", "3", "1"))
-                .put(row("fleet_weapons", "weapon", "fleet", "weapons1", "random", "1", "1")), group -> true);
+                .put(row("fleet_weapons", "weapon", "fleet", "weapons1", "random", "1", "1")));
 
         ChartVanillaLoot.SiteDrops drops = ChartVanillaLoot.drops(ConvoyRules.LOOT_SCOPE, 4, 2f, ChartGenContext.none());
 
@@ -165,6 +166,6 @@ class ConvoyCargoTest {
         assertEquals(1, drops.random().size());
         assertEquals(6f, drops.random().get(0).valueMult, 0.001f);
         assertEquals(ChartVanillaLoot.SiteDrops.NONE, ChartVanillaLoot.drops(ConvoyRules.LOOT_SCOPE, 4, 0f, ChartGenContext.none()));
-        assertEquals(List.of("chart.anomaly.supply_convoy.cargo.resource", "chart.anomaly.supply_convoy.cargo.weapon"), ConvoyCargo.manifestKeys(4).subList(0, 2));
+        assertEquals(List.of("chart.anomaly.supply_convoy.cargo.resource", "chart.anomaly.supply_convoy.cargo.weapon"), ConvoyCargo.manifestKeys(4, Set.of()).subList(0, 2));
     }
 }

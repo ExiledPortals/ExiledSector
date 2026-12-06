@@ -26,7 +26,6 @@ import exiledsector.charts.anomaly.landmark.RemnantNexusStation;
 import exiledsector.charts.anomaly.stormfront.StormFront;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
-import exiledsector.charts.atlas.AtlasRunChoice;
 import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.compat.ChartModGates;
@@ -67,7 +66,6 @@ public final class ChartAnomalies {
             RemnantNexusStation.INSTANCE, DomainMothership.INSTANCE, AbyssalShipyard.INSTANCE, AbyssalResearchComplex.INSTANCE, AbyssalStorm.INSTANCE);
     static final List<RunWideRule> RUN_WIDE_RULES = List.of(SettlingDust.RULE);
     private static final Logger LOG = Logger.getLogger(ChartAnomalies.class);
-    private static volatile List<ChartAnomaly> anomalies = BUILT_IN;
     private static final CsvTable<Map<String, Definition>> DEFINITIONS = new CsvTable<>(PATH, ID_COLUMN, LOG, Map.of(), ChartAnomalies::parseTable);
     private static final Map<Class<?>, List<?>> ROLES = new ConcurrentHashMap<>();
     private static final FirstFailureLog HOOK_FAILURES = FirstFailureLog.errors(LOG);
@@ -85,25 +83,6 @@ public final class ChartAnomalies {
             insertable = insertable && !replacesStar && biomes.isEmpty();
             effects = effects == null ? List.of() : List.copyOf(effects);
             openingChance = Float.isFinite(openingChance) && !replacesStar && biomes.isEmpty() ? Fade.unit(openingChance) : 0f;
-        }
-
-        public Definition(String id, float weight, int minTier, int maxTier, String requiredMod, String icon, boolean insertable,
-                          Set<String> excludes, boolean replacesStar, List<ChartGenContext.AppliedEffect> effects, Set<String> biomes) {
-            this(id, weight, minTier, maxTier, requiredMod, icon, insertable, excludes, replacesStar, effects, biomes, 0f);
-        }
-
-        public Definition(String id, float weight, int minTier, int maxTier, String requiredMod, String icon, boolean insertable,
-                          Set<String> excludes, boolean replacesStar, List<ChartGenContext.AppliedEffect> effects) {
-            this(id, weight, minTier, maxTier, requiredMod, icon, insertable, excludes, replacesStar, effects, Set.of());
-        }
-
-        public Definition(String id, float weight, int minTier, int maxTier, String requiredMod, String icon, boolean insertable,
-                          Set<String> excludes, boolean replacesStar) {
-            this(id, weight, minTier, maxTier, requiredMod, icon, insertable, excludes, replacesStar, List.of());
-        }
-
-        public boolean allowedAt(int tier) {
-            return tier >= minTier && tier <= maxTier;
         }
 
         public boolean perBiome() {
@@ -176,16 +155,16 @@ public final class ChartAnomalies {
     }
 
     public static ChartAnomaly byId(String id) {
-        return BuiltInTable.find(anomalies, ChartAnomaly::id, id);
+        return BuiltInTable.find(BUILT_IN, ChartAnomaly::id, id);
     }
 
     public static List<ChartAnomaly> all() {
-        return anomalies;
+        return BUILT_IN;
     }
 
     public static <R extends ChartAnomaly> List<R> with(Class<R> role) {
         @SuppressWarnings("unchecked")
-        List<R> cached = (List<R>) ROLES.computeIfAbsent(role, wanted -> anomalies.stream().filter(wanted::isInstance).map(wanted::cast).toList());
+        List<R> cached = (List<R>) ROLES.computeIfAbsent(role, wanted -> BUILT_IN.stream().filter(wanted::isInstance).map(wanted::cast).toList());
         return cached;
     }
 
@@ -264,11 +243,11 @@ public final class ChartAnomalies {
         return lines;
     }
 
-    public static AtlasRunNode joinRunNode(AtlasRunNode node, AtlasGenerator generator, AtlasState state, AtlasCell cell, AtlasRunChoice choice) {
+    public static AtlasRunNode joinRunNode(AtlasRunNode node, AtlasGenerator generator, AtlasState state, AtlasCell cell) {
         AtlasRunNode joined = node;
         for (AtlasRule anomaly : among(node.anomalyIds(), AtlasRule.class)) {
             AtlasRunNode current = joined;
-            AtlasRunNode next = askSafely(anomaly, "run join", () -> anomaly.joinRunNode(current, generator, state, cell, choice));
+            AtlasRunNode next = askSafely(anomaly, "run join", () -> anomaly.joinRunNode(current, generator, state, cell));
             joined = next == null ? current : next;
         }
         return joined;
@@ -418,23 +397,5 @@ public final class ChartAnomalies {
             }
         }
         return List.copyOf(accepted);
-    }
-
-    public static void useForTests(List<ChartAnomaly> testAnomalies, List<Definition> testDefinitions) {
-        anomalies = List.copyOf(testAnomalies);
-        ROLES.clear();
-        Map<String, Definition> byId = new LinkedHashMap<>();
-        testDefinitions.forEach(definition -> byId.put(definition.id(), definition));
-        DEFINITIONS.set(Collections.unmodifiableMap(byId));
-    }
-
-    public static void useForTests(List<Definition> testDefinitions) {
-        useForTests(BUILT_IN, testDefinitions);
-    }
-
-    public static void resetForTests() {
-        anomalies = BUILT_IN;
-        ROLES.clear();
-        DEFINITIONS.clear();
     }
 }

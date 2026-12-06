@@ -7,19 +7,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SmoothZoomTest {
 
+    private static final float SETTLE_SECONDS = 10f;
+
+    private static SmoothZoom zoomAt(float zoom) {
+        return new SmoothZoom(zoom, SmoothZoom.MIN_ZOOM, SmoothZoom.MAX_ZOOM);
+    }
+
     @Test
     void scrollingMovesTheTargetButNotTheCurrentZoomUntilItAdvances() {
-        SmoothZoom zoom = new SmoothZoom(1f);
+        SmoothZoom zoom = zoomAt(1f);
 
         zoom.scroll(true);
 
-        assertEquals(SmoothZoom.STEP, zoom.target(), 1e-6f);
         assertEquals(1f, zoom.current());
+        zoom.advance(SETTLE_SECONDS);
+        assertEquals(SmoothZoom.STEP, zoom.current(), 1e-6f);
     }
 
     @Test
     void theZoomEasesTowardTheTargetAndSettlesExactlyOnIt() {
-        SmoothZoom zoom = new SmoothZoom(1f);
+        SmoothZoom zoom = zoomAt(1f);
         zoom.scroll(true);
 
         zoom.advance(1f / 60f);
@@ -29,33 +36,36 @@ class SmoothZoomTest {
         for (int frame = 0; frame < 120; frame++) {
             zoom.advance(1f / 60f);
         }
-        assertEquals(zoom.target(), zoom.current());
+        assertEquals(SmoothZoom.STEP, zoom.current());
     }
 
     @Test
     void severalTicksInOneFrameStackOnTheTargetInsteadOfJumping() {
-        SmoothZoom zoom = new SmoothZoom(1f);
+        SmoothZoom zoom = zoomAt(1f);
 
         zoom.scroll(false);
         zoom.scroll(false);
         zoom.scroll(false);
 
-        assertEquals(1f / (SmoothZoom.STEP * SmoothZoom.STEP * SmoothZoom.STEP), zoom.target(), 1e-5f);
         assertEquals(1f, zoom.current());
+        zoom.advance(SETTLE_SECONDS);
+        assertEquals(1f / (SmoothZoom.STEP * SmoothZoom.STEP * SmoothZoom.STEP), zoom.current(), 1e-5f);
     }
 
     @Test
     void theTargetStaysWithinTheZoomLimits() {
-        SmoothZoom zoom = new SmoothZoom(1f);
+        SmoothZoom zoom = zoomAt(1f);
         for (int tick = 0; tick < 100; tick++) {
             zoom.scroll(true);
         }
-        assertEquals(SmoothZoom.MAX_ZOOM, zoom.target());
+        zoom.advance(SETTLE_SECONDS);
+        assertEquals(SmoothZoom.MAX_ZOOM, zoom.current());
 
         for (int tick = 0; tick < 200; tick++) {
             zoom.scroll(false);
         }
-        assertEquals(SmoothZoom.MIN_ZOOM, zoom.target());
+        zoom.advance(SETTLE_SECONDS);
+        assertEquals(SmoothZoom.MIN_ZOOM, zoom.current());
     }
 
     @Test
@@ -64,12 +74,12 @@ class SmoothZoomTest {
         for (int tick = 0; tick < 200; tick++) {
             zoom.scroll(false);
         }
-        zoom.advance(10f);
+        zoom.advance(SETTLE_SECONDS);
 
-        assertEquals(0.05f, zoom.target());
+        assertEquals(0.05f, zoom.current());
         assertTrue(zoom.isSettledAtMinimum());
         zoom.aimAt(0.01f);
-        assertEquals(0.05f, zoom.target());
+        assertTrue(zoom.isSettledAtMinimum());
     }
 
     @Test
@@ -92,24 +102,27 @@ class SmoothZoomTest {
 
     @Test
     void jumpingSetsBothTheCurrentZoomAndTheTarget() {
-        SmoothZoom zoom = new SmoothZoom(1f);
+        SmoothZoom zoom = zoomAt(1f);
         zoom.scroll(true);
 
         zoom.jumpTo(0.5f);
 
         assertEquals(0.5f, zoom.current());
-        assertEquals(0.5f, zoom.target());
+        zoom.advance(SETTLE_SECONDS);
+        assertEquals(0.5f, zoom.current());
     }
 
     @Test
     void aCustomCeilingStopsScrollingAndAimingInPastIt() {
-        SmoothZoom zoom = new SmoothZoom(0.7f, 0.8f);
+        SmoothZoom zoom = new SmoothZoom(0.7f, SmoothZoom.MIN_ZOOM, 0.8f);
 
         zoom.scroll(true);
         zoom.scroll(true);
-        assertEquals(0.8f, zoom.target());
+        zoom.advance(SETTLE_SECONDS);
+        assertEquals(0.8f, zoom.current());
 
         zoom.aimAt(2f);
-        assertEquals(0.8f, zoom.target());
+        zoom.advance(SETTLE_SECONDS);
+        assertEquals(0.8f, zoom.current());
     }
 }

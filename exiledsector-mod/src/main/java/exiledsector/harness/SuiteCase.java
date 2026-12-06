@@ -14,7 +14,6 @@ record SuiteCase(String id, String groupId, List<String> tags, long seed) {
 
     record Filter(String groupId, String caseId, String tag, String startAfter) {
 
-        static final Filter ALL = new Filter(null, null, null, null);
         static final String GROUP_PROPERTY = "exiledsector.harness.group";
         static final String CASE_PROPERTY = "exiledsector.harness.case";
         static final String TAG_PROPERTY = "exiledsector.harness.tag";

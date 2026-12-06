@@ -56,10 +56,6 @@ public final class SensorGhostRenderer {
         }
     }
 
-    public float ghostSizeRatio() {
-        return ghostSizeRatio;
-    }
-
     public List<Ghost> ghosts(String seedKey) {
         return ghostsByKey.computeIfAbsent(seedKey, this::generateGhosts);
     }

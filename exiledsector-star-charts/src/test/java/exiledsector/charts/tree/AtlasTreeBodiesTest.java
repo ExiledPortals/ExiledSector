@@ -52,8 +52,11 @@ class AtlasTreeBodiesTest {
         }
     }
 
-    private static Set<String> describe(AtlasTreeBodies bodies, AtlasTreeBodies.Shape shape) {
-        return bodies.links().stream().filter(link -> link.shape() == shape).map(link -> describe(bodies, link)).collect(Collectors.toSet());
+    private static boolean bulges(Link link) {
+        AtlasLinkPath path = link.path();
+        int last = path.size() - 1;
+        int middle = last / 2;
+        return Math.hypot(path.x(middle) - (path.x(0) + path.x(last)) / 2f, path.y(middle) - (path.y(0) + path.y(last)) / 2f) > 1.0;
     }
 
     private static Link linkBetween(AtlasTreeBodies bodies, String pair) {
@@ -70,10 +73,10 @@ class AtlasTreeBodiesTest {
     void ringNeighboursFollowTheRingWheelLinksSpiralIntoTheirCentreAndEveryOtherLinkBows() {
         AtlasTreeBodies bodies = data().bodies();
 
-        assertEquals(Set.of("a1-a2", "a2-a3", "b1-b2"), describe(bodies, AtlasTreeBodies.Shape.ALONG_RING));
-        assertEquals(Set.of("a3-out", "in-out", "in-planet"), describe(bodies, AtlasTreeBodies.Shape.SPIRAL));
-        assertEquals(Set.of("a1-root", "a1-b2"), describe(bodies, AtlasTreeBodies.Shape.BOWED));
-        assertEquals(100f, bodies.ringRadius(bodies.links().stream().filter(Link::alongRing).findFirst().orElseThrow()), 0.01f);
+        assertEquals(Set.of("a1-a2", "a2-a3", "b1-b2"),
+                bodies.links().stream().filter(link -> AtlasTreeFixtures.followsTheStarRing(bodies, link)).map(link -> describe(bodies, link)).collect(Collectors.toSet()));
+        assertTrue(bulges(linkBetween(bodies, "a1-root")));
+        assertTrue(bulges(linkBetween(bodies, "a1-b2")));
     }
 
     @Test
@@ -161,10 +164,10 @@ class AtlasTreeBodiesTest {
 
     @Test
     void withoutABodiesFileEveryNodeIsAPlainBodyAndEveryLinkIsStraight() throws JSONException {
-        AtlasTreeBodies bodies = AtlasTreeData.parse(new JSONObject(AtlasTreeFixtures.TYPES), new JSONObject(TREE)).bodies();
+        AtlasTreeBodies bodies = AtlasTreeData.parse(new JSONObject(AtlasTreeFixtures.TYPES), new JSONObject(TREE), null).bodies();
 
         assertEquals(AtlasBodyArt.Kind.PLAIN, bodies.body("a1").art().kind());
         assertNull(bodies.star());
-        assertTrue(bodies.links().stream().allMatch(link -> link.shape() == AtlasTreeBodies.Shape.STRAIGHT));
+        assertTrue(bodies.links().stream().allMatch(link -> link.path().size() == 2));
     }
 }

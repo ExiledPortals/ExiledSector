@@ -20,10 +20,6 @@ public record ItemChances(Map<DropType, Float> nodePercents, Map<DropType, Float
         return share == 1f ? BASE : new ItemChances(Map.of(), Map.of(), share);
     }
 
-    public static ItemChances increasedBy(DropType node, float increasedPercent) {
-        return BASE.plusPercent(node, increasedPercent);
-    }
-
     public float nodePercent(DropType node) {
         return percentAt(nodePercents, node);
     }

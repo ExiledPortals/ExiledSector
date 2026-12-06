@@ -52,8 +52,7 @@ class TemplateLevelUpTest {
 
     @BeforeEach
     void setUp() {
-        game.settings();
-        InMemoryTemplateFile.install();
+        InMemoryTemplateFile.install(game.settings());
 
         SkillNode root = node("root", SkillTier.ROOT);
         small("first", "root");
@@ -70,7 +69,7 @@ class TemplateLevelUpTest {
 
     private void assignTemplate(String... nodeIds) {
         List<TemplateStep> steps = Arrays.stream(nodeIds).map(nodeId -> new TemplateStep(nodeId, null)).toList();
-        SkillTreeTemplate template = SkillTreeTemplateStore.save("plan", "root", HullSize.FRIGATE, steps);
+        SkillTreeTemplate template = SkillTreeTemplateStore.save("plan", "root", HullSize.FRIGATE, steps, Map.of(), Set.of());
         SkillTreeTemplateStore.assign("planned", template.id());
     }
 
@@ -86,7 +85,7 @@ class TemplateLevelUpTest {
                 .put("exit_node", "abyss_exit").put("name", "Abyss Wormhole Anchor").put("description", "Opens a wormhole.")));
         Item anchor = ItemStore.get().add(ItemDefinitions.get("wormhole_anchor_abyss"), 1L);
         List<TemplateStep> steps = List.of(new TemplateStep("first", null), new TemplateStep("socket", null));
-        SkillTreeTemplate template = SkillTreeTemplateStore.save("plan", "root", HullSize.FRIGATE, steps, Map.of("socket", "wormhole_anchor_abyss"));
+        SkillTreeTemplate template = SkillTreeTemplateStore.save("plan", "root", HullSize.FRIGATE, steps, Map.of("socket", "wormhole_anchor_abyss"), Set.of());
         SkillTreeTemplateStore.assign("planned", template.id());
         shipData.setAutoAllocateTemplate(true);
 
@@ -114,7 +113,7 @@ class TemplateLevelUpTest {
     @Test
     void aTemplateFromAnotherRootIsReachedByTheShortestRouteFirst() {
         List<TemplateStep> steps = List.of(new TemplateStep("second", null), new TemplateStep("third", null));
-        SkillTreeTemplateStore.assign("planned", SkillTreeTemplateStore.save("plan", "other_root", HullSize.FRIGATE, steps).id());
+        SkillTreeTemplateStore.assign("planned", SkillTreeTemplateStore.save("plan", "other_root", HullSize.FRIGATE, steps, Map.of(), Set.of()).id());
         shipData.setAutoAllocateTemplate(true);
 
         levelUp(3);
@@ -130,7 +129,7 @@ class TemplateLevelUpTest {
         registered(type("frigate_option", SkillTier.SMALL).build());
         node("choice", type("choice_type", SkillTier.SMALL).choiceOptionIds(List.of("capital_option", "frigate_option")).build(), "second");
         List<TemplateStep> steps = List.of(new TemplateStep("choice", "capital_option"));
-        SkillTreeTemplateStore.assign("planned", SkillTreeTemplateStore.save("plan", "other_root", HullSize.FRIGATE, steps).id());
+        SkillTreeTemplateStore.assign("planned", SkillTreeTemplateStore.save("plan", "other_root", HullSize.FRIGATE, steps, Map.of(), Set.of()).id());
         shipData.setAutoAllocateTemplate(true);
 
         levelUp(2);

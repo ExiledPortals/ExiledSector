@@ -1,8 +1,13 @@
 package exiledsector.ui.slipstream;
 
 import exiledsector.ui.TreeViewport;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
+import org.mockito.ArgumentCaptor;
+import org.mockito.MockedConstruction;
+import org.mockito.Mockito;
 
 import java.util.List;
 import java.util.Random;
@@ -12,12 +17,29 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyFloat;
+import static org.mockito.Mockito.atMost;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.verify;
 
 class SlipstreamSkyTest {
 
     private static final SlipstreamSky.Pace PACE = new SlipstreamSky.Pace(5f, 5f, 50f, 50f, 1f);
     private static final TreeViewport VIEWPORT = new TreeViewport(500f, 400f, 0.5f, 0f, 0f, 1000f, 800f);
     private static final SlipstreamRoute ROUTE = new SlipstreamRoute(List.of(new Vector2f(-3000f, 0f), new Vector2f(3000f, 0f)), 200f);
+
+    private MockedConstruction<SlipstreamPainter> painters;
+
+    @BeforeEach
+    void mockPainters() {
+        painters = Mockito.mockConstruction(SlipstreamPainter.class);
+    }
+
+    @AfterEach
+    void closePainters() {
+        painters.close();
+    }
 
     @Test
     void nothingIsPlannedBeforeAViewHasBeenSeen() {
@@ -30,7 +52,7 @@ class SlipstreamSkyTest {
         advance(sky, 10f);
 
         assertEquals(0, plans.get());
-        assertFalse(sky.isActive());
+        assertFalse(isActive(sky));
     }
 
     @Test
@@ -45,7 +67,7 @@ class SlipstreamSkyTest {
         advance(sky, 10f);
 
         assertEquals(0, plans.get());
-        assertFalse(sky.isActive());
+        assertFalse(isActive(sky));
     }
 
     @Test
@@ -70,14 +92,14 @@ class SlipstreamSkyTest {
         sky.render(VIEWPORT, 0f);
 
         advance(sky, 4.9f);
-        assertFalse(sky.isActive());
+        assertFalse(isActive(sky));
         advance(sky, 0.2f);
-        assertTrue(sky.isActive());
+        assertTrue(isActive(sky));
 
         advance(sky, 45f);
-        assertFalse(sky.isActive());
+        assertFalse(isActive(sky));
         advance(sky, 35f);
-        assertFalse(sky.isActive());
+        assertFalse(isActive(sky));
     }
 
     @Test
@@ -91,8 +113,8 @@ class SlipstreamSkyTest {
         advance(slow, 6f);
 
         float start = leadInStart();
-        float briskLaid = brisk.event().stream().laidLength() - start;
-        float slowLaid = slow.event().stream().laidLength() - start;
+        float briskLaid = paintedStream(brisk, painters.constructed().get(0)).laidLength() - start;
+        float slowLaid = paintedStream(slow, painters.constructed().get(1)).laidLength() - start;
         assertTrue(briskLaid > slowLaid * 2.5f, "brisk " + briskLaid + " slow " + slowLaid);
     }
 
@@ -105,8 +127,21 @@ class SlipstreamSkyTest {
 
         float start = leadInStart();
         assertTrue(start > 0f);
-        assertTrue(sky.event().stream().laidLength() >= start - ROUTE.width(), "laid " + sky.event().stream().laidLength());
+        float laid = paintedStream(sky, painters.constructed().get(0)).laidLength();
+        assertTrue(laid >= start - ROUTE.width(), "laid " + laid);
         assertFalse(ViewWindow.of(VIEWPORT).contains(ROUTE.pointAt(start).x, ROUTE.pointAt(start).y));
+    }
+
+    private boolean isActive(SlipstreamSky sky) {
+        return paintedStream(sky, painters.constructed().get(0)) != null;
+    }
+
+    private static Slipstream paintedStream(SlipstreamSky sky, SlipstreamPainter painter) {
+        clearInvocations(painter);
+        sky.renderFromAfar(VIEWPORT, 1f);
+        ArgumentCaptor<Slipstream> painted = ArgumentCaptor.forClass(Slipstream.class);
+        verify(painter, atMost(1)).paintStream(painted.capture(), any(), anyFloat());
+        return painted.getAllValues().isEmpty() ? null : painted.getValue();
     }
 
     private static float leadInStart() {
@@ -125,7 +160,7 @@ class SlipstreamSkyTest {
         advance(sky, 6f);
 
         assertEquals(new ViewWindow(-1000f, -800f, 1000f, 800f), planned[0]);
-        assertFalse(sky.isActive());
+        assertFalse(isActive(sky));
     }
 
     @Test

@@ -158,7 +158,7 @@ class AtlasCatalystsTest {
 
     @Test
     void aRowWhoseAnomalyHasNoIconIsSkipped() throws Exception {
-        ChartAnomalies.useForTests(List.of(new ChartAnomalies.Definition("spatial_breach", 1f, 1, 15, "", "", true, Set.of(), false, List.of())));
+        ChartTables.useAnomalies(List.of(new ChartAnomalies.Definition("spatial_breach", 1f, 1, 15, "", "", true, Set.of(), false, List.of(), Set.of(), 0f)));
         JSONArray rows = new JSONArray().put(new JSONObject().put("id", "test_catalyst").put("anomaly", "spatial_breach").put("family", "terminus"));
 
         List<String> problems = AtlasCatalysts.register(rows);

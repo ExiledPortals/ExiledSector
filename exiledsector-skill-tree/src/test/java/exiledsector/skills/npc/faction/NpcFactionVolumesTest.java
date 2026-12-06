@@ -11,7 +11,7 @@ class NpcFactionVolumesTest {
 
     @Test
     void factionsMapToTheirVanillaVolumes() throws Exception {
-        NpcFactionVolumes.register(new JSONArray("[{\"faction\": \"remnant\", \"volume\": \"REDACTED\"},"
+        TestFactionVolumes.load(new JSONArray("[{\"faction\": \"remnant\", \"volume\": \"REDACTED\"},"
                 + "{\"faction\": \"lions_guard\", \"volume\": \"sindrian_dictat\"}]"));
 
         assertEquals("REDACTED", NpcFactionVolumes.volumeFor("remnant"));
@@ -22,7 +22,7 @@ class NpcFactionVolumesTest {
 
     @Test
     void rowsPointingAtTheCoreModVolumesOrUnknownVolumesAreIgnored() throws Exception {
-        NpcFactionVolumes.register(new JSONArray("[{\"faction\": \"kesteven_navy\", \"volume\": \"kesteven\"},"
+        TestFactionVolumes.load(new JSONArray("[{\"faction\": \"kesteven_navy\", \"volume\": \"kesteven\"},"
                 + "{\"faction\": \"enigma_navy\", \"volume\": \"enigma\"},"
                 + "{\"faction\": \"everyone\", \"volume\": \"core\"},"
                 + "{\"faction\": \"typo\", \"volume\": \"hegmony\"},"
@@ -37,7 +37,7 @@ class NpcFactionVolumesTest {
     @Test
     void theShippedCsvOnlyNamesVanillaFactionVolumes() throws Exception {
         String csv = java.nio.file.Files.readString(ProjectFiles.projectRoot().resolve(NpcFactionVolumes.DATA_PATH));
-        NpcFactionVolumes.register(org.json.CDL.toJSONArray(csv.replace("\r\n", "\n")));
+        TestFactionVolumes.load(org.json.CDL.toJSONArray(csv.replace("\r\n", "\n")));
 
         assertEquals("REDACTED", NpcFactionVolumes.volumeFor("remnant"));
         assertEquals("omega", NpcFactionVolumes.volumeFor("omega"));

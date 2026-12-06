@@ -7,7 +7,6 @@ final class CombatShips {
 
     static final String PLAYER = "player";
     static final String ENEMY = "enemy";
-    static final int PLAYER_SIDE = 0;
     static final int ENEMY_SIDE = 1;
 
     private CombatShips() {

@@ -4,7 +4,7 @@ import exiledsector.i18n.Style;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.TestItems;
 import exiledsector.items.crafting.ForgeOperation;
 import exiledsector.modifiers.ModifierSlot;
@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Random;
+import exiledsector.items.crafting.ForgeInfusions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -33,7 +34,7 @@ class ItemOverchargeTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(row(PLATE, "FLUX_CAPACITY_MULT:4:6; HULL_MULT:4:6", "SHIELD_DAMAGE_TAKEN_MULT:-15:-10"))
                 .put(row(DRAWBACK, "WEAPON_DAMAGE_PERCENT:-10:-5", ""))
                 .put(row(SCALED, "HULL_MULT:4/6/8/10", ""))
@@ -108,7 +109,7 @@ class ItemOverchargeTest {
 
         assertEquals(overcharged.explicits(), loaded.explicits());
         assertTrue(loaded.explicits().get(0).overcharged());
-        assertTrue(loaded.preview().effectLines().stream().anyMatch(line -> line.spans().stream().anyMatch(span -> span.style() == Style.OVERCHARGED)));
+        assertTrue(loaded.preview().effectLines(false).stream().anyMatch(line -> line.spans().stream().anyMatch(span -> span.style() == Style.OVERCHARGED)));
     }
 
     @Test
@@ -129,7 +130,7 @@ class ItemOverchargeTest {
     void perfectLeavesAnOverchargedModifierAlone() {
         Item item = ItemOvercharge.overcharge(item(PLATE, new RolledLine("FLUX_CAPACITY_MULT", 5f)), new Random(1L)).preview();
 
-        assertFalse(ForgeOperation.PERFECT.verdict(item).allowed());
+        assertFalse(ForgeOperation.PERFECT.verdict(item, ForgeInfusions.Source.NONE).allowed());
     }
 
     @Test

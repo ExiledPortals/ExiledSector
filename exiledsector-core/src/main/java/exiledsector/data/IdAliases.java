@@ -30,10 +30,6 @@ public final class IdAliases {
         currentIdsByAlias.load();
     }
 
-    public void register(JSONArray rows) throws JSONException {
-        currentIdsByAlias.register(rows);
-    }
-
     private Map<String, String> parseTable(JSONArray rows) throws JSONException {
         Map<String, String> loaded = new HashMap<>();
         ModCsv.forEach(rows, (index, row) -> {
@@ -47,14 +43,6 @@ public final class IdAliases {
             }
         });
         return Map.copyOf(loaded);
-    }
-
-    public void clear() {
-        currentIdsByAlias.clear();
-    }
-
-    public Map<String, String> currentIdsByAlias() {
-        return currentIdsByAlias.get();
     }
 
     public String currentId(String id) {

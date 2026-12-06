@@ -7,10 +7,6 @@ import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.ModCsv;
 import exiledsector.data.WeightedPick;
-import exiledsector.items.starchart.StarChartImplicits;
-import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -27,7 +23,6 @@ public final class ChartFactions {
 
     public static final String PATH = "data/config/exiledSector/chart_factions.csv";
     static final String FACTION_COLUMN = "faction";
-    private static final float FACTION_LINE_MAGNITUDE = 1f;
     private static final Logger LOG = Logger.getLogger(ChartFactions.class);
     private static final CsvTable<List<ChartFaction>> FACTIONS = new CsvTable<>(PATH, FACTION_COLUMN, LOG, List.of(), ChartFactions::parseTable);
 
@@ -40,7 +35,6 @@ public final class ChartFactions {
 
     public static void register(JSONArray rows) throws JSONException {
         FACTIONS.register(rows);
-        StarChartImplicits.registerSharedChoice(List.of());
     }
 
     private static List<ChartFaction> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
@@ -48,26 +42,6 @@ public final class ChartFactions {
         CsvRows.forEachIdRow(rows, FACTION_COLUMN, (factionId, row) ->
                 loaded.put(factionId, new ChartFaction(factionId, csv.number(row, "weight", 1f, factionId))));
         return List.copyOf(loaded.values());
-    }
-
-    static Modifier unlistedImplicit(String modifierId) {
-        ChartFactionEffect effect = effectByName(modifierId);
-        return effect == null ? null : implicitFor(effect.factionId());
-    }
-
-    static List<StarChartImplicits.Choice> implicitChoices(List<ChartFaction> candidates) {
-        List<StarChartImplicits.Choice> choices = new ArrayList<>();
-        for (ChartFaction faction : candidates) {
-            if (faction.weight() > 0f) {
-                choices.add(new StarChartImplicits.Choice(implicitFor(faction.factionId()), faction.weight()));
-            }
-        }
-        return choices;
-    }
-
-    static Modifier implicitFor(String factionId) {
-        String effectName = ChartFactionEffect.effectName(factionId);
-        return Modifier.single(ModifierSlot.IMPLICIT, ModifierLine.range(effectName, FACTION_LINE_MAGNITUDE, FACTION_LINE_MAGNITUDE));
     }
 
     public static List<ChartFaction> all() {
@@ -125,10 +99,5 @@ public final class ChartFactions {
             return ChartFaction.unlisted(chartFactionId);
         }
         return pick(candidates, factionLoaded, random);
-    }
-
-    public static void resetForTests() {
-        FACTIONS.clear();
-        StarChartImplicits.registerSharedChoice(List.of());
     }
 }

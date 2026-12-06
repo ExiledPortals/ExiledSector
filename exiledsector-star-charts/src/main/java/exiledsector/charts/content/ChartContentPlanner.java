@@ -4,7 +4,6 @@ import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.officer.OfficerFleetBoons;
-import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.content.ChartContentPlan.FleetRole;
 import exiledsector.charts.content.ChartContentPlan.PlannedFleet;
 import exiledsector.charts.content.ChartContentPlan.PlannedPoi;
@@ -45,20 +44,6 @@ public final class ChartContentPlanner {
     private ChartContentPlanner() {
     }
 
-    public static ChartContentPlan plan(long seed, ChartTier tier, List<ChartPoi> pois, List<ChartFaction> factions, Predicate<String> factionLoaded) {
-        return plan(seed, tier, pois, factions, factionLoaded, ChartGenContext.none());
-    }
-
-    public static ChartContentPlan plan(long seed, ChartTier baseTier, List<ChartPoi> pois, List<ChartFaction> factions, Predicate<String> factionLoaded,
-                                        ChartGenContext chartContext) {
-        return plan(seed, baseTier, pois, factions, factionLoaded, chartContext, StarChartSettings.DEFAULT_FLEET_LIMIT);
-    }
-
-    public static ChartContentPlan plan(long seed, ChartTier baseTier, List<ChartPoi> pois, List<ChartFaction> factions, Predicate<String> factionLoaded,
-                                        ChartGenContext chartContext, int fleetLimit) {
-        return plan(seed, baseTier, pois, factions, factionLoaded, chartContext, fleetLimit, null);
-    }
-
     public static ChartContentPlan plan(long seed, ChartTier baseTier, List<ChartPoi> pois, List<ChartFaction> factions, Predicate<String> factionLoaded,
                                         ChartGenContext chartContext, int fleetLimit, List<String> anomalyIds) {
         List<String> plannedAnomalies = anomalyIds == null ? ChartAnomalies.planned(chartContext) : anomalyIds;
@@ -85,7 +70,7 @@ public final class ChartContentPlanner {
         PlannedStation bossStation = stationVariant == null ? null : plannedStation(bossTier, stationVariant, plannedFleets);
         ChartContentPlan plan = new ChartContentPlan(tier.tier(), faction, plannedPois, plannedFleets, plannedAnomalies, bossType, bossStation);
         for (ContentPlacer placer : placers) {
-            plan = placer.adjustPlan(plan, new ContentPlanSite(placer.id(), seed, tier, context, factions, factionLoaded));
+            plan = placer.adjustPlan(plan, new ContentPlanSite(tier, context, factionLoaded));
         }
         return plan;
     }
@@ -185,16 +170,6 @@ public final class ChartContentPlanner {
         return Math.max(0.0001f, remaining / expectedPicks);
     }
 
-    static List<PlannedPoi> planFleets(ChartTier tier, List<PlannedPoi> pois,
-                                       List<PlannedFleet> fleets, Random random, int extraFleets, int fleetLimit) {
-        return planFleets(tier, pois, fleets, random, extraFleets, fleetLimit, ChartBossType.FLEET);
-    }
-
-    static List<PlannedPoi> planFleets(ChartTier tier, List<PlannedPoi> pois,
-                                       List<PlannedFleet> fleets, Random random, int extraFleets, int fleetLimit, ChartBossType bossType) {
-        return planFleets(tier, tier, pois, fleets, random, extraFleets, fleetLimit, bossType);
-    }
-
     static List<PlannedPoi> planFleets(ChartTier tier, ChartTier bossTier, List<PlannedPoi> pois,
                                        List<PlannedFleet> fleets, Random random, int extraFleets, int fleetLimit, ChartBossType bossType) {
         int rolledFleets = tier.fleetsMin() + random.nextInt(tier.fleetsMax() - tier.fleetsMin() + 1);
@@ -227,10 +202,6 @@ public final class ChartContentPlanner {
             fleets.add(plannedBoss(bossTier, mostValuableIndex(guardedPois), bossType));
         }
         return guardedPois;
-    }
-
-    public static PlannedFleet plannedBoss(ChartTier tier, int targetPoi) {
-        return plannedBoss(tier, targetPoi, ChartBossType.FLEET);
     }
 
     public static PlannedFleet plannedBoss(ChartTier tier, int targetPoi, ChartBossType bossType) {

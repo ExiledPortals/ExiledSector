@@ -47,7 +47,7 @@ class NodeEligibilityTest {
     }
 
     private NodeEligibility.Block check(SkillNode node, SkillType option, ShipFacts ship) {
-        return NodeEligibility.check(node, option, NodeEligibility.Context.of(data, ship, null));
+        return NodeEligibility.check(node, option, NodeEligibility.Context.of(data, ship, null, null));
     }
 
     @Test
@@ -56,7 +56,7 @@ class NodeEligibilityTest {
         SkillNode slot = choiceNode("slot", type("slot_type", SkillTier.SMALL), hull);
 
         NodeEligibility.Block unlocked = check(slot, null, FRONT_SHIELDED_FRIGATE);
-        NodeEligibility.Block locked = NodeEligibility.check(slot, null, NodeEligibility.Context.of(data, FRONT_SHIELDED_FRIGATE, type -> true));
+        NodeEligibility.Block locked = NodeEligibility.check(slot, null, NodeEligibility.Context.of(data, FRONT_SHIELDED_FRIGATE, type -> true, null));
 
         for (NodeEligibility.Block block : List.of(unlocked, locked)) {
             assertEquals(NodeEligibility.Kind.INVALID_OPTION, block.kind());

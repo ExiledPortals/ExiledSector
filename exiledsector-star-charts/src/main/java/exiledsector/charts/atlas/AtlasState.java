@@ -410,23 +410,10 @@ public final class AtlasState implements AtlasMemory {
         return AtlasAnomalyRecord.decode(recordId, anomalyRecords.get(recordId));
     }
 
-    int insertAnomaly(AtlasCell cell, String anomalyId, AtlasAnomalyRecord.Source source) {
-        return insertAnomaly(cell, anomalyId, source, null);
-    }
-
     int insertAnomaly(AtlasCell cell, String anomalyId, AtlasAnomalyRecord.Source source, AtlasAnomalyRecord.Chain chain) {
         int recordId = ++nextAnomalyRecord;
         anomalyRecords.put(recordId, new AtlasAnomalyRecord(recordId, cell, anomalyId, source, chain).encode());
         return recordId;
-    }
-
-    boolean moveAnomaly(int recordId, AtlasCell target) {
-        AtlasAnomalyRecord record = anomalyRecord(recordId);
-        if (record == null) {
-            return false;
-        }
-        anomalyRecords.put(recordId, record.movedTo(target).encode());
-        return true;
     }
 
     boolean moveAnomaly(int recordId, AtlasCell target, AtlasAnomalyRecord.Chain chain) {
@@ -548,10 +535,6 @@ public final class AtlasState implements AtlasMemory {
 
     public Boolean decidedContest(String intentLine) {
         return decidedContests.get(intentLine);
-    }
-
-    public void decideContest(String intentLine, boolean attackerWins) {
-        decideContest(intentLine, attackerWins, false);
     }
 
     public void decideContest(String intentLine, boolean attackerWins, boolean loserBeatenByPlayer) {

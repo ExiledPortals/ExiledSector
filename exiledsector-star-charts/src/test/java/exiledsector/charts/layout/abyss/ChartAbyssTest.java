@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChartAbyssTest {
 
-    private static final AbyssPalette RED = new AbyssPalette("red", new Color(255, 0, 50), new Color(77, 0, 15), 1f);
-    private static final AbyssPalette AMBER = new AbyssPalette("amber", new Color(255, 123, 0), new Color(77, 37, 0), 0.5f);
+    private static final AbyssPalette RED = new AbyssPalette(new Color(255, 0, 50), new Color(77, 0, 15), 1f);
+    private static final AbyssPalette AMBER = new AbyssPalette(new Color(255, 123, 0), new Color(77, 37, 0), 0.5f);
 
     @Test
     void theLightLeansFromDeepSpaceAmbientTowardThePaletteColour() {
@@ -90,7 +90,7 @@ class ChartAbyssTest {
 
     @Test
     void paletteVignettesAreClampedToAFraction() {
-        assertEquals(1f, new AbyssPalette("bright", Color.RED, Color.BLACK, 3f).vignette());
-        assertEquals(0f, new AbyssPalette("dark", Color.RED, Color.BLACK, -1f).vignette());
+        assertEquals(1f, new AbyssPalette(Color.RED, Color.BLACK, 3f).vignette());
+        assertEquals(0f, new AbyssPalette(Color.RED, Color.BLACK, -1f).vignette());
     }
 }

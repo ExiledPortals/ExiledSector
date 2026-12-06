@@ -347,15 +347,6 @@ public final class HitMix {
         return new EmpOnlyResult(converted[EMP] * empMult, empMult, movedDamage);
     }
 
-    public static TypeShares shares(ShipAPI attacker, Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
-        Hit hit = resolve(attacker, param, target, damage, point, shieldHit);
-        return hit == null ? recorded(damage, target) : hit.shares();
-    }
-
-    public static TypeShares shares(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
-        return shares(CombatQueries.attackingShip(null, param), param, target, damage, point, shieldHit);
-    }
-
     public static TypeShares recorded(DamageAPI damage, CombatEntityAPI target) {
         if (damage == null) {
             return TypeShares.single(null);

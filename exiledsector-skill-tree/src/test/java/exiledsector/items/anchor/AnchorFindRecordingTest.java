@@ -13,7 +13,7 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
-import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.unlock.AnchorFinds;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.RelockedGates;
@@ -59,7 +59,7 @@ class AnchorFindRecordingTest {
         WormholeAnchorDefinitions.register(new JSONArray()
                 .put(anchorRow(NIGHTCROSS_ANCHOR, NIGHTCROSS, "nightcross_wormhole_1").put("drop_factions", "hegemony"))
                 .put(anchorRow(HEGEMONY_ANCHOR, "hegemony", "hegemony_2")));
-        NpcFactionVolumes.register(new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
+        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
     }
 
     private static JSONObject anchorRow(String id, String volume, String exitNode) throws Exception {

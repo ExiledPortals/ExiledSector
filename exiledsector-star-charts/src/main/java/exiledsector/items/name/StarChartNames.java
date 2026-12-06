@@ -25,8 +25,4 @@ public final class StarChartNames {
         }
         ItemNames.useTypeWords(ItemType.STAR_CHART, ItemNames.NameWords.parse(wordsJson, "in " + DATA_PATH));
     }
-
-    public static void clear() {
-        ItemNames.useTypeWords(ItemType.STAR_CHART, null);
-    }
 }

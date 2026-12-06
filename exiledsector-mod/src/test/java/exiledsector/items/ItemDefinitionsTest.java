@@ -1,11 +1,13 @@
 package exiledsector.items;
 
+import exiledsector.TestCsv;
 import exiledsector.items.hull.HullItem;
 import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.modifiers.ModifierSlot;
+import exiledsector.skills.skilleffect.EffectAliases;
 import org.json.JSONArray;
 import org.junit.jupiter.api.Test;
 
@@ -38,20 +40,20 @@ class ItemDefinitionsTest {
                 definition.prefixes().stream().map(PoolEntry::effectName).toList());
         assertEquals(PoolEntry.of(ModifierSlot.SUFFIX, "SHIELD_DAMAGE_TAKEN_MULT", -15f, -10f, 1f), definition.suffixes().get(0));
         assertEquals(6, definition.pool().size());
-        assertTrue(definition.isPrefix("FLUX_CAPACITY_MULT") && definition.isSuffix("HULL_MULT"));
-        assertFalse(definition.isPrefix("HULL_MULT") || definition.isSuffix("FLUX_CAPACITY_MULT"));
+        assertTrue(TestItems.isPrefix(definition, "FLUX_CAPACITY_MULT") && TestItems.isSuffix(definition, "HULL_MULT"));
+        assertFalse(TestItems.isPrefix(definition, "HULL_MULT") || TestItems.isSuffix(definition, "FLUX_CAPACITY_MULT"));
     }
 
     @Test
     void reversedRangesAndExplicitWeightsAreAccepted() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(row("x", "crew_quarters", "HULL_MULT:6:4:2.5")));
+        TestItemRows.register(new JSONArray().put(row("x", "crew_quarters", "HULL_MULT:6:4:2.5")));
 
         assertEquals(PoolEntry.of(ModifierSlot.PREFIX, "HULL_MULT", 4f, 6f, 2.5f), ItemDefinitions.get("x").pool().get(0));
     }
 
     @Test
     void badRowsAreSkippedWithoutLosingTheGoodOnes() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(row(MILITARY, MILITARY_SECTION, MILITARY_PREFIXES, MILITARY_SUFFIXES))
                 .put(row("unknown_kind", "drone", MILITARY_PREFIXES, MILITARY_SUFFIXES))
                 .put(row("unknown_effect", MILITARY_SECTION, "NOT_AN_EFFECT:1:2"))
@@ -70,7 +72,7 @@ class ItemDefinitionsTest {
 
     @Test
     void aSubroutineReadsItsKindFromItsRowAndRollsNoPrefixesOrSuffixes() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(subroutineRow("volume", SubroutineKind.MODSPEC_CACHE).put("prefixes", "HULL_MULT:4:6").put("suffixes", "ARMOR_PERCENT:6:9"))
                 .put(subroutineRow("bypass").put(SubroutineDefinitions.SUBROUTINE_KIND_COLUMN, " bypass ")), new JSONArray());
 
@@ -85,24 +87,24 @@ class ItemDefinitionsTest {
 
     @Test
     void anUnknownEffectIsDroppedFromThePoolWithoutLosingTheDefinition() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(row("x", "crew_quarters", "NOT_AN_EFFECT:1:2; HULL_MULT:4:6")));
+        TestItemRows.register(new JSONArray().put(row("x", "crew_quarters", "NOT_AN_EFFECT:1:2; HULL_MULT:4:6")));
 
         assertEquals(List.of(PoolEntry.of(ModifierSlot.PREFIX, "HULL_MULT", 4f, 6f, 1f)), ItemDefinitions.get("x").pool());
     }
 
     @Test
     void aRenamedEffectInAPoolResolvesToItsCurrentName() throws Exception {
-        exiledsector.skills.skilleffect.EffectAliases.register(new JSONArray()
-                .put(new org.json.JSONObject().put("alias", "OLD_HULL_MULT").put("effect", "HULL_MULT")));
+        TestCsv.load("alias", EffectAliases.dataPath(), new JSONArray()
+                .put(new org.json.JSONObject().put("alias", "OLD_HULL_MULT").put("effect", "HULL_MULT")), EffectAliases::load);
 
-        ItemDefinitions.register(new JSONArray().put(row("x", "crew_quarters", "OLD_HULL_MULT:4:6")));
+        TestItemRows.register(new JSONArray().put(row("x", "crew_quarters", "OLD_HULL_MULT:4:6")));
 
         assertEquals("HULL_MULT", ItemDefinitions.get("x").pool().get(0).effectName());
     }
 
     @Test
     void aBlankNameFallsBackToTheId() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(row("nameless", "crew_quarters", "HULL_MULT:4:6").put("name", "")));
+        TestItemRows.register(new JSONArray().put(row("nameless", "crew_quarters", "HULL_MULT:4:6").put("name", "")));
 
         assertEquals("nameless", ItemDefinitions.get("nameless").name());
     }
@@ -122,7 +124,7 @@ class ItemDefinitionsTest {
 
     @Test
     void aHullItemsKindFollowsItsDefinition() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(row("bridge_item", "bridge", "HULL_MULT:4:6")));
+        TestItemRows.register(new JSONArray().put(row("bridge_item", "bridge", "HULL_MULT:4:6")));
 
         assertEquals(ItemKind.BRIDGE, TestItems.withLines("a", "bridge_item", 1L, List.of()).kind());
         assertNull(TestItems.withLines("b", "not_loaded", 1L, List.of()).kind());
@@ -130,7 +132,7 @@ class ItemDefinitionsTest {
 
     @Test
     void aRowWithALegacyKindIsSkipped() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(row("old_team", "crew_quarters", "HULL_MULT:4:6").put("section", "team")));
+        TestItemRows.register(new JSONArray().put(row("old_team", "crew_quarters", "HULL_MULT:4:6").put("section", "team")));
 
         assertNull(ItemDefinitions.get("old_team"));
     }

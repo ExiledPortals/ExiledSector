@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.modifier.RolledLine;
@@ -19,6 +20,7 @@ import org.mockito.Mockito;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import exiledsector.skills.tags.TagWeights;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -37,7 +39,7 @@ class CraftingInhibitorTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row(HullItemRows.MILITARY, "bridge", HullItemRows.MILITARY_PREFIXES, HullItemRows.MILITARY_SUFFIXES))
                 .put(HullItemRows.row("relic_a", "reactor", "HULL_MULT:4:6; ARMOR_PERCENT:6:9").put("unique", "TRUE"))
                 .put(HullItemRows.row("relic_b", "crew_quarters", "FLUX_CAPACITY_MULT:4:6").put("unique", "TRUE")));
@@ -76,7 +78,7 @@ class CraftingInhibitorTest {
         List<RolledModifier> suffixes = side(item, ModifierSlot.SUFFIX);
 
         for (long seed = 0; seed < 20; seed++) {
-            ItemCrafting.reshape(item, new Random(seed), Set.of(ModifierSlot.SUFFIX));
+            ItemCrafting.reshape(item, new Random(seed), Set.of(ModifierSlot.SUFFIX), TagWeights.NONE);
             assertEquals(suffixes, side(item, ModifierSlot.SUFFIX));
         }
     }
@@ -112,7 +114,7 @@ class CraftingInhibitorTest {
         owns(CraftingInhibitor.PREFIX.itemId(), 1f);
 
         assertEquals(Set.of(CraftingInhibitor.PREFIX), ItemCrafting.inhibitorsSpentBy(Nanoswarm.TUNING, item, List.of(CraftingInhibitor.PREFIX)));
-        assertNotNull(ItemCrafting.use(Nanoswarm.TUNING, item, CraftingMaterials.cargoOnly(cargo), store, new Random(3L),
+        assertNotNull(ItemCrafting.use(Nanoswarm.TUNING, item, TestCraftingMaterials.cargoOnly(cargo), store, new Random(3L),
                 definition -> true, List.of(CraftingInhibitor.PREFIX)));
 
         verify(cargo).removeItems(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(CraftingInhibitor.PREFIX.itemId()), 1);
@@ -144,7 +146,7 @@ class CraftingInhibitorTest {
 
     @Test
     void aWardGuardingOnlyAFixedEffectIsNotSpent() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(HullItemRows.row("lean", "bridge", "HULL_MULT:4:6", "ARMOR_PERCENT:6:9")));
+        TestItemRows.register(new JSONArray().put(HullItemRows.row("lean", "bridge", "HULL_MULT:4:6", "ARMOR_PERCENT:6:9")));
         Item item = store.add(HullItemRows.data("lean", 1L, List.of(new RolledLine("HULL_MULT", 5f), new RolledLine("ARMOR_PERCENT", 7f)), null));
         ItemCrafting.makeImmutable(item, new Random(1L), Set.of(ModifierSlot.SUFFIX));
 
@@ -160,7 +162,7 @@ class CraftingInhibitorTest {
         owns(Nanoswarm.TUNING.itemId(), 1f);
         owns(CraftingInhibitor.SUFFIX.itemId(), 0f);
 
-        assertEquals(null, ItemCrafting.use(Nanoswarm.TUNING, item, CraftingMaterials.cargoOnly(cargo), store, new Random(3L),
+        assertEquals(null, ItemCrafting.use(Nanoswarm.TUNING, item, TestCraftingMaterials.cargoOnly(cargo), store, new Random(3L),
                 definition -> true, List.of(CraftingInhibitor.SUFFIX)));
         verify(cargo, never()).removeItems(Mockito.any(), Mockito.any(), anyFloat());
     }

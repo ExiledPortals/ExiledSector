@@ -66,10 +66,6 @@ public final class ScarMemory {
         return decode(encodedScars(memory));
     }
 
-    public static Map<String, Integer> runScars(MemoryAPI memory) {
-        return decode(encoded(memory, RUN_SCARS_KEY));
-    }
-
     public static Map<String, Integer> fleetScars(MemoryAPI memory) {
         return FLEET_SCARS.decoded(new FleetScarTexts(encodedScars(memory), encoded(memory, RUN_SCARS_KEY)));
     }

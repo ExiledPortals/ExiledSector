@@ -37,7 +37,8 @@ class AbyssDarknessRendererTest {
 
     private static List<Band> bands(AbyssalDepth abyssalDepth, float treeCenterX, float treeCenterY, float zoom) {
         AbyssDarknessRenderer renderer = new AbyssDarknessRenderer(abyssalDepth);
-        TreeViewport viewport = new TreeViewport(CANVAS_WIDTH / 2f - treeCenterX * zoom, CANVAS_HEIGHT / 2f + treeCenterY * zoom, zoom);
+        TreeViewport viewport = new TreeViewport(CANVAS_WIDTH / 2f - treeCenterX * zoom, CANVAS_HEIGHT / 2f + treeCenterY * zoom, zoom,
+                Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY);
         assertTrue(renderer.aimAt(viewport));
         List<Band> bands = new ArrayList<>();
         renderer.forEachBand(0f, 0f, CANVAS_WIDTH, CANVAS_HEIGHT, (vertexXs, vertexYs, vertexDarkness, vertexCount) ->

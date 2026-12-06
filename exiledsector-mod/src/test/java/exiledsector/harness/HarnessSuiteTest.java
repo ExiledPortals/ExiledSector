@@ -54,7 +54,7 @@ class HarnessSuiteTest {
 
     @Test
     void everyCaseRunsBetweenItsStartAndTeardownWithTheGroupSetupFirst() throws JSONException {
-        HarnessScenario scenario = HarnessScenario.parse(SUITE, SuiteCase.Filter.ALL, modId -> true);
+        HarnessScenario scenario = HarnessScenario.parse(SUITE, new SuiteCase.Filter(null, null, null, null), modId -> true);
 
         assertEquals(List.of("captureBaseline",
                 "case excavation_sites/open_shaft", "ignoreErrorsSoFar", "mark setup", "openChart seed 7", "expectNoErrors", "teardown excavation_sites/open_shaft",
@@ -85,7 +85,7 @@ class HarnessSuiteTest {
 
     @Test
     void aGroupNeedingAMissingModIsSkipped() throws JSONException {
-        HarnessScenario scenario = HarnessScenario.parse(SUITE, SuiteCase.Filter.ALL, modId -> !modId.equals("assortment_of_things"));
+        HarnessScenario scenario = HarnessScenario.parse(SUITE, new SuiteCase.Filter(null, null, null, null), modId -> !modId.equals("assortment_of_things"));
 
         assertFalse(names(scenario).contains("case abyssal_storm/base"));
         assertEquals(List.of("abyssal_storm/base: needs [assortment_of_things]"), scenario.skippedCases());

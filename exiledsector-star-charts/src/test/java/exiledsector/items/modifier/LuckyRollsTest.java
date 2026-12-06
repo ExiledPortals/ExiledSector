@@ -46,6 +46,10 @@ class LuckyRollsTest {
         return ItemData.rolled(ItemDefinitions.get(definitionId), seed, ItemRoll.withModifierCount(modifierCount));
     }
 
+    private static ItemData withLuckyModifier(ItemData item) {
+        return LuckyRolls.withLuck(item, new Luck(1, false, false, Luck.BASE_ROLLS), rolled -> false);
+    }
+
     private static float magnitude(ItemData item, int modifier) {
         return item.explicits().get(modifier).lines().get(0).magnitude();
     }
@@ -54,7 +58,7 @@ class LuckyRollsTest {
         float total = 0f;
         for (long seed = 0L; seed < DROPS; seed++) {
             ItemData item = dropped(definitionId, seed, 1);
-            total += magnitude(lucky ? LuckyRolls.withLuckyModifier(item) : item, 0);
+            total += magnitude(lucky ? withLuckyModifier(item) : item, 0);
         }
         return total / DROPS;
     }
@@ -63,7 +67,7 @@ class LuckyRollsTest {
     void aLuckyModifierKeepsTheBetterOfTwoRolls() {
         for (long seed = 0L; seed < 200L; seed++) {
             ItemData item = dropped(PLATE, seed, 1);
-            assertTrue(magnitude(LuckyRolls.withLuckyModifier(item), 0) >= magnitude(item, 0));
+            assertTrue(magnitude(withLuckyModifier(item), 0) >= magnitude(item, 0));
         }
         assertEquals(50.5f, averageRoll(PLATE, false), 3f);
         assertEquals(67f, averageRoll(PLATE, true), 3f);
@@ -73,7 +77,7 @@ class LuckyRollsTest {
     void aModifierWhereLessIsBetterKeepsTheLowerRoll() {
         for (long seed = 0L; seed < 200L; seed++) {
             ItemData item = dropped(EMITTER, seed, 1);
-            assertTrue(magnitude(LuckyRolls.withLuckyModifier(item), 0) <= magnitude(item, 0));
+            assertTrue(magnitude(withLuckyModifier(item), 0) <= magnitude(item, 0));
         }
         assertEquals(-67f, averageRoll(EMITTER, true), 3f);
     }
@@ -83,7 +87,7 @@ class LuckyRollsTest {
         int[] changedPerModifier = new int[2];
         for (long seed = 0L; seed < 200L; seed++) {
             ItemData item = dropped(HYBRID, seed, 2);
-            ItemData lucky = LuckyRolls.withLuckyModifier(item);
+            ItemData lucky = withLuckyModifier(item);
             int differing = 0;
             for (int modifier = 0; modifier < 2; modifier++) {
                 boolean changed = !item.explicits().get(modifier).equals(lucky.explicits().get(modifier));
@@ -100,10 +104,10 @@ class LuckyRollsTest {
     @Test
     void theRollIsTheSameForTheSameDropAndNeverStacks() {
         for (long seed = 0L; seed < 50L; seed++) {
-            ItemData lucky = LuckyRolls.withLuckyModifier(dropped(HYBRID, seed, 2));
+            ItemData lucky = withLuckyModifier(dropped(HYBRID, seed, 2));
 
-            assertEquals(lucky, LuckyRolls.withLuckyModifier(dropped(HYBRID, seed, 2)));
-            assertEquals(lucky, LuckyRolls.withLuckyModifier(lucky));
+            assertEquals(lucky, withLuckyModifier(dropped(HYBRID, seed, 2)));
+            assertEquals(lucky, withLuckyModifier(lucky));
         }
     }
 
@@ -112,7 +116,7 @@ class LuckyRollsTest {
         int changed = 0;
         for (long seed = 0L; seed < 50L; seed++) {
             ItemData item = dropped(RELIC, seed, 1);
-            changed += item.equals(LuckyRolls.withLuckyModifier(item)) ? 0 : 1;
+            changed += item.equals(withLuckyModifier(item)) ? 0 : 1;
         }
         assertTrue(changed > 0);
     }
@@ -122,8 +126,8 @@ class LuckyRollsTest {
         float total = 0f;
         for (long seed = 0L; seed < DROPS; seed++) {
             ItemData item = dropped(PLATE, seed, 1);
-            ItemData lucky = LuckyRolls.withLuck(item, new Luck(1, false, false, 4));
-            assertTrue(magnitude(lucky, 0) >= magnitude(LuckyRolls.withLuckyModifier(item), 0));
+            ItemData lucky = LuckyRolls.withLuck(item, new Luck(1, false, false, 4), rolled -> false);
+            assertTrue(magnitude(lucky, 0) >= magnitude(withLuckyModifier(item), 0));
             total += magnitude(lucky, 0);
         }
         assertEquals(80.2f, total / DROPS, 3f);
@@ -134,11 +138,11 @@ class LuckyRollsTest {
         int bothChanged = 0;
         for (long seed = 0L; seed < 200L; seed++) {
             ItemData item = dropped(HYBRID, seed, 2);
-            ItemData lucky = LuckyRolls.withLuck(item, new Luck(2, false, false, Luck.BASE_ROLLS));
+            ItemData lucky = LuckyRolls.withLuck(item, new Luck(2, false, false, Luck.BASE_ROLLS), rolled -> false);
             boolean prefixChanged = !item.explicits().get(0).equals(lucky.explicits().get(0));
             boolean suffixChanged = !item.explicits().get(1).equals(lucky.explicits().get(1));
             bothChanged += prefixChanged && suffixChanged ? 1 : 0;
-            assertEquals(lucky, LuckyRolls.withLuck(lucky, new Luck(2, false, false, Luck.BASE_ROLLS)));
+            assertEquals(lucky, LuckyRolls.withLuck(lucky, new Luck(2, false, false, Luck.BASE_ROLLS), rolled -> false));
         }
         assertTrue(bothChanged > 25, "both changed on " + bothChanged + " drops");
     }
@@ -149,7 +153,7 @@ class LuckyRollsTest {
         int bothChanged = 0;
         for (long seed = 0L; seed < 200L; seed++) {
             ItemData item = dropped(HYBRID, seed, 2);
-            ItemData lucky = LuckyRolls.withLuck(item, everyModifier);
+            ItemData lucky = LuckyRolls.withLuck(item, everyModifier, rolled -> false);
             assertTrue(magnitude(lucky, 0) >= magnitude(item, 0));
             assertTrue(magnitude(lucky, 1) <= magnitude(item, 1));
             bothChanged += !item.explicits().get(0).equals(lucky.explicits().get(0)) && !item.explicits().get(1).equals(lucky.explicits().get(1)) ? 1 : 0;
@@ -172,14 +176,14 @@ class LuckyRollsTest {
 
     @Test
     void luckyImplicitsKeepTheBetterRollOfEachImplicit() throws Exception {
-        ItemImplicits.register(new JSONArray().put(new JSONObject().put("section", "armor_plating").put("implicits", "ARMOR_PERCENT:1:100")));
+        TestImplicits.loadSections(new JSONArray().put(new JSONObject().put("section", "armor_plating").put("implicits", "ARMOR_PERCENT:1:100")));
         float plain = 0f;
         float lucky = 0f;
         for (long seed = 0L; seed < DROPS; seed++) {
             ItemData item = dropped(PLATE, seed, 1);
-            ItemData luckyItem = LuckyRolls.withLuck(item, new Luck(0, false, true, Luck.BASE_ROLLS));
+            ItemData luckyItem = LuckyRolls.withLuck(item, new Luck(0, false, true, Luck.BASE_ROLLS), rolled -> false);
             assertEquals(item.explicits(), luckyItem.explicits());
-            assertEquals(luckyItem, LuckyRolls.withLuck(luckyItem, new Luck(0, false, true, Luck.BASE_ROLLS)));
+            assertEquals(luckyItem, LuckyRolls.withLuck(luckyItem, new Luck(0, false, true, Luck.BASE_ROLLS), rolled -> false));
             plain += implicitMagnitude(item);
             lucky += implicitMagnitude(luckyItem);
         }
@@ -195,8 +199,8 @@ class LuckyRollsTest {
     void noLuckLeavesTheItemAsItIs() {
         ItemData plate = dropped(PLATE, 3L, 1);
 
-        assertSame(plate, LuckyRolls.withLuck(plate, Luck.NONE));
-        assertSame(plate, LuckyRolls.withLuck(plate, null));
+        assertSame(plate, LuckyRolls.withLuck(plate, Luck.NONE, rolled -> false));
+        assertSame(plate, LuckyRolls.withLuck(plate, null, rolled -> false));
         assertSame(plate, LuckyRolls.withLuckyModifiers(plate, null, 4));
     }
 
@@ -210,9 +214,9 @@ class LuckyRollsTest {
         ItemData overcharged = new ItemData(plate.definitionId(), plate.seed(), List.of(rolled.overchargedWith(rolled.lines())),
                 plate.frozenName(), plate.traits());
 
-        assertSame(fixed, LuckyRolls.withLuckyModifier(fixed));
-        assertSame(immutable, LuckyRolls.withLuckyModifier(immutable));
-        assertSame(overcharged, LuckyRolls.withLuckyModifier(overcharged));
-        assertNull(LuckyRolls.withLuckyModifier(null));
+        assertSame(fixed, withLuckyModifier(fixed));
+        assertSame(immutable, withLuckyModifier(immutable));
+        assertSame(overcharged, withLuckyModifier(overcharged));
+        assertNull(withLuckyModifier(null));
     }
 }

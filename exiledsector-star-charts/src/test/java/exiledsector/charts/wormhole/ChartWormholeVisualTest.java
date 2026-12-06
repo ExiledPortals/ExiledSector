@@ -1,6 +1,8 @@
 package exiledsector.charts.wormhole;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
+import com.fs.starfarer.api.SoundPlayerAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
@@ -21,7 +23,10 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -141,6 +146,13 @@ class ChartWormholeVisualTest {
         return ChartWormholeVisual.create(wormhole, false);
     }
 
+    private SoundPlayerAPI soundsAt(SectorEntityToken wormhole) {
+        SoundPlayerAPI sounds = mock(SoundPlayerAPI.class);
+        game.global().when(Global::getSoundPlayer).thenReturn(sounds);
+        when(wormhole.isInCurrentLocation()).thenReturn(true);
+        return sounds;
+    }
+
     private static CampaignFleetAPI fleetHeadingInto(SectorEntityToken wormhole) {
         CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
         when(fleet.getInteractionTarget()).thenReturn(wormhole);
@@ -162,11 +174,12 @@ class ChartWormholeVisualTest {
         ChartWormholeVisual visual = closedVisualOf(wormhole);
         List<CampaignFleetAPI> fleets = List.of(fleetHeadingInto(wormhole));
         when(system.getFleets()).thenReturn(fleets);
+        SoundPlayerAPI sounds = soundsAt(wormhole);
 
         visual.updateOpenState(wormhole);
         visual.updateOpenState(wormhole);
 
-        assertTrue(visual.isOpenOrOpening());
+        verify(sounds).playSound(eq(ChartWormholeVisual.OPEN_SOUND), anyFloat(), anyFloat(), any(), any());
         verify(system, times(1)).getFleets();
     }
 
@@ -178,10 +191,11 @@ class ChartWormholeVisualTest {
         CampaignFleetAPI playerFleet = fleetHeadingInto(wormhole);
         when(playerFleet.getContainingLocation()).thenReturn(system);
         when(sector.getPlayerFleet()).thenReturn(playerFleet);
+        SoundPlayerAPI sounds = soundsAt(wormhole);
 
         visual.updateOpenState(wormhole);
 
-        assertTrue(visual.isOpenOrOpening());
+        verify(sounds).playSound(eq(ChartWormholeVisual.OPEN_SOUND), anyFloat(), anyFloat(), any(), any());
         verify(system, never()).getFleets();
     }
 

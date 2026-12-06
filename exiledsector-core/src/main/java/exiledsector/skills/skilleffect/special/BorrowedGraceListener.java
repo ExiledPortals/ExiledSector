@@ -37,7 +37,7 @@ final class BorrowedGraceListener extends ShipCombatListener implements DamageLi
                     stat(MutableShipStatsAPI::getHullDamageTakenMult), stat(MutableShipStatsAPI::getShieldDamageTakenMult),
                     stat(MutableShipStatsAPI::getEmpDamageTakenMult)), -1f), StatMode.PERCENT, PERCENT_PER_STACK));
 
-    private final ExpiringStacks<Void> graceStacks = new ExpiringStacks<>(this::maxStacks, STACK_DURATION_SECONDS);
+    private final ExpiringStacks graceStacks = new ExpiringStacks(this::maxStacks, STACK_DURATION_SECONDS);
     private final ScaledBonus.Tracker graceBonus = GRACE_BONUS.tracker();
     private float graceClockSeconds;
     private float damageTowardNextStack;
@@ -49,10 +49,6 @@ final class BorrowedGraceListener extends ShipCombatListener implements DamageLi
     static StyledText describe(SkillEffect effect, float maxStacks, float damagePerStack) {
         return EffectText.msg(effect).arg("value", maxStacks).arg("damage", damagePerStack)
                 .arg("duration", STACK_DURATION_SECONDS).arg("percent", PERCENT_PER_STACK).styled();
-    }
-
-    int stacks() {
-        return graceStacks.size();
     }
 
     int maxStacks() {

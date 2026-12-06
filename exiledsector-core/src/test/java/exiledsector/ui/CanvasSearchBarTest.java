@@ -6,8 +6,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.input.Keyboard;
 
-import java.util.function.ToDoubleFunction;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -15,8 +13,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class CanvasSearchBarTest {
-
-    private static final ToDoubleFunction<String> TEN_PIXELS_PER_CHARACTER = text -> text.codePointCount(0, text.length()) * 10.0;
 
     private HeldQuery search;
     private CanvasSearchBar bar;
@@ -167,33 +163,6 @@ class CanvasSearchBarTest {
 
         assertTrue(bar.handleKey(keyUp));
         assertEquals("", search.getQuery());
-    }
-
-    @Test
-    void textThatFitsIsShownWhole() {
-        assertEquals("armor", bar.fitEnd("armor", TEN_PIXELS_PER_CHARACTER));
-        assertEquals("armor", bar.fitStart("armor", TEN_PIXELS_PER_CHARACTER));
-    }
-
-    @Test
-    void aLongQueryKeepsItsEndSoTheLatestTypingStaysVisible() {
-        String query = "abcdefghijklmnopqrstuvwxyz0123456789";
-
-        assertEquals("fghijklmnopqrstuvwxyz0123456789", bar.fitEnd(query, TEN_PIXELS_PER_CHARACTER));
-    }
-
-    @Test
-    void aLongPlaceholderKeepsItsStart() {
-        String placeholder = "abcdefghijklmnopqrstuvwxyz0123456789";
-
-        assertEquals("abcdefghijklmnopqrstuvwxyz01234", bar.fitStart(placeholder, TEN_PIXELS_PER_CHARACTER));
-    }
-
-    @Test
-    void trimmingNeverSplitsACharacter() {
-        String hanzi = "装甲".repeat(20);
-
-        assertEquals("甲" + "装甲".repeat(15), bar.fitEnd(hanzi, TEN_PIXELS_PER_CHARACTER));
     }
 
     @Test

@@ -26,7 +26,12 @@ class MasterSchematicRulesTest {
     @BeforeEach
     void setUp() {
         MasterSchematic.requiredWhen(HullUpgradesSetting::masterSchematicsRequired);
-        HullUpgradesSetting.setMasterSchematicsRequiredForTests(true);
+        requireMasterSchematics(true);
+    }
+
+    private void requireMasterSchematics(boolean required) {
+        game.luna().set(HullUpgradesSetting.MASTER_SCHEMATICS_FIELD_ID, required);
+        HullUpgradesSetting.reloadSettings();
     }
 
     private static ShipSkillData shipWithNodes(int nodeCount) {
@@ -41,7 +46,8 @@ class MasterSchematicRulesTest {
     void masterSchematicsAreOnlyRequiredWhileHullUpgradesAreOn() {
         assertTrue(MasterSchematic.required());
 
-        HullUpgradesSetting.setEnabledForTests(false);
+        game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, false);
+        HullUpgradesSetting.reloadSettings();
 
         assertFalse(MasterSchematic.required());
         assertTrue(MasterSchematic.treeOpen(new ShipSkillData()));
@@ -69,7 +75,7 @@ class MasterSchematicRulesTest {
         assertEquals(HullUpgradeRules.MasterSchematicBlock.NONE_IN_STORAGE, HullUpgradeRules.masterSchematicBlock(shipData, 0));
         assertFalse(HullUpgradeRules.applyMasterSchematic(shipData, store));
 
-        HullUpgradesSetting.setMasterSchematicsRequiredForTests(false);
+        requireMasterSchematics(false);
         store.addMasterSchematics(1);
         assertEquals(HullUpgradeRules.MasterSchematicBlock.NOT_REQUIRED, HullUpgradeRules.masterSchematicBlock(shipData, 1));
         assertFalse(HullUpgradeRules.applyMasterSchematic(shipData, store));
@@ -98,9 +104,9 @@ class MasterSchematicRulesTest {
         MasterSchematicActivation.sync(game.sector());
         assertEquals(1, ItemStore.get().masterSchematicCount());
 
-        HullUpgradesSetting.setMasterSchematicsRequiredForTests(false);
+        requireMasterSchematics(false);
         MasterSchematicActivation.sync(game.sector());
-        HullUpgradesSetting.setMasterSchematicsRequiredForTests(true);
+        requireMasterSchematics(true);
         MasterSchematicActivation.sync(game.sector());
 
         assertEquals(1, ItemStore.get().masterSchematicCount());

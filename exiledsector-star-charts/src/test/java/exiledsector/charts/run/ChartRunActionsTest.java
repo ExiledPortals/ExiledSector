@@ -78,9 +78,14 @@ class ChartRunActionsTest {
         FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing());
     }
 
+    private ChartRunActions.OpenResult openBesidePlayer(int entriesAllowed, long seed) {
+        Random random = new Random(seed);
+        return ChartRunActions.openBesidePlayer(sector, entriesAllowed, random, new ChartLayoutRequest(random.nextLong(), null));
+    }
+
     @Test
     void opensARunBesideThePlayerAndStoresOnlyItsIds() {
-        assertEquals(ChartRunActions.OpenResult.OPENED, ChartRunActions.openBesidePlayer(sector, 3, new Random(1)));
+        assertEquals(ChartRunActions.OpenResult.OPENED, openBesidePlayer(3, 1));
 
         ChartRun run = ChartRuns.currentOrNull();
         assertNotNull(run);
@@ -95,22 +100,22 @@ class ChartRunActionsTest {
 
     @Test
     void refusesWhileARunIsOpen() {
-        ChartRunActions.openBesidePlayer(sector, 1, new Random(1));
+        openBesidePlayer(1, 1);
 
-        assertEquals(ChartRunActions.OpenResult.RUN_EXISTS, ChartRunActions.openBesidePlayer(sector, 1, new Random(2)));
+        assertEquals(ChartRunActions.OpenResult.RUN_EXISTS, openBesidePlayer(1, 2));
         verify(sector, Mockito.times(1)).createStarSystem(anyString());
     }
 
     @Test
     void refusesMidJumpOrFromInsideASystem() {
         when(playerFleet.isInHyperspaceTransition()).thenReturn(true);
-        assertEquals(ChartRunActions.OpenResult.PLAYER_IN_TRANSITION, ChartRunActions.openBesidePlayer(sector, 1, new Random(1)));
+        assertEquals(ChartRunActions.OpenResult.PLAYER_IN_TRANSITION, openBesidePlayer(1, 1));
 
         when(playerFleet.isInHyperspaceTransition()).thenReturn(false);
         StarSystemAPI otherSystem = mock(StarSystemAPI.class);
         when(otherSystem.hasTag(ChartIds.SYSTEM_TAG)).thenReturn(true);
         when(playerFleet.getContainingLocation()).thenReturn(otherSystem);
-        assertEquals(ChartRunActions.OpenResult.PLAYER_IN_SYSTEM, ChartRunActions.openBesidePlayer(sector, 1, new Random(1)));
+        assertEquals(ChartRunActions.OpenResult.PLAYER_IN_SYSTEM, openBesidePlayer(1, 1));
 
         assertNull(ChartRuns.currentOrNull());
         verify(sector, never()).createStarSystem(anyString());
@@ -123,7 +128,7 @@ class ChartRunActionsTest {
         when(realSystem.addCustomEntity(anyString(), anyString(), anyString(), anyString())).thenReturn(outer);
         when(playerFleet.getContainingLocation()).thenReturn(realSystem);
 
-        ChartRunActions.openBesidePlayer(sector, 1, new Random(1));
+        openBesidePlayer(1, 1);
 
         assertEquals("corvus", ChartRuns.currentOrNull().originLocationId());
         when(sector.getStarSystem("corvus")).thenReturn(realSystem);
@@ -153,7 +158,7 @@ class ChartRunActionsTest {
     void aFailedOpenCleansUpAndLeavesNoRecord() {
         when(sector.createStarSystem(anyString())).thenThrow(new IllegalStateException("engine changed"));
 
-        assertEquals(ChartRunActions.OpenResult.FAILED, ChartRunActions.openBesidePlayer(sector, 1, new Random(1)));
+        assertEquals(ChartRunActions.OpenResult.FAILED, openBesidePlayer(1, 1));
         assertNull(ChartRuns.currentOrNull());
     }
 

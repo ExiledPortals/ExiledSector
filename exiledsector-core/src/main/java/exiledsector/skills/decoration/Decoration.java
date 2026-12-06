@@ -8,6 +8,4 @@ public abstract class Decoration extends SkillTreeObject {
     protected Decoration(String id, float x, float y, TreeTags tags) {
         super(id, x, y, tags);
     }
-
-    public abstract DecorationKind kind();
 }

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.skills.SkillTypeEffect;
@@ -54,9 +55,9 @@ class EmptyShellsTest {
         nearSmall = placed("near_small", "hull_small", -100f, 0f);
         secondNearSmall = placed("second_near_small", "hull_small", 0f, 100f);
         placed("far_notable", "hull_notable", 5000f, 0f);
-        ItemDefinitions.register(new JSONArray().put(ItemFixtures.subroutineRow(AXION, SubroutineKind.UNIQUE).put("unique", "true")
+        TestItemRows.register(new JSONArray().put(ItemFixtures.subroutineRow(AXION, SubroutineKind.UNIQUE).put("unique", "true")
                 .put("lines", "EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE:1:1").put("source", "faction:stargazer")));
-        UniqueSubroutineRadii.register(new JSONArray().put(new JSONObject().put("id", AXION).put(UniqueSubroutineRadii.RADIUS_COLUMN, "extra_large")));
+        socketTree.loadUniqueRadii(new JSONArray().put(new JSONObject().put("id", AXION).put(UniqueSubroutineRadii.RADIUS_COLUMN, "extra_large")));
         NodeGrantLinks.install();
     }
 

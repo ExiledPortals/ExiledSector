@@ -13,10 +13,6 @@ final class BreachLoot {
     private BreachLoot() {
     }
 
-    static ItemData warped(ItemData item) {
-        return warped(item, BreachRules.WARPED_CHANCE);
-    }
-
     static ItemData warped(ItemData item, float chance) {
         if (item == null) {
             return null;

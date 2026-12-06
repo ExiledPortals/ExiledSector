@@ -50,7 +50,7 @@ class ItemUnlockTest {
         player = mock(MutableCharacterStatsAPI.class);
         when(player.getLevel()).thenReturn(15);
         when(sector.getPlayerStats()).thenReturn(player);
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row("basic", "bridge", "HULL_MULT:4:6"))
                 .put(HullItemRows.row("open_unique", "crew_quarters", "HULL_MULT:4:6").put("unique", "true"))
                 .put(HullItemRows.row("vambrace", "bridge", "HULL_MULT:4:6").put("unique", "true").put("unlock", "found_onslaught_mk1"))
@@ -58,6 +58,11 @@ class ItemUnlockTest {
                 .put(HullItemRows.row("circuit", "bridge", "HULL_MULT:4:6").put("unique", "true").put("unlock", "found_planetkiller"))
                 .put(HullItemRows.row("survivor", "bridge", "HULL_MULT:4:6").put("unique", "true").put("unlock", "defeated_ziggurat"))
                 .put(HullItemRows.row("mystery", "bridge", "HULL_MULT:4:6").put("unique", "true").put("unlock", "found_something_else")));
+    }
+
+    private void unlockHullItemsAtLevel(int level) {
+        game.luna().set(HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID, level);
+        HullUpgradesSetting.UNLOCK_LEVEL.reload();
     }
 
     private boolean canDrop(String id) {
@@ -69,29 +74,31 @@ class ItemUnlockTest {
         assertFalse(HullUpgradesSetting.hullItemDropsOpen(14));
         assertTrue(HullUpgradesSetting.hullItemDropsOpen(15));
 
-        HullUpgradesSetting.setEnabledForTests(false);
+        game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, false);
+        HullUpgradesSetting.SWITCH.reload();
         assertFalse(HullUpgradesSetting.hullItemDropsOpen(50));
     }
 
     @Test
     void theHullUpgradesLevelSettingMovesTheSectionGate() {
-        HullUpgradesSetting.setUnlockLevelForTests(5);
+        unlockHullItemsAtLevel(5);
         assertFalse(HullUpgradesSetting.hullItemDropsOpen(4));
         assertTrue(HullUpgradesSetting.hullItemDropsOpen(5));
     }
 
     @Test
     void uniqueHullItemsFollowTheHullUpgradesLevelAndUniqueSubroutinesTheirOwn() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row("open_unique", "crew_quarters", "HULL_MULT:4:6").put("unique", "true"))
                 .put(ItemFixtures.subroutineRow("unique_subroutine", SubroutineKind.UNIQUE).put("unique", "true")));
         when(player.getLevel()).thenReturn(5);
-        HullUpgradesSetting.setUnlockLevelForTests(5);
+        unlockHullItemsAtLevel(5);
         assertTrue(canDrop("open_unique"));
         assertFalse(canDrop("unique_subroutine"));
 
-        UniqueSubroutinesSetting.setUnlockLevelForTests(5);
-        HullUpgradesSetting.setUnlockLevelForTests(15);
+        game.luna().set(UniqueSubroutinesSetting.UNLOCK_LEVEL_FIELD_ID, 5);
+        UniqueSubroutinesSetting.reloadSettings();
+        unlockHullItemsAtLevel(15);
         assertTrue(canDrop("unique_subroutine"));
         assertFalse(canDrop("open_unique"));
     }
@@ -205,7 +212,7 @@ class ItemUnlockTest {
 
     @Test
     void clearingAStarChartTierUnlocksUniquesThatAskForItAndStaysLatched() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row("basic", "bridge", "HULL_MULT:4:6"))
                 .put(HullItemRows.row("charted", "bridge", "HULL_MULT:4:6").put("unique", "true").put("unlock", "cleared_chart_tier_4")));
         ItemDefinition charted = ItemDefinitions.get("charted");

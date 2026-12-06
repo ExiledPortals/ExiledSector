@@ -99,10 +99,6 @@ public enum Aura {
         return reservation == Reservation.RESERVES;
     }
 
-    public String id() {
-        return id;
-    }
-
     public List<SkillEffect> mainEffects() {
         return mainEffects;
     }

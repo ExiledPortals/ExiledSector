@@ -21,11 +21,6 @@ public class RingBelt extends Decoration {
         this.rotation = shape.rotation();
     }
 
-    @Override
-    public DecorationKind kind() {
-        return DecorationKind.RING_BELT;
-    }
-
     public float getInnerRadius() {
         return innerRadius;
     }

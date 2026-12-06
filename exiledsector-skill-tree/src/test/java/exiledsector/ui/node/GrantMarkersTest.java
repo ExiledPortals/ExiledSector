@@ -93,7 +93,7 @@ class GrantMarkersTest {
 
     private NodeAllocator.Snapshot snapshotOf(ShipSkillData data) {
         NodeEligibility.Context eligibility = NodeEligibility.Context.of(data,
-                ShipFactsFixture.of(HullSize.CRUISER, ShieldType.FRONT).build(), null);
+                ShipFactsFixture.of(HullSize.CRUISER, ShieldType.FRONT).build(), null, null);
         AllocationCheck gate = new AllocationCheck(data, topology, "root", new AllocationCheck.Budget(100, 1, 100), eligibility);
         return new NodeAllocator.Snapshot(data, null, 0, Set.of(), Set.of(), gate, null);
     }

@@ -25,10 +25,6 @@ public final class NpcItems {
         return ItemCodec.npc(definitionId, seed);
     }
 
-    public static String id(ItemData itemData) {
-        return ItemCodec.npc(itemData);
-    }
-
     public static boolean isNpcId(String itemId) {
         return ItemCodec.isNpc(itemId);
     }

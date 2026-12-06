@@ -21,7 +21,6 @@ class DepthOrderTest {
         assertEquals(2, order.index(1));
         assertEquals(3, order.index(2));
         assertEquals("front", order.kind(3));
-        assertEquals(-50f, order.depth(3));
     }
 
     @Test

@@ -110,10 +110,6 @@ public final class ConvoyState {
         exitToken = exit;
     }
 
-    SectorEntityToken entryToken() {
-        return entryToken;
-    }
-
     SectorEntityToken exitToken() {
         return exitToken;
     }
@@ -170,10 +166,6 @@ public final class ConvoyState {
 
     void setPhase(Phase phase) {
         this.phase = phase;
-    }
-
-    public boolean departed() {
-        return phase != Phase.WAITING;
     }
 
     public boolean isHostile() {

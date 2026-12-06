@@ -19,7 +19,7 @@ class AtlasTerritoryTransferTest {
 
     private static AtlasGenerator generator(AtlasState state) {
         AtlasRules rules = TestAtlasRules.over(TestAtlasRules.region(AtlasRegion.NORMAL, 5f)).factionWeights(Map.of("pirates", 1f, "hegemony", 1f)).build();
-        return new AtlasGenerator(SEED, rules, AtlasUnlocks.NONE, state);
+        return new AtlasGenerator(SEED, rules, TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
     }
 
     private record Border(AtlasCell hegemonyCentre, AtlasCell borderCell, AtlasCell pirateCentre, AtlasCell beyondCell) {

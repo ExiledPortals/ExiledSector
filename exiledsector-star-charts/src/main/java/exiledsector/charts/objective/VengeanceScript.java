@@ -97,10 +97,6 @@ public final class VengeanceScript implements EveryFrameScript {
         return daysMustering >= MOST_MUSTER_DAYS || gathered >= Math.ceil(avengers * GATHERED_SHARE);
     }
 
-    boolean isStriking() {
-        return striking;
-    }
-
     private List<CampaignFleetAPI> avengers() {
         List<CampaignFleetAPI> avengers = new ArrayList<>();
         for (CampaignFleetAPI fleet : location.getFleets()) {

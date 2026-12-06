@@ -67,10 +67,6 @@ public final class Catalogue {
         return stringsByKey.containsKey(key);
     }
 
-    public String raw(String key) {
-        return stringsByKey.get(key);
-    }
-
     public int size() {
         return stringsByKey.size();
     }

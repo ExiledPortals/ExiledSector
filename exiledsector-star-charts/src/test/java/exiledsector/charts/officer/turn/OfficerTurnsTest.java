@@ -5,7 +5,7 @@ import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasRegion;
 import exiledsector.charts.atlas.AtlasRules;
 import exiledsector.charts.atlas.AtlasState;
-import exiledsector.charts.atlas.AtlasUnlocks;
+import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.TerritoryContext;
 import exiledsector.charts.atlas.TestAtlasRules;
 import exiledsector.charts.atlas.TestTerritories;
@@ -21,7 +21,6 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -31,7 +30,7 @@ class OfficerTurnsTest {
 
     private static AtlasGenerator generator(AtlasState state) {
         AtlasRules rules = TestAtlasRules.over(TestAtlasRules.region(AtlasRegion.NORMAL, 5f)).factionWeights(Map.of("pirates", 1f, "hegemony", 1f)).build();
-        return new AtlasGenerator(SEED, rules, AtlasUnlocks.NONE, state);
+        return new AtlasGenerator(SEED, rules, TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
     }
 
     @Test
@@ -41,10 +40,10 @@ class OfficerTurnsTest {
         int killsPerTurn = OfficerTurnTables.rules().otherBossKillsPerTurn();
 
         for (int kill = 1; kill < killsPerTurn; kill++) {
-            assertNull(OfficerTurns.bossKilled(generator, state, null, TerritoryContext.NONE));
+            assertNull(OfficerTurns.bossKilled(generator, state, null, TestTerritories.NO_CONTEXT));
             assertEquals(kill, state.otherBossKills());
         }
-        TurnResult result = OfficerTurns.bossKilled(generator, state, null, TerritoryContext.NONE);
+        TurnResult result = OfficerTurns.bossKilled(generator, state, null, TestTerritories.NO_CONTEXT);
 
         assertNotNull(result);
         assertEquals(TurnCause.bossKills(), result.cause());
@@ -62,7 +61,7 @@ class OfficerTurnsTest {
         int recordId = TestTerritories.establish(state, new AtlasCell(4, 0), "pirates").recordId();
         state.addOtherBossKill();
 
-        TurnResult result = OfficerTurns.bossKilled(generator, state, recordId, TerritoryContext.NONE);
+        TurnResult result = OfficerTurns.bossKilled(generator, state, recordId, TestTerritories.NO_CONTEXT);
 
         assertEquals(TurnCause.officerDefeated(recordId), result.cause());
         assertEquals(0, state.otherBossKills());
@@ -75,7 +74,7 @@ class OfficerTurnsTest {
     void anUnknownOfficerCountsAsAnotherBossKill() {
         AtlasState state = new AtlasState(SEED);
 
-        assertNull(OfficerTurns.bossKilled(generator(state), state, 42, TerritoryContext.NONE));
+        assertNull(OfficerTurns.bossKilled(generator(state), state, 42, TestTerritories.NO_CONTEXT));
         assertEquals(1, state.otherBossKills());
     }
 
@@ -105,13 +104,13 @@ class OfficerTurnsTest {
         OfficerTurns.addListener(failing);
         OfficerTurns.addListener(recorder);
         try {
-            TurnResult result = OfficerTurns.take(generator, state, TurnCause.forced(), TerritoryContext.NONE);
+            TurnResult result = OfficerTurns.take(generator, state, TurnCause.forced(), TestTerritories.NO_CONTEXT);
             assertEquals(List.of(result), heard);
         } finally {
             OfficerTurns.removeListener(failing);
             OfficerTurns.removeListener(recorder);
         }
-        OfficerTurns.take(generator, state, TurnCause.forced(), TerritoryContext.NONE);
+        OfficerTurns.take(generator, state, TurnCause.forced(), TestTerritories.NO_CONTEXT);
         assertEquals(1, heard.size());
     }
 
@@ -129,17 +128,12 @@ class OfficerTurnsTest {
         assertEquals(predecessor.rankId(), successor.rankId());
         assertTrue(result.replacements().contains(new TurnResult.Replacement(predecessor.recordId(), successor.recordId())));
         assertEquals(predecessor, result.fallen().get(predecessor.recordId()));
-        assertNull(result.standingChange(predecessor.recordId()).after());
-        assertNull(result.standingChange(successor.recordId()).before());
+        assertNull(standingChange(result, predecessor.recordId()).after());
+        assertNull(standingChange(result, successor.recordId()).before());
         assertEquals(result, OfficerTurns.lastTurn(state));
     }
 
-    @Test
-    void aMissingResolverSetFallsBackToTheAbstractRoll() {
-        OfficerTurns.useResolvers(IntentResolvers.ABSTRACT.with(IntentKind.PUSH, contest -> true));
-        assertNotSame(IntentResolvers.ABSTRACT.forKind(IntentKind.PUSH), OfficerTurns.resolvers().forKind(IntentKind.PUSH));
-
-        OfficerTurns.useResolvers(null);
-        assertEquals(IntentResolvers.ABSTRACT, OfficerTurns.resolvers());
+    private static TurnResult.StandingChange standingChange(TurnResult result, int recordId) {
+        return result.standingChanges().stream().filter(change -> change.recordId() == recordId).findFirst().orElse(null);
     }
 }

@@ -9,9 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -28,13 +26,12 @@ class FluxBoosterListenerTest {
 
         when(flux.getFluxLevel()).thenReturn(0.8f);
         listener.advance(0.1f);
-        assertFalse(listener.boosting());
+        assertNull(stats.getMaxSpeed().getPercentStatMod(modId));
 
         when(flux.isVenting()).thenReturn(true);
         when(flux.getCurrFlux()).thenReturn(500f);
         when(flux.getFluxLevel()).thenReturn(0.5f);
         listener.advance(0.1f);
-        assertTrue(listener.boosting());
         assertEquals(81f, stats.getMaxSpeed().getPercentStatMod(modId).getValue(), 1e-4f);
         assertEquals(81f, stats.getMaxTurnRate().getPercentStatMod(modId).getValue(), 1e-4f);
         assertEquals(161f, stats.getAcceleration().getPercentStatMod(modId).getValue(), 1e-4f);
@@ -42,7 +39,6 @@ class FluxBoosterListenerTest {
 
         listener.advance(3f);
         listener.advance(0.1f);
-        assertFalse(listener.boosting());
         assertNull(stats.getMaxSpeed().getPercentStatMod(modId));
     }
 }

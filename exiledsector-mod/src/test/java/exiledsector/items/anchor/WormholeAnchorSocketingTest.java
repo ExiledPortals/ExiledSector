@@ -4,6 +4,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.data.CsvRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
+import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
 import exiledsector.items.drop.FactionFleetDrops;
@@ -15,7 +16,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.layout.SkillNodeDecoration;
-import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
@@ -30,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -52,6 +54,15 @@ class WormholeAnchorSocketingTest {
     private SkillNode socket;
     private SkillNode secondSocket;
 
+    private static float chance(FactionFleetDrops.Source source, Map<String, Float> defeatedDeploymentPointsByFaction) {
+        return FactionFleetDrops.chance(source, defeatedDeploymentPointsByFaction, defeatedDeploymentPointsByFaction);
+    }
+
+    private static List<ItemData> roll(Map<String, Float> defeatedDeploymentPointsByFaction, Random random, Predicate<ItemDefinition> allowed) {
+        return FactionFleetDrops.roll(defeatedDeploymentPointsByFaction, defeatedDeploymentPointsByFaction, defeatedDeploymentPointsByFaction,
+                random, allowed);
+    }
+
     @BeforeEach
     void setUp() throws Exception {
         game.memory().set(JanusDevice.FLAG, true);
@@ -59,7 +70,7 @@ class WormholeAnchorSocketingTest {
 
         SkillType exitType = new SkillType.Builder("wormhole_exit", "Wormhole Exit", "", SkillTier.WORMHOLE_EXIT).build();
         SkillType sectionKind = new SkillType.Builder("socket", "Socket", "", SkillTier.SOCKET).build();
-        root = new SkillNode("root", new SkillType.Builder("root_type", "Root", "", SkillTier.ROOT).build(), List.of(), 0f, 0f);
+        root = new SkillNode("root", new SkillType.Builder("root_type", "Root", "", SkillTier.ROOT).build(), List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of());
         socket = new SkillNode("socket", sectionKind, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
         secondSocket = new SkillNode("socket_b", sectionKind, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
         for (SkillNode node : List.of(root, socket, secondSocket,
@@ -73,7 +84,7 @@ class WormholeAnchorSocketingTest {
                         .put("drop_factions", "rat_abyssals;rat_abyssals_deep").put("drop_chance", "0.1"))
                 .put(AnchorRows.row(KESTEVEN_ANCHOR, "kesteven", "kesteven_wormhole1").put("drop_factions", "kesteven")
                         .put("drop_chance", "0.2")));
-        NpcFactionVolumes.register(new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
+        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
         AnchorLinks.install(new AnchorLinks.ExitLookup() {
             @Override
             public String exitNodeId(String socketedItemId) {
@@ -158,13 +169,20 @@ class WormholeAnchorSocketingTest {
 
     @Test
     void aSecondAnchorForAVolumeIsRefusedButSwappingInTheSameSocketIsNot() {
-        Map<String, String> volumeByItemId = Map.of("socketable_1", "hegemony", "socketable_2", "abyss");
-        Map<String, String> socketed = new LinkedHashMap<>(Map.of("socket", "socketable_1", "socket_b", "socketable_2"));
+        WormholeAnchor hegemony = stored(HEGEMONY_ANCHOR);
+        WormholeAnchor abyss = stored(ABYSS_ANCHOR);
+        WormholeAnchor secondHegemony = stored(HEGEMONY_ANCHOR);
+        WormholeAnchor kesteven = stored(KESTEVEN_ANCHOR);
+        Map<String, String> socketed = new LinkedHashMap<>(Map.of("socket", hegemony.id(), "socket_b", abyss.id()));
 
-        assertTrue(WormholeAnchorSocketLimits.volumeTaken("hegemony", "socketable_9", "socket_c", socketed, volumeByItemId::get));
-        assertFalse(WormholeAnchorSocketLimits.volumeTaken("hegemony", "socketable_9", "socket", socketed, volumeByItemId::get));
-        assertFalse(WormholeAnchorSocketLimits.volumeTaken("hegemony", "socketable_1", "socket_c", socketed, volumeByItemId::get));
-        assertFalse(WormholeAnchorSocketLimits.volumeTaken("pirate", "socketable_9", "socket_c", socketed, volumeByItemId::get));
+        assertFalse(WormholeAnchorSocketLimits.refusal(secondHegemony, "socket_c", socketed).allowed());
+        assertTrue(WormholeAnchorSocketLimits.refusal(secondHegemony, "socket", socketed).allowed());
+        assertTrue(WormholeAnchorSocketLimits.refusal(hegemony, "socket_c", socketed).allowed());
+        assertTrue(WormholeAnchorSocketLimits.refusal(kesteven, "socket_c", socketed).allowed());
+    }
+
+    private static WormholeAnchor stored(String definitionId) {
+        return (WormholeAnchor) ItemStore.get().add(ItemDefinitions.get(definitionId), 5L);
     }
 
     @Test
@@ -195,18 +213,18 @@ class WormholeAnchorSocketingTest {
         FactionFleetDrops.Source hegemony = FactionFleetDrops.source(HEGEMONY_ANCHOR);
         FactionFleetDrops.Source abyss = FactionFleetDrops.source(ABYSS_ANCHOR);
 
-        assertEquals(0.025f, FactionFleetDrops.chance(hegemony, Map.of("hegemony", 5f)), 1e-6f);
-        assertEquals(FactionFleetDrops.MAX_CHANCE_PER_BATTLE, FactionFleetDrops.chance(hegemony, Map.of("hegemony", 900f)), 1e-6f);
-        assertEquals(0f, FactionFleetDrops.chance(hegemony, Map.of("tritachyon", 500f)), 1e-6f);
-        assertEquals(0f, FactionFleetDrops.chance(hegemony, Map.of("hegemony", 0f)), 1e-6f);
-        assertEquals(0.15f, FactionFleetDrops.chance(abyss, Map.of("rat_abyssals", 100f, "rat_abyssals_deep", 50f)), 1e-6f);
+        assertEquals(0.025f, chance(hegemony, Map.of("hegemony", 5f)), 1e-6f);
+        assertEquals(FactionFleetDrops.MAX_CHANCE_PER_BATTLE, chance(hegemony, Map.of("hegemony", 900f)), 1e-6f);
+        assertEquals(0f, chance(hegemony, Map.of("tritachyon", 500f)), 1e-6f);
+        assertEquals(0f, chance(hegemony, Map.of("hegemony", 0f)), 1e-6f);
+        assertEquals(0.15f, chance(abyss, Map.of("rat_abyssals", 100f, "rat_abyssals_deep", 50f)), 1e-6f);
     }
 
     @Test
     void anAnchorChanceIsCappedPerBattle() {
-        FactionFleetDrops.Source generous = FactionFleetDrops.Source.forVolume("hegemony", Set.of(), 3f);
+        FactionFleetDrops.Source generous = FactionFleetDrops.Source.forVolume("hegemony", Set.of(), 3f, false);
 
-        assertEquals(FactionFleetDrops.MAX_CHANCE_PER_BATTLE, FactionFleetDrops.chance(generous, Map.of("hegemony", 100f)), 1e-6f);
+        assertEquals(FactionFleetDrops.MAX_CHANCE_PER_BATTLE, chance(generous, Map.of("hegemony", 100f)), 1e-6f);
     }
 
     @Test
@@ -228,7 +246,7 @@ class WormholeAnchorSocketingTest {
         int kestevenDrops = 0;
         int hegemonyDrops = 0;
         for (int trial = 0; trial < 200; trial++) {
-            for (ItemData dropped : FactionFleetDrops.roll(Map.of("kesteven", 10000f, "hegemony", 10000f), random, FactionFleetDrops::available)) {
+            for (ItemData dropped : roll(Map.of("kesteven", 10000f, "hegemony", 10000f), random, FactionFleetDrops::available)) {
                 if (KESTEVEN_ANCHOR.equals(dropped.definitionId())) {
                     kestevenDrops++;
                 } else if (HEGEMONY_ANCHOR.equals(dropped.definitionId())) {
@@ -239,7 +257,7 @@ class WormholeAnchorSocketingTest {
 
         assertEquals(0, kestevenDrops);
         assertTrue(hegemonyDrops > 50 && hegemonyDrops < 150, String.valueOf(hegemonyDrops));
-        assertEquals(Set.of(), Set.copyOf(FactionFleetDrops.roll(Map.of(), random, definition -> true)));
+        assertEquals(Set.of(), Set.copyOf(roll(Map.of(), random, definition -> true)));
     }
     @Test
     void eachFactionThatLostAShipRollsItsOwnAnchorAndOneThatLostNothingRollsNone() {
@@ -248,7 +266,7 @@ class WormholeAnchorSocketingTest {
         int abyssDrops = 0;
         int trials = 2000;
         for (int trial = 0; trial < trials; trial++) {
-            for (ItemData dropped : FactionFleetDrops.roll(Map.of("hegemony", 20f, "rat_abyssals", 300f, "kesteven", 0f), random,
+            for (ItemData dropped : roll(Map.of("hegemony", 20f, "rat_abyssals", 300f, "kesteven", 0f), random,
                     definition -> true)) {
                 hegemonyDrops += HEGEMONY_ANCHOR.equals(dropped.definitionId()) ? 1 : 0;
                 abyssDrops += ABYSS_ANCHOR.equals(dropped.definitionId()) ? 1 : 0;
@@ -268,9 +286,9 @@ class WormholeAnchorSocketingTest {
         int hegemonyStock = 0;
         int trials = 4000;
         for (int trial = 0; trial < trials; trial++) {
-            hegemonyStock += WormholeAnchorDefinitions.rollMarketStock("hegemony", random).size();
-            assertTrue(WormholeAnchorDefinitions.rollMarketStock("tritachyon", random).isEmpty());
-            assertTrue(WormholeAnchorDefinitions.rollMarketStock("rat_abyssals", random).isEmpty());
+            hegemonyStock += WormholeAnchorDefinitions.rollMarketStock("hegemony", 1f, random).size();
+            assertTrue(WormholeAnchorDefinitions.rollMarketStock("tritachyon", 1f, random).isEmpty());
+            assertTrue(WormholeAnchorDefinitions.rollMarketStock("rat_abyssals", 1f, random).isEmpty());
         }
 
         assertEquals(0.25, hegemonyStock / (double) trials, 0.03);

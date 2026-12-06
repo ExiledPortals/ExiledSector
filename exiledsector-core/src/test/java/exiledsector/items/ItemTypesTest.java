@@ -17,26 +17,18 @@ class ItemTypesTest {
 
     @Test
     void aSwitchedOffTypeIsUnavailableButStillTakesCraftingItemsAndKeepsItsItemsUnresolved() {
-        ItemTypeSupport registered = ItemTypes.of(ItemType.STAR_CHART);
-        ItemTypes.unregister(ItemType.STAR_CHART);
-        try {
-            ItemTypeSupport support = ItemTypes.supportOf(ItemType.STAR_CHART);
+        ItemTypeSupport support = ItemTypes.supportOf(ItemType.STAR_CHART);
 
-            assertNull(ItemTypes.of(ItemType.STAR_CHART));
-            assertSame(support, ItemTypes.supportOf(ItemType.STAR_CHART));
-            assertSame(ItemType.STAR_CHART, support.type());
-            assertFalse(support.available(null));
-            assertTrue(ItemTypes.takesCraftingItem(ItemType.STAR_CHART));
-            assertFalse(ItemTypes.tiered(ItemType.STAR_CHART));
-            assertEquals(ItemTraits.LOWEST_TIER, ItemTypes.lowestTier(ItemType.STAR_CHART, "chart"));
-            assertEquals(AffixLayout.DEFAULT_LIMITS, AffixLayout.limits(ItemType.STAR_CHART));
-            assertEquals(AffixLayout.DEFAULT_LIMITS, AffixLayout.dropLimits(ItemType.STAR_CHART));
-            assertInstanceOf(UnresolvedItem.class, support.create("item", "chart", 7L, List.of()));
-        } finally {
-            if (registered != null) {
-                ItemTypes.register(registered);
-            }
-        }
+        assertNull(ItemTypes.of(ItemType.STAR_CHART));
+        assertSame(support, ItemTypes.supportOf(ItemType.STAR_CHART));
+        assertSame(ItemType.STAR_CHART, support.type());
+        assertFalse(support.available(null));
+        assertTrue(ItemTypes.takesCraftingItem(ItemType.STAR_CHART));
+        assertFalse(ItemTypes.tiered(ItemType.STAR_CHART));
+        assertEquals(ItemTraits.LOWEST_TIER, ItemTypes.lowestTier(ItemType.STAR_CHART, "chart"));
+        assertEquals(AffixLayout.DEFAULT_LIMITS, AffixLayout.limits(ItemType.STAR_CHART));
+        assertEquals(AffixLayout.DEFAULT_LIMITS, AffixLayout.dropLimits(ItemType.STAR_CHART));
+        assertInstanceOf(UnresolvedItem.class, support.create("item", "chart", 7L, List.of()));
     }
 
     @Test

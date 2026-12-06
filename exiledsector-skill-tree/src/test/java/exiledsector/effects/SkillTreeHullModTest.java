@@ -88,6 +88,10 @@ class SkillTreeHullModTest {
         return node;
     }
 
+    private static void removeConflictsOnShipA(ShipVariantAPI variant) {
+        HullModConflictResolver.removeConflicts(AllocatedNode.of(ShipSkillDataManager.get("ship-a")), variant);
+    }
+
     private static SkillType typeWithEffects(String id, SkillTier tier, SkillTypeEffect... effects) {
         return TestTrees.type(id, tier).effects(List.of(effects)).build();
     }
@@ -240,7 +244,7 @@ class SkillTreeHullModTest {
         allocateOnShipA(TestTrees.node("hull_1", exclusiveType("hull", "armoredcladding")));
         ShipVariantAPI variant = TestVariant.variant().permaMods("armoredcladding").build();
 
-        HullModConflictResolver.removeConflicts(memberWithId("ship-a"), variant);
+        removeConflictsOnShipA(variant);
 
         verify(variant, never()).addMod("exiledSector_conflictWarning");
         assertNull(SkillConflictWarnings.get(variant));
@@ -249,26 +253,25 @@ class SkillTreeHullModTest {
     @Test
     void theWarningStaysAfterTheConflictIsResolvedUntilThePlayerRemovesIt() {
         SkillNode frontNode = allocateOnShipA(TestTrees.node("shield_conversion_front_1", exclusiveType("frontemitter", "adaptiveshields")));
-        FleetMemberAPI member = memberWithId("ship-a");
         ShipSkillData data = ShipSkillDataManager.get("ship-a");
         ShipVariantAPI variant = TestVariant.variant().mods("adaptiveshields").build();
         game.settings();
 
-        HullModConflictResolver.removeConflicts(member, variant);
+        removeConflictsOnShipA(variant);
         verify(variant).addMod("exiledSector_conflictWarning");
 
         ShipTrees.deallocate(data, frontNode);
         assertFalse(variant.hasHullMod("adaptiveshields"));
         assertTrue(variant.hasHullMod("exiledSector_conflictWarning"));
 
-        HullModConflictResolver.removeConflicts(member, variant);
+        removeConflictsOnShipA(variant);
 
         verify(variant, never()).removeMod("exiledSector_conflictWarning");
         assertEquals("adaptiveshields", SkillConflictWarnings.get(variant).removedHullModId());
 
         when(variant.hasHullMod("exiledSector_conflictWarning")).thenReturn(false);
 
-        HullModConflictResolver.removeConflicts(member, variant);
+        removeConflictsOnShipA(variant);
 
         assertNull(SkillConflictWarnings.get(variant));
     }
@@ -350,7 +353,7 @@ class SkillTreeHullModTest {
         game.hullMod("nskr_volatile");
         ShipVariantAPI variant = variantWhereAModTriedToStripThePhantomFor("nskr_volatile");
 
-        HullModConflictResolver.removeConflicts(memberWithId("ship-a"), variant);
+        removeConflictsOnShipA(variant);
 
         verify(variant).removeMod("ML_incompatibleHullmodWarning");
         verify(variant).removeMod("nskr_volatile");
@@ -366,7 +369,7 @@ class SkillTreeHullModTest {
         ShipVariantAPI variant = variantWhereAModTriedToStripThePhantomFor("nskr_volatile");
         when(variant.getPermaMods()).thenReturn(new LinkedHashSet<>(List.of("safetyoverrides", "nskr_volatile")));
 
-        HullModConflictResolver.removeConflicts(memberWithId("ship-a"), variant);
+        removeConflictsOnShipA(variant);
 
         verify(variant, never()).removeMod("nskr_volatile");
         verify(variant, never()).addMod("exiledSector_conflictWarning");
@@ -380,7 +383,7 @@ class SkillTreeHullModTest {
         game.hullMod("nskr_volatile");
         ShipVariantAPI variant = variantWhereAModTriedToStripThePhantomFor("nskr_volatile");
 
-        HullModConflictResolver.removeConflicts(memberWithId("ship-a"), variant);
+        removeConflictsOnShipA(variant);
 
         verify(variant, never()).removeMod("ML_incompatibleHullmodWarning");
         verify(variant, never()).removeMod("nskr_volatile");
@@ -461,7 +464,7 @@ class SkillTreeHullModTest {
         when(variant.hasHullMod("militarized_subsystems")).thenReturn(true);
         when(variant.hasTag("exiledSector_installed_militarized_subsystems")).thenReturn(true);
 
-        HullModConflictResolver.removeConflicts(memberWithId("ship-a"), variant);
+        removeConflictsOnShipA(variant);
 
         verify(variant, never()).removeMod("militarized_subsystems");
         verify(variant, never()).addMod("exiledSector_conflictWarning");
@@ -472,7 +475,7 @@ class SkillTreeHullModTest {
         allocateOnShipA(TestTrees.node("integrated_targeting_unit_1", exclusiveType("targetingunit", "advancedcore")));
         ShipVariantAPI variant = TestVariant.variant().builtInMods("advancedcore").build();
 
-        HullModConflictResolver.removeConflicts(memberWithId("ship-a"), variant);
+        removeConflictsOnShipA(variant);
 
         verify(variant, never()).removeMod("advancedcore");
         verify(variant, never()).addMod("exiledSector_conflictWarning");
@@ -490,7 +493,7 @@ class SkillTreeHullModTest {
         when(variant.getSMods()).thenReturn(new LinkedHashSet<>());
         game.settings();
 
-        HullModConflictResolver.removeConflicts(memberWithId("ship-a"), variant);
+        removeConflictsOnShipA(variant);
 
         verify(variant).removeMod("heavyarmor");
         verify(variant).addMod("exiledSector_conflictWarning");
@@ -501,7 +504,7 @@ class SkillTreeHullModTest {
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(variant.hasHullMod("exiledSector_conflictWarning")).thenReturn(false);
 
-        HullModConflictResolver.removeConflicts(memberWithId("ship-a"), variant);
+        removeConflictsOnShipA(variant);
 
         verify(variant, never()).removeMod("exiledSector_conflictWarning");
     }
@@ -1046,7 +1049,6 @@ class SkillTreeHullModTest {
         SettingsAPI settings = game.settings();
 
         OpReserveHullMods.sync(memberWithId("npc-ship"), variant);
-        HullModConflictResolver.removeConflicts(memberWithId("npc-ship"), variant);
 
         verify(settings, never()).getHullModSpec(anyString());
         verify(variant, never()).addMod(anyString());

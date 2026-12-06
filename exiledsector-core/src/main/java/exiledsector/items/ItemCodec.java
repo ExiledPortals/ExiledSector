@@ -87,11 +87,6 @@ public final class ItemCodec {
         return NPC_PREFIX + definitionId + NPC_SEPARATOR + seed;
     }
 
-    public static String npc(ItemData item) {
-        String npcId = npc(item.definitionId(), item.seed());
-        return item.explicits() == null ? npcId : npcId + NPC_SEPARATOR + modifiers(item.explicits());
-    }
-
     public static ItemData decode(String encoded) {
         if (encoded == null) {
             return null;

@@ -39,7 +39,7 @@ class LogisticsNodeCapTest {
     }
 
     private AllocationCheck gate(boolean docked) {
-        NodeEligibility.Context eligibility = NodeEligibility.Context.of(data, FRIGATE, null).withLogisticsChangesAllowed(docked);
+        NodeEligibility.Context eligibility = NodeEligibility.Context.of(data, FRIGATE, null, null).withLogisticsChangesAllowed(docked);
         return new AllocationCheck(data, SkillTree.topology(), "root", AMPLE, eligibility);
     }
 

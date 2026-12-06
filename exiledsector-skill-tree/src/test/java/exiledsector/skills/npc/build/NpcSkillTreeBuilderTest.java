@@ -275,7 +275,7 @@ class NpcSkillTreeBuilderTest {
         notable("notable", "other_root");
 
         NpcTreeBuild build = generate(2);
-        ShipSkillData decoded = NpcTreeTag.decode(NpcTreeTag.encode(build.shipData()));
+        ShipSkillData decoded = NpcTreeTag.decode(NpcTreeTag.encode(build.shipData(), null));
 
         assertEquals(List.of(ROOT, "other_root", "notable"), allocated(build));
         assertEquals(ROOT, ShipTrees.resolveStartingRootId(build.shipData()));

@@ -1,6 +1,7 @@
 package exiledsector.items.crafting;
 
 import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import exiledsector.skills.tags.ThemeTagScope;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.skills.tags.ThemeTagsExtension;
@@ -36,15 +37,18 @@ class InfusedCraftCostsTest {
     @BeforeEach
     void setUp() throws Exception {
         String costs = Files.readString(ProjectFiles.gameFile(InfusedCraftCosts.dataPath()), StandardCharsets.UTF_8);
-        InfusedCraftCosts.register(CDL.toJSONArray(costs.replace("\r\n", "\n")));
+        loadCosts(CDL.toJSONArray(costs.replace("\r\n", "\n")));
+    }
+
+    private static void loadCosts(JSONArray rows) {
+        TestCsv.load(InfusedCraftCosts.TAG_COLUMN, InfusedCraftCosts.dataPath(), rows, InfusedCraftCosts::load);
     }
 
     @Test
     void aCraftCostsItsTagsFeedstockAndUnofferedTagsCostNothing() {
         assertEquals(new CraftCost(List.of(SHROUD), 100, 1), InfusedCraft.REFORGE_WITH_TAG.cost("defence"));
         assertEquals(new CraftCost(List.of(THREAT, SHROUD, PHASE), 1000, 2), InfusedCraft.ADD_AND_REMOVE.cost("affinity"));
-        assertEquals(List.of(PHASE), InfusedCraftCosts.feedstocksFor("flux"));
-        assertEquals(List.of(), InfusedCraftCosts.feedstocksFor("front_shield"));
+        assertEquals(List.of(PHASE), InfusedCraft.REFORGE_WITH_TAG.cost("flux").feedstockIds());
         assertNull(InfusedCraft.REFORGE_WITH_TAG.cost("front_shield"));
         assertNull(InfusedCraft.REFORGE_WITH_TAG.cost("weapon"));
         assertNull(InfusedCraft.REFORGE_WITH_TAG.cost("kinetic"));
@@ -53,7 +57,8 @@ class InfusedCraftCostsTest {
 
     @Test
     void theOfferedParentAndWeaponTagsOfferTheTaggedReforgeAndTheExchange() {
-        List<String> offeredTags = ThemeTags.ids(ThemeTagScope.SHIP).stream()
+        List<String> offeredTags = ThemeTags.ids().stream()
+                .filter(tag -> ThemeTags.allows(tag, ThemeTagScope.SHIP))
                 .filter(tag -> ThemeTags.parent(tag) == null ? !ROOT_TAGS_WITHOUT_CRAFTS.contains(tag) : CHILD_TAGS_WITH_THEIR_OWN_CRAFTS.contains(tag))
                 .toList();
         assertEquals(offeredTags, InfusedCraft.REFORGE_WITH_TAG.tags());
@@ -75,7 +80,7 @@ class InfusedCraftCostsTest {
     void everyTagUsesTheFeedstockOfItsFamily() {
         for (String tag : InfusedCraft.REFORGE_WITH_TAG.tags()) {
             assertTrue(ThemeTags.isThemeTag(tag), tag);
-            assertEquals(expectedFeedstocks(tag), InfusedCraftCosts.feedstocksFor(tag), tag);
+            assertEquals(expectedFeedstocks(tag), InfusedCraft.REFORGE_WITH_TAG.cost(tag).feedstockIds(), tag);
         }
     }
 
@@ -91,7 +96,7 @@ class InfusedCraftCostsTest {
 
     @Test
     void rowsThatAreNotThemeTagsOrNameNoFeedstockAreSkipped() throws Exception {
-        InfusedCraftCosts.register(new JSONArray()
+        loadCosts(new JSONArray()
                 .put(new JSONObject().put("tag", "not_a_tag").put("feedstock", THREAT).put("reforge_with_tag", "10"))
                 .put(new JSONObject().put("tag", "flux").put("feedstock", "").put("reforge_with_tag", "10"))
                 .put(new JSONObject().put("tag", "phase").put("feedstock", PHASE).put("reforge_with_tag", "10")));

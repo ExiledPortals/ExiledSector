@@ -7,10 +7,11 @@ import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import data.scripts.campaign.plugins.amemory.SotfAMemoryFEContext;
+import exiledsector.TestCsv;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.drop.CraftingDrops;
 import exiledsector.charts.content.ChartContent;
-import exiledsector.charts.loot.ChartDropRules;
+import exiledsector.charts.loot.TestChartDrops;
 import exiledsector.charts.loot.ChartFleetFixtures;
 import exiledsector.charts.loot.ChartFleetLoot;
 import exiledsector.charts.ChartIds;
@@ -19,6 +20,7 @@ import exiledsector.charts.run.ChartRuns;
 import exiledsector.items.starchart.StarChartFixtures;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
@@ -39,7 +41,7 @@ import exiledsector.loot.BattleLootRates;
 import exiledsector.loot.FleetFactions;
 import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import exiledsector.items.crafting.ItemDisassembly;
@@ -80,9 +82,9 @@ class ItemLootListenerTest {
         SkillType sectionKind = new SkillType.Builder("socket", "socket", "a.png", SkillTier.SOCKET).build();
         SkillTree.registerType(rootType);
         SkillTree.registerType(sectionKind);
-        SkillTree.register(new SkillNode("root", rootType, List.of(), 0f, 0f));
-        SkillTree.register(new SkillNode("socket_1", sectionKind, List.of("root"), 0f, 0f));
-        ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", "volume_subroutine").put("kind", "MODSPEC_CACHE").put("rarity", "10")));
+        SkillTree.register(new SkillNode("root", rootType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
+        SkillTree.register(new SkillNode("socket_1", sectionKind, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
+        TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "volume_subroutine").put("kind", "MODSPEC_CACHE").put("rarity", "10")));
         FactionFleetDrops.register(TEST_DROPS, Map.of("volume_subroutine", FactionFleetDrops.Source.anyFaction(1f)));
     }
 
@@ -304,10 +306,9 @@ class ItemLootListenerTest {
 
     @Test
     void shipsBorrowedIntoAnotherFactionsFleetRollTheirOwnFactionsDropButNeverAGuaranteeMeantForThatFactionsFleets() throws Exception {
-        FactionFleetDrops.clear(TEST_DROPS);
-        ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", "remnant_drop").put("kind", "MODSPEC_CACHE").put("rarity", "10"))
+        TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "remnant_drop").put("kind", "MODSPEC_CACHE").put("rarity", "10"))
                 .put(new JSONObject().put("id", "dweller_drop").put("kind", "MODSPEC_CACHE").put("rarity", "10")));
-        FactionFleetDrops.register(TEST_DROPS, Map.of("remnant_drop", FactionFleetDrops.Source.forVolume("REDACTED", Set.of("remnant"), 1f),
+        FactionFleetDrops.register(TEST_DROPS, Map.of("remnant_drop", FactionFleetDrops.Source.forVolume("REDACTED", Set.of("remnant"), 1f, false),
                 "dweller_drop", FactionFleetDrops.Source.forVolume("shrouded", Set.of("dweller"), 0.01f, true)));
         BattleAPI battle = mock(BattleAPI.class);
         FactionAPI anomalous = mock(FactionAPI.class);
@@ -333,9 +334,10 @@ class ItemLootListenerTest {
 
     @Test
     void wonBattlesAddPartsForTheEnemyDeploymentPointsDefeated() throws Exception {
-        BattleLootRates.register(new JSONArray()
+        TestCsv.serve(game.settings(), "drop", BattleLootRates.DATA_PATH, new JSONArray()
                 .put(new JSONObject().put("drop", BattleLootRates.FEEDSTOCK_RATE).put("per_100_dp", "5").put("curve", "linear")
                         .put("difficulty_scaling", "1")));
+        BattleLootRates.load();
         BattleAPI battle = mock(BattleAPI.class);
         listener.holdLoot(PlayerEngagement.of(engagement(battle, List.of(warship("a", 120f)), List.of(warship("b", 80f))), 1f));
         CargoAPI loot = mock(CargoAPI.class);
@@ -347,12 +349,14 @@ class ItemLootListenerTest {
 
     @Test
     void wonBattlesDropCraftingMaterialsPerDeploymentPointAtTheLevelOneShareAndNoChartOnlyOnes() throws Exception {
-        BattleLootRates.register(new JSONArray()
+        TestCsv.serve(game.settings(), "drop", BattleLootRates.DATA_PATH, new JSONArray()
                 .put(new JSONObject().put("drop", BattleLootRates.CRAFTING_ITEM_RATE).put("per_100_dp", "1").put("curve", "linear")
                         .put("difficulty_scaling", "0")));
-        CraftingDrops.register(new JSONArray()
+        BattleLootRates.load();
+        TestCsv.serve(game.settings(), "item", CraftingDrops.DATA_PATH, new JSONArray()
                 .put(new JSONObject().put("item", "exiledSector_augmentation_nanoswarm").put("weight", "1").put("chart_only", "false"))
                 .put(new JSONObject().put("item", "exiledSector_reforge_cipher").put("weight", "100").put("chart_only", "true")));
+        CraftingDrops.load();
         ItemLootListener unluckyListener = new ItemLootListener(neverLucky());
         BattleAPI battle = mock(BattleAPI.class);
         unluckyListener.holdLoot(PlayerEngagement.of(engagement(battle, List.of(warship("a", 300f)), List.of(warship("b", 100f))), 1f));
@@ -386,7 +390,7 @@ class ItemLootListenerTest {
     @Test
     void wonBattlesRollStarChartsFromChartFleetsAtTheRunTierAndOutsideOnlyFromStrongEnemies() throws Exception {
         StarChartFixtures.registerShipped();
-        ChartDropRules.register(new JSONArray()
+        TestChartDrops.use(game.settings(), new JSONArray()
                 .put(new JSONObject().put("source", "chart_fleet").put("chance", String.valueOf(ChartFleetLoot.expectedFleetPoints(8, false) / 20f)))
                 .put(new JSONObject().put("source", "battle").put("chance", "0.25").put("min_defeated_dp", "150").put("defeated_dp_per_tier", "100")
                         .put("max_tier", "6")));
@@ -452,9 +456,10 @@ class ItemLootListenerTest {
         MutableCharacterStatsAPI playerStats = mock(MutableCharacterStatsAPI.class);
         when(playerStats.getLevel()).thenReturn(playerLevel);
         when(game.sector().getPlayerStats()).thenReturn(playerStats);
-        ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", "test_bridge").put("section", "bridge").put("rarity", "10")
+        TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "test_bridge").put("section", "bridge").put("rarity", "10")
                 .put("prefixes", "HULL_PERCENT:4:6")));
-        BattleLootRates.register(new JSONArray().put(new JSONObject().put("drop", "hull_item").put("per_100_dp", "3").put("curve", "linear")));
+        TestCsv.serve(game.settings(), "drop", BattleLootRates.DATA_PATH, new JSONArray().put(new JSONObject().put("drop", "hull_item").put("per_100_dp", "3").put("curve", "linear")));
+        BattleLootRates.load();
         ItemLootListener unluckyListener = new ItemLootListener(neverLucky());
         BattleAPI battle = mock(BattleAPI.class);
         FleetMemberAPI wreck = warship("wreck", 100f);

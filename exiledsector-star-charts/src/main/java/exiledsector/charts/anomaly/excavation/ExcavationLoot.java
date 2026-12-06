@@ -24,10 +24,6 @@ public final class ExcavationLoot {
     private ExcavationLoot() {
     }
 
-    public static CargoAPI raidCargo(AnomalyRun host, float share, Random random) {
-        return raidCargo(host, share, 0f, random);
-    }
-
     static CargoAPI raidCargo(AnomalyRun host, float share, float deliveryPercent, Random random) {
         CargoAPI cargo = Global.getFactory().createCargo(true);
         ChartLootContext loot = host == null ? ChartLootContext.of(null) : host.loot();

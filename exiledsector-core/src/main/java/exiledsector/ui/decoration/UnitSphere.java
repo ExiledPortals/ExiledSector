@@ -20,10 +20,6 @@ public final class UnitSphere {
         this(texturedSphere(), detail);
     }
 
-    UnitSphere(Sphere sphere) {
-        this(sphere, DEFAULT_DETAIL);
-    }
-
     private UnitSphere(Sphere sphere, int detail) {
         this.sphere = sphere;
         this.detail = detail;

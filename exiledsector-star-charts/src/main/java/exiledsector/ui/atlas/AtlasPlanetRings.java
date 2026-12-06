@@ -121,10 +121,6 @@ final class AtlasPlanetRings {
         return rocks;
     }
 
-    Kind kind() {
-        return kind;
-    }
-
     List<Band> bands() {
         return bands;
     }

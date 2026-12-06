@@ -1,6 +1,7 @@
 package exiledsector.ui;
 
 import exiledsector.items.ItemTooltip;
+import exiledsector.testkit.TestLuna;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,7 +22,7 @@ class TooltipTextSizeTest {
 
     @Test
     void largeTooltipTextRestoresTheEarlierSizes() {
-        TooltipTextSize.setLargeForTests(true);
+        turnLargeTooltipTextOn();
         TooltipText large = SkillTreePanelStyle.tooltipText();
 
         assertEquals(24f, large.title().size());
@@ -34,12 +35,19 @@ class TooltipTextSizeTest {
     @Test
     void largeTooltipTextGrowsEveryTableMeasure() {
         TooltipText.Table vanilla = SkillTreePanelStyle.tooltipText().table();
-        TooltipTextSize.setLargeForTests(true);
+        turnLargeTooltipTextOn();
         TooltipText.Table large = SkillTreePanelStyle.tooltipText().table();
 
         assertTrue(large.cell().size() > vanilla.cell().size());
         assertTrue(large.heading().size() > vanilla.heading().size());
         assertTrue(large.rowHeight() > vanilla.rowHeight());
         assertTrue(large.headingHeight() > vanilla.headingHeight());
+    }
+
+    private static void turnLargeTooltipTextOn() {
+        try (TestLuna luna = new TestLuna()) {
+            luna.set(TooltipTextSize.LARGE_FIELD_ID, true);
+            TooltipTextSize.reloadSettings();
+        }
     }
 }

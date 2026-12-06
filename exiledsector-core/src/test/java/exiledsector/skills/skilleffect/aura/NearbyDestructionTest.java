@@ -4,7 +4,6 @@ import com.fs.starfarer.api.combat.ArmorGridAPI;
 import com.fs.starfarer.api.combat.FighterLaunchBayAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.skills.skilleffect.DestructionWatchHarness;
-import exiledsector.skills.skilleffect.weapon.PirateFrenzy;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
@@ -136,7 +135,7 @@ class NearbyDestructionTest {
         List.of(near, alsoNear, far, ally, fighter).forEach(NearbyDestructionTest::destroy);
         destructionWatch.tick();
 
-        assertEquals(2, PirateFrenzy.of(raider).stacks());
+        assertEquals(10f, raider.getMutableStats().getBallisticRoFMult().getPercentStatMod("exiledSector_pirateFrenzy_raider").getValue(), 1e-4f);
     }
 
     private static ArmorGridAPI grid(float maxArmorInCell, float[][] cells) {

@@ -51,28 +51,31 @@ class ModifierPartsTest {
         return ItemModifiers.get(modifierId);
     }
 
+    private static Set<ItemKind> partsOf(String modifierId) {
+        return ModifierParts.index().partsByModifier().getOrDefault(modifierId, Set.of());
+    }
+
     private static void registerImplicits() throws Exception {
-        ItemImplicits.register(new JSONArray().put(new JSONObject().put("section", "bridge").put("implicits", "@" + BRIDGE_IMPLICIT)));
-        ItemImplicits.registerCorruptionPool(new JSONArray()
-                .put(new JSONObject().put(CorruptionImplicitPool.IMPLICIT_COLUMN, "@" + CORRUPTION_IMPLICIT)));
+        TestImplicits.load(new JSONArray().put(new JSONObject().put("section", "bridge").put("implicits", "@" + BRIDGE_IMPLICIT)),
+                new JSONArray().put(new JSONObject().put(CorruptionImplicitPool.IMPLICIT_COLUMN, "@" + CORRUPTION_IMPLICIT)), null);
     }
 
     @Test
     void eachPoolAndUniqueDefinitionAddsItsOwnPart() {
-        assertEquals(Set.of(ItemKind.BRIDGE), ModifierParts.parts(BRIDGE_PREFIX));
-        assertEquals(Set.of(ItemKind.BRIDGE, ItemKind.REACTOR), ModifierParts.parts(SHARED_SUFFIX));
-        assertEquals(Set.of(ItemKind.ARMOR_PLATING), ModifierParts.parts(UNIQUE_PREFIX));
-        assertEquals(Set.of(), ModifierParts.parts(UNUSED));
-        assertTrue(ModifierParts.modifiers(ItemKind.REACTOR).stream().anyMatch(modifier -> modifier.id().equals(SHARED_SUFFIX)));
+        assertEquals(Set.of(ItemKind.BRIDGE), partsOf(BRIDGE_PREFIX));
+        assertEquals(Set.of(ItemKind.BRIDGE, ItemKind.REACTOR), partsOf(SHARED_SUFFIX));
+        assertEquals(Set.of(ItemKind.ARMOR_PLATING), partsOf(UNIQUE_PREFIX));
+        assertEquals(Set.of(), partsOf(UNUSED));
+        assertTrue(ModifierParts.index().modifiers(ItemKind.REACTOR).stream().anyMatch(modifier -> modifier.id().equals(SHARED_SUFFIX)));
     }
 
     @Test
     void corruptionCanPutACorruptionImplicitOnEveryPartButAPartImplicitStaysOnItsOwnPart() throws Exception {
         registerImplicits();
 
-        assertEquals(EVERY_PART, ModifierParts.parts(CORRUPTION_IMPLICIT));
-        assertEquals(Set.of(ItemKind.BRIDGE), ModifierParts.parts(BRIDGE_IMPLICIT));
-        assertTrue(ModifierParts.modifiers(ItemKind.FLIGHT_DECK).stream().noneMatch(modifier -> modifier.id().equals(BRIDGE_IMPLICIT)));
+        assertEquals(EVERY_PART, partsOf(CORRUPTION_IMPLICIT));
+        assertEquals(Set.of(ItemKind.BRIDGE), partsOf(BRIDGE_IMPLICIT));
+        assertTrue(ModifierParts.index().modifiers(ItemKind.FLIGHT_DECK).stream().noneMatch(modifier -> modifier.id().equals(BRIDGE_IMPLICIT)));
     }
 
     @Test
@@ -80,11 +83,11 @@ class ModifierPartsTest {
         ModifierSources.reserve(RESERVED, OWNER, Set.of(ItemKind.REACTOR));
         ModifierSources.reserve(RESERVED, OWNER, Set.of(ItemKind.PHASE_COIL));
 
-        assertEquals(EnumSet.of(ItemKind.REACTOR, ItemKind.PHASE_COIL), ModifierParts.parts(RESERVED));
+        assertEquals(EnumSet.of(ItemKind.REACTOR, ItemKind.PHASE_COIL), partsOf(RESERVED));
 
         ModifierSources.release(OWNER);
 
-        assertEquals(Set.of(), ModifierParts.parts(RESERVED));
+        assertEquals(Set.of(), partsOf(RESERVED));
     }
 
     @Test
@@ -97,18 +100,18 @@ class ModifierPartsTest {
         ModifierParts.Index reserved = ModifierParts.index();
 
         assertNotSame(first, reserved);
-        assertEquals(Set.of(ItemKind.BRIDGE), reserved.parts(RESERVED));
+        assertEquals(Set.of(ItemKind.BRIDGE), reserved.partsByModifier().get(RESERVED));
 
         ItemDefinitions.register(List.of(TestItemDefinition.definition("test_coil", ItemKind.PHASE_COIL).prefixes(modifier(BRIDGE_PREFIX)).build()));
 
-        assertEquals(Set.of(ItemKind.PHASE_COIL), ModifierParts.parts(BRIDGE_PREFIX));
+        assertEquals(Set.of(ItemKind.PHASE_COIL), partsOf(BRIDGE_PREFIX));
     }
 
     @Test
     void aSubroutinePartIsLeftOutOfTheHullItemIndex() {
         ModifierSources.reserve(RESERVED, OWNER, Set.of(ItemKind.SUBROUTINE, ItemKind.BRIDGE));
 
-        assertEquals(Set.of(ItemKind.BRIDGE), ModifierParts.parts(RESERVED));
-        assertEquals(List.of(), ModifierParts.modifiers(ItemKind.SUBROUTINE));
+        assertEquals(Set.of(ItemKind.BRIDGE), partsOf(RESERVED));
+        assertEquals(List.of(), ModifierParts.index().modifiers(ItemKind.SUBROUTINE));
     }
 }

@@ -69,16 +69,16 @@ class StarChartDataTest {
         ItemModifiers.registerPart(ModifierScope.STAR_CHART, new JSONArray().put(chartModifier("CHART_EXTRA_POIS", "suffix", "CHART_EXTRA_POIS:low=1/mid=2/high=2", "Discovery")),
                 StarChartItems.MODIFIERS_PATH);
 
-        assertEquals(TierRange.between(3, 15), PoolEntry.parse("@CHART_EXTRA_POIS:4:t3-15", ModifierSlot.SUFFIX, ItemType.STAR_CHART).tiers());
-        assertEquals(4f, PoolEntry.parse("@CHART_EXTRA_POIS:4:t3-15", ModifierSlot.SUFFIX, ItemType.STAR_CHART).weight());
-        assertEquals(TierRange.atLeast(5), PoolEntry.parse("@CHART_EXTRA_POIS:t5+", ModifierSlot.SUFFIX, ItemType.STAR_CHART).tiers());
-        assertEquals(1f, PoolEntry.parse("@CHART_EXTRA_POIS:t5+", ModifierSlot.SUFFIX, ItemType.STAR_CHART).weight());
-        assertEquals(TierRange.between(7, 7), PoolEntry.parse("@CHART_EXTRA_POIS:2:t7", ModifierSlot.SUFFIX, ItemType.STAR_CHART).tiers());
-        assertEquals(TierRange.ANY, PoolEntry.parse("@CHART_EXTRA_POIS:2", ModifierSlot.SUFFIX, ItemType.STAR_CHART).tiers());
-        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:3", ModifierSlot.SUFFIX, ItemType.STAR_CHART));
-        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:t9-3", ModifierSlot.SUFFIX, ItemType.STAR_CHART));
-        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:tx", ModifierSlot.SUFFIX, ItemType.STAR_CHART));
-        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS", ModifierSlot.SUFFIX, ItemType.HULL_ITEM));
+        assertEquals(TierRange.between(3, 15), PoolEntry.parse("@CHART_EXTRA_POIS:4:t3-15", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).tiers());
+        assertEquals(4f, PoolEntry.parse("@CHART_EXTRA_POIS:4:t3-15", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).weight());
+        assertEquals(TierRange.atLeast(5), PoolEntry.parse("@CHART_EXTRA_POIS:t5+", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).tiers());
+        assertEquals(1f, PoolEntry.parse("@CHART_EXTRA_POIS:t5+", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).weight());
+        assertEquals(TierRange.between(7, 7), PoolEntry.parse("@CHART_EXTRA_POIS:2:t7", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).tiers());
+        assertEquals(TierRange.ANY, PoolEntry.parse("@CHART_EXTRA_POIS:2", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).tiers());
+        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:3", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)));
+        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:t9-3", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)));
+        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:tx", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)));
+        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.HULL_ITEM)));
     }
 
     @Test

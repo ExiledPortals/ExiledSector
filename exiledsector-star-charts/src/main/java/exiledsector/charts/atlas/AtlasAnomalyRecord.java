@@ -29,10 +29,6 @@ public record AtlasAnomalyRecord(int recordId, AtlasCell cell, String anomalyId,
         }
     }
 
-    public AtlasAnomalyRecord(int recordId, AtlasCell cell, String anomalyId, Source source) {
-        this(recordId, cell, anomalyId, source, null);
-    }
-
     String encode() {
         String encoded = cell.pack() + FIELD_SEPARATOR + anomalyId + FIELD_SEPARATOR + source.name();
         if (chain == null) {
@@ -58,10 +54,6 @@ public record AtlasAnomalyRecord(int recordId, AtlasCell cell, String anomalyId,
         } catch (NumberFormatException e) {
             return null;
         }
-    }
-
-    AtlasAnomalyRecord movedTo(AtlasCell target) {
-        return new AtlasAnomalyRecord(recordId, target, anomalyId, source, chain);
     }
 
     AtlasAnomalyRecord movedTo(AtlasCell target, Chain nextChain) {

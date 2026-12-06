@@ -2,6 +2,7 @@ package exiledsector.items.crafting.material;
 
 import exiledsector.ProjectFiles;
 import com.fs.starfarer.api.campaign.CargoAPI;
+import exiledsector.TestCsv;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
@@ -12,11 +13,13 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.crafting.ItemCorruption;
+import exiledsector.items.crafting.TestCorruption;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.crafting.ItemCraftingCosts;
 import exiledsector.items.drop.CraftingDrops;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.ItemImplicits;
+import exiledsector.items.modifier.TestImplicits;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.modifier.RolledModifier;
@@ -71,11 +74,11 @@ class StarChartCipherTest {
     @BeforeEach
     void setUp() throws Exception {
         ItemFixtures.registerShippedItems();
-        ItemImplicits.register(HullItemRows.shippedRows(ItemImplicits.dataPath()));
+        TestImplicits.loadSections(HullItemRows.shippedRows(ItemImplicits.dataPath()));
         StarChartFixtures.registerShipped();
         StarChartCipher.registerAll();
         when(cargo.getQuantity(eq(CargoAPI.CargoItemType.SPECIAL), any())).thenReturn(1000f);
-        materials = CraftingMaterials.cargoOnly(cargo);
+        materials = TestCraftingMaterials.cargoOnly(cargo);
     }
 
     private StarChart stored(String definitionId, long seed, int tier) {
@@ -97,7 +100,7 @@ class StarChartCipherTest {
     }
 
     private Item use(CraftingMaterialFamily craftingItem, Item chart, long seed) {
-        return ItemCrafting.use(craftingItem, chart, materials, store, new Random(seed), ANY_UNIQUE);
+        return ItemCrafting.use(craftingItem, chart, materials, store, new Random(seed), ANY_UNIQUE, Set.of());
     }
 
     private static long side(Item chart, ModifierSlot slot) {
@@ -136,7 +139,7 @@ class StarChartCipherTest {
         Item hullItem = shipStore.add(ItemDefinitions.all().stream().filter(definition -> !definition.unique()).findFirst().orElseThrow(), 4L);
         for (StarChartCipher craftingItem : StarChartCipher.values()) {
             assertFalse(ItemCrafting.canUse(craftingItem, hullItem, ANY_UNIQUE), craftingItem.name());
-            assertNull(ItemCrafting.use(craftingItem, hullItem, materials, shipStore, new Random(1L), ANY_UNIQUE), craftingItem.name());
+            assertNull(ItemCrafting.use(craftingItem, hullItem, materials, shipStore, new Random(1L), ANY_UNIQUE, Set.of()), craftingItem.name());
         }
         assertEquals(ItemCrafting.canAugment(hullItem), ItemCrafting.canUse(Nanoswarm.AUGMENTATION, hullItem, ANY_UNIQUE));
         assertFalse(ItemCrafting.canUse(Nanoswarm.REPLICATION, stored(SINGLE, 3L, 4), ANY_UNIQUE));
@@ -191,7 +194,7 @@ class StarChartCipherTest {
         assertNotEquals(before, chart.explicits());
         assertEquals(idsBefore, chart.explicits().stream().map(RolledModifier::modifierId).toList());
         assertEquals(7, chart.tier());
-        for (SlottedRoll roll : chart.rolls(ModifierCategory.EXPLICIT)) {
+        for (SlottedRoll roll : chart.rolls().stream().filter(roll -> roll.category() == ModifierCategory.EXPLICIT).toList()) {
             if (roll.line() != null && roll.line().scalesWithTier() && roll.line().canVary()) {
                 float position = roll.roll().magnitude();
                 assertTrue(position >= 0f && position <= ModifierLine.TIER_ROLL_POSITIONS, "position " + position);
@@ -232,7 +235,7 @@ class StarChartCipherTest {
             if (!has(chart, BOSS_SIZE)) {
                 continue;
             }
-            ItemCorruption.randomiseValues(chart, new Random(seed));
+            TestCorruption.randomiseValues(chart, new Random(seed));
             ScaleContext context = chart.scaleContext(null);
             for (SlottedRoll roll : chart.rolls()) {
                 ModifierLine line = roll.line();
@@ -258,13 +261,13 @@ class StarChartCipherTest {
         ModifierLine perHullSize = ModifierLine.parse("ARMOR_FLAT:5/10/15/20").line();
         ModifierLine fixed = ModifierLine.range("HULL_MULT", 4f, 4f);
 
-        assertEquals(range.widened(ItemCorruption.CORRUPTION_RANGE_STRETCH), ItemCorruption.stretchedForCorruption(range));
-        assertNull(ItemCorruption.stretchedForCorruption(perHullSize));
-        assertNull(ItemCorruption.stretchedForCorruption(fixed));
-        assertNull(ItemCorruption.stretchedForCorruption(null));
+        assertEquals(range.widened(ItemCorruption.CORRUPTION_RANGE_STRETCH), TestCorruption.stretchedForCorruption(range));
+        assertNull(TestCorruption.stretchedForCorruption(perHullSize));
+        assertNull(TestCorruption.stretchedForCorruption(fixed));
+        assertNull(TestCorruption.stretchedForCorruption(null));
         ModifierLine tierGroup = ModifierLine.parse("FLEET_POWER:low=10-15/mid=10-15/high=10-15").line();
-        assertEquals(-35f, ItemCorruption.stretchedForCorruption(tierGroup).min());
-        assertEquals(135f, ItemCorruption.stretchedForCorruption(tierGroup).max());
+        assertEquals(-35f, TestCorruption.stretchedForCorruption(tierGroup).min());
+        assertEquals(135f, TestCorruption.stretchedForCorruption(tierGroup).max());
     }
 
     @Test
@@ -417,7 +420,7 @@ class StarChartCipherTest {
     @Test
     void theShippedCostsMatchTheDefaultsAndTheCraftingItemsCanBeGrown() throws Exception {
         assertEquals(List.of(30, 40, 120), Arrays.stream(StarChartCipher.values()).map(StarChartCipher::feedstockCost).toList());
-        ItemCraftingCosts.register(HullItemRows.shippedRows(ItemCraftingCosts.dataPath()));
+        TestCsv.load("item", ItemCraftingCosts.dataPath(), HullItemRows.shippedRows(ItemCraftingCosts.dataPath()), ItemCraftingCosts::load);
         assertEquals(List.of(30, 40, 120), Arrays.stream(StarChartCipher.values()).map(StarChartCipher::feedstockCost).toList());
         for (StarChartCipher craftingItem : StarChartCipher.values()) {
             assertTrue(craftingItem.growable());
@@ -426,7 +429,7 @@ class StarChartCipherTest {
 
     @Test
     void theShippedCraftingDropTableGivesCiphersOnlyInsideChartsAndNanoswarmsEverywhere() throws Exception {
-        CraftingDrops.register(ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
+        TestCsv.load("item", CraftingDrops.DATA_PATH, ProjectFiles.csvRows(CraftingDrops.DATA_PATH), CraftingDrops::load);
         for (StarChartCipher craftingItem : StarChartCipher.values()) {
             assertTrue(CraftingDrops.weight(craftingItem.itemId()) > 0f, craftingItem.name());
             assertTrue(CraftingDrops.chartOnly(craftingItem.itemId()), craftingItem.name());

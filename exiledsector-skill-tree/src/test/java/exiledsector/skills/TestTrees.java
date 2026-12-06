@@ -36,7 +36,7 @@ public final class TestTrees {
     }
 
     public static SkillNode node(String id, SkillType type, String... connectedTo) {
-        SkillNode node = new SkillNode(id, type, List.of(connectedTo), 0f, 0f);
+        SkillNode node = new SkillNode(id, type, List.of(connectedTo), 0f, 0f, SkillNodeDecoration.NONE, List.of());
         SkillTree.register(node);
         return node;
     }
@@ -46,7 +46,7 @@ public final class TestTrees {
     }
 
     public static SkillNode unregistered(String id, SkillType type, String... connectedTo) {
-        return new SkillNode(id, type, List.of(connectedTo), 0f, 0f);
+        return new SkillNode(id, type, List.of(connectedTo), 0f, 0f, SkillNodeDecoration.NONE, List.of());
     }
 
     public static SkillNode unregistered(String id, SkillType type, List<String> nodeTags, String... connectedTo) {
@@ -54,7 +54,7 @@ public final class TestTrees {
     }
 
     public static SkillNode placedUnregistered(String id, SkillType type, float x, float y, String... connectedTo) {
-        return new SkillNode(id, type, List.of(connectedTo), x, y);
+        return new SkillNode(id, type, List.of(connectedTo), x, y, SkillNodeDecoration.NONE, List.of());
     }
 
     public static SkillNode placedUnregistered(String id, SkillType type, float x, float y, List<String> nodeTags, String... connectedTo) {
@@ -62,7 +62,7 @@ public final class TestTrees {
     }
 
     public static SkillNode wormhole(String id, SkillType type, String pairedWith, String... connectedTo) {
-        return new SkillNode(id, type, List.of(connectedTo), 0f, 0f, wormholeTo(pairedWith));
+        return new SkillNode(id, type, List.of(connectedTo), 0f, 0f, wormholeTo(pairedWith), List.of());
     }
 
     public static SkillNode wormhole(String id, SkillType type, String pairedWith, List<String> nodeTags, String... connectedTo) {
@@ -78,13 +78,13 @@ public final class TestTrees {
     }
 
     public static SkillNode placed(String id, String typeId, float x, float y) {
-        SkillNode node = new SkillNode(id, SkillTree.getType(typeId), List.of(), x, y);
+        SkillNode node = new SkillNode(id, SkillTree.getType(typeId), List.of(), x, y, SkillNodeDecoration.NONE, List.of());
         SkillTree.register(node);
         return node;
     }
 
     public static SkillNode placed(String id, SkillType type, float x, float y, String... connectedTo) {
-        SkillNode node = new SkillNode(id, type, List.of(connectedTo), x, y);
+        SkillNode node = new SkillNode(id, type, List.of(connectedTo), x, y, SkillNodeDecoration.NONE, List.of());
         SkillTree.register(node);
         return node;
     }

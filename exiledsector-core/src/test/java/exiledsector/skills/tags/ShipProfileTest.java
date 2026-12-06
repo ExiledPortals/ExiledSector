@@ -24,6 +24,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -161,7 +162,7 @@ class ShipProfileTest {
         ShipProfile profile = ShipProfile.of(withFlightDecks(member(HullSize.CRUISER, ShieldType.FRONT, 0, variant(), false), 1));
 
         assertEquals(1, profile.fighterBays());
-        assertTrue(NodeRequirements.isSatisfiedBy(List.of("req_strikecraft_bays"), profile));
+        assertNull(NodeRequirements.firstUnmet(List.of("req_strikecraft_bays"), profile));
     }
 
     @Test

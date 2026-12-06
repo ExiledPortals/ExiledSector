@@ -16,7 +16,6 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MagneticStormAtlasTypesTest {
@@ -39,28 +38,26 @@ class MagneticStormAtlasTypesTest {
         return expected;
     }
 
-    private static AtlasTreeData shipped() throws Exception {
-        return AtlasTreeData.parse(ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(AtlasTreeData.TYPES_PATH)),
-                ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(AtlasTreeData.TREE_PATH)));
+    private static Map<String, AtlasTreeType> shipped() throws Exception {
+        return AtlasTreeData.parseTypes(ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(AtlasTreeData.TYPES_PATH)));
     }
 
     @Test
     void everyMagneticStormNodeShipsWithItsTierAndLines() throws Exception {
-        AtlasTreeData data = shipped();
+        Map<String, AtlasTreeType> types = shipped();
 
         expectedTypes().forEach((typeId, expected) -> {
-            AtlasTreeType type = data.type(typeId);
+            AtlasTreeType type = types.get(typeId);
             assertNotNull(type, typeId);
             assertEquals(expected.name(), type.name(), typeId);
             assertEquals(expected.tier(), type.tier(), typeId);
-            assertNull(type.iconPath(), typeId);
             Map<ChartModifier, Float> effects = new LinkedHashMap<>();
             for (ChartGenContext.AppliedEffect line : type.effects()) {
                 effects.put(line.effect(), line.value());
             }
             assertEquals(expected.effects(), effects, typeId);
         });
-        assertEquals("magnetic_storm", data.type("magnetic_storm_chance").effects().get(0).effect().openingChanceAnomalyId());
+        assertEquals("magnetic_storm", types.get("magnetic_storm_chance").effects().get(0).effect().openingChanceAnomalyId());
     }
 
     @Test

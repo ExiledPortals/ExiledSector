@@ -24,7 +24,7 @@ public final class NodeRingArt {
         float distance(float cos, float sin);
     }
 
-    public record NotableLook(boolean lit, boolean breathing, Color ringTint, Color glowTint, Color accent) {
+    public record NotableLook(boolean lit, Color ringTint, Color glowTint) {
     }
 
     public static final int RING_SEGMENTS = 32;

@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.CampaignEventListener.FleetDespawnReason;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetAssignment;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
+import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.SectorEntityToken.VisibilityLevel;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
@@ -92,9 +93,15 @@ class PostScriptTest {
     private void assertStationsAround(Vector2f postAt) {
         for (PicketStation station : script.stations()) {
             Vector2f expected = station.around(postAt);
-            assertEquals(expected.x, station.point().getLocation().x, EPSILON);
-            assertEquals(expected.y, station.point().getLocation().y, EPSILON);
+            Vector2f point = pointOf(station).getLocation();
+            assertEquals(expected.x, point.x, EPSILON);
+            assertEquals(expected.y, point.y, EPSILON);
         }
+    }
+
+    private SectorEntityToken pointOf(PicketStation station) {
+        CampaignFleetAPI picket = script.livingPickets().stream().filter(fleet -> station.fleetId().equals(fleet.getId())).findFirst().orElseThrow();
+        return postSystem.assignments(picket).stream().filter(order -> order.assignment() == FleetAssignment.ORBIT_PASSIVE).findFirst().orElseThrow().target();
     }
 
     @Test

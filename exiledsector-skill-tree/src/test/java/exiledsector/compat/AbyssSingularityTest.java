@@ -92,7 +92,6 @@ class AbyssSingularityTest {
     @Test
     void ifRatRenamesTheGenesisHullTheAbyssUnlocksBecauseTheWinCanNoLongerBeSeen() {
         when(game.settings().getHullSpec(RandomAssortmentCompat.GENESIS_HULL_ID)).thenReturn(null);
-        AbyssSingularity.clearCachedDetection();
 
         assertFalse(SkillTypeUnlockStatus.isLocked(ABYSS_GATE, null));
     }

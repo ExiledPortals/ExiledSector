@@ -2,6 +2,7 @@ package exiledsector.charts.anomaly.debris;
 
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import exiledsector.charts.content.ChartContentPlan.PlannedFleet;
+import exiledsector.charts.content.ChartBossType;
 import exiledsector.charts.content.ChartContentPlanner;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
@@ -53,7 +54,7 @@ class DebrisRulesTest {
             ChartTier chartTier = ChartGenContext.none().adjust(ChartTiers.forTier(tier));
             float bossSize = Math.max(chartTier.bossSize(), chartTier.fleetSize());
             assertEquals(bossSize * 0.5f, DebrisRules.fleetSize(chartTier, 0, 0f), 0.001f, "tier " + tier);
-            PlannedFleet boss = ChartContentPlanner.plannedBoss(chartTier, ChartContentPlanner.NO_POI);
+            PlannedFleet boss = ChartContentPlanner.plannedBoss(chartTier, ChartContentPlanner.NO_POI, ChartBossType.FLEET);
             assertTrue(DebrisRules.fleetPoints(chartTier, 0, 0f) < boss.strength().combatPoints(), "tier " + tier);
             assertTrue(DebrisRules.quality(chartTier, 0) >= Math.min(1f, boss.strength().quality()), "tier " + tier);
         }

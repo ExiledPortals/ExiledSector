@@ -276,7 +276,8 @@ class RefitButtonColumnTest {
         RefitButtonColumn.attach(widget);
         widget.children.add(container);
         widget.children.add(hullUpgradesContainer);
-        HullUpgradesSetting.setEnabledForTests(false);
+        game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, false);
+        HullUpgradesSetting.SWITCH.reload();
 
         RefitButtonColumn.attach(widget);
         hullUpgradesPlugin.buttonPressed(HullItemsRefitButton.COLUMN_BUTTON.id());

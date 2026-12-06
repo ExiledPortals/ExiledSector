@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.scoring;
 
+import exiledsector.TestCsv;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
@@ -75,8 +76,8 @@ class NpcMomentumTest {
         SkillType sensors = tagged("sensors_node", "sensors");
         SkillType picket = tagged("picket", "energy");
         SkillType rival = tagged("rival", "high_tech");
-        NpcSynergies.register(new JSONArray("[{\"from\": \"sensors_node\", \"to\": \"picket\", \"weight\": \"2\"},"
-                + " {\"from\": \"sensors_node\", \"to\": \"rival\", \"weight\": \"0.5\"}]"));
+        TestCsv.load("from", NpcSynergies.DATA_PATH, new JSONArray("[{\"from\": \"sensors_node\", \"to\": \"picket\", \"weight\": \"2\"},"
+                + " {\"from\": \"sensors_node\", \"to\": \"rival\", \"weight\": \"0.5\"}]"), NpcSynergies::load);
         NpcMomentum momentum = momentum();
 
         momentum.record(sensors);
@@ -91,7 +92,8 @@ class NpcMomentumTest {
     void npcTagsLinkLikeThemeTags() throws Exception {
         SkillType charge = tagged("charge", "mobility");
         SkillType prow = tagged("prow", "hull");
-        NpcNodeTags.register(new JSONArray("[{\"type\": \"charge\", \"tags\": \"close_range\"}, {\"type\": \"prow\", \"tags\": \"close_range:0.5\"}]"));
+        TestCsv.load("type", NpcNodeTags.DATA_PATH, new JSONArray("[{\"type\": \"charge\", \"tags\": \"close_range\"}, {\"type\": \"prow\", \"tags\": \"close_range:0.5\"}]"),
+                NpcNodeTags::load);
         NpcMomentum momentum = momentum();
 
         momentum.record(charge);

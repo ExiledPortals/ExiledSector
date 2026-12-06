@@ -3,6 +3,7 @@ package exiledsector.items.subroutine;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.items.drop.SalvageSiteDrops;
@@ -27,7 +28,7 @@ class SubroutineKindPoolsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(ItemFixtures.subroutineRow("volume_chip", SubroutineKind.MODSPEC_CACHE))
                 .put(ItemFixtures.subroutineRow("doctrine_chip", SubroutineKind.DOCTRINE))
                 .put(ItemFixtures.subroutineRow("bypass_chip", SubroutineKind.BYPASS))

@@ -16,10 +16,6 @@ public final class NpcShipSelector {
                 && !member.isMothballed() && member.getVariant() != null && !SymbioticVoidCreaturesCompat.stripsOtherHullMods(member.getVariant());
     }
 
-    public static boolean isChosen(FleetMemberAPI member, Random random) {
-        return isChosen(member, random, NpcTreeConfig.otherShipChance());
-    }
-
     public static boolean isChosen(FleetMemberAPI member, Random random, float otherShipChance) {
         boolean chanceRoll = random.nextFloat() < otherShipChance;
         if (member.isStation()) {

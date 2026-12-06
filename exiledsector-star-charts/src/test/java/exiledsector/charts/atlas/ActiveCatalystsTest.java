@@ -8,6 +8,7 @@ import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.charts.anomaly.hypershunt.CoronalHypershunt;
 import exiledsector.items.UseVerdict;
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.crafting.material.TestCraftingMaterials;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,17 +27,15 @@ class ActiveCatalystsTest {
     private static final long SEED = 0x51A7E5L;
     private static final List<AtlasRegion> REGIONS = List.of(TestAtlasRules.region(AtlasRegion.NORMAL, 1f));
     private static final AtlasCatalysts.Catalyst BREACH_TERMINUS = new AtlasCatalysts.Catalyst("test_breach_terminus", SpatialBreach.ANOMALY_ID,
-            AtlasCatalysts.Family.TERMINUS, 1f, 1);
+            AtlasCatalysts.Family.TERMINUS, 1f, 1, AtlasCatalysts.Effect.ANOMALY, "");
     private static final AtlasCatalysts.Catalyst STORM_TERMINUS = new AtlasCatalysts.Catalyst("test_storm_terminus", MagneticStorm.ANOMALY_ID,
-            AtlasCatalysts.Family.TERMINUS, 1f, 1);
+            AtlasCatalysts.Family.TERMINUS, 1f, 1, AtlasCatalysts.Effect.ANOMALY, "");
     private static final AtlasCatalysts.Catalyst HYPERSHUNT_SURVEY = new AtlasCatalysts.Catalyst("test_hypershunt_survey", CoronalHypershunt.ANOMALY_ID,
             AtlasCatalysts.Family.SURVEY, 0f, 1, AtlasCatalysts.Effect.STAR, "");
-    private static final AtlasCatalysts.Catalyst PLAIN_HYPERSHUNT = new AtlasCatalysts.Catalyst("test_plain", CoronalHypershunt.ANOMALY_ID,
-            AtlasCatalysts.Family.SURVEY, 0f, 1);
 
     private static AtlasGenerator generator(AtlasState state) {
         AtlasRules rules = TestAtlasRules.over(REGIONS).voidRule(new AtlasAnomalyChance(0.3f, 0f, 0.3f)).build();
-        return new AtlasGenerator(SEED, rules, AtlasUnlocks.NONE, state);
+        return new AtlasGenerator(SEED, rules, TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
     }
 
     private static AtlasCell system(AtlasGenerator generator, int skip) {
@@ -59,11 +58,11 @@ class ActiveCatalystsTest {
     }
 
     private static ChartAnomalies.Definition definition(String id, Set<String> excludes) {
-        return new ChartAnomalies.Definition(id, 1f, 1, 15, "", "", true, excludes, false);
+        return new ChartAnomalies.Definition(id, 1f, 1, 15, "", "", true, excludes, false, List.of(), Set.of(), 0f);
     }
 
     private static CraftingMaterials holding(Map<String, Integer> counts) {
-        return CraftingMaterials.storedForTests(new HashMap<>(counts));
+        return TestCraftingMaterials.stored(new HashMap<>(counts));
     }
 
     private static UseVerdict onlyVerdict(List<ActiveCatalysts.Planned> planned) {
@@ -74,7 +73,7 @@ class ActiveCatalystsTest {
     @BeforeEach
     void setUp() throws Exception {
         ChartTables.loadAnomalies();
-        AtlasCatalysts.useForTests(List.of(BREACH_TERMINUS, STORM_TERMINUS, HYPERSHUNT_SURVEY, PLAIN_HYPERSHUNT));
+        TestAtlasData.useCatalysts(BREACH_TERMINUS, STORM_TERMINUS, HYPERSHUNT_SURVEY);
     }
 
     @Test
@@ -197,14 +196,11 @@ class ActiveCatalystsTest {
     }
 
     @Test
-    void aStarCatalystFitsOnlyFarSystemsAndNeedsItsStarEffect() {
+    void aStarCatalystFitsOnlyFarSystems() {
         AtlasState state = new AtlasState(SEED);
         AtlasGenerator generator = generator(state);
         AtlasCell far = farSystem(generator);
         AtlasCell near = system(generator, 0);
-        state.setCatalystOn(PLAIN_HYPERSHUNT.itemId(), true);
-        assertEquals("catalyst.refused.not_insertable", onlyVerdict(ActiveCatalysts.plan(generator, state, far, itemId -> 1)).refusalKey());
-        state.setCatalystOn(PLAIN_HYPERSHUNT.itemId(), false);
         state.setCatalystOn(HYPERSHUNT_SURVEY.itemId(), true);
 
         assertEquals(CoronalHypershunt.TOO_CLOSE_KEY, onlyVerdict(ActiveCatalysts.plan(generator, state, near, itemId -> 1)).refusalKey());

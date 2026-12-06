@@ -8,9 +8,11 @@ import exiledsector.charts.anomaly.ChartAnomaly;
 import exiledsector.charts.atlas.AtlasModifier;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartTiers;
+import exiledsector.data.EnumKeys;
 import exiledsector.items.subroutine.doctrine.DoctrineBehaviour;
 import exiledsector.items.subroutine.doctrine.DoctrineInfestation;
 import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.ShipSection;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemUnlock;
@@ -19,8 +21,12 @@ import exiledsector.items.starchart.StarChartDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.items.drop.UniqueSource;
 import exiledsector.modifiers.TierGroup;
+import exiledsector.modifiers.TierRange;
 import exiledsector.skills.SkillTier;
+import exiledsector.skills.SocketedItem;
+import exiledsector.skills.skilleffect.special.SlotItemEffect;
 import exiledsector.skills.radius.RadiusSize;
+import exiledsector.skills.tags.NodeRequirements;
 import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.tags.ThemeTagScope;
@@ -33,12 +39,20 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 final class EditorVocabulary {
 
     static final Path FILE = Path.of("tools/editor_vocabulary.json");
+    private static final List<String> GATE_TAGS = List.of("gate_singularity_defeated", "gate_pascal_visited", "gate_existential_threat_defeated",
+            "gate_ancient_prototype_found", "gate_frozen_heart_visited", "gate_remnant_fought", "gate_omega_found",
+            "gate_blood_trail_defeated", "gate_frost_fire_defeated", "gate_last_strive_completed", "gate_mothership_defeated",
+            "gate_kesteven_anchor_found", "gate_tania_anchor_found", "gate_ix_battlegroup_anchor_found", "gate_melodic_anchor_found",
+            "gate_dustkeeper_anchor_found");
+    private static final List<String> RULE_TAGS = List.of("logistics_cap", SkillTags.AI_SUBSYSTEM_INTEGRATION, SkillTags.STATION_SUBSYSTEM);
 
     private EditorVocabulary() {
     }
@@ -47,7 +61,9 @@ final class EditorVocabulary {
         StringBuilder json = new StringBuilder("{\n");
         json.append("  \"effects\": [\n");
         List<String> effectLines = new ArrayList<>();
-        for (String name : new TreeSet<>(SkillEffectNames.all())) {
+        Set<String> effectNames = new TreeSet<>(SkillEffectNames.all());
+        ShipSection.all().forEach(section -> effectNames.add(SlotItemEffect.register(SocketedItem.HULL_ITEM, section.id(), section::displayName).name()));
+        for (String name : effectNames) {
             SkillEffect effect = SkillEffect.byName(name);
             StatMode statMode = effect.statMode();
             effectLines.add("    {\"name\": " + quote(name) + ", \"statMode\": " + (statMode == null ? "null" : quote(statMode.name()))
@@ -55,11 +71,11 @@ final class EditorVocabulary {
         }
         json.append(String.join(",\n", effectLines)).append("\n  ],\n");
         json.append("  \"tags\": {\n");
-        json.append("    \"theme\": ").append(list(ThemeTags.ids(ThemeTagScope.SHIP))).append(",\n");
+        json.append("    \"theme\": ").append(list(ThemeTags.ids().stream().filter(tag -> ThemeTags.allows(tag, ThemeTagScope.SHIP)).toList())).append(",\n");
         json.append("    \"volume\": ").append(list(SkillTags.VOLUME)).append(",\n");
-        json.append("    \"requirement\": ").append(list(SkillTags.REQUIREMENT)).append(",\n");
-        json.append("    \"gate\": ").append(list(SkillTags.GATE)).append(",\n");
-        json.append("    \"rule\": ").append(list(SkillTags.RULE)).append("\n");
+        json.append("    \"requirement\": ").append(list(NodeRequirements.TAGS)).append(",\n");
+        json.append("    \"gate\": ").append(list(GATE_TAGS)).append(",\n");
+        json.append("    \"rule\": ").append(list(RULE_TAGS)).append("\n");
         json.append("  },\n");
         json.append("  \"themeTags\": [\n");
         json.append(ThemeTags.ids().stream().map(EditorVocabulary::themeTagLine).collect(Collectors.joining(",\n"))).append("\n  ],\n");
@@ -81,7 +97,7 @@ final class EditorVocabulary {
         json.append("  \"doctrineBehaviours\": ").append(list(Arrays.stream(DoctrineBehaviour.values()).map(DoctrineBehaviour::id).toList())).append(",\n");
         json.append("  \"radiusSizes\": ").append(list(Arrays.stream(RadiusSize.values()).map(RadiusSize::dataKey).toList())).append(",\n");
         json.append("  \"doctrineInfestations\": ")
-                .append(list(Arrays.stream(DoctrineInfestation.values()).map(DoctrineInfestation::dataKey).toList())).append(",\n");
+                .append(list(EnumKeys.keys(DoctrineInfestation.class))).append(",\n");
         json.append("  \"uniqueSourceKinds\": ")
                 .append(list(Arrays.stream(UniqueSource.Kind.values()).map(UniqueSource.Kind::prefix).toList())).append(",\n");
         json.append("  \"hullItemMechanics\": ").append(list(HullItem.MECHANICS)).append(",\n");
@@ -92,8 +108,7 @@ final class EditorVocabulary {
         json.append("  \"clearedChartTierPrefix\": ").append(quote(ItemUnlock.CLEARED_CHART_TIER_PREFIX)).append(",\n");
         json.append("  \"chartTierRange\": [").append(ChartTiers.LOWEST_TIER).append(", ").append(ChartTiers.HIGHEST_DROP_TIER).append("],\n");
         json.append("  \"chartTierGroups\": [")
-                .append(Arrays.stream(TierGroup.values()).map(group -> "{\"id\": " + quote(group.id()) + ", \"minTier\": " + group.tiers().minTier()
-                        + ", \"maxTier\": " + Math.min(ChartTiers.HIGHEST_TIER, group.tiers().maxTier()) + "}").collect(Collectors.joining(", ")))
+                .append(Arrays.stream(TierGroup.values()).map(EditorVocabulary::tierGroup).collect(Collectors.joining(", ")))
                 .append("],\n");
         json.append("  \"chartEffects\": ").append(list(Arrays.stream(ChartModifier.values()).map(Enum::name).toList())).append(",\n");
         json.append("  \"atlasEffects\": ").append(list(Arrays.stream(AtlasModifier.values()).map(Enum::name).toList())).append(",\n");
@@ -120,6 +135,11 @@ final class EditorVocabulary {
             }
         }
         return camel.toString();
+    }
+
+    private static String tierGroup(TierGroup group) {
+        List<Integer> tiers = IntStream.rangeClosed(TierRange.LOWEST_TIER, ChartTiers.HIGHEST_TIER).filter(group::contains).boxed().toList();
+        return "{\"id\": " + quote(group.id()) + ", \"minTier\": " + tiers.get(0) + ", \"maxTier\": " + tiers.get(tiers.size() - 1) + "}";
     }
 
     private static String list(List<String> values) {

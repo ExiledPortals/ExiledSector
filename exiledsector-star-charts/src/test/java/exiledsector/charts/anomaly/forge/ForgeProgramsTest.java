@@ -10,11 +10,11 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,11 +33,13 @@ class ForgeProgramsTest {
     void everyShippedProgramIsAForgeOperation() throws Exception {
         registerShipped();
 
-        Set<ForgeOperation> operations = new HashSet<>();
-        ForgePrograms.all().forEach(program -> operations.add(program.operation()));
-        assertEquals(Set.of(ForgeOperation.values()), operations);
-        ForgePrograms.all().forEach(program -> assertEquals(program.operation() == ForgeOperation.TWICE_CORRUPT ? Set.of(ItemType.HULL_ITEM, ItemType.SUBROUTINE) : Set.of(ItemType.HULL_ITEM),
-                program.itemTypes(), program.id()));
+        for (ForgeOperation operation : ForgeOperation.values()) {
+            ForgePrograms.Program program = ForgePrograms.of(operation);
+            assertNotNull(program, operation.id());
+            assertEquals(operation, program.operation());
+            assertEquals(operation == ForgeOperation.TWICE_CORRUPT ? Set.of(ItemType.HULL_ITEM, ItemType.SUBROUTINE) : Set.of(ItemType.HULL_ITEM),
+                    program.itemTypes(), program.id());
+        }
     }
 
     @Test
@@ -79,6 +81,5 @@ class ForgeProgramsTest {
         assertNull(ForgeOperation.byIdOrNull("retemper"));
         assertNull(ForgePrograms.byId("anchor_reroll"));
         assertNull(ForgePrograms.byId("retemper"));
-        assertEquals(6, ForgePrograms.all().size());
     }
 }

@@ -16,11 +16,6 @@ public record PhasedPlanetTrait(String id, String conditionId, float weight, Map
         excludes = excludes == null ? Set.of() : Set.copyOf(excludes);
     }
 
-    public PhasedPlanetTrait(String id, String conditionId, float weight, Map<String, Float> regionMultipliers,
-                             Map<String, Float> anomalyMultipliers, Set<String> excludes) {
-        this(id, conditionId, weight, regionMultipliers, anomalyMultipliers, Set.of(), Set.of(), excludes);
-    }
-
     public float weightFor(String regionId, Collection<String> anomalyIds) {
         float rolledWeight = weight;
         if (regionId != null) {

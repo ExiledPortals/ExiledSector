@@ -37,7 +37,7 @@ class ResearchStationNodesTest {
     @BeforeEach
     void setUp() {
         SkillType stationType = type(ResearchStationNodes.STATION_TYPE_ID, SkillTier.NOTABLE)
-                .integratedEffects(new IntegratedEffects(List.of(), List.of()))
+                .integratedEffects(new IntegratedEffects(List.of(), List.of(), List.of()))
                 .tags(List.of(SkillTags.AI_SUBSYSTEM_INTEGRATION)).build();
         root = node("root_a", type("root_a", SkillTier.ROOT).build());
         station = placed("ai_subsystem_integration_1", stationType, 0f, STATION_Y);
@@ -193,7 +193,7 @@ class ResearchStationNodesTest {
         ShipSkillData data = new ShipSkillData();
 
         NpcStationSubsystem.restore(data, top.getId());
-        String tag = NpcTreeTag.encode(data);
+        String tag = NpcTreeTag.encode(data, null);
 
         assertTrue(data.isAllocated(station.getId()));
         assertTrue(data.isIntegrated(station.getId()));

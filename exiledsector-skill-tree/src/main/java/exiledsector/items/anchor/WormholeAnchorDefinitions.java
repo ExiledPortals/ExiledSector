@@ -191,10 +191,6 @@ public final class WormholeAnchorDefinitions {
         return definitionId == null ? null : MARKETS_BY_ID.get().get(ItemIdAliases.currentId(definitionId));
     }
 
-    public static List<ItemDefinition> rollMarketStock(String factionId, Random random) {
-        return rollMarketStock(factionId, 1f, random);
-    }
-
     public static List<ItemDefinition> rollMarketStock(String factionId, float chanceMult, Random random) {
         List<ItemDefinition> stocked = new ArrayList<>();
         for (Map.Entry<String, AnchorMarket> entry : MARKETS_BY_ID.get().entrySet()) {
@@ -273,14 +269,5 @@ public final class WormholeAnchorDefinitions {
                 AnchorFinds.record(sector, volume(definition.id()), reason);
             }
         }
-    }
-
-    public static void clear() {
-        TARGETS_BY_ID.set(Map.of());
-        STYLES_BY_ID.set(Map.of());
-        MARKETS_BY_ID.set(Map.of());
-        STORY_ONLY_IDS.set(Set.of());
-        ItemDefinitions.clearOwnType(ItemType.WORMHOLE_ANCHOR);
-        FactionFleetDrops.clear(ItemType.WORMHOLE_ANCHOR);
     }
 }

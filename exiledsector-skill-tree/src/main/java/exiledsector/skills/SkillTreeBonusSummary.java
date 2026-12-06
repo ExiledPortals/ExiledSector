@@ -20,22 +20,10 @@ public final class SkillTreeBonusSummary {
                           Map<SkillEffect, Float> permanentTotals) {
     }
 
-    public record EffectLine(SkillEffect effect, float magnitude, Float temporarySeconds, DescriptionLine line) {
+    public record EffectLine(SkillEffect effect, Float temporarySeconds, DescriptionLine line) {
     }
 
     private SkillTreeBonusSummary() {
-    }
-
-    public static Summary of(ShipSkillData data, HullSize hullSize) {
-        return of(data, hullSize, 1f);
-    }
-
-    public static Summary of(ShipSkillData data, HullSize hullSize, float bonusScale) {
-        return of(data, hullSize, bonusScale, List.of());
-    }
-
-    public static Summary of(ShipSkillData data, HullSize hullSize, float bonusScale, List<EffectContribution> otherContributions) {
-        return of(data, hullSize, bonusScale, otherContributions, StatBaseline.NONE, DiminishingReturns.OFF);
     }
 
     public static Summary of(ShipSkillData data, HullSize hullSize, float bonusScale, List<EffectContribution> otherContributions,
@@ -90,7 +78,7 @@ public final class SkillTreeBonusSummary {
             });
             for (DescribedEffects.Line described : DescribedEffects.of(effects, null)) {
                 SkillTypeEffect effect = described.effect();
-                lines.add(new EffectLine(effect.effect(), effect.magnitude(), group.temporarySeconds(),
+                lines.add(new EffectLine(effect.effect(), group.temporarySeconds(),
                         new DescriptionLine(withDuration(described.text(), group.temporarySeconds()),
                                 effect.effect().invertsDescriptionColours())));
             }

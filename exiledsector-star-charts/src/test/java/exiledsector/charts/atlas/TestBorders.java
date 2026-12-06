@@ -19,7 +19,7 @@ public final class TestBorders {
     }
 
     public static AtlasGenerator generator(AtlasState state) {
-        return new AtlasGenerator(SEED, RULES, AtlasUnlocks.NONE, state);
+        return new AtlasGenerator(SEED, RULES, TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
     }
 
     public static Border border(AtlasGenerator generator, AtlasState state, String attackerFactionId, String defenderFactionId) {

@@ -15,11 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FactionFleetRendererTest {
 
-    private static final float TOLERANCE = 0.001f;
-
     @Test
     void aFactionVolumeCirclesTheVolumeStarOutToItsNodesIgnoringStrayNodes() {
-        List<Star> stars = List.of(new Star("pirate_star", 1000f, 0f, 200f, "star_red", null, SkillTags.treeTags(List.of("pirate"))));
+        List<Star> stars = List.of(new Star("pirate_star", 1000f, 0f, 200f, "star_red", null, null, true, SkillTags.treeTags(List.of("pirate"))));
         List<SkillNode> nodes = List.of(node("a", 1500f, 0f, "pirate"), node("b", 1000f, 800f, "pirate"), node("c", 1000f, -1000f, "pirate"),
                 node("stray", 9000f, 0f, "pirate"), node("core", 0f, 0f, "core"));
 
@@ -32,9 +30,7 @@ class FactionFleetRendererTest {
     void aStarlessFactionVolumeCentresOnItsNodes() {
         RoamVolume volume = TreeRoamVolumes.volume("luddic", List.of(), List.of(node("a", 100f, 0f, "luddic"), node("b", -100f, 0f, "luddic")));
 
-        assertEquals(0f, volume.centerX(), TOLERANCE);
-        assertEquals(0f, volume.innerRadius(), TOLERANCE);
-        assertEquals(100f * TreeRoamVolumes.VOLUME_EDGE_MULT, volume.outerRadius(), TOLERANCE);
+        assertEquals(new RoamVolume(0f, 0f, 0f, 100f * TreeRoamVolumes.VOLUME_EDGE_MULT), volume);
     }
 
     @Test

@@ -24,10 +24,6 @@ public final class BreachFieldRenderer {
     private BreachFieldRenderer() {
     }
 
-    public static void render(Vector2f centre, float radius, float alphaMult, float elapsedSeconds, float viewMult) {
-        render(rimBand(centre, radius, null), radius, alphaMult, elapsedSeconds, viewMult);
-    }
-
     static void render(RadialBand rimBand, float radius, float alphaMult, float elapsedSeconds, float viewMult) {
         if (radius <= 0f || alphaMult <= 0f) {
             return;

@@ -15,7 +15,7 @@ class BreachRulesTest {
 
     @Test
     void theBreachOpensSlowlyFromNothingToItsMaximumThenCollapsesBackToNothing() {
-        BreachRules.Growth growth = BreachRules.growth(5, 1f);
+        BreachRules.Growth growth = BreachRules.growth(5, 1f, 0f);
         float max = BreachRules.BASE_MAX_RADIUS + 5 * BreachRules.MAX_RADIUS_PER_TIER;
         float open = BreachRules.OPEN_SECONDS;
         float collapse = BreachRules.COLLAPSE_SECONDS;
@@ -37,9 +37,9 @@ class BreachRulesTest {
 
     @Test
     void fasterGrowthOpensSoonerButCollapsesAtTheSamePaceAndNoGrowthIsFloored() {
-        BreachRules.Growth normal = BreachRules.growth(1, 1f);
-        BreachRules.Growth doubled = BreachRules.growth(1, 2f);
-        BreachRules.Growth stalled = BreachRules.growth(1, 0f);
+        BreachRules.Growth normal = BreachRules.growth(1, 1f, 0f);
+        BreachRules.Growth doubled = BreachRules.growth(1, 2f, 0f);
+        BreachRules.Growth stalled = BreachRules.growth(1, 0f, 0f);
 
         assertEquals(normal.openSeconds() / 2f, doubled.openSeconds(), 0.001f);
         assertEquals(normal.collapseSeconds(), doubled.collapseSeconds());
@@ -81,15 +81,15 @@ class BreachRulesTest {
         assertEquals(8, first.size());
         for (BreachRules.CacheSite site : first) {
             float distance = Vector2f.sub(new Vector2f(site.x(), site.y()), centre, new Vector2f()).length();
-            assertEquals(site.depth() * 3000f, distance, 0.5f);
-            assertTrue(site.depth() >= BreachRules.MIN_CACHE_DEPTH && site.depth() <= BreachRules.MIN_CACHE_DEPTH + BreachRules.CACHE_DEPTH_RANGE);
+            assertTrue(distance >= BreachRules.MIN_CACHE_DEPTH * 3000f - 0.5f && distance <= (BreachRules.MIN_CACHE_DEPTH + BreachRules.CACHE_DEPTH_RANGE) * 3000f + 0.5f);
         }
     }
 
     @Test
     void everyCacheSitsWhereEvenTheSmallestFullBreachReachesIt() {
         for (BreachRules.CacheSite site : BreachRules.cacheSites(new Vector2f(), 1000f, 200, point -> true, new Random(2L))) {
-            assertTrue(BreachRules.reached(site.depth() * 1000f, 1000f), "depth " + site.depth());
+            float distance = new Vector2f(site.x(), site.y()).length();
+            assertTrue(BreachRules.reached(distance, 1000f), "distance " + distance);
         }
     }
 
@@ -126,7 +126,7 @@ class BreachRulesTest {
         assertEquals(0f, held.heldSeconds(30f));
         assertEquals(15f, held.heldSeconds(75f));
         assertEquals(30f, held.heldSeconds(140f));
-        assertEquals(0f, new BreachRules.Growth(2000f, 60f, 60f).heldSeconds(100f));
+        assertEquals(0f, new BreachRules.Growth(2000f, 60f, 60f, 0f).heldSeconds(100f));
         assertEquals(30f, BreachRules.growth(5, 1f, 30f).holdSeconds());
         assertEquals(0f, BreachRules.growth(5, 1f, -5f).holdSeconds());
     }

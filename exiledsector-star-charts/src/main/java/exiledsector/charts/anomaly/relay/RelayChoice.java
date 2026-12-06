@@ -14,10 +14,6 @@ public record RelayChoice(RewardGroup group, String scarId, List<String> extraSc
         extraScarIds = extraScarIds == null ? List.of() : List.copyOf(extraScarIds);
     }
 
-    public RelayChoice(RewardGroup group, String scarId) {
-        this(group, scarId, List.of());
-    }
-
     public List<String> scarIds() {
         List<String> scarIds = new ArrayList<>();
         scarIds.add(scarId);

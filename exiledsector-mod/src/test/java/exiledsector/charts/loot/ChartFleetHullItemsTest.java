@@ -14,6 +14,7 @@ import exiledsector.charts.ChartIds;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.crafting.material.StarChartCipher;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.loot.Loot;
@@ -53,7 +54,7 @@ class ChartFleetHullItemsTest {
     @Test
     void chartFleetsAndTheBossLeaveHullItemsToBattleDrops() throws Exception {
         when(sector.getPlayerStats().getLevel()).thenReturn(15);
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(new JSONObject().put("id", "bridge_basic").put("section", "bridge").put("rarity", "10").put("prefixes", "HULL_PERCENT:4:6"))
                 .put(new JSONObject().put("id", "hull_relic").put("section", "bridge").put("rarity", "10").put("unique", "true")
                         .put("prefixes", "HULL_PERCENT:4:6")));
@@ -74,7 +75,7 @@ class ChartFleetHullItemsTest {
     @Test
     void theBossGuaranteesNeitherAHullItemNorAUniqueEvenAtAFullyWokenRelayNetwork() throws Exception {
         when(sector.getPlayerStats().getLevel()).thenReturn(15);
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(new JSONObject().put("id", "bridge_basic").put("section", "bridge").put("rarity", "10").put("prefixes", "HULL_PERCENT:4:6"))
                 .put(new JSONObject().put("id", "site_relic").put("section", "bridge").put("rarity", "10").put("unique", "true")
                         .put("source", "site:somewhere_else").put("prefixes", "HULL_PERCENT:4:6")));
@@ -103,6 +104,6 @@ class ChartFleetHullItemsTest {
     private static Loot rollAlone(SectorAPI sector, CampaignFleetAPI fleet, ChartRun run, ChartGenContext context,
                                                 float defeatedDeploymentPoints, Random random) {
         return ChartFleetLoot.roll(sector, fleet, run, new ChartLootContext(context, run.tier()), defeatedDeploymentPoints,
-                ChartFleetLoot.Battle.of(defeatedDeploymentPoints), random);
+                new ChartFleetLoot.Battle(defeatedDeploymentPoints, 1f, List.of(), 1f), random);
     }
 }

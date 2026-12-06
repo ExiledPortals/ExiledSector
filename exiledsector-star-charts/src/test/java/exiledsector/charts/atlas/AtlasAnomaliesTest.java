@@ -3,8 +3,6 @@ package exiledsector.charts.atlas;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.MagneticStorm;
-import exiledsector.charts.anomaly.AtlasRule;
-import exiledsector.charts.anomaly.ChartAnomaly;
 import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.charts.anomaly.StarAnomalies;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,21 +30,21 @@ class AtlasAnomaliesTest {
     }
 
     private static AtlasGenerator generator(AtlasState state) {
-        return new AtlasGenerator(SEED, rules(AtlasAnomalyChance.NEVER, List.of()), AtlasUnlocks.NONE, state);
+        return new AtlasGenerator(SEED, rules(AtlasAnomalyChance.NEVER, List.of()), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
     }
 
     private static ChartAnomalies.Definition definition(String id, boolean insertable, Set<String> excludes, String requiredMod) {
-        return new ChartAnomalies.Definition(id, 1f, 1, 15, requiredMod, "", insertable, excludes, "black_hole".equals(id));
+        return new ChartAnomalies.Definition(id, 1f, 1, 15, requiredMod, "", insertable, excludes, "black_hole".equals(id), List.of(), Set.of(), 0f);
     }
 
     @Test
     void loadingDropsRecordsOfRemovedAnomalies() {
         AtlasState state = new AtlasState(SEED);
         AtlasCell cell = new AtlasCell(1, 0);
-        state.insertAnomaly(cell, "powerful_boss", AtlasAnomalyRecord.Source.PLAYER);
-        state.insertAnomaly(cell, "asteroid_storm", AtlasAnomalyRecord.Source.WORLD);
-        int kept = state.insertAnomaly(cell, MagneticStorm.ANOMALY_ID, AtlasAnomalyRecord.Source.WORLD);
-        state.insertAnomaly(new AtlasCell(2, 0), "asteroid_storm", AtlasAnomalyRecord.Source.PLAYER);
+        state.insertAnomaly(cell, "powerful_boss", AtlasAnomalyRecord.Source.PLAYER, null);
+        state.insertAnomaly(cell, "asteroid_storm", AtlasAnomalyRecord.Source.WORLD, null);
+        int kept = state.insertAnomaly(cell, MagneticStorm.ANOMALY_ID, AtlasAnomalyRecord.Source.WORLD, null);
+        state.insertAnomaly(new AtlasCell(2, 0), "asteroid_storm", AtlasAnomalyRecord.Source.PLAYER, null);
 
         state.repaired();
 
@@ -87,7 +85,7 @@ class AtlasAnomaliesTest {
 
         assertEquals(AtlasAnomalies.InsertCheck.ALLOWED, insertion.check());
         assertEquals(List.of(SpatialBreach.ANOMALY_ID), AtlasAnomalies.effective(generator, state, cell));
-        assertEquals(List.of(new AtlasAnomalyRecord(insertion.recordId(), cell, SpatialBreach.ANOMALY_ID, AtlasAnomalyRecord.Source.WORLD)),
+        assertEquals(List.of(new AtlasAnomalyRecord(insertion.recordId(), cell, SpatialBreach.ANOMALY_ID, AtlasAnomalyRecord.Source.WORLD, null)),
                 state.anomalyRecords(cell));
         assertEquals(AtlasAnomalies.InsertCheck.ALREADY_PRESENT, AtlasAnomalies.insert(generator, state, cell, SpatialBreach.ANOMALY_ID,
                 AtlasAnomalyRecord.Source.PLAYER, null).check());
@@ -135,7 +133,7 @@ class AtlasAnomaliesTest {
         AtlasRegion ownAnomaliesOnly = new AtlasRegion(AtlasRegion.NORMAL, 1f, 0, "", "", Map.of(), Map.of(),
                 Map.of(AtlasRegion.ANY_ANOMALY, 0f, MagneticStorm.ANOMALY_ID, 1f));
         AtlasGenerator generator = new AtlasGenerator(SEED, TestAtlasRules.over(ownAnomaliesOnly).voidRule(new AtlasAnomalyChance(0.3f, 0f, 0.3f)).build(),
-                AtlasUnlocks.NONE, state);
+                TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
         AtlasCell cell = system(generator, 0);
 
         assertEquals(AtlasAnomalies.InsertCheck.NOT_IN_BIOME, AtlasAnomalies.canInsert(generator, state, cell, SpatialBreach.ANOMALY_ID, null));
@@ -144,7 +142,7 @@ class AtlasAnomaliesTest {
     }
 
     @Test
-    void insertingRefusesMissingModsConflictsAndSystemsTheAnomalyDoesNotFit() {
+    void insertingRefusesMissingModsAndConflicts() {
         ChartTables.useAnomalies(List.of(definition(SpatialBreach.ANOMALY_ID, true, Set.of(MagneticStorm.ANOMALY_ID), ""), definition(MagneticStorm.ANOMALY_ID, true, Set.of(), ""),
                 definition("black_hole", true, Set.of(), "a_mod_that_is_not_here")));
         AtlasState state = new AtlasState(SEED);
@@ -155,20 +153,7 @@ class AtlasAnomaliesTest {
         assertEquals(AtlasAnomalies.InsertCheck.ALLOWED, AtlasAnomalies.insert(generator, state, cell, MagneticStorm.ANOMALY_ID, AtlasAnomalyRecord.Source.PLAYER, null).check());
         assertEquals(AtlasAnomalies.InsertCheck.CONFLICT, AtlasAnomalies.canInsert(generator, state, cell, SpatialBreach.ANOMALY_ID, null));
 
-        ChartAnomaly nowhere = new AtlasRule() {
-            @Override
-            public String id() {
-                return SpatialBreach.ANOMALY_ID;
-            }
-
-            @Override
-            public boolean fitsAt(AtlasTraits traits) {
-                return false;
-            }
-        };
-        ChartTables.useAnomalies(List.of(nowhere), List.of(definition(SpatialBreach.ANOMALY_ID, true, Set.of(), "")));
-        assertEquals(AtlasAnomalies.InsertCheck.DOES_NOT_FIT, AtlasAnomalies.canInsert(generator, state, system(generator, 1), SpatialBreach.ANOMALY_ID, null));
-        ChartTables.useAnomalies(List.of(SpatialBreach.INSTANCE), List.of(definition(SpatialBreach.ANOMALY_ID, true, Set.of(), "a_mod_that_is_not_here")));
+        ChartTables.useAnomalies(List.of(definition(SpatialBreach.ANOMALY_ID, true, Set.of(), "a_mod_that_is_not_here")));
         assertEquals(AtlasAnomalies.InsertCheck.MOD_MISSING, AtlasAnomalies.canInsert(generator, state, system(generator, 1), SpatialBreach.ANOMALY_ID, null));
     }
 
@@ -194,9 +179,9 @@ class AtlasAnomaliesTest {
     @Test
     void closingARunSpendsInsertedAnomaliesAndFailingAlsoSpendsAllRolledOnesButTheStar() {
         AtlasState state = new AtlasState(SEED);
-        AtlasRules rolled = rules(new AtlasAnomalyChance(1f, 0f, 1f), List.of(new AtlasAnomalyCandidate("black_hole", 1f, "", true, Set.of(), null),
-                new AtlasAnomalyCandidate(MagneticStorm.ANOMALY_ID, 1f, "")));
-        AtlasGenerator generator = new AtlasGenerator(SEED, rolled, AtlasUnlocks.NONE, state);
+        AtlasRules rolled = rules(new AtlasAnomalyChance(1f, 0f, 1f), List.of(new AtlasAnomalyCandidate("black_hole", 1f, "", true, Set.of(), null, null, Set.of()),
+                new AtlasAnomalyCandidate(MagneticStorm.ANOMALY_ID, 1f, "", false, Set.of(), null, null, Set.of())));
+        AtlasGenerator generator = new AtlasGenerator(SEED, rolled, TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
         AtlasCell failed = system(generator, 0);
         AtlasCell completed = system(generator, 1);
         AtlasAnomalies.insert(generator, state, failed, SpatialBreach.ANOMALY_ID, AtlasAnomalyRecord.Source.PLAYER, null);
@@ -216,7 +201,7 @@ class AtlasAnomaliesTest {
 
     @Test
     void recordsSurviveEncodingAndUnreadableOnesAreIgnored() {
-        AtlasAnomalyRecord record = new AtlasAnomalyRecord(3, new AtlasCell(-4, 9), SpatialBreach.ANOMALY_ID, AtlasAnomalyRecord.Source.PLAYER);
+        AtlasAnomalyRecord record = new AtlasAnomalyRecord(3, new AtlasCell(-4, 9), SpatialBreach.ANOMALY_ID, AtlasAnomalyRecord.Source.PLAYER, null);
 
         assertEquals(record, AtlasAnomalyRecord.decode(record.recordId(), record.encode()));
         assertNull(AtlasAnomalyRecord.decode(1, "garbage"));

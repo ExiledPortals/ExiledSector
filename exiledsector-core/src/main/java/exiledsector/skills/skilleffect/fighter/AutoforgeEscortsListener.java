@@ -85,14 +85,6 @@ final class AutoforgeEscortsListener extends ShipCombatListener implements Advan
         }
     }
 
-    int livingDrones() {
-        return drones.size();
-    }
-
-    int dronesAwaitingRebuild() {
-        return rebuildSecondsLeft.size();
-    }
-
     private boolean inDeploymentBurn() {
         ShipSystemAPI travelDrive = ownerShip.getTravelDrive();
         return travelDrive != null && travelDrive.isActive();

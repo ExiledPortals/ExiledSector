@@ -81,6 +81,14 @@ class TierGroupLineTest {
         }
     }
 
+    private static int lowestTier(TierGroup group) {
+        int tier = TierRange.LOWEST_TIER;
+        while (!group.contains(tier)) {
+            tier++;
+        }
+        return tier;
+    }
+
     private static Map<Float, Integer> valueCounts(ModifierLine line, int tier) {
         Map<Float, Integer> counts = new TreeMap<>();
         for (int position = 0; position <= (int) ModifierLine.TIER_ROLL_POSITIONS; position++) {
@@ -114,7 +122,7 @@ class TierGroupLineTest {
                     continue;
                 }
                 for (int group = 0; group < tierGroups.groups().size(); group++) {
-                    Map<Float, Integer> counts = valueCounts(line, tierGroups.groups().get(group).tiers().minTier());
+                    Map<Float, Integer> counts = valueCounts(line, lowestTier(tierGroups.groups().get(group)));
                     int stepCount = Math.round(tierGroups.highAt(group) - tierGroups.lowAt(group)) + 1;
                     assertEquals(stepCount, counts.size(), entry);
                     int fewest = counts.values().stream().mapToInt(Integer::intValue).min().orElseThrow();

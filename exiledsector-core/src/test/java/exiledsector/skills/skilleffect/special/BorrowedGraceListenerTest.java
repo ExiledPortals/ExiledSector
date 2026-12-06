@@ -1,6 +1,7 @@
 package exiledsector.skills.skilleffect.special;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import exiledsector.testkit.TestShip;
@@ -28,6 +29,11 @@ class BorrowedGraceListenerTest {
         return result;
     }
 
+    private static int stacks(ShipAPI ship) {
+        MutableStat.StatMod speed = ship.getMutableStats().getMaxSpeed().getPercentStatMod(GRACE_MOD_ID);
+        return speed == null ? 0 : Math.round(speed.getValue() / BorrowedGraceListener.PERCENT_PER_STACK);
+    }
+
     private static ShipAPI graceShip(float maxStacks) {
         return ship("grace", 0, Map.of(BorrowedGraceListener.MAX_STACKS_KEY, maxStacks));
     }
@@ -39,16 +45,16 @@ class BorrowedGraceListenerTest {
         MutableShipStatsAPI stats = ship.getMutableStats();
 
         grace.reportDamageApplied(null, mock(ShipAPI.class), hit(500f, 500f));
-        assertEquals(0, grace.stacks());
+        assertEquals(0, stacks(ship));
 
         grace.reportDamageApplied(null, ship, hit(90f, 60f));
-        assertEquals(1, grace.stacks());
+        assertEquals(1, stacks(ship));
         assertEquals(1f, stats.getMaxSpeed().getPercentStatMod(GRACE_MOD_ID).getValue(), 1e-4f);
         assertEquals(-1f, stats.getHullDamageTakenMult().getPercentStatMod(GRACE_MOD_ID).getValue(), 1e-4f);
         assertEquals(-1f, stats.getEnergyWeaponFluxCostMod().getPercentBonus(GRACE_MOD_ID).getValue(), 1e-4f);
 
         grace.reportDamageApplied(null, ship, hit(0f, 60f));
-        assertEquals(2, grace.stacks());
+        assertEquals(2, stacks(ship));
         assertEquals(2f, stats.getFluxDissipation().getPercentStatMod(GRACE_MOD_ID).getValue(), 1e-4f);
     }
 
@@ -58,10 +64,10 @@ class BorrowedGraceListenerTest {
         BorrowedGraceListener grace = new BorrowedGraceListener(ship);
 
         grace.reportDamageApplied(null, ship, hit(0f, 100f));
-        assertEquals(0, grace.stacks());
+        assertEquals(0, stacks(ship));
 
         grace.reportDamageApplied(null, ship, hit(50f, 0f));
-        assertEquals(1, grace.stacks());
+        assertEquals(1, stacks(ship));
         assertEquals(BorrowedGraceListener.PERCENT_PER_STACK, ship.getMutableStats().getMaxSpeed().getPercentStatMod(GRACE_MOD_ID).getValue(), 1e-4f);
     }
 
@@ -73,7 +79,7 @@ class BorrowedGraceListenerTest {
         assertEquals(3, grace.maxStacks());
         assertEquals(BorrowedGraceListener.DAMAGE_PER_STACK, grace.damagePerStack());
         grace.reportDamageApplied(null, ship, hit(0f, 400f));
-        assertEquals(3, grace.stacks());
+        assertEquals(3, stacks(ship));
     }
 
     @Test
@@ -84,11 +90,11 @@ class BorrowedGraceListenerTest {
         grace.reportDamageApplied(null, ship, hit(0f, 100f));
         when(ship.isPhased()).thenReturn(true);
         grace.advance(BorrowedGraceListener.STACK_DURATION_SECONDS * 2f);
-        assertEquals(1, grace.stacks());
+        assertEquals(1, stacks(ship));
 
         when(ship.isPhased()).thenReturn(false);
         grace.advance(BorrowedGraceListener.STACK_DURATION_SECONDS);
-        assertEquals(0, grace.stacks());
+        assertEquals(0, stacks(ship));
         assertNull(ship.getMutableStats().getMaxSpeed().getPercentStatMod(GRACE_MOD_ID));
     }
 
@@ -100,11 +106,11 @@ class BorrowedGraceListenerTest {
         grace.reportDamageApplied(null, ship, hit(0f, 100f));
         grace.advance(10f);
         grace.reportDamageApplied(null, ship, hit(0f, 200f));
-        assertEquals(2, grace.stacks());
+        assertEquals(2, stacks(ship));
 
         grace.advance(BorrowedGraceListener.STACK_DURATION_SECONDS - 1f);
-        assertEquals(2, grace.stacks());
+        assertEquals(2, stacks(ship));
         grace.advance(1f);
-        assertEquals(0, grace.stacks());
+        assertEquals(0, stacks(ship));
     }
 }

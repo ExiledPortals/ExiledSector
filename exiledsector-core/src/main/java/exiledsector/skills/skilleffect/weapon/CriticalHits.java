@@ -60,10 +60,6 @@ public final class CriticalHits {
         SkillEffectSupport.ensureListener(ship, CriticalHitListener.class, CriticalHitListener::new);
     }
 
-    public static float chancePercent(MutableShipStatsAPI stats, WeaponAPI weapon) {
-        return chancePercent(stats, weapon, null);
-    }
-
     public static float chancePercent(MutableShipStatsAPI stats, WeaponAPI weapon, CombatEntityAPI target) {
         float targetFlat = target instanceof ShipAPI ship && HelplessShipDamageListener.isHelpless(ship)
                 ? pooledPercent(stats, weapon, Stat.CHANCE_AGAINST_HELPLESS) : 0f;
@@ -88,10 +84,6 @@ public final class CriticalHits {
             more *= takenOnShields.getMult();
         }
         return Math.max(0f, 1f + increasedPercent / 100f) * more;
-    }
-
-    public static float damageMult(MutableShipStatsAPI stats, WeaponAPI weapon) {
-        return 1f + damageBonusPercent(stats, weapon) / 100f;
     }
 
     public static float damageBonusPercent(MutableShipStatsAPI stats, WeaponAPI weapon) {

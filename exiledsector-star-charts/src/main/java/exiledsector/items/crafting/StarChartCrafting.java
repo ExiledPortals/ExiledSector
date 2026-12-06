@@ -17,7 +17,6 @@ import exiledsector.items.starchart.StarChart;
 import java.util.Collection;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
 import java.util.function.Predicate;
 
 public final class StarChartCrafting {
@@ -31,8 +30,6 @@ public final class StarChartCrafting {
     public static final UseVerdict FULL = refused("full");
     public static final UseVerdict INHIBITOR_BLOCKS = refused("inhibitor_blocks");
     public static final UseVerdict CANNOT_USE = refused("cannot_use");
-    public static final List<UseVerdict> REFUSALS = List.of(NO_CHART, NONE_OWNED, MIRRORED, CORRUPTED, MAX_TIER, NO_MODIFIERS, FULL, INHIBITOR_BLOCKS,
-            CANNOT_USE);
 
     public record Used(Item result, Item selectedAfter) {
     }
@@ -50,11 +47,6 @@ public final class StarChartCrafting {
 
     public static List<CraftingMaterialFamily> craftingItems() {
         return CraftingMaterialFamilies.forType(ItemType.STAR_CHART);
-    }
-
-    public static UseVerdict refusal(CraftingMaterialFamily craftingItem, Item chart, ItemStore store, CraftingMaterials materials,
-                                  Predicate<ItemDefinition> allowedUniques) {
-        return refusal(craftingItem, chart, store, materials, allowedUniques, Set.of());
     }
 
     public static UseVerdict refusal(CraftingMaterialFamily craftingItem, Item chart, ItemStore store, CraftingMaterials materials,
@@ -88,11 +80,6 @@ public final class StarChartCrafting {
             return NO_MODIFIERS;
         }
         return craftingItem == Nanoswarm.AUGMENTATION ? FULL : CANNOT_USE;
-    }
-
-    public static Used use(CraftingMaterialFamily craftingItem, Item chart, ItemStore store, CraftingMaterials materials, Random random,
-                           Predicate<ItemDefinition> allowedUniques) {
-        return use(craftingItem, chart, store, materials, random, allowedUniques, Set.of());
     }
 
     public static Used use(CraftingMaterialFamily craftingItem, Item chart, ItemStore store, CraftingMaterials materials, Random random,

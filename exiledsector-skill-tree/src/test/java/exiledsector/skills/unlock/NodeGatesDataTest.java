@@ -11,6 +11,7 @@ import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.testkit.TestGame;
+import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -35,6 +37,7 @@ class NodeGatesDataTest {
     private static final String MOTHERSHIP_GATE = "gate_mothership_defeated";
     private static final String FROZEN_HEART_GATE = "gate_frozen_heart_visited";
     private static final String PROTOTYPE_GATE = "gate_ancient_prototype_found";
+    private static final String EDITOR_VOCABULARY_FILE = "tools/editor_vocabulary.json";
 
     @BeforeAll
     static void loadRealData() throws Exception {
@@ -43,8 +46,11 @@ class NodeGatesDataTest {
     }
 
     @Test
-    void everyGateTagInTheVocabularyHasConditionsAndNoConfiguredGateIsUnknown() {
-        assertEquals(Set.copyOf(SkillTags.GATE), NodeGates.all().keySet());
+    void everyGateTagInTheVocabularyHasConditionsAndNoConfiguredGateIsUnknown() throws Exception {
+        JSONArray vocabularyGates = ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(EDITOR_VOCABULARY_FILE)).getJSONObject("tags")
+                .getJSONArray("gate");
+        assertEquals(IntStream.range(0, vocabularyGates.length()).mapToObj(vocabularyGates::optString).collect(Collectors.toSet()),
+                NodeGates.all().keySet());
         NodeGates.all().forEach((gateTag, conditions) -> assertTrue(!conditions.isEmpty(), gateTag));
     }
 

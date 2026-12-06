@@ -65,10 +65,6 @@ public final class NodeBeams {
         return iconRadius + laneEdge(widthScale) * RING_HUG_SHARE;
     }
 
-    public static float laneRingOuterEdge(float ringRadius, float widthScale) {
-        return ringRadius + laneEdge(widthScale) * LANE_VISIBLE_SHARE;
-    }
-
     public static float laneReach(float ringOuterEdge, float laneWidthScale) {
         float laneHalf = laneEdge(laneWidthScale) * LANE_VISIBLE_SHARE;
         return (float) Math.sqrt(Math.max(0f, ringOuterEdge * ringOuterEdge - laneHalf * laneHalf));

@@ -18,7 +18,7 @@ class ItemChancesTest {
     @Test
     void aNodesPercentReachesItselfAndEveryDropTypeBelowItAndNothingElse() {
         for (DropType node : DropType.values()) {
-            ItemChances chances = ItemChances.increasedBy(node, 100f);
+            ItemChances chances = ItemChances.BASE.plusPercent(node, 100f);
             for (DropType type : DropType.values()) {
                 float expected = type.chain().contains(node) ? 2f : 1f;
                 assertEquals(expected, chances.quantity(type), EPSILON, node + " on " + type);
@@ -42,7 +42,7 @@ class ItemChancesTest {
 
     @Test
     void thePlayersStatsAddAtTheirOwnNodes() {
-        ItemChances chances = ItemChances.increasedBy(DropType.ITEM, 10f).plusPercent(DropType.FEEDSTOCK, 10f);
+        ItemChances chances = ItemChances.BASE.plusPercent(DropType.ITEM, 10f).plusPercent(DropType.FEEDSTOCK, 10f);
 
         try (MockedStatic<FoundItemQuantity> found = Mockito.mockStatic(FoundItemQuantity.class)) {
             found.when(() -> FoundItemQuantity.nodePercent(DropType.ITEM)).thenReturn(20f);
@@ -65,15 +65,15 @@ class ItemChancesTest {
         assertEquals(0.15f, chances.extraOverParent(DropType.BRIDGE), EPSILON);
         assertEquals(0f, chances.extraOverParent(DropType.REACTOR), EPSILON);
         assertEquals(0f, chances.extraOverParent(DropType.ITEM), EPSILON);
-        assertEquals(0f, ItemChances.increasedBy(DropType.BRIDGE, -50f).extraOverParent(DropType.BRIDGE), EPSILON);
+        assertEquals(0f, ItemChances.BASE.plusPercent(DropType.BRIDGE, -50f).extraOverParent(DropType.BRIDGE), EPSILON);
     }
 
     @Test
     void theShareScalesTheSummedQuantityAndNeverGoesNegative() {
-        ItemChances chances = ItemChances.increasedBy(DropType.ITEM, 50f).scaled(0.5f);
+        ItemChances chances = ItemChances.BASE.plusPercent(DropType.ITEM, 50f).scaled(0.5f);
 
         assertEquals(0.75f, chances.quantity(DropType.SUBROUTINE), EPSILON);
-        assertEquals(0f, ItemChances.increasedBy(DropType.HULL_ITEM, -150f).quantity(DropType.BRIDGE), EPSILON);
+        assertEquals(0f, ItemChances.BASE.plusPercent(DropType.HULL_ITEM, -150f).quantity(DropType.BRIDGE), EPSILON);
         assertEquals(0f, ItemChances.atShare(0f).quantity(DropType.ITEM), EPSILON);
     }
 
@@ -115,7 +115,7 @@ class ItemChancesTest {
 
     @Test
     void addingNothingKeepsTheSameChances() {
-        ItemChances chances = ItemChances.increasedBy(DropType.STAR_CHART, 25f);
+        ItemChances chances = ItemChances.BASE.plusPercent(DropType.STAR_CHART, 25f);
 
         assertSame(chances, chances.plusPercent(DropType.ITEM, 0f));
         assertSame(chances, chances.plusRarityPercent(DropType.ITEM, 0f));

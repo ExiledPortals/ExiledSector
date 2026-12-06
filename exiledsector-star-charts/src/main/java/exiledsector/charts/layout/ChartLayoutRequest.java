@@ -6,7 +6,6 @@ import exiledsector.charts.generation.ChartTiers;
 import exiledsector.items.starchart.StarChart;
 
 import java.util.List;
-import java.util.Random;
 
 public record ChartLayoutRequest(long seed, StarSystemType systemType, int tier, ChartGenContext chartContext, ChartLayoutRecipe recipe,
                                  Long chartSeed) {
@@ -50,10 +49,6 @@ public record ChartLayoutRequest(long seed, StarSystemType systemType, int tier,
 
     public ChartLayoutRequest withAnomalyData(String anomalyId, String data) {
         return new ChartLayoutRequest(seed, systemType, tier, chartContext.withAnomalyData(anomalyId, data), recipe, chartSeed);
-    }
-
-    public static ChartLayoutRequest randomFrom(Random random) {
-        return new ChartLayoutRequest(random.nextLong(), null);
     }
 
     public static ChartLayoutRequest forChart(StarChart chart) {

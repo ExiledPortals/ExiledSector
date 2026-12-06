@@ -31,9 +31,6 @@ public enum SkillTreeSchematicDrops {
         return schematic;
     }
 
-    public String rateId() {
-        return rateId;
-    }
 
     public int rollBattle(List<FleetLoss> fleetLosses, float levelScaledShare, Random random) {
         return RandomRounding.round(expectedBattleDrops(fleetLosses, BattleLootRates.rate(rateId), levelScaledShare), random);

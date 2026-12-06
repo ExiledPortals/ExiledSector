@@ -19,7 +19,7 @@ class InfestedAnchorConversionTest {
     @BeforeEach
     void setUp() throws Exception {
         RealSkillData.load();
-        ItemIdAliases.register(HullItemRows.shippedRows(ItemIdAliases.dataPath()));
+        ItemFixtures.loadShippedItemIdAliases();
         ItemFixtures.registerShippedItems();
         DoctrineArchives.register(HullItemRows.shippedRows(DoctrineArchives.DATA_PATH));
     }

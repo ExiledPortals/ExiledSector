@@ -85,10 +85,6 @@ public final class ChartLoot {
         return groups;
     }
 
-    public static List<String> register(JSONArray rows, Predicate<String> groupExists) throws JSONException {
-        return TABLE.register(rows, (csv, tableRows) -> parseTable(csv, tableRows, groupExists));
-    }
-
     private static Table parseTable(CsvRows csv, JSONArray rows, Predicate<String> groupExists) throws JSONException {
         Map<String, DropType> groupTypes = new LinkedHashMap<>();
         List<Entry> entries = new ArrayList<>();
@@ -147,10 +143,6 @@ public final class ChartLoot {
         return type != null && type.isVanilla() ? type : null;
     }
 
-    public static void clear() {
-        TABLE.clear();
-    }
-
     static DropType typeOfGroup(String group) {
         return group == null ? null : TABLE.get().groupTypes().get(group);
     }
@@ -173,9 +165,5 @@ public final class ChartLoot {
             }
         }
         return types;
-    }
-
-    static Map<String, DropType> groupTypes() {
-        return TABLE.get().groupTypes();
     }
 }

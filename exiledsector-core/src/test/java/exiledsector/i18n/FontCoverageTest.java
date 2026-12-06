@@ -25,7 +25,7 @@ class FontCoverageTest {
 
     private static Path fontFile(String locale) {
         Path root = ProjectFiles.projectRoot();
-        return root.resolve(RealCatalogue.of(locale).raw("meta.font"));
+        return root.resolve(RealCatalogue.entries(locale).get("meta.font"));
     }
 
     private static Set<Integer> glyphs(String fnt) {

@@ -105,10 +105,10 @@ class SkillTreeSchematicTest {
 
     @Test
     void battleDropsScaleWithDeploymentPointsAndRegularFleetsGetTheirShare() {
-        BattleLootRates.Rate rate = new BattleLootRates.Rate(SkillTreeSchematicDrops.LOGISTICS.rateId(), 0.032f, LootCurve.LINEAR, 1f);
-        List<FleetLoss> regular = List.of(new FleetLoss(1000f, 1f, 0f, FleetLootRules.LEVEL_SCALED));
+        BattleLootRates.Rate rate = new BattleLootRates.Rate(0.032f, LootCurve.LINEAR, 1f);
+        List<FleetLoss> regular = List.of(new FleetLoss(1000f, 1f, 0f, FleetLootRules.LEVEL_SCALED, 1f));
         List<FleetLoss> chart = List.of(
-                new FleetLoss(1000f, 1f, 0f, FleetLootRules.ownLedger(LootMultipliers.NONE)));
+                new FleetLoss(1000f, 1f, 0f, FleetLootRules.ownLedger(LootMultipliers.NONE), 1f));
 
         assertEquals(0.16f, SkillTreeSchematicDrops.expectedBattleDrops(regular, rate, LEVEL_ONE_SHARE), 1e-5f);
         assertEquals(0.32f, SkillTreeSchematicDrops.expectedBattleDrops(chart, rate, LEVEL_ONE_SHARE), 1e-5f);
@@ -120,11 +120,11 @@ class SkillTreeSchematicTest {
 
     @Test
     void battleDropsReadTheSchematicNode() {
-        BattleLootRates.Rate rate = new BattleLootRates.Rate(SkillTreeSchematicDrops.LOGISTICS.rateId(), 0.032f, LootCurve.LINEAR, 1f);
+        BattleLootRates.Rate rate = new BattleLootRates.Rate(0.032f, LootCurve.LINEAR, 1f);
         List<FleetLoss> moreSchematics = List.of(new FleetLoss(1000f, 1f, 0f,
-                FleetLootRules.ownLedger(new LootMultipliers(ItemChances.increasedBy(DropType.SCHEMATIC, 50f), 1f))));
+                FleetLootRules.ownLedger(new LootMultipliers(ItemChances.BASE.plusPercent(DropType.SCHEMATIC, 50f), 1f)), 1f));
         List<FleetLoss> moreHullItems = List.of(new FleetLoss(1000f, 1f, 0f,
-                FleetLootRules.ownLedger(new LootMultipliers(ItemChances.increasedBy(DropType.HULL_ITEM, 50f), 1f))));
+                FleetLootRules.ownLedger(new LootMultipliers(ItemChances.BASE.plusPercent(DropType.HULL_ITEM, 50f), 1f)), 1f));
 
         assertEquals(0.48f, SkillTreeSchematicDrops.expectedBattleDrops(moreSchematics, rate, LEVEL_ONE_SHARE), 1e-5f);
         assertEquals(0.32f, SkillTreeSchematicDrops.expectedBattleDrops(moreHullItems, rate, LEVEL_ONE_SHARE), 1e-5f);

@@ -3,6 +3,7 @@ package exiledsector.items.drop;
 import com.fs.starfarer.api.campaign.FactionSpecAPI;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
@@ -29,7 +30,7 @@ class UniqueSourceCheckTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(uniqueRow("fleet_relic", "faction:pirates; faction:missing_faction"))
                 .put(uniqueRow("site_relic", "site:station; site:probe; site:nowhere"))
                 .put(HullItemRows.row("hull_relic", "reactor", "HULL_MULT:4:6").put("unique", "TRUE")));

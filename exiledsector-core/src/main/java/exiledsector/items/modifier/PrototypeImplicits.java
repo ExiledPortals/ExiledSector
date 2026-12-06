@@ -40,10 +40,6 @@ public final class PrototypeImplicits {
         POOLS.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        POOLS.register(rows);
-    }
-
     private static Pools parseTable(JSONArray rows) throws JSONException {
         Map<String, List<Modifier>> byBase = new LinkedHashMap<>();
         Map<String, Modifier> byId = new LinkedHashMap<>();
@@ -116,10 +112,6 @@ public final class PrototypeImplicits {
             }
         }
         return null;
-    }
-
-    public static void clear() {
-        POOLS.clear();
     }
 
     private record Pools(Map<String, List<Modifier>> byBase, Map<String, Modifier> byId) {

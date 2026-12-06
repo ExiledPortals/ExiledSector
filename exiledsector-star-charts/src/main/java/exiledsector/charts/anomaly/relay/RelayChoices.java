@@ -30,8 +30,6 @@ public final class RelayChoices {
 
     record Offering(int choices, int extraScars) {
 
-        static final Offering PLAIN = new Offering(OfficerRewardPool.OFFER_COUNT, 0);
-
         static Offering of(ChartGenContext context) {
             return new Offering(RelayTuning.choiceCount(context), RelayTuning.extraScars(context));
         }

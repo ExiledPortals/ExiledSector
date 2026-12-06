@@ -42,10 +42,6 @@ public final class ChartColonyItems {
         TABLE.load();
     }
 
-    static List<String> register(JSONArray rows, Predicate<String> itemExists) throws JSONException {
-        return TABLE.register(rows, (csv, tableRows) -> parseTable(csv, tableRows, itemExists));
-    }
-
     private static Table parseTable(CsvRows csv, JSONArray rows, Predicate<String> itemExists) throws JSONException {
         List<Item> items = new ArrayList<>();
         float[] ceiling = {DEFAULT_CEILING};
@@ -66,18 +62,6 @@ public final class ChartColonyItems {
             }
         });
         return new Table(items, ceiling[0]);
-    }
-
-    public static void clear() {
-        TABLE.clear();
-    }
-
-    static float ceiling() {
-        return TABLE.get().ceiling();
-    }
-
-    static List<Item> items() {
-        return TABLE.get().items();
     }
 
     static float chance(float tierChance, float bonusMult) {

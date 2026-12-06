@@ -13,7 +13,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -39,7 +38,7 @@ class SkillTreeTemplateStoreTest {
     @BeforeEach
     void setUp() {
         persistentData = game.persistentData();
-        file = InMemoryTemplateFile.install();
+        file = InMemoryTemplateFile.install(game.settings());
         ids = List.of("t1", "t2", "t3").iterator();
     }
 
@@ -80,7 +79,6 @@ class SkillTreeTemplateStoreTest {
         assertEquals(2, fileTemplates().length());
         assertEquals("Brawler", first.name());
 
-        SkillTreeTemplateStore.useFile(file);
         SkillTreeTemplateStore.reload();
         assertEquals(List.of("t1", "t2"), SkillTreeTemplateStore.all().stream().map(SkillTreeTemplate::id).toList());
         assertEquals(first, SkillTreeTemplateStore.find("t1"));
@@ -227,17 +225,7 @@ class SkillTreeTemplateStoreTest {
     @Test
     void aFileThatCannotBeReadOnTheFirstLoadKeepsEveryAssignment() {
         SkillTreeTemplateStore.assign("ship-a", "t1");
-        SkillTreeTemplateStore.useFile(new SkillTreeTemplateStore.TemplateFile() {
-            @Override
-            public String read() throws IOException {
-                throw new IOException("locked by another program");
-            }
-
-            @Override
-            public void write(String fileName, String contents) {
-                file.write(fileName, contents);
-            }
-        });
+        file.failReads();
 
         SkillTreeTemplateStore.reload();
         SkillTreeTemplateStore.pruneAssignments(id -> true);

@@ -22,8 +22,6 @@ final class AddShipStep extends CampaignStep {
     record Fitting(boolean strip, Map<String, String> weaponsBySlot, List<String> wingIds, List<String> hullModIds, Integer fluxVents,
                    Integer fluxCapacitors) {
 
-        static final Fitting STOCK = new Fitting(false, Map.of(), List.of(), List.of(), null, null);
-
         Fitting {
             weaponsBySlot = Map.copyOf(weaponsBySlot);
             wingIds = List.copyOf(wingIds);
@@ -49,8 +47,6 @@ final class AddShipStep extends CampaignStep {
 
     record Loadout(String shipName, Fitting fitting, boolean flagship, boolean replaceFleet, String captainId) {
 
-        static final Loadout STOCK = new Loadout(null, Fitting.STOCK, false, false, null);
-
         static Loadout parse(JSONObject step) throws JSONException {
             String shipName = step.optString("name", "");
             String captainId = step.optString("captain", "");
@@ -62,10 +58,6 @@ final class AddShipStep extends CampaignStep {
     private final String variantId;
     private final int count;
     private final Loadout loadout;
-
-    AddShipStep(String variantId, int count) {
-        this(variantId, count, Loadout.STOCK);
-    }
 
     AddShipStep(String variantId, int count, Loadout loadout) {
         HarnessScenario.requirePositive("addShip needs a count", count);

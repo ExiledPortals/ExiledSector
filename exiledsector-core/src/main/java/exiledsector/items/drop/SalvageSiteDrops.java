@@ -223,8 +223,4 @@ public final class SalvageSiteDrops {
         }
         return droppedItems;
     }
-
-    public static void clear() {
-        RULES.set(Map.of());
-    }
 }

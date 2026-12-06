@@ -28,17 +28,11 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
     private final KillChainBroadcast killChain;
     private final Supplier<CriticalHitStrength> hitStrengthSource;
     private final LateEmp lateEmp;
-    private SplinterLauncher splinterLauncher = SplinterFragments::launch;
     private CriticalHitStrength hitStrength;
 
     @FunctionalInterface
     interface LateEmp {
         void queue(ShipAPI dealer, ShipAPI target, Vector2f point, float emp);
-    }
-
-    @FunctionalInterface
-    interface SplinterLauncher {
-        void launch(ShipAPI source, WeaponAPI weapon, ShipAPI target, float damage);
     }
 
     CriticalHitListener(ShipAPI ownerShip) {
@@ -61,10 +55,6 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
         this.hitStrengthSource = hitStrengthSource;
         this.lateEmp = lateEmp;
         this.killChain = killChain;
-    }
-
-    void useSplinterLauncher(SplinterLauncher launcher) {
-        splinterLauncher = launcher;
     }
 
     @Override
@@ -125,7 +115,7 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
         if (param instanceof BeamAPI && !beamCrits.claimSplinter(weapon)) {
             return;
         }
-        splinterLauncher.launch(ownerShip, weapon, targetShip, SplinterFragments.damage(weapon.getDamage().getBaseDamage(), damageBonusPercent));
+        SplinterFragments.launch(ownerShip, weapon, targetShip, SplinterFragments.damage(weapon.getDamage().getBaseDamage(), damageBonusPercent));
     }
 
     private void onCriticalStrike(float extraDamage) {

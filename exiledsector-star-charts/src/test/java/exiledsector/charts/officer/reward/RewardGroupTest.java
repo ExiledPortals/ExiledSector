@@ -1,5 +1,6 @@
 package exiledsector.charts.officer.reward;
 
+import exiledsector.TestCsv;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.atlas.AtlasLine;
 import exiledsector.i18n.RealCatalogue;
@@ -38,7 +39,7 @@ class RewardGroupTest {
 
     @Test
     void everyShippedRewardRowFallsIntoTheGroupOfItsCategoryAndTier() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
+        TestCsv.load(OfficerRewardTable.ID_COLUMN, OfficerRewardTable.PATH, ChartTables.csvRows(OfficerRewardTable.PATH), OfficerRewardTable::load);
         List<String> classified = new ArrayList<>();
         for (RewardKind kind : List.of(RewardKind.CRAFTING_ITEM, RewardKind.INHIBITOR, RewardKind.FEEDSTOCK)) {
             for (String itemId : OfficerRewardTable.itemsIn(kind)) {
@@ -67,7 +68,7 @@ class RewardGroupTest {
 
     @Test
     void entriesCountRewardsPickedUpSeparatelyNotTheHiddenCountsInside() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
+        TestCsv.load(OfficerRewardTable.ID_COLUMN, OfficerRewardTable.PATH, ChartTables.csvRows(OfficerRewardTable.PATH), OfficerRewardTable::load);
         CarriedItem seed = CarriedItem.of(RewardKind.CRAFTING_ITEM, "exiledSector_replicator_nanoseed");
         CarriedItem swarm = new CarriedItem(RewardKind.CRAFTING_ITEM, "exiledSector_augmentation_nanoswarm", null, 5);
         CarriedItem feedstock = new CarriedItem(RewardKind.FEEDSTOCK, "exiledSector_nanite_feedstock", null, 60);

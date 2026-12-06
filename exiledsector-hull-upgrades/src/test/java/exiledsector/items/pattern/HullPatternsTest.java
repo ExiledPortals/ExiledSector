@@ -4,8 +4,10 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.crafting.material.TestCraftingMaterials;
 import exiledsector.items.custody.HullPatternCustody;
 import exiledsector.items.hull.ShipSection;
 import exiledsector.persistence.ShipSkillDataManager;
@@ -51,7 +53,7 @@ class HullPatternsTest {
     @BeforeEach
     void setUp() throws Exception {
         when(game.playerFleetData().getMembersListCopy()).thenAnswer(invocation -> new ArrayList<>(fleetMembers));
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row(HullItemRows.MILITARY, HullItemRows.MILITARY_SECTION, HullItemRows.MILITARY_PREFIXES))
                 .put(HullItemRows.row("test_engine", "engine_room", HullItemRows.MILITARY_PREFIXES))
                 .put(HullItemRows.row(UNIQUE, "bridge", HullItemRows.MILITARY_PREFIXES).put("unique", "true")));
@@ -66,7 +68,7 @@ class HullPatternsTest {
         unlocked("first", "bridge", "engine_room");
         unlocked("second", "bridge");
         feedstock.put(HullPatternRules.FEEDSTOCK_ID, 100_000);
-        wallet = CraftingMaterials.storedForTests(feedstock);
+        wallet = TestCraftingMaterials.stored(feedstock);
         HullPatternActivity.reset();
         ShipSections.clearCache();
     }

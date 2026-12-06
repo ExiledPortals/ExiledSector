@@ -39,7 +39,7 @@ final class IntrusionHack {
         }
     }
 
-    record Outcome(Kind kind, boolean blockedByIce, int disabledParts) {
+    record Outcome(boolean blockedByIce, int disabledParts) {
     }
 
     private IntrusionHack() {
@@ -63,7 +63,7 @@ final class IntrusionHack {
         int beamCount = beamCount(target, effectiveness);
         if (IntrusionTargeting.hasExoticIce(target)) {
             bounceOffIce(attacker, target, beamCount, profile.remembersIce());
-            return new Outcome(kind, true, 0);
+            return new Outcome(true, 0);
         }
         int disabledParts = switch (kind) {
             case WEAPONS -> disableWeapons(attacker, target, profile.weaponShare(), effectiveness);
@@ -78,7 +78,7 @@ final class IntrusionHack {
             }
         };
         announce(target, partName(kind, target), effectiveness);
-        return new Outcome(kind, false, disabledParts);
+        return new Outcome(false, disabledParts);
     }
 
     private static String partName(Kind kind, ShipAPI target) {

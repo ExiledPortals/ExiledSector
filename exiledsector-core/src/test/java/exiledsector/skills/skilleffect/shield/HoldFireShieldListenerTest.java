@@ -49,14 +49,12 @@ class HoldFireShieldListenerTest {
         HoldFireShieldListener listener = new HoldFireShieldListener(ship);
 
         advanceSeconds(listener, HoldFireShieldListener.TAPER_SECONDS);
-        assertEquals(1f, listener.holdFireLevel(), 0.001f);
         verify(ship.getMutableStats().getShieldDamageTakenMult(), atLeastOnce()).modifyPercent(eq(MOD_ID), AdditionalMatchers.eq(-10f, 0.01f));
 
         when(weapon.isFiring()).thenReturn(true);
         advanceSeconds(listener, HoldFireShieldListener.TAPER_SECONDS / 2f);
-        assertEquals(0.5f, listener.holdFireLevel(), 0.001f);
+        verify(ship.getMutableStats().getShieldDamageTakenMult(), atLeastOnce()).modifyPercent(eq(MOD_ID), AdditionalMatchers.eq(-5f, 0.01f));
         advanceSeconds(listener, HoldFireShieldListener.TAPER_SECONDS);
-        assertEquals(0f, listener.holdFireLevel());
         verify(ship.getMutableStats().getShieldDamageTakenMult()).unmodify(MOD_ID);
     }
 
@@ -65,10 +63,11 @@ class HoldFireShieldListenerTest {
         WeaponAPI decoration = mock(WeaponAPI.class);
         when(decoration.isDecorative()).thenReturn(true);
         when(decoration.isFiring()).thenReturn(true);
-        HoldFireShieldListener listener = new HoldFireShieldListener(ship(decoration));
+        ShipAPI ship = ship(decoration);
+        HoldFireShieldListener listener = new HoldFireShieldListener(ship);
 
         advanceSeconds(listener, 1.5f);
 
-        assertEquals(0.5f, listener.holdFireLevel(), 0.001f);
+        verify(ship.getMutableStats().getShieldDamageTakenMult(), atLeastOnce()).modifyPercent(eq(MOD_ID), AdditionalMatchers.eq(-5f, 0.01f));
     }
 }

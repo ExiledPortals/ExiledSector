@@ -84,8 +84,7 @@ public final class RefitShipPortrait {
     }
 
     public InspectedShip at(float imageCentreX, float imageCentreY, float zoom) {
-        return new InspectedShip(pivotX(imageCentreX, zoom), pivotY(imageCentreY, zoom), zoom,
-                Math.max(spriteWidth, spriteHeight) * zoom, REFIT_FACING_DEG);
+        return new InspectedShip(pivotX(imageCentreX, zoom), pivotY(imageCentreY, zoom), zoom, REFIT_FACING_DEG);
     }
 
     public void draw(float imageCentreX, float imageCentreY, float zoom, float alpha) {

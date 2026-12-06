@@ -3,6 +3,7 @@ package exiledsector.items.drop;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemStore;
 import exiledsector.items.anchor.AnchorRows;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
@@ -16,6 +17,7 @@ import exiledsector.skills.TestTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.build.NpcTreeRoots;
 import exiledsector.testkit.TestGame;
+import exiledsector.items.modifier.RolledModifier;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,7 +44,7 @@ class NpcItemsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(subroutineRow(SUBROUTINE)));
+        TestItemRows.register(new JSONArray().put(subroutineRow(SUBROUTINE)));
     }
 
     private static void registerHegemonyAnchor(boolean withExit) throws Exception {
@@ -74,7 +76,7 @@ class NpcItemsTest {
         Item owned = ItemStore.get().add(ItemDefinitions.get(SUBROUTINE), 99L);
 
         assertNotNull(preview);
-        assertEquals(owned.effects(), preview.effects());
+        assertEquals(RolledModifier.lines(owned.explicits()), RolledModifier.lines(preview.explicits()));
         assertSame(preview, ItemStore.lookup(id));
         assertNull(ItemStore.lookup(NpcItems.id("removed_definition", 1L)));
     }

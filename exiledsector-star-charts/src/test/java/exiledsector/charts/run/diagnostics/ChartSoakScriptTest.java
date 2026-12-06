@@ -99,6 +99,10 @@ class ChartSoakScriptTest {
         }
     }
 
+    private boolean firstSystemClosed() {
+        return ChartRuns.currentOrNull() == null && removeNextFrame.containsAll(starSystems);
+    }
+
     @Test
     void soaksTheRequestedSystemsWithoutMovingThePlayerAndReportsBeforeAndAfter() {
         ChartCensus before = ChartCensus.take(sector);
@@ -134,9 +138,9 @@ class ChartSoakScriptTest {
 
     @Test
     void theCensusNamesEveryCountThatChanged() {
-        ChartCensus before = new ChartCensus(10, 0, 100, 20, 0, 0, 500, 12, 40, 30, 7);
-        ChartCensus fleetsMoved = new ChartCensus(10, 0, 104, 24, 0, 0, 500, 12, 40, 30, 7);
-        ChartCensus leaked = new ChartCensus(11, 1, 101, 20, 1, 3, 502, 15, 41, 31, 8);
+        ChartCensus before = new ChartCensus(10, 0, 100, 20, 0, 0, 500, 12, 40, 30, 7, 0, 0, 0, 0);
+        ChartCensus fleetsMoved = new ChartCensus(10, 0, 104, 24, 0, 0, 500, 12, 40, 30, 7, 0, 0, 0, 0);
+        ChartCensus leaked = new ChartCensus(11, 1, 101, 20, 1, 3, 502, 15, 41, 31, 8, 0, 0, 0, 0);
 
         assertEquals(List.of(), fleetsMoved.changesSince(before));
         assertEquals(List.of("used procgen names 500 -> 502", "Hyperspace Topography scans 12 -> 15", "star systems 10 -> 11",
@@ -201,18 +205,20 @@ class ChartSoakScriptTest {
         when(sector.getFaction(anyString())).thenReturn(mock(FactionAPI.class));
         ChartSoakScript soak = new ChartSoakScript(2, ChartCensus.take(sector), reports::add, new Random(13));
         ChartRunScript watchdog = new ChartRunScript();
-        for (int frame = 0; frame < 200 && soak.systemsDone() < 1; frame++) {
+        int frame = 0;
+        do {
             runFrames(soak, watchdog, 1);
-        }
-        assertEquals(1, soak.systemsDone());
+            frame++;
+        } while (frame < 200 && !firstSystemClosed());
+        assertTrue(firstSystemClosed());
+        runFrames(soak, watchdog, 1);
         assertNull(ChartRuns.currentOrNull());
         ChartRuns.store(new ChartRun("busy", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1));
 
         soak.advance(0f);
 
         assertTrue(soak.isDone());
-        assertEquals(0, soak.chartsOpened());
-        assertTrue(reports.get(0).contains("returned RUN_EXISTS"), reports.get(0));
+        assertTrue(reports.get(0).contains("opening system 2 returned RUN_EXISTS"), reports.get(0));
         assertTrue(reports.get(0).contains("0 system(s) opened from rolled Star Charts"), reports.get(0));
     }
 

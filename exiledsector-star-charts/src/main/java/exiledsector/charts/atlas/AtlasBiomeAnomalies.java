@@ -42,10 +42,6 @@ final class AtlasBiomeAnomalies {
         return ids;
     }
 
-    AtlasCell pick(AtlasBiome biome, String anomalyId) {
-        return candidates.isEmpty() ? null : picksFor(biome).get(anomalyId);
-    }
-
     private Map<String, AtlasCell> picksFor(AtlasBiome biome) {
         Map<String, AtlasCell> cached = picks.get(biome.siteKey());
         if (cached != null) {

@@ -1,6 +1,5 @@
 package exiledsector.charts.atlas;
 
-import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
@@ -17,7 +16,6 @@ import java.util.Map;
 public final class AtlasAnomalies {
 
     static final long ONWARD_SALT = 0x4f4e5741524453L;
-    static final long ROLL_SALT = 0x414e4f4d524f4cL;
     public static final int MAX_PER_SYSTEM = 9;
 
     public enum InsertCheck {
@@ -202,21 +200,9 @@ public final class AtlasAnomalies {
         return best;
     }
 
-    public static double roll(AtlasState state, AtlasCell cell, String anomalyId) {
-        return AtlasHash.unit(AtlasHash.of(state.seed(), ROLL_SALT, anomalyId, cell.gridX(), cell.gridY()));
-    }
-
     public static AtlasCell openRunCell() {
         ChartRun run = ChartRuns.currentOrNull();
         AtlasRunNode node = run == null ? null : run.atlasNode();
         return node == null ? null : AtlasCell.unpack(node.cell());
-    }
-
-    public static Insertion insert(SectorAPI sector, AtlasCell cell, String anomalyId, AtlasAnomalyRecord.Source source) {
-        return insert(AtlasRuntime.generator(sector), AtlasState.get(sector), cell, anomalyId, source, openRunCell());
-    }
-
-    public static InsertCheck move(SectorAPI sector, int recordId, AtlasCell target) {
-        return move(AtlasRuntime.generator(sector), AtlasState.get(sector), recordId, target, openRunCell());
     }
 }

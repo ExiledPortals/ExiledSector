@@ -2,6 +2,7 @@ package exiledsector.charts.anomaly.convoy;
 
 import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.content.ChartContentPlan.PlannedFleet;
+import exiledsector.charts.content.ChartBossType;
 import exiledsector.charts.content.ChartContentPlanner;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
@@ -17,7 +18,7 @@ class ConvoyFleetsTest {
     void theConvoyOutgunsTheBossOnEveryTier() {
         for (int tier = ChartTiers.LOWEST_TIER; tier <= ChartTiers.HIGHEST_TIER; tier++) {
             ChartTier chartTier = ChartAnomalyFleets.tier(tier, ChartGenContext.none());
-            PlannedFleet boss = ChartContentPlanner.plannedBoss(chartTier, ChartContentPlanner.NO_POI);
+            PlannedFleet boss = ChartContentPlanner.plannedBoss(chartTier, ChartContentPlanner.NO_POI, ChartBossType.FLEET);
             ChartAnomalyFleets.Spec convoy = ConvoyFleets.spec("pirates", chartTier, 1f);
 
             int convoyStrength = ConvoyFleets.strengthBonus(chartTier, 1f);

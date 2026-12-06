@@ -62,10 +62,6 @@ public record AtlasOfficer(int recordId, String factionId, long nameSeed, long p
         return status == Status.WAITING && !heldCommand;
     }
 
-    public boolean isSeated() {
-        return seat >= 0;
-    }
-
     public boolean hasFlagship() {
         return !flagshipVariantId.isEmpty();
     }
@@ -142,13 +138,6 @@ public record AtlasOfficer(int recordId, String factionId, long nameSeed, long p
 
     public AtlasOfficer withScars(Map<String, Integer> newScars) {
         return copyWith(draft -> draft.scars = newScars);
-    }
-
-    public AtlasOfficer withDModIds(List<String> newDModIds) {
-        return copyWith(draft -> {
-            draft.dmodIds = newDModIds;
-            draft.dmodScars = keptOrigins(newDModIds);
-        });
     }
 
     public AtlasOfficer withScarDMod(String dModId, String scarId) {

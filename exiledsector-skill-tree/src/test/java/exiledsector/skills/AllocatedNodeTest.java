@@ -39,7 +39,7 @@ class AllocatedNodeTest {
     void skipsAllocatedIdsThatAreNoLongerInTheTree() {
         ShipSkillData data = new ShipSkillData();
         ShipTrees.chooseStartingRoot(data, root);
-        SkillTree.unregister("root_1");
+        SkillTree.clearNodes();
 
         assertTrue(AllocatedNode.of(data).isEmpty());
     }

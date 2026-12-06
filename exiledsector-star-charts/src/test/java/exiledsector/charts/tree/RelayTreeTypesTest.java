@@ -33,11 +33,10 @@ class RelayTreeTypesTest {
     @Test
     void everyRelayNetworkNodeTypeShipsWithItsLinesAndTier() throws Exception {
         JSONObject types = ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(AtlasTreeData.TYPES_PATH));
-        JSONObject tree = ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(AtlasTreeData.TREE_PATH));
-        AtlasTreeData data = AtlasTreeData.parse(types, tree);
+        Map<String, AtlasTreeType> typesById = AtlasTreeData.parseTypes(types);
 
         TYPES.forEach((id, lines) -> {
-            AtlasTreeType type = data.type(id);
+            AtlasTreeType type = typesById.get(id);
             assertNotNull(type, id);
             assertEquals(lines, type.effects(), id);
             assertEquals(id.equals("relay_reward_rarity") ? SkillTier.SMALL : SkillTier.NOTABLE, type.tier(), id);

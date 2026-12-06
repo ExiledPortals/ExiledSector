@@ -16,7 +16,7 @@ import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.items.hull.HullUpgradePoints;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.anchor.WormholeAnchorLinks;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.testkit.TestVariant;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -56,7 +56,7 @@ class NpcTreeTagTest {
     }
 
     private static void registerVolumeSubroutine() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", "volume_subroutine").put("kind", "MODSPEC_CACHE")));
+        TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "volume_subroutine").put("kind", "MODSPEC_CACHE")));
     }
 
     private static void registerHegemonyAnchor() throws Exception {
@@ -72,7 +72,7 @@ class NpcTreeTagTest {
 
     private static void register(String id, SkillType type, String... connectedTo) {
         registered(type);
-        SkillTree.register(new SkillNode(id, type, List.of(connectedTo), 0f, 0f));
+        SkillTree.register(new SkillNode(id, type, List.of(connectedTo), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
     }
 
     private static ShipSkillData build(int nodeCount) {
@@ -109,7 +109,7 @@ class NpcTreeTagTest {
     void anNpcAnchorSurvivesEncodingAndDecodingAndReopensItsExit() {
         ShipSkillData data = withOpenHegemonyVolume();
 
-        String tag = NpcTreeTag.encode(data);
+        String tag = NpcTreeTag.encode(data, null);
         ShipSkillData restored = NpcTreeTag.decode(tag);
 
         assertEquals("exiledSector_npcTree|generated|2|root,a,socket_1,hegemony_2,pride|sockets:socket_1=" + HEGEMONY_ANCHOR, tag);
@@ -145,13 +145,13 @@ class NpcTreeTagTest {
             assertEquals(List.of(), decoded.getUnlockedSectionIds());
             assertEquals(Map.of(), decoded.getSectionItems());
         }
-        assertEquals("exiledSector_npcTree|generated|2|root,a,socket_1", NpcTreeTag.encode(sections));
+        assertEquals("exiledSector_npcTree|generated|2|root,a,socket_1", NpcTreeTag.encode(sections, null));
     }
 
     @Test
     void aSavedTreeSocketHoldingASectionItemIsDroppedOnRestore() throws Exception {
         withSocket();
-        ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", "gunners").put("section", "weapon_mount")
+        TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "gunners").put("section", "weapon_mount")
                 .put("name", "Gunners").put("prefixes", "HULL_MULT:4:6")));
         ShipSkillData decoded = NpcTreeTag.decode("exiledSector_npcTree|generated|2|root,a,socket_1|sockets:socket_1=npc:gunners/5");
 
@@ -160,7 +160,7 @@ class NpcTreeTagTest {
 
     @Test
     void aTreeWithoutAnAnchorKeepsTheThreeFieldFormat() {
-        assertEquals("exiledSector_npcTree|generated|2|root,a,socket_1", NpcTreeTag.encode(withSocket()));
+        assertEquals("exiledSector_npcTree|generated|2|root,a,socket_1", NpcTreeTag.encode(withSocket(), null));
     }
 
     @Test
@@ -176,7 +176,7 @@ class NpcTreeTagTest {
 
     @Test
     void encodesTheLevelAndEveryAllocatedNodeWithItsOptionInOrder() {
-        String tag = NpcTreeTag.encode(build(3));
+        String tag = NpcTreeTag.encode(build(3), null);
 
         assertEquals("exiledSector_npcTree|generated|3|root,a,optional_1=hull_option,b", tag);
     }
@@ -184,7 +184,7 @@ class NpcTreeTagTest {
     @Test
     void theBuildRoleRidesAlongWithoutChangingTheDecodedTree() {
         ShipSkillData built = build(3);
-        String plainTag = NpcTreeTag.encode(built);
+        String plainTag = NpcTreeTag.encode(built, null);
 
         String tag = NpcTreeTag.encode(built, "brawler");
 
@@ -199,7 +199,7 @@ class NpcTreeTagTest {
     void decodingRestoresTheExactTreeTheBuilderMade() {
         ShipSkillData built = build(5);
 
-        ShipSkillData restored = NpcTreeTag.decode(NpcTreeTag.encode(built));
+        ShipSkillData restored = NpcTreeTag.decode(NpcTreeTag.encode(built, null));
 
         assertEquals(List.copyOf(built.getAllocatedNodeIds()), List.copyOf(restored.getAllocatedNodeIds()));
         assertEquals("hull_option", restored.getChoiceSelection("optional_1"));
@@ -216,7 +216,7 @@ class NpcTreeTagTest {
     @Test
     void anNpcBuildHasNoHullUpgradesBeforeAndAfterTheTagAndACapturedShipStartsAtThePlayersPoints() {
         ShipSkillData built = build(5);
-        ShipSkillData restored = NpcTreeTag.decode(NpcTreeTag.encode(built));
+        ShipSkillData restored = NpcTreeTag.decode(NpcTreeTag.encode(built, null));
 
         for (ShipSkillData npcShip : List.of(built, restored)) {
             assertEquals(0, npcShip.getStoredHullUpgradePoints());
@@ -236,7 +236,7 @@ class NpcTreeTagTest {
         ShipTrees.selectOption(built, SkillTree.get("optional_1"), SkillTree.getType("hull_option"), 3);
         ShipTrees.allocate(built, SkillTree.get("b"), 3);
 
-        String tag = NpcTreeTag.encode(built);
+        String tag = NpcTreeTag.encode(built, null);
         ShipSkillData restored = NpcTreeTag.decode(tag);
 
         assertEquals("exiledSector_npcTree|generated|1|root,a,optional_1=hull_option,b", tag);
@@ -265,7 +265,7 @@ class NpcTreeTagTest {
 
     @Test
     void findsTheNpcTreeTagAmongAVariantsTags() {
-        String tag = NpcTreeTag.encode(build(1));
+        String tag = NpcTreeTag.encode(build(1), null);
 
         assertEquals(tag, NpcTreeTag.find(TestVariant.variant().tags("exiledSector_installed_x", tag).build()));
         assertNull(NpcTreeTag.find(TestVariant.variant().tags("exiledSector_installed_x").build()));
@@ -314,7 +314,7 @@ class NpcTreeTagTest {
     private static SkillType integrableType(String id) {
         return new SkillType.Builder(id, id, "a.png", SkillTier.NOTABLE)
                 .effects(List.of(new SkillTypeEffect(ShieldSkillEffect.SHIELD_UPKEEP_MULT, -10f)))
-                .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(ShieldSkillEffect.SHIELD_UPKEEP_MULT, -20f)), List.of()))
+                .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(ShieldSkillEffect.SHIELD_UPKEEP_MULT, -20f)), List.of(), List.of()))
                 .build();
     }
 
@@ -333,12 +333,12 @@ class NpcTreeTagTest {
         ShipTrees.allocateFleetGrant(data, SkillTree.get("armor_1"));
         data.integrate("shields_1");
 
-        String tag = NpcTreeTag.encode(data);
+        String tag = NpcTreeTag.encode(data, null);
         ShipSkillData decoded = NpcTreeTag.decode(tag);
 
         assertEquals("exiledSector_npcTree|generated|2|root,a,shields_1|granted:armor_1|integrated:shields_1", tag);
         assertEquals(Set.of("shields_1"), decoded.getIntegratedNodeIds());
-        assertEquals(tag, NpcTreeTag.encode(decoded));
+        assertEquals(tag, NpcTreeTag.encode(decoded, null));
     }
 
     @Test
@@ -355,7 +355,7 @@ class NpcTreeTagTest {
         ShipSkillData data = withIntegrableNodes();
         ShipTrees.allocateFleetGrant(data, SkillTree.get("armor_1"));
 
-        NpcIntegratedNodes.mark(data, 3, new Random(1));
+        NpcIntegratedNodes.mark(data, 3, List.of(), new Random(1));
 
         assertEquals(Set.of("shields_1"), data.getIntegratedNodeIds());
     }

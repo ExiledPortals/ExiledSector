@@ -39,10 +39,6 @@ final class ArmorEnergizerListener extends ShipCombatListener implements Advance
         super(ownerShip, MOD_ID_PREFIX);
     }
 
-    float charge() {
-        return charge;
-    }
-
     @Override
     public void advance(float amount) {
         MutableShipStatsAPI stats = ownerShip.getMutableStats();

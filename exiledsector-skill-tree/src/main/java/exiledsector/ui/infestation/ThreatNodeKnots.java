@@ -48,10 +48,6 @@ final class ThreatNodeKnots {
         return Math.max(FEWEST_FRAGMENTS_PER_NODE, wanted * MOST_KNOT_FRAGMENTS / (nodeCount * LARGE_NODE_FRAGMENTS));
     }
 
-    List<KnotFragment> fragments() {
-        return fragments;
-    }
-
     void emit(FragmentSink sink, float atSeconds, boolean inFront) {
         for (KnotFragment fragment : fragments) {
             float orbitAngle = fragment.orbitPhase() + fragment.orbitDirection() * TWO_PI * atSeconds / fragment.orbitSeconds();

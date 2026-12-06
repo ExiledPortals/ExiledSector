@@ -11,10 +11,6 @@ final class ItemStorageQuery {
     private ItemStorageQuery() {
     }
 
-    static List<ItemStorageRow> apply(List<ItemStorageRow> rows, ItemStorageFilter filter) {
-        return apply(rows, filter, true);
-    }
-
     static List<ItemStorageRow> apply(List<ItemStorageRow> rows, ItemStorageFilter filter, boolean withModifierSearch) {
         ItemStorageSearch search = ItemStorageSearch.parse(filter.query);
         return rows.stream()

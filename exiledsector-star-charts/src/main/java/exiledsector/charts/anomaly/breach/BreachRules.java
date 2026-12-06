@@ -40,10 +40,6 @@ public final class BreachRules {
 
     record Growth(float maxRadius, float openSeconds, float collapseSeconds, float holdSeconds) {
 
-        Growth(float maxRadius, float openSeconds, float collapseSeconds) {
-            this(maxRadius, openSeconds, collapseSeconds, 0f);
-        }
-
         float radiusAt(float seconds) {
             if (seconds <= 0f || isCollapsed(seconds)) {
                 return 0f;
@@ -78,14 +74,10 @@ public final class BreachRules {
         }
     }
 
-    record CacheSite(float x, float y, float depth) {
+    record CacheSite(float x, float y) {
     }
 
     private BreachRules() {
-    }
-
-    static Growth growth(int tier, float growthMult) {
-        return growth(tier, growthMult, 0f);
     }
 
     static Growth growth(int tier, float growthMult, float holdSeconds) {
@@ -142,7 +134,7 @@ public final class BreachRules {
             for (int attempt = 0; attempt < CACHE_PLACEMENT_ATTEMPTS; attempt++) {
                 Vector2f at = ChartGeometry.pointAtRandomAngle(centre, depth * maxRadius, random);
                 if (clear == null || clear.test(at)) {
-                    sites.add(new CacheSite(at.x, at.y, depth));
+                    sites.add(new CacheSite(at.x, at.y));
                     break;
                 }
             }

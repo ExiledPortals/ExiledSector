@@ -19,7 +19,7 @@ class AnomalousDebrisEffectsTest {
                 new ChartGenContext.AppliedEffect(ChartModifier.CHART_EXTRA_ANOMALOUS_DEBRIS, 1f),
                 new ChartGenContext.AppliedEffect(ChartModifier.CHART_ANOMALOUS_DEBRIS_CRAFTING_ITEM_QUANTITY_PERCENT, 50f)));
 
-        assertEquals(3, Math.round(context.anomalyPercent(AnomalousDebris.EXTRA_KEY)));
+        assertEquals(3, DebrisTuning.of(context).extraFields());
         assertEquals(1.5f, context.anomalyMult(AnomalousDebris.CRAFTING_ITEM_KEY), 0.0001f);
         assertEquals(1f, ChartGenContext.none().anomalyMult(AnomalousDebris.CRAFTING_ITEM_KEY), 0.0001f);
     }

@@ -13,7 +13,7 @@ class ModuleShareSettingTest {
 
     private float shareFor(Integer setting) {
         game.luna().set(ModuleShareSetting.FIELD_ID, setting);
-        return ModuleShareSetting.share();
+        return ModuleShareSetting.shareFor(false);
     }
 
     @Test

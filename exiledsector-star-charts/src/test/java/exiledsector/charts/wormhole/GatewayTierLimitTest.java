@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
+import exiledsector.testkit.TestLuna;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -57,7 +58,10 @@ class GatewayTierLimitTest {
 
     @Test
     void withoutAColonyRequirementEveryTierOpensWithVaultsOfKnowledge() {
-        StarChartSettings.setNoColonyForTests(true);
+        try (TestLuna luna = new TestLuna()) {
+            luna.set(StarChartSettings.NO_COLONY_FIELD_ID, true);
+            StarChartSettings.reloadSettings();
+        }
         try (MockedStatic<VaultsOfKnowledgeCompat> ignored = vaults(true)) {
             assertEquals(ChartTiers.HIGHEST_TIER, GatewayTierLimit.maxTier(sectorWithGateway(WormholeGateway.INDUSTRY_ID)));
         }

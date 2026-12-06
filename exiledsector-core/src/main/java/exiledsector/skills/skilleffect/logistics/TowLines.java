@@ -1,10 +1,8 @@
 package exiledsector.skills.skilleffect.logistics;
 
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ExiledSector;
-import exiledsector.FleetMembers;
 import exiledsector.i18n.Translation;
 
 import java.util.Comparator;
@@ -18,10 +16,6 @@ public final class TowLines {
     private static final String TOW_LINE_MEMBER_MOD = "towLine";
 
     private TowLines() {
-    }
-
-    public static void apply(CampaignFleetAPI fleet) {
-        apply(FleetMembers.of(fleet));
     }
 
     static void apply(List<FleetMemberAPI> members) {

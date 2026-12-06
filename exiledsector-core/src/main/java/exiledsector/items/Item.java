@@ -29,7 +29,6 @@ import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.aura.Aura;
 import exiledsector.skills.tags.ThemeTagLine;
 import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierCategory;
 import exiledsector.modifiers.ModifierEffects;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
@@ -175,10 +174,6 @@ public abstract class Item {
             explicitIdsCurrent = true;
         }
         return Collections.unmodifiableList(explicitModifiers);
-    }
-
-    public List<RolledLine> effects() {
-        return RolledModifier.lines(explicits());
     }
 
     public List<RolledModifier> implicits() {
@@ -345,13 +340,6 @@ public abstract class Item {
         return definition == null ? ItemDefinition.FALLBACK_ICON : definition.icon();
     }
 
-    public List<StyledText> tooltipLines() {
-        List<StyledText> lines = new ArrayList<>(headerLines());
-        lines.addAll(implicitLines(false));
-        lines.addAll(effectLines());
-        return lines;
-    }
-
     public List<StyledText> searchLines() {
         DescribeContext describeContext = describeContext().withoutReservations();
         List<StyledText> lines = new ArrayList<>(headerLines());
@@ -492,10 +480,6 @@ public abstract class Item {
         return resolvableForType ? ItemModifiers.get(modifierId) : null;
     }
 
-    public List<SlottedRoll> rolls(ModifierCategory category) {
-        return rolls().stream().filter(roll -> roll.category() == category).toList();
-    }
-
     public List<SkillTypeEffect> skillEffects(HullSize hullSize) {
         List<SkillTypeEffect> appliedEffects = new ArrayList<>();
         ModifierEffects effects = modifierEffects();
@@ -537,10 +521,6 @@ public abstract class Item {
         List<SlottedLine> lines = new ArrayList<>();
         addModifierLines(lines, implicit, implicitModifier(implicit.modifierId()), modifierEffects(), false, scaleContext(null), describeContext());
         return texts(lines, false);
-    }
-
-    public List<StyledText> effectLines() {
-        return effectLines(false);
     }
 
     public List<StyledText> effectLines(boolean withRollRanges) {
@@ -589,8 +569,8 @@ public abstract class Item {
             if (description != null) {
                 StyledText shown = shownAs(rolledModifier, description);
                 ModifierEffect resolvedEffect = effect.effect(effects);
-                described.add(resolvedEffect == null ? new SlottedLine(rolledModifier.slot(), shown)
-                        : new SlottedLine(rolledModifier.slot(), shown, resolvedEffect.detailTitle(), resolvedEffect.detailLines()));
+                described.add(resolvedEffect == null ? new SlottedLine(shown)
+                        : new SlottedLine(shown, resolvedEffect.detailTitle(), resolvedEffect.detailLines()));
             }
         }
         if (described.isEmpty()) {
@@ -634,7 +614,7 @@ public abstract class Item {
             return null;
         }
         StyledText labelText = labels.isEmpty() ? StyledText.EMPTY : Translation.list(labels).withUnstyledAs(Style.MUTED);
-        return SlottedLine.caption(rolledModifier.slot(), labelText, tags);
+        return SlottedLine.caption(labelText, tags);
     }
 
     public static String captionSlotKey(ModifierSlot slot) {
@@ -657,7 +637,7 @@ public abstract class Item {
         for (SlottedLine line : lines) {
             rows.add(line);
             if (withDetails) {
-                line.details().forEach(detail -> rows.add(new SlottedLine(null, Translation.msg("socketable.tooltip.detailLine").arg("line", detail).styled())));
+                line.details().forEach(detail -> rows.add(new SlottedLine(Translation.msg("socketable.tooltip.detailLine").arg("line", detail).styled())));
             }
         }
         return rows;

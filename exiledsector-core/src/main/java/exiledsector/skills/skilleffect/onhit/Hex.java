@@ -104,9 +104,5 @@ final class Hex implements AdvanceableListener {
             pending = 0f;
             ratePerSecond = 0f;
         }
-
-        float pending() {
-            return pending;
-        }
     }
 }

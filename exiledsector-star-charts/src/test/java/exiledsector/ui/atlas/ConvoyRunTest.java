@@ -11,11 +11,15 @@ class ConvoyRunTest {
     private static final float DELTA = 0.01f;
 
     private static ConvoyRun eastward(int order, int count) {
-        return new ConvoyRun(0f, 0f, LENGTH, 0f, order, count);
+        return new ConvoyRun(ConvoyRoute.through(new float[]{0f, LENGTH}, new float[]{0f, 0f}), order, count);
     }
 
     private static float travelSeconds() {
         return LENGTH / ConvoyRun.SPEED;
+    }
+
+    private static float cycleSeconds() {
+        return 2f * (travelSeconds() + ConvoyRun.DOCK_SECONDS);
     }
 
     @Test
@@ -50,8 +54,7 @@ class ConvoyRunTest {
         float justOut = ConvoyRun.FADE_DISTANCE / 2f / ConvoyRun.SPEED;
 
         assertEquals(0.5f, run.at(justOut).visibility(), DELTA);
-        assertEquals(run.at(justOut).x(), run.at(justOut + run.cycleSeconds()).x(), DELTA);
-        assertEquals(2f * (travelSeconds() + ConvoyRun.DOCK_SECONDS), run.cycleSeconds(), DELTA);
+        assertEquals(run.at(justOut).x(), run.at(justOut + cycleSeconds()).x(), DELTA);
     }
 
     @Test
@@ -60,13 +63,13 @@ class ConvoyRunTest {
         ConvoyRun second = eastward(1, 2);
         float seconds = travelSeconds() / 4f;
 
-        assertEquals(first.at(seconds + first.cycleSeconds() / 2f).x(), second.at(seconds).x(), DELTA);
+        assertEquals(first.at(seconds + cycleSeconds() / 2f).x(), second.at(seconds).x(), DELTA);
         assertTrue(second.at(seconds).headingDegrees() != first.at(seconds).headingDegrees());
     }
 
     @Test
     void headingsFollowTheTreeFacingConventionForAnyDirection() {
-        ConvoyRun northward = new ConvoyRun(0f, 0f, 0f, LENGTH, 0, 1);
+        ConvoyRun northward = new ConvoyRun(ConvoyRoute.through(new float[]{0f, 0f}, new float[]{0f, LENGTH}), 0, 1);
 
         assertEquals(-90f, northward.at(travelSeconds() / 2f).headingDegrees(), DELTA);
     }

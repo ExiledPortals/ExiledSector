@@ -7,6 +7,8 @@ import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -27,17 +29,12 @@ class SkillTreeSoundsTest {
         game.global().when(Global::getSoundPlayer).thenReturn(player);
     }
 
-    @Test
-    void biggerNodeSizesPlayAHigherTierOfTheVanillaSkillSound() {
-        SkillTreeSounds.allocated(SkillTreeSounds.NodeSize.SMALL);
-        SkillTreeSounds.resetForTests();
-        SkillTreeSounds.allocated(SkillTreeSounds.NodeSize.MEDIUM);
-        SkillTreeSounds.resetForTests();
-        SkillTreeSounds.allocated(SkillTreeSounds.NodeSize.LARGE);
+    @ParameterizedTest
+    @CsvSource({"SMALL, technology1", "MEDIUM, technology3", "LARGE, technology5"})
+    void biggerNodeSizesPlayAHigherTierOfTheVanillaSkillSound(SkillTreeSounds.NodeSize size, String soundId) {
+        SkillTreeSounds.allocated(size);
 
-        verify(player).playUISound(SkillTreeSounds.ALLOCATE_SMALL, 1f, 1f);
-        verify(player).playUISound(SkillTreeSounds.ALLOCATE_MEDIUM, 1f, 1f);
-        verify(player).playUISound(SkillTreeSounds.ALLOCATE_LARGE, 1f, 1f);
+        verify(player).playUISound(soundId, 1f, 1f);
     }
 
     @Test
@@ -77,7 +74,8 @@ class SkillTreeSoundsTest {
 
     @Test
     void turningSkillTreeSoundsOffInLunaLibSilencesEverySound() {
-        ModSounds.setEnabledForTests(false);
+        game.luna().set(ModSounds.ENABLED_FIELD_ID, false);
+        ModSounds.reloadSettings();
 
         SkillTreeSounds.allocated(SkillTreeSounds.NodeSize.LARGE);
         SkillTreeSounds.refused();

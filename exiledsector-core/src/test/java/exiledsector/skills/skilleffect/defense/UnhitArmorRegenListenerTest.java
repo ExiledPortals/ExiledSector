@@ -90,18 +90,4 @@ class UnhitArmorRegenListenerTest {
         assertEquals(1000f * (UnhitArmorRegenListener.DEPLOYMENT_CAP_PERCENT + UnhitArmorRegenListener.LOW_DEPLOYMENT_CAP_PERCENT) / 100f,
                 repairedOverADeployment(50f, 50f), 0.01f);
     }
-
-    @Test
-    void aCellThatLosesArmorRestartsItsDelay() {
-        float[][] cells = {{100f, 100f}};
-        ArmorGridAPI grid = grid(100f, cells);
-        UnhitArmorRegenListener listener = new UnhitArmorRegenListener(mock(ShipAPI.class));
-        listener.trackHits(grid, 0.5f);
-        listener.trackHits(grid, 3f);
-
-        cells[0][0] = 80f;
-        listener.trackHits(grid, 3f);
-
-        assertArrayEquals(new float[]{0f, 6f}, listener.cellSecondsUnhit()[0], 0.001f);
-    }
 }

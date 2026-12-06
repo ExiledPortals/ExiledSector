@@ -28,10 +28,6 @@ public record Intent(int officerRecordId, IntentKind kind, AtlasCell target, int
         return new Intent(officerRecordId, IntentKind.HOLD, null, NO_OFFICER);
     }
 
-    public boolean targets(int recordId) {
-        return kind.isConflict() && targetRecordId == recordId;
-    }
-
     public String encode() {
         return String.join(SEPARATOR, kind.id(), Integer.toString(officerRecordId), target == null ? "" : Long.toString(target.pack()),
                 Integer.toString(targetRecordId));

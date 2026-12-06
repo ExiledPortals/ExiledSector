@@ -8,6 +8,7 @@ import exiledsector.charts.layout.ChartShape;
 import exiledsector.charts.layout.feature.RingedGiant;
 import exiledsector.charts.layout.feature.RoguePlanet;
 import exiledsector.charts.layout.sketch.ChartSketchPalette.BodyKind;
+import exiledsector.charts.layout.sketch.ChartSketchPalette.MoonOdds;
 import exiledsector.charts.layout.sketch.ChartSketchPalette.StarKind;
 import exiledsector.charts.layout.sketch.ChartSystemSketch.Body;
 import exiledsector.charts.layout.sketch.ChartSystemSketch.Moon;
@@ -27,7 +28,7 @@ class ChartSystemSketcherFeatureTest {
     private static final ChartSketchPalette PALETTE = new ChartSketchPalette(
             List.of(new StarKind("star_yellow", 50f, 50f, 50f, 500f, 700f, false)),
             Map.of("cat_frozen", 100f, "cat_nothing", 50f),
-            Map.of("cat_frozen", List.of(new BodyKind("frozen", 10f, 100f, 160f))));
+            Map.of("cat_frozen", List.of(new BodyKind("frozen", 10f, 100f, 160f, MoonOdds.NONE, Map.of(), false))));
     private static final Set<String> GIANT_TYPES = Set.of("gas_giant", "ice_giant");
 
     @BeforeEach

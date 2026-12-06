@@ -10,6 +10,7 @@ import exiledsector.items.ItemDataIntegrity.Severity;
 import exiledsector.items.ItemDataIntegrity.Violation;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTraits;
@@ -26,7 +27,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
-import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.radius.NodeRadii;
 import exiledsector.skills.radius.RadiusSize;
@@ -128,7 +129,7 @@ class DoctrineArchiveDataTest {
                             assertNull(rewrite.replacementType().getItemCost(), rewrite.toString());
                             assertTrue(rewrite.replacementType().getUnlockConditions().isEmpty(), rewrite.toString());
                         } else {
-                            assertTrue(rewrite.augmented() && !rewrite.addedEffects(HullSize.CRUISER).isEmpty());
+                            assertFalse(rewrite.addedEffects(HullSize.CRUISER).isEmpty());
                         }
                     }
                     rewrittenNodes += layer.rewrites().size();
@@ -143,7 +144,7 @@ class DoctrineArchiveDataTest {
     void curatedDoctrineNodeFlavourHasNoNumbers() throws Exception {
         RealSkillData.load();
         for (SkillType type : SkillTree.getAllTypes().values()) {
-            String description = type.getFlavourSource();
+            String description = type.getFlavourText();
             if (type.getId().startsWith("doctrine_") && description != null) {
                 assertTrue(description.chars().noneMatch(Character::isDigit), type.getId() + ": " + description);
             }
@@ -222,7 +223,7 @@ class DoctrineArchiveDataTest {
     @Test
     void theLoaderSkipsRowsThatAreNotDoctrineSubroutines() throws Exception {
         ItemModifiers.register(modifiers());
-        ItemDefinitions.register(subroutines());
+        TestItemRows.register(subroutines());
         DoctrineArchives.register(new JSONArray()
                 .put(row("doc_a", "REWRITE", "large").put("notables", "notable_a"))
                 .put(row("doc_b", "AUGMENT", "extra_large").put("modifiers", "@ARMOR_PERCENT_TEST_DOCTRINE"))
@@ -239,7 +240,7 @@ class DoctrineArchiveDataTest {
         RealSkillData.load();
         ItemFixtures.registerShippedItems();
         DoctrineArchives.register(HullItemRows.shippedRows(DoctrineArchives.DATA_PATH));
-        NpcFactionVolumes.register(HullItemRows.shippedRows("data/config/exiledSector/npc_faction_volumes.csv"));
+        TestFactionVolumes.load(HullItemRows.shippedRows("data/config/exiledSector/npc_faction_volumes.csv"));
     }
 
     @Test
@@ -249,9 +250,9 @@ class DoctrineArchiveDataTest {
         int tierFourteenDrops = 0;
         int tierOneDrops = 0;
         for (int trial = 0; trial < 20000; trial++) {
-            tierFourteenDrops += DoctrineArchives.rollForBoss(14, "hegemony", ItemQuantity.BASE, random, definition -> true) == null ? 0 : 1;
-            tierOneDrops += DoctrineArchives.rollForBoss(1, "hegemony", ItemQuantity.BASE, random, definition -> true) == null ? 0 : 1;
-            assertNotNull(DoctrineArchives.rollForBoss(15, "hegemony", ItemQuantity.increasedBy(9900f), random, definition -> true));
+            tierFourteenDrops += DoctrineArchives.rollForBoss(14, "hegemony", new ItemQuantity(0f, 1f), random, definition -> true) == null ? 0 : 1;
+            tierOneDrops += DoctrineArchives.rollForBoss(1, "hegemony", new ItemQuantity(0f, 1f), random, definition -> true) == null ? 0 : 1;
+            assertNotNull(DoctrineArchives.rollForBoss(15, "hegemony", new ItemQuantity(9900f, 1f), random, definition -> true));
         }
 
         assertEquals(0.07f, tierFourteenDrops / 20000f, 0.01f);
@@ -263,7 +264,7 @@ class DoctrineArchiveDataTest {
             assertTrue(DoctrineArchives.bossChance(tier) > 0f);
             assertTrue(DoctrineArchives.bossChance(tier) < DoctrineArchives.bossChance(tier + 1));
         }
-        assertNull(DoctrineArchives.rollForBoss(15, "hegemony", ItemQuantity.increasedBy(9900f), random, definition -> false));
+        assertNull(DoctrineArchives.rollForBoss(15, "hegemony", new ItemQuantity(9900f, 1f), random, definition -> false));
     }
 
     @Test

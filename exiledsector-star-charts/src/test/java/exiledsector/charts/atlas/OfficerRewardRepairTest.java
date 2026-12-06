@@ -6,6 +6,7 @@ import exiledsector.charts.officer.OfficerBoardGenerator;
 import exiledsector.charts.officer.OfficerRank;
 import exiledsector.charts.officer.OfficerRolls;
 import exiledsector.charts.officer.ScavengeRoll;
+import exiledsector.charts.officer.StartingItemRoll;
 import exiledsector.charts.officer.TrophyRefit;
 import exiledsector.charts.officer.reward.CarriedItem;
 import exiledsector.charts.officer.reward.RewardKind;
@@ -35,7 +36,8 @@ class OfficerRewardRepairTest {
                     ScavengeRoll.NONE, OfficerBoons.NONE, TrophyRefit.NONE));
 
     private static List<AtlasOfficer> board(AtlasState state) {
-        OfficerBoardGenerator.generate(TestBorders.SEED, RANKS, Map.of("hegemony", 1f), FlagshipCatalogue.NONE).forEach(state::putOfficer);
+        OfficerBoardGenerator.generate(TestBorders.SEED, RANKS, Map.of("hegemony", 1f), FlagshipCatalogue.NONE, StartingItemRoll.NONE)
+                .forEach(state::putOfficer);
         return state.officers();
     }
 

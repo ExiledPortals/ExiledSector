@@ -168,10 +168,6 @@ public final class AtlasData {
         return ids;
     }
 
-    static List<String> registerLayouts(JSONArray rows) throws JSONException {
-        return LAYOUTS.register(rows);
-    }
-
     private static Layouts parseLayouts(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, AtlasLayout> loaded = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
@@ -188,7 +184,7 @@ public final class AtlasData {
                 csv.problem(id, "feature", feature + " (no feature class, or no row in atlas_features.csv)");
                 feature = "";
             }
-            loaded.put(id, new AtlasLayout(id, csv.number(row, "weight", 1f, id), new ChartShape(systemTypes(csv, row, id), minOrbits, maxOrbits,
+            loaded.put(id, new AtlasLayout(csv.number(row, "weight", 1f, id), new ChartShape(systemTypes(csv, row, id), minOrbits, maxOrbits,
                     csv.number(row, "max_orbit_radius", Float.NaN, id), categoryWeights(csv, row, "terrain", id), feature)));
         });
         Map<String, Float> weights = new LinkedHashMap<>();
@@ -242,10 +238,6 @@ public final class AtlasData {
         return weights;
     }
 
-    static List<String> registerAbyssPalettes(JSONArray rows) throws JSONException {
-        return ABYSS_PALETTES.register(rows);
-    }
-
     private static Map<String, AbyssPalette> parseAbyssPalettes(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, AbyssPalette> loaded = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
@@ -255,17 +247,9 @@ public final class AtlasData {
                 csv.skipRow(id, "needs a colour and a dark_colour");
                 return;
             }
-            loaded.put(id, new AbyssPalette(id, colour, darkColour, csv.fraction(row, "vignette", 1f, id)));
+            loaded.put(id, new AbyssPalette(colour, darkColour, csv.fraction(row, "vignette", 1f, id)));
         });
         return Map.copyOf(loaded);
-    }
-
-    static List<String> registerRegions(JSONArray rows, Set<String> knownFactions) throws JSONException {
-        return registerRegions(rows, knownFactions, List.of());
-    }
-
-    static List<String> registerRegions(JSONArray rows, Set<String> knownFactions, List<String> moddedFactions) throws JSONException {
-        return REGIONS.register(rows, (csv, tableRows) -> parseRegions(csv, tableRows, knownFactions, moddedFactions));
     }
 
     private static Regions parseRegions(CsvRows csv, JSONArray rows, Set<String> knownFactions, List<String> moddedFactions) throws JSONException {
@@ -329,10 +313,6 @@ public final class AtlasData {
                 csv.number(row, "decoration_density", picks.isEmpty() ? 0f : 1f, rowId), csv.flag(row, "abyss", false, rowId));
     }
 
-    static List<String> registerDecorations(JSONArray rows) throws JSONException {
-        return DECORATIONS.register(rows);
-    }
-
     private static Map<String, AtlasDecoration> parseDecorations(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, AtlasDecoration> loaded = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
@@ -366,10 +346,6 @@ public final class AtlasData {
                 decoration.glowColour(), decoration.alpha(), decoration.pulse(), decoration.ping(), known);
     }
 
-    static List<String> registerAnomalyChances(JSONArray rows) throws JSONException {
-        return ANOMALY_CHANCES.register(rows);
-    }
-
     private static Map<String, AtlasAnomalyChance> parseAnomalyChances(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, AtlasAnomalyChance> loaded = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
@@ -381,10 +357,6 @@ public final class AtlasData {
             loaded.put(id, new AtlasAnomalyChance(chance, csv.number(row, "chance_per_step", 0f, id), csv.number(row, "max_chance", 1f, id)));
         });
         return Map.copyOf(loaded);
-    }
-
-    static List<String> registerSpecials(JSONArray rows) throws JSONException {
-        return SPECIALS.register(rows);
     }
 
     private static List<AtlasSpecial> parseSpecials(CsvRows csv, JSONArray rows) throws JSONException {
@@ -417,10 +389,6 @@ public final class AtlasData {
         return NODE_EFFECTS.get().getOrDefault(id, List.of());
     }
 
-    public static List<String> registerNodeEffects(JSONArray rows) throws JSONException {
-        return NODE_EFFECTS.register(rows);
-    }
-
     private static Map<String, List<ChartGenContext.AppliedEffect>> parseNodeEffects(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, List<ChartGenContext.AppliedEffect>> loaded = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
@@ -436,15 +404,5 @@ public final class AtlasData {
             loaded.put(id, List.copyOf(effects));
         });
         return Map.copyOf(loaded);
-    }
-
-    static void resetForTests() {
-        NODE_EFFECTS.clear();
-        LAYOUTS.clear();
-        REGIONS.clear();
-        DECORATIONS.clear();
-        ABYSS_PALETTES.clear();
-        ANOMALY_CHANCES.clear();
-        SPECIALS.clear();
     }
 }

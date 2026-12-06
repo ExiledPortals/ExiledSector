@@ -35,7 +35,7 @@ class ModifierPartsDataTest {
     void everyShippedHullItemModifierCanAppearOnAtLeastOnePart() throws Exception {
         List<String> modifierIds = hullItemModifierIds();
         List<String> orphans = modifierIds.stream()
-                .filter(modifierId -> ModifierParts.parts(modifierId).isEmpty())
+                .filter(modifierId -> !ModifierParts.index().partsByModifier().containsKey(modifierId))
                 .toList();
 
         assertFalse(modifierIds.isEmpty(), "no hull item modifiers loaded");

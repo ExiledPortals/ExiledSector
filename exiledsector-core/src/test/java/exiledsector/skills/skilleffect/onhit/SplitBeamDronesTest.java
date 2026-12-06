@@ -442,7 +442,7 @@ class SplitBeamDronesTest {
 
         game.global().when(Global::getFactory).thenReturn(factory);
 
-        WeaponDroneFactory.officerCopy(captain);
+        WeaponDroneFactory.officerCopy(captain, skillId -> true);
 
         verify(copy).setName(name);
         verify(copy).setPortraitSprite("portrait.png");

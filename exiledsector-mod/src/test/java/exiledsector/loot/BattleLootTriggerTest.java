@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.CargoStackAPI;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemStore;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
@@ -33,7 +33,7 @@ class BattleLootTriggerTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(HullItemRows.row(BRIDGE_ID, "bridge", "FLUX_CAPACITY_MULT:4:6", "ARMOR_PERCENT:6:9")));
+        TestItemRows.register(new JSONArray().put(HullItemRows.row(BRIDGE_ID, "bridge", "FLUX_CAPACITY_MULT:4:6", "ARMOR_PERCENT:6:9")));
         lootedBridge = mock(CargoStackAPI.class);
         when(lootedBridge.getSpecialDataIfSpecial()).thenReturn(new ItemData(BRIDGE_ID, 5L).toSpecialItem());
         when(lootedBridge.getSize()).thenReturn(1f);

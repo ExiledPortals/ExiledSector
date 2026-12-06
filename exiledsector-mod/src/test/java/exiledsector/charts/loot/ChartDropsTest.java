@@ -5,7 +5,9 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import exiledsector.charts.atlas.AtlasCatalysts;
+import exiledsector.charts.atlas.TestAtlasData;
 import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
@@ -59,7 +61,8 @@ class ChartDropsTest {
     void setUp() throws Exception {
         StarChartFixtures.registerShipped();
         StarChartCipher.registerAll();
-        CraftingDrops.register(ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
+        TestCsv.serve(game.settings(), "item", CraftingDrops.DATA_PATH, ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
+        CraftingDrops.load();
         sector = game.sector();
         game.intelManager();
         MutableCharacterStatsAPI playerStats = mock(MutableCharacterStatsAPI.class);
@@ -79,21 +82,21 @@ class ChartDropsTest {
 
     @Test
     void theShippedTableCoversEverySourceAndKeepsChartCraftingItemsInsideSystems() throws Exception {
-        ChartDropRules.register(ChartTables.csvRows(ChartDropRules.PATH));
+        TestChartDrops.use(game.settings(), ChartTables.csvRows(ChartDropRules.PATH));
 
         for (ChartDrops.Source source : ChartDrops.Source.values()) {
             ChartDropRules.Rule rule = ChartDropRules.rule(source);
-            assertNotNull(rule, source.id());
-            assertTrue(rule.chance() > 0f, source.id());
-            assertTrue(source.insideSystem() || rule.cipherChance() == 0f, source.id());
-            assertTrue(source.insideSystem() || rule.catalystChance() == 0f, source.id());
+            assertNotNull(rule, source.name());
+            assertTrue(rule.chance() > 0f, source.name());
+            assertTrue(source.insideSystem() || rule.cipherChance() == 0f, source.name());
+            assertTrue(source.insideSystem() || rule.catalystChance() == 0f, source.name());
             if (!source.insideSystem()) {
-                assertTrue(rule.maxTier() <= 6, source.id() + " must leave the high tiers to the sustain loop");
-                assertEquals(ChartDropRules.SAME_TIER_ONLY, rule.tierWeights(), source.id());
+                assertTrue(rule.maxTier() <= 6, source.name() + " must leave the high tiers to the sustain loop");
+                assertEquals(ChartDropRules.SAME_TIER_ONLY, rule.tierWeights(), source.name());
             }
         }
         for (ChartDrops.Source source : List.of(ChartDrops.Source.SYSTEM_SALVAGE, ChartDrops.Source.CHART_FLEET, ChartDrops.Source.CHART_BOSS)) {
-            assertTrue(ChartDropRules.rule(source).catalystChance() > 0f, source.id());
+            assertTrue(ChartDropRules.rule(source).catalystChance() > 0f, source.name());
         }
         ChartDropRules.Rule boss = ChartDropRules.rule(ChartDrops.Source.CHART_BOSS);
         assertEquals(1, boss.guaranteed());
@@ -102,7 +105,7 @@ class ChartDropsTest {
         assertEquals(List.of(0f, 0f, 0.5f, 0.4f, 0.1f), boss.tierWeights(), "boss charts drop at or above the run's tier");
         for (ChartDrops.Source source : ChartDrops.Source.values()) {
             if (source != ChartDrops.Source.CHART_BOSS) {
-                assertEquals(0, ChartDropRules.rule(source).guaranteed(), source.id() + " guarantees nothing");
+                assertEquals(0, ChartDropRules.rule(source).guaranteed(), source.name() + " guarantees nothing");
             }
         }
         assertEquals(0f, ChartDropRules.rule(ChartDrops.Source.CHART_FLEET).cipherChance(), "chart fleets drop crafting items per deployment point");
@@ -110,7 +113,7 @@ class ChartDropsTest {
 
     @Test
     void theShippedSpreadDropsFleetChartsWithinTwoTiersBelowToOneAboveAndBossChartsAtOrAboveTheRunTier() throws Exception {
-        ChartDropRules.register(ChartTables.csvRows(ChartDropRules.PATH));
+        TestChartDrops.use(game.settings(), ChartTables.csvRows(ChartDropRules.PATH));
         Random random = new Random(21L);
         Set<Integer> fleetTiers = new TreeSet<>();
         Set<Integer> bossTiers = new TreeSet<>();
@@ -134,7 +137,7 @@ class ChartDropsTest {
 
     @Test
     void aCraftingItemChanceOutsideASystemIsIgnored() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("battle", 1f, 0f, 0f, 1f)).put(rule("nowhere", 1f, 0f, 0f, 0f)));
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("battle", 1f, 0f, 0f, 1f)).put(rule("nowhere", 1f, 0f, 0f, 0f)));
 
         assertEquals(0f, ChartDropRules.rule(ChartDrops.Source.BATTLE).cipherChance());
         assertFalse(ChartDropRules.hasRule(ChartDrops.Source.SALVAGE));
@@ -145,19 +148,21 @@ class ChartDropsTest {
 
     @Test
     void nothingDropsWhileStarChartsAreSwitchedOff() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("chart_boss", 1f, 1f, 0f, 1f).put("guaranteed", "1")));
-        StarChartSettings.setEnabledForTests(false);
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_boss", 1f, 1f, 0f, 1f).put("guaranteed", "1")));
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
         for (int roll = 0; roll < 50; roll++) {
             assertSame(ChartDrops.Rolled.NONE, ChartDrops.roll(ChartDrops.Source.CHART_BOSS, 5, 2f, new Random(roll)));
             assertTrue(ChartDrops.guaranteedCharts(ChartDrops.Source.CHART_BOSS, ChartLootContext.atTier(5), new Random(roll)).isEmpty());
         }
-        StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, true);
+        StarChartSettings.reloadSettings();
         assertEquals(2, ChartDrops.roll(ChartDrops.Source.CHART_BOSS, 5, 1f, new Random(1L)).charts().size());
     }
 
     @Test
     void aSameTierRuleDropsAtTheRunTierInsideAndOutsideDropsKeepTheirCap() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("chart_fleet", 1f, 0f, 0f, 0f).put("max_tier", "3"))
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_fleet", 1f, 0f, 0f, 0f).put("max_tier", "3"))
                 .put(rule("battle", 1f, 0f, 0f, 0f).put("max_tier", "3")));
 
         assertEquals(9, tierOf(ChartDrops.roll(ChartDrops.Source.CHART_FLEET, 9, 1f, new Random(4L)).charts().get(0)));
@@ -166,7 +171,7 @@ class ChartDropsTest {
 
     @Test
     void theBossGuaranteesItsChartsAtTheRunTierOrAboveWhateverItsChance() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("chart_boss", 0f, 0f, 0.4f, 0f).put("guaranteed", "1")));
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_boss", 0f, 0f, 0.4f, 0f).put("guaranteed", "1")));
         Random random = new Random(11L);
         int trials = 3000;
         int tierUps = 0;
@@ -182,12 +187,12 @@ class ChartDropsTest {
             assertEquals(15, tierOf(ChartDrops.guaranteedCharts(ChartDrops.Source.CHART_BOSS, ChartLootContext.atTier(15), random).get(0)));
         }
         assertTrue(ChartDrops.guaranteedCharts(ChartDrops.Source.CHART_FLEET, ChartLootContext.atTier(5), random).isEmpty());
-        assertTrue(ChartDrops.guaranteedCharts(ChartDrops.Source.CHART_BOSS, ChartLootContext.outsideRuns(), random).isEmpty());
+        assertTrue(ChartDrops.guaranteedCharts(ChartDrops.Source.CHART_BOSS, ChartLootContext.of(null), random).isEmpty());
     }
 
     @Test
     void aTierSixteenRunNeverDropsATierSixteenChartEvenWhenTheRuleReachesPastIt() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("chart_boss", 2f, 1f, 0f, 0f).put("same_tier", "0").put("plus_2", "1")
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_boss", 2f, 1f, 0f, 0f).put("same_tier", "0").put("plus_2", "1")
                 .put("max_tier", String.valueOf(ChartTiers.HIGHEST_TIER))));
         Random random = new Random(16L);
         int charts = 0;
@@ -203,7 +208,7 @@ class ChartDropsTest {
 
     @Test
     void theChartMultiplierScalesHowManyChartsDropWithoutACap() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("chart_boss", 1f, 0.25f, 0f, 0f)));
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_boss", 1f, 0.25f, 0f, 0f)));
 
         assertEquals(1.25, averageCharts(1f, 2000), 0.05);
         assertEquals(2.5, averageCharts(2f, 2000), 0.05);
@@ -222,7 +227,7 @@ class ChartDropsTest {
 
     @Test
     void aChartOnlyDropsFromItsMinimumTier() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("chart_boss", 1f, 0f, 0f, 0f)));
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("chart_boss", 1f, 0f, 0f, 0f)));
 
         assertTrue(dropIds(6).contains(GATED));
         assertTrue(dropIds(3).contains(UNGATED));
@@ -241,7 +246,7 @@ class ChartDropsTest {
 
     @Test
     void onlySystemsourcesDropChartCraftingItems() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("system_salvage", 0f, 0f, 0f, 10f)).put(rule("salvage", 1f, 0f, 0f, 0f)));
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("system_salvage", 0f, 0f, 0f, 10f)).put(rule("salvage", 1f, 0f, 0f, 0f)));
 
         ChartDrops.Rolled systemLoot = ChartDrops.roll(ChartDrops.Source.SYSTEM_SALVAGE, 4, 1f, new Random(2L));
         assertTrue(systemLoot.charts().isEmpty());
@@ -251,14 +256,15 @@ class ChartDropsTest {
 
     @Test
     void catalystsDropOnlyInsideSystemsAmongThoseTheTierReachesScaledByTheirMultiplier() throws Exception {
-        AtlasCatalysts.useForTests(List.of(new AtlasCatalysts.Catalyst("test_low", "spatial_breach", AtlasCatalysts.Family.TERMINUS, 1f, 1),
-                new AtlasCatalysts.Catalyst("test_high", "magnetic_storm", AtlasCatalysts.Family.TERMINUS, 1f, 10)));
-        ChartDropRules.register(new JSONArray().put(rule("system_salvage", 0f, 0f, 0f, 0f).put("catalyst_chance", "1"))
+        ChartTables.loadAnomalies();
+        TestAtlasData.useCatalysts(new AtlasCatalysts.Catalyst("test_low", "spatial_breach", AtlasCatalysts.Family.TERMINUS, 1f, 1, AtlasCatalysts.Effect.ANOMALY, ""),
+                new AtlasCatalysts.Catalyst("test_high", "magnetic_storm", AtlasCatalysts.Family.TERMINUS, 1f, 10, AtlasCatalysts.Effect.ANOMALY, ""));
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("system_salvage", 0f, 0f, 0f, 0f).put("catalyst_chance", "1"))
                 .put(rule("salvage", 0f, 0f, 0f, 0f).put("catalyst_chance", "1")));
 
         assertEquals(0f, ChartDropRules.rule(ChartDrops.Source.SALVAGE).catalystChance());
         for (long roll = 0; roll < 30; roll++) {
-            ChartDrops.Rolled loot = ChartDrops.roll(ChartDrops.Source.SYSTEM_SALVAGE, 4, new ChartDrops.Mults(0f, 0f, 1f), new Random(roll));
+            ChartDrops.Rolled loot = ChartDrops.roll(ChartDrops.Source.SYSTEM_SALVAGE, ChartLootContext.atTier(4), new ChartDrops.Mults(0f, 0f, 1f), new Random(roll));
             assertEquals(Map.of("test_low", 1), loot.catalysts());
             assertEquals(Map.of("test_low", 1), loot.materials());
             assertTrue(ChartDrops.roll(ChartDrops.Source.SALVAGE, 4, 1f, new Random(roll)).isEmpty());
@@ -268,7 +274,7 @@ class ChartDropsTest {
         Random random = new Random(7L);
         int trials = 4000;
         for (int roll = 0; roll < trials; roll++) {
-            ChartDrops.Rolled loot = ChartDrops.roll(ChartDrops.Source.SYSTEM_SALVAGE, 12, new ChartDrops.Mults(0f, 0f, 0.5f), random);
+            ChartDrops.Rolled loot = ChartDrops.roll(ChartDrops.Source.SYSTEM_SALVAGE, ChartLootContext.atTier(12), new ChartDrops.Mults(0f, 0f, 0.5f), random);
             highTierDrops.addAll(loot.catalysts().keySet());
             dropped += loot.catalysts().size();
         }
@@ -287,7 +293,7 @@ class ChartDropsTest {
 
     @Test
     void outsideSystemsTheStrengthOnlyGatesTheDropAndSalvageAndTechMiningStayAtTierOne() throws Exception {
-        ChartDropRules.register(ChartTables.csvRows(ChartDropRules.PATH));
+        TestChartDrops.use(game.settings(), ChartTables.csvRows(ChartDropRules.PATH));
 
         assertEquals(ChartDrops.NO_TIER, ChartDrops.tierForDefeatedDp(ChartDrops.Source.BATTLE, 0f));
         assertEquals(1, ChartDrops.tierForDefeatedDp(ChartDrops.Source.BATTLE, 1f));
@@ -301,7 +307,7 @@ class ChartDropsTest {
 
     @Test
     void aWonBattleDropsTheTierItsStrongestDefeatedNpcLevelReached() throws Exception {
-        ChartDropRules.register(ChartTables.csvRows(ChartDropRules.PATH));
+        TestChartDrops.use(game.settings(), ChartTables.csvRows(ChartDropRules.PATH));
         ChartTiers.register(ChartTables.csvRows(ChartTiers.PATH));
         assertEquals(ChartDrops.NO_TIER, ChartDrops.battleTier(0f, 40));
         assertEquals(1, ChartDrops.battleTier(400f, 0));
@@ -315,7 +321,7 @@ class ChartDropsTest {
 
     @Test
     void withTheSkillTreeOffABattleDropsATierPerStrengthPerTierOfDeploymentPointsDefeated() throws Exception {
-        ChartDropRules.register(ChartTables.csvRows(ChartDropRules.PATH));
+        TestChartDrops.use(game.settings(), ChartTables.csvRows(ChartDropRules.PATH));
         ChartTiers.register(ChartTables.csvRows(ChartTiers.PATH));
         SkillTreeSetting.setEnabledForTests(false);
         assertEquals(ChartDrops.NO_TIER, ChartDrops.battleTier(0f, 40));
@@ -326,7 +332,7 @@ class ChartDropsTest {
 
     @Test
     void battleChartsScaleWithTheDifficultyScaledDeploymentPointsDefeated() throws Exception {
-        ChartDropRules.register(ChartTables.csvRows(ChartDropRules.PATH));
+        TestChartDrops.use(game.settings(), ChartTables.csvRows(ChartDropRules.PATH));
         ChartTiers.register(ChartTables.csvRows(ChartTiers.PATH));
         LocationAPI outside = mock(LocationAPI.class);
         for (int roll = 0; roll < 50; roll++) {
@@ -361,7 +367,7 @@ class ChartDropsTest {
 
     @Test
     void systemSalvageDropsAtTheRunTierOnlyWhileTheRunIsLiveAndBattlesInsideLeaveItToTheFleetRolls() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("system_salvage", 1f, 0f, 0f, 10f)).put(rule("chart_fleet", 1f, 0f, 0f, 0f))
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("system_salvage", 1f, 0f, 0f, 10f)).put(rule("chart_fleet", 1f, 0f, 0f, 0f))
                 .put(rule("salvage", 1f, 0f, 0f, 0f)).put(rule("battle", 1f, 0f, 0f, 0f)));
         StarSystemAPI system = system(RUN_ID);
 
@@ -381,7 +387,7 @@ class ChartDropsTest {
 
     @Test
     void techMiningUsesTheFirstFindOrTheMonthlyRule() throws Exception {
-        ChartDropRules.register(new JSONArray().put(rule("techmining_first_find", 1f, 0f, 0f, 0f)));
+        TestChartDrops.use(game.settings(), new JSONArray().put(rule("techmining_first_find", 1f, 0f, 0f, 0f)));
 
         assertEquals(1, ChartDrops.forTechMining(sector, true, 1f, new Random(1L)).charts().size());
         assertTrue(ChartDrops.forTechMining(sector, false, 1f, new Random(1L)).isEmpty());

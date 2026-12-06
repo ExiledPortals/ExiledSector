@@ -99,10 +99,4 @@ public final class HullPattern {
         followerNamesById.putAll(movedFollowerNamesById);
         return true;
     }
-
-    void rememberFollowerName(String shipId, String shipName) {
-        if (shipName != null && followerNamesById.containsKey(shipId)) {
-            followerNamesById.put(shipId, shipName);
-        }
-    }
 }

@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -38,8 +39,6 @@ class HullUpgradesSwitchTest {
 
     @Test
     void switchingOffMarksEveryPlayerShipForAStatUpdate() {
-        HullUpgradesSetting.setEnabledForTests(true);
-
         switchTo(false);
 
         assertFalse(HullUpgradesSetting.enabled());
@@ -50,7 +49,8 @@ class HullUpgradesSwitchTest {
 
     @Test
     void switchingBackOnMarksEveryPlayerShipForAStatUpdate() {
-        HullUpgradesSetting.setEnabledForTests(false);
+        switchTo(false);
+        clearInvocations(firstMember, secondMember, game.playerFleetData());
 
         switchTo(true);
 
@@ -62,8 +62,6 @@ class HullUpgradesSwitchTest {
 
     @Test
     void reloadingTheSameValueLeavesTheFleetAlone() {
-        HullUpgradesSetting.setEnabledForTests(true);
-
         switchTo(true);
 
         verify(firstMember, never()).setStatUpdateNeeded(anyBoolean());
@@ -72,7 +70,6 @@ class HullUpgradesSwitchTest {
 
     @Test
     void changingOnlyTheUnlockLevelLeavesTheFleetAlone() {
-        HullUpgradesSetting.setEnabledForTests(true);
         game.luna().set(HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID, 5);
 
         switchTo(null);
@@ -85,7 +82,6 @@ class HullUpgradesSwitchTest {
     @Test
     void switchingWithoutASectorOnlyUpdatesTheSetting() {
         game.global().when(Global::getSector).thenReturn(null);
-        HullUpgradesSetting.setEnabledForTests(true);
 
         assertDoesNotThrow(() -> switchTo(false));
 

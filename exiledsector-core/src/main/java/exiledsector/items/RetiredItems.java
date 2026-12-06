@@ -26,8 +26,6 @@ public final class RetiredItems {
 
     public record RetiredIds(Set<String> specialItemIds, Set<String> commodityIds, Set<String> weaponIds, Set<String> itemDefinitionIds) {
 
-        public static final RetiredIds NONE = new RetiredIds(Set.of(), Set.of(), Set.of(), Set.of());
-
         public boolean isEmpty() {
             return specialItemIds.isEmpty() && commodityIds.isEmpty() && weaponIds.isEmpty() && itemDefinitionIds.isEmpty();
         }
@@ -84,10 +82,6 @@ public final class RetiredItems {
             stores.add(starCharts);
         }
         return RetiredItemDefinitions.removeFrom(retired.itemDefinitionIds(), stores, ShipSkillDataManager.all().values());
-    }
-
-    static int removeFrom(CargoAPI cargo, RetiredIds retired) {
-        return SavedCargo.removeStacks(cargo, retired::holds);
     }
 
     private static <T> Set<String> taggedIds(List<T> specs, Function<T, Set<String>> tags, Function<T, String> id) {

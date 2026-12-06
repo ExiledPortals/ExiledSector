@@ -6,7 +6,6 @@ import com.fs.starfarer.api.combat.ShipCommand;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -34,7 +33,6 @@ class EmergencyVentingListenerTest {
         listener.advance(0.1f);
         verify(flux).stopOverload();
         verify(flux).beginOverloadWithTotalBaseDuration(2f);
-        assertTrue(listener.ventPending());
         listener.advance(0.1f);
         verify(flux, times(1)).stopOverload();
 
@@ -42,7 +40,6 @@ class EmergencyVentingListenerTest {
         when(flux.getOverloadTimeRemaining()).thenReturn(0f);
         listener.advance(0.1f);
         verify(ship).giveCommand(ShipCommand.VENT_FLUX, true, 1);
-        assertFalse(listener.ventPending());
         assertTrue(ship.getMutableStats().getVentRateMult().getPercentMods().isEmpty());
     }
 

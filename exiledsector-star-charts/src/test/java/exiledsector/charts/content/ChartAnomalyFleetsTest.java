@@ -25,17 +25,14 @@ class ChartAnomalyFleetsTest {
     }
 
     @Test
-    void anomalyCombatFleetsAskForTheTiersOfficerLevelBonusAndFreightersForNone() {
+    void anomalyCombatFleetsAskForTheTiersOfficerLevelBonus() {
         ChartTier tier = ChartTiers.forTier(15);
 
         FleetParamsV3 combat = ChartAnomalyFleets.params(ChartAnomalyFleets.combat(Factions.PIRATES, FleetTypes.PATROL_LARGE, tier, 200f), new Random(1));
         FleetParamsV3 boss = ChartAnomalyFleets.params(ChartAnomalyFleets.bossCombat(Factions.PIRATES, FleetTypes.TASK_FORCE, tier, 400f), new Random(1));
-        FleetParamsV3 freighters = ChartAnomalyFleets.params(
-                ChartAnomalyFleets.freighters(Factions.INDEPENDENT, FleetTypes.TRADE, tier, 50f, 20f, 30f), new Random(1));
 
         assertEquals(tier.officerLevelBonus(), combat.officerLevelBonus);
         assertEquals(tier.officerLevelBonus() + ChartContentPlanner.BOSS_OFFICER_LEVEL_BONUS, boss.officerLevelBonus);
-        assertEquals(0, freighters.officerLevelBonus);
     }
 
     @Test

@@ -1,9 +1,10 @@
 package exiledsector.charts.loot;
 
+import exiledsector.TestCsv;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.subroutine.ModspecCaches;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.loot.BattleLootRates;
@@ -35,13 +36,14 @@ class ChartFleetSubroutinesTest {
     void setUp() throws Exception {
         JSONArray rows = new JSONArray().put(new JSONObject().put("id", CACHE).put("name", "Test Cache").put("icon", "graphics/icons/cargo/chip1.png")
                 .put("rarity", "20").put("kind", SubroutineKind.MODSPEC_CACHE.id()).put("salvage_chance", "0.5"));
-        ItemDefinitions.register(rows);
+        TestItemRows.register(rows);
         ModspecCaches.register(rows);
     }
 
-    private static void registerCacheRate(String perHundredDeploymentPoints) throws Exception {
-        BattleLootRates.register(new JSONArray().put(new JSONObject().put("drop", ChartFleetLoot.MODSPEC_CACHE_RATE)
+    private void registerCacheRate(String perHundredDeploymentPoints) throws Exception {
+        TestCsv.serve(game.settings(), "drop", BattleLootRates.DATA_PATH, new JSONArray().put(new JSONObject().put("drop", ChartFleetLoot.MODSPEC_CACHE_RATE)
                 .put("per_100_dp", perHundredDeploymentPoints).put("curve", "linear").put("difficulty_scaling", "0")));
+        BattleLootRates.load();
     }
 
     private static ChartLootContext withLine(ChartModifier modifier, float value) {
@@ -52,7 +54,7 @@ class ChartFleetSubroutinesTest {
         Random random = new Random(5L);
         int caches = 0;
         for (int trial = 0; trial < TRIALS; trial++) {
-            List<ItemData> items = ChartFleetLoot.modspecCaches(loot, LOOT_DEPLOYMENT_POINTS, ChartFleetLoot.Battle.of(LOOT_DEPLOYMENT_POINTS), random).items();
+            List<ItemData> items = ChartFleetLoot.modspecCaches(loot, LOOT_DEPLOYMENT_POINTS, new ChartFleetLoot.Battle(LOOT_DEPLOYMENT_POINTS, 1f, List.of(), 1f), random).items();
             assertTrue(items.stream().allMatch(item -> CACHE.equals(item.definitionId())));
             caches += items.size();
         }
@@ -72,7 +74,7 @@ class ChartFleetSubroutinesTest {
     @Test
     void withoutTheCacheRateChartFleetsDropNoCaches() {
         assertSame(Loot.NONE, ChartFleetLoot.modspecCaches(ChartLootContext.atTier(5), LOOT_DEPLOYMENT_POINTS,
-                ChartFleetLoot.Battle.of(LOOT_DEPLOYMENT_POINTS), new Random(1L)));
+                new ChartFleetLoot.Battle(LOOT_DEPLOYMENT_POINTS, 1f, List.of(), 1f), new Random(1L)));
     }
 
     @Test

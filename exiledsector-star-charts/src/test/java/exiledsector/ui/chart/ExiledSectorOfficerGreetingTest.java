@@ -1,11 +1,10 @@
 package exiledsector.ui.chart;
 
 import exiledsector.charts.atlas.AtlasCell;
+import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.AtlasGenerator;
-import exiledsector.charts.atlas.AtlasMemory;
 import exiledsector.charts.atlas.AtlasRegion;
 import exiledsector.charts.atlas.AtlasTerritoryPlacer;
-import exiledsector.charts.atlas.AtlasUnlocks;
 import exiledsector.charts.atlas.TestAtlasRules;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.OfficerText;
@@ -18,8 +17,8 @@ class ExiledSectorOfficerGreetingTest {
 
     private static final AtlasCell FROM = new AtlasCell(2, 5);
     private static final AtlasCell TO = new AtlasCell(-4, 1);
-    private static final AtlasGenerator GENERATOR = new AtlasGenerator(3L, TestAtlasRules.over(TestAtlasRules.region(AtlasRegion.NORMAL, 5f)).build(), AtlasUnlocks.NONE,
-            AtlasMemory.NONE);
+    private static final AtlasGenerator GENERATOR = new AtlasGenerator(3L, TestAtlasRules.over(TestAtlasRules.region(AtlasRegion.NORMAL, 5f)).build(), TestAtlasRules.NO_UNLOCKS,
+            AtlasEffects.NONE, TestAtlasRules.NO_MEMORY);
 
     private static AtlasOfficer officer() {
         return AtlasOfficer.waiting(1, "pirates", "captain", "steady", new AtlasOfficer.OfficerSeeds(1L, 2L, 3L, 4L), null);

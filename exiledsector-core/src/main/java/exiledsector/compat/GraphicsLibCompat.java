@@ -87,10 +87,6 @@ public final class GraphicsLibCompat {
         return bridgeBroken;
     }
 
-    public static void resetBridgeForTests() {
-        bridgeBroken = false;
-    }
-
     public static void reportBroken(Throwable cause) {
         if (!bridgeBroken) {
             LOG.warn("[ExiledSector] GraphicsLib lighting for Exiled Sector effects is off: the installed GraphicsLib didn't accept our calls.",

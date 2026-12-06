@@ -154,7 +154,7 @@ class ShippedAtlasBodiesTest {
         AtlasTreeBodies bodies = shipped().bodies();
         Map<Integer, Integer> ringLinksByBody = new HashMap<>();
         for (AtlasTreeBodies.Link link : bodies.links()) {
-            if (link.alongRing()) {
+            if (AtlasTreeFixtures.followsTheStarRing(bodies, link)) {
                 ringLinksByBody.merge(link.first(), 1, Integer::sum);
                 ringLinksByBody.merge(link.second(), 1, Integer::sum);
             }
@@ -175,7 +175,7 @@ class ShippedAtlasBodiesTest {
         AtlasTreeBodies bodies = shipped().bodies();
         List<String> crossings = new ArrayList<>();
         for (AtlasTreeBodies.Link link : bodies.links()) {
-            if (link.alongRing()) {
+            if (AtlasTreeFixtures.followsTheStarRing(bodies, link)) {
                 continue;
             }
             AtlasTreeBodies.Body first = bodies.bodies().get(link.first());

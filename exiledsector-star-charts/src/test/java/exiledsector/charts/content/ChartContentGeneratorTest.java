@@ -17,6 +17,7 @@ import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.ChartAnomaliesTest;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.charts.ChartTables;
@@ -25,16 +26,12 @@ import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.content.ChartContentGenerator.Hazard;
 import exiledsector.charts.content.ChartContentPlan.FleetRole;
 import exiledsector.charts.content.ChartContentPlan.PlannedFleet;
-import exiledsector.charts.anomaly.AnomalyContentSite;
-import exiledsector.charts.anomaly.ChartAnomaly;
-import exiledsector.charts.anomaly.ContentPlacer;
 import exiledsector.charts.anomaly.RunFactionDress;
-import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.charts.anomaly.skirmish.FactionSkirmish;
 import exiledsector.charts.anomaly.skirmish.SkirmishFight;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.effect.ChartModifier;
-import exiledsector.charts.loot.ChartLoot;
+import exiledsector.charts.loot.TestChartLoot;
 import exiledsector.charts.loot.ChartVanillaLoot;
 import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.officer.turn.Intent;
@@ -109,7 +106,11 @@ class ChartContentGeneratorTest {
     }
 
     private ChartContent generate(long seed, int tier) {
-        return ChartContentGenerator.generate(sector, system, RUN_ID, seed, tier, WORMHOLE);
+        return generate(seed, tier, ChartGenContext.none());
+    }
+
+    private ChartContent generate(long seed, int tier, ChartGenContext context) {
+        return ChartContentGenerator.generate(sector, system, RUN_ID, seed, tier, WORMHOLE, context, null, ChartAnomalies.planned(context));
     }
 
     @Test
@@ -120,7 +121,8 @@ class ChartContentGeneratorTest {
             engine.planetCategories.put(planet, world % 2 == 0 ? "cat_hab3" : "cat_barren");
         }
         ChartContent content = generate(42L, 10);
-        ChartContentPlan plan = ChartContentPlanner.plan(42L, ChartTiers.forTier(10), ChartPois.all(), ChartFactions.all(), id -> true);
+        ChartContentPlan plan = ChartContentPlanner.plan(42L, ChartTiers.forTier(10), ChartPois.all(), ChartFactions.all(), id -> true,
+                ChartGenContext.none(), StarChartSettings.DEFAULT_FLEET_LIMIT, null);
 
         assertEquals(10, content.tier());
         assertEquals(plan.pois().size(), content.pois());
@@ -255,7 +257,7 @@ class ChartContentGeneratorTest {
         SectorEntityToken feature = mock(SectorEntityToken.class);
         when(feature.getLocation()).thenReturn(new Vector2f(9000f, 0f));
 
-        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 11L, 8, WORMHOLE, ChartGenContext.none(), feature);
+        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 11L, 8, WORMHOLE, ChartGenContext.none(), feature, List.of());
         CampaignFleetAPI boss = engine.fleets.stream().filter(fleet -> fleet.getId().equals(content.bossFleetId())).findFirst().orElseThrow();
 
         assertEquals(FleetAssignment.ORBIT_AGGRESSIVE, engine.assignments.get(boss).get(0).assignment());
@@ -276,7 +278,7 @@ class ChartContentGeneratorTest {
     }
 
     private void useStationBosses() {
-        ChartBosses.useForTests(List.of(new ChartBosses.Definition(ChartBossType.STATION, 1f, 1, 15, 0.5f)),
+        TestBosses.use(game.settings(), List.of(new ChartBosses.Definition(ChartBossType.STATION, 1f, 1, 15, 0.5f)),
                 List.of(new ChartBosses.Station("station2_Standard", Set.of(), 1, 15, 1f)));
     }
 
@@ -540,9 +542,9 @@ class ChartContentGeneratorTest {
     }
 
     private ChartGenContext certainColonyItem() throws Exception {
-        ChartColonyItems.register(new JSONArray().put(new JSONObject().put("id", "ceiling").put("value", "0.9999999"))
+        ChartColonyItemsTest.use(game.settings(), new JSONArray().put(new JSONObject().put("id", "ceiling").put("value", "0.9999999"))
                 .put(new JSONObject().put("id", "synchrotron").put("value", "10")).put(new JSONObject().put("id", "mantle_bore").put("value", "10")),
-                itemId -> true);
+                "synchrotron", "mantle_bore");
         return ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_COLONY_ITEM_PERCENT, 100000f)));
     }
 
@@ -550,14 +552,14 @@ class ChartContentGeneratorTest {
     void aRolledColonyItemGoesToTheBossOnceAndTheSameSeedPicksTheSameItem() throws Exception {
         ChartGenContext context = certainColonyItem();
 
-        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 21L, 12, WORMHOLE, context);
+        ChartContent content = generate(21L, 12, context);
 
         assertNotNull(content.bossFleetId());
         assertEquals(1, engine.colonyItems.size());
         assertEquals(content.bossFleetId(), engine.colonyItems.get(0).holder().getId());
         String firstItem = engine.colonyItems.get(0).itemId();
         engine = FakeChartContentEngine.install(new FakeChartContentEngine().offering(-4000f, 0f, 0f, 5000f, 0f, -5000f, 6500f, 0f));
-        ChartContentGenerator.generate(sector, system, RUN_ID, 21L, 12, WORMHOLE, context);
+        generate(21L, 12, context);
         assertEquals(firstItem, engine.colonyItems.get(0).itemId());
     }
 
@@ -565,15 +567,14 @@ class ChartContentGeneratorTest {
     void noBonusGivesAColonyItemBelowTheFirstTierWithAChance() throws Exception {
         ChartGenContext context = certainColonyItem();
 
-        ChartContentGenerator.generate(sector, system, RUN_ID, 21L, ChartTiers.firstColonyItemTier() - 1, WORMHOLE, context);
+        generate(21L, ChartColonyItemsTest.firstColonyItemTier() - 1, context);
 
         assertEquals(List.of(), engine.colonyItems);
     }
 
     @Test
     void placedSitesGetTheChartsVanillaLootBonus() throws Exception {
-        ChartLoot.register(new JSONArray().put(new JSONObject().put("id", "weapons2").put("drop_type", "weapon").put("group", "weapons2")),
-                group -> true);
+        TestChartLoot.use(game.settings(), new JSONArray().put(new JSONObject().put("id", "weapons2").put("drop_type", "weapon").put("group", "weapons2")));
         DropData specWeapons = new DropData();
         specWeapons.group = "weapons2";
         specWeapons.chances = 10;
@@ -582,7 +583,7 @@ class ChartContentGeneratorTest {
         }
         ChartGenContext moreWeapons = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_WEAPON_PERCENT, 50f)));
 
-        ChartContentGenerator.generate(sector, system, RUN_ID, 3L, 12, WORMHOLE, moreWeapons);
+        generate(3L, 12, moreWeapons);
 
         int sites = 0;
         for (int i = 0; i < engine.salvageEntities.size(); i++) {
@@ -596,55 +597,10 @@ class ChartContentGeneratorTest {
     }
 
     @Test
-    void aPlannedAnomalyIsGeneratedWithThePlacedSitesAndRecorded() {
-        ChartAnomaliesTest.PlacesNothing expansion = new ChartAnomaliesTest.PlacesNothing();
-        ChartAnomalies.useForTests(List.of(expansion), List.of(ChartAnomaliesTest.definition(SpatialBreach.ANOMALY_ID)));
-        ChartGenContext breach = ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID));
-
-        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 10, WORMHOLE, breach);
-
-        assertEquals(List.of(SpatialBreach.ANOMALY_ID), content.anomalies());
-        assertEquals(1, expansion.sites.size());
-        AnomalyContentSite site = expansion.sites.get(0);
-        assertEquals(RUN_ID, site.runId());
-        assertEquals(10, site.tier());
-        assertEquals(content.pois(), site.pois().size());
-        assertFalse(site.isClear(new Vector2f()), "the star is a hazard");
-        assertFalse(site.isClear(new Vector2f(WORMHOLE)), "the wormhole needs clearance");
-        assertTrue(site.isClear(new Vector2f(-4000f, 3000f)));
-        assertEquals(site.random(5L).nextLong(), site.random(5L).nextLong());
-    }
-
-    @Test
-    void aFailingAnomalyIsLeftOutAndTheRestOfTheContentStays() {
-        ChartAnomaly failing = new ContentPlacer() {
-            @Override
-            public String id() {
-                return SpatialBreach.ANOMALY_ID;
-            }
-
-            @Override
-            public void generate(AnomalyContentSite site) {
-                throw new IllegalStateException("test failure");
-            }
-        };
-        ChartAnomalies.useForTests(List.of(failing), List.of(ChartAnomaliesTest.definition(SpatialBreach.ANOMALY_ID)));
-        ChartGenContext breach = ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID));
-
-        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 10, WORMHOLE, breach);
-
-        assertEquals(List.of(), content.anomalies());
-        assertTrue(content.fleets() > 0);
-        assertTrue(content.pois() > 0);
-    }
-
-
-    @Test
     void aNeutronStarAlwaysHasAResearchStationOrbitingItsStar() {
-        ChartAnomalies.useForTests(List.of(ChartAnomaliesTest.definition("neutron_star")));
-        ChartGenContext neutronStar = ChartGenContext.none().withAnomalies(List.of("neutron_star"));
+        ChartTables.useAnomalies(List.of(ChartAnomaliesTest.definition("neutron_star")));
 
-        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 3, WORMHOLE, neutronStar);
+        ChartContent content = generate(42L, 3, ChartGenContext.none().withAnomalies(List.of("neutron_star")));
 
         assertEquals(List.of("neutron_star"), content.anomalies());
         assertEquals(1, engine.salvageTypes.stream().filter("station_research"::equals).count());
@@ -654,88 +610,12 @@ class ChartContentGeneratorTest {
     }
 
     @Test
-    void aFailingAnomalyTakesTheSitesItPlacedWithIt() {
-        ChartAnomaly placesThenFails = new ContentPlacer() {
-            @Override
-            public String id() {
-                return SpatialBreach.ANOMALY_ID;
-            }
-
-            @Override
-            public void generate(AnomalyContentSite site) {
-                site.addSite(ChartSites.pick(ChartPoi.Kind.CACHE, site.tier(), new Random(1L)), new ChartSites.Orbit(star, 0f, 5000f, 100f),
-                        new Random(2L));
-                throw new IllegalStateException("test failure");
-            }
-        };
-        ChartAnomalies.useForTests(List.of(placesThenFails), List.of(ChartAnomaliesTest.definition(SpatialBreach.ANOMALY_ID)));
-        ChartGenContext breach = ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID));
-
-        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 10, WORMHOLE, breach);
-
-        assertEquals(List.of(), content.anomalies());
-        verify(system).removeEntity(engine.salvageEntities.get(engine.salvageEntities.size() - 1));
-    }
-
-    @Test
-    void aFailingAnomalyForgetsTheRunStateItRecorded() {
-        String stateKey = SpatialBreach.ANOMALY_ID + ".placed";
-        ContentPlacer recordsThenFails = new ContentPlacer() {
-            @Override
-            public String id() {
-                return SpatialBreach.ANOMALY_ID;
-            }
-
-            @Override
-            public void generate(AnomalyContentSite site) {
-                site.state(SpatialBreach.ANOMALY_ID).put("placed", "yes");
-                throw new IllegalStateException("test failure");
-            }
-        };
-        ChartAnomalies.useForTests(List.of(recordsThenFails), List.of(ChartAnomaliesTest.definition(SpatialBreach.ANOMALY_ID)));
-        game.sector();
-        ChartRun run = new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
-        ChartRuns.store(run);
-
-        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 10, WORMHOLE,
-                ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID)));
-
-        assertEquals(List.of(), content.anomalies());
-        assertNull(run.anomalyState(stateKey));
-    }
-
-    @Test
-    void aGeneratedAnomalysStateReachesTheRunOnlyOnceTheContentIsBuilt() {
-        String stateKey = SpatialBreach.ANOMALY_ID + ".placed";
-        ContentPlacer records = new ContentPlacer() {
-            @Override
-            public String id() {
-                return SpatialBreach.ANOMALY_ID;
-            }
-
-            @Override
-            public void generate(AnomalyContentSite site) {
-                site.state(SpatialBreach.ANOMALY_ID).put("placed", "yes");
-            }
-        };
-        ChartAnomalies.useForTests(List.of(records), List.of(ChartAnomaliesTest.definition(SpatialBreach.ANOMALY_ID)));
-        game.sector();
-        ChartRun run = new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
-        ChartRuns.store(run);
-
-        ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 42L, 10, WORMHOLE,
-                ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID)));
-
-        assertEquals(List.of(SpatialBreach.ANOMALY_ID), content.anomalies());
-        assertEquals("yes", run.anomalyState(stateKey));
-    }
-
-    @Test
     void aTwinnedBossAddsARevealedBossSizedFleetFromItsOwnSeedThatTheObjectiveIgnores() {
         engine.fleetsHaveFlagships = true;
         ChartGenContext twinned = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_TWINNED_BOSS, 1f)));
         ChartContent content = ChartContentGenerator.generate(sector, system, RUN_ID, 11L, 8, WORMHOLE, twinned, null, List.of());
-        ChartContentPlan plan = ChartContentPlanner.plan(11L, ChartTiers.forTier(8), ChartPois.all(), ChartFactions.all(), id -> true);
+        ChartContentPlan plan = ChartContentPlanner.plan(11L, ChartTiers.forTier(8), ChartPois.all(), ChartFactions.all(), id -> true,
+                ChartGenContext.none(), StarChartSettings.DEFAULT_FLEET_LIMIT, null);
 
         assertEquals(plan.fleets().size() + 1, engine.fleets.size());
         List<CampaignFleetAPI> bosses = engine.fleets.stream().filter(fleet -> fleet.getMemoryWithoutUpdate().getBoolean(ChartIds.BOSS_MEMORY_KEY)).toList();

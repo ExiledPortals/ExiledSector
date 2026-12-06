@@ -3,7 +3,9 @@ package exiledsector.effects;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.DamageTakenCaps;
 import exiledsector.skills.DescriptionLine;
+import exiledsector.skills.DiminishingReturns;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
@@ -15,6 +17,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeBonusSummary;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.StatBaseline;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -132,7 +135,7 @@ class AppliedAndShownTotalsTest {
         List<String> expected = new ArrayList<>();
         appliedPermanentTotals(resolvedTree).forEach((effect, total) -> addExpectedLine(expected, "", effect, total));
         appliedTemporaryTotals(resolvedTree).forEach((effect, total) -> addExpectedLine(expected, TEMPORARY_PREFIX, effect, total));
-        List<String> shown = new ArrayList<>(SkillTreeBonusSummary.of(shipData, hullSize, bonusScale).bonuses().stream()
+        List<String> shown = new ArrayList<>(SkillTreeBonusSummary.of(shipData, hullSize, bonusScale, List.of(), StatBaseline.NONE, DiminishingReturns.OFF).bonuses().stream()
                 .map(DescriptionLine::plain).toList());
         Collections.sort(expected);
         Collections.sort(shown);
@@ -205,7 +208,7 @@ class AppliedAndShownTotalsTest {
     private SkillNode register(SkillType type) {
         nodeCount++;
         SkillTree.registerType(type);
-        SkillNode node = new SkillNode("node_" + nodeCount, type, List.of(), 0f, 0f);
+        SkillNode node = new SkillNode("node_" + nodeCount, type, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of());
         SkillTree.register(node);
         return node;
     }

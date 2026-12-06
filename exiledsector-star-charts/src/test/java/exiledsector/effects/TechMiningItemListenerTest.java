@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import exiledsector.charts.loot.StarChartLootSource;
-import exiledsector.charts.loot.ChartDropRules;
+import exiledsector.charts.loot.TestChartDrops;
 import exiledsector.items.ItemData;
 import exiledsector.items.starchart.StarChartFixtures;
 import org.json.JSONArray;
@@ -58,7 +58,7 @@ class TechMiningItemListenerTest {
     @Test
     void aTechMiningFindCanTurnUpALowTierStarChartFromTheFirstFindOrLaterMonths() throws Exception {
         StarChartFixtures.registerShipped();
-        ChartDropRules.register(new JSONArray()
+        TestChartDrops.use(new JSONArray()
                 .put(new JSONObject().put("source", "techmining_first_find").put("chance", "1").put("min_defeated_dp", "1")
                         .put("defeated_dp_per_tier", "3").put("max_tier", "5"))
                 .put(new JSONObject().put("source", "techmining_monthly").put("chance", "0")));

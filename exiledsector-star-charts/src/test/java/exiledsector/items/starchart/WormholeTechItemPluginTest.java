@@ -60,7 +60,8 @@ class WormholeTechItemPluginTest {
     @Test
     void withoutAColonyRequirementTheBlueprintIsRightClickedEvenWithVaultsOfKnowledge() {
         game.enableMods(VaultsOfKnowledgeCompat.MOD_ID);
-        StarChartSettings.setNoColonyForTests(true);
+        game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, true);
+        StarChartSettings.reloadSettings();
         WormholeTechItemPlugin blueprint = plugin(WormholeTechItems.BLUEPRINT);
 
         assertTrue(blueprint.hasRightClickAction());

@@ -18,8 +18,6 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -176,6 +174,14 @@ class OverloadHullDamageListenerTest {
         assertEquals(600f, ship.getHitpoints(), 0.001f);
     }
 
+    private void verifyKillingBlowFrom(ShipAPI source) {
+        ship.setHitpoints(50f);
+        when(flux.isOverloaded()).thenReturn(true);
+        advanceOneFrame();
+        verify(engine).applyDamage(same(ship), any(Vector2f.class), anyFloat(), any(DamageType.class), anyFloat(), anyBoolean(), anyBoolean(),
+                source == null ? isNull() : same(source));
+    }
+
     @Test
     void anOverloadThatWouldEmptyTheHullEndsInAKillingBlowFromTheLastEnemyToHitIt() {
         ShipAPI firstEnemy = shipOnSide(ENEMY_SIDE);
@@ -216,7 +222,7 @@ class OverloadHullDamageListenerTest {
 
         hitBy(fighter);
 
-        assertSame(carrier, listener.lastEnemyAttacker());
+        verifyKillingBlowFrom(carrier);
     }
 
     @Test
@@ -228,13 +234,13 @@ class OverloadHullDamageListenerTest {
 
         hitBy(null);
 
-        assertSame(shooter, listener.lastEnemyAttacker());
+        verifyKillingBlowFrom(shooter);
     }
 
     @Test
     void damageToAnotherShipIsIgnored() {
         listener.reportDamageApplied(shipOnSide(ENEMY_SIDE), mock(CombatEntityAPI.class), mock(ApplyDamageResultAPI.class));
 
-        assertNull(listener.lastEnemyAttacker());
+        verifyKillingBlowFrom(null);
     }
 }

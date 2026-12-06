@@ -98,7 +98,7 @@ class ExcavationSitesTest {
             List<ExcavationSite> placed = placeIn(run, site(ChartGenContext.none(), seed));
 
             assertTrue(placed.size() >= ExcavationRules.MIN_SITES && placed.size() <= ExcavationRules.MAX_SITES, String.valueOf(placed.size()));
-            assertEquals(placed, ExcavationStates.all(run));
+            assertEquals(placed, ExcavationStates.all(ExcavationStates.of(run)));
             Set<String> planetIds = new HashSet<>();
             for (ExcavationSite site : placed) {
                 assertTrue(site.planetId().startsWith("rock"), site.planetId());
@@ -177,7 +177,7 @@ class ExcavationSitesTest {
         ExcavationSites.INSTANCE.generate(site);
         site.commitStates(run);
 
-        assertEquals("rock", ExcavationStates.all(run).get(0).planetId());
+        assertEquals("rock", ExcavationStates.all(ExcavationStates.of(run)).get(0).planetId());
         assertNotNull(ExcavationSites.INSTANCE.intelText(new AnomalyRun(run, system)));
     }
 
@@ -188,10 +188,10 @@ class ExcavationSitesTest {
         ExcavationStates.record(ExcavationStates.of(run), site);
         ExcavationStates.record(ExcavationStates.of(run), new ExcavationSite(1, "stone", ExcavationSite.Access.OPEN, -9L, false));
 
-        assertTrue(ExcavationStates.clear(run, site));
-        assertFalse(ExcavationStates.clear(run, site));
+        assertTrue(ExcavationStates.clearShaft(ExcavationStates.of(run), site, ExcavationSite.Access.COLLAPSED));
+        assertFalse(ExcavationStates.clearShaft(ExcavationStates.of(run), site, ExcavationSite.Access.COLLAPSED));
 
-        assertTrue(ExcavationStates.at(run, "rock").cleared());
+        assertTrue(ExcavationStates.at(ExcavationStates.of(run), "rock").cleared());
         assertNull(ExcavationStates.standingAt(run, "rock"));
         assertEquals(List.of("stone"), ExcavationStates.standing(run).stream().map(ExcavationSite::planetId).toList());
         assertEquals(-9L, ExcavationStates.standingAt(run, "stone").seed());
@@ -210,18 +210,18 @@ class ExcavationSitesTest {
         ExcavationStates.record(ExcavationStates.of(run), site);
         assertTrue(site.hasOpenShaft() && site.hasCollapsedShaft());
 
-        assertTrue(ExcavationStates.clearShaft(run, site, ExcavationSite.Access.OPEN));
-        assertFalse(ExcavationStates.clearShaft(run, site, ExcavationSite.Access.OPEN));
-        ExcavationSite raidLeft = ExcavationStates.at(run, "rock");
+        assertTrue(ExcavationStates.clearShaft(ExcavationStates.of(run), site, ExcavationSite.Access.OPEN));
+        assertFalse(ExcavationStates.clearShaft(ExcavationStates.of(run), site, ExcavationSite.Access.OPEN));
+        ExcavationSite raidLeft = ExcavationStates.at(ExcavationStates.of(run), "rock");
         assertEquals(ExcavationSite.Access.COLLAPSED, raidLeft.access());
         assertFalse(raidLeft.hasOpenShaft());
         assertTrue(raidLeft.hasCollapsedShaft());
         assertNotNull(ExcavationStates.standingAt(run, "rock"));
 
-        assertTrue(ExcavationStates.clearShaft(run, site, ExcavationSite.Access.COLLAPSED));
-        assertTrue(ExcavationStates.at(run, "rock").cleared());
+        assertTrue(ExcavationStates.clearShaft(ExcavationStates.of(run), site, ExcavationSite.Access.COLLAPSED));
+        assertTrue(ExcavationStates.at(ExcavationStates.of(run), "rock").cleared());
         assertNull(ExcavationStates.standingAt(run, "rock"));
-        assertFalse(ExcavationStates.clearShaft(run, site, ExcavationSite.Access.COLLAPSED));
+        assertFalse(ExcavationStates.clearShaft(ExcavationStates.of(run), site, ExcavationSite.Access.COLLAPSED));
 
         assertEquals(site.asCleared(), site.withoutShaft(ExcavationSite.Access.BOTH));
         ExcavationSite open = new ExcavationSite(1, "stone", ExcavationSite.Access.OPEN, 1L, false);
@@ -255,11 +255,11 @@ class ExcavationSitesTest {
         when(stone.getMarket().getSurveyLevel()).thenReturn(SurveyLevel.FULL);
         String both = ExcavationSites.INSTANCE.intelText(new AnomalyRun(run, system));
         assertTrue(both.contains("Planet rock") && both.contains("Planet stone"), both);
-        ExcavationStates.clear(run, rock);
+        ExcavationStates.clearShaft(ExcavationStates.of(run), rock, ExcavationSite.Access.OPEN);
         String one = ExcavationSites.INSTANCE.intelText(new AnomalyRun(run, system));
         assertFalse(one.contains("Planet rock"), one);
         assertTrue(one.contains("Planet stone"), one);
-        ExcavationStates.clear(run, ExcavationStates.at(run, "stone"));
+        ExcavationStates.clearShaft(ExcavationStates.of(run), ExcavationStates.at(ExcavationStates.of(run), "stone"), ExcavationSite.Access.COLLAPSED);
         assertNull(ExcavationSites.INSTANCE.intelText(new AnomalyRun(run, system)));
     }
 }

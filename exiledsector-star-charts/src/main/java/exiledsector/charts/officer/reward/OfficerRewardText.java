@@ -27,10 +27,6 @@ public final class OfficerRewardText {
         return Translation.text(group.labelKey());
     }
 
-    public static String groupName(CarriedItem item) {
-        return groupName(RewardGroup.of(item));
-    }
-
     public static String groupCount(RewardGroup group, int count) {
         String nameKey = count > 1 ? group.pluralLabelKey() : group.labelKey();
         return Translation.msg(GROUP_COUNT_KEY).arg("count", count).arg("group", Translation.text(nameKey)).text();

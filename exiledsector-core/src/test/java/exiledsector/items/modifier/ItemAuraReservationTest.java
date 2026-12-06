@@ -10,6 +10,7 @@ import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.skilleffect.aura.AuraReservations;
+import exiledsector.items.TestItems;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -67,9 +68,9 @@ class ItemAuraReservationTest {
     void storageSearchLinesLeaveTheReservationOut() {
         Item item = Item.create("coil_4", "coil", 1L, List.of(gravityDrag(), phasedGravityDrag()));
 
-        assertEquals(1, reservationLines(item.tooltipLines()));
+        assertEquals(1, reservationLines(TestItems.tooltipLines(item)));
         assertEquals(0, reservationLines(item.searchLines()));
-        assertEquals(item.tooltipLines().size(), item.searchLines().size());
+        assertEquals(TestItems.tooltipLines(item).size(), item.searchLines().size());
     }
 
     @Test

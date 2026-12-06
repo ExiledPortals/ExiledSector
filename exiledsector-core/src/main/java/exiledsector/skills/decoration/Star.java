@@ -13,14 +13,6 @@ public class Star extends Decoration {
     public record Overlay(String path, float size, float alpha, String color) {
     }
 
-    public Star(String id, float x, float y, float radius, String starType, String color, TreeTags tags) {
-        this(id, x, y, radius, starType, color, null, tags);
-    }
-
-    public Star(String id, float x, float y, float radius, String starType, String color, Overlay overlay, TreeTags tags) {
-        this(id, x, y, radius, starType, color, overlay, true, tags);
-    }
-
     public Star(String id, float x, float y, float radius, String starType, String color, Overlay overlay, boolean aurora, TreeTags tags) {
         super(id, x, y, tags);
         this.radius = radius;
@@ -28,11 +20,6 @@ public class Star extends Decoration {
         this.color = color;
         this.overlay = overlay;
         this.aurora = aurora;
-    }
-
-    @Override
-    public DecorationKind kind() {
-        return DecorationKind.STAR;
     }
 
     public Overlay getOverlay() {

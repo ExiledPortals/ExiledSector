@@ -169,14 +169,6 @@ public final class RadiusUniques {
         return carries(definition, SpecialSkillEffect.RADIUS_NOTABLES_COPY_OUTSIDE_NOTABLES);
     }
 
-    public static boolean allowsUnconnected(ItemDefinition definition) {
-        return carries(definition, SpecialSkillEffect.RADIUS_NODES_ALLOCATE_UNCONNECTED);
-    }
-
-    public static boolean shapesSmallNodes(ItemDefinition definition) {
-        return carries(definition, SpecialSkillEffect.RADIUS_SMALL_NODE_EFFECT_PERCENT);
-    }
-
     static boolean carries(ItemDefinition definition, SkillEffect effect) {
         if (definition == null) {
             return false;

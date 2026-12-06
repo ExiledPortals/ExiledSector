@@ -6,8 +6,6 @@ import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import org.apache.log4j.Logger;
-import org.json.JSONArray;
-import org.json.JSONException;
 
 import java.util.List;
 
@@ -25,10 +23,6 @@ public final class SubroutineImplicits {
         CORRUPTION_POOL.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        CORRUPTION_POOL.register(rows);
-    }
-
     public static List<Modifier> corruptionPool() {
         return CORRUPTION_POOL.implicits();
     }
@@ -43,9 +37,5 @@ public final class SubroutineImplicits {
 
     static ModifierLine line(String effectName) {
         return CORRUPTION_POOL.line(effectName);
-    }
-
-    public static void clear() {
-        CORRUPTION_POOL.clear();
     }
 }

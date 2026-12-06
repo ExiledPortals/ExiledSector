@@ -51,10 +51,6 @@ final class ShroudBlobShells {
         return Math.max(1, wanted * MOST_SHELL_PUFFS / (nodeCount * (LARGE_NODE_PUFFS + LARGE_NODE_RIM_PUFFS)));
     }
 
-    List<ShellPuff> puffs() {
-        return puffs;
-    }
-
     void emitPuffs(PuffSink sink, float atSeconds, boolean overRim) {
         for (ShellPuff puff : puffs) {
             if (puff.overRim() == overRim) {

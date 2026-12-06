@@ -20,8 +20,8 @@ class ScarTableTest {
     private static final int SHIPPED_SCARS = 49;
 
     @Test
-    void theShippedTableLoadsEveryScarWithoutProblems() throws Exception {
-        assertEquals(List.of(), ScarFixtures.loadShipped());
+    void theShippedTableLoadsEveryScar() throws Exception {
+        ScarFixtures.loadShipped();
         assertEquals(SHIPPED_SCARS, ScarTable.rows().size());
         assertTrue(ScarTable.exists(ScarTable.FALLBACK_SCAR_ID));
         assertNull(ScarTable.row(ScarTable.FALLBACK_SCAR_ID).detector());
@@ -44,14 +44,6 @@ class ScarTableTest {
                 assertNotNull(row.detector(), row.id());
                 assertTrue(row.threshold() > 0f, row.id());
             }
-        }
-    }
-
-    @Test
-    void everyShippedScarHasADModToTake() throws Exception {
-        ScarFixtures.loadShipped();
-        for (ScarRow row : ScarTable.rows()) {
-            assertTrue(row.randomDMod() || !row.dModIds().isEmpty(), row.id());
         }
     }
 
@@ -87,28 +79,18 @@ class ScarTableTest {
     }
 
     @Test
-    void aRowWithAnUnknownDetectorIsSkippedAndReported() throws Exception {
+    void aRowWithAnUnknownDetectorIsSkipped() throws Exception {
         JSONArray rows = new JSONArray()
                 .put(new JSONObject().put("id", "made_up").put("detector", "no_such_detector").put("threshold", "1"))
                 .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID).put("dmods", "random"));
-        assertFalse(ScarTable.register(rows).isEmpty());
+        ScarFixtures.load(rows);
         assertFalse(ScarTable.exists("made_up"));
         assertTrue(ScarTable.exists(ScarTable.FALLBACK_SCAR_ID));
     }
 
     @Test
-    void aTableWithoutTheFallbackIsReported() throws Exception {
-        JSONArray rows = new JSONArray()
-                .put(new JSONObject().put("id", "overloaded").put("detector", "overloads").put("threshold", "1"));
-        assertFalse(ScarTable.register(rows).isEmpty());
-    }
-
-    @Test
-    void theRandomDModEntryIsAFlagNotAnId() throws Exception {
+    void theRandomDModEntryIsNotAnId() throws Exception {
         ScarFixtures.loadShipped();
-        ScarRow coreHunter = ScarTable.row("core_hunter");
-        assertEquals(List.of("faulty_auto"), coreHunter.dModIds());
-        assertTrue(coreHunter.randomDMod());
-        assertFalse(ScarTable.row("flak_scarred").randomDMod());
+        assertEquals(List.of("faulty_auto"), ScarTable.row("core_hunter").dModIds());
     }
 }

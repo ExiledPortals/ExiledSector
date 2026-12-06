@@ -3,7 +3,6 @@ package exiledsector.skills.skilleffect.stationmodule;
 import exiledsector.skills.skilleffect.BackedSkillEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 
-import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -183,15 +182,6 @@ public final class ModuleShares {
         }
         Class<?> listenerType = listenerTypeOf(effect);
         return listenerType == null ? ModuleShare.EXCLUDE : ListenerShares.BY_LISTENER_TYPE.getOrDefault(listenerType, ModuleShare.EXCLUDE);
-    }
-
-    static Set<String> classifiedNames() {
-        return Collections.unmodifiableSet(BY_NAME.keySet());
-    }
-
-    static boolean isClassified(SkillEffect effect) {
-        Class<?> listenerType = listenerTypeOf(effect);
-        return BY_NAME.containsKey(effect.name()) || listenerType != null && ListenerShares.BY_LISTENER_TYPE.containsKey(listenerType);
     }
 
     static Class<?> listenerTypeOf(SkillEffect effect) {

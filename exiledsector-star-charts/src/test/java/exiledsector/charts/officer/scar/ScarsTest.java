@@ -45,7 +45,7 @@ class ScarsTest {
     @Test
     void grantingScarsStoresThemAndInstallsTheTreeHullModOnEveryShip() {
         Scars.grant(fleet, "flagship-id", Map.of("rammed", 1));
-        assertEquals(Map.of("rammed", 1), Scars.scarsOf(fleet));
+        assertEquals(Map.of("rammed", 1), ScarMemory.scars(fleet.getMemoryWithoutUpdate()));
         assertEquals("flagship-id", Scars.flagshipIdOf(fleet));
         verify(flagshipVariant).addMod(SkillTreeHullMod.ID);
         verify(escortVariant).addMod(SkillTreeHullMod.ID);
@@ -113,7 +113,7 @@ class ScarsTest {
         Scars.grantRunScars(fleet, "flagship-id", Map.of("rammed", 1, "kited", 2));
 
         assertEquals("flagship-id", Scars.flagshipIdOf(fleet));
-        assertEquals(Map.of("rammed", 1), Scars.scarsOf(fleet));
+        assertEquals(Map.of("rammed", 1), ScarMemory.scars(fleet.getMemoryWithoutUpdate()));
         assertEquals(Map.of("rammed", 2, "kited", 2), ScarMemory.fleetScars(memory));
         assertEquals(officerLevels, OfficerFleets.flagshipExtraLevels(memory, flagship));
         assertEquals(Map.of("rammed", 2, "kited", 2), ScarEffectSource.scarsOf(memberOf(flagship)));
@@ -126,7 +126,7 @@ class ScarsTest {
 
         assertNull(Scars.flagshipIdOf(fleet));
         assertEquals("flagship-id", ScarMemory.runFlagshipId(memory));
-        assertEquals(Map.of(), Scars.scarsOf(fleet));
+        assertEquals(Map.of(), ScarMemory.scars(fleet.getMemoryWithoutUpdate()));
         assertEquals(Map.of("kited", 1), ScarEffectSource.scarsOf(memberOf(flagship)));
         assertEquals(Map.of("kited", 1), ScarEffectSource.scarsOf(memberOf(escort)));
         assertEquals(0, OfficerFleets.flagshipExtraLevels(memory, flagship));

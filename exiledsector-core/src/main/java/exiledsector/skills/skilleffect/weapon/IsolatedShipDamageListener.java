@@ -46,10 +46,6 @@ final class IsolatedShipDamageListener extends TargetDamageBonusListener {
         return check.isolated();
     }
 
-    int cachedChecks() {
-        return checksByTarget.size();
-    }
-
     private record IsolationCheck(float checkedAtSeconds, boolean isolated) {
 
         private boolean isStaleAt(float nowSeconds) {

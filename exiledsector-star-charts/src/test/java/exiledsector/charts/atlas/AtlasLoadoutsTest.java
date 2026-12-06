@@ -23,12 +23,12 @@ class AtlasLoadoutsTest {
     private static AtlasRules rules() {
         List<AtlasRegion> regions = List.of(TestAtlasRules.region(AtlasRegion.NORMAL, 5f));
         List<AtlasAnomalyCandidate> anomalies = List.of(new AtlasAnomalyCandidate(DenseNebula.ANOMALY_ID, 1f, "", false, Set.of(), null,
-                new AtlasAnomalyChance(0.4f, 0f, 0.4f)));
+                new AtlasAnomalyChance(0.4f, 0f, 0.4f), Set.of()));
         return TestAtlasRules.over(regions).anomalies(anomalies).build();
     }
 
     private static AtlasGenerator generator(AtlasState state, AtlasEffects effects) {
-        return new AtlasGenerator(SEED, rules(), AtlasUnlocks.NONE, effects, state);
+        return new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, effects, state);
     }
 
     private static boolean hasNebula(AtlasGenerator generator, AtlasCell cell) {

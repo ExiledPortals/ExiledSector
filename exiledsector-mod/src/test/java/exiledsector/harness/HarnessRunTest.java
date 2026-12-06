@@ -64,7 +64,7 @@ class HarnessRunTest {
     void stepsRunInOrderAndTheRunQuitsWhenTheLastOneFinishes() throws Exception {
         HarnessLog log = new HarnessLog();
         AtomicInteger quits = new AtomicInteger();
-        HarnessScenario scenario = new HarnessScenario(List.of(step("first", 2, true), step("second", 1, true)), true);
+        HarnessScenario scenario = new HarnessScenario(List.of(step("first", 2, true), step("second", 1, true)), true, null, List.of());
         HarnessRun run = new HarnessRun(scenario, log, new HarnessResults("saves/save_test", log), quits::incrementAndGet);
         verify(listeners).addListener(any(ScreenCapture.class), Mockito.eq(true));
 
@@ -100,7 +100,7 @@ class HarnessRunTest {
                 throw new IllegalStateException("no campaign UI");
             }
         };
-        HarnessScenario scenario = new HarnessScenario(List.of(thrower, step("failing", 1, false), step("after", 1, true)), false);
+        HarnessScenario scenario = new HarnessScenario(List.of(thrower, step("failing", 1, false), step("after", 1, true)), false, null, List.of());
         AtomicInteger quits = new AtomicInteger();
         HarnessRun run = new HarnessRun(scenario, log, new HarnessResults("save", log), quits::incrementAndGet);
 
@@ -136,7 +136,7 @@ class HarnessRunTest {
                 return 0f;
             }
         };
-        HarnessRun run = new HarnessRun(new HarnessScenario(List.of(stuck), true), log, new HarnessResults("save", log), () -> { });
+        HarnessRun run = new HarnessRun(new HarnessScenario(List.of(stuck), true, null, List.of()), log, new HarnessResults("save", log), () -> { });
 
         run.advance(0f);
 

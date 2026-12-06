@@ -117,8 +117,8 @@ class NodeReplacementsTest {
 
     @Test
     void aTemplateSavedOnARenamedNodeReadsBackWithTheReplacement() {
-        String encoded = TemplateCodec.encode(new SkillTreeTemplate("template", "Build", "root", null,
-                List.of(new TemplateStep("removed", null), new TemplateStep("kept", null))));
+        String encoded = TemplateCodec.toJson(new SkillTreeTemplate("template", "Build", "root", null,
+                List.of(new TemplateStep("removed", null), new TemplateStep("kept", null)), Map.of(), Set.of())).toString();
 
         SkillTreeTemplate decoded = TemplateCodec.decode(encoded);
 
@@ -172,8 +172,8 @@ class NodeReplacementsTest {
         SkillType armor = node("armor_option", SkillTier.SMALL).getType();
         NodeReplacements.registerTypeRenames(new JSONArray().put(new JSONObject().put("old", "old_armor_option").put("new", armor.getId())));
 
-        SkillTreeTemplate decoded = TemplateCodec.decode(TemplateCodec.encode(new SkillTreeTemplate("template", "Build", "root", null,
-                List.of(new TemplateStep("kept", "old_armor_option")))));
+        SkillTreeTemplate decoded = TemplateCodec.decode(TemplateCodec.toJson(new SkillTreeTemplate("template", "Build", "root", null,
+                List.of(new TemplateStep("kept", "old_armor_option")), Map.of(), Set.of())).toString());
 
         assertNotNull(decoded);
         assertEquals(armor.getId(), decoded.steps().get(0).optionTypeId());

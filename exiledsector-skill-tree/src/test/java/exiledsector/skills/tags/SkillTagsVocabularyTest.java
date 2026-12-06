@@ -36,7 +36,7 @@ class SkillTagsVocabularyTest {
     }
 
     private static void collectUnknownTags(JSONArray entries, String kind, List<String> problems) throws Exception {
-        List<String> vocabulary = SkillTags.all();
+        List<String> vocabulary = TagVocabulary.load();
         for (int i = 0; i < entries.length(); i++) {
             JSONObject entry = entries.getJSONObject(i);
             for (String tag : tags(entry)) {

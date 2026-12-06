@@ -18,10 +18,6 @@ final class ArmorArcListener extends ShipCombatListener implements DamageListene
         super(ownerShip);
     }
 
-    float armorDamageTowardDischarge() {
-        return armorDamageTowardDischarge;
-    }
-
     @Override
     public void reportDamageApplied(Object source, CombatEntityAPI target, ApplyDamageResultAPI result) {
         if (target != ownerShip || !ownerIsAliveNotHulk() || result.getTotalDamageToArmor() <= 0f) {

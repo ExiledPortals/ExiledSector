@@ -37,10 +37,6 @@ final class Pickets {
     private Pickets() {
     }
 
-    static ChartAnomalyFleets.Spec spec(String factionId, ChartTier tier) {
-        return spec(factionId, tier, false);
-    }
-
     static ChartAnomalyFleets.Spec spec(String factionId, ChartTier tier, boolean garrison) {
         return ChartAnomalyFleets.combat(factionId, garrison ? FleetTypes.PATROL_LARGE : FleetTypes.PATROL_SMALL, tier,
                 ListeningPostRules.picketSize(tier, garrison), ListeningPostRules.picketSizeCap(garrison));

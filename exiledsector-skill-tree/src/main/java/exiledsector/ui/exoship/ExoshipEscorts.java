@@ -125,10 +125,6 @@ final class ExoshipEscorts {
         return recalled ? Fade.step(escortLevel, false, amount / RECALL_TRAVEL_SECONDS) : escortLevel;
     }
 
-    float elapsedSeconds() {
-        return elapsedSeconds;
-    }
-
     float escortLevel(int escortIndex) {
         return escortLevels[escortIndex];
     }

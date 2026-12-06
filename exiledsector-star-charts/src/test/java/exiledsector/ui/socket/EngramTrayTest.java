@@ -3,6 +3,7 @@ package exiledsector.ui.socket;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.items.ItemType;
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.crafting.material.TestCraftingMaterials;
 import exiledsector.items.crafting.material.Engram;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
@@ -31,7 +32,7 @@ class EngramTrayTest {
 
     @Test
     void theEngramTrayListsOnlyTheEngramsYouHoldAsCraftingItems() {
-        CraftingMaterials materials = CraftingMaterials.storedForTests(Map.of(VIGIL.itemId(), 3));
+        CraftingMaterials materials = TestCraftingMaterials.stored(Map.of(VIGIL.itemId(), 3));
         BenchTrayContext context = mock(BenchTrayContext.class);
         when(context.materials()).thenReturn(materials);
 
@@ -43,7 +44,7 @@ class EngramTrayTest {
 
     @Test
     void theEngramTraySplitsHeldEngramsIntoAPrefixAndASuffixColumn() {
-        CraftingMaterials materials = CraftingMaterials.storedForTests(Map.of(VIGIL.itemId(), 3, REVENANT.itemId(), 1));
+        CraftingMaterials materials = TestCraftingMaterials.stored(Map.of(VIGIL.itemId(), 3, REVENANT.itemId(), 1));
         BenchTrayEntry vigil = new CraftingItemTrayEntry(VIGIL);
 
         List<BenchTray.Column> columns = EngramTray.sided(List.of(REVENANT, VIGIL), materials, vigil::equals);
@@ -76,7 +77,8 @@ class EngramTrayTest {
     void theHullCraftingBenchOffersTheChartTraysOnlyWhileStarChartsAreOn() {
         assertEquals(List.of(InhibitorTray.INSTANCE, EngramTray.INSTANCE, InfusedCraftingTray.INSTANCE), HullCraftingBench.INSTANCE.trays());
 
-        StarChartSettings.setEnabledForTests(false);
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
 
         assertEquals(List.of(InhibitorTray.INSTANCE), HullCraftingBench.INSTANCE.trays());
     }

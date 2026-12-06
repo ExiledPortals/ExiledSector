@@ -18,8 +18,4 @@ public final class UniqueSubroutinesSetting {
     public static int unlockLevel() {
         return UNLOCK_LEVEL.level();
     }
-
-    public static void setUnlockLevelForTests(int unlockLevel) {
-        UNLOCK_LEVEL.setForTests(unlockLevel);
-    }
 }

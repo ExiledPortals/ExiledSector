@@ -49,8 +49,8 @@ class ChartSitesTest {
     }
 
     @Test
-    void withNoCacheForTheTierNothingIsPlaced() {
-        ChartPois.resetForTests();
+    void withNoCacheForTheTierNothingIsPlaced() throws Exception {
+        ChartPois.register(new JSONArray());
 
         assertNull(ChartSites.addCache(mock(StarSystemAPI.class), "run1", 4, ChartGenContext.none(), new Vector2f(), new Random(3L)));
         assertTrue(engine.salvageEntities.isEmpty());

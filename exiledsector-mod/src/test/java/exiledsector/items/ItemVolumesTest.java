@@ -37,7 +37,7 @@ class ItemVolumesTest {
     }
 
     private static void registerItems() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row("plain", "bridge", "HULL_PERCENT:1:1"))
                 .put(HullItemRows.row("tania_item", "bridge", "HULL_PERCENT:1:1").put(ItemVolumes.VOLUME_COLUMN, "tania"))
                 .put(HullItemRows.row("nightcross_item", "bridge", "HULL_PERCENT:1:1").put(ItemVolumes.VOLUME_COLUMN, "nightcross")));

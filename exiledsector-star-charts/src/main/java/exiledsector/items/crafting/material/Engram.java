@@ -1,6 +1,5 @@
 package exiledsector.items.crafting.material;
 
-import exiledsector.data.WeightedPick;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
@@ -147,15 +146,6 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
                 AffixLayout.limits(item.definition().type()), context.tagWeights(), random));
         item.refreezeName();
         return item;
-    }
-
-    static List<RolledModifier> reroll(ItemDefinition definition, Modifier granted, List<RolledModifier> kept, Random random) {
-        return reroll(definition, granted, kept, AffixLayout.limits(definition.type()), TagWeights.NONE, random);
-    }
-
-    public static List<RolledModifier> reroll(ItemDefinition definition, Modifier granted, List<RolledModifier> kept, AffixLayout.Limits limits,
-                                       Random random) {
-        return reroll(definition, granted, kept, limits, TagWeights.NONE, random);
     }
 
     static List<RolledModifier> reroll(ItemDefinition definition, Modifier granted, List<RolledModifier> kept, AffixLayout.Limits limits,

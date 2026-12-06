@@ -1,5 +1,6 @@
 package exiledsector.charts.officer;
 
+import exiledsector.TestCsv;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.officer.reward.StartingItemOdds;
@@ -12,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OfficerRanksTest {
@@ -22,9 +22,13 @@ class OfficerRanksTest {
                 .put("places", Integer.toString(places));
     }
 
+    private static void loadRanks(JSONArray rows) {
+        TestCsv.load(OfficerRanks.ID_COLUMN, OfficerRanks.PATH, rows, OfficerRanks::load);
+    }
+
     @Test
     void theShippedRankTableLoadsCleanlyAndMatchesTheDefaults() throws Exception {
-        assertEquals(List.of(), OfficerRanks.register(ChartTables.csvRows(OfficerRanks.PATH)));
+        loadRanks(ChartTables.csvRows(OfficerRanks.PATH));
         assertEquals(OfficerRanks.DEFAULTS, OfficerRanks.all());
         for (OfficerRank rank : OfficerRanks.DEFAULTS) {
             assertEquals(OfficerRanks.DEFAULT_STARTING_ODDS.get(rank.id()), OfficerRanks.startingOdds(rank.id()), rank.id());
@@ -58,12 +62,11 @@ class OfficerRanksTest {
     }
 
     @Test
-    void aRepeatedRankIsSkippedAndReported() throws Exception {
+    void aRepeatedRankIsSkipped() throws Exception {
         JSONArray rows = new JSONArray().put(row("ensign", 4)).put(row("ensign", 9)).put(row("marshal", 1));
 
-        List<String> problems = OfficerRanks.register(rows);
+        loadRanks(rows);
 
-        assertFalse(problems.isEmpty());
         assertEquals(List.of("ensign", "marshal"), OfficerRanks.all().stream().map(OfficerRank::id).toList());
         assertEquals(4, OfficerRanks.rank("ensign").places());
     }

@@ -20,6 +20,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static exiledsector.skills.TestTrees.taggedNode;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -73,7 +74,7 @@ class TemplateAnchorsTest {
         for (String socketId : socketIds) {
             steps.add(new TemplateStep(socketId, null));
         }
-        return new SkillTreeTemplate("t1", "Abyss", "root", null, steps, Map.of(socketIds[0], ANCHOR_ID));
+        return new SkillTreeTemplate("t1", "Abyss", "root", null, steps, Map.of(socketIds[0], ANCHOR_ID), Set.of());
     }
 
     @Test
@@ -141,7 +142,7 @@ class TemplateAnchorsTest {
             }
             socketedWhenNextStepRan.add(shipData.getSocketedItem("socket_a"));
             return StepVerdict.UNKNOWN_NODE;
-        }, shipData), () -> true);
+        }, shipData), AutoAllocateRun.Bridge.NONE, () -> true);
 
         assertEquals(List.of(anchor.id()), socketedWhenNextStepRan);
         assertEquals(List.of(anchor.id()), socketedIds);
@@ -150,7 +151,7 @@ class TemplateAnchorsTest {
     @Test
     void anchorsOnSocketsOutsideTheStepsAreDropped() {
         SkillTreeTemplate template = new SkillTreeTemplate("t1", "Abyss", "root", null, List.of(new TemplateStep("socket_a", null)),
-                Map.of("socket_a", ANCHOR_ID, "socket_b", ANCHOR_ID));
+                Map.of("socket_a", ANCHOR_ID, "socket_b", ANCHOR_ID), Set.of());
 
         assertEquals(Map.of("socket_a", ANCHOR_ID), template.anchorsBySocket());
     }

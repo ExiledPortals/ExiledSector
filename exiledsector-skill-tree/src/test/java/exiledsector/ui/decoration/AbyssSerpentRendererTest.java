@@ -20,10 +20,16 @@ class AbyssSerpentRendererTest {
         return new AbyssSerpent(id, CENTER_X, CENTER_Y, new Orbit(orbitRadius, seconds, clockwise, 0f), wobble, SkillTags.treeTags(List.of(SkillTags.ABYSS_VOLUME)));
     }
 
-    private static AbyssSerpentRenderer serpents() {
-        return new AbyssSerpentRenderer(List.of(
-                serpent("clockwise", true, ORBIT_RADIUS, 150f, new AbyssSerpent.Wobble(0.12f, 9, 0f)),
-                serpent("anticlockwise", false, ORBIT_RADIUS, 190f, new AbyssSerpent.Wobble(0.15f, 7, 74.5f))));
+    private static final List<AbyssSerpent> DECORATIONS = List.of(
+            serpent("clockwise", true, ORBIT_RADIUS, 150f, new AbyssSerpent.Wobble(0.12f, 9, 0f)),
+            serpent("anticlockwise", false, ORBIT_RADIUS, 190f, new AbyssSerpent.Wobble(0.15f, 7, 74.5f)));
+
+    private static AbyssSerpentRenderer renderer() {
+        return new AbyssSerpentRenderer(DECORATIONS);
+    }
+
+    private static List<AbyssSerpentRenderer.Serpent> serpents() {
+        return DECORATIONS.stream().map(AbyssSerpentRenderer.Serpent::of).toList();
     }
 
     private static float distanceFromCentre(AbyssSerpentRenderer.Pose pose) {
@@ -35,32 +41,32 @@ class AbyssSerpentRendererTest {
     }
 
     @Test
-    void eachSerpentDecorationBecomesOneSerpentOnItsOwnOrbit() {
-        List<AbyssSerpentRenderer.Serpent> serpents = serpents().serpents();
+    void eachSerpentDecorationKeepsItsOwnOrbit() {
+        List<AbyssSerpentRenderer.Serpent> serpents = serpents();
 
-        assertEquals(2, serpents.size());
         assertEquals(ORBIT_RADIUS, serpents.get(0).orbitRadius(), 0.01f);
         assertEquals(CENTER_X, serpents.get(1).centerX(), 0.01f);
     }
 
     @Test
     void clockwiseSerpentsTurnOneWayAndTheOthersTheOther() {
-        AbyssSerpentRenderer renderer = serpents();
+        AbyssSerpentRenderer renderer = renderer();
+        List<AbyssSerpentRenderer.Serpent> serpents = serpents();
         int head = AbyssSerpentRenderer.PARTS.length - 1;
-        for (AbyssSerpentRenderer.Serpent serpent : renderer.serpents()) {
+        for (AbyssSerpentRenderer.Serpent serpent : serpents) {
             float before = signedAngle(renderer.poses(serpent, 10f)[head]);
             float after = signedAngle(renderer.poses(serpent, 11f)[head]);
             float turned = (float) Math.atan2(Math.sin(after - before), Math.cos(after - before));
             assertEquals(Math.signum(serpent.direction()), Math.signum(turned));
         }
-        assertEquals(1f, renderer.serpents().get(0).direction());
-        assertEquals(-1f, renderer.serpents().get(1).direction());
+        assertEquals(1f, serpents.get(0).direction());
+        assertEquals(-1f, serpents.get(1).direction());
     }
 
     @Test
     void eachSegmentTrailsTheOneAheadAtItsModuleSpacingWithoutGaps() {
-        AbyssSerpentRenderer renderer = serpents();
-        for (AbyssSerpentRenderer.Serpent serpent : renderer.serpents()) {
+        AbyssSerpentRenderer renderer = renderer();
+        for (AbyssSerpentRenderer.Serpent serpent : serpents()) {
             for (float seconds = 0f; seconds < 200f; seconds += 13f) {
                 AbyssSerpentRenderer.Pose[] poses = renderer.poses(serpent, seconds);
                 for (int index = 0; index < poses.length - 1; index++) {
@@ -75,8 +81,9 @@ class AbyssSerpentRendererTest {
 
     @Test
     void theyWindInAndOutButStayWithinTheirBand() {
-        AbyssSerpentRenderer renderer = serpents();
-        for (AbyssSerpentRenderer.Serpent serpent : renderer.serpents()) {
+        AbyssSerpentRenderer renderer = renderer();
+        for (AbyssSerpent decoration : DECORATIONS) {
+            AbyssSerpentRenderer.Serpent serpent = AbyssSerpentRenderer.Serpent.of(decoration);
             float nearest = Float.MAX_VALUE;
             float farthest = 0f;
             for (float seconds = 0f; seconds < serpent.orbit().secondsPerOrbit(); seconds += 0.5f) {
@@ -84,7 +91,7 @@ class AbyssSerpentRendererTest {
                 nearest = Math.min(nearest, distance);
                 farthest = Math.max(farthest, distance);
             }
-            float band = serpent.orbitRadius() * serpent.path().wobbleShare();
+            float band = serpent.orbitRadius() * decoration.getWobble().share();
             assertTrue(farthest - nearest > band, "winds by " + (farthest - nearest));
             assertTrue(nearest >= serpent.orbitRadius() - band - 1f && farthest <= serpent.orbitRadius() + band + 1f);
         }
@@ -92,8 +99,8 @@ class AbyssSerpentRendererTest {
 
     @Test
     void theHeadFacesAlongItsPath() {
-        AbyssSerpentRenderer renderer = serpents();
-        AbyssSerpentRenderer.Serpent serpent = renderer.serpents().get(0);
+        AbyssSerpentRenderer renderer = renderer();
+        AbyssSerpentRenderer.Serpent serpent = serpents().get(0);
         int head = AbyssSerpentRenderer.PARTS.length - 1;
         AbyssSerpentRenderer.Pose now = renderer.poses(serpent, 20f)[head];
         AbyssSerpentRenderer.Pose soon = renderer.poses(serpent, 20.05f)[head];
@@ -105,8 +112,9 @@ class AbyssSerpentRendererTest {
 
     @Test
     void aTinyOrbitOrZeroOrbitTimeStillGivesAWalkableOrbit() {
-        AbyssSerpentRenderer renderer = new AbyssSerpentRenderer(List.of(serpent("tiny", true, 0f, 0f, AbyssSerpent.Wobble.NONE)));
-        AbyssSerpentRenderer.Serpent serpent = renderer.serpents().get(0);
+        AbyssSerpent tiny = serpent("tiny", true, 0f, 0f, new AbyssSerpent.Wobble(0f, 0, 0f));
+        AbyssSerpentRenderer renderer = new AbyssSerpentRenderer(List.of(tiny));
+        AbyssSerpentRenderer.Serpent serpent = AbyssSerpentRenderer.Serpent.of(tiny);
 
         assertEquals(AbyssSerpentRenderer.MIN_ORBIT_RADIUS, serpent.orbitRadius(), 0.01f);
         assertEquals(Orbit.MIN_SECONDS, serpent.orbit().secondsPerOrbit(), 0.01f);

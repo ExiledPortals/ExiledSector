@@ -1,6 +1,7 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,11 @@ class PirateFrenzyTest {
         return TestShip.ship("raider").build();
     }
 
+    static int stacks(ShipAPI ship) {
+        MutableStat.StatMod rateOfFire = ship.getMutableStats().getBallisticRoFMult().getPercentStatMod(FRENZY_MOD_ID);
+        return rateOfFire == null ? 0 : Math.round(rateOfFire.getValue() / PirateFrenzy.RATE_OF_FIRE_PERCENT_PER_STACK);
+    }
+
     @Test
     void eachStackRaisesWeaponRateOfFireAndCutsWeaponFluxCost() {
         ShipAPI ship = ship();
@@ -28,7 +34,7 @@ class PirateFrenzyTest {
         assertEquals(-PirateFrenzy.FLUX_COST_REDUCTION_PERCENT_PER_STACK, stats.getEnergyWeaponFluxCostMod().getPercentBonus(FRENZY_MOD_ID).getValue());
 
         frenzy.gain();
-        assertEquals(2, frenzy.stacks());
+        assertEquals(2, stacks(ship));
         assertEquals(2f * PirateFrenzy.RATE_OF_FIRE_PERCENT_PER_STACK, stats.getMissileRoFMult().getPercentStatMod(FRENZY_MOD_ID).getValue());
         assertEquals(-2f * PirateFrenzy.FLUX_COST_REDUCTION_PERCENT_PER_STACK,
                 stats.getBallisticWeaponFluxCostMod().getPercentBonus(FRENZY_MOD_ID).getValue());
@@ -43,10 +49,10 @@ class PirateFrenzyTest {
         frenzy.advance(4f);
         frenzy.gain();
         frenzy.advance(PirateFrenzy.STACK_SECONDS - 4f);
-        assertEquals(1, frenzy.stacks());
+        assertEquals(1, stacks(ship));
 
         frenzy.advance(4f);
-        assertEquals(0, frenzy.stacks());
+        assertEquals(0, stacks(ship));
         assertNull(ship.getMutableStats().getEnergyRoFMult().getPercentStatMod(FRENZY_MOD_ID));
     }
 
@@ -57,10 +63,10 @@ class PirateFrenzyTest {
 
         frenzy.gain();
         frenzy.advance(PirateFrenzy.STACK_SECONDS + 4f);
-        assertEquals(1, frenzy.stacks());
+        assertEquals(1, stacks(ship));
 
         frenzy.advance(1f);
-        assertEquals(0, frenzy.stacks());
+        assertEquals(0, stacks(ship));
     }
 
     @Test
@@ -73,12 +79,12 @@ class PirateFrenzyTest {
         for (int i = 0; i < PirateFrenzy.MAX_STACKS; i++) {
             frenzy.gain();
         }
-        assertEquals(PirateFrenzy.MAX_STACKS, frenzy.stacks());
+        assertEquals(PirateFrenzy.MAX_STACKS, stacks(ship));
 
         frenzy.advance(PirateFrenzy.STACK_SECONDS - 1f);
-        assertEquals(PirateFrenzy.MAX_STACKS, frenzy.stacks());
+        assertEquals(PirateFrenzy.MAX_STACKS, stacks(ship));
         frenzy.advance(1f);
-        assertEquals(0, frenzy.stacks());
+        assertEquals(0, stacks(ship));
     }
 
     @Test
@@ -91,6 +97,6 @@ class PirateFrenzyTest {
         frenzy.advance(0.1f);
         frenzy.gain();
 
-        assertEquals(0, frenzy.stacks());
+        assertEquals(0, stacks(ship));
     }
 }

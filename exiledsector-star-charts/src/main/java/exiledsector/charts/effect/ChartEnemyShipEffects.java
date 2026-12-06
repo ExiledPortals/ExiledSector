@@ -101,10 +101,6 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
         }
     }
 
-    static String encode(ChartGenContext context) {
-        return encode(context, Map.of(), Set.of());
-    }
-
     static String encode(ChartGenContext context, Map<String, String> auraHullItemIdByMemberId, Set<String> eliteMemberIds) {
         List<String> entries = new ArrayList<>();
         context.fleetStatMults().forEach((stat, mult) -> {

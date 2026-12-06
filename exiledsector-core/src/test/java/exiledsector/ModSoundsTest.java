@@ -9,9 +9,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -46,7 +44,8 @@ class ModSoundsTest {
 
     @Test
     void turningSoundsOffSilencesUiWorldAndArcSounds() {
-        ModSounds.setEnabledForTests(false);
+        game.luna().set(ModSounds.ENABLED_FIELD_ID, false);
+        ModSounds.reloadSettings();
 
         ModSounds.playUi("ui_button_pressed");
         ModSounds.playAt("fighter_takeoff", 1f, new Vector2f(), new Vector2f());
@@ -70,10 +69,10 @@ class ModSoundsTest {
     void reloadingReadsTheLunaLibSwitchAndFallsBackToOnWhenItIsUnset() {
         game.luna().set(ModSounds.ENABLED_FIELD_ID, false);
         ModSounds.reloadSettings();
-        assertFalse(ModSounds.enabled());
+        assertNull(ModSounds.orSilent("tachyon_lance_emp_impact"));
 
         game.luna().set(ModSounds.ENABLED_FIELD_ID, null);
         ModSounds.reloadSettings();
-        assertTrue(ModSounds.enabled());
+        assertEquals("tachyon_lance_emp_impact", ModSounds.orSilent("tachyon_lance_emp_impact"));
     }
 }

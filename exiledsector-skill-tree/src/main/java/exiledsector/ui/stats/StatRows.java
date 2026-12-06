@@ -4,7 +4,6 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.StatBonus;
-import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 
 import java.util.ArrayList;
@@ -23,7 +22,7 @@ final class StatRows {
         POINTS
     }
 
-    record Context(MutableShipStatsAPI stats, ShipHullSpecAPI hullSpec, FleetMemberAPI member) {
+    record Context(MutableShipStatsAPI stats, ShipHullSpecAPI hullSpec) {
     }
 
     record RowSpec(StatGroup group, String labelKey, Function<Context, StatReading> reader, Shape shape, boolean lowerIsBetter, boolean core) {

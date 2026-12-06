@@ -25,10 +25,6 @@ final class SlipstreamEvent {
         dissolveAfter = (route.length() - startDistance) / speed + LINGER_SECONDS + (random.nextFloat() * 2f - 1f) * LINGER_JITTER_SECONDS;
     }
 
-    Slipstream stream() {
-        return stream;
-    }
-
     void advance(float amount) {
         elapsed += amount;
         float headDistance = startDistance + speed * elapsed;

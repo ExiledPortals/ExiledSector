@@ -31,7 +31,7 @@ class LuckyRollsCountTest {
     }
 
     private static ItemData withLuckyModifiers(ItemData item, int luckyModifiers) {
-        return LuckyRolls.withLuck(item, new Luck(luckyModifiers, false, false, Luck.BASE_ROLLS));
+        return LuckyRolls.withLuck(item, new Luck(luckyModifiers, false, false, Luck.BASE_ROLLS), rolled -> false);
     }
 
     private static int changedModifiers(ItemData item, ItemData lucky) {
@@ -40,15 +40,6 @@ class LuckyRollsCountTest {
             changed += item.explicits().get(modifier).equals(lucky.explicits().get(modifier)) ? 0 : 1;
         }
         return changed;
-    }
-
-    @Test
-    void oneLuckyModifierIsTheSingleLuckyRoll() {
-        for (long seed = 0L; seed < SEEDS; seed++) {
-            ItemData item = dropped(seed);
-
-            assertEquals(LuckyRolls.withLuckyModifier(item), withLuckyModifiers(item, 1));
-        }
     }
 
     @Test

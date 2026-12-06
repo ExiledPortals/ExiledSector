@@ -1,6 +1,7 @@
 package exiledsector.charts.anomaly.listeningpost;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import exiledsector.TestCsv;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.effect.ChartModifier;
@@ -55,8 +56,9 @@ class DepotLootTest {
     void picketPrototypesFollowTheirBattleLootRate() throws Exception {
         assertEquals(0f, PicketPrototypes.expected(HUNTING_PARTY, 100f, 100f, 1f));
 
-        BattleLootRates.register(new JSONArray().put(new JSONObject().put("drop", ListeningPostRules.PICKET_PROTOTYPE_RATE)
+        TestCsv.serve(game.settings(), "drop", BattleLootRates.DATA_PATH, new JSONArray().put(new JSONObject().put("drop", ListeningPostRules.PICKET_PROTOTYPE_RATE)
                 .put("per_100_dp", "0.12").put("curve", "linear").put("difficulty_scaling", "1")));
+        BattleLootRates.load();
 
         assertEquals(0.12f, PicketPrototypes.expected(HUNTING_PARTY, 100f, 100f, 1f), EPSILON);
         assertEquals(0.24f, PicketPrototypes.expected(HUNTING_PARTY, 200f, 200f, 1f), EPSILON);

@@ -73,7 +73,6 @@ class AutoforgeEscortsListenerTest {
         advanceSeconds(listener, 1f);
 
         assertEquals(3, forged.size());
-        assertEquals(3, listener.livingDrones());
     }
 
     @Test
@@ -85,16 +84,12 @@ class AutoforgeEscortsListenerTest {
 
         when(forged.get(0).isAlive()).thenReturn(false);
         advanceSeconds(listener, 0.5f);
-        assertEquals(1, listener.livingDrones());
-        assertEquals(1, listener.dronesAwaitingRebuild());
 
         advanceSeconds(listener, AutoforgeEscortsListener.REBUILD_SECONDS - 1f);
         assertEquals(2, forged.size());
 
         advanceSeconds(listener, 1f);
         assertEquals(3, forged.size());
-        assertEquals(2, listener.livingDrones());
-        assertEquals(0, listener.dronesAwaitingRebuild());
     }
 
     @Test

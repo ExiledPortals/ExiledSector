@@ -8,6 +8,7 @@ import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.FlagshipCatalogue;
 import exiledsector.charts.officer.OfficerBoardGenerator;
 import exiledsector.charts.officer.OfficerRank;
+import exiledsector.charts.officer.StartingItemRoll;
 import exiledsector.charts.officer.reward.CarriedItem;
 import exiledsector.charts.officer.reward.RewardKind;
 import exiledsector.items.crafting.material.InfusedFeedstock;
@@ -126,7 +127,7 @@ class ConvoyAtlasNodesTest {
     @Test
     void supplyLinesHandsTheFeedstockToARandomActiveOfficer() {
         AtlasState state = new AtlasState(BOARD_SEED);
-        List<AtlasOfficer> board = OfficerBoardGenerator.generate(BOARD_SEED, RANKS, Map.of("hegemony", 1f), CATALOGUE);
+        List<AtlasOfficer> board = OfficerBoardGenerator.generate(BOARD_SEED, RANKS, Map.of("hegemony", 1f), CATALOGUE, StartingItemRoll.NONE);
         board.forEach(state::putOfficer);
         ConvoyState convoy = waitingConvoy(0, "planet_a", List.of());
         convoy.loadFeedstock(Map.of(THREAT, 500f));

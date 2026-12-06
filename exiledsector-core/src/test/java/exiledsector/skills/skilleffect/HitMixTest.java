@@ -9,6 +9,7 @@ import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,6 +53,12 @@ class HitMixTest {
         return attacker;
     }
 
+    private static TypeShares shares(ShipAPI attacker, Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point,
+                                     boolean shieldHit) {
+        HitMix.Hit hit = HitMix.resolve(attacker, param, target, damage, point, shieldHit);
+        return hit == null ? HitMix.recorded(damage, target) : hit.shares();
+    }
+
     @Test
     void everyResolverOnTheAttackerRunsOncePerHit() {
         HitMix.Resolver first = resolver("first");
@@ -81,7 +88,7 @@ class HitMixTest {
         ShipAPI target = ship();
         DamageAPI damage = trackedDamage(DamageType.KINETIC, 100f, 0f);
 
-        TypeShares shares = HitMix.shares(attacker, null, target, damage, null, false);
+        TypeShares shares = HitMix.resolve(attacker, null, target, damage, null, false).shares();
 
         assertEquals(mix(DamageType.KINETIC, DamageType.HIGH_EXPLOSIVE, 0.4f), shares);
         assertEquals(shares, HitMix.recorded(damage, target));
@@ -107,7 +114,7 @@ class HitMixTest {
         ShipAPI attacker = attackerWith(hit -> hit.convert(DamageType.KINETIC, DamageType.HIGH_EXPLOSIVE, 0.5f),
                 hit -> hit.convert(DamageType.HIGH_EXPLOSIVE, DamageType.ENERGY, 0.5f));
 
-        TypeShares shares = HitMix.shares(attacker, null, ship(), trackedDamage(DamageType.KINETIC, 100f, 0f), null, false);
+        TypeShares shares = shares(attacker, null, ship(), trackedDamage(DamageType.KINETIC, 100f, 0f), null, false);
 
         assertEquals(0.5f, shares.share(DamageType.KINETIC), TOLERANCE);
         assertEquals(0.5f, shares.share(DamageType.HIGH_EXPLOSIVE), TOLERANCE);
@@ -119,9 +126,9 @@ class HitMixTest {
         HitMix.Resolver toEnergy = hit -> hit.convert(DamageType.KINETIC, DamageType.ENERGY, 0.7f);
         HitMix.Resolver toFragmentation = hit -> hit.convert(DamageType.KINETIC, DamageType.FRAGMENTATION, 0.6f);
 
-        TypeShares forwards = HitMix.shares(attackerWith(toEnergy, toFragmentation), null, ship(), trackedDamage(DamageType.KINETIC, 100f, 0f), null,
+        TypeShares forwards = shares(attackerWith(toEnergy, toFragmentation), null, ship(), trackedDamage(DamageType.KINETIC, 100f, 0f), null,
                 false);
-        TypeShares backwards = HitMix.shares(attackerWith(toFragmentation, toEnergy), null, ship(), trackedDamage(DamageType.KINETIC, 100f, 0f), null,
+        TypeShares backwards = shares(attackerWith(toFragmentation, toEnergy), null, ship(), trackedDamage(DamageType.KINETIC, 100f, 0f), null,
                 false);
 
         assertEquals(0.7f / 1.3f, forwards.share(DamageType.ENERGY), TOLERANCE);
@@ -136,7 +143,7 @@ class HitMixTest {
     void aConversionFromEveryTypeTakesTheShareOfEachType() {
         ShipAPI attacker = attackerWith(hit -> hit.convert(null, DamageType.ENERGY, 0.5f));
 
-        TypeShares shares = HitMix.shares(attacker, null, ship(), trackedDamage(DamageType.KINETIC, 100f, 0f), null, false);
+        TypeShares shares = shares(attacker, null, ship(), trackedDamage(DamageType.KINETIC, 100f, 0f), null, false);
 
         assertEquals(mix(DamageType.KINETIC, DamageType.ENERGY, 0.5f), shares);
     }
@@ -352,7 +359,7 @@ class HitMixTest {
     void aHitNoResolverTouchedIsItsOwnType() {
         DamageAPI damage = damage(DamageType.ENERGY);
 
-        assertEquals(TypeShares.single(DamageType.ENERGY), HitMix.shares(mock(ShipAPI.class), null, ship(), damage, null, false));
+        assertEquals(TypeShares.single(DamageType.ENERGY), shares(mock(ShipAPI.class), null, ship(), damage, null, false));
     }
 
     @Test

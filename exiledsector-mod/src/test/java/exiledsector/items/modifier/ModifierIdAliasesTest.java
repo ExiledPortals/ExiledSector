@@ -1,5 +1,7 @@
 package exiledsector.items.modifier;
 
+import exiledsector.ExiledSector;
+import exiledsector.TestCsv;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
@@ -43,7 +45,8 @@ class ModifierIdAliasesTest {
 
     @Test
     void anAliasedIdResolvesToItsCurrentId() throws Exception {
-        ModifierIdAliases.register(new JSONArray().put(new JSONObject().put("alias", "OLD_MOUNT_MODIFIER").put("id", "NEW_MOUNT_MODIFIER")));
+        TestCsv.load("alias", ExiledSector.configPath(ModifierIdAliases.DATA_FILE),
+                new JSONArray().put(new JSONObject().put("alias", "OLD_MOUNT_MODIFIER").put("id", "NEW_MOUNT_MODIFIER")), ModifierIdAliases::load);
 
         assertEquals("NEW_MOUNT_MODIFIER", ModifierIdAliases.currentId("OLD_MOUNT_MODIFIER"));
         assertEquals("NEW_MOUNT_MODIFIER", ModifierIdAliases.currentId("NEW_MOUNT_MODIFIER"));

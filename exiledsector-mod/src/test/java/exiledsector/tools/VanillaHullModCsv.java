@@ -1,7 +1,8 @@
 package exiledsector.tools;
 
+import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.HullModEffect;
-import exiledsector.skills.VanillaHullModLines;
+import com.fs.starfarer.api.loading.HullModSpecAPI;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -12,7 +13,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-final class VanillaHullModCsv implements VanillaHullModLines.Source {
+import static org.mockito.Mockito.when;
+
+final class VanillaHullModCsv {
 
     private final Map<String, Map<String, String>> rowsById = new HashMap<>();
     private final Map<String, HullModEffect> effectsById = new HashMap<>();
@@ -72,14 +75,22 @@ final class VanillaHullModCsv implements VanillaHullModLines.Source {
         return rows;
     }
 
-    @Override
-    public String descriptionFormat(String hullModId) {
+    void stubSpecs(SettingsAPI settings) {
+        for (String hullModId : rowsById.keySet()) {
+            HullModSpecAPI spec = settings.getHullModSpec(hullModId);
+            if (spec != null) {
+                when(spec.getDescriptionFormat()).thenReturn(descriptionFormat(hullModId));
+                when(spec.getEffect()).thenAnswer(call -> effect(hullModId));
+            }
+        }
+    }
+
+    String descriptionFormat(String hullModId) {
         Map<String, String> row = rowsById.get(hullModId);
         return row == null ? null : row.get("desc");
     }
 
-    @Override
-    public HullModEffect effect(String hullModId) {
+    HullModEffect effect(String hullModId) {
         return effectsById.computeIfAbsent(hullModId, this::createEffect);
     }
 

@@ -32,13 +32,13 @@ public final class PirateFrenzy extends ShipCombatListener implements Advanceabl
             fixed(scaled(WeaponStatFamily.FLUX_COST.target(WeaponScope.ALL), -1f), StatMode.PERCENT, FLUX_COST_REDUCTION_PERCENT_PER_STACK),
             percent(liveStat(MutableShipStatsAPI::getFluxDissipation), FLUX_DISSIPATION_PERCENT_PER_STACK_KEY));
 
-    private final ExpiringStacks<Void> frenzyStacks;
+    private final ExpiringStacks frenzyStacks;
     private final ScaledBonus.Tracker frenzyBonus = FRENZY_BONUS.tracker();
     private float frenzyClockSeconds;
 
     PirateFrenzy(ShipAPI ownerShip) {
         super(ownerShip, MOD_ID_PREFIX);
-        frenzyStacks = new ExpiringStacks<>(MAX_STACKS, stackSeconds(magnitude(EXTRA_SECONDS_KEY)));
+        frenzyStacks = new ExpiringStacks(MAX_STACKS, stackSeconds(magnitude(EXTRA_SECONDS_KEY)));
     }
 
     public static PirateFrenzy of(ShipAPI ship) {
@@ -49,10 +49,6 @@ public final class PirateFrenzy extends ShipCombatListener implements Advanceabl
         return Translation.msg("pirateFrenzy.rateOfFire").arg("value", RATE_OF_FIRE_PERCENT_PER_STACK).styled()
                 .append("\n")
                 .append(Translation.msg("pirateFrenzy.fluxCost").arg("value", FLUX_COST_REDUCTION_PERCENT_PER_STACK).styled());
-    }
-
-    public int stacks() {
-        return frenzyStacks.size();
     }
 
     public void gain() {

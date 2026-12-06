@@ -46,7 +46,7 @@ class UniqueDropRollTest {
     }
 
     private static ItemChances increased(DropType node, float increasedPercent) {
-        return ItemChances.increasedBy(node, increasedPercent);
+        return ItemChances.BASE.plusPercent(node, increasedPercent);
     }
 
     @Test
@@ -84,7 +84,7 @@ class UniqueDropRollTest {
 
     @Test
     void withoutRarityTheRarityScaledRollMakesTheSameDraws() {
-        ItemChances chances = ItemChances.increasedBy(DropType.BRIDGE, 50f);
+        ItemChances chances = ItemChances.BASE.plusPercent(DropType.BRIDGE, 50f);
         Random plain = new Random(9L);
         Random scaled = new Random(9L);
         for (int trial = 0; trial < 2000; trial++) {

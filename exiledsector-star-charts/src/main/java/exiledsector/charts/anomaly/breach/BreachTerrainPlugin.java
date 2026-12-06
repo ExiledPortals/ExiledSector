@@ -55,10 +55,6 @@ public class BreachTerrainPlugin extends CircularAnomalyTerrain {
 
     public record Params(String runId, int tier, BreachRules.Growth growth, List<BreachRules.CacheSite> caches, float cacheItemMult, long seed,
                          BreachTuning tuning) {
-
-        public Params(String runId, int tier, BreachRules.Growth growth, List<BreachRules.CacheSite> caches, float cacheItemMult, long seed) {
-            this(runId, tier, growth, caches, cacheItemMult, seed, BreachTuning.NONE);
-        }
     }
 
     private String runId;
@@ -132,14 +128,6 @@ public class BreachTerrainPlugin extends CircularAnomalyTerrain {
         return BreachRules.drainMult(heldDrainPercent, growth().heldSeconds(secondsOpen));
     }
 
-    public String runId() {
-        return runId;
-    }
-
-    public int tier() {
-        return tier;
-    }
-
     @Override
     public float radius() {
         return radius;
@@ -149,24 +137,12 @@ public class BreachTerrainPlugin extends CircularAnomalyTerrain {
         return closed;
     }
 
-    public boolean isOpened() {
-        return opened;
-    }
-
     public boolean holds(CampaignFleetAPI fleet) {
         return fleet != null && fleet.getLocation() != null && containsPoint(fleet.getLocation(), fleet.getRadius());
     }
 
     float cacheItemMult() {
         return 1f + cacheItemBonus;
-    }
-
-    int cachesFormed() {
-        int formed = 0;
-        for (boolean cache : cacheFormed == null ? new boolean[0] : cacheFormed) {
-            formed += cache ? 1 : 0;
-        }
-        return formed;
     }
 
     @Override
@@ -242,10 +218,6 @@ public class BreachTerrainPlugin extends CircularAnomalyTerrain {
                 cacheY[i] += shiftY;
             }
         }
-    }
-
-    Vector2f incursionPoint() {
-        return new Vector2f(incursionX, incursionY);
     }
 
     private SectorEntityToken driftedCore() {

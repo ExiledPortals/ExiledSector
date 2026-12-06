@@ -183,7 +183,7 @@ class ChartRunTest {
         ChartRun run = new ChartRun("abc", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
         assertFalse(run.hasLayout());
 
-        run.recordLayout(new ChartLayout(-9L, StarSystemType.TRINARY_2CLOSE, true, new Vector2f(), null));
+        run.recordLayout(new ChartLayout(-9L, StarSystemType.TRINARY_2CLOSE, true, new Vector2f(), null, List.of()));
 
         assertTrue(run.hasLayout());
         assertEquals(-9L, run.layoutSeed());

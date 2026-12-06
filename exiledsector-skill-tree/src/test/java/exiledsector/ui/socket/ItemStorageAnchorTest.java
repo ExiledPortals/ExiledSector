@@ -40,9 +40,9 @@ class ItemStorageAnchorTest {
 
     @Test
     void aKindlessAnchorBuildsAStorageRowSearchableByItsNoun() {
-        ItemStorageRow row = ItemStorageRow.of(anchor, 0, item -> null);
+        ItemStorageRow row = ItemStorageRow.of(anchor, 0, null, 1);
 
-        assertEquals("Abyss Wormhole Anchor", row.name());
+        assertEquals("abyss wormhole anchor", row.searchLines().get(0));
         assertTrue(row.searchLines().stream().anyMatch(line -> line.contains("wormhole anchor")), row.searchLines().toString());
         assertTrue(row.searchLines().stream().anyMatch(line -> line.contains("opens a wormhole to the abyss volume")), row.searchLines().toString());
         assertNull(row.installedShipName());

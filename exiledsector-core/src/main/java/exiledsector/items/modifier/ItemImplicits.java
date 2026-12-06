@@ -55,14 +55,6 @@ public final class ItemImplicits {
         PrototypeImplicits.load();
     }
 
-    public static void registerCorruptionPool(JSONArray rows) throws JSONException {
-        CORRUPTION_ONLY_IMPLICITS.register(rows);
-    }
-
-    public static void register(JSONArray rows) throws JSONException {
-        BY_TYPE.register(rows);
-    }
-
     private static Map<ItemKind, List<Modifier>> parseTable(JSONArray rows) throws JSONException {
         Map<ItemKind, List<Modifier>> loaded = new EnumMap<>(ItemKind.class);
         CsvRows.forEachRow(rows, dataPath(), LOG, (index, row) -> {
@@ -230,11 +222,5 @@ public final class ItemImplicits {
             rolled.add(RolledModifier.roll(implicit, random));
         }
         return List.copyOf(rolled);
-    }
-
-    public static void clear() {
-        BY_TYPE.clear();
-        CORRUPTION_ONLY_IMPLICITS.clear();
-        PrototypeImplicits.clear();
     }
 }

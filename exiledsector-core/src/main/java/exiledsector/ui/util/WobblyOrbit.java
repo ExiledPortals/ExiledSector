@@ -32,10 +32,6 @@ public final class WobblyOrbit {
         this.tiltSin = (float) Math.sin(tilt);
     }
 
-    public float wobbleShare() {
-        return wobbleShare;
-    }
-
     public Point locate(float centerX, float centerY, float orbitRadius, float angleRad, Point into) {
         float radius = orbitRadius * (1f + wobbleShare * (float) Math.sin(wobbleWaves * angleRad + wobblePhaseRad));
         float localX = radius * (float) Math.cos(angleRad);

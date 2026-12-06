@@ -72,10 +72,6 @@ public record AnomalyRun(ChartRun run, StarSystemAPI system) {
         return run == null ? SectorAnomalyHost.anomalyIds(system) : run.anomalyIds();
     }
 
-    public boolean has(ChartAnomaly anomaly) {
-        return anomalyIds().contains(anomaly.id());
-    }
-
     public boolean holds(SectorEntityToken entity) {
         return entity != null && entity.getContainingLocation() == system && ChartIds.belongsToRun(entity, runId());
     }

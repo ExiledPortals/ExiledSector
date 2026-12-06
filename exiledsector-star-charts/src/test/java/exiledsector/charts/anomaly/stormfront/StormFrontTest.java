@@ -71,7 +71,7 @@ class StormFrontTest {
     }
 
     private StormFrontTerrainPlugin front(StormCourse path) {
-        return front(new StormFrontTerrainPlugin.Params("run1", path, List.of("inner"), 100L, 3L));
+        return front(new StormFrontTerrainPlugin.Params("run1", path, List.of("inner"), 100L, 3L, false, 0f));
     }
 
     private StormFrontTerrainPlugin front(StormFrontTerrainPlugin.Params params) {
@@ -211,7 +211,6 @@ class StormFrontTest {
         elapsedDays = 15f;
         front.advance(0.1f);
 
-        assertEquals(8f, front.heldDays(), 1e-4f);
         assertEquals(path.centre(7f).x, front.getEntity().getLocation().x, 0.01f);
         elapsedDays = 30f;
         assertFalse(front.isDone());

@@ -35,10 +35,6 @@ public final class ModifierParts {
 
     public record Index(Map<String, Set<ItemKind>> partsByModifier, Map<ItemKind, List<Modifier>> modifiersByPart) {
 
-        public Set<ItemKind> parts(String modifierId) {
-            return modifierId == null ? Set.of() : partsByModifier.getOrDefault(modifierId, Set.of());
-        }
-
         public List<Modifier> modifiers(ItemKind part) {
             return part == null ? List.of() : modifiersByPart.getOrDefault(part, List.of());
         }
@@ -48,14 +44,6 @@ public final class ModifierParts {
     }
 
     private ModifierParts() {
-    }
-
-    public static Set<ItemKind> parts(String modifierId) {
-        return index().parts(modifierId);
-    }
-
-    public static List<Modifier> modifiers(ItemKind part) {
-        return index().modifiers(part);
     }
 
     public static Index index() {

@@ -34,10 +34,6 @@ final class RetaliatoryRoutinesListener extends NearbyDestructionListener {
         return CombatQueries.isWholeShip(wreck) && destroyed.ownerWhileAlive() == ownerShip.getOwner();
     }
 
-    int stacks() {
-        return stacks;
-    }
-
     @Override
     protected float activeRange() {
         return magnitude(PERCENT_PER_STACK_KEY) > 0f ? RANGE : 0f;

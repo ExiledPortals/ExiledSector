@@ -3,6 +3,7 @@ package exiledsector.effects;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.NpcBonusScaling;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
@@ -161,7 +162,7 @@ class NpcBonusScalingTest {
         nodeCount++;
         SkillType type = new SkillType.Builder("type_" + nodeCount, "Type", "a.png", SkillTier.SMALL)
                 .effects(List.of(effect)).tags(tags).build();
-        SkillNode node = new SkillNode("node_" + nodeCount, type, List.of(), 0f, 0f);
+        SkillNode node = new SkillNode("node_" + nodeCount, type, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of());
         SkillTree.register(node);
         ShipTrees.allocate(shipData, node, 1);
     }

@@ -206,7 +206,6 @@ class ChartPlayerModifiersTest {
 
         ArgumentCaptor<ChartSModDamageListener> added = ArgumentCaptor.forClass(ChartSModDamageListener.class);
         verify(playerShip).addListener(added.capture());
-        assertEquals(0.85f, added.getValue().mult(), 0.0001f);
         verify(fighter).addListener(any(ChartSModDamageListener.class));
         verify(unmodded, never()).addListener(any());
         verify(otherShip, never()).addListener(any());

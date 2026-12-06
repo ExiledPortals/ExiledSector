@@ -45,20 +45,8 @@ public final class RolledLine {
         return magnitude;
     }
 
-    public ModifierEffect effect() {
-        return effect(ItemEffects.SKILL_EFFECTS);
-    }
-
     public ModifierEffect effect(ModifierEffects effects) {
         return effects.byName(effectName);
-    }
-
-    public StyledText description() {
-        return description(null);
-    }
-
-    public StyledText description(ModifierLine rollRange) {
-        return description(ItemEffects.SKILL_EFFECTS, rollRange);
     }
 
     public StyledText description(ModifierEffects effects, ModifierLine rollRange) {
@@ -98,14 +86,6 @@ public final class RolledLine {
             }
         }
         return -1;
-    }
-
-    public StyledText hullValuesDescription(List<Float> hullValues) {
-        return scaledValuesDescription(ItemEffects.SKILL_EFFECTS, hullValues);
-    }
-
-    public StyledText scaledValuesDescription(ModifierEffects effects, List<Float> scaledValues) {
-        return scaledValuesDescription(effects, scaledValues, DescribeContext.NONE);
     }
 
     private StyledText scaledValuesDescription(ModifierEffects effects, List<Float> scaledValues, DescribeContext describeContext) {
@@ -169,10 +149,6 @@ public final class RolledLine {
         }
         return Translation.msg("socketable.tierBandRange").arg("low", weakestText.substring(0, weakestText.length() - sharedSuffix.length()))
                 .arg("high", strongestText.substring(sharedPrefix.length())).text();
-    }
-
-    public StyledText rangeDescription(ModifierLine rollRange) {
-        return rangeDescription(ItemEffects.SKILL_EFFECTS, rollRange);
     }
 
     public StyledText rangeDescription(ModifierEffects effects, ModifierLine rollRange) {

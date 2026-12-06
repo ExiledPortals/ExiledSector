@@ -21,10 +21,6 @@ final class GatewayUpgradeDialog extends BaseDialogPlugin {
         this.itemIds = List.copyOf(itemIds);
     }
 
-    List<String> itemIds() {
-        return itemIds;
-    }
-
     @Override
     protected void open() {
         TextPanelAPI text = text();

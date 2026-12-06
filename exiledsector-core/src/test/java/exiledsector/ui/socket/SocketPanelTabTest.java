@@ -25,8 +25,9 @@ class SocketPanelTabTest {
     void everyTabLabelIsTranslated(String language) {
         Map<String, String> catalogue = RealCatalogue.entries(language);
         for (SocketPanelTab tab : SocketPanelTab.values()) {
-            assertNotNull(catalogue.get(tab.labelKey()), tab + " in " + language);
-            assertNotNull(catalogue.get(tab.shortLabelKey()), tab + " short in " + language);
+            String shortLabelKey = tab.shortLabelKey();
+            assertNotNull(catalogue.get(shortLabelKey.substring(0, shortLabelKey.lastIndexOf(".short"))), tab + " in " + language);
+            assertNotNull(catalogue.get(shortLabelKey), tab + " short in " + language);
         }
     }
 

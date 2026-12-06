@@ -74,19 +74,19 @@ class BreachLootTest {
     void aboutThirtyPercentOfDropsAreWarpedTheSameWayEveryTime() {
         int warpedCount = 0;
         for (long seed = 0L; seed < SEEDS; seed++) {
-            ItemData shaped = BreachLoot.warped(item(seed));
-            assertEquals(shaped, BreachLoot.warped(item(seed)));
+            ItemData shaped = BreachLoot.warped(item(seed), BreachRules.WARPED_CHANCE);
+            assertEquals(shaped, BreachLoot.warped(item(seed), BreachRules.WARPED_CHANCE));
             warpedCount += warped(shaped) ? 1 : 0;
         }
         float share = warpedCount / (float) SEEDS;
         assertTrue(Math.abs(share - BreachRules.WARPED_CHANCE) < 0.04f, String.valueOf(share));
-        assertNull(BreachLoot.warped(null));
+        assertNull(BreachLoot.warped(null, BreachRules.WARPED_CHANCE));
     }
 
     @Test
     void aHigherChanceWarpsEveryItemTheBaseChanceDidAndAnAlreadyWarpedItemStaysAsItIs() {
         for (long seed = 0L; seed < 200L; seed++) {
-            ItemData base = BreachLoot.warped(item(seed));
+            ItemData base = BreachLoot.warped(item(seed), BreachRules.WARPED_CHANCE);
             ItemData raised = BreachLoot.warped(item(seed), BreachRules.battleWarpedChance(50f, 0f));
             if (warped(base)) {
                 assertEquals(base, raised);
@@ -110,7 +110,6 @@ class BreachLootTest {
         BattleLoot first = new BattleLoot(new Random(1L), new Random(2L));
         BattleLoot second = new BattleLoot(new Random(1L), new Random(2L));
 
-        BreachBattles.reset();
         assertEquals(0f, BreachBattles.anomalousShare());
         BreachBattles.record(first, engagement, fleet -> fleet == debris);
         assertEquals(0.75f, BreachBattles.anomalousShare(), 0.0001f);
@@ -118,7 +117,6 @@ class BreachLootTest {
         assertEquals(0.75f, BreachBattles.anomalousShare(), 0.0001f);
         BreachBattles.record(second, engagement, fleet -> false);
         assertEquals(0f, BreachBattles.anomalousShare());
-        BreachBattles.reset();
     }
 
     @Test
@@ -146,7 +144,7 @@ class BreachLootTest {
         when(terrainEntity.getContainingLocation()).thenReturn(system);
         BreachTerrainPlugin breach = new BreachTerrainPlugin();
         breach.init(SpatialBreach.TERRAIN_ID, terrainEntity,
-                new BreachTerrainPlugin.Params("run1", 5, new BreachRules.Growth(2000f, 60f, 60f), List.of(), 1f, 9L));
+                new BreachTerrainPlugin.Params("run1", 5, new BreachRules.Growth(2000f, 60f, 60f, 0f), List.of(), 1f, 9L, BreachTuning.NONE));
         CampaignTerrainAPI terrain = mock(CampaignTerrainAPI.class);
         when(terrain.getPlugin()).thenReturn(breach);
         when(system.getTerrainCopy()).thenReturn(List.of(terrain));
@@ -159,7 +157,7 @@ class BreachLootTest {
         for (long seed = 0L; seed < 50L; seed++) {
             ItemData dropped = item(seed);
             ItemData shaped = SpatialBreach.INSTANCE.shapeDrop(game.sector(), dropped, system);
-            assertEquals(BreachLoot.warped(dropped), shaped);
+            assertEquals(BreachLoot.warped(dropped, BreachRules.WARPED_CHANCE), shaped);
             changed += warped(shaped) ? 1 : 0;
         }
         assertTrue(changed > 0);

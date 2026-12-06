@@ -97,7 +97,9 @@ class NodeRadiiTest {
             }
         }
         for (String excludedId : excluded) {
-            assertFalse(cache.isCentre(excludedId), excludedId);
+            for (RadiusSize size : RadiusSize.values()) {
+                assertTrue(cache.nodeIdsWithin(excludedId, size).isEmpty(), excludedId);
+            }
         }
     }
 }

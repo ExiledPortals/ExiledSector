@@ -20,7 +20,6 @@ import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
-import exiledsector.skills.SkillTreeTopology;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.WormholePartners;
 import exiledsector.skills.layout.TreeTopology;
@@ -433,10 +432,6 @@ public final class TreeAllocationSession {
 
     public SkillNode selectedStationSubsystem() {
         return ResearchStationNodes.selectedSubsystem(viewSnapshot().skillData());
-    }
-
-    public boolean isResearchStationActive() {
-        return ResearchStationNodes.isActive(allocator.data(), allocator.stationAccess().isFree());
     }
 
     private void removeOrSwitchOption(SkillNode node, NodeAllocator.Snapshot allocation) {

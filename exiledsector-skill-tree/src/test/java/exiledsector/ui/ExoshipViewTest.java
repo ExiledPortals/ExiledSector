@@ -57,7 +57,7 @@ class ExoshipViewTest {
     @Test
     void beforeBoardingTheCarriedBranchesAreHiddenAndUntouchable() {
         ExoshipView view = view();
-        TreeViewport viewport = new TreeViewport(800f, 450f, 1f);
+        TreeViewport viewport = unboundedView(800f, 450f, 1f);
 
         TreeLayers layers = view.layers(viewport, 0.8f);
 
@@ -72,7 +72,7 @@ class ExoshipViewTest {
         ExoshipView view = view();
         view.enter();
         view.advance(ExoshipView.VIEW_FADE_SECONDS + 0.1f, true);
-        TreeViewport viewport = new TreeViewport(800f, 450f, 0.5f);
+        TreeViewport viewport = unboundedView(800f, 450f, 0.5f);
 
         TreeLayers layers = view.layers(viewport, 1f);
         TreeViewport carried = layers.viewportFor(CARRIED_NODE);
@@ -96,7 +96,7 @@ class ExoshipViewTest {
         view.leave();
         view.advance(ExoshipView.VIEW_FADE_SECONDS, false);
 
-        TreeLayers layers = view.layers(new TreeViewport(0f, 0f, 1f), 1f);
+        TreeLayers layers = view.layers(unboundedView(0f, 0f, 1f), 1f);
 
         assertFalse(view.isActive());
         assertEquals(0f, layers.carriedAlpha());
@@ -117,7 +117,7 @@ class ExoshipViewTest {
     @Test
     void theRoamingShipCanBeClickedOnItsHullButNotBesideIt() {
         ExoshipView view = view();
-        TreeViewport viewport = new TreeViewport(800f, 450f, 1f);
+        TreeViewport viewport = unboundedView(800f, 450f, 1f);
         view.render(viewport, 0f);
         assertFalse(view.shipContains(viewport, viewport.screenX(view.focusX()), viewport.screenY(view.focusY())));
 
@@ -132,7 +132,7 @@ class ExoshipViewTest {
     @Test
     void aBoardedShipIsNotAClickTarget() {
         ExoshipView view = view();
-        TreeViewport viewport = new TreeViewport(800f, 450f, 1f);
+        TreeViewport viewport = unboundedView(800f, 450f, 1f);
         view.render(viewport, 1f);
         view.enter();
 
@@ -142,7 +142,7 @@ class ExoshipViewTest {
     @Test
     void untilTheBeaconIsUnlockedTheExoshipRoamsButCannotBeClickedOrBoarded() {
         ExoshipView view = view();
-        TreeViewport viewport = new TreeViewport(800f, 450f, 1f);
+        TreeViewport viewport = unboundedView(800f, 450f, 1f);
         view.render(viewport, 1f);
         view.enter();
         view.advance(ExoshipView.VIEW_FADE_SECONDS, false);
@@ -167,5 +167,10 @@ class ExoshipViewTest {
 
         assertFalse(view.isAvailable());
         assertFalse(view.isActive());
+    }
+
+    private static TreeViewport unboundedView(float centerX, float centerY, float zoom) {
+        return new TreeViewport(centerX, centerY, zoom, Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY,
+                Float.POSITIVE_INFINITY);
     }
 }

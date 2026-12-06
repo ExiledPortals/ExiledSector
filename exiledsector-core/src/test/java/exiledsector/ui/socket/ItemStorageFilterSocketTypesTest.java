@@ -14,7 +14,7 @@ class ItemStorageFilterSocketTypesTest {
 
         assertTrue(filter.showsSocketItemType(ItemType.SUBROUTINE));
         assertFalse(filter.showsSocketItemType(ItemType.WORMHOLE_ANCHOR));
-        assertTrue(filter.isDefault());
+        assertTrue(filter.isDefault(true, true));
     }
 
     @Test
@@ -24,7 +24,7 @@ class ItemStorageFilterSocketTypesTest {
 
         assertTrue(filter.showsSocketItemType(ItemType.SUBROUTINE));
         assertTrue(filter.showsSocketItemType(ItemType.WORMHOLE_ANCHOR));
-        assertFalse(filter.isDefault());
+        assertFalse(filter.isDefault(true, true));
         assertTrue(filter.isDefault(true, false));
     }
 
@@ -51,6 +51,6 @@ class ItemStorageFilterSocketTypesTest {
         filter.reset();
 
         assertFalse(filter.showsSocketItemType(ItemType.WORMHOLE_ANCHOR));
-        assertTrue(filter.isDefault());
+        assertTrue(filter.isDefault(true, true));
     }
 }

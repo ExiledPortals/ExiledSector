@@ -25,10 +25,6 @@ final class UndershieldFallbackListener extends ShipCombatListener implements Da
         super(ownerShip);
     }
 
-    float poolLeft() {
-        return poolLeft;
-    }
-
     float poolShare() {
         return poolSize <= 0f ? 0f : poolLeft / poolSize;
     }

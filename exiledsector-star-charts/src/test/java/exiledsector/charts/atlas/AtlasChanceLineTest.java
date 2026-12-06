@@ -6,6 +6,7 @@ import exiledsector.charts.anomaly.MagneticStorm;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,7 +20,8 @@ class AtlasChanceLineTest {
         ChartTables.loadShipped();
         ChartTables.loadFeatures();
         ChartTables.loadAnomalies();
-        assertEquals(List.of(), AtlasData.registerAnomalyChances(ChartTables.csvRows(AtlasData.ANOMALY_CHANCES_PATH)));
+        assertEquals(0, TestAtlasData.load(Map.of(AtlasData.ANOMALY_CHANCES_PATH, ChartTables.csvRows(AtlasData.ANOMALY_CHANCES_PATH)))
+                .getOrDefault(AtlasData.ANOMALY_CHANCES_PATH, 0));
         return AtlasData.rules();
     }
 
@@ -43,9 +45,9 @@ class AtlasChanceLineTest {
         AtlasAnomalyChance shared = new AtlasAnomalyChance(0.05f, 0.002f, 0.15f);
         AtlasAnomalyChance own = new AtlasAnomalyChance(0.1f, 0f, 0.1f);
         AtlasEffects eight = AtlasEffects.of(List.of(new AtlasEffects.Line(AtlasModifier.ATLAS_DENSE_NEBULA_CHANCE_PERCENT, 8f)));
-        AtlasAnomalyCandidate sharing = new AtlasAnomalyCandidate(DenseNebula.ANOMALY_ID, 1f, "", false, Set.of(), null, null);
-        AtlasAnomalyCandidate owning = new AtlasAnomalyCandidate(DenseNebula.ANOMALY_ID, 1f, "", false, Set.of(), null, own);
-        AtlasAnomalyCandidate other = new AtlasAnomalyCandidate(MagneticStorm.ANOMALY_ID, 1f, "", false, Set.of(), null, null);
+        AtlasAnomalyCandidate sharing = new AtlasAnomalyCandidate(DenseNebula.ANOMALY_ID, 1f, "", false, Set.of(), null, null, Set.of());
+        AtlasAnomalyCandidate owning = new AtlasAnomalyCandidate(DenseNebula.ANOMALY_ID, 1f, "", false, Set.of(), null, own, Set.of());
+        AtlasAnomalyCandidate other = new AtlasAnomalyCandidate(MagneticStorm.ANOMALY_ID, 1f, "", false, Set.of(), null, null, Set.of());
 
         AtlasAnomalyChance increased = sharing.chanceRule(shared, eight);
 

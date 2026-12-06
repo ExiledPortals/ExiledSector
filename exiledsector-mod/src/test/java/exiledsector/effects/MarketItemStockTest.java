@@ -11,10 +11,12 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import com.fs.starfarer.api.impl.campaign.submarkets.BaseSubmarketPlugin;
+import exiledsector.ExiledSector;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.anchor.JanusDevice;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.drop.MarketHullItems;
@@ -25,7 +27,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.layout.SkillNodeDecoration;
-import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -83,17 +85,18 @@ class MarketItemStockTest {
         SkillType exitType = new SkillType.Builder("wormhole_exit", "exit", "a.png", SkillTier.WORMHOLE_EXIT).build();
         SkillTree.registerType(exitType);
         SkillTree.register(new SkillNode("hegemony_2", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("hegemony")));
-        NpcFactionVolumes.register(new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
+        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
         WormholeAnchorDefinitions.register(new JSONArray().put(new JSONObject().put("id", HEGEMONY_ANCHOR).put("volume", "hegemony")
                 .put("exit_node", "hegemony_2").put("name", "Hegemony Anchor").put("icon", "graphics/exiledSector/tree/base/nav_relay.png").put("rarity", "10")
                 .put("description", "Opens a wormhole.").put("market_chance", "0.3")));
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(new JSONObject().put("id", "bridge_basic").put("section", "bridge").put("rarity", "10")
                         .put("prefixes", "HULL_PERCENT:4:6; ARMOR_PERCENT:4:6").put("suffixes", "FLUX_CAPACITY_MULT:4:6"))
                 .put(new JSONObject().put("id", "bridge_relic").put("section", "bridge").put("rarity", "10").put("unique", "true")
                         .put("prefixes", "HULL_PERCENT:4:6")));
-        MarketHullItems.register(new JSONArray()
+        when(game.settings().getMergedSpreadsheetDataForMod("submarket", MarketHullItems.DATA_PATH, ExiledSector.MOD_ID)).thenReturn(new JSONArray()
                 .put(new JSONObject().put("submarket", Submarkets.SUBMARKET_BLACK).put("min_count", "3").put("max_count", "3")));
+        MarketHullItems.load();
     }
 
     private SubmarketAPI submarket(String specId, String factionId, float sinceStockRefresh, CargoAPI cargo) {
@@ -224,7 +227,8 @@ class MarketItemStockTest {
         CargoAPI cargo = mock(CargoAPI.class);
         CargoStackAPI oldStock = specialStack(ItemData.rolled(ItemDefinitions.get("bridge_basic"), 1L, ItemRoll.withModifierCount(1)).toMarketListing());
         when(cargo.getStacksCopy()).thenReturn(List.of(oldStock));
-        HullUpgradesSetting.setEnabledForTests(false);
+        game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, false);
+        HullUpgradesSetting.SWITCH.reload();
         listener.reportSubmarketCargoAndShipsUpdated(submarket(Submarkets.SUBMARKET_BLACK, "pirates", 0f, cargo));
 
         verify(cargo).removeStack(oldStock);

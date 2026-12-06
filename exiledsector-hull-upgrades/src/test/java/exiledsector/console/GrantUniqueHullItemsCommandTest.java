@@ -1,6 +1,6 @@
 package exiledsector.console;
 
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemData;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -36,7 +36,7 @@ class GrantUniqueHullItemsCommandTest {
 
     @Test
     void itAddsOneCopyOfEachUniqueAndNothingElse() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(definition("basic", false))
                 .put(definition("first_unique", true))
                 .put(definition("second_unique", true)));
@@ -48,7 +48,7 @@ class GrantUniqueHullItemsCommandTest {
 
     @Test
     void withNoUniquesDefinedItReportsAnError() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(definition("basic", false)));
+        TestItemRows.register(new JSONArray().put(definition("basic", false)));
 
         assertEquals(CommandResult.ERROR, new GrantUniqueHullItemsCommand().runCommand("", CommandContext.CAMPAIGN_MAP));
         fixture.verifyNothingGranted();

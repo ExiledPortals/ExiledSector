@@ -39,10 +39,6 @@ public final class FactionlessAnchors {
         CHANCES_BY_SITE.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        CHANCES_BY_SITE.register(rows);
-    }
-
     private static Map<String, Float> parseTable(JSONArray rows) throws JSONException {
         Map<String, Float> chancesBySite = new HashMap<>();
         CsvRows.forEachRow(rows, DATA_PATH, LOG, (index, row) -> {
@@ -55,10 +51,6 @@ public final class FactionlessAnchors {
             chancesBySite.put(siteId, chance);
         });
         return Map.copyOf(chancesBySite);
-    }
-
-    public static void clear() {
-        CHANCES_BY_SITE.clear();
     }
 
     public static float chanceAt(String siteId) {

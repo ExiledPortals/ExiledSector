@@ -19,6 +19,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.FleetInteractionDialogPluginImpl.OptionId;
 import com.fs.starfarer.api.impl.campaign.rulecmd.FireAll;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.anomaly.debris.AnomalousDebris;
 import exiledsector.charts.content.ChartContent;
@@ -100,11 +101,11 @@ class ExcavationSiteDialogTest {
         ExcavationStates.record(ExcavationStates.of(run), rock);
         ExcavationStates.record(ExcavationStates.of(run), ice);
 
-        assertTrue(ExcavationStates.scout(run, rock));
-        assertFalse(ExcavationStates.scout(run, rock));
-        assertTrue(ExcavationStates.scout(run, ice));
-        assertFalse(ExcavationStates.scout(run, ice));
-        assertEquals(List.of(rock, ice), ExcavationStates.all(run));
+        assertTrue(ExcavationStates.scout(ExcavationStates.of(run), rock));
+        assertFalse(ExcavationStates.scout(ExcavationStates.of(run), rock));
+        assertTrue(ExcavationStates.scout(ExcavationStates.of(run), ice));
+        assertFalse(ExcavationStates.scout(ExcavationStates.of(run), ice));
+        assertEquals(List.of(rock, ice), ExcavationStates.all(ExcavationStates.of(run)));
     }
 
     @Test
@@ -141,16 +142,16 @@ class ExcavationSiteDialogTest {
                 new ChartGenContext.AppliedEffect(ChartModifier.CHART_EXCAVATION_CORRUPTIBLE_GUARDIANS, 1f))));
         ChartRun withDebris = LiveAnomalyRuns.run(4, ExcavationSites.ANOMALY_ID, AnomalousDebris.ANOMALY_ID);
 
-        assertFalse(ExcavationCorruption.offered(run, corruptible, rock));
-        assertFalse(ExcavationCorruption.offered(withDebris, ExcavationTuning.NONE, rock));
-        assertFalse(ExcavationCorruption.offered(null, corruptible, rock));
-        assertTrue(ExcavationCorruption.offered(withDebris, corruptible, rock));
+        assertFalse(offered(run, corruptible, rock));
+        assertFalse(offered(withDebris, ExcavationTuning.NONE, rock));
+        assertFalse(offered(null, corruptible, rock));
+        assertTrue(offered(withDebris, corruptible, rock));
 
         CampaignFleetAPI held = mock(CampaignFleetAPI.class);
         stored.put(ExcavationFleets.SITE_FLEET_KEY, held);
-        assertFalse(ExcavationCorruption.offered(withDebris, corruptible, rock));
+        assertFalse(offered(withDebris, corruptible, rock));
         when(held.isEmpty()).thenReturn(true);
-        assertTrue(ExcavationCorruption.offered(withDebris, corruptible, rock));
+        assertTrue(offered(withDebris, corruptible, rock));
     }
 
     @Test
@@ -221,35 +222,35 @@ class ExcavationSiteDialogTest {
         for (SurveyLevel unsurveyed : List.of(SurveyLevel.NONE, SurveyLevel.SEEN, SurveyLevel.PRELIMINARY)) {
             when(rock.getMarket().getSurveyLevel()).thenReturn(unsurveyed);
             InteractionDialogAPI dialog = planetDialog(rock);
-            assertFalse(ExcavationSiteDialog.addPlanetOption(run, dialog), unsurveyed.name());
-            assertFalse(ExcavationSiteDialog.openFromPlanet(run, dialog), unsurveyed.name());
+            assertFalse(addPlanetOption(run, dialog), unsurveyed.name());
+            assertFalse(openFromPlanet(run, dialog), unsurveyed.name());
             verify(dialog.getOptionPanel(), never()).addOption(anyString(), any());
         }
 
         when(rock.getMarket().getSurveyLevel()).thenReturn(SurveyLevel.FULL);
         InteractionDialogAPI justSurveyed = planetDialog(rock);
-        assertTrue(ExcavationSiteDialog.addPlanetOption(run, justSurveyed));
+        assertTrue(addPlanetOption(run, justSurveyed));
         verifyPara(justSurveyed.getTextPanel(), planetText("chart.anomaly.excavation_sites.dialog.found"));
         verify(justSurveyed.getOptionPanel()).addOption(Translation.gameText("chart.anomaly.excavation_sites.dialog.option.investigate"),
                 ExcavationSiteDialog.PLANET_OPTION);
 
-        ExcavationStates.scout(run, site);
+        ExcavationStates.scout(ExcavationStates.of(run), site);
         InteractionDialogAPI scouted = planetDialog(rock);
-        assertTrue(ExcavationSiteDialog.addPlanetOption(run, scouted));
+        assertTrue(addPlanetOption(run, scouted));
         verifyPara(scouted.getTextPanel(), planetText(ExcavationSiteDialog.descriptionKey(ExcavationSite.Access.OPEN)));
         verify(scouted.getOptionPanel()).addOption(Translation.gameText("chart.anomaly.excavation_sites.dialog.option.explore"),
                 ExcavationSiteDialog.PLANET_OPTION);
 
-        assertFalse(ExcavationSiteDialog.addPlanetOption(run, planetDialog(surveyedPlanet("bare", SurveyLevel.FULL))));
-        assertFalse(ExcavationSiteDialog.addPlanetOption(run, planetDialog(mock(CampaignFleetAPI.class))));
-        assertFalse(ExcavationSiteDialog.addPlanetOption(null, planetDialog(rock)));
+        assertFalse(addPlanetOption(run, planetDialog(surveyedPlanet("bare", SurveyLevel.FULL))));
+        assertFalse(addPlanetOption(run, planetDialog(mock(CampaignFleetAPI.class))));
+        assertFalse(addPlanetOption(null, planetDialog(rock)));
 
-        ExcavationStates.clear(run, site);
+        ExcavationStates.clearShaft(ExcavationStates.of(run), site, ExcavationSite.Access.BOTH);
         InteractionDialogAPI cleared = planetDialog(rock);
-        assertTrue(ExcavationSiteDialog.addPlanetOption(run, cleared));
+        assertTrue(addPlanetOption(run, cleared));
         verifyPara(cleared.getTextPanel(), planetText("chart.anomaly.excavation_sites.dialog.cleared"));
         verify(cleared.getOptionPanel(), never()).addOption(anyString(), any());
-        assertFalse(ExcavationSiteDialog.openFromPlanet(run, cleared));
+        assertFalse(openFromPlanet(run, cleared));
         verify(cleared, never()).setPlugin(any());
     }
 
@@ -266,11 +267,11 @@ class ExcavationSiteDialogTest {
         when(planetMenu.getMemoryMap()).thenReturn(planetMemory);
         when(dialog.getPlugin()).thenReturn(planetMenu);
 
-        assertTrue(ExcavationSiteDialog.openFromPlanet(run, dialog));
+        assertTrue(openFromPlanet(run, dialog));
         ArgumentCaptor<InteractionDialogPlugin> opened = ArgumentCaptor.forClass(InteractionDialogPlugin.class);
         verify(dialog).setPlugin(opened.capture());
         ExcavationSiteDialog excavation = assertInstanceOf(ExcavationSiteDialog.class, opened.getValue());
-        assertTrue(ExcavationStates.scouted(run, site));
+        assertTrue(ExcavationStates.scouted(ExcavationStates.of(run), site));
         verifyPara(dialog.getTextPanel(), Translation.gameText(ExcavationSiteDialog.scoutedKey(ExcavationSite.Access.COLLAPSED)));
         verify(dialog.getOptionPanel()).addOption(Translation.gameText("chart.anomaly.excavation_sites.dialog.option.raid"), ExcavationSiteDialog.RAID_OPTION);
         verify(dialog.getOptionPanel()).addOption(Translation.gameText("chart.anomaly.excavation_sites.dialog.option.back"), ExcavationSiteDialog.BACK);
@@ -334,5 +335,22 @@ class ExcavationSiteDialogTest {
         assertFalse(ExcavationFleets.isExcavationFleet(fleet));
         when(fleet.hasTag(ExcavationFleets.FLEET_TAG)).thenReturn(true);
         assertTrue(ExcavationFleets.isExcavationFleet(fleet));
+    }
+
+    private static AnomalyRun host(ChartRun run, InteractionDialogAPI dialog) {
+        SectorEntityToken target = dialog.getInteractionTarget();
+        return AnomalyRun.of(run, target == null ? null : target.getContainingLocation());
+    }
+
+    private static boolean addPlanetOption(ChartRun run, InteractionDialogAPI dialog) {
+        return ExcavationSiteDialog.addPlanetOptionIn(host(run, dialog), dialog);
+    }
+
+    private static boolean openFromPlanet(ChartRun run, InteractionDialogAPI dialog) {
+        return ExcavationSiteDialog.openFromPlanetIn(host(run, dialog), dialog);
+    }
+
+    private static boolean offered(ChartRun run, ExcavationTuning tuning, PlanetAPI planet) {
+        return ExcavationCorruption.offeredBy(AnomalyRun.of(run, planet.getContainingLocation()), tuning, planet);
     }
 }

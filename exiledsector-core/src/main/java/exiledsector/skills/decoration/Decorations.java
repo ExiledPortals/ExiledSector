@@ -38,10 +38,6 @@ public final class Decorations {
         return new Decorations(all.stream().filter(decoration -> decoration.getVolume() == null || !disabledVolumes.contains(decoration.getVolume())).toList());
     }
 
-    public List<Decoration> all() {
-        return all;
-    }
-
     public List<Star> stars() {
         return stars;
     }

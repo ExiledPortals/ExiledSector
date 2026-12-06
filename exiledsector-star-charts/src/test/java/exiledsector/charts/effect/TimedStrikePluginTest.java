@@ -81,8 +81,6 @@ class TimedStrikePluginTest {
         notActivated.advance(INTERVAL * 2f, List.of());
 
         assertFalse(inSimulation.activated);
-        assertFalse(inSimulation.isActive());
-        assertFalse(notActivated.isActive());
         assertEquals(0, inSimulation.struck.size() + notActivated.struck.size());
     }
 
@@ -92,7 +90,6 @@ class TimedStrikePluginTest {
         plugin.failing = true;
 
         plugin.advance(INTERVAL, List.of());
-        assertFalse(plugin.isActive());
         plugin.failing = false;
         plugin.advance(INTERVAL * 3f, List.of());
 
@@ -108,7 +105,6 @@ class TimedStrikePluginTest {
 
         plugin.advance(INTERVAL * 2f, List.of());
 
-        assertFalse(plugin.isActive());
         assertEquals(0, plugin.attempts);
     }
 
@@ -119,8 +115,10 @@ class TimedStrikePluginTest {
 
         plugin.advance(INTERVAL, List.of());
 
-        assertTrue(plugin.isActive());
         assertEquals(0, plugin.struck.size());
+        when(engine.getShips()).thenReturn(List.of(target));
+        plugin.advance(INTERVAL, List.of());
+        assertEquals(1, plugin.struck.size());
     }
 
     @Test

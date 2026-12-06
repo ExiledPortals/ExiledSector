@@ -22,18 +22,6 @@ public class TreeTopology<N extends TreeNode> {
 
     public interface ConnectorLinks {
 
-        ConnectorLinks NONE = new ConnectorLinks() {
-            @Override
-            public ConnectorCurve curve(String firstNodeId, String secondNodeId) {
-                return null;
-            }
-
-            @Override
-            public boolean isVisible(String firstNodeId, String secondNodeId) {
-                return true;
-            }
-        };
-
         ConnectorCurve curve(String firstNodeId, String secondNodeId);
 
         boolean isVisible(String firstNodeId, String secondNodeId);
@@ -166,10 +154,6 @@ public class TreeTopology<N extends TreeNode> {
             }
         }
         return ids;
-    }
-
-    public boolean drawsEdge(N from, N to) {
-        return from.getConnectedNodeIds().contains(to.getId()) && drawsListedEdge(from, to);
     }
 
     private boolean drawsListedEdge(N from, N to) {

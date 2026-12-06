@@ -238,10 +238,6 @@ public final class ItemCorruption {
         return store.replace(item, replacement) ? replacement : null;
     }
 
-    public static Item randomiseValues(Item item, Random random) {
-        return randomiseValues(item, random, CORRUPTION_RANGE_STRETCH);
-    }
-
     static Item randomiseValues(Item item, Random random, float rangeStretch) {
         if (!hasStretchableLine(item, rangeStretch)) {
             return null;
@@ -279,10 +275,6 @@ public final class ItemCorruption {
 
     private static RolledModifier stretchedReroll(RolledModifier rolled, Modifier modifier, float rangeStretch, Random random) {
         return modifier == null ? rolled : rolled.rerolled(effectName -> stretchedForCorruption(modifier.line(effectName), rangeStretch), random);
-    }
-
-    public static ModifierLine stretchedForCorruption(ModifierLine lineDefinition) {
-        return stretchedForCorruption(lineDefinition, CORRUPTION_RANGE_STRETCH);
     }
 
     static ModifierLine stretchedForCorruption(ModifierLine lineDefinition, float rangeStretch) {

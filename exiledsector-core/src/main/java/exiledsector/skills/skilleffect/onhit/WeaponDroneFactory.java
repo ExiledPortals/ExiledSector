@@ -189,10 +189,6 @@ final class WeaponDroneFactory {
         }
     }
 
-    static PersonAPI officerCopy(PersonAPI captain) {
-        return officerCopy(captain, skillId -> true);
-    }
-
     static PersonAPI officerCopy(PersonAPI captain, Predicate<String> keepsSkill) {
         PersonAPI copy = Global.getFactory().createPerson();
         if (captain == null) {

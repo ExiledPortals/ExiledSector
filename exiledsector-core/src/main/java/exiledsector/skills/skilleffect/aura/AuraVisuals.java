@@ -19,7 +19,6 @@ import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -159,16 +158,8 @@ public final class AuraVisuals extends BaseCombatLayeredRenderingPlugin {
         ringsShown = ModSettings.booleanOr(RINGS_FIELD_ID, DEFAULT_RINGS_SHOWN);
     }
 
-    static void setRingsShownForTests(boolean shown) {
-        ringsShown = shown;
-    }
-
     void add(AuraSourceListener listener) {
         ships.computeIfAbsent(listener.source(), ShipAuras::new).listeners.add(listener);
-    }
-
-    Collection<ShipAuras> ships() {
-        return ships.values();
     }
 
     @Override

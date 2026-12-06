@@ -77,7 +77,7 @@ class StarChartLootSourceTest {
         int changed = 0;
         for (long seed = 0L; seed < 50L; seed++) {
             ItemData item = dropped(seed);
-            ItemData lucky = LuckyRolls.withLuckyModifier(item);
+            ItemData lucky = LuckyRolls.withLuck(item, new Luck(1, false, false, Luck.BASE_ROLLS), rolled -> false);
 
             assertEquals(lucky, StarChartLootSource.INSTANCE.shape(item, DropOrigin.ANYWHERE, system));
             assertEquals(lucky, StarChartLootSource.INSTANCE.shape(item, DropOrigin.BATTLE, system));
@@ -94,7 +94,7 @@ class StarChartLootSourceTest {
         for (long seed = 0L; seed < 20L; seed++) {
             ItemData item = dropped(seed);
 
-            assertEquals(LuckyRolls.withLuck(item, new Luck(1, true, false, 4)), StarChartLootSource.INSTANCE.shape(item, DropOrigin.ANYWHERE, system));
+            assertEquals(LuckyRolls.withLuck(item, new Luck(1, true, false, 4), rolled -> false), StarChartLootSource.INSTANCE.shape(item, DropOrigin.ANYWHERE, system));
         }
     }
 

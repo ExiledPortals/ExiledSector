@@ -1,6 +1,5 @@
 package exiledsector.charts.anomaly;
 
-import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import exiledsector.charts.ChartIds;
@@ -24,14 +23,6 @@ class SectorAnomalyHostTest {
 
     @RegisterExtension
     final TestGame game = new TestGame();
-
-    private record OpensDialog(String id, InteractionDialogPlugin dialog) implements RunParticipant {
-
-        @Override
-        public InteractionDialogPlugin dialogFor(AnomalyRun run, SectorEntityToken target) {
-            return run.inChart() ? null : dialog;
-        }
-    }
 
     @Test
     void aSectorHostKeepsItsAnomalyStateInTheSystemsMemory() {
@@ -93,19 +84,5 @@ class SectorAnomalyHostTest {
         SectorAnomalyHost.removeAnomaly(system, "second");
         assertEquals(List.of(), SectorAnomalyHost.anomalyIds(system));
         assertFalse(SectorAnomalyHost.isHost(system));
-    }
-
-    @Test
-    void dialogsRouteThroughASectorHostToItsOwnAnomaliesOnly() {
-        InteractionDialogPlugin first = mock(InteractionDialogPlugin.class);
-        InteractionDialogPlugin second = mock(InteractionDialogPlugin.class);
-        ChartAnomalies.useForTests(List.of(new OpensDialog("first", first), new OpensDialog("second", second)), List.of());
-        game.sector();
-        SectorEntityToken inHost = LiveAnomalyRuns.placedIn(mock(SectorEntityToken.class), SectorHostSystems.hosting("corvus", "second"));
-        SectorEntityToken elsewhere = LiveAnomalyRuns.placedIn(mock(SectorEntityToken.class), SectorHostSystems.system("askonia"));
-
-        assertSame(second, ChartAnomalies.dialogFor(inHost));
-        assertNull(ChartAnomalies.dialogFor(elsewhere));
-        assertNull(AnomalyRun.in(elsewhere.getContainingLocation()));
     }
 }

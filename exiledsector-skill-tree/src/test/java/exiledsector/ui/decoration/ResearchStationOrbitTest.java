@@ -3,6 +3,7 @@ package exiledsector.ui.decoration;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.layout.SkillNodeDecoration;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,7 +15,7 @@ class ResearchStationOrbitTest {
 
     private static final float TOLERANCE = 0.01f;
     private static final SkillType STATION_TYPE = new SkillType.Builder("ai_subsystem_integration", "AI Subsystem Integration", "a.png", SkillTier.NOTABLE).build();
-    private static final SkillNode STATION = new SkillNode("ai_subsystem_integration_1", STATION_TYPE, List.of(), 0f, 950f);
+    private static final SkillNode STATION = new SkillNode("ai_subsystem_integration_1", STATION_TYPE, List.of(), 0f, 950f, SkillNodeDecoration.NONE, List.of());
 
     @Test
     void theOrbitStartsAtTheStationsTreePositionAndCirclesTheCentralStar() {

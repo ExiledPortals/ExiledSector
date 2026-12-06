@@ -35,7 +35,7 @@ class AuraReservationsTest {
         AuraReservations.register(ProjectFiles.csvRows(AuraReservations.dataPath()));
 
         for (Aura aura : Aura.values()) {
-            assertEquals(aura.reserves(), AuraReservations.percentOf(aura) > 0f, aura::id);
+            assertEquals(aura.reserves(), AuraReservations.percentOf(aura) > 0f, aura::name);
         }
     }
 

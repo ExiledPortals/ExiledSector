@@ -103,7 +103,8 @@ class ExiledSectorAtlasOptionTest {
 
     @Test
     void nothingIsOfferedWhileStarChartsAreSwitchedOff() {
-        StarChartSettings.setEnabledForTests(false);
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
         assertFalse(command.execute("rule", dialog, List.of(), Map.of()));
         verify(options, never()).addOption(anyString(), any(), anyString());
     }

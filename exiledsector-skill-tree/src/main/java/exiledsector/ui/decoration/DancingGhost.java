@@ -48,10 +48,6 @@ final class DancingGhost {
         }
     }
 
-    Phase phase() {
-        return phase;
-    }
-
     float positionX() {
         return positionX;
     }

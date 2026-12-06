@@ -5,6 +5,7 @@ import exiledsector.items.ItemDataIntegrity.Severity;
 import exiledsector.items.ItemDataIntegrity.Violation;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.Item;
@@ -67,7 +68,7 @@ class ModspecCachesTest {
                 .put(cacheRow(ALWAYS_NODE_CACHE, "1", "1"))
                 .put(ItemFixtures.subroutineRow("plain_cache", SubroutineKind.MODSPEC_CACHE))
                 .put(ItemFixtures.subroutineRow("doctrine_chip", SubroutineKind.DOCTRINE));
-        ItemDefinitions.register(rows);
+        TestItemRows.register(rows);
         ModspecCaches.register(rows);
         SalvageSiteDrops.register(new JSONArray().put(new JSONObject().put("site", "derelict").put("chances", "1").put("hullItemUniqueChance", "0")));
     }
@@ -163,7 +164,7 @@ class ModspecCachesTest {
         assertNotNull(fleetSource);
         assertTrue(fleetSource.anyFaction());
         assertEquals(0.5f, fleetSource.chance(), 1e-6f);
-        assertEquals(0.05f, FactionFleetDrops.chance(fleetSource, Map.of("independent", 10f)), 1e-6f);
+        assertEquals(0.05f, FactionFleetDrops.chance(fleetSource, Map.of("independent", 10f), Map.of("independent", 10f)), 1e-6f);
         assertNull(FactionFleetDrops.source(ALWAYS_NODE_CACHE));
 
         Set<String> salvaged = new HashSet<>();
@@ -177,7 +178,7 @@ class ModspecCachesTest {
     @Test
     void aCacheReadsTheIncreasedQuantityOfSubroutinesInSalvageAndFromFleets() throws Exception {
         SalvageSiteDrops.register(new JSONArray().put(new JSONObject().put("site", "wreck").put("chances", "0.4").put("hullItemUniqueChance", "0")));
-        ItemChances moreSubroutines = ItemChances.increasedBy(DropType.SUBROUTINE, 50f);
+        ItemChances moreSubroutines = ItemChances.BASE.plusPercent(DropType.SUBROUTINE, 50f);
         int trials = 20000;
         Random random = new Random(7L);
         int salvagedCaches = 0;
@@ -194,7 +195,9 @@ class ModspecCachesTest {
 
     @Test
     void nodesWhoseVolumeIsOffNeverRoll() {
-        SkillTree.unregister("abyss_notable");
+        List<SkillNode> withoutAbyss = SkillTree.getAllNodes().values().stream().filter(node -> !node.getId().equals("abyss_notable")).toList();
+        SkillTree.clearNodes();
+        withoutAbyss.forEach(SkillTree::register);
 
         assertEquals(List.of("core_notable_a", "hegemony_notable"), SubroutineNodePools.candidates(ItemDefinitions.get(CACHE)));
         assertTrue(FactionFleetDrops.available(ItemDefinitions.get(CACHE)));
@@ -237,8 +240,6 @@ class ModspecCachesTest {
 
     @Test
     void theShippedCacheIsValidAndHasNotablesToRoll() throws Exception {
-        ModspecCaches.clear();
-        ItemDefinitions.clear();
         RealSkillData.load();
         ItemFixtures.registerShippedItems();
         JSONArray shippedRows = HullItemRows.shippedRows(SubroutineDefinitions.dataPath());

@@ -133,9 +133,9 @@ class PhantomHullModsTest {
         engineCreatesEffectsLazily();
         PhantomHullMods.install(List.of(HULL_MOD));
 
-        assertInstanceOf(RecordingHullModEffect.class, PhantomHullMods.vanillaEffect(createdEffect));
+        assertInstanceOf(RecordingHullModEffect.class, WrappingHullModEffect.unwrapped(createdEffect));
         HullModEffect plain = new RecordingHullModEffect();
-        assertEquals(plain, PhantomHullMods.vanillaEffect(plain));
+        assertEquals(plain, WrappingHullModEffect.unwrapped(plain));
     }
 
     @Test

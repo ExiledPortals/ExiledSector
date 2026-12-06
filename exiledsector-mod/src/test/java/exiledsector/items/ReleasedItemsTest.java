@@ -1,11 +1,12 @@
 package exiledsector.items;
 
 import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import exiledsector.items.hull.HullItem;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
-import exiledsector.items.name.ItemNames;
+import exiledsector.items.name.TestItemNames;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.skills.skilleffect.EffectAliases;
@@ -58,10 +59,10 @@ class ReleasedItemsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        EffectAliases.register(csvRows(EffectAliases.dataPath()));
-        ItemIdAliases.register(csvRows(ItemIdAliases.dataPath()));
+        TestCsv.load("alias", EffectAliases.dataPath(), csvRows(EffectAliases.dataPath()), EffectAliases::load);
+        ItemFixtures.loadShippedItemIdAliases();
         ItemModifiers.register(csvRows(ItemModifiers.dataPath()));
-        ItemDefinitions.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
+        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
         StarChartFixtures.registerShipped();
     }
 
@@ -82,7 +83,7 @@ class ReleasedItemsTest {
 
     @Test
     void everyItemIdAliasPointsAtALoadedDefinitionAndNoAliasIsStillADefinition() throws Exception {
-        JSONArray aliases = csvRows(ItemIdAliases.dataPath());
+        JSONArray aliases = csvRows(ItemFixtures.ITEM_ID_ALIASES_PATH);
         for (int i = 0; i < aliases.length(); i++) {
             String alias = aliases.getJSONObject(i).getString("alias");
             String currentId = aliases.getJSONObject(i).getString("id");
@@ -118,7 +119,7 @@ class ReleasedItemsTest {
 
     @Test
     void everyPoolEffectThatShippedInAReleaseIsStillASkillEffect() throws Exception {
-        List<ReleasedPoolEffect> gone = ledger().stream().filter(entry -> new RolledLine(entry.effectName(), 0f).effect() == null).toList();
+        List<ReleasedPoolEffect> gone = ledger().stream().filter(entry -> new RolledLine(entry.effectName(), 0f).effect(ItemEffects.SKILL_EFFECTS) == null).toList();
 
         assertEquals(List.of(), gone, "These pool effects shipped in a release but are no longer skill effects. Items that rolled them"
                 + " silently lose the bonus. Keep the effect, or add a row to " + EffectAliases.dataPath() + " naming its replacement.");
@@ -129,7 +130,7 @@ class ReleasedItemsTest {
         List<ReleasedPoolEffect> dropped = ledger().stream()
                 .filter(entry -> !entry.retired())
                 .filter(entry -> ItemDefinitions.get(entry.definitionId()) != null)
-                .filter(entry -> ItemDefinitions.get(entry.definitionId()).poolEntry(entry.currentEffectName()) == null)
+                .filter(entry -> TestItems.poolEntry(ItemDefinitions.get(entry.definitionId()), entry.currentEffectName()) == null)
                 .toList();
 
         assertEquals(List.of(), dropped, "These pool effects shipped in a release but are no longer in their definition's pool in "
@@ -144,7 +145,7 @@ class ReleasedItemsTest {
         List<ReleasedPoolEffect> stale = ledger().stream()
                 .filter(ReleasedPoolEffect::retired)
                 .filter(entry -> ItemDefinitions.get(entry.definitionId()) != null)
-                .filter(entry -> ItemDefinitions.get(entry.definitionId()).poolEntry(entry.currentEffectName()) != null)
+                .filter(entry -> TestItems.poolEntry(ItemDefinitions.get(entry.definitionId()), entry.currentEffectName()) != null)
                 .toList();
 
         assertEquals(List.of(), stale, "These pool effects are marked retired in " + LEDGER + " but are back in their pool."
@@ -178,10 +179,10 @@ class ReleasedItemsTest {
     }
 
     private static boolean namesEffect(ItemDefinition definition, String effectName) {
-        PoolEntry entry = definition.poolEntry(effectName);
+        PoolEntry entry = TestItems.poolEntry(definition, effectName);
         if (entry != null) {
-            return ItemModifiers.hasName(entry.modifier().id()) || ItemNames.hasName(definition, effectName, entry.slot());
+            return ItemModifiers.hasName(entry.modifier().id()) || TestItemNames.hasName(definition, effectName, entry.slot());
         }
-        return ItemNames.hasName(definition, effectName, ModifierSlot.PREFIX) || ItemNames.hasName(definition, effectName, ModifierSlot.SUFFIX);
+        return TestItemNames.hasName(definition, effectName, ModifierSlot.PREFIX) || TestItemNames.hasName(definition, effectName, ModifierSlot.SUFFIX);
     }
 }

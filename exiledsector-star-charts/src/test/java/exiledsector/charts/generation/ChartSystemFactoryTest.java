@@ -164,7 +164,7 @@ class ChartSystemFactoryTest {
         CustomCampaignEntityAPI outer = mock(CustomCampaignEntityAPI.class);
         when(hyperspace.addCustomEntity(anyString(), anyString(), anyString(), anyString())).thenReturn(outer);
 
-        ChartSystemFactory.addOuterWormhole(hyperspace, new Vector2f(1000f, 2000f), RUN_ID);
+        ChartSystemFactory.addOuterWormhole(hyperspace, new Vector2f(1000f, 2000f), null, RUN_ID);
 
         verify(hyperspace).addCustomEntity(eq(ChartIds.outerWormholeId(RUN_ID)), anyString(), eq(ChartIds.WORMHOLE_TYPE), anyString());
         verify(outer).setFixedLocation(1000f + ChartSystemFactory.OUTER_WORMHOLE_OFFSET, 2000f);

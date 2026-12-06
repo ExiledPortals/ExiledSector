@@ -6,6 +6,7 @@ import exiledsector.TestSaves;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.TestItems;
@@ -52,7 +53,7 @@ class HullUpgradeTest {
     @BeforeEach
     void setUp() throws Exception {
         store = ItemStore.get();
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row("officer", "bridge", "HULL_PERCENT:10:10"))
                 .put(HullItemRows.row("warranty", "bridge", "HULL_PERCENT:1:1; TARGETED_HULL_ITEM_EFFECT_PERCENT:100:100").put("unique", "true"))
                 .put(HullItemRows.row("veteran", "bridge", "HULL_PERCENT:10:10").put("crew", "crewed"))
@@ -129,7 +130,7 @@ class HullUpgradeTest {
         ShipSection firstTarget = warranty.targetSection();
 
         assertTrue(ItemCrafting.canTune(warranty, warranty.definition(), Set.of()));
-        assertNotNull(ItemCrafting.tune(warranty, new java.util.Random(3L)));
+        assertNotNull(ItemCrafting.tune(warranty, new java.util.Random(3L), Set.of()));
 
         assertNotEquals(firstTarget, warranty.targetSection());
         assertNotEquals(ShipSection.BRIDGE, warranty.targetSection());

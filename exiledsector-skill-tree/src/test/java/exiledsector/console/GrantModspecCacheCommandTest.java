@@ -1,7 +1,7 @@
 package exiledsector.console;
 
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.subroutine.ModspecCaches;
 import exiledsector.items.subroutine.SubroutineKind;
 import org.json.JSONArray;
@@ -27,7 +27,7 @@ class GrantModspecCacheCommandTest {
         JSONArray rows = new JSONArray()
                 .put(subroutine("contraband_modspec_cache", SubroutineKind.MODSPEC_CACHE))
                 .put(subroutine("doctrine_archive_hegemony", SubroutineKind.DOCTRINE));
-        ItemDefinitions.register(rows);
+        TestItemRows.register(rows);
         ModspecCaches.register(rows);
     }
 

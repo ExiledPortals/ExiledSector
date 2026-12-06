@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.SpecialItemSpecAPI;
 import com.fs.starfarer.api.campaign.listeners.ListenerManagerAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.skilleffect.aura.Aura;
 import exiledsector.skills.skilleffect.aura.AuraReservations;
 import exiledsector.skills.skilleffect.logistics.FleetCrewLedger;
@@ -56,6 +57,7 @@ import org.mockito.Mockito;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -89,7 +91,7 @@ class ExiledSectorModPluginTest {
     void setUp() throws Exception {
         sector = game.sector();
         persistentData = game.persistentData();
-        InMemoryTemplateFile.install();
+        InMemoryTemplateFile.install(game.settings());
         listenerManager = mock(ListenerManagerAPI.class);
         when(sector.getListenerManager()).thenReturn(listenerManager);
 
@@ -151,7 +153,6 @@ class ExiledSectorModPluginTest {
 
     @AfterEach
     void tearDown() throws Exception {
-        SkillTreeTemplateStore.useCommonFolder();
         loadTree("");
         settingsCreatorMock.close();
         BaseRefitButton registered = LunaRefitManager.getFirstButtonOfClass(SkillTreeRefitButton.class);
@@ -192,7 +193,7 @@ class ExiledSectorModPluginTest {
     void aShipResetBecauseItsRootWasRemovedIsForgottenOnTheNextLoad() throws Exception {
         loadTree(NODES);
         ShipSkillData data = ShipSkillDataManager.get("rootless");
-        ShipTrees.chooseStartingRoot(data, new SkillNode("removed_root", SkillTree.getType("root_type"), List.of(), 0f, 0f));
+        ShipTrees.chooseStartingRoot(data, new SkillNode("removed_root", SkillTree.getType("root_type"), List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
         ShipTrees.allocate(data, SkillTree.get("armor"), 3);
 
         new ExiledSectorModPlugin().onGameLoad(false);
@@ -285,7 +286,7 @@ class ExiledSectorModPluginTest {
 
     @Test
     void onGameLoadDropsTemplateAssignmentsForShipsWithNoProgressOrDeletedTemplates() {
-        String templateId = SkillTreeTemplateStore.save("Brawler", "root_low_tech_1", HullSize.CRUISER, List.of()).id();
+        String templateId = SkillTreeTemplateStore.save("Brawler", "root_low_tech_1", HullSize.CRUISER, List.of(), Map.of(), Set.of()).id();
         ShipSkillDataManager.get("kept").addXp(5f);
         SkillTreeTemplateStore.assign("kept", templateId);
         SkillTreeTemplateStore.assign("no-record", templateId);

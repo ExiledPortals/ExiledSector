@@ -38,10 +38,6 @@ final class UndershieldBubble extends BaseCombatLayeredRenderingPlugin {
         this.fallback = fallback;
     }
 
-    float presence() {
-        return presence;
-    }
-
     @Override
     public EnumSet<CombatEngineLayers> getActiveLayers() {
         return activeLayers;

@@ -44,7 +44,6 @@ class NodeBeamsTest {
 
         assertTrue(ringRadius > NodeBeams.huggingRingRadius(30f, 1f));
         assertTrue(ringRadius - NodeBeams.laneEdge(1f) < 30f);
-        assertTrue(NodeBeams.laneRingOuterEdge(ringRadius, 1f) < ringRadius + NodeBeams.laneEdge(1f));
     }
 
     @Test

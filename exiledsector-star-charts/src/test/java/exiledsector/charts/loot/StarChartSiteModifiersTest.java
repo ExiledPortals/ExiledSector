@@ -28,7 +28,7 @@ class StarChartSiteModifiersTest {
         LootMultipliers multipliers = StarChartLootSource.INSTANCE.lootMultipliersFor(site(FakeChartContentEngine.memory()));
 
         assertEquals(1f, multipliers.quantity(DropType.ITEM));
-        assertEquals(1f, multipliers.rarity(DropType.ITEM));
+        assertEquals(1f, multipliers.chances().rarity(DropType.ITEM));
     }
 
     @Test
@@ -41,7 +41,7 @@ class StarChartSiteModifiersTest {
         assertEquals(2f, multipliers.quantity(DropType.ITEM), 0.001f);
         assertEquals(2f, multipliers.quantity(DropType.BRIDGE), 0.001f);
         assertEquals(2f, multipliers.quantity(DropType.CRAFTING_ITEM), 0.001f);
-        assertEquals(1f, multipliers.rarity(DropType.ITEM), 0.001f);
+        assertEquals(1f, multipliers.chances().rarity(DropType.ITEM), 0.001f);
     }
 
     @Test

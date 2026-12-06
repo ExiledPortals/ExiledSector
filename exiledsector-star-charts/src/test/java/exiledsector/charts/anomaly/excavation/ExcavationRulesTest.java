@@ -2,6 +2,7 @@ package exiledsector.charts.anomaly.excavation;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.TestCsv;
 import exiledsector.charts.content.ChartContentPlanner;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -167,7 +169,7 @@ class ExcavationRulesTest {
 
         assertEquals(3, Math.round(context.anomalyPercent(ExcavationSites.EXTRA_KEY)));
         assertEquals(1.5f, ExcavationLoot.quantityMult(new ChartLootContext(context, ChartTiers.LOWEST_TIER), 0f), 0.0001f);
-        assertEquals(1f, ExcavationLoot.quantityMult(ChartLootContext.outsideRuns(), 0f), 0.0001f);
+        assertEquals(1f, ExcavationLoot.quantityMult(ChartLootContext.of(null), 0f), 0.0001f);
         assertEquals(1f, ExcavationLoot.quantityMult(new ChartLootContext(null, ChartTiers.LOWEST_TIER), 0f), 0.0001f);
     }
 
@@ -179,15 +181,15 @@ class ExcavationRulesTest {
         assertEquals(1f, ExcavationRules.INHIBITORS_PER_GUARDIAN_FLEET, 0.0001f);
         ChartLootContext boosted = new ChartLootContext(context, ChartTiers.LOWEST_TIER);
         assertEquals(perShaft, ExcavationLoot.expectedInhibitors(ExcavationRules.INHIBITORS_PER_RAID, boosted, 0f, 0.5f), 0.0001f);
-        assertEquals(perShaft * 0.5f, ExcavationLoot.expectedInhibitors(ExcavationRules.INHIBITORS_PER_RAID, ChartLootContext.outsideRuns(), 0f, 0.5f),
+        assertEquals(perShaft * 0.5f, ExcavationLoot.expectedInhibitors(ExcavationRules.INHIBITORS_PER_RAID, ChartLootContext.of(null), 0f, 0.5f),
                 0.0001f);
         assertEquals(0f, ExcavationLoot.expectedInhibitors(ExcavationRules.INHIBITORS_PER_RAID, boosted, 0f, -1f), 0.0001f);
-        CraftingDrops.register(ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
-        Map<String, Integer> found = ExcavationLoot.tagInhibitors(40f, ChartLootContext.outsideRuns(), new Random(1L));
-        Set<String> tagInhibitorIds = CraftingInhibitor.tagInhibitors().stream().map(CraftingInhibitor::itemId).collect(Collectors.toSet());
+        TestCsv.load("item", CraftingDrops.DATA_PATH, ProjectFiles.csvRows(CraftingDrops.DATA_PATH), CraftingDrops::load);
+        Map<String, Integer> found = ExcavationLoot.tagInhibitors(40f, ChartLootContext.of(null), new Random(1L));
+        Set<String> tagInhibitorIds = CraftingInhibitor.tagInhibitors(EnumSet.allOf(CraftingInhibitor.class)).stream().map(CraftingInhibitor::itemId).collect(Collectors.toSet());
         assertEquals(40, found.values().stream().mapToInt(Integer::intValue).sum());
         assertTrue(tagInhibitorIds.containsAll(found.keySet()) && found.size() > 1, found.toString());
-        assertTrue(ExcavationLoot.tagInhibitors(0f, ChartLootContext.outsideRuns(), new Random(1L)).isEmpty());
+        assertTrue(ExcavationLoot.tagInhibitors(0f, ChartLootContext.of(null), new Random(1L)).isEmpty());
         ChartLootContext firstTier = new ChartLootContext(context, ChartTiers.LOWEST_TIER);
         assertSame(Loot.NONE, ExcavationLoot.fleetItems(mock(CampaignFleetAPI.class), firstTier, 0, 1f, new Random(1L)));
 
@@ -224,7 +226,7 @@ class ExcavationRulesTest {
             found.when(() -> FoundItemQuantity.nodePercent(DropType.CRAFTING_ITEM)).thenReturn(50f);
 
             assertEquals(3f, ExcavationLoot.quantityMult(loot, 0f), 0.0001f);
-            assertEquals(1.5f, ExcavationLoot.quantityMult(ChartLootContext.outsideRuns(), 0f), 0.0001f);
+            assertEquals(1.5f, ExcavationLoot.quantityMult(ChartLootContext.of(null), 0f), 0.0001f);
         }
     }
 
@@ -240,7 +242,7 @@ class ExcavationRulesTest {
 
             assertEquals(bossSize * ExcavationRules.BOSS_SIZE_SHARE, ExcavationRules.fleetSize(chartTier), 0.0001f, "tier " + tier);
             assertEquals(ChartContentPlanner.overflowStrength(bossSize * ExcavationRules.BOSS_SIZE_SHARE, ChartContentPlanner.BOSS_SIZE_CAP),
-                    ExcavationRules.strengthBonus(chartTier), "tier " + tier);
+                    ExcavationRules.strengthBonus(ExcavationRules.fleetSize(chartTier), false), "tier " + tier);
         }
         assertEquals(0.8f, ExcavationRules.BOSS_SIZE_SHARE, 0.0001f);
     }

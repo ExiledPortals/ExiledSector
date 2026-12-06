@@ -72,9 +72,9 @@ class ChartTiersTest {
         ChartTiers.register(ChartTables.csvRows(ChartTiers.PATH));
         ChartGenContext treasure = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_ITEM_RARITY_PERCENT, 30f)));
 
-        assertEquals(ChartTiers.craftingRarity(5), ChartLootContext.atTier(5).craftingRarity(DropType.BASIC_CRAFTING_ITEM), 1e-6f);
-        assertEquals(ChartTiers.craftingRarity(5) * 1.3f, new ChartLootContext(treasure, 5).craftingRarity(DropType.BASIC_CRAFTING_ITEM), 1e-5f);
-        assertEquals(ChartTiers.craftingRarity(5) * 1.3f, new ChartLootContext(treasure, 5).craftingRarity(DropType.INHIBITOR), 1e-5f);
+        assertEquals(ChartTiers.craftingRarity(5), ChartLootContext.atTier(5).multipliers(1f).craftingRarity(DropType.BASIC_CRAFTING_ITEM), 1e-6f);
+        assertEquals(ChartTiers.craftingRarity(5) * 1.3f, new ChartLootContext(treasure, 5).multipliers(1f).craftingRarity(DropType.BASIC_CRAFTING_ITEM), 1e-5f);
+        assertEquals(ChartTiers.craftingRarity(5) * 1.3f, new ChartLootContext(treasure, 5).multipliers(1f).craftingRarity(DropType.INHIBITOR), 1e-5f);
         assertEquals(1.3f, treasure.itemChances().rarity(DropType.ITEM), 1e-6f);
     }
 }

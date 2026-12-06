@@ -4,6 +4,7 @@ import exiledsector.ProjectFiles;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.decoration.Decoration;
+import exiledsector.skills.decoration.Decorations;
 import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.skills.tags.SkillTags;
@@ -15,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -31,21 +33,28 @@ class VolumeToggleDataTest {
         Map<String, SkillType> types = SkillTypeLoader.parseSkillTypes(
                 ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(RealSkillData.TYPES_FILE)));
         List<SkillNode> nodes = SkillTreeLoader.parseNodes(root, types);
-        return new SkillTreeLoader.ParsedTree(nodes, nodes.size(), SkillTreeLoader.parseConnectorCurves(root),
-                SkillTreeLoader.parseHiddenConnectors(root), DecorationLoader.parse(root, RealSkillData.TREE_FILE.toString(), SkillTags::isVolume));
+        String sourceName = RealSkillData.TREE_FILE.toString();
+        return new SkillTreeLoader.ParsedTree(nodes, nodes.size(), TreeLayoutReader.parseConnectorCurves(root, sourceName),
+                TreeLayoutReader.parseHiddenConnectors(root, sourceName), DecorationLoader.parse(root, sourceName, SkillTags::isVolume));
+    }
+
+    private static List<Decoration> everyDecoration(Decorations decorations) {
+        return Stream.of(decorations.stars(), decorations.images(), decorations.ringBelts(), decorations.threatUnits(),
+                decorations.serpents(), decorations.shroudedMaws(), decorations.hypershunts()).<Decoration>flatMap(List::stream).toList();
     }
 
     @Test
     void everyDecorationCarriesExactlyOneVolumeTag() throws Exception {
         SkillTreeLoader.ParsedTree tree = realTree();
         List<String> problems = new ArrayList<>();
-        for (Decoration decoration : tree.decorations.all()) {
+        List<Decoration> decorations = everyDecoration(tree.decorations);
+        for (Decoration decoration : decorations) {
             List<String> volumes = decoration.getTags().stream().filter(SkillTags::isVolume).toList();
             if (volumes.size() != 1) {
-                problems.add(decoration.kind().dataKey() + " " + decoration.getId() + " has volume tags " + volumes);
+                problems.add(decoration.getClass().getSimpleName() + " " + decoration.getId() + " has volume tags " + volumes);
             }
         }
-        assertTrue(!tree.decorations.all().isEmpty(), "the tree has no decorations");
+        assertTrue(!decorations.isEmpty(), "the tree has no decorations");
 
         assertTrue(problems.isEmpty(), String.join("\n", problems));
     }

@@ -36,12 +36,4 @@ public final class NexusFleetManager extends RemnantStationFleetManager implemen
     public boolean belongsToRun(String wantedRunId) {
         return launches.belongsToRun(wantedRunId);
     }
-
-    int maxFleets() {
-        return maxFleets;
-    }
-
-    float respawnDays() {
-        return respawnDelay;
-    }
 }

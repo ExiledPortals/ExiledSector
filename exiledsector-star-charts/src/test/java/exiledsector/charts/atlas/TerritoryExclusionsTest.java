@@ -22,10 +22,13 @@ class TerritoryExclusionsTest {
 
     @Test
     void theShippedListKeepsFactionsWithoutTerritoryOffTheBoard() throws Exception {
-        Set<String> shipped = TerritoryExclusions.factionIds(ChartTables.csvRows(TerritoryExclusions.PATH));
+        JSONArray shippedRows = ChartTables.csvRows(TerritoryExclusions.PATH);
+        Set<String> shipped = TerritoryExclusions.factionIds(shippedRows);
 
         assertEquals(Set.of("remnant", "derelict", "threat", "dweller", "rat_abyssals"), shipped);
-        TerritoryExclusions.useForTests(shipped);
+        when(game.settings().getMergedSpreadsheetDataForMod(TerritoryExclusions.FACTION_COLUMN, TerritoryExclusions.PATH, "exiledSector"))
+                .thenReturn(shippedRows);
+        TerritoryExclusions.load();
         assertTrue(TerritoryExclusions.excludes("remnant"));
         assertTrue(TerritoryExclusions.excludes(null));
         assertFalse(TerritoryExclusions.excludes("hegemony"));

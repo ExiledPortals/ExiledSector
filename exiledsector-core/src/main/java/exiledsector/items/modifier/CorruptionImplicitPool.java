@@ -38,10 +38,6 @@ public final class CorruptionImplicitPool {
         implicits.load();
     }
 
-    public void register(JSONArray rows) throws JSONException {
-        implicits.register(rows);
-    }
-
     private Loaded parseImplicits(JSONArray rows) throws JSONException {
         Map<String, Modifier> byId = new LinkedHashMap<>();
         Map<String, CorruptionTier> tiersById = new LinkedHashMap<>();
@@ -95,9 +91,5 @@ public final class CorruptionImplicitPool {
 
     public ModifierLine line(String effectName) {
         return Modifier.lineIn(implicits(), effectName);
-    }
-
-    public void clear() {
-        implicits.clear();
     }
 }

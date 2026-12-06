@@ -3,7 +3,9 @@ package exiledsector.i18n;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.ProjectFiles;
 import exiledsector.skills.DescriptionLine;
+import exiledsector.skills.DiminishingReturns;
 import exiledsector.skills.IntegrationLines;
+import exiledsector.skills.KnownHullMods;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.SkillEffectNames;
 import exiledsector.skills.skilleffect.shipsystem.ShipSystemSkillEffect;
@@ -15,6 +17,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeBonusSummary;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.StatBaseline;
 import exiledsector.skills.npc.build.RealSkillData;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -130,7 +133,7 @@ class DescriptionGoldenTest {
         for (boolean integrated : new boolean[]{false, true}) {
             for (HullSize hullSize : HULL_SIZES) {
                 IntegrationLines.State state = new IntegrationLines.State(integrated, 2, true, IntegrationLines.TemplateMark.NONE);
-                List<DescriptionLine> effects = new ArrayList<>(IntegrationLines.describe(type, hullSize, state).effects());
+                List<DescriptionLine> effects = new ArrayList<>(IntegrationLines.describe(type, hullSize, state, KnownHullMods::knownByPlayer).effects());
                 effects.addAll(IntegrationLines.preview(type, hullSize, state));
                 for (int i = 0; i < effects.size(); i++) {
                     DescriptionLine line = effects.get(i);
@@ -148,7 +151,7 @@ class DescriptionGoldenTest {
                 if (hullSize == null) {
                     continue;
                 }
-                List<DescriptionLine> bonuses = SkillTreeBonusSummary.of(everything, hullSize).bonuses();
+                List<DescriptionLine> bonuses = SkillTreeBonusSummary.of(everything, hullSize, 1f, List.of(), StatBaseline.NONE, DiminishingReturns.OFF).bonuses();
                 for (int i = 0; i < bonuses.size(); i++) {
                     DescriptionLine line = bonuses.get(i);
                     addLine(lines, "summary|option" + option + "|" + hullSize + "|" + i, line.text(), line.lowerIsBetter());

@@ -1,7 +1,6 @@
 package exiledsector.skills;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
@@ -12,7 +11,6 @@ import exiledsector.items.NodeSocketable;
 import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.subroutine.RootConduits;
 import exiledsector.items.subroutine.Subroutine;
-import exiledsector.persistence.ShipSkillDataManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -38,10 +36,6 @@ public final class AllocatedSkillEffects {
     }
 
     private AllocatedSkillEffects() {
-    }
-
-    public static List<SkillEffect> forMember(FleetMemberAPI member) {
-        return forData(ShipSkillDataManager.get(member.getId()), member.getHullSpec().getHullSize());
     }
 
     public static List<SkillEffect> forData(ShipSkillData data, HullSize hullSize) {
@@ -70,10 +64,6 @@ public final class AllocatedSkillEffects {
     public static List<SkillTypeEffect> treeEffects(ShipSkillData data, AllocatedNode allocated, HullSize hullSize) {
         RadiusUniques.Shaping shaping = RadiusUniques.of(data);
         return shaping.silences(allocated.node().getId()) ? List.of() : nodeParts(data, allocated, hullSize, shaping).all();
-    }
-
-    public static NodeParts nodeParts(ShipSkillData data, AllocatedNode allocated, HullSize hullSize) {
-        return nodeParts(data, allocated, hullSize, RadiusUniques.of(data));
     }
 
     public static NodeParts nodeParts(ShipSkillData data, AllocatedNode allocated, HullSize hullSize, RadiusUniques.Shaping shaping) {

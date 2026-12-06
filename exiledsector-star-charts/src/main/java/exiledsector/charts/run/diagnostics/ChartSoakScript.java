@@ -65,14 +65,6 @@ public class ChartSoakScript implements EveryFrameScript {
         return done;
     }
 
-    int systemsDone() {
-        return systemsDone;
-    }
-
-    int chartsOpened() {
-        return chartsOpened;
-    }
-
     @Override
     public boolean runWhilePaused() {
         return true;

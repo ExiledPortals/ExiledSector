@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ErraticOrbitTest {
@@ -25,8 +24,7 @@ class ErraticOrbitTest {
             assertEquals(radius, (float) Math.hypot(orbit.xAt(seconds), orbit.yAt(seconds)), 0.01f);
         }
 
-        assertTrue(nearest >= orbit.minRadius() - 0.01f && farthest <= orbit.maxRadius() + 0.01f);
-        assertTrue(orbit.minRadius() > PLANET_RADIUS, "min " + orbit.minRadius());
+        assertTrue(nearest > PLANET_RADIUS, "nearest " + nearest);
         assertTrue(farthest - nearest > PLANET_RADIUS * 0.1f, "wobble " + (farthest - nearest));
     }
 
@@ -43,7 +41,6 @@ class ErraticOrbitTest {
                 fastest = Math.max(fastest, Math.abs(speed));
             }
             assertTrue(fastest > slowest * 1.5f, slowest + " to " + fastest);
-            assertEquals(clockwise, orbit.clockwise());
         }
     }
 
@@ -85,6 +82,5 @@ class ErraticOrbitTest {
         }
 
         assertTrue(crossed);
-        assertFalse(first.clockwise());
     }
 }

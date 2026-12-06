@@ -90,21 +90,9 @@ public class AnomalousDebrisTerrainPlugin extends CircularAnomalyTerrain {
         return Global.getSettings().getSpriteName(SPRITE_CATEGORY, key);
     }
 
-    public String runId() {
-        return runId;
-    }
-
-    public String fleetId() {
-        return fleetId;
-    }
-
     @Override
     public float radius() {
         return radius;
-    }
-
-    public boolean isRevealed() {
-        return revealed;
     }
 
     @Override

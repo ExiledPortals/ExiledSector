@@ -24,10 +24,6 @@ public record DoctrineRewrite(String nodeId, String doctrineDefinitionId, int re
         return replacementType != null;
     }
 
-    public boolean augmented() {
-        return !augmentLines.isEmpty();
-    }
-
     public List<SkillTypeEffect> addedEffects(HullSize hullSize) {
         if (augmentLines.isEmpty()) {
             return List.of();

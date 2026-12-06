@@ -95,7 +95,7 @@ class ExcavationDeliveriesTest {
         ChartLootContext loot = new ChartLootContext(context, ChartTiers.LOWEST_TIER);
 
         assertEquals(15f, ExcavationLoot.expectedInhibitors(10f, loot, 30f, 1f), 0.001f);
-        assertEquals(13f, ExcavationLoot.expectedInhibitors(10f, ChartLootContext.outsideRuns(), 30f, 1f), 0.001f);
+        assertEquals(13f, ExcavationLoot.expectedInhibitors(10f, ChartLootContext.of(null), 30f, 1f), 0.001f);
         assertEquals(12f, ExcavationLoot.expectedInhibitors(10f, loot, 0f, 1f), 0.001f);
     }
 

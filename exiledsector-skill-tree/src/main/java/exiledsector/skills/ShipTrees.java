@@ -586,10 +586,6 @@ public final class ShipTrees {
         }
     }
 
-    public static List<String> forgetUnknownNodes(ShipSkillData data, Map<String, SkillNode> tree, Map<String, SkillType> types) {
-        return forgetUnknownNodes(data, tree, tree, types);
-    }
-
     public static List<String> forgetUnknownNodes(ShipSkillData data, Map<String, SkillNode> tree, Map<String, SkillNode> declaredTree, Map<String, SkillType> types) {
         data.revision++;
         ItemCostLedger.ensure(data);
@@ -670,10 +666,6 @@ public final class ShipTrees {
         data.bankedFreeAllocations = 0;
         data.pendingTemplateFreeAllocations = 0;
         return released;
-    }
-
-    public static boolean canDeallocate(ShipSkillData data, SkillNode node, Collection<SkillNode> allNodes, String satisfiedRootId) {
-        return canDeallocate(data, node, SkillTreeTopology.of(allNodes), satisfiedRootId);
     }
 
     public static boolean canDeallocate(ShipSkillData data, SkillNode node, SkillTreeTopology topology, String satisfiedRootId) {

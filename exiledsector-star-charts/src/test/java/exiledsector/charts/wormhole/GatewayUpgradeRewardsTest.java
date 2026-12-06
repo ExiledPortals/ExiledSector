@@ -82,7 +82,7 @@ class GatewayUpgradeRewardsTest {
         assertTrue(sectorMemory.getBoolean(GatewayUpgradeRewards.ARRAY_GRANTED));
         assertTrue(sectorMemory.getBoolean(GatewayUpgradeRewards.NEXUS_GRANTED));
         assertEquals(List.of(WormholeTechItems.UPGRADE_ARRAY, WormholeTechItems.UPGRADE_NEXUS),
-                new GatewayUpgradeDialog(GatewayUpgradeRewards.pending(game.sector())).itemIds());
+                GatewayUpgradeRewards.pending(game.sector()));
     }
 
     @Test

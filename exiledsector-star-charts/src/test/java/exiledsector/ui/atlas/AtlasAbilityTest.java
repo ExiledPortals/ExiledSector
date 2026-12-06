@@ -43,7 +43,8 @@ class AtlasAbilityTest {
         playerFleet = game.playerFleet();
         ability = new AtlasAbility();
         ability.init(ColonyFreeAtlas.ABILITY_ID, playerFleet);
-        StarChartSettings.setNoColonyForTests(true);
+        game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, true);
+        StarChartSettings.reloadSettings();
     }
 
     @Test
@@ -60,7 +61,8 @@ class AtlasAbilityTest {
         when(campaignUI.isShowingDialog()).thenReturn(true);
         assertFalse(ability.isUsable());
         when(campaignUI.isShowingDialog()).thenReturn(false);
-        StarChartSettings.setNoColonyForTests(false);
+        game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
         assertFalse(ability.isUsable());
 
         ability.pressButton();

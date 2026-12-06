@@ -102,7 +102,8 @@ class SkillTreeTopologyTest {
         assertSame(first, SkillTree.topology());
         SkillTree.register(node("b", SkillTier.SMALL, 0f, 0f));
         assertNotSame(first, SkillTree.topology());
-        SkillTree.unregister("a");
+        SkillTree.clearNodes();
+        SkillTree.register(node("b", SkillTier.SMALL, 0f, 0f));
         assertEquals(List.of("b"), ids(SkillTree.topology().nonRoots()));
         assertThrows(UnsupportedOperationException.class, () -> SkillTree.getAllNodes().clear());
         assertTrue(SkillTree.getAllTypes().isEmpty());

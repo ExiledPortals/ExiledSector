@@ -38,7 +38,7 @@ class ItemStatPoolTest {
         Set<String> listed = new LinkedHashSet<>();
         for (ItemKind kind : ItemKind.sectionItemTypes()) {
             List<String> kindStats = ItemStatPool.stats(List.of(kind));
-            Set<String> missing = statsOf(ModifierParts.modifiers(kind));
+            Set<String> missing = statsOf(ModifierParts.index().modifiers(kind));
             kindStats.forEach(missing::remove);
 
             assertTrue(missing.isEmpty(), kind.id() + " does not list " + missing);
@@ -58,7 +58,7 @@ class ItemStatPoolTest {
 
             assertTrue(ItemStatPool.stats(List.of(biomePart)).containsAll(biomeStats), row.toString());
             for (ItemKind otherPart : ItemKind.sectionItemTypes()) {
-                Set<String> carried = statsOf(ModifierParts.modifiers(otherPart));
+                Set<String> carried = statsOf(ModifierParts.index().modifiers(otherPart));
                 List<String> otherStats = ItemStatPool.stats(List.of(otherPart));
                 for (String stat : biomeStats) {
                     if (!carried.contains(stat)) {

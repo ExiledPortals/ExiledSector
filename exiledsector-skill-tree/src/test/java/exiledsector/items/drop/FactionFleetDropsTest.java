@@ -13,21 +13,21 @@ class FactionFleetDropsTest {
     void aGuaranteedSourceDropsFromAnyWonBattleAgainstItsFaction() {
         FactionFleetDrops.Source shrouded = FactionFleetDrops.Source.forVolume("shrouded", Set.of("dweller"), 0.1f, true);
 
-        assertEquals(1f, FactionFleetDrops.chance(shrouded, Map.of("dweller", 5f)));
-        assertEquals(0f, FactionFleetDrops.chance(shrouded, Map.of("hegemony", 500f)));
+        assertEquals(1f, FactionFleetDrops.chance(shrouded, Map.of("dweller", 5f), Map.of("dweller", 5f)));
+        assertEquals(0f, FactionFleetDrops.chance(shrouded, Map.of("hegemony", 500f), Map.of("hegemony", 500f)));
     }
 
     @Test
     void anOrdinarySourceScalesWithDeploymentPointsUpToTheCap() {
-        FactionFleetDrops.Source threat = FactionFleetDrops.Source.forVolume("threat", Set.of("threat"), 0.1f);
+        FactionFleetDrops.Source threat = FactionFleetDrops.Source.forVolume("threat", Set.of("threat"), 0.1f, false);
 
-        assertEquals(0.05f, FactionFleetDrops.chance(threat, Map.of("threat", 50f)), 1e-6f);
-        assertEquals(FactionFleetDrops.MAX_CHANCE_PER_BATTLE, FactionFleetDrops.chance(threat, Map.of("threat", 5000f)));
+        assertEquals(0.05f, FactionFleetDrops.chance(threat, Map.of("threat", 50f), Map.of("threat", 50f)), 1e-6f);
+        assertEquals(FactionFleetDrops.MAX_CHANCE_PER_BATTLE, FactionFleetDrops.chance(threat, Map.of("threat", 5000f), Map.of("threat", 5000f)));
     }
 
     @Test
     void shipsBorrowedIntoAnotherFactionsFleetCountForTheirOwnFactionPerDeploymentPoint() {
-        FactionFleetDrops.Source threat = FactionFleetDrops.Source.forVolume("threat", Set.of("threat"), 0.1f);
+        FactionFleetDrops.Source threat = FactionFleetDrops.Source.forVolume("threat", Set.of("threat"), 0.1f, false);
         Map<String, Float> byShip = Map.of("threat", 50f, "exiledSector_dormant", 100f);
         Map<String, Float> byFleet = Map.of("exiledSector_dormant", 150f);
 

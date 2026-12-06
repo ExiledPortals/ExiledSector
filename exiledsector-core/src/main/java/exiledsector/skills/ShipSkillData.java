@@ -190,12 +190,6 @@ public class ShipSkillData {
         return hullItemsBySection == null ? Map.of() : Collections.unmodifiableMap(hullItemsBySection);
     }
 
-    public List<String> getInstalledItemIds() {
-        List<String> installedIds = new ArrayList<>(getSocketedItems().values());
-        installedIds.addAll(getSectionItems().values());
-        return installedIds;
-    }
-
     public boolean holdsItem(String itemId) {
         return getSocketedItems().containsValue(itemId) || getSectionItems().containsValue(itemId);
     }

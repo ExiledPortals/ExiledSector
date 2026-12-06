@@ -7,7 +7,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -47,7 +47,7 @@ class ItemCodexTest {
     @Test
     void anUnlockOnlyCountsForTheGameItWasCheckedIn() throws Exception {
         ItemDefinition gated = definition("gated", true, "defeated_ziggurat");
-        ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", "gated").put("section", "bridge")
+        TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "gated").put("section", "bridge")
                 .put("unique", "true").put("prefixes", "HULL_MULT:1:2").put("unlock", "defeated_ziggurat")));
         game.memory().set("$defeatedZiggurat", true);
 

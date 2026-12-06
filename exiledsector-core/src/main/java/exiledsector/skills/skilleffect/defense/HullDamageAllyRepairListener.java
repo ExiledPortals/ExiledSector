@@ -23,10 +23,6 @@ final class HullDamageAllyRepairListener extends ShipCombatListener implements A
         DealtDamage.onHullDamage(ownerShip, this::onHullDamageDealt);
     }
 
-    float pendingRepair() {
-        return pendingRepair;
-    }
-
     void onHullDamageDealt(ShipAPI target, float hullDamage) {
         if (!target.isHulk() && CombatQueries.isHostile(ownerShip, target) && ownerIsAliveNotHulk()) {
             pendingRepair += hullDamage * magnitude(REPAIR_PERCENT_KEY) / 100f;

@@ -13,10 +13,6 @@ public record IntegratedEffects(List<SkillTypeEffect> effects, List<HullSizeSkil
         effectText = effectText == null ? List.of() : List.copyOf(effectText);
     }
 
-    public IntegratedEffects(List<SkillTypeEffect> effects, List<HullSizeSkillEffect> hullSizeEffects) {
-        this(effects, hullSizeEffects, List.of());
-    }
-
     public boolean replacesEffectText() {
         return !effectText.isEmpty();
     }

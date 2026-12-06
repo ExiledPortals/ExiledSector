@@ -93,7 +93,6 @@ class ChartTransponderReputationTest {
         when(dormant.getFaction()).thenReturn(faction);
 
         assertFalse(ChartFleetMarks.isRunFleet(dormant));
-        assertTrue(ChartFleetMarks.isSectorAnomalyFleet(dormant));
         assertEquals(1, ChartFleetMarks.tierOrNull(memory));
         assertTrue(ChartTransponderReputation.factionsToPenalise(List.of(dormant), true, NOBODY_HOSTILE).isEmpty());
 
@@ -103,6 +102,5 @@ class ChartTransponderReputationTest {
         when(chartFleet.getMemoryWithoutUpdate()).thenReturn(chartMemory);
 
         assertTrue(ChartFleetMarks.isRunFleet(chartFleet));
-        assertFalse(ChartFleetMarks.isSectorAnomalyFleet(chartFleet));
     }
 }

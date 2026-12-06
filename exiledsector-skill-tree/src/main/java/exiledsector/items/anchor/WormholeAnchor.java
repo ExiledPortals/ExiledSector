@@ -129,10 +129,6 @@ public final class WormholeAnchor extends Item implements NodeSocketable {
         return color();
     }
 
-    public boolean unlocked(SectorAPI sector) {
-        return unlocked(definitionId(), sector);
-    }
-
     private static boolean unlocked(String definitionId, SectorAPI sector) {
         ItemDefinition definition = ItemDefinitions.get(definitionId);
         return definition != null && ItemUnlock.unlockConditionMet(definition, sector);

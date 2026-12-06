@@ -29,7 +29,8 @@ class AutopilotByDefaultPluginTest {
             switchCalls++;
             return true;
         };
-        AutopilotByDefaultPlugin.setEnabledForTests(true);
+        game.luna().set(AutopilotByDefaultPlugin.FIELD_ID, true);
+        AutopilotByDefaultPlugin.reloadSettings();
     }
 
     @Test
@@ -52,7 +53,8 @@ class AutopilotByDefaultPluginTest {
         game.combat().playerShip(TestShip.create());
 
         initialised(GameState.TITLE).advance(0.1f, List.of());
-        AutopilotByDefaultPlugin.setEnabledForTests(false);
+        game.luna().set(AutopilotByDefaultPlugin.FIELD_ID, false);
+        AutopilotByDefaultPlugin.reloadSettings();
         initialised(GameState.COMBAT).advance(0.1f, List.of());
 
         assertEquals(0, switchCalls);

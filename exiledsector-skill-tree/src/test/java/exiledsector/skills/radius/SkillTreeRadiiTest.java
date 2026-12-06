@@ -37,12 +37,13 @@ class SkillTreeRadiiTest {
     }
 
     @Test
-    void registeringAndUnregisteringNodesRebuildsTheRadii() {
+    void registeringNodesAndClearingTheTreeRebuildTheRadii() {
         SkillTree.register(node("a", 0f, 0f));
         SkillTree.register(node("b", 100f, 0f));
         assertEquals(Set.of("b"), SkillTree.radii().nodeIdsWithin("a", RadiusSize.LARGE));
 
-        SkillTree.unregister("b");
+        SkillTree.clearNodes();
+        SkillTree.register(node("a", 0f, 0f));
         assertEquals(Set.of(), SkillTree.radii().nodeIdsWithin("a", RadiusSize.LARGE));
 
         SkillTree.register(node("c", 0f, -120f));

@@ -1,6 +1,5 @@
 package exiledsector.charts.officer.turn;
 
-import java.util.EnumMap;
 import java.util.Map;
 
 public final class IntentResolvers {
@@ -11,13 +10,6 @@ public final class IntentResolvers {
 
     private IntentResolvers(Map<IntentKind, IntentResolver> resolversByKind) {
         this.resolversByKind = resolversByKind;
-    }
-
-    public IntentResolvers with(IntentKind kind, IntentResolver resolver) {
-        Map<IntentKind, IntentResolver> resolvers = new EnumMap<>(IntentKind.class);
-        resolvers.putAll(resolversByKind);
-        resolvers.put(kind, resolver);
-        return new IntentResolvers(resolvers);
     }
 
     public IntentResolver forKind(IntentKind kind) {

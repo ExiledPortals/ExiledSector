@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 import exiledsector.skills.ShipHullSizes;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -14,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class TemplateNamesAndFilterTest {
 
     private static SkillTreeTemplate template(String id, String name, String root, HullSize hullSize) {
-        return new SkillTreeTemplate(id, name, root, hullSize, List.of());
+        return new SkillTreeTemplate(id, name, root, hullSize, List.of(), Map.of(), Set.of());
     }
 
     private static final List<SkillTreeTemplate> EXISTING = List.of(
@@ -26,23 +28,23 @@ class TemplateNamesAndFilterTest {
     @Test
     void namesAreTrimmedAndMustNotBeBlank() {
         assertEquals("Line", TemplateNames.normalise("  Line  "));
-        assertEquals(TemplateNames.Problem.EMPTY, TemplateNames.validate("   ", "root_low_tech_1", EXISTING));
-        assertEquals(TemplateNames.Problem.EMPTY, TemplateNames.validate("　", "root_low_tech_1", EXISTING));
-        assertEquals(TemplateNames.Problem.DUPLICATE, TemplateNames.validate("Brawler　", "root_low_tech_1", EXISTING));
-        assertEquals(TemplateNames.Problem.NONE, TemplateNames.validate(" Line ", "root_low_tech_1", EXISTING));
+        assertEquals(TemplateNames.Problem.EMPTY, TemplateNames.validate("   ", "root_low_tech_1", EXISTING, null));
+        assertEquals(TemplateNames.Problem.EMPTY, TemplateNames.validate("　", "root_low_tech_1", EXISTING, null));
+        assertEquals(TemplateNames.Problem.DUPLICATE, TemplateNames.validate("Brawler　", "root_low_tech_1", EXISTING, null));
+        assertEquals(TemplateNames.Problem.NONE, TemplateNames.validate(" Line ", "root_low_tech_1", EXISTING, null));
     }
 
     @Test
     void aNameAlreadyUsedUnderTheSameRootIsADuplicateIgnoringCase() {
-        assertEquals(TemplateNames.Problem.DUPLICATE, TemplateNames.validate("BRAWLER", "root_low_tech_1", EXISTING));
-        assertEquals(TemplateNames.Problem.DUPLICATE, TemplateNames.validate(" Kite", "root_low_tech_1", EXISTING));
-        assertEquals(TemplateNames.Problem.NONE, TemplateNames.validate("Kite", "root_midline_1", EXISTING));
+        assertEquals(TemplateNames.Problem.DUPLICATE, TemplateNames.validate("BRAWLER", "root_low_tech_1", EXISTING, null));
+        assertEquals(TemplateNames.Problem.DUPLICATE, TemplateNames.validate(" Kite", "root_low_tech_1", EXISTING, null));
+        assertEquals(TemplateNames.Problem.NONE, TemplateNames.validate("Kite", "root_midline_1", EXISTING, null));
     }
 
     @Test
     void namesLongerThanTheLimitAreRejected() {
-        assertEquals(TemplateNames.Problem.TOO_LONG, TemplateNames.validate("x".repeat(TemplateNames.MAX_LENGTH + 1), "r", EXISTING));
-        assertEquals(TemplateNames.Problem.NONE, TemplateNames.validate("装".repeat(TemplateNames.MAX_LENGTH), "r", EXISTING));
+        assertEquals(TemplateNames.Problem.TOO_LONG, TemplateNames.validate("x".repeat(TemplateNames.MAX_LENGTH + 1), "r", EXISTING, null));
+        assertEquals(TemplateNames.Problem.NONE, TemplateNames.validate("装".repeat(TemplateNames.MAX_LENGTH), "r", EXISTING, null));
     }
 
     @Test

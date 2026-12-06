@@ -3,7 +3,6 @@ package exiledsector.skills.loader;
 import exiledsector.skills.decoration.AbyssSerpent;
 import exiledsector.skills.decoration.Orbit;
 import exiledsector.skills.decoration.Decoration;
-import exiledsector.skills.decoration.DecorationKind;
 import exiledsector.skills.decoration.Decorations;
 import exiledsector.skills.decoration.Hypershunt;
 import exiledsector.skills.decoration.RingBelt;
@@ -31,6 +30,10 @@ class DecorationLoaderTest {
         return DecorationLoader.parse(new JSONObject("{ \"nodes\": [], \"decorations\": [" + decorationsJson + "] }"), "test tree", TEST_VOLUMES::contains);
     }
 
+    private static List<String> ids(List<? extends Decoration> decorations) {
+        return decorations.stream().map(Decoration::getId).toList();
+    }
+
     private static final String IMAGE = "\"kind\": \"image\", \"x\": 0, \"y\": 0, \"width\": 100, \"height\": 100, \"imagePath\": \"a.png\"";
 
     @Test
@@ -47,16 +50,12 @@ class DecorationLoaderTest {
                 + "{ \"kind\": \"serpent\", \"id\": \"worm\", \"x\": 0, \"y\": 0, \"orbitRadius\": 900, \"orbitSeconds\": 120 },"
                 + "{ \"kind\": \"shroudedMaw\", \"id\": \"maw\", \"x\": 0, \"y\": 0, \"length\": 620 }");
 
-        assertEquals(List.of("sun", "cloud", "belt", "hive", "worm", "maw"), decorations.all().stream().map(Decoration::getId).toList());
-        assertEquals(List.of(DecorationKind.STAR, DecorationKind.IMAGE, DecorationKind.RING_BELT, DecorationKind.THREAT_UNIT, DecorationKind.SERPENT,
-                        DecorationKind.SHROUDED_MAW),
-                decorations.all().stream().map(Decoration::kind).toList());
-        assertEquals(1, decorations.stars().size());
-        assertEquals(1, decorations.images().size());
-        assertEquals(1, decorations.ringBelts().size());
-        assertEquals(1, decorations.threatUnits().size());
-        assertEquals(1, decorations.serpents().size());
-        assertEquals(1, decorations.shroudedMaws().size());
+        assertEquals(List.of("sun"), ids(decorations.stars()));
+        assertEquals(List.of("cloud"), ids(decorations.images()));
+        assertEquals(List.of("belt"), ids(decorations.ringBelts()));
+        assertEquals(List.of("hive"), ids(decorations.threatUnits()));
+        assertEquals(List.of("worm"), ids(decorations.serpents()));
+        assertEquals(List.of("maw"), ids(decorations.shroudedMaws()));
     }
 
     @Test
@@ -64,7 +63,6 @@ class DecorationLoaderTest {
         Hypershunt hypershunt = parse("{ \"kind\": \"hypershunt\", \"id\": \"shunt\", \"x\": 100, \"y\": -50, \"orbitRadius\": 1100,"
                 + "\"orbitSeconds\": 550, \"startAngle\": 45, \"size\": 300, \"tags\": [\"omega\"] }").hypershunts().get(0);
 
-        assertEquals(DecorationKind.HYPERSHUNT, hypershunt.kind());
         assertEquals(100f, hypershunt.getX());
         assertEquals(-50f, hypershunt.getY());
         assertEquals(new Orbit(1100f, 550f, false, 45f), hypershunt.getOrbit());
@@ -174,7 +172,7 @@ class DecorationLoaderTest {
         assertEquals(new AbyssSerpent.Wobble(0.15f, 7, 74.5f), serpents.get(0).getWobble());
         assertEquals("abyss", serpents.get(0).getVolume());
         assertEquals(new Orbit(500f, 100f, true, 0f), serpents.get(1).getOrbit());
-        assertEquals(AbyssSerpent.Wobble.NONE, serpents.get(1).getWobble());
+        assertEquals(new AbyssSerpent.Wobble(0f, 0, 0f), serpents.get(1).getWobble());
     }
 
     @Test
@@ -184,7 +182,7 @@ class DecorationLoaderTest {
                 + "{ \"id\": \"no_kind\", \"x\": 0, \"y\": 0 },"
                 + "{ \"kind\": \"ringBelt\", \"id\": \"belt\", \"x\": 0, \"y\": 0, \"innerRadius\": 10, \"outerRadius\": 20, \"ringArtPath\": \"a.png\" }");
 
-        assertEquals(List.of("belt"), decorations.all().stream().map(Decoration::getId).toList());
+        assertEquals(List.of("belt"), ids(decorations.ringBelts()));
     }
 
     @Test

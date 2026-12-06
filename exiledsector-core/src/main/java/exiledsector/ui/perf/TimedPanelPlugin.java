@@ -16,10 +16,6 @@ public class TimedPanelPlugin implements CustomUIPanelPlugin {
         this.performance = performance;
     }
 
-    public CustomUIPanelPlugin timedPlugin() {
-        return timedPlugin;
-    }
-
     @Override
     public void positionChanged(PositionAPI position) {
         timedPlugin.positionChanged(position);

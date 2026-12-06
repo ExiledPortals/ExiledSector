@@ -64,11 +64,9 @@ class CraftingBenchModeTest {
     @Test
     void theStarChartsOnlyBayOpensOnChartsAndOffersItsTarget() {
         BenchModeSupport.OpenTarget target = new BenchModeSupport.OpenTarget("system", List::of);
-        CraftingBench bay = CraftingBench.openMode(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, BenchMode.STAR_CHARTS, item -> null, target,
-                bayListener);
+        CraftingBench.openMode(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, BenchMode.STAR_CHARTS, item -> null, target, bayListener);
 
         assertEquals(BenchMode.STAR_CHARTS, openedMode.get());
-        assertEquals(BenchMode.STAR_CHARTS, bay.mode());
         assertSame(target, benchListener.get().openTarget());
         chartStorageMock.verify(() -> StarChartStoragePanel.open(any(), any(), any(), any(), any()), times(1));
         itemStorageMock.verify(() -> ItemStoragePanel.openPicker(any(), any(), any(), any(), anyBoolean()), never());
@@ -76,10 +74,9 @@ class CraftingBenchModeTest {
 
     @Test
     void theCraftingBayOpensOnHullItemsWithoutCharts() {
-        CraftingBench bay = CraftingBench.open(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, item -> null, bayListener);
+        CraftingBench.open(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, item -> null, bayListener);
 
         assertEquals(BenchMode.HULL_ITEMS, openedMode.get());
-        assertEquals(BenchMode.HULL_ITEMS, bay.mode());
         assertNull(benchListener.get().openTarget());
         chartStorageMock.verify(() -> StarChartStoragePanel.open(any(), any(), any(), any(), any()), never());
     }
@@ -94,7 +91,7 @@ class CraftingBenchModeTest {
 
     @Test
     void aStarChartsBayWithoutATargetOffersNoWormhole() {
-        CraftingBench.openMode(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, BenchMode.STAR_CHARTS, item -> null, bayListener);
+        CraftingBench.openMode(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, BenchMode.STAR_CHARTS, item -> null, null, bayListener);
 
         assertNull(benchListener.get().openTarget());
     }

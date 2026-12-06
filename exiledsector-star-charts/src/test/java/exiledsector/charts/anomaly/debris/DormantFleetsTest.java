@@ -107,12 +107,12 @@ class DormantFleetsTest {
         assertTrue(memory.getBoolean(MemFlags.MEMORY_KEY_NO_REP_IMPACT));
         assertTrue(memory.getBoolean(MemFlags.MEMORY_KEY_IGNORE_PLAYER_COMMS));
         assertFalse(memory.contains(MemFlags.MEMORY_KEY_ALLOW_LONG_PURSUIT));
-        assertFalse(DormantFleets.isHidden(attacked));
+        assertFalse(hidden(attacked));
         verify(attacked).setAI(ai);
         verify(attacked).addAssignment(eq(FleetAssignment.ORBIT_AGGRESSIVE), any(SectorEntityToken.class), anyFloat());
         verify(system).createToken(100f, 200f);
         assertTrue(DormantFleets.isDormant(other));
-        assertTrue(DormantFleets.isHidden(other));
+        assertTrue(hidden(other));
         verify(other, never()).setAI(any());
         assertFalse(DormantFleets.wake(attacked));
     }
@@ -235,5 +235,9 @@ class DormantFleetsTest {
         assertFalse(first.pullInStations);
         assertFalse(first.impactsEnemyReputation);
         assertFalse(first.showWarningDialogWhenNotHostile);
+    }
+
+    private static boolean hidden(CampaignFleetAPI fleet) {
+        return fleet.getDetectedRangeMod().computeEffective(1f) == 0f;
     }
 }

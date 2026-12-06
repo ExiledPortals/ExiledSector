@@ -86,10 +86,6 @@ public final class SkillTreeSounds {
         play(EXOSHIP_WARP);
     }
 
-    static void resetForTests() {
-        lastNodeSoundNanos = Long.MIN_VALUE;
-    }
-
     private static void playNodeSound(String soundId) {
         long now = System.nanoTime();
         if (lastNodeSoundNanos != Long.MIN_VALUE && now - lastNodeSoundNanos < NODE_SOUND_GAP_NANOS) {

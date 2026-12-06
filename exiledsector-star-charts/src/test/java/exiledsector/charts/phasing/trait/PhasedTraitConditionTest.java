@@ -9,6 +9,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.loading.IndustrySpecAPI;
 import exiledsector.ProjectFiles;
 import exiledsector.charts.StarChartSettings;
+import exiledsector.testkit.TestLuna;
 import org.json.CDL;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
@@ -129,7 +130,10 @@ class PhasedTraitConditionTest {
     @Test
     void aTraitAppliesNothingWhileStarChartsAreSwitchedOff() {
         furnaceHeart.apply(MOD_ID);
-        StarChartSettings.setEnabledForTests(false);
+        try (TestLuna luna = new TestLuna()) {
+            luna.set(StarChartSettings.ENABLED_FIELD_ID, false);
+            StarChartSettings.reloadSettings();
+        }
 
         furnaceHeart.apply(MOD_ID);
 

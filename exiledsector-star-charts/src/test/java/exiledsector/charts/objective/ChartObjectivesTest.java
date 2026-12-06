@@ -16,7 +16,7 @@ import exiledsector.charts.ChartIds;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.charts.content.FakeChartContentEngine;
-import exiledsector.charts.loot.ChartDropRules;
+import exiledsector.charts.loot.TestChartDrops;
 import exiledsector.items.ItemData;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.loot.Loot;
@@ -227,7 +227,7 @@ class ChartObjectivesTest {
     @Test
     void theBossFallingInBattleDropsItsGuaranteedStarChartOnceAtTheRunTierOrAbove() throws Exception {
         StarChartFixtures.registerShipped();
-        ChartDropRules.register(new JSONArray().put(new JSONObject().put("source", "chart_boss").put("guaranteed", "1")
+        TestChartDrops.use(game.settings(), new JSONArray().put(new JSONObject().put("source", "chart_boss").put("guaranteed", "1")
                 .put("same_tier", "0").put("plus_1", "1")));
         openBossRun("flagship");
         CampaignFleetAPI boss = bossFleet("flagship", "escort");
@@ -244,7 +244,7 @@ class ChartObjectivesTest {
     @Test
     void aTwinnedBossDropsItsOwnGuaranteedStarChartOnceWhenItsFlagshipFallsEvenAfterTheObjectiveIsDone() throws Exception {
         StarChartFixtures.registerShipped();
-        ChartDropRules.register(new JSONArray().put(new JSONObject().put("source", "chart_boss").put("guaranteed", "1")
+        TestChartDrops.use(game.settings(), new JSONArray().put(new JSONObject().put("source", "chart_boss").put("guaranteed", "1")
                 .put("same_tier", "0").put("plus_1", "1")));
         ChartRun run = openBossRun("flagship");
         CampaignFleetAPI boss = bossFleet("flagship");

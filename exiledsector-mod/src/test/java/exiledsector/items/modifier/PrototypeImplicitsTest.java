@@ -1,9 +1,11 @@
 package exiledsector.items.modifier;
 
+import exiledsector.TestCsv;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemType;
 import exiledsector.items.hull.HullItem;
 import exiledsector.items.subroutine.SubroutineDefinitions;
@@ -31,11 +33,10 @@ class PrototypeImplicitsTest {
 
     @BeforeEach
     void loadRealData() throws Exception {
-        EffectAliases.register(csvRows(EffectAliases.dataPath()));
+        TestCsv.load("alias", EffectAliases.dataPath(), csvRows(EffectAliases.dataPath()), EffectAliases::load);
         ItemModifiers.register(csvRows(ItemModifiers.dataPath()));
-        ItemDefinitions.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
-        ItemImplicits.register(csvRows(ItemImplicits.dataPath()));
-        PrototypeImplicits.register(csvRows(PrototypeImplicits.dataPath()));
+        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
+        TestImplicits.load(csvRows(ItemImplicits.dataPath()), null, csvRows(PrototypeImplicits.dataPath()));
     }
 
     private static ItemData prototype(String baseId, long seed) {
@@ -82,7 +83,8 @@ class PrototypeImplicitsTest {
 
         assertEquals(added, PrototypeImplicits.prototypeImplicit(ItemData.parse(saved.encode()).preview()));
 
-        ItemImplicits.register(new JSONArray().put(new JSONObject().put("section", "shield_generator").put("implicits", "HULL_PERCENT:50:60")));
+        TestImplicits.load(new JSONArray().put(new JSONObject().put("section", "shield_generator").put("implicits", "HULL_PERCENT:50:60")), null,
+                csvRows(PrototypeImplicits.dataPath()));
         assertEquals(List.of(added), ItemData.parse(saved.encode()).preview().implicits());
     }
 
@@ -109,10 +111,11 @@ class PrototypeImplicitsTest {
 
     @Test
     void aBaseOrImplicitListedTwiceIsSkipped() throws Exception {
-        PrototypeImplicits.register(new JSONArray()
+        TestCsv.load(PrototypeImplicits.BASE_COLUMN, PrototypeImplicits.dataPath(), new JSONArray()
                 .put(new JSONObject().put("base", "armor_plate").put("implicits", "@KINETIC_DAMAGE_PERCENT_PROTOTYPE_IMPLICIT"))
                 .put(new JSONObject().put("base", "armor_plate").put("implicits", "@ENERGY_DAMAGE_PERCENT_PROTOTYPE_IMPLICIT"))
-                .put(new JSONObject().put("base", EMITTER).put("implicits", "@KINETIC_DAMAGE_PERCENT_PROTOTYPE_IMPLICIT")));
+                .put(new JSONObject().put("base", EMITTER).put("implicits", "@KINETIC_DAMAGE_PERCENT_PROTOTYPE_IMPLICIT")),
+                PrototypeImplicits::load);
 
         assertEquals(List.of("armor_plate"), PrototypeImplicits.bases());
         assertTrue(PrototypeImplicits.isPrototypeImplicit("KINETIC_DAMAGE_PERCENT_PROTOTYPE_IMPLICIT"));

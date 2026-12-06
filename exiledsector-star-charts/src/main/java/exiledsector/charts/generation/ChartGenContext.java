@@ -49,7 +49,6 @@ public final class ChartGenContext {
 
     private final List<AppliedEffect> chartLines;
     private final List<AppliedEffect> addedLines;
-    private final float modifierEffectPercent;
     private final List<AppliedEffect> applied;
     private final int quantity;
     private final String factionId;
@@ -91,7 +90,7 @@ public final class ChartGenContext {
     private ChartGenContext(List<AppliedEffect> chartLines, List<AppliedEffect> addedLines, int quantity, String factionId) {
         this.chartLines = List.copyOf(chartLines);
         this.addedLines = List.copyOf(addedLines);
-        this.modifierEffectPercent = totalOf(ChartModifier.CHART_MODIFIER_EFFECT_PERCENT, this.addedLines);
+        float modifierEffectPercent = totalOf(ChartModifier.CHART_MODIFIER_EFFECT_PERCENT, this.addedLines);
         this.applied = scaledPlusAdded(this.chartLines, multiplier(modifierEffectPercent), this.addedLines);
         this.quantity = Math.max(0, quantity);
         this.factionId = factionId;
@@ -175,18 +174,6 @@ public final class ChartGenContext {
     private static void reportUnresolved(Item chart, ChartModifier effect) {
         UNRESOLVED_ROLLS.report(chart.definitionId() + "/" + effect.name(), "[ExiledSector] Star Chart " + chart.definitionId() + " has a "
                 + effect.name() + " roll whose modifier is no longer defined; the roll is ignored", null);
-    }
-
-    public List<AppliedEffect> applied() {
-        return applied;
-    }
-
-    public float modifierEffectPercent() {
-        return modifierEffectPercent;
-    }
-
-    public int quantity() {
-        return quantity;
     }
 
     public String factionId() {
@@ -548,22 +535,6 @@ public final class ChartGenContext {
         return extraFleets;
     }
 
-    public int officerLevelBonus() {
-        return officerLevelBonus;
-    }
-
-    public int extraOfficers() {
-        return extraOfficers;
-    }
-
-    public float fleetQualityPercent() {
-        return fleetQualityPercent;
-    }
-
-    public float bossSizePercent() {
-        return bossSizePercent;
-    }
-
     private float qualityQuantityPercent() {
         return quantity * QUANTITY_PERCENT_PER_QUALITY;
     }
@@ -635,12 +606,6 @@ public final class ChartGenContext {
 
     public float sensorRangeMult() {
         return Math.max(MIN_SENSOR_RANGE_MULT, Math.min(MAX_SENSOR_RANGE_MULT, 1f + sensorRangePercent / PERCENT));
-    }
-
-    void afterGeneration(ChartGenerated generated) {
-        for (AppliedEffect effect : applied) {
-            effect.effect().afterGeneration(generated, effect.value());
-        }
     }
 
     public String describe() {

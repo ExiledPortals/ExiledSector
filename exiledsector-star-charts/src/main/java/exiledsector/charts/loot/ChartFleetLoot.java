@@ -41,14 +41,6 @@ public final class ChartFleetLoot {
             anomalies = anomalies == null ? List.of() : List.copyOf(anomalies);
             itemQuantityMult = itemQuantityMult > 0f ? itemQuantityMult : 1f;
         }
-
-        public Battle(float deploymentPoints, float difficultyMultiplier, List<LootShaper> anomalies) {
-            this(deploymentPoints, difficultyMultiplier, anomalies, 1f);
-        }
-
-        static Battle of(float deploymentPoints) {
-            return new Battle(deploymentPoints, 1f, List.of());
-        }
     }
 
     public static Loot roll(SectorAPI sector, CampaignFleetAPI fleet, float defeatedDeploymentPoints, Battle battle, Random random) {

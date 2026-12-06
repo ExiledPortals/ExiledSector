@@ -4,7 +4,6 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
-import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.DamageTakenCaps;
 import exiledsector.skills.DiminishedStat;
@@ -50,7 +49,7 @@ import java.util.Set;
 
 public final class ShipStatSheets {
 
-    public record Input(MutableShipStatsAPI stats, ShipHullSpecAPI hullSpec, FleetMemberAPI member, ShipSkillData skillData,
+    public record Input(MutableShipStatsAPI stats, ShipHullSpecAPI hullSpec, ShipSkillData skillData,
                         ResolvedTree resolvedTree, ShipOpBudget budget, Detail detail) {
     }
 
@@ -69,7 +68,7 @@ public final class ShipStatSheets {
 
     private ShipStatSheets(Input input) {
         this.input = input;
-        this.context = new StatRows.Context(input.stats(), input.hullSpec(), input.member());
+        this.context = new StatRows.Context(input.stats(), input.hullSpec());
         this.sources = new StatSources(input.resolvedTree(), input.skillData());
         this.totals = input.resolvedTree() == null ? null : input.resolvedTree().totals();
         this.appliedEffects = appliedEffectsInOrder();

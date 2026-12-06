@@ -1,5 +1,6 @@
 package exiledsector.skills.skilleffect;
 
+import exiledsector.TestCsv;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,10 @@ class EffectAliasesTest {
         return new JSONObject().put("alias", alias).put("effect", effect);
     }
 
+    private static void load(JSONArray rows) {
+        TestCsv.load("alias", EffectAliases.dataPath(), rows, EffectAliases::load);
+    }
+
     @Test
     void everyShippedAliasNamesAnEffectThatExists() throws IOException {
         List<String> lines = Files.readAllLines(Path.of("data/config/exiledSector/effect_aliases.csv"), StandardCharsets.UTF_8);
@@ -36,14 +41,14 @@ class EffectAliasesTest {
 
     @Test
     void anAliasResolvesToItsCurrentEffect() throws Exception {
-        EffectAliases.register(new JSONArray().put(row("OLD_HULL_MULT", "HULL_MULT")));
+        load(new JSONArray().put(row("OLD_HULL_MULT", "HULL_MULT")));
 
         assertSame(SkillEffect.byName("HULL_MULT"), SkillEffect.byName("OLD_HULL_MULT"));
     }
 
     @Test
     void anAliasToANameThatIsNotAnEffectIsSkipped() throws Exception {
-        EffectAliases.register(new JSONArray().put(row("OLD_THING", "NOT_AN_EFFECT")));
+        load(new JSONArray().put(row("OLD_THING", "NOT_AN_EFFECT")));
 
         assertNull(EffectAliases.currentName("OLD_THING"));
         assertThrows(IllegalArgumentException.class, () -> SkillEffect.byName("OLD_THING"));
@@ -51,7 +56,7 @@ class EffectAliasesTest {
 
     @Test
     void anAliasThatIsStillAnEffectOfItsOwnIsSkipped() throws Exception {
-        EffectAliases.register(new JSONArray().put(row("ARMOR_PERCENT", "HULL_MULT")));
+        load(new JSONArray().put(row("ARMOR_PERCENT", "HULL_MULT")));
 
         assertEquals("ARMOR_PERCENT", SkillEffect.byName("ARMOR_PERCENT").name());
         assertNull(EffectAliases.currentName("ARMOR_PERCENT"));
@@ -59,8 +64,8 @@ class EffectAliasesTest {
 
     @Test
     void blankRowsAndAMissingFileLeaveNoAliases() throws Exception {
-        assertDoesNotThrow(() -> EffectAliases.register(null));
-        EffectAliases.register(new JSONArray().put(row("", "HULL_MULT")).put(row("OLD", "")));
+        assertDoesNotThrow(() -> load(null));
+        load(new JSONArray().put(row("", "HULL_MULT")).put(row("OLD", "")));
 
         assertNull(EffectAliases.currentName(""));
         assertNull(EffectAliases.currentName("OLD"));

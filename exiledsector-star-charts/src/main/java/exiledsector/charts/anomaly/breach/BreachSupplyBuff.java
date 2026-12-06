@@ -38,8 +38,4 @@ public class BreachSupplyBuff implements Buff {
     public void advance(float days) {
         daysLeft -= days;
     }
-
-    float percent() {
-        return percent;
-    }
 }

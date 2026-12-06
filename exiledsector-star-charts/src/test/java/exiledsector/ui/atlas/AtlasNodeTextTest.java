@@ -13,14 +13,14 @@ import exiledsector.charts.atlas.AtlasAnomalyRecord;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasLine;
 import exiledsector.charts.content.ChartFactions;
-import exiledsector.charts.atlas.AtlasData;
+import exiledsector.charts.atlas.TestAtlasData;
 import exiledsector.charts.atlas.AtlasDevTools;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasRegion;
 import exiledsector.charts.atlas.AtlasRules;
 import exiledsector.charts.atlas.AtlasSpecial;
 import exiledsector.charts.atlas.AtlasState;
-import exiledsector.charts.atlas.AtlasUnlocks;
+import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.TestBorders;
 import exiledsector.charts.atlas.TestBorders.Border;
 import exiledsector.charts.officer.OfficerText;
@@ -44,7 +44,7 @@ class AtlasNodeTextTest {
         List<AtlasSpecial> specials = List.of(
                 new AtlasSpecial("bastion", AtlasSpecial.Kind.BASTION, AtlasSpecial.Placement.FIXED, 0f, 1f, 0f, 3, 25f, "", "", ""));
         AtlasRules rules = TestAtlasRules.over(regions).specials(specials).build();
-        return new AtlasGenerator(SEED, rules, AtlasUnlocks.NONE, state);
+        return new AtlasGenerator(SEED, rules, TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
     }
 
     @Test
@@ -68,8 +68,8 @@ class AtlasNodeTextTest {
 
     @Test
     void aSkirmishSystemNamesBothOfficersAndOffersNoSideToJoin() {
-        ChartTables.useAnomalies(List.of(FactionSkirmish.INSTANCE),
-                List.of(new ChartAnomalies.Definition(FactionSkirmish.ANOMALY_ID, 1f, 1, 15, "", "", true, Set.of(), false)));
+        ChartTables.useAnomalies(List.of(new ChartAnomalies.Definition(FactionSkirmish.ANOMALY_ID, 1f, 1, 15, "", "", true, Set.of(), false,
+                List.of(), Set.of(), 0f)));
         AtlasState state = new AtlasState(TestBorders.SEED);
         AtlasGenerator generator = TestBorders.generator(state);
         Border border = TestBorders.border(generator, state, "tritachyon", "hegemony");
@@ -98,7 +98,7 @@ class AtlasNodeTextTest {
     @Test
     void aRelayStageSystemShowsItsStageAndItsLines() throws Exception {
         ChartTables.loadAnomalies();
-        AtlasData.registerNodeEffects(new JSONArray().put(new JSONObject().put("id", RelayStages.STAGE_EFFECTS_ID)
+        TestAtlasData.loadNodeEffects(new JSONArray().put(new JSONObject().put("id", RelayStages.STAGE_EFFECTS_ID)
                 .put("effects", "CHART_FLEET_SIZE_PERCENT:20; CHART_QUANTITY_PERCENT:25")));
         AtlasState state = new AtlasState(SEED);
         AtlasGenerator generator = generator(state);

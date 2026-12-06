@@ -48,13 +48,6 @@ public class PhantomHullModRefitHider implements CharacterStatsRefreshListener {
         sector.addTransientScript(pendingHide);
     }
 
-    static void resetForTests() {
-        GUARD.reset();
-        pendingHide = null;
-        SkillTreeChipClickTarget.resetForTests();
-        RefitButtonColumn.resetForTests();
-    }
-
     private static void hideInRefitScreen(CampaignUIAPI campaignUI) {
         if (GUARD.failed()) return;
         try {

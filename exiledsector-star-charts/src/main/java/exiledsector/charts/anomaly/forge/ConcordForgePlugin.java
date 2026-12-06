@@ -30,10 +30,6 @@ public class ConcordForgePlugin extends BaseCustomEntityPlugin {
         silenced = true;
     }
 
-    boolean silenced() {
-        return silenced;
-    }
-
     float brightness() {
         if (brightness < 0f) {
             brightness = silenced ? 0f : 1f;

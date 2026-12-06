@@ -227,7 +227,7 @@ class ExiledSectorSettingsTest {
 
     @Test
     void everySettingsTextComesFromTheCatalogue() {
-        I18n.install(RealCatalogue.of(PseudoLocale.LOCALE));
+        I18n.install(RealCatalogue.of(PseudoLocale.LOCALE), RealCatalogue.of(PseudoLocale.LOCALE));
         registeredTexts.clear();
         ExiledSectorSettings.registerLanguage();
         ExiledSectorSettings.register(ExiledSectorModPlugin.DOMAINS);

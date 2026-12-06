@@ -35,8 +35,8 @@ class ScarChallengePickTest {
 
     @Test
     void aCappedScarIsNeverPicked() {
-        List<ScarRow> rows = List.of(ScarFixtures.row("overloaded", ScarDetector.OVERLOADS, 1f, "flux"),
-                ScarFixtures.row("flux_pinned", ScarDetector.HIGH_FLUX_SECONDS, 20f, "flux"), ScarFixtures.fallback());
+        List<ScarRow> rows = List.of(ScarFixtures.row("overloaded", ScarDetector.OVERLOADS, 1f),
+                ScarFixtures.row("flux_pinned", ScarDetector.HIGH_FLUX_SECONDS, 20f), ScarFixtures.fallback());
         Map<String, Integer> capped = Map.of("overloaded", ScarTable.STACK_CAP);
         Random random = new Random(3L);
         for (int roll = 0; roll < 20; roll++) {
@@ -46,7 +46,7 @@ class ScarChallengePickTest {
 
     @Test
     void withNoEligibleScarOrNoFlagshipItTakesTheFallback() {
-        List<ScarRow> rows = List.of(ScarFixtures.row("overloaded", ScarDetector.OVERLOADS, 1f, "flux"), ScarFixtures.fallback());
+        List<ScarRow> rows = List.of(ScarFixtures.row("overloaded", ScarDetector.OVERLOADS, 1f), ScarFixtures.fallback());
         assertEquals(ScarTable.FALLBACK_SCAR_ID, ScarChallengePick.pick(rows, Map.of("overloaded", ScarTable.STACK_CAP),
                 ScarFixtures.SHIELDED_WARSHIP, new Random(1L)));
         assertEquals(ScarTable.FALLBACK_SCAR_ID, ScarChallengePick.pick(Map.of(), null, new Random(1L)));

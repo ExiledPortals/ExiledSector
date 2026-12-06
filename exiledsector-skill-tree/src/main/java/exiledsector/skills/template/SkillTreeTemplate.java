@@ -19,19 +19,6 @@ public record SkillTreeTemplate(String id, String name, String rootNodeId, HullS
         integrationMarks = marksOnSteps(integrationMarks, steps);
     }
 
-    public SkillTreeTemplate(String id, String name, String rootNodeId, HullSize hullSize, List<TemplateStep> steps) {
-        this(id, name, rootNodeId, hullSize, steps, Map.of());
-    }
-
-    public SkillTreeTemplate(String id, String name, String rootNodeId, HullSize hullSize, List<TemplateStep> steps,
-                             Map<String, String> anchorsBySocket) {
-        this(id, name, rootNodeId, hullSize, steps, anchorsBySocket, Set.of());
-    }
-
-    public boolean marksForIntegration(String nodeId) {
-        return integrationMarks.contains(nodeId);
-    }
-
     private static Set<String> marksOnSteps(Set<String> integrationMarks, List<TemplateStep> steps) {
         if (integrationMarks == null || integrationMarks.isEmpty()) {
             return Set.of();

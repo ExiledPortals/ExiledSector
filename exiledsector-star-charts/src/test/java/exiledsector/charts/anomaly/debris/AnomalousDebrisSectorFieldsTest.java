@@ -15,6 +15,7 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.SectorAnomalyHost;
 import exiledsector.charts.anomaly.SectorHostSystems;
+import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.charts.anomaly.excavation.ExcavationSites;
 import exiledsector.charts.anomaly.sector.SectorAnomalies;
 import exiledsector.charts.anomaly.sector.SectorSystems;
@@ -69,7 +70,10 @@ class AnomalousDebrisSectorFieldsTest {
                 .put("scopes", "hull_item").put("lines", "HULL_PERCENT:15:15").put("name", "Revenant")));
         Engrams.register(new JSONArray().put(new JSONObject().put("id", ENGRAM).put("name", "Engram")
                 .put("modifier", "HULL_PERCENT_ANOMALOUS_DEBRIS").put("item_types", "hull_item").put("min_tier", "1").put("weight", "1")));
-        SectorAnomalies.enableAllForTests();
+        for (String anomalyId : List.of(ExcavationSites.ANOMALY_ID, AnomalousDebris.ANOMALY_ID, SpatialBreach.ANOMALY_ID)) {
+            game.luna().set(SectorAnomalies.byId(anomalyId).settingFieldId(), true);
+        }
+        SectorAnomalies.reloadSettings();
     }
 
     private static CampaignFleetAPI taggedFleet(String fleetId) {
@@ -172,12 +176,16 @@ class AnomalousDebrisSectorFieldsTest {
         DormantFleets.markCorrupted(fleet, 1);
 
         assertTrue(memory.getBoolean(MemFlags.MEMORY_KEY_MAKE_HOSTILE));
-        assertFalse(DormantFleets.isHidden(fleet));
+        assertFalse(hidden(fleet));
         verify(fleet).setAI(ai);
         verify(fleet).addAssignment(eq(FleetAssignment.ORBIT_AGGRESSIVE), any(SectorEntityToken.class), anyFloat());
-        Loot loot = ChartFleetLoot.roll(game.sector(), fleet, 40f, new ChartFleetLoot.Battle(40f, 1f, List.of()), new Random(1L));
+        Loot loot = ChartFleetLoot.roll(game.sector(), fleet, 40f, new ChartFleetLoot.Battle(40f, 1f, List.of(), 1f), new Random(1L));
         assertEquals(Map.of(ENGRAM, 1), loot.materials());
         assertTrue(loot.items().isEmpty());
-        assertEquals(Loot.NONE, ChartFleetLoot.roll(game.sector(), fleet, 40f, new ChartFleetLoot.Battle(40f, 1f, List.of()), new Random(1L)));
+        assertEquals(Loot.NONE, ChartFleetLoot.roll(game.sector(), fleet, 40f, new ChartFleetLoot.Battle(40f, 1f, List.of(), 1f), new Random(1L)));
+    }
+
+    private static boolean hidden(CampaignFleetAPI fleet) {
+        return fleet.getDetectedRangeMod().computeEffective(1f) == 0f;
     }
 }

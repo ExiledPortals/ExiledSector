@@ -50,8 +50,7 @@ public final class HullPatternPanel extends HoloPanel {
 
     public enum FollowerStatus {CLONED, OWN, NEEDS_UNLOCK, NOTHING}
 
-    public record SocketEntry(ShipSection section, SocketStatus status, String itemName, Color itemColor, boolean selected,
-                              HullPatternRules.SelectBlock block) {
+    public record SocketEntry(ShipSection section, SocketStatus status, String itemName, boolean selected, HullPatternRules.SelectBlock block) {
     }
 
     public record ShipEntry(String shipId, String shipName, FleetMemberAPI member, boolean away, boolean linked, HullPatternRules.LinkBlock block) {

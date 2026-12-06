@@ -45,10 +45,6 @@ final class ActiveInhibitors {
         return Toggle.ON;
     }
 
-    boolean contains(CraftingInhibitor inhibitor) {
-        return active.contains(inhibitor);
-    }
-
     boolean isEmpty() {
         return active.isEmpty();
     }

@@ -55,10 +55,6 @@ public final class HoloTransition {
         return !opening && openProgress <= 0f;
     }
 
-    public float progress() {
-        return openProgress;
-    }
-
     public float contentAlpha() {
         return easeOut(phase(CONTENT_PHASE_START, 1f));
     }

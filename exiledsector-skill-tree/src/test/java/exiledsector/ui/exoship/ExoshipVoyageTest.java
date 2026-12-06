@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -19,6 +20,8 @@ class ExoshipVoyageTest {
 
     private static final class RecordedEvents implements ExoshipVoyage.Events {
         final List<String> names = new ArrayList<>();
+        boolean launchedAtChargeUp = true;
+        ExoshipVoyage voyage;
         float departedX;
         float departedY;
         float arrivedX;
@@ -27,6 +30,7 @@ class ExoshipVoyageTest {
         @Override
         public void chargingUp(float shipX, float shipY) {
             names.add("chargingUp");
+            launchedAtChargeUp = voyage != null && voyage.escortsLaunched();
         }
 
         @Override
@@ -42,20 +46,43 @@ class ExoshipVoyageTest {
             arrivedX = shipX;
             arrivedY = shipY;
         }
+
+        int count(String name) {
+            return (int) names.stream().filter(name::equals).count();
+        }
     }
 
-    private static float distanceToAnchor(ExoshipVoyage voyage) {
-        ExoshipVoyage.Anchor anchor = voyage.currentAnchor();
+    private static ExoshipVoyage.Anchor nearestAnchor(List<ExoshipVoyage.Anchor> anchors, ExoshipVoyage voyage) {
+        ExoshipVoyage.Anchor nearest = anchors.get(0);
+        for (ExoshipVoyage.Anchor anchor : anchors) {
+            if (distanceTo(anchor, voyage) < distanceTo(nearest, voyage)) {
+                nearest = anchor;
+            }
+        }
+        return nearest;
+    }
+
+    private static float distanceTo(ExoshipVoyage.Anchor anchor, ExoshipVoyage voyage) {
         return (float) Math.hypot(voyage.shipX() - anchor.x(), voyage.shipY() - anchor.y());
     }
 
-    private static void runUntil(ExoshipVoyage voyage, ExoshipVoyage.Phase phase, float maxSeconds) {
+    private static float distanceToAnchor(List<ExoshipVoyage.Anchor> anchors, ExoshipVoyage voyage) {
+        return distanceTo(nearestAnchor(anchors, voyage), voyage);
+    }
+
+    private static void runUntil(ExoshipVoyage voyage, BooleanSupplier condition, float maxSeconds) {
         for (float elapsed = 0f; elapsed < maxSeconds; elapsed += FRAME) {
             voyage.advance(FRAME);
-            if (voyage.phase() == phase) {
+            if (condition.getAsBoolean()) {
                 return;
             }
         }
+    }
+
+    private static void flyOneJump(ExoshipVoyage voyage, RecordedEvents events) {
+        int arrivals = events.count("arrived");
+        runUntil(voyage, () -> events.count("arrived") > arrivals, ExoshipVoyage.JUMP_INTERVAL_SECONDS + 10f);
+        runUntil(voyage, () -> voyage.speedLevel() == 0f, 10f);
     }
 
     @Test
@@ -63,8 +90,9 @@ class ExoshipVoyageTest {
         ExoshipVoyage voyage = new ExoshipVoyage(FAR_APART, new Random(1), new RecordedEvents());
 
         assertTrue(voyage.hasRoute());
-        assertEquals(ExoshipVoyage.Phase.ORBITING, voyage.phase());
-        assertEquals(ExoshipVoyage.ORBIT_RADIUS, distanceToAnchor(voyage), 0.01f);
+        assertTrue(voyage.escortsLaunched());
+        assertEquals(0f, voyage.speedLevel());
+        assertEquals(ExoshipVoyage.ORBIT_RADIUS, distanceToAnchor(FAR_APART, voyage), 0.01f);
         assertTrue(voyage.isVisible());
     }
 
@@ -72,25 +100,27 @@ class ExoshipVoyageTest {
     void withinThirtySecondsTheShipTurnsBurnsWarpsAndSettlesIntoOrbitAroundAnotherNotable() {
         RecordedEvents events = new RecordedEvents();
         ExoshipVoyage voyage = new ExoshipVoyage(FAR_APART, new Random(2), events);
-        ExoshipVoyage.Anchor start = voyage.currentAnchor();
+        ExoshipVoyage.Anchor start = nearestAnchor(FAR_APART, voyage);
 
-        runUntil(voyage, ExoshipVoyage.Phase.TURNING, ExoshipVoyage.JUMP_INTERVAL_SECONDS + 1f);
-        assertEquals(ExoshipVoyage.Phase.TURNING, voyage.phase());
-        runUntil(voyage, ExoshipVoyage.Phase.ORBITING, 20f);
+        runUntil(voyage, () -> !voyage.escortsLaunched(), ExoshipVoyage.JUMP_INTERVAL_SECONDS + 1f);
+        assertFalse(voyage.escortsLaunched());
+        assertTrue(events.names.isEmpty());
+        runUntil(voyage, () -> events.count("arrived") > 0 && voyage.speedLevel() == 0f, 20f);
 
         assertEquals(List.of("chargingUp", "departed", "arrived"), events.names);
-        assertNotEquals(start, voyage.currentAnchor());
-        assertEquals(ExoshipVoyage.ORBIT_RADIUS, distanceToAnchor(voyage), 1f);
+        assertNotEquals(start, nearestAnchor(FAR_APART, voyage));
+        assertEquals(ExoshipVoyage.ORBIT_RADIUS, distanceToAnchor(FAR_APART, voyage), 1f);
     }
 
     @Test
     void theShipIsOnlyHiddenWhileWarping() {
-        ExoshipVoyage voyage = new ExoshipVoyage(FAR_APART, new Random(3), new RecordedEvents());
+        RecordedEvents events = new RecordedEvents();
+        ExoshipVoyage voyage = new ExoshipVoyage(FAR_APART, new Random(3), events);
 
-        runUntil(voyage, ExoshipVoyage.Phase.WARPING, ExoshipVoyage.JUMP_INTERVAL_SECONDS + 10f);
+        runUntil(voyage, () -> events.count("departed") > 0, ExoshipVoyage.JUMP_INTERVAL_SECONDS + 10f);
         assertFalse(voyage.isVisible());
         assertEquals(1f, voyage.warpLevel());
-        runUntil(voyage, ExoshipVoyage.Phase.ARRIVING, 5f);
+        runUntil(voyage, () -> events.count("arrived") > 0, 5f);
         assertTrue(voyage.isVisible());
     }
 
@@ -98,25 +128,27 @@ class ExoshipVoyageTest {
     void escortsAreAllAboardWhenTheShipWarpsAndFlyOutAgainAfterItArrives() {
         RecordedEvents events = new RecordedEvents();
         ExoshipVoyage voyage = new ExoshipVoyage(FAR_APART, new Random(5), events);
+        events.voyage = voyage;
         ExoshipEscorts escorts = new ExoshipEscorts();
         float launchLevelAtDeparture = -1f;
         float launchLevelAtArrival = -1f;
         float settleSeconds = ExoshipEscorts.DEPART_GAP_SECONDS * (ExoshipEscorts.MAX_ESCORTS - 1)
                 + ExoshipEscorts.departSeconds(null);
-        boolean launchedWhileLiningUp = false;
+        boolean recalled = false;
+        boolean relaunchedBeforeArrival = false;
         for (float elapsed = 0f; elapsed < ExoshipVoyage.JUMP_INTERVAL_SECONDS * 2f; elapsed += FRAME) {
             int eventsBefore = events.names.size();
             voyage.advance(FRAME);
             escorts.advance(FRAME, voyage.escortsLaunched());
-            launchedWhileLiningUp |= voyage.escortsLaunched()
-                    && (voyage.phase() == ExoshipVoyage.Phase.TURNING || voyage.phase() == ExoshipVoyage.Phase.BURNING);
+            recalled |= !voyage.escortsLaunched();
+            relaunchedBeforeArrival |= recalled && voyage.escortsLaunched() && events.count("arrived") == 0;
             if (events.names.size() > eventsBefore && events.names.get(events.names.size() - 1).equals("departed")) {
                 launchLevelAtDeparture = highestEscortLevel(escorts);
             }
             if (events.names.size() > eventsBefore && events.names.get(events.names.size() - 1).equals("arrived")) {
                 launchLevelAtArrival = highestEscortLevel(escorts);
             }
-            if (launchLevelAtArrival >= 0f && voyage.phase() == ExoshipVoyage.Phase.ORBITING) {
+            if (launchLevelAtArrival >= 0f && voyage.speedLevel() == 0f) {
                 break;
             }
         }
@@ -127,7 +159,8 @@ class ExoshipVoyageTest {
 
         assertEquals(0f, launchLevelAtDeparture);
         assertEquals(0f, launchLevelAtArrival);
-        assertFalse(launchedWhileLiningUp);
+        assertFalse(events.launchedAtChargeUp);
+        assertFalse(relaunchedBeforeArrival);
         for (int escortIndex = 0; escortIndex < ExoshipEscorts.MAX_ESCORTS; escortIndex++) {
             assertEquals(1f, escorts.escortLevel(escortIndex));
         }
@@ -149,11 +182,11 @@ class ExoshipVoyageTest {
         float topSpeed = ExoshipVoyage.ORBIT_SPEED + ExoshipVoyage.BURN_ACCELERATION * ExoshipVoyage.BURN_SECONDS
                 + 2f * ExoshipVoyage.APPROACH_DISTANCE / ExoshipVoyage.ARRIVAL_SECONDS;
         for (float elapsed = 0f; elapsed < 80f; elapsed += FRAME) {
-            ExoshipVoyage.Phase before = voyage.phase();
+            boolean visibleBefore = voyage.isVisible();
             voyage.advance(FRAME);
-            boolean warpInvolved = before == ExoshipVoyage.Phase.WARPING || voyage.phase() == ExoshipVoyage.Phase.WARPING;
+            boolean warpInvolved = !visibleBefore || !voyage.isVisible();
             float step = (float) Math.hypot(voyage.shipX() - previousX, voyage.shipY() - previousY);
-            assertTrue(warpInvolved || step <= topSpeed * FRAME * 1.05f, "jumped " + step + " in " + before);
+            assertTrue(warpInvolved || step <= topSpeed * FRAME * 1.05f, "jumped " + step + " after " + elapsed + " seconds");
             previousX = voyage.shipX();
             previousY = voyage.shipY();
         }
@@ -164,7 +197,7 @@ class ExoshipVoyageTest {
         RecordedEvents events = new RecordedEvents();
         ExoshipVoyage voyage = new ExoshipVoyage(FAR_APART, new Random(5), events);
 
-        runUntil(voyage, ExoshipVoyage.Phase.ARRIVING, ExoshipVoyage.JUMP_INTERVAL_SECONDS + 10f);
+        runUntil(voyage, () -> events.count("arrived") > 0, ExoshipVoyage.JUMP_INTERVAL_SECONDS + 10f);
 
         float warpDistance = (float) Math.hypot(events.arrivedX - events.departedX, events.arrivedY - events.departedY);
         assertTrue(warpDistance > ExoshipVoyage.MIN_JUMP_DISTANCE - ExoshipVoyage.APPROACH_DISTANCE * 3f, "warped " + warpDistance);
@@ -175,11 +208,11 @@ class ExoshipVoyageTest {
         List<ExoshipVoyage.Anchor> anchors = List.of(new ExoshipVoyage.Anchor(0f, 0f, false), new ExoshipVoyage.Anchor(300f, 0f, false),
                 new ExoshipVoyage.Anchor(9000f, 0f, false));
         for (int seed = 0; seed < 20; seed++) {
-            ExoshipVoyage voyage = new ExoshipVoyage(anchors, new Random(seed), new RecordedEvents());
-            ExoshipVoyage.Anchor start = voyage.currentAnchor();
-            runUntil(voyage, ExoshipVoyage.Phase.ARRIVING, ExoshipVoyage.JUMP_INTERVAL_SECONDS + 10f);
-            runUntil(voyage, ExoshipVoyage.Phase.ORBITING, 10f);
-            ExoshipVoyage.Anchor end = voyage.currentAnchor();
+            RecordedEvents events = new RecordedEvents();
+            ExoshipVoyage voyage = new ExoshipVoyage(anchors, new Random(seed), events);
+            ExoshipVoyage.Anchor start = nearestAnchor(anchors, voyage);
+            flyOneJump(voyage, events);
+            ExoshipVoyage.Anchor end = nearestAnchor(anchors, voyage);
             float jump = (float) Math.hypot(end.x() - start.x(), end.y() - start.y());
             assertTrue(jump >= ExoshipVoyage.MIN_JUMP_DISTANCE, "seed " + seed + " jumped only " + jump);
         }
@@ -190,12 +223,12 @@ class ExoshipVoyageTest {
         List<ExoshipVoyage.Anchor> anchors = List.of(new ExoshipVoyage.Anchor(0f, 0f, true), new ExoshipVoyage.Anchor(3000f, 0f, true),
                 new ExoshipVoyage.Anchor(9000f, 0f, false), new ExoshipVoyage.Anchor(0f, 9000f, false));
         for (int seed = 0; seed < 20; seed++) {
-            ExoshipVoyage voyage = new ExoshipVoyage(anchors, new Random(seed), new RecordedEvents());
+            RecordedEvents events = new RecordedEvents();
+            ExoshipVoyage voyage = new ExoshipVoyage(anchors, new Random(seed), events);
             for (int jump = 0; jump < 4; jump++) {
-                boolean startedAtCore = voyage.currentAnchor().core();
-                runUntil(voyage, ExoshipVoyage.Phase.ARRIVING, ExoshipVoyage.JUMP_INTERVAL_SECONDS + 10f);
-                runUntil(voyage, ExoshipVoyage.Phase.ORBITING, 10f);
-                assertNotEquals(startedAtCore, voyage.currentAnchor().core(), "seed " + seed + " jump " + jump);
+                boolean startedAtCore = nearestAnchor(anchors, voyage).core();
+                flyOneJump(voyage, events);
+                assertNotEquals(startedAtCore, nearestAnchor(anchors, voyage).core(), "seed " + seed + " jump " + jump);
             }
         }
     }
@@ -203,13 +236,15 @@ class ExoshipVoyageTest {
     @Test
     void aLoneNotableKeepsTheShipInOrbitForever() {
         RecordedEvents events = new RecordedEvents();
-        ExoshipVoyage voyage = new ExoshipVoyage(List.of(new ExoshipVoyage.Anchor(50f, 50f, false)), new Random(6), events);
+        List<ExoshipVoyage.Anchor> lone = List.of(new ExoshipVoyage.Anchor(50f, 50f, false));
+        ExoshipVoyage voyage = new ExoshipVoyage(lone, new Random(6), events);
 
         for (int frame = 0; frame < 60 * 90; frame++) {
             voyage.advance(FRAME);
         }
 
-        assertEquals(ExoshipVoyage.Phase.ORBITING, voyage.phase());
+        assertTrue(voyage.escortsLaunched());
+        assertEquals(ExoshipVoyage.ORBIT_RADIUS, distanceToAnchor(lone, voyage), 0.01f);
         assertTrue(events.names.isEmpty());
     }
 

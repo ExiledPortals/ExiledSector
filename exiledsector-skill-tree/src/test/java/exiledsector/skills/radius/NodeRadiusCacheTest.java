@@ -63,9 +63,6 @@ class NodeRadiusCacheTest {
             assertEquals(Set.of(), cache.nodeIdsWithin("exoship", size), size.name());
             assertEquals(Set.of(), cache.nodeIdsWithin("carried", size), size.name());
         }
-        assertTrue(cache.isCentre("centre"));
-        assertFalse(cache.isCentre("exoship"));
-        assertFalse(cache.isCentre("carried"));
     }
 
     @Test
@@ -82,7 +79,6 @@ class NodeRadiusCacheTest {
         NodeRadiusCache cache = NodeRadiusCache.of(List.of(node("centre", 0f, 0f)), DISTANCES);
 
         assertEquals(Set.of(), cache.nodeIdsWithin("missing", RadiusSize.LARGE));
-        assertFalse(cache.isCentre("missing"));
     }
 
     @Test

@@ -67,10 +67,6 @@ public final class NodeEligibility {
             return logistics == null ? this : withLogistics(logistics.withChangesAllowed(allowed));
         }
 
-        public static Context of(ShipSkillData data, ShipFacts shipFacts, Predicate<SkillType> locked) {
-            return of(data, shipFacts, locked, null);
-        }
-
         public static Context forShip(ShipSkillData data, ShipFacts shipFacts, ToDoubleFunction<String> heldItems) {
             return forShip(data, shipFacts, SkillTypeUnlockStatus.lockedFor(data), heldItems);
         }

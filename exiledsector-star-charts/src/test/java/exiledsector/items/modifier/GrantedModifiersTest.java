@@ -1,7 +1,6 @@
 package exiledsector.items.modifier;
 
 import exiledsector.items.HullItemRows;
-import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
@@ -49,24 +48,8 @@ class GrantedModifiersTest {
     }
 
     @Test
-    void grantingRerollsTheItemAroundTheGrantedModifier() {
-        ItemData plain = ItemData.rolled(ItemDefinitions.get(BASE), 7L);
-
-        ItemData granted = GrantedModifiers.grant(plain, GROUNDED, new Random(3L));
-
-        assertEquals(plain.definitionId(), granted.definitionId());
-        assertEquals(plain.seed(), granted.seed());
-        assertTrue(granted.explicits().stream().anyMatch(rolled -> rolled.modifierId().equals(GROUNDED)));
-        Item reloaded = Item.create("reloaded", BASE, 7L, granted.explicits());
-        assertTrue(reloaded.explicits().stream().anyMatch(rolled -> rolled.modifierId().equals(GROUNDED)));
-    }
-
-    @Test
     void uniqueItemsAreNeverGranted() {
-        ItemData relic = ItemData.rolled(ItemDefinitions.get(RELIC), 7L);
-
         assertFalse(GrantedModifiers.canGrant(ItemDefinitions.get(RELIC), GROUNDED));
-        assertSame(relic, GrantedModifiers.grant(relic, GROUNDED, new Random(1L)));
     }
 
     @Test

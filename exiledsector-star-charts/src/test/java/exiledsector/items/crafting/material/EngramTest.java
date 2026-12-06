@@ -1,6 +1,7 @@
 package exiledsector.items.crafting.material;
 
 import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
@@ -135,7 +136,7 @@ class EngramTest {
 
         assertTrue(ItemCrafting.canUse(Nanoswarm.TUNING, item, definition -> true));
         for (long seed = 0; seed < 20; seed++) {
-            assertSame(item, ItemCrafting.tune(item, new Random(seed)));
+            assertSame(item, ItemCrafting.tune(item, new Random(seed), Set.of()));
             RolledModifier granted = item.explicits().get(0);
             assertEquals(GRANTED_SUFFIX, granted.modifierId());
             float magnitude = granted.lines().get(0).magnitude();
@@ -318,13 +319,13 @@ class EngramTest {
 
     @Test
     void theCraftingItemsAreNotInTheCraftingDropTableAndReserveTheirModifiers() throws Exception {
-        CraftingDrops.register(ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
-        assertTrue(CraftingDrops.covers(Nanoswarm.AUGMENTATION.itemId()));
-        assertFalse(CraftingDrops.covers(craftingItem(REVENANT).itemId()));
+        TestCsv.load("item", CraftingDrops.DATA_PATH, ProjectFiles.csvRows(CraftingDrops.DATA_PATH), CraftingDrops::load);
+        assertTrue(CraftingDrops.weight(Nanoswarm.AUGMENTATION.itemId()) > 0f);
+        assertEquals(0f, CraftingDrops.weight(craftingItem(REVENANT).itemId()));
         assertFalse(craftingItem(REVENANT).growable());
         assertTrue(ModifierSources.isReserved(GRANTED_PREFIX));
         assertEquals(VIGIL, ModifierSources.owner(GRANTED_SUFFIX));
-        assertEquals(Set.copyOf(ItemKind.sectionItemTypes()), ModifierSources.parts(GRANTED_SUFFIX));
+        assertEquals(Set.copyOf(ItemKind.sectionItemTypes()), ModifierSources.all().get(GRANTED_SUFFIX).parts());
     }
 
     @Test

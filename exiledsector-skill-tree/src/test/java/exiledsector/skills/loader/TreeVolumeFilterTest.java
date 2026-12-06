@@ -52,14 +52,14 @@ class TreeVolumeFilterTest {
         return new SkillTreeLoader.ParsedTree(nodes, nodes.size(), curves,
                 Set.of(SkillTree.curveKey("root", "gate_out"), SkillTree.curveKey("root", "plain")),
                 new Decorations(List.of(
-                        new StaticImage("cloud", 0f, 0f, new StaticImage.Shape(1f, 1f, "a.png", new Rotation(0f, 0f)), SkillTags.treeTags(List.of("core"))),
-                        new StaticImage("untagged", 0f, 0f, new StaticImage.Shape(1f, 1f, "a.png", new Rotation(0f, 0f)), SkillTags.treeTags(List.of())),
+                        new StaticImage("cloud", 0f, 0f, new StaticImage.Shape(1f, 1f, "a.png", new Rotation(0f, 0f)), new StaticImage.Depth(false, 1f), SkillTags.treeTags(List.of("core"))),
+                        new StaticImage("untagged", 0f, 0f, new StaticImage.Shape(1f, 1f, "a.png", new Rotation(0f, 0f)), new StaticImage.Depth(false, 1f), SkillTags.treeTags(List.of())),
                         new RingBelt("belt", 0f, 0f, new RingBelt.Shape(1f, 2f, "a.png", new Rotation(0f, 0f)), SkillTags.treeTags(List.of("enigma"))),
-                        new Star("sun", 0f, 0f, 1f, "star_yellow", null, SkillTags.treeTags(List.of("core"))),
-                        new Star("frozen", 0f, 0f, 1f, "star_yellow", null, SkillTags.treeTags(List.of("enigma"))),
+                        new Star("sun", 0f, 0f, 1f, "star_yellow", null, null, true, SkillTags.treeTags(List.of("core"))),
+                        new Star("frozen", 0f, 0f, 1f, "star_yellow", null, null, true, SkillTags.treeTags(List.of("enigma"))),
                         new ThreatUnit("hive", 0f, 0f, ThreatUnit.HIVE, 1f, 0f, SkillTags.treeTags(List.of("core"))),
                         new ThreatUnit("lost_fabricator", 0f, 0f, ThreatUnit.FABRICATOR, 1f, 0f, SkillTags.treeTags(List.of("enigma"))),
-                        new AbyssSerpent("worm", 0f, 0f, new Orbit(1f, 1f, true, 0f), AbyssSerpent.Wobble.NONE, SkillTags.treeTags(List.of("enigma"))))));
+                        new AbyssSerpent("worm", 0f, 0f, new Orbit(1f, 1f, true, 0f), new AbyssSerpent.Wobble(0f, 0, 0f), SkillTags.treeTags(List.of("enigma"))))));
     }
 
     @Test
@@ -84,8 +84,9 @@ class TreeVolumeFilterTest {
     void switchingAnVolumeOffHidesItsStarsAndBeltsButKeepsUntaggedDecorations() {
         SkillTreeLoader.ParsedTree filtered = TreeVolumeFilter.apply(tree(), Set.of("enigma"));
 
-        assertEquals(List.of("cloud", "untagged", "sun", "hive"), filtered.decorations.all().stream().map(Decoration::getId).toList());
+        assertEquals(List.of("cloud", "untagged"), filtered.decorations.images().stream().map(Decoration::getId).toList());
         assertEquals(List.of("sun"), filtered.decorations.stars().stream().map(Star::getId).toList());
+        assertEquals(List.of("hive"), filtered.decorations.threatUnits().stream().map(Decoration::getId).toList());
         assertEquals(List.of(), filtered.decorations.ringBelts());
         assertEquals(List.of(), filtered.decorations.serpents());
     }

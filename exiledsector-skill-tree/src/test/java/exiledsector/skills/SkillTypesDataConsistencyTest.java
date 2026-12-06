@@ -3,7 +3,7 @@ package exiledsector.skills;
 import exiledsector.ProjectFiles;
 import exiledsector.data.CsvRows;
 import exiledsector.skills.npc.build.RealSkillData;
-import exiledsector.skills.tags.SkillTags;
+import exiledsector.skills.tags.TagVocabulary;
 import exiledsector.skills.tags.ThemeTagScope;
 import exiledsector.skills.tags.ThemeTags;
 import org.json.JSONArray;
@@ -260,7 +260,7 @@ class SkillTypesDataConsistencyTest {
     @Test
     void everySkillTypeAndNodeTagIsInTheTagVocabulary() throws Exception {
         List<String> unknown = new ArrayList<>();
-        List<String> vocabulary = SkillTags.all();
+        List<String> vocabulary = TagVocabulary.load();
         for (JSONObject type : loadTypes().values()) {
             for (String tag : strings(type, "tags")) {
                 if (!vocabulary.contains(tag)) {

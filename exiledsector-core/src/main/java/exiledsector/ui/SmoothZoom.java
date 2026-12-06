@@ -15,14 +15,6 @@ public final class SmoothZoom {
     private float currentZoom;
     private float zoomTarget;
 
-    public SmoothZoom(float zoom) {
-        this(zoom, MAX_ZOOM);
-    }
-
-    public SmoothZoom(float zoom, float maxZoom) {
-        this(zoom, MIN_ZOOM, maxZoom);
-    }
-
     public SmoothZoom(float zoom, float minZoom, float maxZoom) {
         this.minZoom = minZoom;
         this.maxZoom = maxZoom;
@@ -32,10 +24,6 @@ public final class SmoothZoom {
 
     public float current() {
         return currentZoom;
-    }
-
-    public float target() {
-        return zoomTarget;
     }
 
     public void scroll(boolean in) {

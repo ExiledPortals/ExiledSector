@@ -3,7 +3,7 @@ package exiledsector.items.crafting;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.TestItems;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.RolledLine;
@@ -19,6 +19,8 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class ForgeInfusionsTest {
 
@@ -32,7 +34,7 @@ class ForgeInfusionsTest {
         ItemModifiers.register(new JSONArray()
                 .put(modifierRow(INFUSION, "TIMEFLOW_PERCENT:3:5"))
                 .put(modifierRow(CLASHING_INFUSION, "FLUX_CAPACITY_MULT:5:5")));
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(row(PLATE, "FLUX_CAPACITY_MULT:4:6; FLUX_DISSIPATION_MULT:4:6; HULL_MULT:4:6", "SHIELD_DAMAGE_TAKEN_MULT:-15:-10; ARMOR_PERCENT:6:9"))
                 .put(row(RELIC, "HULL_MULT:4:6", "").put("unique", "TRUE")));
     }
@@ -66,11 +68,11 @@ class ForgeInfusionsTest {
         assertTrue(ForgeOperation.INFUSE.verdict(item, SOURCE).allowed());
         assertFalse(ForgeOperation.INFUSE.picksAChoice());
         assertEquals(List.of(ForgeChoice.WHOLE_ITEM), ForgeOperation.INFUSE.choices(item, SOURCE));
-        assertTrue(ForgeOperation.INFUSE.apply(item, ForgeChoice.WHOLE_ITEM, SOURCE, new Random(3L)));
+        assertNotNull(ForgeOperation.INFUSE.forge(item, ForgeChoice.WHOLE_ITEM, SOURCE, new Random(3L)));
 
         assertTrue(item.explicits().stream().anyMatch(rolled -> rolled.modifierId().equals(INFUSION)));
         assertEquals(ForgeOperation.REFUSAL_PREFIX + "infuse.present", refusal(item));
-        assertFalse(ForgeOperation.INFUSE.apply(item, ForgeChoice.WHOLE_ITEM, SOURCE, new Random(3L)));
+        assertNull(ForgeOperation.INFUSE.forge(item, ForgeChoice.WHOLE_ITEM, SOURCE, new Random(3L)));
     }
 
     @Test
@@ -78,7 +80,7 @@ class ForgeInfusionsTest {
         Item item = plate(new RolledLine("FLUX_CAPACITY_MULT", 5f), new RolledLine("HULL_MULT", 5f));
 
         assertEquals(ForgeOperation.REFUSAL_PREFIX + "infuse.full", refusal(item));
-        assertFalse(ForgeOperation.INFUSE.apply(item, ForgeChoice.WHOLE_ITEM, SOURCE, new Random(1L)));
+        assertNull(ForgeOperation.INFUSE.forge(item, ForgeChoice.WHOLE_ITEM, SOURCE, new Random(1L)));
         assertEquals(2, item.explicits().size());
     }
 
@@ -96,7 +98,7 @@ class ForgeInfusionsTest {
         Item item = plate(new RolledLine("FLUX_CAPACITY_MULT", 5f));
 
         assertFalse(ForgeOperation.BIOME_INFUSE.picksAChoice());
-        assertTrue(ForgeOperation.BIOME_INFUSE.apply(item, ForgeChoice.WHOLE_ITEM, SOURCE, new Random(3L)));
+        assertNotNull(ForgeOperation.BIOME_INFUSE.forge(item, ForgeChoice.WHOLE_ITEM, SOURCE, new Random(3L)));
         assertTrue(item.explicits().stream().anyMatch(rolled -> rolled.modifierId().equals(INFUSION)));
 
         assertEquals(ForgeOperation.REFUSAL_PREFIX + "biome_infuse.present", refusal(ForgeOperation.BIOME_INFUSE, item, SOURCE));
@@ -126,7 +128,7 @@ class ForgeInfusionsTest {
 
         assertEquals(ForgeOperation.REFUSAL_PREFIX + "infuse.limit", refusal(ForgeOperation.INFUSE, item, atLimit));
         assertEquals(ForgeOperation.REFUSAL_PREFIX + "biome_infuse.limit", refusal(ForgeOperation.BIOME_INFUSE, item, atLimit));
-        assertFalse(ForgeOperation.BIOME_INFUSE.apply(item, ForgeChoice.WHOLE_ITEM, atLimit, new Random(1L)));
+        assertNull(ForgeOperation.BIOME_INFUSE.forge(item, ForgeChoice.WHOLE_ITEM, atLimit, new Random(1L)));
         assertEquals(1, item.explicits().size());
     }
 
@@ -136,7 +138,7 @@ class ForgeInfusionsTest {
         ForgeInfusions.Source twoCandidates = definition -> List.of(CLASHING_INFUSION, INFUSION);
 
         assertTrue(ForgeOperation.BIOME_INFUSE.verdict(item, twoCandidates).allowed());
-        assertTrue(ForgeOperation.BIOME_INFUSE.apply(item, ForgeChoice.WHOLE_ITEM, twoCandidates, new Random(3L)));
+        assertNotNull(ForgeOperation.BIOME_INFUSE.forge(item, ForgeChoice.WHOLE_ITEM, twoCandidates, new Random(3L)));
 
         assertTrue(item.explicits().stream().anyMatch(rolled -> rolled.modifierId().equals(INFUSION)));
         assertEquals(ForgeOperation.REFUSAL_PREFIX + "biome_infuse.clash", refusal(ForgeOperation.BIOME_INFUSE, item, twoCandidates));
@@ -146,8 +148,8 @@ class ForgeInfusionsTest {
     void anInfusionWithoutASourceAddsNothing() {
         Item item = plate(new RolledLine("FLUX_CAPACITY_MULT", 5f));
 
-        assertFalse(ForgeOperation.INFUSE.verdict(item).allowed());
-        assertFalse(ForgeOperation.BIOME_INFUSE.apply(item, ForgeChoice.WHOLE_ITEM, new Random(1L)));
+        assertFalse(ForgeOperation.INFUSE.verdict(item, ForgeInfusions.Source.NONE).allowed());
+        assertNull(ForgeOperation.BIOME_INFUSE.forge(item, ForgeChoice.WHOLE_ITEM, ForgeInfusions.Source.NONE, new Random(1L)));
         assertEquals(1, item.explicits().size());
     }
 }

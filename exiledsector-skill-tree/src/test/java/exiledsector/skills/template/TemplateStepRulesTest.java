@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.BiFunction;
 
 import static exiledsector.skills.TestTrees.node;
@@ -99,7 +101,7 @@ class TemplateStepRulesTest {
     @Test
     void theNodeCountShownForATemplateLeavesOutNodesTheTreeNoLongerHas() {
         SkillTreeTemplate template = new SkillTreeTemplate("id", "Brawler", "root", null, List.of(
-                new TemplateStep("armor", null), new TemplateStep("removed_by_update", null), new TemplateStep("slot", "hull")));
+                new TemplateStep("armor", null), new TemplateStep("removed_by_update", null), new TemplateStep("slot", "hull")), Map.of(), Set.of());
 
         assertEquals(2, template.knownStepCount());
     }

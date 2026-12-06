@@ -23,14 +23,6 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
     static final float DEFAULT_LOG_WAIT_SECONDS = 10f;
     static final double READY_SUPPLIES_SHARE = 0.6d;
 
-    HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone) {
-        this(steps, quitWhenDone, null, List.of());
-    }
-
-    static HarnessScenario parse(String scenarioText) throws JSONException {
-        return parse(scenarioText, SuiteCase.Filter.ALL, modId -> true);
-    }
-
     static HarnessScenario parse(String scenarioText, SuiteCase.Filter filter, Predicate<String> modEnabled) throws JSONException {
         JSONObject scenario = new JSONObject(scenarioText);
         if (HarnessSuite.isSuite(scenario)) {

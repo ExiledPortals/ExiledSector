@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.ItemRarity;
@@ -16,6 +17,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
@@ -55,11 +57,11 @@ class RootConduitsTest {
         }
         shortcut = node("shortcut", "small_type", List.of(root.getId()));
         socket = node("socket", "socket_type", List.of(previous, shortcut.getId()));
-        ItemDefinitions.register(new JSONArray().put(ItemFixtures.subroutineRow("conduit", SubroutineKind.ROOT_CONDUIT)));
+        TestItemRows.register(new JSONArray().put(ItemFixtures.subroutineRow("conduit", SubroutineKind.ROOT_CONDUIT)));
     }
 
     private static SkillNode node(String id, String typeId, List<String> connections) {
-        SkillNode node = new SkillNode(id, SkillTree.getType(typeId), connections, 0f, 0f);
+        SkillNode node = new SkillNode(id, SkillTree.getType(typeId), connections, 0f, 0f, SkillNodeDecoration.NONE, List.of());
         SkillTree.register(node);
         return node;
     }

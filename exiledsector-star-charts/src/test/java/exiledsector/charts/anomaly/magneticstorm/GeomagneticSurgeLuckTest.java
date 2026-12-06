@@ -71,7 +71,7 @@ class GeomagneticSurgeLuckTest {
         assertEquals(2, luckIn(system).luckyModifiers());
         for (long seed = 0L; seed < 50L; seed++) {
             ItemData item = dropped(seed);
-            assertEquals(LuckyRolls.withLuck(item, new Luck(2, false, false, Luck.BASE_ROLLS)),
+            assertEquals(LuckyRolls.withLuck(item, new Luck(2, false, false, Luck.BASE_ROLLS), rolled -> false),
                     StellarFlares.INSTANCE.shapeDrop(game.sector(), item, system));
         }
     }
@@ -85,8 +85,8 @@ class GeomagneticSurgeLuckTest {
         for (long seed = 0L; seed < 50L; seed++) {
             ItemData item = dropped(seed);
             ItemData shaped = StellarFlares.INSTANCE.shapeDrop(game.sector(), item, system);
-            assertEquals(LuckyRolls.withLuck(item, new Luck(2, false, false, 4)), shaped);
-            luckier += shaped.equals(LuckyRolls.withLuck(item, new Luck(2, false, false, Luck.BASE_ROLLS))) ? 0 : 1;
+            assertEquals(LuckyRolls.withLuck(item, new Luck(2, false, false, 4), rolled -> false), shaped);
+            luckier += shaped.equals(LuckyRolls.withLuck(item, new Luck(2, false, false, Luck.BASE_ROLLS), rolled -> false)) ? 0 : 1;
         }
         assertTrue(luckier > 0);
     }
@@ -96,11 +96,11 @@ class GeomagneticSurgeLuckTest {
         StarSystemAPI calm = systemOf(List.of(), MagneticStorm.ANOMALY_ID, StellarFlares.ANOMALY_ID);
         assertEquals(1, luckIn(calm).luckyModifiers());
         ItemData item = dropped(3L);
-        assertEquals(LuckyRolls.withLuckyModifier(item), StellarFlares.INSTANCE.shapeDrop(game.sector(), item, calm));
+        assertEquals(LuckyRolls.withLuck(item, new Luck(1, false, false, Luck.BASE_ROLLS), rolled -> false), StellarFlares.INSTANCE.shapeDrop(game.sector(), item, calm));
 
         StarSystemAPI stormless = systemOf(List.of(SURGE_LINE), StellarFlares.ANOMALY_ID);
         assertEquals(1, luckIn(stormless).luckyModifiers());
-        assertEquals(LuckyRolls.withLuckyModifier(item), StellarFlares.INSTANCE.shapeDrop(game.sector(), item, stormless));
+        assertEquals(LuckyRolls.withLuck(item, new Luck(1, false, false, Luck.BASE_ROLLS), rolled -> false), StellarFlares.INSTANCE.shapeDrop(game.sector(), item, stormless));
         assertEquals(Luck.NONE, luckIn(mock(StarSystemAPI.class)));
     }
 }

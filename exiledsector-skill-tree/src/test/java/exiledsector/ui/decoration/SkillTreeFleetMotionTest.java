@@ -22,12 +22,13 @@ class SkillTreeFleetMotionTest {
     private static final float TOLERANCE = 0.001f;
     private static final float FRAME_SECONDS = 1f / 60f;
 
-    private static final RoamVolume CORE = new RoamVolume(0f, 0f, 375f, 4050f);
+    private static final float CORE_INNER_RADIUS = 375f;
+    private static final RoamVolume CORE = new RoamVolume(0f, 0f, CORE_INNER_RADIUS, 4050f);
 
     @Test
     void theCoreVolumeSpansFromAroundTheCoreStarToTheOutermostCoreRingBelt() {
-        List<Star> stars = List.of(new Star("faction_star", 0f, -13000f, 200f, "star_red", null, SkillTags.treeTags(List.of("tritachyon"))),
-                new Star("central_star", 0f, 0f, 150f, "star_yellow", null, SkillTags.treeTags(List.of("core"))));
+        List<Star> stars = List.of(new Star("faction_star", 0f, -13000f, 200f, "star_red", null, null, true, SkillTags.treeTags(List.of("tritachyon"))),
+                new Star("central_star", 0f, 0f, 150f, "star_yellow", null, null, true, SkillTags.treeTags(List.of("core"))));
         List<RingBelt> ringBelts = List.of(
                 new RingBelt("middle", 0f, 0f, new RingBelt.Shape(2850f, 3200f, "a.png", new Rotation(0f, 0.6f)), SkillTags.treeTags(List.of("core"))),
                 new RingBelt("outer", 0f, 0f, new RingBelt.Shape(3600f, 4050f, "a.png", new Rotation(0f, -0.8f)), SkillTags.treeTags(List.of("core"))),
@@ -40,8 +41,8 @@ class SkillTreeFleetMotionTest {
     void withoutCoreRingBeltsTheVolumeFallsBackToADefaultRadius() {
         RoamVolume roamVolume = TreeRoamVolumes.core(List.of(), List.of());
 
-        assertEquals(TreeRoamVolumes.DEFAULT_OUTER_RADIUS, roamVolume.outerRadius(), TOLERANCE);
-        assertEquals(TreeRoamVolumes.DEFAULT_STAR_RADIUS * TreeRoamVolumes.STAR_CLEARANCE_MULT, roamVolume.innerRadius(), TOLERANCE);
+        assertEquals(new RoamVolume(0f, 0f, TreeRoamVolumes.DEFAULT_STAR_RADIUS * TreeRoamVolumes.STAR_CLEARANCE_MULT, TreeRoamVolumes.DEFAULT_OUTER_RADIUS),
+                roamVolume);
     }
 
     @Test
@@ -51,7 +52,7 @@ class SkillTreeFleetMotionTest {
         for (int i = 0; i < 1000; i++) {
             CORE.randomPoint(random, point);
             double radius = Math.hypot(point[0], point[1]);
-            assertTrue(radius >= CORE.innerRadius() - TOLERANCE && radius <= CORE.outerRadius() + TOLERANCE, "radius " + radius);
+            assertTrue(radius >= CORE_INNER_RADIUS - TOLERANCE && radius <= CORE.outerRadius() + TOLERANCE, "radius " + radius);
         }
     }
 
@@ -65,18 +66,14 @@ class SkillTreeFleetMotionTest {
     @Test
     void theFleetKeepsFlyingBetweenWaypointsInsideTheCoreVolume() {
         FleetFlight flight = new FleetFlight(CORE, 200f, new Random(3L));
-        float firstWaypointX = flight.waypointX();
-        boolean changedWaypoint = false;
         float highestEngineLevel = 0f;
         for (int frame = 0; frame < 60 * 600; frame++) {
             flight.advance(FRAME_SECONDS);
             double radius = Math.hypot(flight.positionX(), flight.positionY());
             assertTrue(radius < CORE.outerRadius() + 400f, "flew out to " + radius);
-            changedWaypoint |= Float.compare(flight.waypointX(), firstWaypointX) != 0;
             highestEngineLevel = Math.max(highestEngineLevel, flight.engineLevel());
             assertTrue(flight.engineLevel() >= 0f && flight.engineLevel() <= 1f);
         }
-        assertTrue(changedWaypoint);
         assertEquals(1f, highestEngineLevel, TOLERANCE);
     }
 

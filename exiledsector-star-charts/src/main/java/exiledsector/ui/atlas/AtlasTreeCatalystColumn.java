@@ -81,10 +81,6 @@ final class AtlasTreeCatalystColumn {
         }
     }
 
-    boolean isToggled(AtlasCatalysts.Catalyst catalyst) {
-        return toggled.contains(catalyst);
-    }
-
     Set<String> focusedAnomalies(AtlasCatalysts.Catalyst hovered) {
         Set<String> anomalies = new LinkedHashSet<>();
         toggled.forEach(catalyst -> anomalies.add(catalyst.anomalyId()));

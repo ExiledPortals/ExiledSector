@@ -135,10 +135,6 @@ public enum StarChartCipher implements CraftingMaterialFamily {
         return respectsInhibitors();
     }
 
-    static boolean canReforge(StarChart chart) {
-        return canReforge(chart, Set.of());
-    }
-
     static boolean canReforge(StarChart chart, Set<ModifierSlot> inhibited) {
         ItemDefinition definition = chart.definition();
         return definition != null && (rerollable(definition, definition.prefixes(), ModifierSlot.PREFIX, chart.tier(), inhibited)
@@ -147,10 +143,6 @@ public enum StarChartCipher implements CraftingMaterialFamily {
 
     private static boolean rerollable(ItemDefinition definition, List<PoolEntry> side, ModifierSlot slot, int tier, Set<ModifierSlot> inhibited) {
         return !inhibited.contains(slot) && !AffixLayout.rollableAt(definition.type(), side, tier).isEmpty();
-    }
-
-    static StarChart reforge(StarChart chart, Random random) {
-        return reforge(chart, random, Set.of());
     }
 
     static StarChart reforge(StarChart chart, Random random, Set<ModifierSlot> inhibited) {
@@ -180,10 +172,6 @@ public enum StarChartCipher implements CraftingMaterialFamily {
             }
         }
         return merged;
-    }
-
-    static List<Integer> erasable(StarChart chart) {
-        return erasable(chart, Set.of());
     }
 
     static List<Integer> erasable(StarChart chart, Set<ModifierSlot> inhibited) {

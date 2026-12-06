@@ -46,10 +46,6 @@ public final class ChartDrops {
             this.insideSystem = insideSystem;
         }
 
-        public String id() {
-            return EnumKeys.key(this);
-        }
-
         public boolean insideSystem() {
             return insideSystem;
         }
@@ -105,10 +101,6 @@ public final class ChartDrops {
     public static Rolled roll(Source source, int tier, float chanceMult, Random random) {
         ChartLootContext atTier = ChartLootContext.atTier(tier);
         return roll(source, atTier, atTier.chartDropMults(chanceMult), random);
-    }
-
-    public static Rolled roll(Source source, int tier, Mults mults, Random random) {
-        return roll(source, ChartLootContext.atTier(tier), mults, random);
     }
 
     public static Rolled roll(Source source, ChartLootContext context, Mults mults, Random random) {

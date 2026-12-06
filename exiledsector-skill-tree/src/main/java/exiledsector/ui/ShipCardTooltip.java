@@ -59,10 +59,6 @@ class ShipCardTooltip {
         return new Placement(left - host.left(), bottom - host.bottom());
     }
 
-    boolean isShown() {
-        return shown;
-    }
-
     // java:S1181: UiReflection calls declare Throwable, and a changed game build may only cost the ship card tooltip
     @SuppressWarnings("java:S1181")
     void show(PositionAPI cardPosition) {

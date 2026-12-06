@@ -42,10 +42,6 @@ final class CyberwarfareCycle {
         return attack.usesSotfCyberwarfareStats() ? CyberwarfareTakeover.penetrationMult(ship) : 1f;
     }
 
-    float cooldownRemaining() {
-        return cooldownRemaining;
-    }
-
     boolean ready() {
         return cooldownRemaining <= 0f;
     }

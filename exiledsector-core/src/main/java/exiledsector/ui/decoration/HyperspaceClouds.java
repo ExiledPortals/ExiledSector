@@ -167,10 +167,6 @@ public final class HyperspaceClouds {
         }
     }
 
-    public void render(TreeViewport view, float alphaMult) {
-        render(DepthLens.flat(view), alphaMult);
-    }
-
     public void render(DepthLens lens, float alphaMult) {
         if (cover == null || alphaMult <= 0f) {
             return;
@@ -191,10 +187,6 @@ public final class HyperspaceClouds {
         if (flash != null) {
             drawFlashes(view, flash, alphaMult);
         }
-    }
-
-    public void renderFlashOver(TreeViewport view, float alphaMult) {
-        renderFlashOver(DepthLens.flat(view), alphaMult);
     }
 
     public void renderFlashOver(DepthLens lens, float alphaMult) {

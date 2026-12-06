@@ -141,7 +141,7 @@ class ChartStarSystemGeneratorTest {
         when(system.initNonStarCenter()).thenReturn(centreToken);
         CustomCampaignEntityAPI photosphere = mock(CustomCampaignEntityAPI.class);
         when(system.addCustomEntity(any(), any(), eq(ChartPhotospherePlugin.ENTITY_TYPE), any(), any())).thenReturn(photosphere);
-        AbyssPalette red = new AbyssPalette("red", new Color(255, 0, 50), new Color(77, 0, 15), 1f);
+        AbyssPalette red = new AbyssPalette(new Color(255, 0, 50), new Color(77, 0, 15), 1f);
         ChartLayoutRecipe abyssal = new ChartLayoutRecipe(new ChartLook(List.of("graphics/backgrounds/background4.jpg"), List.of(), 0f, null, 0f,
                 Map.of(), Map.of(), false, "", Map.of(red, 1f)), new ChartShape(Map.of(StarSystemType.DEEP_SPACE, 1f), 0, 0, Float.NaN, Map.of(), ""));
         ChartStarSystemGenerator generator = spy(new ChartStarSystemGenerator(StarAge.OLD, StarSystemType.DEEP_SPACE, abyssal, null));

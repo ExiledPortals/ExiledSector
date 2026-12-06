@@ -83,10 +83,6 @@ public final class ReadoutBar {
         this.plannedLabelKey = plannedLabelKey;
     }
 
-    public float barWidth() {
-        return barWidth;
-    }
-
     public void setPlanned(int plannedSpent) {
         targetPlanned = plannedSpent;
     }

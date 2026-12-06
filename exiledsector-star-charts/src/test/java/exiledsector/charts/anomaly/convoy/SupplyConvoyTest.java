@@ -8,10 +8,11 @@ import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
-import exiledsector.charts.loot.ChartLoot;
+import exiledsector.charts.loot.TestChartLoot;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
+import org.lwjgl.util.vector.Vector2f;
 
 import java.util.HashSet;
 import java.util.List;
@@ -19,7 +20,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -34,7 +34,7 @@ class SupplyConvoyTest {
 
     @Test
     void theConvoyCarriesTheDropsOfAnOrdinaryChartFleet() throws Exception {
-        ChartLoot.register(new JSONArray().put(lootRow("weapons1", "", "", "")).put(lootRow("fleet_weapons", "fleet", "random", "1")), group -> true);
+        TestChartLoot.use(new JSONArray().put(lootRow("weapons1", "", "", "")).put(lootRow("fleet_weapons", "fleet", "random", "1")));
         ConvoySystem convoySystem = new ConvoySystem(4);
         convoySystem.engine.fleetPoints = 100;
 
@@ -73,7 +73,7 @@ class SupplyConvoyTest {
         verify(fleet).setFaction("convoy", true);
         assertTrue(fleet.getLocation().length() > 3000f + 1500f * 4, "the convoy starts beyond the outermost planet");
         assertEquals(FleetAssignment.ORBIT_PASSIVE, convoySystem.assignments(fleet).get(0).assignment());
-        assertSame(convoy.entryToken(), convoySystem.assignments(fleet).get(0).target());
+        assertEquals(new Vector2f(convoy.entryX(), convoy.entryY()), convoySystem.assignments(fleet).get(0).target().getLocation());
         assertTrue(fleet.hasTag(ChartIds.runTag(ConvoySystem.RUN_ID)));
     }
 

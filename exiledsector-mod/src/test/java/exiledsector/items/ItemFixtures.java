@@ -1,5 +1,7 @@
 package exiledsector.items;
 
+import exiledsector.ExiledSector;
+import exiledsector.TestCsv;
 import exiledsector.items.hull.HullItem;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.subroutine.SubroutineDefinitions;
@@ -18,6 +20,7 @@ import static exiledsector.items.HullItemRows.shippedRows;
 public final class ItemFixtures {
 
     public static final String SUBROUTINE = "test_subroutine";
+    public static final String ITEM_ID_ALIASES_PATH = ExiledSector.configPath(ItemIdAliases.DATA_FILE);
 
     private ItemFixtures() {
     }
@@ -37,11 +40,19 @@ public final class ItemFixtures {
 
     public static void registerShippedItems() throws Exception {
         ItemModifiers.register(shippedRows(ItemModifiers.dataPath()));
-        ItemDefinitions.register(shippedRows(SubroutineDefinitions.dataPath()), shippedRows(HullItem.definitionsPath()));
+        TestItemRows.register(shippedRows(SubroutineDefinitions.dataPath()), shippedRows(HullItem.definitionsPath()));
+    }
+
+    public static void loadItemIdAliases(JSONArray rows) {
+        TestCsv.load("alias", ITEM_ID_ALIASES_PATH, rows, ItemIdAliases::load);
+    }
+
+    public static void loadShippedItemIdAliases() throws Exception {
+        loadItemIdAliases(shippedRows(ITEM_ID_ALIASES_PATH));
     }
 
     public static ItemDefinition registerMilitaryAndSubroutine() throws JSONException {
-        ItemDefinitions.register(new JSONArray().put(row(MILITARY, MILITARY_SECTION, MILITARY_PREFIXES, MILITARY_SUFFIXES)).put(subroutineRow(SUBROUTINE)));
+        TestItemRows.register(new JSONArray().put(row(MILITARY, MILITARY_SECTION, MILITARY_PREFIXES, MILITARY_SUFFIXES)).put(subroutineRow(SUBROUTINE)));
         return ItemDefinitions.get(SUBROUTINE);
     }
 }

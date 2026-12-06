@@ -35,10 +35,6 @@ public final class DiminishingReturns {
             thresholdPercents = Map.copyOf(thresholdPercents);
         }
 
-        public static Config defaults() {
-            return new Config(DEFAULT_EFFICIENCY_PERCENT, DiminishedStat.defaultThresholds());
-        }
-
         static Config fromSettings() {
             Map<DiminishedStat, Integer> thresholds = new EnumMap<>(DiminishedStat.class);
             for (DiminishedStat stat : DiminishedStat.values()) {

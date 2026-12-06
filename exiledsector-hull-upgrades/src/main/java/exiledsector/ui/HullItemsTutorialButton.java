@@ -46,10 +46,6 @@ final class HullItemsTutorialButton {
         return button.isClickable(x, y);
     }
 
-    ScreenRect bounds() {
-        return button.bounds();
-    }
-
     void render(float mouseX, float mouseY, float alphaMult) {
         button.render(mouseX, mouseY, alphaMult);
     }

@@ -22,10 +22,10 @@ class CorruptionTierTest {
         Modifier base = new Modifier("CR_IMPLICIT", ModifierSlot.IMPLICIT,
                 List.of(ModifierLine.range("CR_RECOVERY_RATE_PERCENT", 3f, 7f), ModifierLine.range("SENSOR_PROFILE_PERCENT", -13f, -7f)));
 
-        Modifier second = CorruptionTier.SECOND.scaled(base);
-        Modifier third = CorruptionTier.THIRD.scaled(base);
+        Modifier second = CorruptionTier.SECOND.scaledFrom(CorruptionTier.FIRST, base);
+        Modifier third = CorruptionTier.THIRD.scaledFrom(CorruptionTier.FIRST, base);
 
-        assertSame(base, CorruptionTier.FIRST.scaled(base));
+        assertSame(base, CorruptionTier.FIRST.scaledFrom(CorruptionTier.FIRST, base));
         assertEquals("CR_IMPLICIT_TIER_2", second.id());
         assertEquals("CR_IMPLICIT_TIER_3", third.id());
         assertEquals(List.of(ModifierLine.range("CR_RECOVERY_RATE_PERCENT", 5f, 11f), ModifierLine.range("SENSOR_PROFILE_PERCENT", -20f, -11f)), second.lines());

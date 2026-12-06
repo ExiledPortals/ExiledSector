@@ -21,7 +21,7 @@ class OfficerBoardGeneratorTest {
     private static final Map<String, Float> FACTIONS = Map.of("hegemony", 3f, "pirates", 5f, "tritachyon", 2f);
 
     private static List<AtlasOfficer> board(long seed) {
-        return OfficerBoardGenerator.generate(seed, OfficerRanks.DEFAULTS, FACTIONS, FlagshipCatalogue.NONE);
+        return OfficerBoardGenerator.generate(seed, OfficerRanks.DEFAULTS, FACTIONS, FlagshipCatalogue.NONE, StartingItemRoll.NONE);
     }
 
     @Test
@@ -55,7 +55,7 @@ class OfficerBoardGeneratorTest {
         FlagshipCatalogue catalogue = (factionId, rankOrder, rankCount, random) ->
                 new FlagshipCatalogue.Flagship(factionId + "_hull", factionId + "_" + rankOrder + "_of_" + rankCount);
 
-        for (AtlasOfficer officer : OfficerBoardGenerator.generate(SEED, OfficerRanks.DEFAULTS, FACTIONS, catalogue)) {
+        for (AtlasOfficer officer : OfficerBoardGenerator.generate(SEED, OfficerRanks.DEFAULTS, FACTIONS, catalogue, StartingItemRoll.NONE)) {
             assertEquals(officer.factionId() + "_hull", officer.flagshipHullId());
             assertEquals(officer.factionId() + "_" + rankOrder(officer.rankId()) + "_of_5", officer.flagshipVariantId());
         }
@@ -79,7 +79,7 @@ class OfficerBoardGeneratorTest {
 
     @Test
     void withoutFactionsTheBoardStaysEmpty() {
-        assertEquals(List.of(), OfficerBoardGenerator.generate(SEED, OfficerRanks.DEFAULTS, Map.of(), FlagshipCatalogue.NONE));
+        assertEquals(List.of(), OfficerBoardGenerator.generate(SEED, OfficerRanks.DEFAULTS, Map.of(), FlagshipCatalogue.NONE, StartingItemRoll.NONE));
     }
 
     private static int rankOrder(String rankId) {

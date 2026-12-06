@@ -82,11 +82,6 @@ public final class HullUpgradesSetting {
                 : PointsMode.REFIT_SCHEMATICS;
     }
 
-    public static void setPointsModeForTests(PointsMode pointsMode) {
-        pointsModeSetting = pointsMode;
-        HullUpgradePoints.markChanged();
-    }
-
     public static int unlockLevel() {
         return UNLOCK_LEVEL.level();
     }
@@ -98,17 +93,5 @@ public final class HullUpgradesSetting {
 
     public static boolean hullItemDropsOpen(int playerLevel) {
         return enabled() && playerLevel >= unlockLevel();
-    }
-
-    public static void setEnabledForTests(boolean enabled) {
-        SWITCH.setForTests(enabled);
-    }
-
-    public static void setMasterSchematicsRequiredForTests(boolean masterSchematicsRequired) {
-        masterSchematicsRequiredSetting = masterSchematicsRequired;
-    }
-
-    public static void setUnlockLevelForTests(int unlockLevel) {
-        UNLOCK_LEVEL.setForTests(unlockLevel);
     }
 }

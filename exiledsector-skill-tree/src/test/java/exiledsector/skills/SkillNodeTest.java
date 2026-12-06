@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CharacterDataAPI;
 import com.fs.starfarer.api.combat.HullModEffect;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
+import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
 import exiledsector.testkit.TestGame;
@@ -138,8 +139,7 @@ class SkillNodeTest {
         when(effect.shouldAddDescriptionToTooltip(HullSize.FRIGATE, null, true)).thenReturn(true);
         when(effect.getDescriptionParam(0, HullSize.FRIGATE, null)).thenReturn("50%");
         when(effect.getDescriptionParam(1, HullSize.FRIGATE, null)).thenReturn("3");
-        stubHullModNames();
-        VanillaHullModLines.install(source("Links come first.\n\nRaises damage by %s.\r\n\r\nWorks %s times. ", effect));
+        stubHullMod("Links come first.\n\nRaises damage by %s.\r\n\r\nWorks %s times. ", effect);
         SkillType type = type("dta", "DTA", SkillTier.KEYSTONE).vanillaHullModId("dta").build();
 
         List<DescriptionLine> effects = SkillNode.describeMechanics(type, HullSize.FRIGATE).effects();
@@ -150,31 +150,18 @@ class SkillNodeTest {
 
     @Test
     void aHullModThatBuildsItsOwnTooltipAddsNoVanillaLines() {
-        stubHullModNames();
-        VanillaHullModLines.install(source("<tooltip created in the script>", mock(HullModEffect.class)));
+        stubHullMod("<tooltip created in the script>", mock(HullModEffect.class));
         SkillType type = type("rangefinder", "Rangefinder", SkillTier.KEYSTONE).vanillaHullModId("rangefinder").build();
 
         assertTrue(SkillNode.describeMechanics(type, HullSize.FRIGATE).effects().isEmpty());
     }
 
-    private void stubHullModNames() {
+    private void stubHullMod(String descriptionFormat, HullModEffect effect) {
         HullModSpecAPI spec = mock(HullModSpecAPI.class);
         when(spec.getDisplayName()).thenReturn("Hullmod");
+        when(spec.getDescriptionFormat()).thenReturn(descriptionFormat);
+        when(spec.getEffect()).thenReturn(effect);
         when(game.settings().getHullModSpec(anyString())).thenReturn(spec);
-    }
-
-    private static VanillaHullModLines.Source source(String descriptionFormat, HullModEffect effect) {
-        return new VanillaHullModLines.Source() {
-            @Override
-            public String descriptionFormat(String hullModId) {
-                return descriptionFormat;
-            }
-
-            @Override
-            public HullModEffect effect(String hullModId) {
-                return effect;
-            }
-        };
     }
 
     @Test
@@ -183,7 +170,6 @@ class SkillNodeTest {
 
         SkillType type = type("escort_package", "Escort Package", SkillTier.NOTABLE)
                 .vanillaHullModId("escort_package")
-                .todo("Needs a real mechanic")
                 .build();
         SkillNode node = unregistered("escort_package_1", type);
 
@@ -375,7 +361,7 @@ class SkillNodeTest {
     void nodeTagsDefaultToEmptyWhenNotGivenOrNull() {
         SkillType type = taggedType("hull", List.of(), List.of());
 
-        assertEquals(List.of(), new SkillNode("hull_1", type, List.of(), 0f, 0f).getTags());
+        assertEquals(List.of(), new SkillNode("hull_1", type, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of()).getTags());
         assertEquals(List.of(), taggedNode(type, null).getTags());
     }
 
@@ -384,7 +370,7 @@ class SkillNodeTest {
         SkillType type = taggedType("hull", List.of(), List.of("hull", "req_shields"));
         SkillNode node = taggedNode(type, List.of("hegemony", "hull"));
 
-        assertEquals(List.of("hegemony", "hull", "req_shields"), List.copyOf(node.effectiveTags(new ShipSkillData())));
+        assertEquals(List.of("hegemony", "hull", "req_shields"), List.copyOf(node.effectiveTags(node.resolveEffectiveType(new ShipSkillData()))));
     }
 
     @Test
@@ -396,7 +382,7 @@ class SkillNodeTest {
         ShipSkillData data = new ShipSkillData();
         ShipTrees.selectOption(data, node, hullOption, 1);
 
-        assertEquals(List.of("pirate", "hull", "req_ballistic"), List.copyOf(node.effectiveTags(data)));
+        assertEquals(List.of("pirate", "hull", "req_ballistic"), List.copyOf(node.effectiveTags(node.resolveEffectiveType(data))));
     }
 
     @Test
@@ -406,8 +392,7 @@ class SkillNodeTest {
         SkillType placeholder = taggedType("slot", List.of("hull"), List.of("hull"));
         SkillNode node = taggedNode(placeholder, List.of("pirate"));
 
-        assertEquals(List.of("pirate", "hull"), List.copyOf(node.effectiveTags(new ShipSkillData())));
-        assertEquals(List.of("pirate", "hull"), List.copyOf(node.effectiveTags((ShipSkillData) null)));
+        assertEquals(List.of("pirate", "hull"), List.copyOf(node.effectiveTags(node.resolveEffectiveType(new ShipSkillData()))));
     }
 
     @Test
@@ -417,13 +402,13 @@ class SkillNodeTest {
         SkillNode node = taggedNode(placeholder, List.of("pirate"));
 
         assertEquals(List.of("pirate", "hull", "req_ballistic"), List.copyOf(node.effectiveTags(hullOption)));
-        assertEquals(List.of("pirate", "hull"), List.copyOf(node.effectiveTags((SkillType) null)));
+        assertEquals(List.of("pirate", "hull"), List.copyOf(node.effectiveTags(null)));
     }
 
     @Test
     void effectiveTagsCannotBeModified() {
         SkillNode node = taggedNode(taggedType("hull", List.of(), List.of("hull")), List.of("core"));
-        Set<String> tags = node.effectiveTags((SkillType) null);
+        Set<String> tags = node.effectiveTags(null);
 
         assertThrows(UnsupportedOperationException.class, () -> tags.add("shield"));
     }

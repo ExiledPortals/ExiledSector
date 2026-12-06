@@ -14,11 +14,6 @@ public final class ChartFleetMarks {
         return memory != null && memory.contains(ChartIds.TIER_MEMORY_KEY) && !memory.getBoolean(ChartIds.SECTOR_FLEET_MEMORY_KEY);
     }
 
-    public static boolean isSectorAnomalyFleet(CampaignFleetAPI fleet) {
-        MemoryAPI memory = fleet == null ? null : fleet.getMemoryWithoutUpdate();
-        return memory != null && memory.getBoolean(ChartIds.SECTOR_FLEET_MEMORY_KEY);
-    }
-
     public static void markRunFleet(MemoryAPI memory, String runId, int tier, long fleetSeed) {
         memory.set(ChartIds.TIER_MEMORY_KEY, tier);
         memory.set(ChartIds.SEED_MEMORY_KEY, Long.toString(fleetSeed, Character.MAX_RADIX));

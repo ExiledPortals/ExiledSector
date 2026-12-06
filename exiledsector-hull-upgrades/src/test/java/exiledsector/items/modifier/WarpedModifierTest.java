@@ -4,6 +4,7 @@ import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,7 +30,7 @@ class WarpedModifierTest {
         ItemModifiers.register(new JSONArray()
                 .put(HullItemRows.modifierRow(VENTS, "suffix", "VENT_RATE_PERCENT:10:20", "Vented"))
                 .put(HullItemRows.modifierRow(FOREIGN_FLUX, "prefix", "FLUX_CAPACITY_MULT:1:2", "Fluxed")));
-        ItemDefinitions.register(new JSONArray().put(HullItemRows.row(HullItemRows.MILITARY, HullItemRows.MILITARY_SECTION,
+        TestItemRows.register(new JSONArray().put(HullItemRows.row(HullItemRows.MILITARY, HullItemRows.MILITARY_SECTION,
                 HullItemRows.MILITARY_PREFIXES, HullItemRows.MILITARY_SUFFIXES)));
     }
 

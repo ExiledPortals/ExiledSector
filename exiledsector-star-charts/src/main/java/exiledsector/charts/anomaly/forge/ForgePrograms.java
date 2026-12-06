@@ -11,7 +11,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
@@ -71,19 +70,11 @@ public final class ForgePrograms {
                 Math.max(0, csv.integer(row, "infused_feedstock_each", 0, id)));
     }
 
-    public static Collection<Program> all() {
-        return PROGRAMS.get().values();
-    }
-
     public static Program byId(String id) {
         return id == null ? null : PROGRAMS.get().get(id);
     }
 
     public static Program of(ForgeOperation operation) {
         return operation == null ? null : byId(operation.id());
-    }
-
-    static void resetForTests() {
-        PROGRAMS.clear();
     }
 }

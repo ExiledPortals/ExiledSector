@@ -12,8 +12,6 @@ import java.util.Set;
 
 public record TerritoryContext(String excludedFactionId, AtlasCell openRunCell, Set<Integer> openRunOfficerIds, OfficerRolls rolls) {
 
-    public static final TerritoryContext NONE = new TerritoryContext(null, null, Set.of(), OfficerRolls.NONE);
-
     public TerritoryContext {
         openRunOfficerIds = openRunOfficerIds == null ? Set.of() : Set.copyOf(openRunOfficerIds);
         rolls = rolls == null ? OfficerRolls.NONE : rolls;
@@ -25,10 +23,6 @@ public record TerritoryContext(String excludedFactionId, AtlasCell openRunCell, 
 
     public TerritoryContext withoutOpenRun() {
         return new TerritoryContext(excludedFactionId, null, Set.of(), rolls);
-    }
-
-    public TerritoryContext withOpenRun(AtlasCell cell, Set<Integer> officerRecordIds) {
-        return new TerritoryContext(excludedFactionId, cell, officerRecordIds, rolls);
     }
 
     public boolean takesPartInOpenRun(AtlasState state, AtlasOfficer officer) {

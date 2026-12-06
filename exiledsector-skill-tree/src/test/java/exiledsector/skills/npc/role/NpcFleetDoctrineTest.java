@@ -2,6 +2,7 @@ package exiledsector.skills.npc.role;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.TestCsv;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
@@ -27,10 +28,10 @@ class NpcFleetDoctrineTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        NpcRoles.register(new JSONArray("["
+        TestCsv.load("role", NpcRoles.DATA_PATH, new JSONArray("["
                 + "{\"role\": \"brawler\", \"focus\": \"close_range:2\", \"fit\": \"small_hull:1\", \"complements\": \"artillery\", \"intents\": \"push\"},"
                 + "{\"role\": \"artillery\", \"focus\": \"long_range:2\", \"fit\": \"large_hull:1\"},"
-                + "{\"role\": \"support\", \"focus\": \"anti_fighter:2\", \"fit\": \"small_hull:0.1\"}]"));
+                + "{\"role\": \"support\", \"focus\": \"anti_fighter:2\", \"fit\": \"small_hull:0.1\"}]"), NpcRoles::load);
     }
 
     private static Map<String, Integer> rollCounts(ShipProfile flagship, String commanderIntent) {

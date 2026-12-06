@@ -21,7 +21,6 @@ import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
-import exiledsector.skills.radius.RadiusSize;
 import exiledsector.ui.decoration.AbyssDarknessRenderer;
 import exiledsector.ui.decoration.DecorationScene;
 import exiledsector.ui.decoration.ResearchStationOrbit;
@@ -273,14 +272,6 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         float listBottom = cardFrame.bottom() + cardFrame.height() - canvasPosition.getY() + FleetShipList.CARD_GAP;
         float listTop = canvasPosition.getHeight() - SkillTreeChrome.sidePanelTop();
         shipList.open(listLeft, listBottom, listTop - listBottom);
-    }
-
-    public void setHighlightedRadius(SkillNode centre, RadiusSize size) {
-        radiusRingRenderer.setHighlightedRadius(centre, size);
-    }
-
-    public void clearHighlightedRadius() {
-        radiusRingRenderer.clearHighlightedRadius();
     }
 
     private CanvasMode mode() {

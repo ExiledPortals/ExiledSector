@@ -223,8 +223,8 @@ class DerelictForgeTest {
 
     @Test
     void everyProgramHasARoute() {
-        for (ForgePrograms.Program program : ForgePrograms.all()) {
-            assertTrue(Translation.has(ForgeTexts.routeKey(program)), program.id());
+        for (ForgeOperation operation : ForgeOperation.values()) {
+            assertTrue(Translation.has(ForgeTexts.routeKey(ForgePrograms.of(operation))), operation.id());
         }
     }
 

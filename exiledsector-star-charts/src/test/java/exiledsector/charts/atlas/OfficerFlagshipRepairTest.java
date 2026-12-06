@@ -5,6 +5,7 @@ import exiledsector.charts.officer.FlagshipCatalogue;
 import exiledsector.charts.officer.OfficerBoardGenerator;
 import exiledsector.charts.officer.OfficerRank;
 import exiledsector.charts.officer.OfficerRolls;
+import exiledsector.charts.officer.StartingItemRoll;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -29,8 +30,8 @@ class OfficerFlagshipRepairTest {
 
     private static AtlasState boardFromBeforeTheReroll() {
         AtlasState state = new AtlasState(TestBorders.SEED);
-        OfficerBoardGenerator.generate(TestBorders.SEED, RANKS, Map.of("hegemony", 1f), OLD_CATALOGUE)
-                .forEach(officer -> state.putOfficer(officer.withDModIds(List.of("comp_armor", "degraded_shields"))));
+        OfficerBoardGenerator.generate(TestBorders.SEED, RANKS, Map.of("hegemony", 1f), OLD_CATALOGUE, StartingItemRoll.NONE)
+                .forEach(officer -> state.putOfficer(officer.withScarDMod("comp_armor", null).withScarDMod("degraded_shields", null)));
         state.setFlagshipRoll(0);
         return state;
     }
@@ -57,7 +58,7 @@ class OfficerFlagshipRepairTest {
     @Test
     void aNewAtlasNeverRerolls() {
         AtlasState state = new AtlasState(TestBorders.SEED);
-        OfficerBoardGenerator.generate(TestBorders.SEED, RANKS, Map.of("hegemony", 1f), OLD_CATALOGUE).forEach(state::putOfficer);
+        OfficerBoardGenerator.generate(TestBorders.SEED, RANKS, Map.of("hegemony", 1f), OLD_CATALOGUE, StartingItemRoll.NONE).forEach(state::putOfficer);
 
         assertFalse(OfficerFlagshipRepair.repair(state, RANKS, CONTEXT, OfficerFlagshipRepairTest::withoutShieldDMods));
         assertTrue(state.officers().stream().allMatch(officer -> officer.flagshipHullId().equals("buffalo")));
@@ -80,7 +81,7 @@ class OfficerFlagshipRepairTest {
     void anOfficerWhoseFactionHasNoWarshipsKeepsTheirFlagship() {
         AtlasState state = boardFromBeforeTheReroll();
 
-        assertFalse(OfficerFlagshipRepair.repair(state, RANKS, TerritoryContext.NONE, OfficerFlagshipRepairTest::withoutShieldDMods));
+        assertFalse(OfficerFlagshipRepair.repair(state, RANKS, TestTerritories.NO_CONTEXT,OfficerFlagshipRepairTest::withoutShieldDMods));
 
         assertTrue(state.officers().stream().allMatch(officer -> officer.flagshipHullId().equals("buffalo")));
         assertEquals(AtlasState.FLAGSHIP_ROLL, state.flagshipRoll());

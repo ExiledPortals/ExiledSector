@@ -136,8 +136,8 @@ class ChartLayoutGeneratorTest {
     @Test
     void anAbyssalRecipeIsNarrowedToTheSeedsPaletteSoThePreviewAndTheSystemAgree() {
         Map<AbyssPalette, Float> palettes = new LinkedHashMap<>();
-        palettes.put(new AbyssPalette("red", Color.RED, Color.BLACK, 1f), 1f);
-        palettes.put(new AbyssPalette("amber", Color.ORANGE, Color.BLACK, 1f), 1f);
+        palettes.put(new AbyssPalette(Color.RED, Color.BLACK, 1f), 1f);
+        palettes.put(new AbyssPalette(Color.ORANGE, Color.BLACK, 1f), 1f);
         ChartLayoutRecipe abyssal = new ChartLayoutRecipe(new ChartLook(List.of(), List.of(), Float.NaN, null, 0f, Map.of(), Map.of(), false, "",
                 palettes), null);
 
@@ -311,8 +311,8 @@ class ChartLayoutGeneratorTest {
 
     @Test
     void aFailedGenerationKeepsOnlyTheAnomaliesThatNeedNoLayout() {
-        ChartTables.useAnomalies(List.of(new ChartAnomalies.Definition("black_hole", 1f, 1, 15, "", "", false, Set.of(), true),
-                new ChartAnomalies.Definition("faction_skirmish", 1f, 1, 15, "", "", true, Set.of(), false)));
+        ChartTables.useAnomalies(List.of(new ChartAnomalies.Definition("black_hole", 1f, 1, 15, "", "", false, Set.of(), true, List.of(), Set.of(), 0f),
+                new ChartAnomalies.Definition("faction_skirmish", 1f, 1, 15, "", "", true, Set.of(), false, List.of(), Set.of(), 0f)));
         FakeSystem fake = new FakeSystem();
         when(fake.system.initStar(anyString(), anyString(), anyFloat(), anyFloat())).thenReturn(mock(PlanetAPI.class));
         FakeChartLayoutEngine.install(new FakeChartLayoutEngine((system, starId, systemType, random) -> {

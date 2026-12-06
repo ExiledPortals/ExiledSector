@@ -47,12 +47,11 @@ class TerminalDescentListenerTest {
         String modId = "exiledSector_terminalDescent_nightmare";
 
         descent.advance(0.1f);
-        assertFalse(descent.inDescent());
+        verify(ship, never()).blockCommandForOneFrame(ShipCommand.VENT_FLUX);
 
         hull[0] = 200f;
         descent.advance(0.1f);
         descent.advance(0.1f);
-        assertTrue(descent.inDescent());
         assertEquals(-25f, stats.getHullDamageTakenMult().getPercentStatMod(modId).getValue(), 1e-4f);
         assertEquals(17f, stats.getFluxDissipation().getPercentStatMod(modId).getValue(), 1e-4f);
         assertEquals(17f, stats.getSystemRegenBonus().getPercentBonus(modId).getValue(), 1e-4f);
@@ -62,7 +61,7 @@ class TerminalDescentListenerTest {
 
         hull[0] = 450f;
         descent.advance(0.1f);
-        assertFalse(descent.inDescent());
+        verify(ship, times(2)).blockCommandForOneFrame(ShipCommand.VENT_FLUX);
         assertNull(stats.getPeakCRDuration().getMultBonus(modId));
     }
 
@@ -75,14 +74,13 @@ class TerminalDescentListenerTest {
         TerminalDescentListener descent = new TerminalDescentListener(ship);
 
         descent.advance(0.1f);
-        assertFalse(descent.inDescent());
         verify(ship, never()).blockCommandForOneFrame(ShipCommand.VENT_FLUX);
 
         hull[0] = 300f;
         descent.advance(0.1f);
         hull[0] = 200f;
         descent.advance(0.1f);
-        assertTrue(descent.inDescent());
+        verify(ship).blockCommandForOneFrame(ShipCommand.VENT_FLUX);
     }
 
     @Test

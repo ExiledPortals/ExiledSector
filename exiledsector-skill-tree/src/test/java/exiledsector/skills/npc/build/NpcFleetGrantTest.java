@@ -112,7 +112,7 @@ class NpcFleetGrantTest {
         small("a1", ROOT);
         node("granted", registerType(type("granted_type", SkillTier.SMALL)), "a1", "a2");
         small("a2", "granted");
-        String tag = NpcTreeTag.encode(generate(2, "granted").shipData());
+        String tag = NpcTreeTag.encode(generate(2, "granted").shipData(), null);
 
         ShipSkillData decoded = NpcTreeTag.decode(tag);
 

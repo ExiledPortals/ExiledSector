@@ -50,7 +50,8 @@ class StarChartOpeningTest {
         StarChartFixtures.registerShipped();
         sector = game.sector();
         when(game.playerFleet().getContainingLocation()).thenReturn(mock(LocationAPI.class));
-        StarChartSettings.setNoColonyForTests(true);
+        game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, true);
+        StarChartSettings.reloadSettings();
         store = ItemStore.starCharts();
         chart = store.add(ItemData.rolled(ItemDefinitions.get("star_chart"), 12L, ItemRoll.atTier(4)));
     }
@@ -99,7 +100,8 @@ class StarChartOpeningTest {
 
     @Test
     void withoutNoColonyRequirementOpeningNeedsAWorkingGatewayWhereTheFleetIsDocked() {
-        StarChartSettings.setNoColonyForTests(false);
+        game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
 
         StarChartOpening.Outcome outcome = StarChartOpening.openReplacingRun(answering(OpenResult.OPENED), sector, store, chart, 1, new Random(1L));
 

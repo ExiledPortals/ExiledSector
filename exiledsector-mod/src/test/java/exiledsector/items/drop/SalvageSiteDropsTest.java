@@ -1,11 +1,14 @@
 package exiledsector.items.drop;
 
+import com.fs.starfarer.api.Global;
 import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import exiledsector.compat.SalvageSiteCompat;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.ItemUnlock;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemKind;
 import exiledsector.items.crafting.ItemDisassembly;
@@ -13,6 +16,7 @@ import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.loot.DropType;
+import exiledsector.loot.Loot;
 import exiledsector.loot.LootMultipliers;
 import exiledsector.testkit.TestGame;
 import org.json.CDL;
@@ -44,7 +48,7 @@ class SalvageSiteDropsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(row(MILITARY, HullItemRows.MILITARY_SECTION, MILITARY_PREFIXES, MILITARY_SUFFIXES))
                 .put(ItemFixtures.subroutineRow("relic", SubroutineKind.UNIQUE).put("unique", "true")));
         SalvageSiteDrops.register(new JSONArray()
@@ -52,7 +56,7 @@ class SalvageSiteDropsTest {
                 .put(new JSONObject().put("site", "station").put("chances", "1;0.6;0.3").put("hullItemUniqueChance", "0.19").put("subroutineUniqueChance", "0.19"))
                 .put(new JSONObject().put("site", "research").put("chances", "1;0.6;0.3").put("hullItemUniqueChance", "0").put("feedstockMin", "20").put("feedstockMax", "30"))
                 .put(new JSONObject().put("site", "broken").put("chances", "lots").put("hullItemUniqueChance", "0")));
-        CraftingDrops.register(ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
+        TestCsv.load("item", CraftingDrops.DATA_PATH, ProjectFiles.csvRows(CraftingDrops.DATA_PATH), CraftingDrops::load);
     }
 
     private static double share(String site, float mult, java.util.function.Predicate<List<ItemData>> test) {
@@ -75,7 +79,7 @@ class SalvageSiteDropsTest {
         Random random = new Random(11L);
         int hits = 0;
         for (int i = 0; i < TRIALS; i++) {
-            if (test.test(HullItemDrops.rollHullItemLoot(site, random, ItemChances.atShare(mult)).items())) {
+            if (test.test(rollHullItemLoot(site, random, ItemChances.atShare(mult)).items())) {
                 hits++;
             }
         }
@@ -103,7 +107,7 @@ class SalvageSiteDropsTest {
 
     @Test
     void aUniqueSubroutineReadsTheIncreasedQuantityOfSubroutines() {
-        ItemChances moreSubroutines = ItemChances.increasedBy(DropType.SUBROUTINE, 100f);
+        ItemChances moreSubroutines = ItemChances.BASE.plusPercent(DropType.SUBROUTINE, 100f);
         Random random = new Random(11L);
         int relics = 0;
         for (int i = 0; i < TRIALS; i++) {
@@ -126,7 +130,7 @@ class SalvageSiteDropsTest {
 
     @Test
     void aSitesHullItemsTurnUniqueAtItsUniqueChanceAndRarityConvertsMoreWithoutAddingAny() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(row(MILITARY, HullItemRows.MILITARY_SECTION, MILITARY_PREFIXES, MILITARY_SUFFIXES))
                 .put(row("bridge_relic", "bridge", "HULL_PERCENT:4:6").put("unique", "true")));
         ItemChances rarer = ItemChances.BASE.plusRarityPercent(DropType.ITEM, 100f);
@@ -205,12 +209,12 @@ class SalvageSiteDropsTest {
         try (TestGame game = TestGame.open()) {
             game.luna().set(SalvageSiteCompat.DROPS_FIELD_ID, true);
             assertTrue(SalvageSiteDrops.hasRule("rat_abyss_research"));
-            assertEquals(1, HullItemDrops.rollHullItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().size());
+            assertEquals(1, rollHullItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().size());
             assertEquals(0.25, basicShare("probe", 1f, items -> !items.isEmpty()), 0.02);
 
             game.luna().set(SalvageSiteCompat.DROPS_FIELD_ID, false);
             assertFalse(SalvageSiteDrops.hasRule("rat_abyss_research"));
-            assertTrue(HullItemDrops.rollHullItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().isEmpty());
+            assertTrue(rollHullItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().isEmpty());
             assertTrue(SalvageSiteDrops.hasRule("probe"));
         }
     }
@@ -320,7 +324,7 @@ class SalvageSiteDropsTest {
     @Test
     void aSitesInhibitorsScaleByTheInhibitorNodeAndItsOtherCraftingItemsDoNot() {
         Random random = new Random(23L);
-        LootMultipliers moreInhibitors = new LootMultipliers(ItemChances.increasedBy(DropType.INHIBITOR, 100f), CraftingDrops.BASE_RARITY);
+        LootMultipliers moreInhibitors = new LootMultipliers(ItemChances.BASE.plusPercent(DropType.INHIBITOR, 100f), CraftingDrops.BASE_RARITY);
         List<Map<String, Integer>> boosted = new java.util.ArrayList<>();
         for (int i = 0; i < TRIALS; i++) {
             boosted.add(SalvageSiteDrops.rollMaterials("station", random, moreInhibitors));
@@ -340,11 +344,12 @@ class SalvageSiteDropsTest {
     }
 
     private static int craftingItemCount(Map<String, Integer> roll) {
-        return roll.entrySet().stream().filter(entry -> CraftingDrops.covers(entry.getKey())).mapToInt(Map.Entry::getValue).sum();
+        return roll.entrySet().stream().filter(entry -> CraftingDrops.weight(entry.getKey()) > 0f).mapToInt(Map.Entry::getValue).sum();
     }
 
     private static double dropShare(String itemId) {
-        double outsideChartWeight = CraftingDrops.all().stream().filter(drop -> !drop.chartOnly()).mapToDouble(CraftingDrops.Drop::weight).sum();
+        double outsideChartWeight = CraftingDrops.split(CraftingDrops.OUTSIDE_CHARTS, LootMultipliers.NONE).candidates().stream()
+                .mapToDouble(CraftingDrops.WeightedDrop::weight).sum();
         return CraftingDrops.weight(itemId) / outsideChartWeight;
     }
 
@@ -365,5 +370,9 @@ class SalvageSiteDropsTest {
     void sitesWithoutARuleDropNoMaterials() {
         assertTrue(SalvageSiteDrops.rollMaterials("nowhere", new Random(1L), LootMultipliers.NONE).isEmpty());
         assertTrue(SalvageSiteDrops.rollMaterials(null, new Random(1L), LootMultipliers.NONE).isEmpty());
+    }
+
+    private static Loot rollHullItemLoot(String siteId, Random random, ItemChances chances) {
+        return HullItemDrops.rollHullItemLoot(siteId, random, chances, definition -> ItemUnlock.canDrop(definition, Global.getSector()));
     }
 }

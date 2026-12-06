@@ -20,30 +20,29 @@ class ShipPartsLayoutTest {
 
     @Test
     void eachModuleSlidesOutAlongItsAttachmentOffsetUntilItClearsThePartsAlreadyPlaced() {
-        ShipPartsLayout layout = new ShipPartsLayout(List.of(CORE, SIDE, REAR));
+        ShipPartsLayout layout = expanded(CORE, SIDE, REAR);
 
-        assertEquals(0, layout.coreIndex());
-        assertEquals(14f, layout.explodeX(1), TOLERANCE);
-        assertEquals(0f, layout.explodeY(1), TOLERANCE);
-        assertEquals(0f, layout.explodeX(2), TOLERANCE);
-        assertEquals(-74f, layout.explodeY(2), TOLERANCE);
+        assertEquals(0, layout.indexOfSlot(null));
+        assertEquals(14f, explodeX(layout, 1), TOLERANCE);
+        assertEquals(0f, explodeY(layout, 1), TOLERANCE);
+        assertEquals(0f, explodeX(layout, 2), TOLERANCE);
+        assertEquals(-74f, explodeY(layout, 2), TOLERANCE);
     }
 
     @Test
     void aModuleCentredOnThePivotSlidesOutTheWayItsSlotFaces() {
-        ShipPartsLayout layout = new ShipPartsLayout(List.of(CORE, CROSSWAYS));
+        ShipPartsLayout layout = expanded(CORE, CROSSWAYS);
 
-        assertEquals(-124f, layout.explodeX(1), TOLERANCE);
-        assertEquals(0f, layout.explodeY(1), TOLERANCE);
+        assertEquals(-124f, explodeX(layout, 1), TOLERANCE);
+        assertEquals(0f, explodeY(layout, 1), TOLERANCE);
     }
 
     @Test
     void theCoreKeepsItsPlaceAndItsSlotLooksUpToIt() {
-        ShipPartsLayout layout = new ShipPartsLayout(List.of(SIDE, CORE, REAR));
+        ShipPartsLayout layout = expanded(SIDE, CORE, REAR);
 
-        assertEquals(1, layout.coreIndex());
-        assertEquals(0f, layout.explodeX(1));
-        assertEquals(0f, layout.explodeY(1));
+        assertEquals(0f, explodeX(layout, 2), TOLERANCE);
+        assertEquals(-74f, explodeY(layout, 2), TOLERANCE);
         assertEquals(1, layout.indexOfSlot(null));
         assertEquals(2, layout.indexOfSlot("WS0002"));
         assertEquals(ShipPartsLayout.NO_PART, layout.indexOfSlot("WS9999"));
@@ -147,5 +146,21 @@ class ShipPartsLayoutTest {
         assertEquals(0f, layout.scale());
         assertTrue(layout.bounds().isEmpty());
         assertEquals(ShipPartsLayout.NO_PART, layout.partAt(800f, 50f));
+    }
+
+    private static ShipPartsLayout expanded(ShipPart... parts) {
+        ShipPartsLayout layout = new ShipPartsLayout(List.of(parts));
+        layout.place(ShipPartsLayout.boxes(CANVAS, 300f, 1300f), 1f);
+        return layout;
+    }
+
+    private static float explodeX(ShipPartsLayout layout, int part) {
+        int core = layout.indexOfSlot(null);
+        return (layout.pivotScreenX(part) - layout.pivotScreenX(core)) / layout.scale() - layout.parts().get(part).offsetX();
+    }
+
+    private static float explodeY(ShipPartsLayout layout, int part) {
+        int core = layout.indexOfSlot(null);
+        return (layout.pivotScreenY(part) - layout.pivotScreenY(core)) / layout.scale() - layout.parts().get(part).offsetY();
     }
 }

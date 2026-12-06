@@ -82,10 +82,6 @@ public final class HyperspaceTransition {
         return 1f - Fade.window(0f, TREE_FADE_END, transitionProgress);
     }
 
-    public boolean isLeaving() {
-        return travelDirection < 0;
-    }
-
     public float chromeAlpha() {
         return 1f - Fade.window(CHROME_FADE_START, CHROME_FADE_END, transitionProgress);
     }

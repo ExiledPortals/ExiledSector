@@ -72,7 +72,6 @@ class BreachLightningPluginTest {
         plugin.init(engine);
         plugin.advance(BreachRules.LIGHTNING_INTERVAL_SECONDS * 3f, List.of());
 
-        assertFalse(plugin.isActive());
         verify(engine, never()).spawnEmpArcPierceShields(any(), any(), any(), any(), any(), anyFloat(), anyFloat(), anyFloat(), anyString(), anyFloat(),
                 any(), any());
     }

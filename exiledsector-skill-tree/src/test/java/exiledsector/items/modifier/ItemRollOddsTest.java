@@ -1,6 +1,7 @@
 package exiledsector.items.modifier;
 
 import exiledsector.items.ItemDefinition;
+import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemKind;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.subroutine.doctrine.DoctrineArchive;
@@ -101,9 +102,9 @@ class ItemRollOddsTest {
 
     @Test
     void aRangeIsWrittenFromWeakestToStrongest() {
-        String range = new RolledLine("HULL_MULT", 6f).rangeDescription(PoolEntry.of(ModifierSlot.PREFIX, "HULL_MULT", 4f, 6f, 1f).line()).plain();
-        String fixed = new RolledLine("HULL_MULT", 5f).rangeDescription(PoolEntry.of(ModifierSlot.PREFIX, "HULL_MULT", 5f, 5f, 1f).line()).plain();
-        String scaled = new RolledLine("ARMOR_FLAT", 5f).rangeDescription(PoolEntry.perHullSize(ModifierSlot.PREFIX, "ARMOR_FLAT", 1f, List.of(5f, 10f, 15f, 20f)).line())
+        String range = new RolledLine("HULL_MULT", 6f).rangeDescription(ItemEffects.SKILL_EFFECTS, PoolEntry.of(ModifierSlot.PREFIX, "HULL_MULT", 4f, 6f, 1f).line()).plain();
+        String fixed = new RolledLine("HULL_MULT", 5f).rangeDescription(ItemEffects.SKILL_EFFECTS, PoolEntry.of(ModifierSlot.PREFIX, "HULL_MULT", 5f, 5f, 1f).line()).plain();
+        String scaled = new RolledLine("ARMOR_FLAT", 5f).rangeDescription(ItemEffects.SKILL_EFFECTS, ModifierLine.perHullSize("ARMOR_FLAT", List.of(5f, 10f, 15f, 20f)))
                 .plain();
 
         assertTrue(range.contains("4 to 6%"), range);
@@ -111,10 +112,10 @@ class ItemRollOddsTest {
         assertTrue(scaled.contains("5/10/15/20"), scaled);
 
         String twoValues = new RolledLine("VOLATILE_FLUX_RATE_OF_FIRE_PERCENT", 13f)
-                .rangeDescription(PoolEntry.of(ModifierSlot.PREFIX, "VOLATILE_FLUX_RATE_OF_FIRE_PERCENT", 5f, 13f, 1f).line()).plain();
+                .rangeDescription(ItemEffects.SKILL_EFFECTS, PoolEntry.of(ModifierSlot.PREFIX, "VOLATILE_FLUX_RATE_OF_FIRE_PERCENT", 5f, 13f, 1f).line()).plain();
         assertEquals(2, twoValues.chars().filter(character -> character == '(').count(), twoValues);
         String untaggedBefore = new RolledLine("BALLISTIC_WEAPON_PIERCE_CHANCE_PERCENT", 9f)
-                .rangeDescription(PoolEntry.of(ModifierSlot.PREFIX, "BALLISTIC_WEAPON_PIERCE_CHANCE_PERCENT", 5f, 9f, 1f).line()).plain();
+                .rangeDescription(ItemEffects.SKILL_EFFECTS, PoolEntry.of(ModifierSlot.PREFIX, "BALLISTIC_WEAPON_PIERCE_CHANCE_PERCENT", 5f, 9f, 1f).line()).plain();
         assertTrue(untaggedBefore.contains("5 to 9%"), untaggedBefore);
     }
 }

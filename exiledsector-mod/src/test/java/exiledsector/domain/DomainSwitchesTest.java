@@ -14,6 +14,7 @@ import exiledsector.loot.FleetDifficulties;
 import exiledsector.loot.LootSources;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.npc.level.NpcTreeConfig;
+import exiledsector.testkit.TestLuna;
 import exiledsector.ui.inspect.ShipSummaryParts;
 import exiledsector.ui.section.SectionShipSummary;
 import org.junit.jupiter.api.Test;
@@ -28,14 +29,14 @@ class DomainSwitchesTest {
 
     @Test
     void switchingHullUpgradesOffDropsItsEffectsLootAndSummaryUntilItIsSwitchedBackOn() {
-        HullUpgradesSetting.setEnabledForTests(false);
+        switchHullUpgrades(false);
 
         assertFalse(ShipEffectSources.all().contains(HullUpgradeEffectSource.INSTANCE));
         assertFalse(LootSources.all().contains(HullUpgradeLootSource.INSTANCE));
         assertFalse(ShipSummaryParts.all().contains(SectionShipSummary.INSTANCE));
         assertTrue(ShipEffectSources.all().contains(SkillTreeEffectSource.INSTANCE));
 
-        HullUpgradesSetting.setEnabledForTests(true);
+        switchHullUpgrades(true);
 
         assertTrue(ShipEffectSources.all().contains(HullUpgradeEffectSource.INSTANCE));
         assertTrue(LootSources.all().contains(HullUpgradeLootSource.INSTANCE));
@@ -44,12 +45,12 @@ class DomainSwitchesTest {
 
     @Test
     void aSwitchedOffDomainLeavesTheEnabledDomainsButStaysInstalledForItsStateHooks() {
-        HullUpgradesSetting.setEnabledForTests(false);
+        switchHullUpgrades(false);
 
         assertFalse(ExiledSector.enabledDomains().stream().anyMatch(HullUpgradesDomain.class::isInstance));
         assertTrue(ExiledSector.domains().stream().anyMatch(HullUpgradesDomain.class::isInstance));
 
-        HullUpgradesSetting.setEnabledForTests(true);
+        switchHullUpgrades(true);
 
         assertTrue(ExiledSector.enabledDomains().stream().anyMatch(HullUpgradesDomain.class::isInstance));
     }
@@ -80,5 +81,12 @@ class DomainSwitchesTest {
         assertFalse(Subroutine.SUPPORT.inGenericPools(mock(ItemDefinition.class)));
         assertTrue(Subroutine.SUPPORT.rollSalvage(new Random(1L), 1f).isEmpty());
         assertFalse(NpcTreeConfig.isEnabled());
+    }
+
+    private static void switchHullUpgrades(boolean on) {
+        try (TestLuna luna = new TestLuna()) {
+            luna.set(HullUpgradesSetting.ENABLED_FIELD_ID, on);
+            HullUpgradesSetting.SWITCH.reload();
+        }
     }
 }

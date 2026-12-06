@@ -27,7 +27,7 @@ class LowBaseArmorBonusTest {
     }
 
     private static String blockReason(ShipHullSpecAPI hull) {
-        return EFFECT.blockAllocationReason(ShipFacts.of(hull, hullModId -> false), hull.getShieldType());
+        return EFFECT.blockAllocationReason(ShipFacts.of(hull, hullModId -> false, hullModId -> false), hull.getShieldType());
     }
 
     @Test

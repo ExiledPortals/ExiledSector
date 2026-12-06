@@ -31,9 +31,10 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.layout.SkillNodeDecoration;
-import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.level.NpcTreeConfig;
+import exiledsector.skills.npc.level.TestLevelCaps;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.progression.ShipLevelConfig;
@@ -78,10 +79,10 @@ class NpcFleetLevellerTest {
 
     @BeforeEach
     void setUp() {
-        SkillTree.register(new SkillNode("root_1", type("root", SkillTier.ROOT).build(), List.of(), 0f, 0f));
-        SkillTree.register(new SkillNode("a_1", type("a", SkillTier.SMALL).build(), List.of("root_1"), 0f, 0f));
+        SkillTree.register(new SkillNode("root_1", type("root", SkillTier.ROOT).build(), List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
+        SkillTree.register(new SkillNode("a_1", type("a", SkillTier.SMALL).build(), List.of("root_1"), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
         SkillTree.register(new SkillNode("armor_1", type("heavyarmor", SkillTier.NOTABLE)
-                .exclusiveHullModIds(List.of("heavyarmor")).build(), List.of("a_1"), 0f, 0f));
+                .exclusiveHullModIds(List.of("heavyarmor")).build(), List.of("a_1"), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
 
         playerStats = mock(MutableCharacterStatsAPI.class);
         when(playerStats.getLevel()).thenReturn(15);
@@ -186,7 +187,7 @@ class NpcFleetLevellerTest {
     void opFreedByAStrippedHullmodIsSpentOnExtraTreeNodes() {
         String previous = "armor_1";
         for (String id : List.of("b_1", "c_1", "d_1", "e_1", "f_1", "g_1")) {
-            SkillTree.register(new SkillNode(id, type(id, SkillTier.SMALL).build(), List.of(previous), 0f, 0f));
+            SkillTree.register(new SkillNode(id, type(id, SkillTier.SMALL).build(), List.of(previous), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
             previous = id;
         }
         when(playerStats.getLevel()).thenReturn(2);
@@ -209,7 +210,6 @@ class NpcFleetLevellerTest {
 
         NpcFleetLeveller.ensure(fleet);
         String firstRecord = records(fleet).get("m1");
-        NpcFactionVolumes.clear();
         when(playerStats.getLevel()).thenReturn(1);
         NpcFleetLeveller.ensure(fleet);
 
@@ -624,7 +624,7 @@ class NpcFleetLevellerTest {
                 SkillNodeDecoration.NONE, List.of("hegemony")));
         SkillTree.register(new SkillNode("hegemony_notable", type("pride", SkillTier.NOTABLE).build(), List.of("gate_far"), 0f, 0f,
                 SkillNodeDecoration.NONE, List.of("hegemony")));
-        NpcFactionVolumes.register(new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
+        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
         WormholeAnchorDefinitions.register(new JSONArray().put(new JSONObject().put("id", "wormhole_anchor_hegemony").put("volume", "hegemony")
                 .put("exit_node", "gate_far").put("name", "Hegemony Anchor").put("icon", "graphics/exiledSector/tree/base/nav_relay.png").put("rarity", "10")
                 .put("description", "Opens a wormhole.")));
@@ -672,7 +672,7 @@ class NpcFleetLevellerTest {
     @Test
     void aShipFittedWithConvertedHangarSwapsItForTheHangarNode() {
         SkillTree.register(new SkillNode("hangar_1", type("hangar", SkillTier.KEYSTONE).tags(List.of("req_no_strikecraft_bays"))
-                .exclusiveHullModIds(List.of("converted_hangar")).build(), List.of("root_1"), 0f, 0f));
+                .exclusiveHullModIds(List.of("converted_hangar")).build(), List.of("root_1"), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
         Set<String> hullMods = new LinkedHashSet<>(List.of("converted_hangar"));
         FleetMemberAPI officered = member("m1", statefulVariant(hullMods, new ArrayList<>()), true);
         officered.getStats().getNumFighterBays().modifyFlat("converted_hangar", 1f);
@@ -700,7 +700,7 @@ class NpcFleetLevellerTest {
         String previous = "armor_1";
         for (int i = 0; i < 12; i++) {
             String id = "branch_" + i;
-            SkillTree.register(new SkillNode(id, type(id, SkillTier.SMALL).build(), List.of(i % 2 == 0 ? "a_1" : previous), 0f, 0f));
+            SkillTree.register(new SkillNode(id, type(id, SkillTier.SMALL).build(), List.of(i % 2 == 0 ? "a_1" : previous), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
             previous = id;
         }
         List<String> trees = new ArrayList<>();
@@ -722,7 +722,7 @@ class NpcFleetLevellerTest {
         String previous = "armor_1";
         for (int i = 0; i < 60; i++) {
             String id = "chain_" + i;
-            SkillTree.register(new SkillNode(id, type(id, SkillTier.SMALL).build(), List.of(previous), 0f, 0f));
+            SkillTree.register(new SkillNode(id, type(id, SkillTier.SMALL).build(), List.of(previous), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
             previous = id;
         }
         when(playerStats.getLevel()).thenReturn(10);
@@ -743,7 +743,7 @@ class NpcFleetLevellerTest {
         String previous = "armor_1";
         for (int i = 0; i < 50; i++) {
             String id = "chain_" + i;
-            SkillTree.register(new SkillNode(id, type(id, SkillTier.SMALL).build(), List.of(previous), 0f, 0f));
+            SkillTree.register(new SkillNode(id, type(id, SkillTier.SMALL).build(), List.of(previous), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
             previous = id;
         }
     }
@@ -787,7 +787,7 @@ class NpcFleetLevellerTest {
     void aFixedRangeFactionIgnoresThePlayersFleetAndCarriesItsRecoveryRule() throws Exception {
         registerLongChain();
         when(playerStats.getLevel()).thenReturn(1);
-        NpcLevelCaps.register(new JSONArray("[{\"id\": \"pirate\", \"category\": \"pirate\", \"cap\": \"15\", \"min\": \"10\","
+        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"pirate\", \"category\": \"pirate\", \"cap\": \"15\", \"min\": \"10\","
                 + " \"mode\": \"fixed\", \"keep_tree\": \"wipe\"}]"));
 
         String pirateTree = treeForFaction(true, false);
@@ -799,7 +799,7 @@ class NpcFleetLevellerTest {
 
     @Test
     void aWipeRuleIsTaggedOnTheLevelledShip() throws Exception {
-        NpcLevelCaps.register(new JSONArray("[{\"id\": \"pirate\", \"category\": \"pirate\", \"keep_tree\": \"wipe\"}]"));
+        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"pirate\", \"category\": \"pirate\", \"keep_tree\": \"wipe\"}]"));
         FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI pirateFleet = fleetOf(officered);
         when(pirateFleet.getFaction().getCustomBoolean(Factions.CUSTOM_PIRATE_BEHAVIOR)).thenReturn(true);
@@ -812,7 +812,7 @@ class NpcFleetLevellerTest {
     @Test
     void anEliteFactionGivesEveryShipATreeAndTagsItsShare() throws Exception {
         setOtherShipChance(0);
-        NpcLevelCaps.register(new JSONArray("[{\"id\": \"omega\", \"category\": \"ai\", \"elite\": \"100\"}]"));
+        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"omega\", \"category\": \"ai\", \"elite\": \"100\"}]"));
         FleetMemberAPI eliteCrew = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), false);
         CampaignFleetAPI eliteFleet = fleetOf(eliteCrew);
         when(eliteFleet.getFaction().getId()).thenReturn("omega");

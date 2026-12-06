@@ -27,6 +27,8 @@ import static org.mockito.Mockito.when;
 
 class HarnessCombatTest {
 
+    private static final int PLAYER_SIDE = 0;
+
     @RegisterExtension
     final TestGame game = new TestGame();
 
@@ -45,7 +47,7 @@ class HarnessCombatTest {
 
     @Test
     void shipSelectorsFindThePlayerTheFirstFightingEnemyOrAHull() {
-        ShipAPI player = ship("ISS Hope", "eagle", CombatShips.PLAYER_SIDE, false);
+        ShipAPI player = ship("ISS Hope", "eagle", PLAYER_SIDE, false);
         ShipAPI enemyFighter = ship("Talon", "talon", CombatShips.ENEMY_SIDE, true);
         ShipAPI wreck = ship("Wreck", "hound", CombatShips.ENEMY_SIDE, false);
         when(wreck.isHulk()).thenReturn(true);
@@ -69,7 +71,7 @@ class HarnessCombatTest {
         tally.record(CombatShips.ENEMY_SIDE, "Hound (hound)", damage(100f, 50f, 0f, 20f));
         tally.record(CombatShips.ENEMY_SIDE, "Hound (hound)", damage(0f, 0f, 200f, 0f));
         tally.record(CombatShips.ENEMY_SIDE, null, damage(30f, 0f, 0f, 0f));
-        tally.record(CombatShips.PLAYER_SIDE, "ISS Hope (eagle)", damage(0f, 10f, 40f, 0f));
+        tally.record(PLAYER_SIDE, "ISS Hope (eagle)", damage(0f, 10f, 40f, 0f));
 
         assertEquals(380f, tally.enemySideTotal());
         assertEquals(50f, tally.playerSideTotal());
@@ -143,7 +145,7 @@ class HarnessCombatTest {
         game.global().when(Global::getCurrentState).thenReturn(GameState.COMBAT);
         StepContext context = HarnessStepsTest.context(new HarnessLog(), 0, 0f);
 
-        for (HarnessStep step : List.of(new AddShipStep("eagle_Assault", 1), new SaveGameStep(),
+        for (HarnessStep step : List.of(new AddShipStep("eagle_Assault", 1, AddShipStep.Loadout.parse(new JSONObject())), new SaveGameStep(),
                 new AddCargoStep("fuel", 10), new FoundColonyStep(4, List.of(), Map.of(), true), new OpenChartStep(OpenChartStep.Options.parse(new JSONObject(), 1L)), new LockPhasePlanetStep(null), new DefeatChartBossStep(),
                 new LeaveChartStep(), new PassDaysStep(10f, 50), new ExpectPhasePullStep("pull"), new ExpectPhasedPlanetStep())) {
             StepOutcome outcome = step.advance(context);

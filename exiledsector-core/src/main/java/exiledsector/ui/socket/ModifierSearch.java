@@ -97,10 +97,6 @@ final class ModifierSearch {
         applied = List.of();
     }
 
-    boolean isActive() {
-        return !applied.isEmpty();
-    }
-
     boolean isDefault() {
         return applied.isEmpty() && groups.stream().noneMatch(group -> group.rows.stream().anyMatch(Row::hasStat));
     }

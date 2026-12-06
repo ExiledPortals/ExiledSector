@@ -28,14 +28,9 @@ final class DynamicGridListener extends ShipCombatListener implements Advanceabl
     private final ScaledBonus.Tracker energyBonus = ENERGY_BONUS.tracker();
     private final ScaledBonus.Tracker ballisticBonus = BALLISTIC_BONUS.tracker();
     private float shieldsDownSeconds;
-    private boolean bonusApplied;
 
     DynamicGridListener(ShipAPI ownerShip) {
         super(ownerShip, MOD_ID_PREFIX);
-    }
-
-    boolean bonusActive() {
-        return bonusApplied;
     }
 
     @Override
@@ -46,7 +41,6 @@ final class DynamicGridListener extends ShipCombatListener implements Advanceabl
                 && ownerIsAliveNotHulk();
         shieldsDownSeconds = gridOpen ? shieldsDownSeconds + amount : 0f;
         boolean bonusDue = gridOpen && shieldsDownSeconds >= SHIELDS_DOWN_SECONDS.of(ownerShip.getHullSize());
-        bonusApplied = bonusDue;
         MutableShipStatsAPI stats = ownerShip.getMutableStats();
         float bonusPercent = bonusDue ? magnitude(ENERGY_BONUS_PERCENT_KEY) : 0f;
         energyBonus.apply(stats, modId, bonusPercent);

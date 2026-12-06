@@ -26,6 +26,10 @@ class UnstableShieldsListenerTest {
         return ship;
     }
 
+    private static float absorptionMult(ShipAPI ship) {
+        return ship.getMutableStats().getShieldAbsorptionMult().getMultStatMod("exiledSector_unstableShields_aegis").getValue();
+    }
+
     private void advance(UnstableShieldsListener listener, float seconds) {
         game.combat().advance(seconds);
         listener.advance(seconds);
@@ -46,17 +50,16 @@ class UnstableShieldsListenerTest {
         UnstableShieldsListener listener = new UnstableShieldsListener(ship);
         when(shield.isOn()).thenReturn(true);
         advance(listener, 3f);
-        assertEquals(0f, listener.instability());
+        assertEquals(0.7f, absorptionMult(ship), 1e-5f);
         advance(listener, 4.5f);
-        assertEquals(0.5f, listener.instability(), 1e-5f);
+        assertEquals(1f, absorptionMult(ship), 1e-5f);
 
         when(shield.isOn()).thenReturn(false);
         when(shield.isOff()).thenReturn(true);
         advance(listener, 3f);
-        assertEquals(0.5f, listener.instability(), 1e-5f);
+        assertEquals(1f, absorptionMult(ship), 1e-5f);
         advance(listener, 1.5f);
-        assertEquals(0.25f, listener.instability(), 1e-5f);
-        assertEquals(0.85f, ship.getMutableStats().getShieldAbsorptionMult().getMultStatMod("exiledSector_unstableShields_aegis").getValue(), 1e-5f);
+        assertEquals(0.85f, absorptionMult(ship), 1e-5f);
     }
 
     @Test
@@ -67,7 +70,7 @@ class UnstableShieldsListenerTest {
         when(shield.isOn()).thenReturn(true);
         game.combat().elapsed(5f);
         listener.advance(0.9f);
-        assertTrue(listener.instability() > 0f);
+        assertTrue(absorptionMult(ship) > 0.7f);
     }
 
     @Test
@@ -77,14 +80,14 @@ class UnstableShieldsListenerTest {
         UnstableShieldsListener listener = new UnstableShieldsListener(ship);
         when(shield.isOn()).thenReturn(true);
         advance(listener, 4f);
-        assertEquals(0f, listener.instability());
+        assertEquals(0.8f, absorptionMult(ship), 1e-5f);
         advance(listener, 6f);
-        assertEquals(0.5f, listener.instability(), 1e-5f);
+        assertEquals(1.1f, absorptionMult(ship), 1e-5f);
 
         when(shield.isOn()).thenReturn(false);
         when(shield.isOff()).thenReturn(true);
         advance(listener, 2f);
         advance(listener, 1f);
-        assertEquals(0.25f, listener.instability(), 1e-5f);
+        assertEquals(0.95f, absorptionMult(ship), 1e-5f);
     }
 }

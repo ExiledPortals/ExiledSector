@@ -54,7 +54,6 @@ public final class ChartSystemFactory {
         ChartContent content = ChartContentGenerator.generate(sector, system, runId, request.contentSeed(), request.tier(),
                 innerWormholeSpot(layout.innerWormholeLocation()), request.chartContext(), layout.featureAnchor(), layout.anomalyIds());
         tagEveryEntity(system, runId);
-        request.chartContext().afterGeneration(new ChartGenerated(system, runId, content, request.chartContext()));
         return new ChartSystem(system, layout, content);
     }
 
@@ -97,10 +96,6 @@ public final class ChartSystemFactory {
 
     static Vector2f innerWormholeSpot(Vector2f location) {
         return location == null ? new Vector2f(INNER_WORMHOLE_X, INNER_WORMHOLE_Y) : location;
-    }
-
-    public static CustomCampaignEntityAPI addOuterWormhole(LocationAPI origin, Vector2f besideHere, String runId) {
-        return addOuterWormhole(origin, besideHere, null, runId);
     }
 
     public static CustomCampaignEntityAPI addOuterWormhole(LocationAPI origin, Vector2f besideHere, SectorEntityToken anchor, String runId) {

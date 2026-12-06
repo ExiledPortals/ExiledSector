@@ -94,21 +94,19 @@ class SkillTypeLoaderTest {
     }
 
     @Test
-    void parsesTierVanillaHullModAndTodoFields() throws Exception {
+    void parsesTierAndVanillaHullModFields() throws Exception {
         JSONObject root = new JSONObject("{ \"skillTypes\": [ {"
                 + "\"id\": \"escort_package\","
                 + "\"name\": \"Escort Package\","
                 + "\"icon\": \"graphics/icons/notable_hullmods/escort_package.png\","
                 + "\"tier\": \"NOTABLE\","
-                + "\"vanillaHullMod\": \"escort_package\","
-                + "\"todo\": \"Needs a real mechanic\""
+                + "\"vanillaHullMod\": \"escort_package\""
                 + "} ] }");
 
         SkillType escortPackage = SkillTypeLoader.parseSkillTypes(root).get("escort_package");
 
         assertEquals(SkillTier.NOTABLE, escortPackage.getTier());
         assertEquals("escort_package", escortPackage.getVanillaHullModId());
-        assertEquals("Needs a real mechanic", escortPackage.getTodo());
         assertTrue(escortPackage.getEffects().isEmpty());
     }
 

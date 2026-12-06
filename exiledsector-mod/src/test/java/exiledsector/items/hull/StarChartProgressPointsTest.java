@@ -30,7 +30,8 @@ class StarChartProgressPointsTest {
         when(game.settings().getColor(anyString())).thenReturn(Color.GREEN);
         game.campaignUI();
         HullUpgradePoints.install();
-        HullUpgradesSetting.setPointsModeForTests(HullUpgradesSetting.PointsMode.STAR_CHART_PROGRESS);
+        game.luna().set(HullUpgradesSetting.POINTS_FIELD_ID, HullUpgradesSetting.STAR_CHART_PROGRESS);
+        HullUpgradesSetting.reloadSettings();
     }
 
     @Test
@@ -65,7 +66,8 @@ class StarChartProgressPointsTest {
 
     @Test
     void withStarChartsSwitchedOffEveryShipStaysAtOnePoint() {
-        StarChartSettings.setEnabledForTests(false);
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
         game.memory().set("$exiledSector_chartsClearedTier", 15);
 
         assertEquals(1, HullUpgradePoints.of(new ShipSkillData()));

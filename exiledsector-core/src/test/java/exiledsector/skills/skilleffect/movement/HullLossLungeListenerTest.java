@@ -9,14 +9,16 @@ import org.junit.jupiter.api.Test;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HullLossLungeListenerTest {
 
     private static ShipAPI ship(float speedPercent) {
         return TestShip.ship("ship").dynamic(HullLossLungeListener.SPEED_PERCENT_KEY, speedPercent)
                 .stat(MutableShipStatsAPI::getMaxSpeed, 100f).build();
+    }
+
+    private static float topSpeed(ShipAPI ship) {
+        return ship.getMutableStats().getMaxSpeed().getModifiedValue();
     }
 
     private static void loseHullTo(ShipAPI ship, HullLossLungeListener listener, float hullLevel) {
@@ -31,11 +33,10 @@ class HullLossLungeListenerTest {
         listener.advance(0.1f);
 
         loseHullTo(ship, listener, 0.95f);
-        assertFalse(listener.bursting());
+        assertEquals(100f, topSpeed(ship), 1e-4f);
         loseHullTo(ship, listener, 0.9f);
 
-        assertTrue(listener.bursting());
-        assertEquals(125f, ship.getMutableStats().getMaxSpeed().getModifiedValue(), 1e-4f);
+        assertEquals(125f, topSpeed(ship), 1e-4f);
     }
 
     @Test
@@ -47,15 +48,14 @@ class HullLossLungeListenerTest {
         loseHullTo(ship, listener, 0.9f);
 
         listener.advance(HullLossLungeListener.BURST_SECONDS);
-        assertFalse(listener.bursting());
         assertEquals(100f, topSpeed.getModifiedValue(), 1e-4f);
 
         loseHullTo(ship, listener, 0.7f);
-        assertFalse(listener.bursting());
+        assertEquals(100f, topSpeed(ship), 1e-4f);
 
         listener.advance(HullLossLungeListener.COOLDOWN_SECONDS);
         loseHullTo(ship, listener, 0.6f);
-        assertTrue(listener.bursting());
+        assertEquals(125f, topSpeed(ship), 1e-4f);
     }
 
     @Test
@@ -66,7 +66,7 @@ class HullLossLungeListenerTest {
 
         listener.advance(0.1f);
 
-        assertFalse(listener.bursting());
+        assertEquals(100f, topSpeed(ship), 1e-4f);
     }
 
     @Test
@@ -77,10 +77,10 @@ class HullLossLungeListenerTest {
         listener.advance(0.1f);
 
         loseHullTo(ship, listener, 0.85f);
-        assertFalse(listener.bursting());
+        assertEquals(100f, topSpeed(ship), 1e-4f);
 
         mantleLunging.set(false);
         listener.advance(0.1f);
-        assertTrue(listener.bursting());
+        assertEquals(125f, topSpeed(ship), 1e-4f);
     }
 }

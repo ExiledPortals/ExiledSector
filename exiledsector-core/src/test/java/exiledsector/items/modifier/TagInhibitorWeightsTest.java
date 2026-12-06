@@ -7,13 +7,13 @@ import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.tags.TagWeights;
 import org.junit.jupiter.api.Test;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -57,9 +57,10 @@ class TagInhibitorWeightsTest {
         assertSame(TagWeights.NONE, CraftingInhibitor.tagWeights(List.of(CraftingInhibitor.PREFIX, CraftingInhibitor.SUFFIX)));
         assertEquals(Set.of(ModifierSlot.PREFIX), CraftingInhibitor.inhibitedSlots(List.of(CraftingInhibitor.PREFIX, CraftingInhibitor.PHASE)));
         assertEquals(Set.of(CraftingInhibitor.PHASE), CraftingInhibitor.tagInhibitors(List.of(CraftingInhibitor.PREFIX, CraftingInhibitor.PHASE)));
-        assertEquals(7, CraftingInhibitor.tagInhibitors().size());
-        for (CraftingInhibitor inhibitor : CraftingInhibitor.tagInhibitors()) {
-            assertNull(inhibitor.inhibitedSlot());
+        Set<CraftingInhibitor> allTagInhibitors = CraftingInhibitor.tagInhibitors(EnumSet.allOf(CraftingInhibitor.class));
+        assertEquals(7, allTagInhibitors.size());
+        for (CraftingInhibitor inhibitor : allTagInhibitors) {
+            assertTrue(CraftingInhibitor.inhibitedSlots(List.of(inhibitor)).isEmpty(), inhibitor.name());
             assertFalse(inhibitor.growable(), inhibitor.name());
         }
     }

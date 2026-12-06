@@ -2,9 +2,6 @@ package exiledsector.items;
 
 import exiledsector.data.EnumKeys;
 
-import java.util.Arrays;
-import java.util.stream.Collectors;
-
 public enum ItemType {
 
     SUBROUTINE("subroutine"),
@@ -24,9 +21,5 @@ public enum ItemType {
 
     public static ItemType byIdOrNull(String id) {
         return EnumKeys.byId(values(), ItemType::id, id);
-    }
-
-    public static String ids() {
-        return Arrays.stream(values()).map(ItemType::id).collect(Collectors.joining(", "));
     }
 }

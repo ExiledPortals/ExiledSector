@@ -17,10 +17,6 @@ public final class OpeningAnomalies {
     private OpeningAnomalies() {
     }
 
-    public static List<String> rolled(AtlasGenerator generator, AtlasState state, AtlasCell cell, long chartSeed, List<String> present) {
-        return rolled(generator, state, cell, chartSeed, present, List.of());
-    }
-
     public static List<String> rolled(AtlasGenerator generator, AtlasState state, AtlasCell cell, long chartSeed, List<String> present,
                                       List<ChartGenContext.AppliedEffect> treeLines) {
         if (cell.equals(AtlasCell.ORIGIN) || generator.isVoid(cell)) {

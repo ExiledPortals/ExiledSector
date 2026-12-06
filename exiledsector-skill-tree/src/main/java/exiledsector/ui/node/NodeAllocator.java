@@ -116,10 +116,6 @@ final class NodeAllocator {
             return gate;
         }
 
-        int opCostFor(SkillNode node) {
-            return gate.opCostFor(node);
-        }
-
         boolean canAllocate(SkillNode node) {
             return gate.allocation(node).allowed();
         }

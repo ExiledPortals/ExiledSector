@@ -35,7 +35,8 @@ class StarChartUiStringKeysTest {
                 require(catalogue, blocker.reasonKey(), missing);
             }
         }
-        for (UseVerdict refusal : StarChartCrafting.REFUSALS) {
+        for (UseVerdict refusal : List.of(StarChartCrafting.NO_CHART, StarChartCrafting.NONE_OWNED, StarChartCrafting.MIRRORED, StarChartCrafting.CORRUPTED,
+                StarChartCrafting.MAX_TIER, StarChartCrafting.NO_MODIFIERS, StarChartCrafting.FULL, StarChartCrafting.INHIBITOR_BLOCKS, StarChartCrafting.CANNOT_USE)) {
             require(catalogue, refusal.refusalKey(), missing);
         }
         for (AtlasAnomalies.InsertCheck check : AtlasAnomalies.InsertCheck.values()) {

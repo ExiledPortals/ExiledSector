@@ -31,7 +31,7 @@ class AtlasDevToolsTest {
     }
 
     private static AtlasGenerator generator(AtlasState state) {
-        return new AtlasGenerator(SEED, rules(), AtlasUnlocks.NONE, state);
+        return new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
     }
 
     @Test

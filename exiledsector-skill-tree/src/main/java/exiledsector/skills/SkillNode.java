@@ -24,14 +24,6 @@ public class SkillNode extends TreeNode {
     private final Map<SkillType, Set<String>> effectiveTagsByOption = new ConcurrentHashMap<>();
     private volatile Set<String> ownEffectiveTags;
 
-    public SkillNode(String id, SkillType type, List<String> connectedNodeIds, float offsetX, float offsetY) {
-        this(id, type, connectedNodeIds, offsetX, offsetY, SkillNodeDecoration.NONE);
-    }
-
-    public SkillNode(String id, SkillType type, List<String> connectedNodeIds, float offsetX, float offsetY, SkillNodeDecoration decoration) {
-        this(id, type, connectedNodeIds, offsetX, offsetY, decoration, Collections.emptyList());
-    }
-
     public SkillNode(String id, SkillType type, List<String> connectedNodeIds, float offsetX, float offsetY,
                      SkillNodeDecoration decoration, List<String> tags) {
         super(id, connectedNodeIds == null ? Collections.emptyList() : connectedNodeIds, offsetX, offsetY, decoration, SkillTags.treeTags(tags));
@@ -52,7 +44,6 @@ public class SkillNode extends TreeNode {
         return type.getDisplayName();
     }
 
-    @Override
     public String getIconPath() {
         return type.getIconPath();
     }
@@ -217,10 +208,6 @@ public class SkillNode extends TreeNode {
         if (!type.isChoice()) return HullForms.formOf(type, data);
         SkillType chosen = NodeEligibility.validOption(type, data.getChoiceSelection(getId()));
         return chosen != null ? chosen : type;
-    }
-
-    public Set<String> effectiveTags(ShipSkillData data) {
-        return effectiveTags(data == null ? null : resolveEffectiveType(data));
     }
 
     public Set<String> effectiveTags(SkillType chosenOption) {

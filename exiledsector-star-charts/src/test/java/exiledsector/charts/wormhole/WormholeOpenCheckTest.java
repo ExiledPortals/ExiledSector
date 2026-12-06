@@ -49,7 +49,7 @@ class WormholeOpenCheckTest {
 
     @Test
     void aStoredChartOpensWhenNothingStandsInTheWay() {
-        Blocker blocker = WormholeOpenCheck.evaluate(chart, store, true, playerFleet);
+        Blocker blocker = WormholeOpenCheck.evaluate(chart, store, true, playerFleet, null);
 
         assertEquals(Blocker.NONE, blocker);
         assertTrue(blocker.allowsOpening());
@@ -59,12 +59,12 @@ class WormholeOpenCheckTest {
     void openingNeedsAChartThatIsReallyInTheChartStore() {
         Item loose = ItemData.rolled(ItemDefinitions.get("star_chart"), 5L, ItemRoll.atTier(3)).preview();
 
-        assertEquals(Blocker.NO_CHART, WormholeOpenCheck.evaluate(null, store, true, playerFleet));
-        assertEquals(Blocker.NO_CHART, WormholeOpenCheck.evaluate(loose, store, true, playerFleet));
-        assertEquals(Blocker.NO_CHART, WormholeOpenCheck.evaluate(chart, new ItemStore(), true, playerFleet));
-        assertEquals(Blocker.NO_CHART, WormholeOpenCheck.evaluate(chart, null, true, playerFleet));
+        assertEquals(Blocker.NO_CHART, WormholeOpenCheck.evaluate(null, store, true, playerFleet, null));
+        assertEquals(Blocker.NO_CHART, WormholeOpenCheck.evaluate(loose, store, true, playerFleet, null));
+        assertEquals(Blocker.NO_CHART, WormholeOpenCheck.evaluate(chart, new ItemStore(), true, playerFleet, null));
+        assertEquals(Blocker.NO_CHART, WormholeOpenCheck.evaluate(chart, null, true, playerFleet, null));
         store.remove(chart);
-        assertEquals(Blocker.NO_CHART, WormholeOpenCheck.evaluate(chart, store, true, playerFleet));
+        assertEquals(Blocker.NO_CHART, WormholeOpenCheck.evaluate(chart, store, true, playerFleet, null));
     }
 
     private static StarSystemAPI chartSystem() {
@@ -88,7 +88,7 @@ class WormholeOpenCheckTest {
 
     @Test
     void withoutTheDevSwitchTheFleetMustBeDockedAtAPlayerColonyWithAWorkingGateway() {
-        assertEquals(Blocker.NO_GATEWAY, WormholeOpenCheck.evaluate(chart, store, false, playerFleet));
+        assertEquals(Blocker.NO_GATEWAY, WormholeOpenCheck.evaluate(chart, store, false, playerFleet, null));
         assertEquals(Blocker.NO_GATEWAY, WormholeOpenCheck.evaluate(chart, store, false, playerFleet, mock(SectorEntityToken.class)));
         assertEquals(Blocker.NO_GATEWAY, WormholeOpenCheck.evaluate(chart, store, false, playerFleet, colony(true, null)));
         assertEquals(Blocker.NO_GATEWAY, WormholeOpenCheck.evaluate(chart, store, false, playerFleet, colony(false, true)));
@@ -101,7 +101,7 @@ class WormholeOpenCheckTest {
     @Test
     void theDevSwitchOpensAnywhereWithoutAGateway() {
         assertEquals(Blocker.NONE, WormholeOpenCheck.evaluate(chart, store, true, playerFleet, colony(true, false)));
-        assertEquals(Blocker.NONE, WormholeOpenCheck.evaluate(chart, store, true, playerFleet));
+        assertEquals(Blocker.NONE, WormholeOpenCheck.evaluate(chart, store, true, playerFleet, null));
     }
 
     @Test
@@ -116,23 +116,24 @@ class WormholeOpenCheckTest {
 
     @Test
     void switchingStarChartsOffBlocksOpeningBeforeAnythingElse() {
-        StarChartSettings.setEnabledForTests(false);
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
         assertEquals(Blocker.DISABLED, WormholeOpenCheck.evaluate(chart, store, true, playerFleet, colony(true, true)));
-        assertEquals(Blocker.DISABLED, WormholeOpenCheck.evaluate(null, store, true, playerFleet));
+        assertEquals(Blocker.DISABLED, WormholeOpenCheck.evaluate(null, store, true, playerFleet, null));
         assertFalse(Blocker.DISABLED.allowsOpening());
     }
 
     @Test
     void theFleetMustBeOutsideASystemAndNotMidJump() {
-        assertEquals(Blocker.NO_FLEET, WormholeOpenCheck.evaluate(chart, store, true, null));
+        assertEquals(Blocker.NO_FLEET, WormholeOpenCheck.evaluate(chart, store, true, null, null));
         when(playerFleet.isInHyperspaceTransition()).thenReturn(true);
-        assertEquals(Blocker.IN_TRANSITION, WormholeOpenCheck.evaluate(chart, store, true, playerFleet));
+        assertEquals(Blocker.IN_TRANSITION, WormholeOpenCheck.evaluate(chart, store, true, playerFleet, null));
         when(playerFleet.isInHyperspaceTransition()).thenReturn(false);
         StarSystemAPI chartSystem = chartSystem();
         when(playerFleet.getContainingLocation()).thenReturn(chartSystem);
-        assertEquals(Blocker.IN_SYSTEM, WormholeOpenCheck.evaluate(chart, store, true, playerFleet));
+        assertEquals(Blocker.IN_SYSTEM, WormholeOpenCheck.evaluate(chart, store, true, playerFleet, null));
         when(playerFleet.getContainingLocation()).thenReturn(null);
-        assertEquals(Blocker.NO_FLEET, WormholeOpenCheck.evaluate(chart, store, true, playerFleet));
+        assertEquals(Blocker.NO_FLEET, WormholeOpenCheck.evaluate(chart, store, true, playerFleet, null));
     }
 
     @Test
@@ -161,14 +162,16 @@ class WormholeOpenCheckTest {
     @Test
     void theLiveCheckReadsTheSettingAndThePlayerFleetButIgnoresAnOpenRun() {
         when(game.sector().getPlayerFleet()).thenReturn(playerFleet);
-        StarChartSettings.setNoColonyForTests(false);
+        game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
         assertEquals(Blocker.NO_GATEWAY, WormholeOpenCheck.replacingRun(game.sector(), store, chart), "No Colony Requirement defaults to off");
 
         ChartRuns.store(new ChartRun("busy", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1));
         assertEquals(Blocker.NO_GATEWAY, WormholeOpenCheck.replacingRun(game.sector(), store, chart), "an open run is replaced");
         ChartRuns.delete("busy");
 
-        StarChartSettings.setNoColonyForTests(true);
+        game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, true);
+        StarChartSettings.reloadSettings();
         assertEquals(Blocker.NONE, WormholeOpenCheck.replacingRun(game.sector(), store, chart));
     }
 }

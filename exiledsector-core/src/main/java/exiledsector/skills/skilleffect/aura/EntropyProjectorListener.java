@@ -36,10 +36,6 @@ final class EntropyProjectorListener extends AuraSourceListener implements Advan
         this.random = random;
     }
 
-    float chargedSeconds() {
-        return chargedSeconds;
-    }
-
     @Override
     float range() {
         return auraRange(BASE_RANGE);

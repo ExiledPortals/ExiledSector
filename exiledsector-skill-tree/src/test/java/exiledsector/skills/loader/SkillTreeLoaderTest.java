@@ -4,6 +4,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.decoration.Decorations;
 import exiledsector.skills.decoration.RingBelt;
 import exiledsector.skills.layout.ConnectorCurve;
 import exiledsector.testkit.TestGame;
@@ -18,6 +19,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.times;
@@ -40,6 +42,11 @@ class SkillTreeLoaderTest {
                     .effects(List.of())
                     .build()
     );
+
+    private SkillTreeLoader.ParsedTree loaded(JSONObject root) throws Exception {
+        when(game.settings().loadJSON(anyString())).thenReturn(root);
+        return SkillTreeLoader.loadAll(SKILL_TYPES);
+    }
 
     @Test
     void parsesAllFieldsOfANodeAndResolvesItsType() throws Exception {
@@ -146,7 +153,7 @@ class SkillTreeLoaderTest {
     void missingConnectorCurvesFieldMeansNoCurves() throws Exception {
         JSONObject root = new JSONObject("{ \"nodes\": [] }");
 
-        Map<String, ConnectorCurve> curves = SkillTreeLoader.parseConnectorCurves(root);
+        Map<String, ConnectorCurve> curves = loaded(root).connectorCurves;
 
         assertTrue(curves.isEmpty());
     }
@@ -160,7 +167,7 @@ class SkillTreeLoaderTest {
                 + "\"controlY\": -8"
                 + "} ] }");
 
-        Map<String, ConnectorCurve> curves = SkillTreeLoader.parseConnectorCurves(root);
+        Map<String, ConnectorCurve> curves = loaded(root).connectorCurves;
 
         assertEquals(1, curves.size());
         ConnectorCurve curve = curves.get(SkillTree.curveKey("capacitors_1", "bare_node"));
@@ -173,7 +180,7 @@ class SkillTreeLoaderTest {
     void missingHiddenConnectorsFieldMeansNoneHidden() throws Exception {
         JSONObject root = new JSONObject("{ \"nodes\": [] }");
 
-        Set<String> hidden = SkillTreeLoader.parseHiddenConnectors(root);
+        Set<String> hidden = loaded(root).hiddenConnectors;
 
         assertTrue(hidden.isEmpty());
     }
@@ -185,7 +192,7 @@ class SkillTreeLoaderTest {
                 + "\"b\": \"bare_node\""
                 + "} ] }");
 
-        Set<String> hidden = SkillTreeLoader.parseHiddenConnectors(root);
+        Set<String> hidden = loaded(root).hiddenConnectors;
 
         assertEquals(1, hidden.size());
         assertTrue(hidden.contains(SkillTree.curveKey("capacitors_1", "bare_node")));
@@ -208,7 +215,7 @@ class SkillTreeLoaderTest {
         assertTrue(parsed.nodes.isEmpty());
         assertTrue(parsed.connectorCurves.isEmpty());
         assertTrue(parsed.hiddenConnectors.isEmpty());
-        assertTrue(parsed.decorations.all().isEmpty());
+        assertSame(Decorations.NONE, parsed.decorations);
     }
 
     @Test

@@ -10,6 +10,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.ui.atlas.AtlasTreeNodeText;
+import exiledsector.items.modifier.Luck;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterAll;
@@ -184,7 +185,7 @@ class EditorDescriberTest {
         for (AtlasTreeType type : AtlasTreeData.parseTypes(atlasTypes).values()) {
             JSONObject described = descriptions.getJSONObject(type.id());
             assertEquals(type.displayName(), described.getString("title"));
-            assertEquals(AtlasTreeNodeText.tooltipBody(type).stream().map(StyledText::toMarkup).toList(),
+            assertEquals(AtlasTreeNodeText.tooltipBody(type, Luck.BASE_ROLLS).stream().map(StyledText::toMarkup).toList(),
                     strings(described.getJSONArray("effects")), type.id());
         }
         String rootLines = descriptions.getJSONObject("atlas_root").getJSONArray("effects").toString();

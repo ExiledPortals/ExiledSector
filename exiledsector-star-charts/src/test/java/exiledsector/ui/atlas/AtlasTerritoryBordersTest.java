@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -72,7 +73,7 @@ class AtlasTerritoryBordersTest {
         Set<Long> known = known();
         Function<AtlasCell, String> regions = AtlasTerritoryBordersTest::regionAt;
         for (long seed = 0; seed < SEEDS; seed++) {
-            List<AtlasTerritoryBorders.Region> built = AtlasTerritoryBorders.build(seed, known, regions, cell -> true);
+            List<AtlasTerritoryBorders.Region> built = AtlasTerritoryBorders.build(seed, known, regions, cell -> true, Map.of());
 
             assertEquals(List.of("core", "diagonal", "diagonal", "moat", "north", "ring", "west"),
                     built.stream().map(AtlasTerritoryBorders.Region::groupId).sorted().toList());
@@ -98,7 +99,7 @@ class AtlasTerritoryBordersTest {
 
     @Test
     void straightEdgesWander() {
-        AtlasTerritoryBorders.Region west = AtlasTerritoryBorders.build(SEED, known(), AtlasTerritoryBordersTest::regionAt, cell -> true).stream()
+        AtlasTerritoryBorders.Region west = AtlasTerritoryBorders.build(SEED, known(), AtlasTerritoryBordersTest::regionAt, cell -> true, Map.of()).stream()
                 .filter(region -> region.groupId().equals("west")).findFirst().orElseThrow();
         float nearest = Float.MAX_VALUE;
         float farthest = -Float.MAX_VALUE;
@@ -119,7 +120,7 @@ class AtlasTerritoryBordersTest {
 
     @Test
     void emptyHolesFillWhileOtherRegionsStayCutOutAndLabelsSitInsideTheirPatch() {
-        List<AtlasTerritoryBorders.Region> built = AtlasTerritoryBorders.build(SEED, known(), AtlasTerritoryBordersTest::regionAt, cell -> true);
+        List<AtlasTerritoryBorders.Region> built = AtlasTerritoryBorders.build(SEED, known(), AtlasTerritoryBordersTest::regionAt, cell -> true, Map.of());
         AtlasTerritoryBorders.Region ring = built.stream().filter(region -> region.groupId().equals("ring")).findFirst().orElseThrow();
         AtlasTerritoryBorders.Region moat = built.stream().filter(region -> region.groupId().equals("moat")).findFirst().orElseThrow();
 
@@ -141,7 +142,7 @@ class AtlasTerritoryBordersTest {
     @Test
     void outlinesAreSmoothWithNoSharpTurns() {
         for (long seed = 0; seed < SEEDS; seed++) {
-            for (AtlasTerritoryBorders.Region region : AtlasTerritoryBorders.build(seed, known(), AtlasTerritoryBordersTest::regionAt, cell -> true)) {
+            for (AtlasTerritoryBorders.Region region : AtlasTerritoryBorders.build(seed, known(), AtlasTerritoryBordersTest::regionAt, cell -> true, Map.of())) {
                 for (AtlasTerritoryBorders.Loop loop : region.loops()) {
                     float[] points = loop.outline();
                     int count = points.length / 2;
@@ -163,7 +164,7 @@ class AtlasTerritoryBordersTest {
     @Test
     void bandsNeverFoldBackOnThemselves() {
         for (long seed = 0; seed < SEEDS; seed++) {
-            for (AtlasTerritoryBorders.Region region : AtlasTerritoryBorders.build(seed, known(), AtlasTerritoryBordersTest::regionAt, cell -> true)) {
+            for (AtlasTerritoryBorders.Region region : AtlasTerritoryBorders.build(seed, known(), AtlasTerritoryBordersTest::regionAt, cell -> true, Map.of())) {
                 for (AtlasTerritoryBorders.Loop loop : region.loops()) {
                     float[] outline = loop.outline();
                     float[] inner = loop.inner();
@@ -187,7 +188,7 @@ class AtlasTerritoryBordersTest {
 
     @Test
     void wideOpenEdgesKeepTheFullBand() {
-        AtlasTerritoryBorders.Region west = AtlasTerritoryBorders.build(SEED, known(), AtlasTerritoryBordersTest::regionAt, cell -> true).stream()
+        AtlasTerritoryBorders.Region west = AtlasTerritoryBorders.build(SEED, known(), AtlasTerritoryBordersTest::regionAt, cell -> true, Map.of()).stream()
                 .filter(region -> region.groupId().equals("west")).findFirst().orElseThrow();
         float deepest = 0f;
         for (AtlasTerritoryBorders.Loop loop : west.loops()) {
@@ -203,7 +204,7 @@ class AtlasTerritoryBordersTest {
     @Test
     void outlinesFollowThePlayersRevealedSpaceOnly() {
         Set<Long> known = Set.of(new AtlasCell(-3, 0).pack(), new AtlasCell(-2, 0).pack());
-        List<AtlasTerritoryBorders.Region> built = AtlasTerritoryBorders.build(SEED, known, AtlasTerritoryBordersTest::regionAt, cell -> true);
+        List<AtlasTerritoryBorders.Region> built = AtlasTerritoryBorders.build(SEED, known, AtlasTerritoryBordersTest::regionAt, cell -> true, Map.of());
 
         assertEquals(1, built.size());
         assertEquals(2, built.get(0).cells());
@@ -213,7 +214,7 @@ class AtlasTerritoryBordersTest {
     @Test
     void patchesWithoutASystemDrawNoBorder() {
         AtlasCell system = new AtlasCell(11, 11);
-        List<AtlasTerritoryBorders.Region> built = AtlasTerritoryBorders.build(SEED, known(), AtlasTerritoryBordersTest::regionAt, system::equals);
+        List<AtlasTerritoryBorders.Region> built = AtlasTerritoryBorders.build(SEED, known(), AtlasTerritoryBordersTest::regionAt, system::equals, Map.of());
 
         assertEquals(1, built.size());
         assertEquals("diagonal", built.get(0).groupId());

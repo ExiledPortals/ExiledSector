@@ -57,8 +57,4 @@ public final class IntegrationCostSetting {
     public static Mode mode() {
         return mode;
     }
-
-    public static void setModeForTests(Mode testMode) {
-        mode = testMode;
-    }
 }

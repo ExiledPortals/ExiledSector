@@ -97,13 +97,6 @@ public final class SecondInCommandCompat {
         return Map.copyOf(names);
     }
 
-    public static void clearCachedLookups() {
-        SKILL_API.reset();
-        cachedPlayerFleetData = new WeakReference<>(null);
-        cachedPlayerMemberIds = Set.of();
-        skillNames = null;
-    }
-
     public static boolean hasDeactivatedSMod(ShipVariantAPI variant, String hullModId) {
         return variant != null && variant.hasTag(INACTIVE_SMOD_TAG_PREFIX + hullModId);
     }

@@ -19,7 +19,6 @@ import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.anomaly.StarAnomalies;
 import exiledsector.charts.anomaly.VanillaDefenders;
-import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasTraits;
 import exiledsector.charts.content.ChartSpot;
 import exiledsector.charts.generation.ChartGenContext;
@@ -108,7 +107,7 @@ class CoronalHypershuntTest {
     }
 
     private static AtlasTraits traitsAt(float distance) {
-        return new AtlasTraits(new AtlasCell(1, 1), distance, "normal", "pirates", "t1", "compact", Set.of(), List.of(), null, null);
+        return new AtlasTraits(distance, "normal", "t1", "compact", Set.of(), null, null);
     }
 
     @Test

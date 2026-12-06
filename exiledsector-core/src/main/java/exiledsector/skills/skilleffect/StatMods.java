@@ -24,33 +24,9 @@ public final class StatMods {
         }
     }
 
-    public static void setFlat(StatBonus bonus, String modId, float value) {
-        if (value != 0f) {
-            bonus.modifyFlat(modId, value);
-        } else {
-            bonus.unmodifyFlat(modId);
-        }
-    }
-
-    public static void setFlat(StatBonus bonus, String modId, float value, String sourceText) {
-        if (value != 0f) {
-            bonus.modifyFlat(modId, value, sourceText);
-        } else {
-            bonus.unmodifyFlat(modId);
-        }
-    }
-
     public static void setPercent(MutableStat stat, String modId, float percent) {
         if (percent != 0f) {
             stat.modifyPercent(modId, percent);
-        } else {
-            stat.unmodifyPercent(modId);
-        }
-    }
-
-    public static void setPercent(MutableStat stat, String modId, float percent, String sourceText) {
-        if (percent != 0f) {
-            stat.modifyPercent(modId, percent, sourceText);
         } else {
             stat.unmodifyPercent(modId);
         }

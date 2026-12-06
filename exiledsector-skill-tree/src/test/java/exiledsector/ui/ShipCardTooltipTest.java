@@ -11,7 +11,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.inOrder;
@@ -71,10 +70,9 @@ class ShipCardTooltipTest {
     }
 
     @Test
-    void theEmptyTooltipNeverShows() {
-        ShipCardTooltip.NONE.show(null);
-
-        assertFalse(ShipCardTooltip.NONE.isShown());
+    void theEmptyTooltipIgnoresShowAndHide() {
+        assertDoesNotThrow(() -> ShipCardTooltip.NONE.show(null));
+        assertDoesNotThrow(ShipCardTooltip.NONE::hide);
     }
 
     @Test

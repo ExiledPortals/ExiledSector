@@ -114,10 +114,6 @@ enum FleetStat {
         }
     }
 
-    String modId() {
-        return modId;
-    }
-
     enum Fleets {
         EVERY_FLEET,
         PLAYER_FLEET_ONLY;

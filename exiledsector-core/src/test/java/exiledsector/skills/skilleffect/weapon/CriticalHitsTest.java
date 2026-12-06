@@ -37,10 +37,10 @@ class CriticalHitsTest {
         CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.BEAM).modifyFlat("beam", 3f);
         CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.BALLISTIC).modifyFlat("ballistic", 20f);
 
-        assertEquals(12f, CriticalHits.chancePercent(stats, weapon(WeaponType.ENERGY, true)), 1e-4f);
-        assertEquals(9f, CriticalHits.chancePercent(stats, weapon(WeaponType.ENERGY, false)), 1e-4f);
-        assertEquals(25f, CriticalHits.chancePercent(stats, weapon(WeaponType.BALLISTIC, false)), 1e-4f);
-        assertEquals(5f, CriticalHits.chancePercent(stats, weapon(WeaponType.MISSILE, false)), 1e-4f);
+        assertEquals(12f, CriticalHits.chancePercent(stats, weapon(WeaponType.ENERGY, true), null), 1e-4f);
+        assertEquals(9f, CriticalHits.chancePercent(stats, weapon(WeaponType.ENERGY, false), null), 1e-4f);
+        assertEquals(25f, CriticalHits.chancePercent(stats, weapon(WeaponType.BALLISTIC, false), null), 1e-4f);
+        assertEquals(5f, CriticalHits.chancePercent(stats, weapon(WeaponType.MISSILE, false), null), 1e-4f);
     }
 
     @Test
@@ -51,11 +51,11 @@ class CriticalHitsTest {
         CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.MISSILE).modifyPercent("missileIncreased", 50f);
         CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.MISSILE).modifyMult("missileMore", 1.5f);
 
-        assertEquals(15f, CriticalHits.chancePercent(stats, weapon(WeaponType.BALLISTIC, false)), 1e-4f);
-        assertEquals(30f, CriticalHits.chancePercent(stats, weapon(WeaponType.MISSILE, false)), 1e-4f);
+        assertEquals(15f, CriticalHits.chancePercent(stats, weapon(WeaponType.BALLISTIC, false), null), 1e-4f);
+        assertEquals(30f, CriticalHits.chancePercent(stats, weapon(WeaponType.MISSILE, false), null), 1e-4f);
 
         CriticalHits.Stat.CHANCE.bonus(stats, WeaponScope.ALL).modifyFlat("all", 200f);
-        assertEquals(100f, CriticalHits.chancePercent(stats, weapon(WeaponType.BALLISTIC, false)), 1e-4f);
+        assertEquals(100f, CriticalHits.chancePercent(stats, weapon(WeaponType.BALLISTIC, false), null), 1e-4f);
     }
 
     @Test
@@ -63,8 +63,8 @@ class CriticalHitsTest {
         MutableShipStatsAPI stats = TestStats.create();
         WeaponAPI weapon = weapon(WeaponType.BALLISTIC, false);
 
-        assertEquals(0f, CriticalHits.chancePercent(stats, weapon), 1e-4f);
-        assertEquals(1f + CriticalHits.BASE_DAMAGE_BONUS_PERCENT / 100f, CriticalHits.damageMult(stats, weapon), 1e-4f);
+        assertEquals(0f, CriticalHits.chancePercent(stats, weapon, null), 1e-4f);
+        assertEquals(CriticalHits.BASE_DAMAGE_BONUS_PERCENT, CriticalHits.damageBonusPercent(stats, weapon), 1e-4f);
     }
 
     @Test
@@ -75,9 +75,8 @@ class CriticalHitsTest {
         CriticalHits.Stat.DAMAGE_BONUS.bonus(stats, WeaponScope.BALLISTIC).modifyMult("more", 1.2f);
 
         float bonusPercent = (CriticalHits.BASE_DAMAGE_BONUS_PERCENT + 30f) * 1.25f * 1.2f;
-        assertEquals(1f + bonusPercent / 100f, CriticalHits.damageMult(stats, weapon(WeaponType.BALLISTIC, false)), 1e-4f);
-        assertEquals(1f + (CriticalHits.BASE_DAMAGE_BONUS_PERCENT + 30f) / 100f,
-                CriticalHits.damageMult(stats, weapon(WeaponType.ENERGY, false)), 1e-4f);
+        assertEquals(bonusPercent, CriticalHits.damageBonusPercent(stats, weapon(WeaponType.BALLISTIC, false)), 1e-4f);
+        assertEquals(CriticalHits.BASE_DAMAGE_BONUS_PERCENT + 30f, CriticalHits.damageBonusPercent(stats, weapon(WeaponType.ENERGY, false)), 1e-4f);
     }
 
     @Test
@@ -85,7 +84,7 @@ class CriticalHitsTest {
         MutableShipStatsAPI stats = TestStats.create();
         CriticalHits.Stat.DAMAGE_BONUS.bonus(stats, WeaponScope.ALL).modifyPercent("reduced", -300f);
 
-        assertEquals(1f, CriticalHits.damageMult(stats, weapon(WeaponType.BALLISTIC, false)), 1e-4f);
+        assertEquals(0f, CriticalHits.damageBonusPercent(stats, weapon(WeaponType.BALLISTIC, false)), 1e-4f);
     }
 
     @Test
@@ -96,7 +95,7 @@ class CriticalHitsTest {
         WeaponSkillEffect.CRITICAL_STRIKE_MULTIPLIER_PERCENT.apply(stats, "fallacy", 80f);
 
         WeaponAPI weapon = weapon(WeaponType.MISSILE, false);
-        assertEquals(14f, CriticalHits.chancePercent(stats, weapon), 1e-4f);
+        assertEquals(14f, CriticalHits.chancePercent(stats, weapon, null), 1e-4f);
         assertEquals(CriticalHits.BASE_DAMAGE_BONUS_PERCENT * 1.8f, CriticalHits.damageBonusPercent(stats, weapon), 1e-4f);
     }
 
@@ -133,7 +132,7 @@ class CriticalHitsTest {
 
         assertEquals(15f, CriticalHits.chancePercent(stats, weapon, targetShip(TestStats.create(), false)), 1e-4f);
         assertEquals(24f, CriticalHits.chancePercent(stats, weapon, targetShip(TestStats.create(), true)), 1e-4f);
-        assertEquals(15f, CriticalHits.chancePercent(stats, weapon), 1e-4f);
+        assertEquals(15f, CriticalHits.chancePercent(stats, weapon, null), 1e-4f);
     }
 
     @Test
@@ -142,8 +141,8 @@ class CriticalHitsTest {
         WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_FLAT.apply(stats, "implicit", 4f);
         WeaponSkillEffect.BEAM_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT.apply(stats, "lockOn", 3f);
 
-        assertEquals(7f, CriticalHits.chancePercent(stats, weapon(WeaponType.ENERGY, true)), 1e-4f);
-        assertEquals(4f, CriticalHits.chancePercent(stats, weapon(WeaponType.ENERGY, false)), 1e-4f);
+        assertEquals(7f, CriticalHits.chancePercent(stats, weapon(WeaponType.ENERGY, true), null), 1e-4f);
+        assertEquals(4f, CriticalHits.chancePercent(stats, weapon(WeaponType.ENERGY, false), null), 1e-4f);
     }
 
     @Test

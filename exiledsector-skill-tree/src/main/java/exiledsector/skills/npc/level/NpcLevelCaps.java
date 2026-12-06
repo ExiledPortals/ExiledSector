@@ -82,10 +82,6 @@ public final class NpcLevelCaps {
         CAP_DATA.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        CAP_DATA.register(rows);
-    }
-
     private static CapData parseTable(JSONArray rows) throws JSONException {
         Map<NpcLevelCategory, LevelRule> ruleByCategory = new EnumMap<>(CapData.defaults().ruleByCategory());
         Map<String, FactionOverride> overrideByFaction = new HashMap<>();
@@ -148,10 +144,6 @@ public final class NpcLevelCaps {
         throw new IllegalArgumentException(column + " '" + text + "' is not " + yes + " or " + no);
     }
 
-    public static void clear() {
-        CAP_DATA.clear();
-    }
-
     public static NpcLevelLimit limitFor(CampaignFleetAPI fleet) {
         if (fleet == null) {
             return withMode(null, NpcLevelCategory.FACTION, NpcLevelLimit.of(capFor(null, false, false)));
@@ -207,10 +199,6 @@ public final class NpcLevelCaps {
         Integer elitePercent = resolve(factionIdOf(fleet), categoryFor(fleet, bounty), LevelRule::elitePercent);
         float factionShare = elitePercent == null ? 0f : elitePercent / (float) FULL_ELITE_PERCENT;
         return Math.max(factionShare, bounty == null ? 0f : bounty.difficulty());
-    }
-
-    public static int capFor(CampaignFleetAPI fleet) {
-        return limitFor(fleet).cap();
     }
 
     public static int capFor(FleetMemberAPI member) {

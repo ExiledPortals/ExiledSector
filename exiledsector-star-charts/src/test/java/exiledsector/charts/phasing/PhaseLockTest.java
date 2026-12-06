@@ -80,10 +80,10 @@ class PhaseLockTest {
         run = new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
         run.recordContent(new ChartContent(TIER, "pirates", "boss", 3, 2, List.of("black_hole")));
         ChartRuns.store(run);
-        PhasedPlanetTraits.use(List.of(
-                new PhasedPlanetTrait("crust", "exiledSector_time_slipped_crust", 1f, Map.of(), Map.of(), Set.of()),
-                new PhasedPlanetTrait("throat", "exiledSector_residual_wormhole_throat", 1f, Map.of(), Map.of(), Set.of()),
-                new PhasedPlanetTrait("husks", "exiledSector_fabricator_husks", 1f, Map.of(), Map.of(), Set.of())));
+        PhasedPlanetTraitsTest.use(
+                new PhasedPlanetTrait("crust", "exiledSector_time_slipped_crust", 1f, Map.of(), Map.of(), Set.of(), Set.of(), Set.of()),
+                new PhasedPlanetTrait("throat", "exiledSector_residual_wormhole_throat", 1f, Map.of(), Map.of(), Set.of(), Set.of(), Set.of()),
+                new PhasedPlanetTrait("husks", "exiledSector_fabricator_husks", 1f, Map.of(), Map.of(), Set.of(), Set.of(), Set.of()));
     }
 
     static MemoryAPI mapMemory(Map<String, Object> values) {
@@ -170,7 +170,8 @@ class PhaseLockTest {
         assertNull(PhaseLock.offerFor(game.sector(), planet));
 
         PhaseGateState.clearJob(gateMarket);
-        StarChartSettings.setEnabledForTests(false);
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
         assertNull(PhaseLock.offerFor(game.sector(), planet));
     }
 
@@ -186,7 +187,7 @@ class PhaseLockTest {
             conditions.add(condition(invocation.getArgument(0), false));
             return invocation.getArgument(0);
         });
-        PhasedPlanetTraits.use(List.of(new PhasedPlanetTrait("throat", throatId, 0f, Map.of(), Map.of(), Set.of(), Set.of("black_hole"), Set.of())));
+        PhasedPlanetTraitsTest.use(new PhasedPlanetTrait("throat", throatId, 0f, Map.of(), Map.of(), Set.of(), Set.of("black_hole"), Set.of()));
 
         ChartPlanetTraits.seed(chartSystem, run, null);
 

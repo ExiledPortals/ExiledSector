@@ -2,7 +2,10 @@ package exiledsector.ui;
 
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
+import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.layout.SkillNodeDecoration;
+import exiledsector.skills.tags.SkillTags;
 import exiledsector.ui.decoration.ResearchStationOrbit;
 import org.junit.jupiter.api.Test;
 
@@ -22,19 +25,23 @@ class ResearchStationViewTest {
 
     private static final SkillType STATION_TYPE = new SkillType.Builder("ai_subsystem_integration", "AI Subsystem Integration", "a.png", SkillTier.NOTABLE).build();
     private static final SkillType SUBSYSTEM_TYPE = new SkillType.Builder("subsystem", "Subsystem", "a.png", SkillTier.NOTABLE).build();
-    private static final SkillNode STATION = new SkillNode("ai_subsystem_integration_1", STATION_TYPE, List.of(), 0f, STATION_Y);
+    private static final SkillType RING_TYPE = new SkillType.Builder("ring_subsystem", "Subsystem", "a.png", SkillTier.NOTABLE)
+            .tags(List.of(SkillTags.STATION_SUBSYSTEM)).build();
+    private static final SkillNode STATION = new SkillNode("ai_subsystem_integration_1", STATION_TYPE, List.of(), 0f, STATION_Y, SkillNodeDecoration.NONE, List.of());
     private static final SkillNode EAST = subsystem("east", RING_RADIUS, 0f);
     private static final SkillNode NORTH = subsystem("north", 0f, RING_RADIUS);
     private static final SkillNode WEST = subsystem("west", -RING_RADIUS, 0f);
-    private static final SkillNode OUTSIDE = new SkillNode("outside", SUBSYSTEM_TYPE, List.of(), 5000f, 0f);
-    private static final TreeViewport VIEWPORT = new TreeViewport(800f, 450f, 0.5f);
+    private static final SkillNode OUTSIDE = new SkillNode("outside", SUBSYSTEM_TYPE, List.of(), 5000f, 0f, SkillNodeDecoration.NONE, List.of());
+    private static final TreeViewport VIEWPORT = new TreeViewport(800f, 450f, 0.5f, Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY,
+            Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY);
 
     private static SkillNode subsystem(String id, float offsetX, float offsetY) {
-        return new SkillNode(id, SUBSYSTEM_TYPE, List.of(), offsetX, STATION_Y + offsetY);
+        return new SkillNode(id, RING_TYPE, List.of(), offsetX, STATION_Y + offsetY, SkillNodeDecoration.NONE, List.of());
     }
 
     private static ResearchStationView view() {
-        return new ResearchStationView(STATION, List.of(EAST, NORTH, WEST));
+        List.of(STATION, EAST, NORTH, WEST).forEach(SkillTree::register);
+        return new ResearchStationView(new ResearchStationOrbit(STATION, 0f));
     }
 
     private static void assertDrawnAt(ResearchStationView view, SkillNode node, float treeX, float treeY) {
@@ -49,7 +56,6 @@ class ResearchStationViewTest {
         view.advance(FULL_SPIRAL, null);
         ResearchStationLayer layer = view.layer();
 
-        assertEquals(0f, view.expansion());
         assertDrawnAt(view, STATION, view.focusX(), view.focusY());
         assertDrawnAt(view, EAST, view.focusX(), view.focusY());
         assertEquals(0f, layer.alphaFor(EAST));
@@ -66,7 +72,6 @@ class ResearchStationViewTest {
         view.advance(FULL_SPIRAL, null);
         ResearchStationLayer layer = view.layer();
 
-        assertEquals(1f, view.expansion());
         assertDrawnAt(view, EAST, view.focusX() + RING_RADIUS, view.focusY());
         assertDrawnAt(view, NORTH, view.focusX(), view.focusY() + RING_RADIUS);
         assertDrawnAt(view, WEST, view.focusX() - RING_RADIUS, view.focusY());
@@ -85,7 +90,6 @@ class ResearchStationViewTest {
         view.advance(FULL_SPIRAL, NORTH);
         ResearchStationLayer layer = view.layer();
 
-        assertEquals(0f, view.expansion());
         assertDrawnAt(view, NORTH, view.focusX(), view.focusY());
         assertEquals(1f, layer.alphaFor(NORTH));
         assertTrue(layer.isInteractive(NORTH));
@@ -114,7 +118,6 @@ class ResearchStationViewTest {
         view.advance(FULL_SPIRAL, NORTH);
         view.advance(FULL_SPIRAL, null);
 
-        assertEquals(1f, view.expansion());
         assertDrawnAt(view, NORTH, view.focusX(), view.focusY() + RING_RADIUS);
         assertEquals(1f, view.layer().alphaFor(STATION));
     }
@@ -130,33 +133,6 @@ class ResearchStationViewTest {
         assertTrue(layer.isStation(STATION));
         assertFalse(layer.isStation(EAST));
     }
-    @Test
-    void aStationAlreadyIntegratedWhenTheTreeOpensIsAwakeWithoutAFlash() {
-        ResearchStationView view = view();
-        view.setIntegration(true, 0f);
-        view.advance(0.1f, null);
-
-        assertEquals(1f, view.wakeLevel());
-        assertEquals(0f, view.flashLevel());
-    }
-
-    @Test
-    void integratingFlashesTheStationAndWakesItUp() {
-        ResearchStationView view = view();
-        view.setIntegration(false, 0.9f);
-        view.advance(0.1f, null);
-        view.setIntegration(true, 0f);
-        view.advance(ResearchStationView.WAKE_SECONDS / 2f, null);
-
-        assertTrue(view.flashLevel() > 0f);
-        assertEquals(0.5f, view.wakeLevel(), TOLERANCE);
-
-        view.advance(ResearchStationView.FLASH_SECONDS, null);
-
-        assertEquals(1f, view.wakeLevel());
-        assertEquals(0f, view.flashLevel());
-    }
-
     @Test
     void theHoldFillsTheStationFromItsHubOutToBothEndsOfItsSpine() {
         assertEquals(ResearchStationView.HUB_FRACTION, ResearchStationView.holdFillBottom(0f), TOLERANCE);

@@ -309,10 +309,4 @@ public final class DoctrineArchives {
         DoctrineArchive archive = get(definitionId);
         return archive != null && archive.infested();
     }
-
-    public static void clear() {
-        FactionFleetDrops.clear(DROP_SOURCE_GROUP);
-        BY_ID.clear();
-        GENERATION.incrementAndGet();
-    }
 }

@@ -97,19 +97,19 @@ class NpcShipSelectorTest {
         FleetMemberAPI station = member(false, false);
         when(station.isStation()).thenReturn(true);
 
-        assertTrue(NpcShipSelector.isChosen(station, rolling(0.99f)));
+        assertTrue(NpcShipSelector.isChosen(station, rolling(0.99f), NpcTreeConfig.otherShipChance()));
     }
 
     @Test
     void officeredShipsAndTheFlagshipAreAlwaysChosenByDefault() {
-        assertTrue(NpcShipSelector.isChosen(member(true, false), rolling(0.99f)));
-        assertTrue(NpcShipSelector.isChosen(member(false, true), rolling(0.99f)));
+        assertTrue(NpcShipSelector.isChosen(member(true, false), rolling(0.99f), NpcTreeConfig.otherShipChance()));
+        assertTrue(NpcShipSelector.isChosen(member(false, true), rolling(0.99f), NpcTreeConfig.otherShipChance()));
     }
 
     @Test
     void otherShipsAreChosenByTheChanceRoll() {
-        assertTrue(NpcShipSelector.isChosen(member(false, false), rolling(0.29f)));
-        assertFalse(NpcShipSelector.isChosen(member(false, false), rolling(0.30f)));
+        assertTrue(NpcShipSelector.isChosen(member(false, false), rolling(0.29f), NpcTreeConfig.otherShipChance()));
+        assertFalse(NpcShipSelector.isChosen(member(false, false), rolling(0.30f), NpcTreeConfig.otherShipChance()));
     }
 
     @Test
@@ -123,9 +123,9 @@ class NpcShipSelectorTest {
         configure(NpcTreeConfig.OFFICERED_SHIPS_FIELD_ID, false);
         configure(NpcTreeConfig.FLAGSHIP_FIELD_ID, false);
 
-        assertFalse(NpcShipSelector.isChosen(member(true, false), rolling(0.99f)));
-        assertFalse(NpcShipSelector.isChosen(member(false, true), rolling(0.99f)));
-        assertTrue(NpcShipSelector.isChosen(member(true, true), rolling(0.1f)));
+        assertFalse(NpcShipSelector.isChosen(member(true, false), rolling(0.99f), NpcTreeConfig.otherShipChance()));
+        assertFalse(NpcShipSelector.isChosen(member(false, true), rolling(0.99f), NpcTreeConfig.otherShipChance()));
+        assertTrue(NpcShipSelector.isChosen(member(true, true), rolling(0.1f), NpcTreeConfig.otherShipChance()));
     }
 
     @Test
@@ -133,6 +133,6 @@ class NpcShipSelectorTest {
         FleetMemberAPI member = member(false, false);
         when(member.getCaptain()).thenReturn(null);
 
-        assertFalse(NpcShipSelector.isChosen(member, rolling(0.99f)));
+        assertFalse(NpcShipSelector.isChosen(member, rolling(0.99f), NpcTreeConfig.otherShipChance()));
     }
 }

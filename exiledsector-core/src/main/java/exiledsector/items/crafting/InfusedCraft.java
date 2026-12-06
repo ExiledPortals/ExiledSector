@@ -6,7 +6,6 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.UseVerdict;
 import exiledsector.items.crafting.material.CraftingInhibitor;
-import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.tags.TagWeights;
@@ -14,7 +13,6 @@ import exiledsector.skills.tags.ThemeTags;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 
@@ -66,10 +64,6 @@ public enum InfusedCraft {
 
     public String id() {
         return EnumKeys.key(this);
-    }
-
-    public static InfusedCraft byIdOrNull(String id) {
-        return EnumKeys.byId(values(), InfusedCraft::id, id);
     }
 
     public List<String> tags() {
@@ -128,21 +122,8 @@ public enum InfusedCraft {
         return inhibitors.stream().filter(inhibitor -> !inhibitor.inhibitsTag() || !craftTagAndAncestors.contains(inhibitor.inhibitedTag())).toList();
     }
 
-    public boolean canAfford(String tag, CraftingMaterials materials) {
-        return forTag(tag).canAfford(materials);
-    }
-
-    public boolean apply(Item item, String tag, Collection<CraftingInhibitor> inhibitors, Random random) {
-        return verdict(item, tag, inhibitors).allowed() && changeModifiers(item, tag, inhibitors, random);
-    }
-
     private boolean changeModifiers(Item item, String tag, Collection<CraftingInhibitor> inhibitors, Random random) {
         return run(item, tag, CraftingInhibitor.inhibitedSlots(inhibitors), CraftingInhibitor.tagWeights(withoutOwnTagInhibitors(tag, inhibitors)), random);
-    }
-
-    public Optional<Set<CraftingInhibitor>> use(Item item, String tag, CraftingMaterials materials,
-                                                Collection<CraftingInhibitor> inhibitors, Random random) {
-        return forTag(tag).use(item, materials, inhibitors, random);
     }
 
     private record TaggedCraft(InfusedCraft craft, String tag) implements HullItemCraft {

@@ -19,10 +19,6 @@ public final class JoinedScopeWeaponEffect implements SkillEffect {
         this.scopes = this.parts.stream().map(ScopedWeaponEffect::scope).toList();
     }
 
-    public List<ScopedWeaponEffect> parts() {
-        return parts;
-    }
-
     @Override
     public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
         parts.forEach(part -> part.apply(stats, modId, magnitude));

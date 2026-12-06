@@ -39,9 +39,4 @@ public final class ChartBlockedAbilities {
         BLOCK_FAILURES.report(abilityId, "[ExiledSector] Could not block the ability " + abilityId
                 + " inside a Star Chart system; the other abilities stay blocked", cause);
     }
-
-    static void resetForTests() {
-        abilityIds = ALWAYS_BLOCKED;
-        BLOCK_FAILURES.reset();
-    }
 }

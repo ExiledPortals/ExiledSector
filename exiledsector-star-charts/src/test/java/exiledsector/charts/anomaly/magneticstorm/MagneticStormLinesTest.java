@@ -64,7 +64,6 @@ class MagneticStormLinesTest {
     void theStormDropLinesAreNeverTakenForTheirDropTypesOwnLine() {
         assertEquals(ChartModifier.CHART_CRAFTING_ITEM_PERCENT, ChartModifier.forDropType(DropType.CRAFTING_ITEM));
         assertEquals(ChartModifier.CHART_FEEDSTOCK_PERCENT, ChartModifier.forDropType(DropType.FEEDSTOCK));
-        assertNull(ChartModifier.CHART_MAGNETIC_STORM_CRAFTING_ITEM_PERCENT.dropType());
         assertNull(ChartModifier.CHART_MAGNETIC_STORM_CRAFTING_ITEM_PERCENT.dropLineWith(List.of(SpatialBreach.ANOMALY_ID), 10f));
         assertNull(ChartModifier.CHART_CRAFTING_ITEM_PERCENT.dropLineWith(List.of(MagneticStorm.ANOMALY_ID), 10f));
     }

@@ -44,8 +44,9 @@ class NodeSearchTest {
 
     @Test
     void inAnotherLanguageSearchAlsoMatchesTheEnglishNameAndTheId() {
-        I18n.install(new Catalogue("zh_CN", Map.of("skillType.armor.name", "重型装甲")));
-        NodeSearch search = new NodeSearch();
+        Catalogue chinese = new Catalogue("zh_CN", Map.of("skillType.armor.name", "重型装甲"));
+        I18n.install(chinese, chinese);
+        NodeSearch search = new NodeSearch(null);
         SkillNode armor = node("armor", "Heavy Armor");
 
         search.setQuery("重型");
@@ -60,7 +61,7 @@ class NodeSearchTest {
 
     @Test
     void anEmptyQueryMatchesNothingAndDimsNothing() {
-        NodeSearch search = new NodeSearch();
+        NodeSearch search = new NodeSearch(null);
         SkillNode armor = node("armor", "Heavy Armor");
 
         assertFalse(search.isActive());
@@ -71,7 +72,7 @@ class NodeSearchTest {
 
     @Test
     void aSingleCharacterMatchesNamesContainingItIgnoringCase() {
-        NodeSearch search = new NodeSearch();
+        NodeSearch search = new NodeSearch(null);
         SkillNode armor = node("armor", "Heavy Armor");
         SkillNode flux = node("flux", "Flux Coil");
 
@@ -86,7 +87,7 @@ class NodeSearchTest {
 
     @Test
     void aHiddenNodeNeverMatchesAndStaysDimmed() {
-        NodeSearch search = new NodeSearch();
+        NodeSearch search = new NodeSearch(null);
         SkillNode armor = node("armor", "Heavy Armor");
         NodeAllocator.Snapshot hidingArmor = snapshotHiding("armor_1");
 
@@ -98,7 +99,7 @@ class NodeSearchTest {
 
     @Test
     void connectorsStayBrightOnlyWhenBothEndsMatch() {
-        NodeSearch search = new NodeSearch();
+        NodeSearch search = new NodeSearch(null);
         SkillNode armor = node("armor", "Heavy Armor");
         SkillNode plating = node("plating", "Armor Plating");
         SkillNode flux = node("flux", "Flux Coil");
@@ -111,7 +112,7 @@ class NodeSearchTest {
 
     @Test
     void aHoveredStatLightsOnlyTheNodesBehindItOverAnyQuery() {
-        NodeSearch search = new NodeSearch();
+        NodeSearch search = new NodeSearch(null);
         SkillNode armor = node("armor", "Heavy Armor");
         SkillNode flux = node("flux", "Flux Coil");
         search.setQuery("armor");
@@ -134,7 +135,7 @@ class NodeSearchTest {
                 .tags(List.of(LogisticsNodes.TAG))
                 .build());
         SkillNode armor = node("armor", "Heavy Armor");
-        NodeSearch search = new NodeSearch();
+        NodeSearch search = new NodeSearch(null);
         search.setQuery("armor");
 
         search.setLogisticsFocus(true);
@@ -150,13 +151,13 @@ class NodeSearchTest {
 
     @Test
     void effectLinesMatchButTheDescriptionTextDoesNot() {
-        I18n.install(RealCatalogue.english());
+        I18n.install(RealCatalogue.english(), RealCatalogue.english());
         SkillType type = TestTrees.type("bulkheads", "Bulkheads", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))
                 .flavour("The crew welded spare plating everywhere.")
                 .build();
         SkillNode node = TestTrees.unregistered("bulkheads_1", type);
-        NodeSearch search = new NodeSearch();
+        NodeSearch search = new NodeSearch(null);
 
         search.setQuery("Hull Points");
         assertTrue(search.matches(node, tree));
@@ -166,12 +167,12 @@ class NodeSearchTest {
 
     @Test
     void anAurasFluxReservationIsLeftOutOfTheSearchedText() throws Exception {
-        I18n.install(RealCatalogue.english());
+        I18n.install(RealCatalogue.english(), RealCatalogue.english());
         AuraReservations.register(new JSONArray().put(new JSONObject().put("aura", "rate_of_fire").put("percent", "15")));
         SkillNode aura = TestTrees.unregistered("lions_roar_1", TestTrees.typeWithEffect("lions_roar", "Lion's Roar", SkillTier.NOTABLE,
                 AuraSkillEffect.RATE_OF_FIRE_AURA_MULT, 10f));
         SkillNode armor = node("armor", "Heavy Armor");
-        NodeSearch search = new NodeSearch();
+        NodeSearch search = new NodeSearch(null);
 
         search.setQuery("rate of fire");
         assertTrue(search.matches(aura, tree));
@@ -190,9 +191,9 @@ class NodeSearchTest {
 
     @Test
     void effectsAnInstalledDoctrineAddsToANodeMatch() {
-        I18n.install(RealCatalogue.english());
+        I18n.install(RealCatalogue.english(), RealCatalogue.english());
         SkillNode armor = node("armor", "Heavy Armor");
-        NodeSearch search = new NodeSearch();
+        NodeSearch search = new NodeSearch(null);
         search.setQuery("hull points");
 
         try (MockedStatic<DoctrineOverrides> doctrines = Mockito.mockStatic(DoctrineOverrides.class)) {
@@ -211,7 +212,7 @@ class NodeSearchTest {
         SkillNode node = TestTrees.unregistered("pick_1", TestTrees.type("pick", "Pick One", SkillTier.NOTABLE)
                 .choiceOptionIds(List.of("shields"))
                 .build());
-        NodeSearch search = new NodeSearch();
+        NodeSearch search = new NodeSearch(null);
         search.setQuery("shield");
 
         assertTrue(search.matches(node, tree));
@@ -219,7 +220,7 @@ class NodeSearchTest {
 
     @Test
     void nextMatchCyclesThroughMatchesInTreeOrderSkippingTheRest() {
-        NodeSearch search = new NodeSearch();
+        NodeSearch search = new NodeSearch(null);
         SkillNode armor = node("armor", "Heavy Armor");
         SkillNode flux = node("flux", "Flux Coil");
         SkillNode plating = node("plating", "Armor Plating");
@@ -233,7 +234,7 @@ class NodeSearchTest {
 
     @Test
     void changingTheQueryRestartsFromTheFirstMatch() {
-        NodeSearch search = new NodeSearch();
+        NodeSearch search = new NodeSearch(null);
         SkillNode armor = node("armor", "Heavy Armor");
         SkillNode plating = node("plating", "Armor Plating");
         List<SkillNode> nodes = List.of(armor, plating);
@@ -247,7 +248,7 @@ class NodeSearchTest {
 
     @Test
     void nextMatchIsNullWithoutAQueryOrAnyMatch() {
-        NodeSearch search = new NodeSearch();
+        NodeSearch search = new NodeSearch(null);
         List<SkillNode> nodes = List.of(node("armor", "Heavy Armor"));
 
         assertNull(search.nextMatch(nodes, tree));

@@ -106,20 +106,20 @@ class CraftingBenchCargoLauncherTest {
 
     @Test
     void theBenchCoversTheScreenOnTheCoreUiAndOnlyOnce() {
-        assertTrue(CraftingBenchCargoLauncher.open(campaignUI, null));
+        assertTrue(CraftingBenchCargoLauncher.openMode(campaignUI, null, null, null, null));
 
         verify(settings).createCustom(SCREEN_WIDTH, SCREEN_HEIGHT, benchPlugin);
-        assertInstanceOf(CraftingBenchScreen.class, assertInstanceOf(TimedPanelPlugin.class, benchPlugin).timedPlugin());
+        assertInstanceOf(TimedPanelPlugin.class, benchPlugin);
         verify(placement).inTL(0f, 0f);
 
-        assertFalse(CraftingBenchCargoLauncher.open(campaignUI, null));
+        assertFalse(CraftingBenchCargoLauncher.openMode(campaignUI, null, null, null, null));
         verify(settings, times(1)).createCustom(anyFloat(), anyFloat(), any());
     }
 
     @Test
     void closingRemovesTheBenchOnTheNextFrameAndThenRunsTheAfterCloseStep() {
         AtomicInteger afterCloseRuns = new AtomicInteger();
-        CraftingBenchCargoLauncher.open(campaignUI, afterCloseRuns::incrementAndGet);
+        CraftingBenchCargoLauncher.openMode(campaignUI, null, null, null, afterCloseRuns::incrementAndGet);
 
         InputEventAPI escape = mock(InputEventAPI.class);
         when(escape.isKeyDownEvent()).thenReturn(true);

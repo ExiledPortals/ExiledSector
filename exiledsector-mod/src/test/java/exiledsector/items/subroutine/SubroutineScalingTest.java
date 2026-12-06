@@ -5,6 +5,7 @@ import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.ItemModifiers;
@@ -62,11 +63,11 @@ class SubroutineScalingTest {
         booster = placed("booster", "booster", 9000f, 0f);
         plating = placed("plating", "plating", 5000f, 0f);
         ItemModifiers.register(new JSONArray().put(HullItemRows.modifierRow("HULL_PERCENT_TEST_DOCTRINE", "prefix", "doctrine", "HULL_PERCENT:2:2", "")));
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(unique(RELIC, "HULL_PERCENT:10:10"))
                 .put(unique(AXION, "EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE:1:1"))
                 .put(ItemFixtures.subroutineRow(AUGMENT, SubroutineKind.DOCTRINE)));
-        UniqueSubroutineRadii.register(new JSONArray()
+        socketTree.loadUniqueRadii(new JSONArray()
                 .put(new JSONObject().put("id", AXION).put(UniqueSubroutineRadii.RADIUS_COLUMN, "large")));
         DoctrineArchives.register(new JSONArray().put(new JSONObject().put("id", AUGMENT).put("behaviour", "AUGMENT").put("radius", "large")
                 .put("modifiers", "@HULL_PERCENT_TEST_DOCTRINE").put("min_lines", "1").put("max_lines", "1")));

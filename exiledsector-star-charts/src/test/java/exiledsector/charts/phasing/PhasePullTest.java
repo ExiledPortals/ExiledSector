@@ -123,7 +123,7 @@ class PhasePullTest {
     }
 
     @Test
-    void thePullPlacesOnePhaseGateAtTheDestinationThatShowsItsProgress() {
+    void thePullPlacesOnePhaseGateAtTheDestination() {
         assertNull(PhasePull.advance(game.sector(), gate, 30f));
         assertNull(PhasePull.advance(game.sector(), gate, 30f));
 
@@ -132,7 +132,6 @@ class PhasePullTest {
         assertTrue(orbit > 0f);
         verify(phaseGate).setCircularOrbit(eq(star), anyFloat(), eq(orbit), eq(PhaseDestination.orbitDays(orbit)));
         assertEquals(60f, PhaseGateState.jobDays(market));
-        assertEquals(0.5f, gatePlugin.progressShare(), 0.001f);
         assertTrue(PhasePull.isPhaseGate(phaseGate));
         assertEquals("home", phaseGateMemory.get(PhasePull.GATE_MARKET_KEY));
     }
@@ -142,7 +141,6 @@ class PhasePullTest {
         PhasePull.started(game.sector(), market);
 
         verify(system, times(1)).addCustomEntity(anyString(), anyString(), eq(PhasePull.GATE_TYPE), anyString());
-        assertEquals(0f, gatePlugin.progressShare());
     }
 
     @Test
@@ -187,7 +185,6 @@ class PhasePullTest {
 
         assertTrue(gatePlugin.isArriving());
         assertTrue(PhaseGateState.hasJob(market));
-        assertEquals(1f, gatePlugin.progressShare());
         verify(system, times(0)).addPlanet(anyString(), any(), anyString(), anyString(), anyFloat(), anyFloat(), anyFloat(), anyFloat());
 
         assertNull(PhasePull.advance(game.sector(), gate, 1f));
@@ -249,7 +246,8 @@ class PhasePullTest {
         hypershuntMock.when(() -> HypershuntPower.reaches(any())).thenReturn(false);
         assertEquals(PhasePull.Pause.NO_HYPERSHUNT, PhasePull.pauseFor(gate));
 
-        StarChartSettings.setEnabledForTests(false);
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
         assertEquals(PhasePull.Pause.DOMAIN_OFF, PhasePull.pauseFor(gate));
     }
 

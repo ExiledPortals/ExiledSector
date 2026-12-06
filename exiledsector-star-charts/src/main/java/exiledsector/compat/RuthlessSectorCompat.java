@@ -47,11 +47,6 @@ public final class RuthlessSectorCompat {
         return ModSettings.otherModBooleanOr(MOD_ID, VICTORY_REPUTATION_SETTING, true);
     }
 
-    static void resetForTests() {
-        victoryReputationBlocked = false;
-        VICTORY_REPUTATION_API.reset();
-    }
-
     static List<String> missingFeatures() {
         return OptionalApi.missingFeatures(new OptionalApi.Feature(VICTORY_REPUTATION_API,
                 "ModPlugin.GAIN_REPUTATION_FOR_IMPRESSIVE_VICTORIES, switched off so hard Star Chart battles change no reputation"));

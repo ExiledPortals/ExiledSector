@@ -62,7 +62,7 @@ class NodeRequirementsTest {
     }
 
     private static boolean met(String tag, ShipProfile profile) {
-        return NodeRequirements.isSatisfiedBy(List.of(tag), profile);
+        return NodeRequirements.firstUnmet(List.of(tag), profile) == null;
     }
 
     @Test
@@ -116,8 +116,8 @@ class NodeRequirementsTest {
 
         assertTrue(met("req_phase", concordShift));
         assertTrue(met("req_omni_shield", concordShift));
-        assertNull(NodeRequirements.firstUnmetHullRequirement(List.of("req_non_phase_hull"), concordShift.facts(id -> false)));
-        assertTrue(concordShift.facts(id -> false).allowsPhaseNodes());
+        assertNull(NodeRequirements.firstUnmetHullRequirement(List.of("req_non_phase_hull"), concordShift.facts(id -> false, null, id -> false)));
+        assertTrue(concordShift.facts(id -> false, null, id -> false).allowsPhaseNodes());
     }
 
     @Test
@@ -206,7 +206,6 @@ class NodeRequirementsTest {
         ShipProfile bare = profile(HullSize.FRIGATE, ShieldType.NONE, 0, Set.of(), false);
 
         assertNull(NodeRequirements.firstUnmet(tags, bare));
-        assertTrue(NodeRequirements.isSatisfiedBy(tags, bare));
     }
 
     @Test
@@ -216,7 +215,7 @@ class NodeRequirementsTest {
 
     @Test
     void noTagsAreAlwaysSatisfied() {
-        assertTrue(NodeRequirements.isSatisfiedBy(List.of(), hull(HullSize.FRIGATE)));
+        assertNull(NodeRequirements.firstUnmet(List.of(), hull(HullSize.FRIGATE)));
     }
 
     @Test
@@ -240,7 +239,7 @@ class NodeRequirementsTest {
         profiles.add(automated());
         profiles.add(scripted());
 
-        for (String requirement : SkillTags.REQUIREMENT) {
+        for (String requirement : NodeRequirements.TAGS) {
             if (SkillTags.isHullRequirement(requirement)) {
                 continue;
             }
@@ -258,12 +257,12 @@ class NodeRequirementsTest {
 
         assertNull(NodeRequirements.firstUnmetHullRequirement(tags, facts(false, false, HullMods.CIVGRADE::equals)));
         assertEquals("req_civilian_hull", NodeRequirements.firstUnmetHullRequirement(tags, facts(false, false, hullModId -> false)));
-        assertTrue(NodeRequirements.isSatisfiedBy(tags, everything()));
+        assertNull(NodeRequirements.firstUnmet(tags, everything()));
     }
 
     @Test
     void everyHullRequirementCanBeBothMetAndUnmet() {
-        for (String requirement : SkillTags.HULL_REQUIREMENT) {
+        for (String requirement : NodeRequirements.HULL_TAGS) {
             assertNull(NodeRequirements.firstUnmetHullRequirement(List.of(requirement), facts(false, true, hullModId -> true, true)), requirement);
             assertEquals(requirement, NodeRequirements.firstUnmetHullRequirement(List.of(requirement), facts(true, false, hullModId -> false, false)));
         }

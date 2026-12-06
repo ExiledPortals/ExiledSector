@@ -11,7 +11,6 @@ import exiledsector.charts.anomaly.RunParticipant;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasLine;
-import exiledsector.charts.atlas.AtlasRunChoice;
 import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.atlas.AtlasState;
@@ -97,7 +96,7 @@ public final class FactionSkirmish implements AtlasRule, RunParticipant, Content
     }
 
     @Override
-    public AtlasRunNode joinRunNode(AtlasRunNode node, AtlasGenerator generator, AtlasState state, AtlasCell cell, AtlasRunChoice choice) {
+    public AtlasRunNode joinRunNode(AtlasRunNode node, AtlasGenerator generator, AtlasState state, AtlasCell cell) {
         SkirmishContest contest = SkirmishContests.at(generator, state, cell);
         if (contest == null) {
             return node;
@@ -128,10 +127,6 @@ public final class FactionSkirmish implements AtlasRule, RunParticipant, Content
             settle(AtlasRuntime.generator(sector), AtlasState.get(sector), AtlasCell.unpack(run.atlasNode().cell()), fight.contest(), flagships.result(),
                     flagships.loserBeatenByPlayer());
         }
-    }
-
-    static boolean settle(AtlasGenerator generator, AtlasState state, AtlasCell cell, Intent contest, SkirmishResult result) {
-        return settle(generator, state, cell, contest, result, false);
     }
 
     static boolean settle(AtlasGenerator generator, AtlasState state, AtlasCell cell, Intent contest, SkirmishResult result, boolean loserBeatenByPlayer) {

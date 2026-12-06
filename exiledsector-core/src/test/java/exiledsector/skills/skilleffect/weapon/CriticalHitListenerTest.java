@@ -14,6 +14,7 @@ import exiledsector.testkit.TestShip;
 import exiledsector.testkit.TestStats;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
+import org.mockito.MockedStatic;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,8 +24,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -78,7 +83,7 @@ class CriticalHitListenerTest {
 
     @Test
     void aCritDealsExactlyItsMultiplierAgainstAnyArmor() {
-        float damageMult = CriticalHits.damageMult(stats, weapon);
+        float damageMult = 1f + CriticalHits.damageBonusPercent(stats, weapon) / 100f;
         for (float armor : new float[]{0f, 100f, 500f, 1500f, 5000f}) {
             assertEquals(armorHit(100f, armor, false) * damageMult, armorHit(100f, armor, true), 1e-3f, "armor " + armor);
         }
@@ -92,7 +97,7 @@ class CriticalHitListenerTest {
         String modId = listener.modifyDamageDealt(shot(), null, damage, new Vector2f(), false);
 
         assertNotNull(modId);
-        float damageMult = CriticalHits.damageMult(stats, weapon);
+        float damageMult = 1f + CriticalHits.damageBonusPercent(stats, weapon) / 100f;
         assertEquals(damageMult, damage.getModifier().getModifiedValue(), 1e-5f);
         assertEquals(1f / damageMult, hitStrengthBonus.getMult(), 1e-5f);
 
@@ -149,7 +154,7 @@ class CriticalHitListenerTest {
         ShipAPI critTarget = mock(ShipAPI.class);
         ShipAPI splitTarget = mock(ShipAPI.class);
         listener.modifyDamageDealt(shot(), critTarget, damage(100f), new Vector2f(), false);
-        float heldMult = 1f / CriticalHits.damageMult(stats, weapon);
+        float heldMult = 1f / (1f + CriticalHits.damageBonusPercent(stats, weapon) / 100f);
 
         hitStrength.reportDamageApplied(ship, splitTarget, null);
         assertEquals(heldMult, hitStrengthBonus.getMult(), 1e-5f);
@@ -216,7 +221,7 @@ class CriticalHitListenerTest {
 
         hitStrength.reportDamageApplied(otherShip, null, null);
 
-        assertEquals(1f / CriticalHits.damageMult(stats, weapon), hitStrengthBonus.getMult(), 1e-5f);
+        assertEquals(1f / (1f + CriticalHits.damageBonusPercent(stats, weapon) / 100f), hitStrengthBonus.getMult(), 1e-5f);
     }
 
     @Test
@@ -258,36 +263,39 @@ class CriticalHitListenerTest {
         return target;
     }
 
-    private List<Float> splinterLaunches() {
+    private MockedStatic<SplinterFragments> splinterLaunches(List<Float> launched) {
         stats.getDynamic().getMod(CriticalHits.UNSTABLE_FRAGMENT_KEY).modifyFlat("splinter", 1f);
         DamageAPI weaponDamage = mock(DamageAPI.class);
         when(weaponDamage.getBaseDamage()).thenReturn(200f);
         when(weapon.getDamage()).thenReturn(weaponDamage);
-        List<Float> launched = new ArrayList<>();
-        listener.useSplinterLauncher((source, firingWeapon, target, splinterDamage) -> launched.add(splinterDamage));
-        return launched;
+        MockedStatic<SplinterFragments> splinters = mockStatic(SplinterFragments.class, CALLS_REAL_METHODS);
+        splinters.when(() -> SplinterFragments.launch(any(), any(), any(), anyFloat())).thenAnswer(call -> launched.add(call.getArgument(3)));
+        return splinters;
     }
 
     @Test
     void aCritOnAnEnemyLaunchesASplinterDealingTheExtraDamageTheCritAddsToTheBaseDamage() {
-        List<Float> launched = splinterLaunches();
-        ShipAPI target = splinterTarget(1);
-        CriticalHits.Stat.EXTRA_DAMAGE_TAKEN.bonus(target.getMutableStats(), WeaponScope.ALL).modifyPercent("exposed", 100f);
-        critChance(100f);
+        List<Float> launched = new ArrayList<>();
+        try (MockedStatic<SplinterFragments> splinters = splinterLaunches(launched)) {
+            ShipAPI target = splinterTarget(1);
+            CriticalHits.Stat.EXTRA_DAMAGE_TAKEN.bonus(target.getMutableStats(), WeaponScope.ALL).modifyPercent("exposed", 100f);
+            critChance(100f);
 
-        listener.modifyDamageDealt(shot(), target, damage(100f), new Vector2f(), false);
+            listener.modifyDamageDealt(shot(), target, damage(100f), new Vector2f(), false);
+        }
 
         assertEquals(List.of(200f * 2f * CriticalHits.BASE_DAMAGE_BONUS_PERCENT / 100f), launched);
     }
 
     @Test
     void noSplinterLaunchesWithoutACritOrAgainstAnAlly() {
-        List<Float> launched = splinterLaunches();
-
-        critChance(0f);
-        listener.modifyDamageDealt(shot(), splinterTarget(1), damage(100f), new Vector2f(), false);
-        critChance(100f);
-        listener.modifyDamageDealt(shot(), splinterTarget(0), damage(100f), new Vector2f(), false);
+        List<Float> launched = new ArrayList<>();
+        try (MockedStatic<SplinterFragments> splinters = splinterLaunches(launched)) {
+            critChance(0f);
+            listener.modifyDamageDealt(shot(), splinterTarget(1), damage(100f), new Vector2f(), false);
+            critChance(100f);
+            listener.modifyDamageDealt(shot(), splinterTarget(0), damage(100f), new Vector2f(), false);
+        }
 
         assertTrue(launched.isEmpty());
     }
@@ -356,25 +364,29 @@ class CriticalHitListenerTest {
 
     @Test
     void aCritWithNoExtraDamageLaunchesNoSplinter() {
-        List<Float> launched = splinterLaunches();
-        stats.getDynamic().getMod(CriticalHits.NO_EXTRA_DAMAGE_KEY).modifyFlat("test", 1f);
-        critChance(100f);
+        List<Float> launched = new ArrayList<>();
+        try (MockedStatic<SplinterFragments> splinters = splinterLaunches(launched)) {
+            stats.getDynamic().getMod(CriticalHits.NO_EXTRA_DAMAGE_KEY).modifyFlat("test", 1f);
+            critChance(100f);
 
-        listener.modifyDamageDealt(shot(), splinterTarget(1), damage(100f), new Vector2f(), false);
+            listener.modifyDamageDealt(shot(), splinterTarget(1), damage(100f), new Vector2f(), false);
+        }
 
         assertTrue(launched.isEmpty());
     }
 
     @Test
     void aContinuousBeamLaunchesOneSplinterPerCritRoll() {
-        List<Float> launched = splinterLaunches();
-        ShipAPI target = splinterTarget(1);
-        BeamAPI beam = mock(BeamAPI.class);
-        when(beam.getWeapon()).thenReturn(weapon);
-        critChance(100f);
+        List<Float> launched = new ArrayList<>();
+        try (MockedStatic<SplinterFragments> splinters = splinterLaunches(launched)) {
+            ShipAPI target = splinterTarget(1);
+            BeamAPI beam = mock(BeamAPI.class);
+            when(beam.getWeapon()).thenReturn(weapon);
+            critChance(100f);
 
-        listener.modifyDamageDealt(beam, target, damage(10f), new Vector2f(), false);
-        listener.modifyDamageDealt(beam, target, damage(10f), new Vector2f(), false);
+            listener.modifyDamageDealt(beam, target, damage(10f), new Vector2f(), false);
+            listener.modifyDamageDealt(beam, target, damage(10f), new Vector2f(), false);
+        }
 
         assertEquals(1, launched.size());
     }

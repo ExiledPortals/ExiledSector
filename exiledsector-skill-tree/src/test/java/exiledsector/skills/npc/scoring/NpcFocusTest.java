@@ -1,6 +1,8 @@
 package exiledsector.skills.npc.scoring;
 
 import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
+import exiledsector.testkit.TestGame;
 import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -27,8 +29,12 @@ class NpcFocusTest {
 
     @Test
     void factionAndEachShipSystemAreSeparateFocusSources() throws JSONException {
-        NpcFocus.registerFactions(new JSONArray("[{\"faction\": \"hegemony\", \"focus\": \"armour:2; ballistic:2\"}]"));
-        NpcFocus.registerShipSystems(new JSONArray("[{\"system\": \"damper\", \"focus\": \"armour:2\"}]"));
+        try (TestGame game = TestGame.open()) {
+            TestCsv.serve(game.settings(), "faction", NpcFocus.FACTION_PATH, new JSONArray("[{\"faction\": \"hegemony\", \"focus\": \"armour:2; ballistic:2\"}]"));
+            TestCsv.serve(game.settings(), "system", NpcFocus.SHIP_SYSTEM_PATH, new JSONArray("[{\"system\": \"damper\", \"focus\": \"armour:2\"}]"));
+            TestCsv.serve(game.settings(), "personality", NpcFocus.PERSONALITY_PATH, new JSONArray());
+            NpcFocus.load();
+        }
 
         assertEquals(List.of(Map.of("armour", 2f, "ballistic", 2f), Map.of("armour", 2f)), NpcFocus.of("hegemony", "damper"));
         assertEquals(List.of(Map.of("armour", 2f)), NpcFocus.of("independent", null, "damper"));

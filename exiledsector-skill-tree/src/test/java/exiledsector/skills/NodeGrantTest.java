@@ -84,7 +84,7 @@ class NodeGrantTest {
 
     private AllocationCheck gate(ShipSkillData data, int totalOp, int maxAllocatedNodes) {
         NodeEligibility.Context eligibility = NodeEligibility.Context.of(data,
-                ShipFactsFixture.of(HullSize.CRUISER, ShieldType.FRONT).build(), null);
+                ShipFactsFixture.of(HullSize.CRUISER, ShieldType.FRONT).build(), null, null);
         return new AllocationCheck(data, topology, "root", new AllocationCheck.Budget(totalOp, 1, maxAllocatedNodes), eligibility);
     }
 

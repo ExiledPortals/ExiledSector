@@ -1,5 +1,6 @@
 package exiledsector.items;
 
+import exiledsector.TestCsv;
 import exiledsector.items.drop.NpcItems;
 import exiledsector.items.modifier.ModifierFlags;
 import exiledsector.items.modifier.RolledLine;
@@ -57,7 +58,7 @@ class ItemCodecTest {
 
     @BeforeEach
     void registerDefinitions() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row("sub", "bridge", PREFIXES, SUFFIXES))
                 .put(HullItemRows.row("gadget", "bridge", PREFIXES, SUFFIXES))
                 .put(HullItemRows.row("relic", "bridge", PREFIXES, SUFFIXES)));
@@ -103,14 +104,14 @@ class ItemCodecTest {
     @Test
     void everyFlagCombinationInTheSavedEncodingDecodesAndIsWrittenBackUnchanged() {
         Map<String, ModifierFlags> flagsBySavedCode = Map.of(
-                "", new ModifierFlags(false, false, false),
-                "i", new ModifierFlags(true, false, false),
-                "o", new ModifierFlags(false, true, false),
-                "w", new ModifierFlags(false, false, true),
-                "io", new ModifierFlags(true, true, false),
-                "iw", new ModifierFlags(true, false, true),
-                "ow", new ModifierFlags(false, true, true),
-                "iow", new ModifierFlags(true, true, true),
+                "", new ModifierFlags(false, false, false, false),
+                "i", new ModifierFlags(true, false, false, false),
+                "o", new ModifierFlags(false, true, false, false),
+                "w", new ModifierFlags(false, false, true, false),
+                "io", new ModifierFlags(true, true, false, false),
+                "iw", new ModifierFlags(true, false, true, false),
+                "ow", new ModifierFlags(false, true, true, false),
+                "iow", new ModifierFlags(true, true, true, false),
                 "g", new ModifierFlags(false, false, false, true),
                 "iowg", new ModifierFlags(true, true, true, true));
 
@@ -125,12 +126,7 @@ class ItemCodecTest {
     }
 
     @Test
-    void npcIdsAreWrittenWithTheSlotAndIdOfEveryModifier() {
-        assertEquals("npc:sub/42/" + COMMON_TEXT, NpcItems.id(COMMON_ITEM));
-        assertEquals("npc:sub/42/" + RARE_TEXT, NpcItems.id(RARE_ITEM));
-        assertEquals("npc:sub/11/" + HYBRID_TEXT, NpcItems.id(HYBRID_ITEM));
-        assertEquals("npc:sub/8/", NpcItems.id(ASSEMBLED_ITEM));
-        assertEquals("npc:sub/7", NpcItems.id(new ItemData("sub", 7L)));
+    void anNpcIdNamesTheDefinitionAndSeed() {
         assertEquals("npc:sub/7", NpcItems.id("sub", 7L));
     }
 
@@ -212,8 +208,6 @@ class ItemCodecTest {
     void everyWrittenFormRoundTripsThroughTheSharedDecoder() {
         for (ItemData item : List.of(COMMON_ITEM, RARE_ITEM, PRODUCT_ITEM, UNIQUE_ITEM, HYBRID_ITEM, ASSEMBLED_ITEM, UNNAMED_ITEM)) {
             assertEquals(item, ItemData.of(item.toSpecialItem()));
-            assertEquals(npcItem(item), NpcItems.item(NpcItems.id(item)));
-            assertEquals(npcItem(item), ItemCodec.decode(ItemCodec.npc(item)));
         }
         assertEquals(new ItemData("sub", 7L), ItemCodec.decode(ItemCodec.npc("sub", 7L)));
     }
@@ -248,7 +242,7 @@ class ItemCodecTest {
 
     @Test
     void aSavedItemWithARenamedEffectDecodesToTheCurrentName() throws Exception {
-        EffectAliases.register(new JSONArray().put(new JSONObject().put("alias", "OLD_HULL_MULT").put("effect", "HULL_MULT")));
+        TestCsv.load("alias", EffectAliases.dataPath(), new JSONArray().put(new JSONObject().put("alias", "OLD_HULL_MULT").put("effect", "HULL_MULT")), EffectAliases::load);
         assertEquals(COMMON_ITEM, ItemCodec.decode(COMMON_CARGO.replace("HULL_MULT", "OLD_HULL_MULT")));
         assertEquals(List.of(suffix("HULL_MULT", 5f)), ItemCodec.decodeModifiers("S=OLD_HULL_MULT=OLD_HULL_MULT:5", "sub"));
     }
@@ -262,7 +256,7 @@ class ItemCodecTest {
         assertEquals(text, ItemCodec.modifiers(warped));
         assertEquals(warped, ItemCodec.decodeModifiers(text, "sub"));
         assertEquals(item, ItemData.of(item.toSpecialItem()));
-        assertEquals(npcItem(item), NpcItems.item(NpcItems.id(item)));
+        assertEquals(npcItem(item), NpcItems.item("npc:sub/5/" + text));
         assertTrue(ItemData.of(item.toSpecialItem()).explicits().get(0).warped());
         assertNull(ItemCodec.decodeModifiers("Xw=FIGHTER_ARMOR_PERCENT:12", "sub"));
         assertFalse(ItemCodec.decodeModifiers("Pz=FIGHTER_ARMOR_PERCENT:12", "sub").get(0).warped());

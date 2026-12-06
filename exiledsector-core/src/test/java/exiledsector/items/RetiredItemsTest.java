@@ -7,8 +7,10 @@ import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.SpecialItemSpecAPI;
 import com.fs.starfarer.api.campaign.econ.CommoditySpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.items.custody.SavedCargo;
 import org.junit.jupiter.api.Test;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -63,14 +65,14 @@ class RetiredItemsTest {
         when(cargo.getStacksCopy()).thenReturn(List.of(retiredSpecial, retiredCommodity, retiredWeapon,
                 currentSpecial, currentCommodity));
 
-        assertEquals(8, RetiredItems.removeFrom(cargo, RETIRED));
+        assertEquals(8, SavedCargo.removeStacks(List.of(cargo), RETIRED::holds));
 
         verify(cargo).removeStack(retiredSpecial);
         verify(cargo).removeStack(retiredCommodity);
         verify(cargo).removeStack(retiredWeapon);
         verify(cargo, never()).removeStack(currentSpecial);
         verify(cargo, never()).removeStack(currentCommodity);
-        assertEquals(0, RetiredItems.removeFrom(null, RETIRED));
+        assertEquals(0, SavedCargo.removeStacks(Collections.singletonList(null), RETIRED::holds));
     }
 
     @Test

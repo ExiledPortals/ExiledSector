@@ -11,6 +11,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.crafting.material.TestCraftingMaterials;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
@@ -95,7 +96,7 @@ class BiomeCraftTest {
         for (CraftingInhibitor inhibitor : CraftingInhibitor.values()) {
             counts.put(inhibitor.itemId(), inhibitorsEach);
         }
-        return CraftingMaterials.storedForTests(counts);
+        return TestCraftingMaterials.stored(counts);
     }
 
     private static CraftingMaterials plenty() {
@@ -293,7 +294,7 @@ class BiomeCraftTest {
             int cost = craft.cost().feedstockAmount();
             Map<String, Integer> counts = new HashMap<>(Map.of("exiledSector_threat_feedstock", cost, "exiledSector_shroud_feedstock", cost,
                     "exiledSector_phase_feedstock", cost - 1, CraftingInhibitor.PREFIX.itemId(), 1));
-            CraftingMaterials shortOfPhase = CraftingMaterials.storedForTests(counts);
+            CraftingMaterials shortOfPhase = TestCraftingMaterials.stored(counts);
             Item item = withModifiers(rolled(ModifierSlot.PREFIX, "FLUX_CAPACITY_MULT", 5f), rolled(ModifierSlot.SUFFIX, "ARMOR_PERCENT", 5f));
             List<RolledModifier> before = List.copyOf(item.explicits());
 

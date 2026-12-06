@@ -14,7 +14,6 @@ import org.lwjgl.util.vector.Vector2f;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -77,7 +76,11 @@ class ArmorArcListenerTest {
 
         listener.reportDamageApplied(null, ship, armorHit(1300f));
         verifyArcCount(6);
-        assertEquals(100f, listener.armorDamageTowardDischarge(), 0.001f);
+
+        listener.reportDamageApplied(null, ship, armorHit(399f));
+        verifyArcCount(6);
+        listener.reportDamageApplied(null, ship, armorHit(1f));
+        verifyArcCount(8);
     }
 
     @Test
@@ -87,12 +90,15 @@ class ArmorArcListenerTest {
 
         listener.reportDamageApplied(null, ship, armorHit(1700f));
         verifyArcCount(0);
-        assertEquals(ArmorArcListener.ARMOR_DAMAGE_PER_DISCHARGE, listener.armorDamageTowardDischarge(), 0.001f);
 
         addEnemy();
         listener.reportDamageApplied(null, ship, armorHit(50f));
         verifyArcCount(1);
-        assertEquals(50f, listener.armorDamageTowardDischarge(), 0.001f);
+
+        listener.reportDamageApplied(null, ship, armorHit(449f));
+        verifyArcCount(1);
+        listener.reportDamageApplied(null, ship, armorHit(1f));
+        verifyArcCount(2);
     }
 
     @Test
@@ -101,7 +107,9 @@ class ArmorArcListenerTest {
         ArmorArcListener listener = new ArmorArcListener(ship);
 
         listener.reportDamageApplied(null, mock(ShipAPI.class), armorHit(900f));
+        addEnemy();
+        listener.reportDamageApplied(null, ship, armorHit(499f));
 
-        assertEquals(0f, listener.armorDamageTowardDischarge());
+        verifyArcCount(0);
     }
 }

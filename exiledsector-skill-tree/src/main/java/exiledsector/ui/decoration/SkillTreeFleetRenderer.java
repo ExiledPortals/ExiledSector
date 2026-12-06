@@ -91,10 +91,6 @@ public class SkillTreeFleetRenderer {
         return new SkillTreeFleetRenderer(List.copyOf(ships), flight, fleetRadius + largestSprite, viewedShip, viewedMember);
     }
 
-    public boolean hasShips() {
-        return !ships.isEmpty();
-    }
-
     public void advance(float amount) {
         if (ships.isEmpty()) return;
         flight.advance(amount);

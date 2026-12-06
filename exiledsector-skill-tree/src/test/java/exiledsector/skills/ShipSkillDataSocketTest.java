@@ -4,7 +4,6 @@ import exiledsector.TestSaves;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Map;
 
 import static exiledsector.skills.TestTrees.node;
@@ -46,14 +45,16 @@ class ShipSkillDataSocketTest {
     @Test
     void installedHullItemsCoverTreeSocketsAndSectionSlots() {
         ShipSkillData data = socketed();
-        assertEquals(List.of("socketable_1"), data.getInstalledItemIds());
+        assertTrue(data.holdsItem("socketable_1"));
+        assertFalse(data.holdsItem("socketable_2"));
 
         data.setStoredHullUpgradePoints(1);
         assertTrue(data.unlockSection("bridge"));
         assertTrue(data.installInSection("bridge", "socketable_2"));
 
-        assertEquals(List.of("socketable_1", "socketable_2"), data.getInstalledItemIds());
-        assertEquals(List.of(), new ShipSkillData().getInstalledItemIds());
+        assertTrue(data.holdsItem("socketable_1"));
+        assertTrue(data.holdsItem("socketable_2"));
+        assertFalse(new ShipSkillData().holdsItem("socketable_1"));
     }
 
     @Test
@@ -97,7 +98,7 @@ class ShipSkillDataSocketTest {
     void anVolumeToggleThatRemovesTheSocketEmptiesIt() {
         ShipSkillData data = socketed();
 
-        ShipTrees.forgetUnknownNodes(data, Map.of("root", root), Map.of());
+        ShipTrees.forgetUnknownNodes(data, Map.of("root", root), Map.of("root", root), Map.of());
 
         assertEquals(Map.of(), data.getSocketedItems());
     }
@@ -107,7 +108,7 @@ class ShipSkillDataSocketTest {
         ShipSkillData data = socketed();
         SkillNode retyped = unregistered("socket", type("socket_type", SkillTier.SMALL).build(), "root");
 
-        ShipTrees.forgetUnknownNodes(data, Map.of("root", root, "socket", retyped), Map.of());
+        ShipTrees.forgetUnknownNodes(data, Map.of("root", root, "socket", retyped), Map.of("root", root, "socket", retyped), Map.of());
 
         assertTrue(data.isAllocated("socket"));
         assertEquals(Map.of(), data.getSocketedItems());

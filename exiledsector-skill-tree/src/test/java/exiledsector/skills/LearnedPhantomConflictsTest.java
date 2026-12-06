@@ -15,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -27,21 +29,16 @@ class LearnedPhantomConflictsTest {
     private SettingsAPI settings;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
         settings = game.settings();
         when(settings.getHullModSpec(anyString())).thenReturn(mock(HullModSpecAPI.class));
         when(settings.getHullSpec(anyString())).thenReturn(mock(ShipHullSpecAPI.class));
-        LearnedPhantomConflicts.useStorage(new LearnedPhantomConflicts.Storage() {
-            @Override
-            public String read() {
-                return stored[0];
-            }
-
-            @Override
-            public void write(String contents) {
-                stored[0] = contents;
-            }
-        });
+        when(settings.fileExistsInCommon(LearnedPhantomConflicts.COMMON_FILE)).thenAnswer(call -> stored[0] != null);
+        when(settings.readTextFileFromCommon(LearnedPhantomConflicts.COMMON_FILE)).thenAnswer(call -> stored[0]);
+        doAnswer(call -> {
+            stored[0] = call.getArgument(1);
+            return null;
+        }).when(settings).writeTextFileToCommon(eq(LearnedPhantomConflicts.COMMON_FILE), anyString());
     }
 
     @Test

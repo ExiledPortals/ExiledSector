@@ -268,7 +268,7 @@ class ShipStatSheetsTest {
 
     @Test
     void sheetsWithoutStatsAreEmpty() {
-        ShipStatSheet sheet = ShipStatSheets.build(new ShipStatSheets.Input(null, hullSpec, null, data, null, null, Detail.FULL));
+        ShipStatSheet sheet = ShipStatSheets.build(new ShipStatSheets.Input(null, hullSpec, data, null, null, Detail.FULL));
 
         assertTrue(sheet.isEmpty());
         assertFalse(build(null, Detail.FULL).isEmpty());
@@ -281,7 +281,7 @@ class ShipStatSheetsTest {
     }
 
     private ShipStatSheet build(ResolvedTree resolvedTree, Detail detail) {
-        return ShipStatSheets.build(new ShipStatSheets.Input(stats, hullSpec, null, data, resolvedTree, null, detail));
+        return ShipStatSheets.build(new ShipStatSheets.Input(stats, hullSpec, data, resolvedTree, null, detail));
     }
 
     private record HullItemSlot(String slotId) implements SocketedItem {

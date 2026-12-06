@@ -37,10 +37,6 @@ public record NpcRole(String id, Map<String, Float> focus, Map<NpcRoleFact, Floa
         return payoffTypeIds.contains(typeId);
     }
 
-    public boolean focuses(String tag) {
-        return focus.getOrDefault(tag, 0f) > 0f;
-    }
-
     public Set<String> focusKeys() {
         Set<String> keys = new TreeSet<>();
         focus.forEach((tag, weight) -> {

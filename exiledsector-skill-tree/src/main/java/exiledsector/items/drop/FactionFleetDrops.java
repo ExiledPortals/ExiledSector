@@ -31,10 +31,6 @@ public final class FactionFleetDrops {
             extraFactionIds = extraFactionIds == null ? Set.of() : Set.copyOf(extraFactionIds);
         }
 
-        public static Source forVolume(String volume, Set<String> extraFactionIds, float chancePer100DeploymentPoints) {
-            return forVolume(volume, extraFactionIds, chancePer100DeploymentPoints, false);
-        }
-
         public static Source forVolume(String volume, Set<String> extraFactionIds, float chancePer100DeploymentPoints, boolean guaranteed) {
             return new Source(volume, extraFactionIds, chancePer100DeploymentPoints, false, guaranteed);
         }
@@ -73,10 +69,6 @@ public final class FactionFleetDrops {
         return null;
     }
 
-    public static float chance(Source source, Map<String, Float> defeatedDeploymentPointsByFaction) {
-        return chance(source, defeatedDeploymentPointsByFaction, defeatedDeploymentPointsByFaction);
-    }
-
     public static float chance(Source source, Map<String, Float> defeatedDeploymentPointsByFaction, Map<String, Float> defeatedDeploymentPointsByFleetFaction) {
         if (source.guaranteed() && qualifyingDeploymentPoints(source, defeatedDeploymentPointsByFleetFaction) > 0f) {
             return 1f;
@@ -100,15 +92,6 @@ public final class FactionFleetDrops {
             }
         }
         return qualifyingDeploymentPoints;
-    }
-
-    public static List<ItemData> roll(Map<String, Float> defeatedDeploymentPointsByFaction, Random random, Predicate<ItemDefinition> allowed) {
-        return roll(defeatedDeploymentPointsByFaction, defeatedDeploymentPointsByFaction, random, allowed);
-    }
-
-    public static List<ItemData> roll(Map<String, Float> defeatedDeploymentPointsByFaction, Map<String, Float> defeatedDeploymentPointsByFleetFaction,
-                                      Random random, Predicate<ItemDefinition> allowed) {
-        return roll(defeatedDeploymentPointsByFaction, defeatedDeploymentPointsByFleetFaction, defeatedDeploymentPointsByFaction, random, allowed);
     }
 
     public static List<ItemData> roll(Map<String, Float> defeatedDeploymentPointsByFaction, Map<String, Float> defeatedDeploymentPointsByFleetFaction,
@@ -143,17 +126,5 @@ public final class FactionFleetDrops {
             return WormholeAnchorDefinitions.obtainable(definition.id(), Global.getSector());
         }
         return true;
-    }
-
-    public static void clear(ItemType type) {
-        clear(type.name());
-    }
-
-    public static void clear(String sourceGroup) {
-        SOURCES_BY_GROUP.updateAndGet(current -> {
-            Map<String, Map<String, Source>> updated = new LinkedHashMap<>(current);
-            updated.remove(sourceGroup);
-            return Collections.unmodifiableMap(updated);
-        });
     }
 }

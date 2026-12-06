@@ -8,12 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class InjectionGuardTest {
 
     @Test
-    void staysOffAfterTheFirstFailureUntilReset() {
+    void staysOffAfterTheFirstFailure() {
         InjectionGuard guard = new InjectionGuard(InjectionGuardTest.class, "[ExiledSector] Test injection failed");
         assertFalse(guard.failed());
         guard.disable(new IllegalStateException("broken"));
         assertTrue(guard.failed());
-        guard.reset();
-        assertFalse(guard.failed());
     }
 }

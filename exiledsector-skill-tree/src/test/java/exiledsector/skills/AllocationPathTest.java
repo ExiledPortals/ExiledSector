@@ -67,7 +67,7 @@ class AllocationPathTest {
     }
 
     private AllocationPath.Step towardNearest(SkillNode... targets) {
-        return AllocationPath.towardNearest(List.of(targets), gate(), SkillTree.topology(), node -> false, AllocationPath.Choices.NONE, LAST_OPTION);
+        return AllocationPath.towardNearest(List.of(targets), gate(), SkillTree.topology(), node -> false, new AllocationPath.Choices(null, List.of()), LAST_OPTION);
     }
 
     private static SkillType affinity(String id, SkillEffect effect) {
@@ -195,7 +195,7 @@ class AllocationPathTest {
             }
         };
 
-        List<AllocationPath.Step> path = AllocationPath.to(target, gate(), SkillTree.topology(), node -> false, AllocationPath.Choices.NONE, countingUp);
+        List<AllocationPath.Step> path = AllocationPath.to(target, gate(), SkillTree.topology(), node -> false, new AllocationPath.Choices(null, List.of()), countingUp);
 
         assertEquals(List.of(first, first), path.stream().map(AllocationPath.Step::option).toList());
     }

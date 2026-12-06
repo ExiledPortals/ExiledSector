@@ -57,12 +57,12 @@ class RefitScreenExitTest {
         RefitScreenExit exit = exit(market, true);
 
         exit.advance(0f);
-        assertEquals(RefitScreenExit.Step.AWAIT_PANEL_REMOVAL, exit.step());
+        assertFalse(exit.isDone());
         assertEquals(0, coreDismissals.get(), "the skill tree panel goes first");
 
         panelGone.set(true);
         exit.advance(0f);
-        assertEquals(RefitScreenExit.Step.AWAIT_CORE_GONE, exit.step());
+        assertFalse(exit.isDone());
         assertEquals(1, coreDismissals.get());
         exit.advance(0f);
         verify(market, never()).dismiss();

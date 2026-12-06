@@ -22,10 +22,6 @@ public enum TierGroup {
         return id;
     }
 
-    public TierRange tiers() {
-        return tiers;
-    }
-
     public boolean contains(int tier) {
         return tier != TierRange.NO_TIER && tiers.allows(tier);
     }

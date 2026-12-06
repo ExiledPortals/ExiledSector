@@ -26,11 +26,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class HyperspaceTest {
 
     private static Star star(String id, float x, float y, String volume) {
-        return new Star(id, x, y, 400f, "star_yellow", null, SkillTags.treeTags(volume == null ? List.of() : List.of(volume)));
+        return new Star(id, x, y, 400f, "star_yellow", null, null, true, SkillTags.treeTags(volume == null ? List.of() : List.of(volume)));
     }
 
     private static StaticImage image(String id, String volume) {
-        return new StaticImage(id, 3000f, 7000f, new StaticImage.Shape(3400f, 2000f, "a.png", new Rotation(0f, 0f)), SkillTags.treeTags(List.of(volume)));
+        return new StaticImage(id, 3000f, 7000f, new StaticImage.Shape(3400f, 2000f, "a.png", new Rotation(0f, 0f)), new StaticImage.Depth(false, 1f), SkillTags.treeTags(List.of(volume)));
     }
 
     private static List<HyperspaceAnchor> anchorsOf(Decoration... decorations) {

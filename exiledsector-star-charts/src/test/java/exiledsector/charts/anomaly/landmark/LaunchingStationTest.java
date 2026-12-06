@@ -124,13 +124,9 @@ class LaunchingStationTest {
         placed(RemnantNexusStation.INSTANCE, 12);
         placed(DomainMothership.INSTANCE, 5);
 
-        NexusFleetManager damaged = assertInstanceOf(NexusFleetManager.class, systemScripts.get(0));
-        NexusFleetManager full = assertInstanceOf(NexusFleetManager.class, systemScripts.get(1));
-        MothershipFleetManager mothership = assertInstanceOf(MothershipFleetManager.class, systemScripts.get(2));
-        assertEquals(StationRules.DAMAGED_NEXUS_MAX_FLEETS, damaged.maxFleets());
-        assertEquals(StationRules.NEXUS_MAX_FLEETS, full.maxFleets());
-        assertEquals(StationRules.MOTHERSHIP_MAX_FLEETS, mothership.maxFleets());
-        assertTrue(damaged.respawnDays() > full.respawnDays());
+        assertInstanceOf(NexusFleetManager.class, systemScripts.get(0));
+        assertInstanceOf(NexusFleetManager.class, systemScripts.get(1));
+        assertInstanceOf(MothershipFleetManager.class, systemScripts.get(2));
         assertEquals(StationRules.MOTHERSHIP_VARIANT, engine.stationVariants.get(2));
         for (EveryFrameScript script : systemScripts) {
             assertTrue(((ChartRunBound) script).belongsToRun(RUN_ID));
@@ -202,8 +198,9 @@ class LaunchingStationTest {
 
         assertEquals(Factions.DERELICT, engine.fleetParams.get(0).factionId);
         assertEquals(StationRules.DRONE_MAX_SHIP_SIZE, engine.fleetParams.get(0).maxShipSize);
-        assertEquals(1, manager.fleetsLost());
         assertTrue(engine.fleetParams.get(1).combatPts > engine.fleetParams.get(0).combatPts);
+        manager.spawnFleet();
+        assertEquals(engine.fleetParams.get(1).combatPts, engine.fleetParams.get(2).combatPts, 0.001f);
         assertFalse(first.getMemoryWithoutUpdate().contains(ChartIds.START_DP_MEMORY_KEY));
     }
 

@@ -75,20 +75,12 @@ public final class DisassemblySelection {
         return marked.contains(item);
     }
 
-    public boolean nothingMarked() {
-        return marked.isEmpty();
-    }
-
     public List<Item> marked() {
         return List.copyOf(marked);
     }
 
     public void forget(Predicate<Item> gone) {
         marked.removeIf(gone);
-    }
-
-    public void forget(Collection<Item> gone) {
-        marked.removeAll(gone);
     }
 
     public void modePressed() {
@@ -122,10 +114,6 @@ public final class DisassemblySelection {
         if (!panel.isConfirmOpen() && !active) {
             panel.queue(() -> confirm(List.of(item)));
         }
-    }
-
-    List<Item> confirming() {
-        return confirming;
     }
 
     void confirm(List<Item> targets) {

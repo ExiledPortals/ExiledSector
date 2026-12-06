@@ -12,13 +12,14 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.terrain.DebrisFieldTerrainPlugin;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import exiledsector.charts.loot.StarChartLootSource;
 import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.loot.LootMultipliers;
 import exiledsector.charts.ChartIds;
 import exiledsector.items.anchor.AnchorJanusGate;
 import exiledsector.items.drop.CraftingDrops;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.crafting.material.MaterialItems;
@@ -26,7 +27,7 @@ import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.crafting.material.StarChartCipher;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.charts.content.ChartContent;
-import exiledsector.charts.loot.ChartDropRules;
+import exiledsector.charts.loot.TestChartDrops;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
@@ -72,11 +73,12 @@ class ItemSalvageListenerTest {
     void setUp() throws Exception {
         miscMock = Mockito.mockStatic(Misc.class);
         miscMock.when(() -> Misc.getSalvageSeed(any())).thenReturn(42L);
-        ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", "volume_subroutine").put("kind", "MODSPEC_CACHE")
+        TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "volume_subroutine").put("kind", "MODSPEC_CACHE")
                 .put("rarity", "10")));
         SalvageSiteDrops.register(new JSONArray()
                 .put(new JSONObject().put("site", "station_research").put("chances", "1").put("hullItemUniqueChance", "0")));
-        CraftingDrops.register(ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
+        TestCsv.serve(game.settings(), "item", CraftingDrops.DATA_PATH, ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
+        CraftingDrops.load();
     }
 
     @AfterEach
@@ -201,7 +203,7 @@ class ItemSalvageListenerTest {
     void aSalvagedSystemsiteCanAlsoHoldAStarChartAndAChartCraftingItem() throws Exception {
         StarChartFixtures.registerShipped();
         StarChartCipher.registerAll();
-        ChartDropRules.register(new JSONArray().put(new JSONObject().put("source", "system_salvage").put("chance", "1").put("cipher_chance", "200")));
+        TestChartDrops.use(game.settings(), new JSONArray().put(new JSONObject().put("source", "system_salvage").put("chance", "1").put("cipher_chance", "200")));
         game.sector();
         ChartRun run = new ChartRun("salvageRun", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
         run.recordContent(new ChartContent(6, "hegemony", "boss", 4, 6));
@@ -243,7 +245,7 @@ class ItemSalvageListenerTest {
 
     @Test
     void aShowcaseSiteAlsoDropsThreeDoctrinesThreeAnchorsTheCacheAndEveryCraftingMaterialOnce() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(subroutine("volume_subroutine", "MODSPEC_CACHE", false))
+        TestItemRows.register(new JSONArray().put(subroutine("volume_subroutine", "MODSPEC_CACHE", false))
                 .put(subroutine("doctrine_archive_hegemony", "DOCTRINE", true)).put(subroutine("doctrine_archive_luddic", "DOCTRINE", true))
                 .put(subroutine("doctrine_archive_pirate", "DOCTRINE", true)).put(subroutine("doctrine_archive_remnant", "DOCTRINE", true))
                 .put(subroutine("unique_relic", "UNIQUE", true)));

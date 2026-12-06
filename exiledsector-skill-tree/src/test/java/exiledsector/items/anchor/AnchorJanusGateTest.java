@@ -22,7 +22,7 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
-import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
@@ -83,7 +83,7 @@ class AnchorJanusGateTest {
                 .put(AnchorRows.row(HEGEMONY_ANCHOR, "hegemony", "hegemony_2").put("drop_chance", "1").put("market_chance", "1"))
                 .put(AnchorRows.row(BEACON, SkillTags.EXOTECH_VOLUME, "exoship").put("drop_factions", "rat_exotech")
                         .put("drop_chance", "1").put("market_chance", "1")));
-        NpcFactionVolumes.register(new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
+        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
         AnchorLinks.install(new AnchorLinks.ExitLookup() {
             @Override
             public String exitNodeId(String socketedItemId) {
@@ -124,7 +124,7 @@ class AnchorJanusGateTest {
         Random random = new Random(3L);
         Set<String> droppedIds = new HashSet<>();
         for (int battle = 0; battle < 50; battle++) {
-            FactionFleetDrops.roll(defeated, random, FactionFleetDrops::available).forEach(item -> droppedIds.add(item.definition().id()));
+            FactionFleetDrops.roll(defeated, defeated, defeated, random, FactionFleetDrops::available).forEach(item -> droppedIds.add(item.definition().id()));
         }
         return droppedIds;
     }
@@ -168,14 +168,14 @@ class AnchorJanusGateTest {
         assertFalse(FactionFleetDrops.available(ItemDefinitions.get(HEGEMONY_ANCHOR)));
         assertTrue(FactionFleetDrops.available(ItemDefinitions.get(BEACON)));
         assertEquals(Set.of(BEACON), droppedIds(defeated));
-        assertTrue(WormholeAnchorDefinitions.rollMarketStock("hegemony", new Random(3L)).isEmpty());
-        assertEquals(List.of(ItemDefinitions.get(BEACON)), WormholeAnchorDefinitions.rollMarketStock("rat_exotech", new Random(3L)));
+        assertTrue(WormholeAnchorDefinitions.rollMarketStock("hegemony", 1f, new Random(3L)).isEmpty());
+        assertEquals(List.of(ItemDefinitions.get(BEACON)), WormholeAnchorDefinitions.rollMarketStock("rat_exotech", 1f, new Random(3L)));
 
         janusObtained(true);
 
         assertTrue(FactionFleetDrops.available(ItemDefinitions.get(HEGEMONY_ANCHOR)));
         assertEquals(Set.of(BEACON, HEGEMONY_ANCHOR), droppedIds(defeated));
-        assertEquals(List.of(ItemDefinitions.get(HEGEMONY_ANCHOR)), WormholeAnchorDefinitions.rollMarketStock("hegemony", new Random(3L)));
+        assertEquals(List.of(ItemDefinitions.get(HEGEMONY_ANCHOR)), WormholeAnchorDefinitions.rollMarketStock("hegemony", 1f, new Random(3L)));
     }
 
     @Test
@@ -186,7 +186,7 @@ class AnchorJanusGateTest {
                 .put(AnchorRows.row(redactedAnchor, "REDACTED", "hegemony_2").put("drop_chance", "1"))
                 .put(AnchorRows.row(guaranteedAnchor, "kesteven", "hegemony_2").put("drop_factions", "dweller").put("drop_chance", "0.01")
                         .put("guaranteed_drop", "true")));
-        NpcFactionVolumes.register(new JSONArray("[{\"faction\": \"remnant\", \"volume\": \"REDACTED\"}]"));
+        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"remnant\", \"volume\": \"REDACTED\"}]"));
         Map<String, Float> byShip = Map.of("remnant", 100f, "dweller", 20f, "exiledSector_dormant", 200f);
         Map<String, Float> byFleet = Map.of("exiledSector_dormant", 320f);
 
@@ -198,7 +198,7 @@ class AnchorJanusGateTest {
         Random random = new Random(5L);
         int battles = 400;
         for (int battle = 0; battle < battles; battle++) {
-            FactionFleetDrops.roll(byShip, byFleet, random, FactionFleetDrops::available).forEach(item -> drops.merge(item.definition().id(), 1, Integer::sum));
+            FactionFleetDrops.roll(byShip, byFleet, byShip, random, FactionFleetDrops::available).forEach(item -> drops.merge(item.definition().id(), 1, Integer::sum));
         }
         assertTrue(drops.getOrDefault(redactedAnchor, 0) > battles * 0.4, String.valueOf(drops));
         assertTrue(drops.getOrDefault(guaranteedAnchor, 0) < battles * 0.05, String.valueOf(drops));
@@ -210,7 +210,7 @@ class AnchorJanusGateTest {
         Random random = new Random(3L);
         Set<String> droppedIds = new HashSet<>();
         for (int battle = 0; battle < battles; battle++) {
-            FactionFleetDrops.roll(byShip, byFleet, random, FactionFleetDrops::available).forEach(item -> droppedIds.add(item.definition().id()));
+            FactionFleetDrops.roll(byShip, byFleet, byShip, random, FactionFleetDrops::available).forEach(item -> droppedIds.add(item.definition().id()));
         }
         return droppedIds;
     }

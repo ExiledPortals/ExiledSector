@@ -27,10 +27,6 @@ public final class NpcSynergies {
         WEIGHT_BY_TARGET_BY_SOURCE.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        WEIGHT_BY_TARGET_BY_SOURCE.register(rows);
-    }
-
     private static Map<String, Map<String, Float>> parseTable(JSONArray rows) throws JSONException {
         Map<String, Map<String, Float>> weightByTargetBySource = new HashMap<>();
         ModCsv.forEach(rows, (index, row) -> {
@@ -48,15 +44,7 @@ public final class NpcSynergies {
         return Map.copyOf(frozen);
     }
 
-    public static void clear() {
-        WEIGHT_BY_TARGET_BY_SOURCE.clear();
-    }
-
     public static Map<String, Float> fedBy(String fromTypeId) {
         return fromTypeId == null ? Map.of() : WEIGHT_BY_TARGET_BY_SOURCE.get().getOrDefault(fromTypeId, Map.of());
-    }
-
-    public static Map<String, Map<String, Float>> all() {
-        return WEIGHT_BY_TARGET_BY_SOURCE.get();
     }
 }

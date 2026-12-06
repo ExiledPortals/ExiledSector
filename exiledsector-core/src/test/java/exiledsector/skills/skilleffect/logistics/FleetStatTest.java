@@ -71,8 +71,20 @@ class FleetStatTest {
         }
     }
 
+    private static final Map<FleetStat, String> MOD_IDS = Map.of(
+            FleetStat.ALWAYS_COUNTING_SENSOR_STRENGTH, "exiledSector_sensorStrengthAlwaysCounts",
+            FleetStat.MOVE_SLOW_BURN_LEVEL, "exiledSector_moveSlowBurnLevel",
+            TRANSPONDER_OFF_SENSOR_PROFILE, "exiledSector_transponderOffSensorProfile",
+            FleetStat.TRANSPONDER_OFF_BURN_LEVEL, "exiledSector_transponderOffBurnLevel",
+            FleetStat.CORONA_RESISTANCE, "exiledSector_fleetCoronaResistance",
+            FleetStat.SWARM_SENSOR_STRENGTH, "exiledSector_swarmSensorStrength",
+            SHROUDED_SENSOR_PROFILE, "exiledSector_shroudedSensorProfile",
+            TERRAIN_MOVEMENT_PENALTY, "exiledSector_terrainMovementPenalty",
+            SUPPLY_USE_PER_HULL_TYPE, "exiledSector_supplyUsePerHullType",
+            FUEL_USE_PER_HULL_TYPE, "exiledSector_fuelUsePerHullType");
+
     private boolean held(FleetStat stat) {
-        String modId = stat.modId();
+        String modId = MOD_IDS.get(stat);
         for (StatBonus bonus : List.of(sensorStrength, detectedRange, fleetwideMaxBurn, moveSlowSpeed, fuelUse)) {
             if (bonus.getFlatBonuses().containsKey(modId) || bonus.getPercentBonuses().containsKey(modId)
                     || bonus.getMultBonuses().containsKey(modId)) {

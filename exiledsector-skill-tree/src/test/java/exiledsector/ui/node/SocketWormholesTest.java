@@ -7,6 +7,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.layout.SkillNodeDecoration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,7 +35,7 @@ class SocketWormholesTest {
     private SocketWormholes wormholes;
 
     private static SkillNode node(String id, String typeId) {
-        return new SkillNode(id, new SkillType.Builder(typeId, id, "", SkillTier.WORMHOLE_EXIT).build(), List.of(), 0f, 0f);
+        return new SkillNode(id, new SkillType.Builder(typeId, id, "", SkillTier.WORMHOLE_EXIT).build(), List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of());
     }
 
     @BeforeEach

@@ -67,14 +67,6 @@ public final class DealtDamage implements DamageListener {
         }
     }
 
-    void add(ShipAPI dealer, Receiver receiver) {
-        add(dealer, new Registration(receiver, false));
-    }
-
-    void addCountingDrones(ShipAPI dealer, Receiver receiver) {
-        add(dealer, new Registration(receiver, true));
-    }
-
     private void add(ShipAPI dealer, Registration registration) {
         registrationsByDealer.computeIfAbsent(dealer, ship -> new ArrayList<>(2)).add(registration);
     }

@@ -65,10 +65,6 @@ public final class Slipstream {
         return baseWidth * TEXTURE_REPEAT_WIDTHS;
     }
 
-    public float headDistance() {
-        return headDistance;
-    }
-
     public float laidLength() {
         return segments.isEmpty() ? 0f : segments.get(segments.size() - 1).distance;
     }

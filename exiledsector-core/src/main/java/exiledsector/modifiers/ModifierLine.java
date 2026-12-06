@@ -34,11 +34,6 @@ public record ModifierLine(String effectName, float min, float max, ValueScaling
         return new ModifierLine(effectName, hullValues.get(0), hullValues.get(0), ValueScaling.perHullSize(hullValues));
     }
 
-    public static ModifierLine perTierGroup(String effectName, List<TierGroup> groups, List<Float> groupValues) {
-        ValueScaling tierGroups = ValueScaling.perTierGroup(groups, groupValues);
-        return new ModifierLine(effectName, groupValues.get(0), groupValues.get(0), tierGroups);
-    }
-
     public static ModifierLine perTierGroupRanges(String effectName, List<TierGroup> groups, List<Float> groupLowValues,
                                                   List<Float> groupHighValues) {
         ValueScaling tierGroups = ValueScaling.perTierGroup(groups, groupLowValues, groupHighValues);
@@ -223,20 +218,8 @@ public record ModifierLine(String effectName, float min, float max, ValueScaling
         return !scalesWithTier() || tier == TierRange.NO_TIER || hasValueFor(ScaleContext.ofTier(tier));
     }
 
-    public List<Float> hullValues() {
-        return scalesWithHullSize() ? scaling.values() : List.of();
-    }
-
     public List<Float> scaledValues() {
         return scaling.values();
-    }
-
-    public boolean hasHullValueFor(HullSize hullSize) {
-        return hasValueFor(ScaleContext.ofHullSize(hullSize));
-    }
-
-    public boolean listsEveryHullValueFor(HullSize hullSize) {
-        return listsEveryValueFor(ScaleContext.ofHullSize(hullSize));
     }
 
     public float valueFor(float rolledMagnitude, HullSize hullSize) {

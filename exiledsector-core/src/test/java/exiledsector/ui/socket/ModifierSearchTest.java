@@ -179,27 +179,29 @@ class ModifierSearchTest {
     void theFilterCountsTheSearchAsAFilterAndResetClearsIt() {
         ItemStorageFilter filter = new ItemStorageFilter();
         filter.modifierSearch.addGroup(ModifierSearch.GroupKind.AND);
-        assertTrue(filter.isDefault(), "an empty row isn't a filter");
+        assertTrue(filter.isDefault(true, true), "an empty row isn't a filter");
 
         filter.modifierSearch.groups().get(0).rows.get(0).statName = ARMOR;
-        assertFalse(filter.isDefault());
-        assertTrue(filter.isDefault(false), "panels without the advanced search ignore it");
+        assertFalse(filter.isDefault(true, true));
+        assertTrue(filter.isDefault(false, true), "panels without the advanced search ignore it");
 
         filter.reset();
-        assertTrue(filter.isDefault());
+        assertTrue(filter.isDefault(true, true));
         assertTrue(filter.modifierSearch.groups().isEmpty());
     }
 
     @Test
     void theStorageQueryAppliesTheSearchOnlyWhereThePanelOffersIt() {
         List<ItemStorageRow> rows = new ArrayList<>();
-        rows.add(new ItemStorageRow(null, 0, "Armored", ItemRarity.COMMON, List.of("armored"), null, ARMORED));
-        rows.add(new ItemStorageRow(null, 1, "Fast", ItemRarity.COMMON, List.of("fast"), null, FAST));
+        ItemStorageRow armored = new ItemStorageRow(null, 0, ItemRarity.COMMON, List.of("armored"), null, ARMORED, 1);
+        ItemStorageRow fast = new ItemStorageRow(null, 1, ItemRarity.COMMON, List.of("fast"), null, FAST, 1);
+        rows.add(armored);
+        rows.add(fast);
         ItemStorageFilter filter = new ItemStorageFilter();
         fill(filter.modifierSearch, filter.modifierSearch.addGroup(ModifierSearch.GroupKind.AND), SPEED, "", "");
         filter.modifierSearch.apply();
 
-        assertEquals(List.of("Fast"), ItemStorageQuery.apply(rows, filter).stream().map(ItemStorageRow::name).toList());
-        assertEquals(List.of("Fast", "Armored"), ItemStorageQuery.apply(rows, filter, false).stream().map(ItemStorageRow::name).toList());
+        assertEquals(List.of(fast), ItemStorageQuery.apply(rows, filter, true));
+        assertEquals(List.of(fast, armored), ItemStorageQuery.apply(rows, filter, false));
     }
 }

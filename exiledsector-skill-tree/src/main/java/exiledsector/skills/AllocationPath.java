@@ -19,8 +19,6 @@ public final class AllocationPath {
 
     public record Choices(SkillType preferredOption, List<SkillType> templateSelections) {
 
-        public static final Choices NONE = new Choices(null, List.of());
-
         public Choices {
             templateSelections = List.copyOf(templateSelections);
         }

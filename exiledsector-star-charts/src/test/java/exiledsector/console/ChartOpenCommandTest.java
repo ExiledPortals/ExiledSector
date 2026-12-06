@@ -126,7 +126,7 @@ class ChartOpenCommandTest {
     @Test
     void theLayoutDescriptionNamesTheSeedTypeAndHowToReopenIt() {
         ChartRun run = new ChartRun("abc", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
-        run.recordLayout(new ChartLayout(77L, StarSystemType.BINARY_CLOSE, false, new Vector2f(), null));
+        run.recordLayout(new ChartLayout(77L, StarSystemType.BINARY_CLOSE, false, new Vector2f(), null, List.of()));
 
         String described = ChartOpenCommand.describeLayout(run);
 
@@ -139,7 +139,7 @@ class ChartOpenCommandTest {
     @Test
     void aStarlessSystemIsReopenedThroughItsRegionAndLayout() {
         ChartRun run = new ChartRun("abc", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
-        run.recordLayout(new ChartLayout(77L, StarSystemType.DEEP_SPACE, true, new Vector2f(), null));
+        run.recordLayout(new ChartLayout(77L, StarSystemType.DEEP_SPACE, true, new Vector2f(), null, List.of()));
 
         String described = ChartOpenCommand.describeLayout(run);
 

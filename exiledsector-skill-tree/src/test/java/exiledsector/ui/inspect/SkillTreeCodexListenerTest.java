@@ -77,12 +77,10 @@ class SkillTreeCodexListenerTest {
     @Test
     void theBuildNameIsResolvedInTheGameLanguageEvenWhenTheSkillTreeUsesAnother() {
         I18n.install(new Catalogue("zh_CN", Map.of("tag.ballistic", "实弹")), new Catalogue("en", Map.of("tag.ballistic", "Ballistic")));
-        memberEntry("temp-1", npc(NPC_TAG));
 
-        new SkillTreeCodexListener().reportAboutToOpenCodex();
+        ShipTreeLookup.ShipTree shipTree = SkillTreeCodexListener.treeOf(npc(NPC_TAG));
 
-        SkillTreeCodexEntry added = (SkillTreeCodexEntry) skillTreeEntries().get(0);
-        assertEquals(List.of("ballistic"), added.shipTree().buildThemes());
+        assertEquals(List.of("ballistic"), shipTree.buildThemes());
     }
 
     @Test

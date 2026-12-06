@@ -1,5 +1,6 @@
 package exiledsector.skills.tags;
 
+import exiledsector.TestCsv;
 import exiledsector.i18n.LocaleChain;
 import exiledsector.i18n.RealCatalogue;
 import org.json.JSONArray;
@@ -22,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ThemeTagsTest {
 
     private static void register(String rowsJson) throws JSONException {
-        ThemeTags.register(new JSONArray(rowsJson));
+        TestCsv.load(ThemeTags.TAG_COLUMN, ThemeTags.PATH, new JSONArray(rowsJson), ThemeTags::load);
     }
 
     @Test
@@ -74,8 +75,7 @@ class ThemeTagsTest {
         assertEquals(Set.of(ThemeTagScope.SHIP, ThemeTagScope.STAR_CHART), ThemeTags.scopes("weapon"));
         assertEquals(Set.of(ThemeTagScope.SHIP), ThemeTags.scopes("cargo"));
         assertEquals(Set.of(ThemeTagScope.STAR_CHART), ThemeTags.scopes("enemy"));
-        assertTrue(ThemeTags.ids(ThemeTagScope.SHIP).contains("salvage"));
-        assertFalse(ThemeTags.ids(ThemeTagScope.SHIP).contains("boss"));
+        assertTrue(ThemeTags.allows("salvage", ThemeTagScope.SHIP));
         assertTrue(ThemeTags.allows("boss", ThemeTagScope.STAR_CHART));
         assertFalse(ThemeTags.allows("boss", ThemeTagScope.SHIP));
     }

@@ -3,6 +3,7 @@ package exiledsector.charts.officer.reward;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
+import exiledsector.TestCsv;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.loot.BiomeModifiers;
@@ -101,8 +102,12 @@ class OfficerRewardPoolTest {
         }
     }
 
+    private static void loadRewards(JSONArray rows) {
+        TestCsv.load(OfficerRewardTable.ID_COLUMN, OfficerRewardTable.PATH, rows, OfficerRewardTable::load);
+    }
+
     private static void registerCraftingTiers() throws Exception {
-        OfficerRewardTable.register(new JSONArray()
+        loadRewards(new JSONArray()
                 .put(new JSONObject().put("id", "low_a").put("category", "crafting_item").put("tier", "low"))
                 .put(new JSONObject().put("id", "low_b").put("category", "crafting_item").put("tier", "low"))
                 .put(new JSONObject().put("id", "mid_a").put("category", "crafting_item").put("tier", "mid"))
@@ -142,9 +147,9 @@ class OfficerRewardPoolTest {
 
     @Test
     void theShippedTablesOfferRarerCraftingTiersLessOften() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
+        loadRewards(ChartTables.csvRows(OfficerRewardTable.PATH));
         StarChartCipher.registerAll();
-        CraftingDrops.register(ChartTables.csvRows(CraftingDrops.DATA_PATH));
+        TestCsv.load("item", CraftingDrops.DATA_PATH, ChartTables.csvRows(CraftingDrops.DATA_PATH), CraftingDrops::load);
         for (int tier : new int[]{1, 8, 15}) {
             RewardContext context = new RewardContext(tier, null, null, biomeId -> false, definition -> true, itemId -> true,
                     LootMultipliers.atTierCraftingRarity(ChartTiers.craftingRarity(tier)));
@@ -164,9 +169,9 @@ class OfficerRewardPoolTest {
 
     @Test
     void aHigherCraftingRarityOffersRarerCraftingItemsMoreOften() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
+        loadRewards(ChartTables.csvRows(OfficerRewardTable.PATH));
         StarChartCipher.registerAll();
-        CraftingDrops.register(ChartTables.csvRows(CraftingDrops.DATA_PATH));
+        TestCsv.load("item", CraftingDrops.DATA_PATH, ChartTables.csvRows(CraftingDrops.DATA_PATH), CraftingDrops::load);
         RewardContext base = new RewardContext(1, null, null, biomeId -> false, definition -> true, itemId -> true, LootMultipliers.atTierCraftingRarity(1f));
         RewardContext rarer = new RewardContext(1, null, null, biomeId -> false, definition -> true, itemId -> true, LootMultipliers.atTierCraftingRarity(3f));
 
@@ -181,7 +186,7 @@ class OfficerRewardPoolTest {
 
     @Test
     void pickingAFeedstockRollsItsCountFromItsRow() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
+        loadRewards(ChartTables.csvRows(OfficerRewardTable.PATH));
         Random random = new Random(23L);
         TreeSet<Integer> counts = new TreeSet<>();
         for (int pick = 0; pick < 2000; pick++) {
@@ -240,7 +245,7 @@ class OfficerRewardPoolTest {
     void doctrineArchivesAreOfferedByTheirTableWeightWhateverTheOfficersFaction() throws Exception {
         ItemDefinitions.register(List.of(definition("test_hegemony_archive", ItemKind.SUBROUTINE), definition("test_luddic_archive", ItemKind.SUBROUTINE),
                 definition("test_locked_archive", ItemKind.SUBROUTINE)));
-        OfficerRewardTable.register(new JSONArray()
+        loadRewards(new JSONArray()
                 .put(new JSONObject().put("id", "test_hegemony_archive").put("category", "doctrine_archive").put("weight", "1"))
                 .put(new JSONObject().put("id", "test_luddic_archive").put("category", "doctrine_archive").put("weight", "3"))
                 .put(new JSONObject().put("id", "test_locked_archive").put("category", "doctrine_archive").put("weight", "1"))
@@ -272,7 +277,7 @@ class OfficerRewardPoolTest {
 
     @Test
     void pickingAnItemRollsItsHiddenCountByTier() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
+        loadRewards(ChartTables.csvRows(OfficerRewardTable.PATH));
         Set<Integer> lowCounts = new TreeSet<>();
         Set<Integer> inhibitorCounts = new TreeSet<>();
         Set<Integer> highCounts = new TreeSet<>();
@@ -290,7 +295,7 @@ class OfficerRewardPoolTest {
 
     @Test
     void pickedItemsOutsideTheCountedCategoriesAreSingleCopies() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
+        loadRewards(ChartTables.csvRows(OfficerRewardTable.PATH));
         Random random = new Random(2L);
         CarriedItem biomeItem = new CarriedItem(RewardKind.BIOME_HULL_ITEM, BRIDGE, RIFT, 4);
 

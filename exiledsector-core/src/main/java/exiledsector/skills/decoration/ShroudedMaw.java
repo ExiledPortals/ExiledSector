@@ -13,11 +13,6 @@ public class ShroudedMaw extends Decoration {
         this.rotationDegrees = rotationDegrees;
     }
 
-    @Override
-    public DecorationKind kind() {
-        return DecorationKind.SHROUDED_MAW;
-    }
-
     public float getLength() {
         return bodyLength;
     }

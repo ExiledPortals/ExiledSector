@@ -69,7 +69,7 @@ class OfficerBoardShuffleTest {
         assertTrue(movers.get(1).departs());
         assertTrue(movers.get(2).arrives());
         assertNull(shuffle.after().seat(1));
-        assertNull(shuffle.before().seat(2));
+        assertNull(movers.get(2).from());
     }
 
     @Test

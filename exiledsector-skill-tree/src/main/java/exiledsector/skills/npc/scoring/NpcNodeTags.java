@@ -50,10 +50,6 @@ public final class NpcNodeTags {
         LOADED.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        LOADED.register(rows);
-    }
-
     private static Loaded parseTable(JSONArray rows) throws JSONException {
         Map<String, Map<String, Float>> tagsByType = new HashMap<>();
         Set<String> neverTakenTypeIds = new HashSet<>();
@@ -80,10 +76,6 @@ public final class NpcNodeTags {
         });
         return new Loaded(Map.copyOf(tagsByType), Set.copyOf(neverTakenTypeIds), Map.copyOf(neverTakenFactsByType),
                 Map.copyOf(firstFactsByType));
-    }
-
-    public static void clear() {
-        LOADED.clear();
     }
 
     public static Map<String, Float> of(SkillType type) {
@@ -115,14 +107,6 @@ public final class NpcNodeTags {
             }
         }
         return false;
-    }
-
-    static Set<String> typeIds() {
-        Set<String> typeIds = new HashSet<>(LOADED.get().tagsByType().keySet());
-        typeIds.addAll(LOADED.get().neverTakenTypeIds());
-        typeIds.addAll(LOADED.get().neverTakenFactsByType().keySet());
-        typeIds.addAll(LOADED.get().firstFactsByType().keySet());
-        return typeIds;
     }
 
     static boolean isNpcTag(String tag) {

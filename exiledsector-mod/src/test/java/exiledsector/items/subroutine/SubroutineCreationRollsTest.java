@@ -5,6 +5,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemStore;
 import exiledsector.items.UnresolvedItem;
 import exiledsector.items.crafting.CorruptionOutcome;
@@ -27,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static exiledsector.items.ItemFixtures.subroutineRow;
@@ -53,7 +55,7 @@ class SubroutineCreationRollsTest {
     }
 
     private static void registerDefinitions() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(subroutineRow(VOLUME, SubroutineKind.MODSPEC_CACHE))
                 .put(subroutineRow(BYPASS, SubroutineKind.BYPASS))
                 .put(subroutineRow(DOCTRINE, SubroutineKind.DOCTRINE))
@@ -148,17 +150,18 @@ class SubroutineCreationRollsTest {
         Collections.reverse(reversed);
         Set<String> seen = new HashSet<>();
         for (long seed = -20; seed < 20; seed++) {
-            String picked = SubroutineNodePools.pick(FIRST_POOL, seed);
-            assertEquals(picked, SubroutineNodePools.pick(reversed, seed));
-            assertEquals(picked, SubroutineNodePools.pick(FIRST_POOL, seed));
-            assertEquals(picked, SubroutineNodePools.pick(List.of("notable_a", "notable_b", "notable_a", "notable_c", "notable_d", " "), seed));
-            seen.add(picked);
+            List<String> picked = SubroutineNodePools.pick(FIRST_POOL, seed, 1);
+            assertEquals(picked, SubroutineNodePools.pick(reversed, seed, 1));
+            assertEquals(picked, SubroutineNodePools.pick(FIRST_POOL, seed, 1));
+            assertEquals(picked, SubroutineNodePools.pick(List.of("notable_a", "notable_b", "notable_a", "notable_c", "notable_d", " "), seed, 1));
+            seen.addAll(picked);
         }
         assertEquals(Set.copyOf(FIRST_POOL), seen);
-        assertEquals(List.of("notable_c", "notable_b", "notable_x"), List.of(SubroutineNodePools.pick(FIRST_POOL, 42L), SubroutineNodePools.pick(FIRST_POOL, -7L),
-                SubroutineNodePools.pick(SECOND_POOL, 42L)), "NPC item ids decode to these nodes, so the pick must never change");
-        assertNull(SubroutineNodePools.pick(List.of(), 1L));
-        assertNull(SubroutineNodePools.pick(null, 1L));
+        assertEquals(List.of("notable_c", "notable_b", "notable_x"), List.of(SubroutineNodePools.pick(FIRST_POOL, 42L, 1).get(0),
+                SubroutineNodePools.pick(FIRST_POOL, -7L, 1).get(0), SubroutineNodePools.pick(SECOND_POOL, 42L, 1).get(0)),
+                "NPC item ids decode to these nodes, so the pick must never change");
+        assertEquals(List.of(), SubroutineNodePools.pick(List.of(), 1L, 1));
+        assertEquals(List.of(), SubroutineNodePools.pick(null, 1L, 1));
     }
 
     @Test
@@ -184,7 +187,7 @@ class SubroutineCreationRollsTest {
     void onlyKindsThatRollANodeGetOneAndEachPathAgreesOnIt() {
         SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, definition -> FIRST_POOL);
         SubroutineNodePools.use(SubroutineKind.DOCTRINE, definition -> FIRST_POOL);
-        List<String> expected = List.of(SubroutineNodePools.pick(FIRST_POOL, 42L));
+        List<String> expected = SubroutineNodePools.pick(FIRST_POOL, 42L, 1);
 
         assertEquals(expected, stored(VOLUME, 42L).rolledNodeIds());
         assertEquals(expected, ((Subroutine) NpcItems.resolve(NpcItems.id(VOLUME, 42L))).rolledNodeIds());
@@ -221,7 +224,7 @@ class SubroutineCreationRollsTest {
         List<String> rolledNodeIds = stored(VOLUME, 12L).rolledNodeIds();
         String xml = TestSaves.withItemAliases().toXML(store);
 
-        ItemDefinitions.clear();
+        ItemDefinitions.register(Map.of());
         Item unresolved = ((ItemStore) TestSaves.withItemAliases().fromXML(xml)).owned().get(0);
         assertEquals(UnresolvedItem.class, unresolved.getClass());
         String resaved = TestSaves.withItemAliases().toXML(unresolved);

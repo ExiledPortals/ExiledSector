@@ -12,6 +12,7 @@ import exiledsector.charts.content.ChartContentPlan.FleetRole;
 import exiledsector.charts.content.ChartContentPlanner;
 import exiledsector.charts.content.ChartFactions;
 import exiledsector.charts.content.ChartPois;
+import exiledsector.charts.content.TestBosses;
 import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.officer.turn.Intent;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,7 +36,7 @@ class SkirmishPlannerTest {
     @BeforeEach
     void setUp() throws Exception {
         ChartTables.loadShipped();
-        ChartBosses.useForTests(List.of(new ChartBosses.Definition(ChartBossType.FLEET, 1f, 1, 15, 1f)),
+        TestBosses.use(List.of(new ChartBosses.Definition(ChartBossType.FLEET, 1f, 1, 15, 1f)),
                 List.of(new ChartBosses.Station("station2_midline_Standard", Set.of(), 1, 15, 1f)));
     }
 

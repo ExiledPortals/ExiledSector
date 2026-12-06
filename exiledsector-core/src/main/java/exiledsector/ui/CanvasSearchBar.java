@@ -5,8 +5,6 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import exiledsector.ui.util.BorderedPanel;
 import exiledsector.ui.util.Rects;
 
-import java.util.function.ToDoubleFunction;
-
 public final class CanvasSearchBar {
 
     public static final int MAX_QUERY_LENGTH = 32;
@@ -87,14 +85,6 @@ public final class CanvasSearchBar {
         BorderedPanel.draw(barLeft, barBottom, barWidth, ChromeMetrics.CONTROL_HEIGHT, alphaMult);
         queryField.setText(search.getQuery());
         queryField.render(barLeft + TEXT_PADDING, barBottom, textWidth(), ChromeMetrics.CONTROL_HEIGHT, placeholderText, alphaMult);
-    }
-
-    String fitEnd(String value, ToDoubleFunction<String> widthOf) {
-        return SkillTreeTextField.fitEnd(value, textWidth(), widthOf);
-    }
-
-    String fitStart(String value, ToDoubleFunction<String> widthOf) {
-        return SkillTreeTextField.fitStart(value, textWidth(), widthOf);
     }
 
     private float textWidth() {

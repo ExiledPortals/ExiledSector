@@ -86,13 +86,11 @@ class AnomalousDebrisTest {
         when(player.getContainingLocation()).thenReturn(system);
 
         field.advance(1f);
-        assertTrue(DormantFleets.isHidden(dormant));
-        assertFalse(field.isRevealed());
+        assertTrue(hidden(dormant));
 
         playerAt.set(900f, 0f);
         field.advance(1f);
-        assertFalse(DormantFleets.isHidden(dormant));
-        assertTrue(field.isRevealed());
+        assertFalse(hidden(dormant));
         assertEquals(0f, detected.getFlatBonus());
     }
 
@@ -122,5 +120,9 @@ class AnomalousDebrisTest {
         assertEquals(pieces, AnomalousDebrisTerrainPlugin.pieces(400f, 4L));
         assertTrue(pieces.size() > 10);
         assertTrue(pieces.stream().allMatch(piece -> piece.orbitRadius() <= 400f));
+    }
+
+    private static boolean hidden(CampaignFleetAPI fleet) {
+        return fleet.getDetectedRangeMod().computeEffective(1f) == 0f;
     }
 }

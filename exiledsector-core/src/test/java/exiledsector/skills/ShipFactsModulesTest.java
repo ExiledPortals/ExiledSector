@@ -33,8 +33,8 @@ class ShipFactsModulesTest {
 
     @Test
     void playerFactsSeeModulesFromTheHullsStationModuleSlots() {
-        assertTrue(ShipFacts.of(hull(true), id -> false).hasModules());
-        assertFalse(ShipFacts.of(hull(false), id -> false).hasModules());
+        assertTrue(ShipFacts.of(hull(true), id -> false, id -> false).hasModules());
+        assertFalse(ShipFacts.of(hull(false), id -> false, id -> false).hasModules());
     }
 
     @Test
@@ -45,8 +45,8 @@ class ShipFactsModulesTest {
         when(game.settings().getHullSpec("tania_argentavis_main")).thenReturn(plated);
         when(game.settings().getHullSpec("eagle")).thenReturn(plain);
 
-        assertTrue(profile.facts(id -> false, "tania_argentavis_main").hasModules());
-        assertFalse(profile.facts(id -> false, "eagle").hasModules());
-        assertFalse(profile.facts(id -> false, null).hasModules());
+        assertTrue(profile.facts(id -> false, "tania_argentavis_main", id -> false).hasModules());
+        assertFalse(profile.facts(id -> false, "eagle", id -> false).hasModules());
+        assertFalse(profile.facts(id -> false, null, id -> false).hasModules());
     }
 }

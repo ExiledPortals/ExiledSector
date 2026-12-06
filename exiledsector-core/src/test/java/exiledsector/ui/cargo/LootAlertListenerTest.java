@@ -11,11 +11,11 @@ import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -45,6 +45,12 @@ class LootAlertListenerTest {
         return submarket;
     }
 
+    private LootAlertListener.Watcher addedWatcher() {
+        ArgumentCaptor<EveryFrameScript> added = ArgumentCaptor.forClass(EveryFrameScript.class);
+        verify(game.sector()).addTransientScript(added.capture());
+        return assertInstanceOf(LootAlertListener.Watcher.class, added.getValue());
+    }
+
     @Test
     void watchesTheLootScreensStorageInsteadOfTheReportedLoot() {
         LootAlertListener listener = new LootAlertListener();
@@ -55,8 +61,7 @@ class LootAlertListenerTest {
         listener.reportSubmarketCargoAndShipsUpdated(submarket("some_market", mock(CargoAPI.class)));
         listener.reportSubmarketCargoAndShipsUpdated(submarket(LootAlertListener.LOOT_MARKET_ID, shown));
 
-        verify(game.sector()).addTransientScript(any(EveryFrameScript.class));
-        assertSame(shown, listener.activeWatcher().watchedCargo());
+        assertSame(shown, addedWatcher().watchedCargo());
     }
 
     @Test
@@ -64,12 +69,12 @@ class LootAlertListenerTest {
         LootAlertListener listener = new LootAlertListener();
         CargoAPI loot = cargoWith(Nanoswarm.IMMUTABLE.itemId());
         listener.reportAboutToShowLootToPlayer(loot, null);
-        listener.activeWatcher().advance(0f);
+        LootAlertListener.Watcher watcher = addedWatcher();
+        watcher.advance(0f);
 
         listener.reportSubmarketCargoAndShipsUpdated(submarket(LootAlertListener.LOOT_MARKET_ID, mock(CargoAPI.class)));
 
-        assertNotNull(listener.activeWatcher());
-        assertSame(loot, listener.activeWatcher().watchedCargo());
+        assertSame(loot, watcher.watchedCargo());
     }
 
     @Test
@@ -78,6 +83,5 @@ class LootAlertListenerTest {
         listener.reportAboutToShowLootToPlayer(cargoWith(ItemDisassembly.FEEDSTOCK_ITEM_ID), null);
 
         verify(game.sector(), never()).addTransientScript(any(EveryFrameScript.class));
-        assertNull(listener.activeWatcher());
     }
 }

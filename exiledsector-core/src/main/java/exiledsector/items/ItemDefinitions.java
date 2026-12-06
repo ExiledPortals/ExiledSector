@@ -40,13 +40,6 @@ public final class ItemDefinitions {
         }
     }
 
-    public static void register(JSONArray subroutineRows, JSONArray hullItemRows) throws JSONException {
-        Map<ItemType, JSONArray> rowsByType = new EnumMap<>(ItemType.class);
-        rowsByType.put(ItemType.SUBROUTINE, subroutineRows);
-        rowsByType.put(ItemType.HULL_ITEM, hullItemRows);
-        register(rowsByType);
-    }
-
     public static void register(Map<ItemType, JSONArray> rowsByType) throws JSONException {
         Map<String, ItemDefinition> loaded = new LinkedHashMap<>();
         for (ItemType type : ItemType.values()) {
@@ -56,13 +49,6 @@ public final class ItemDefinitions {
                 addRows(loaded, rows, support.definitionsPath(), support::parseDefinition);
             }
         }
-        BY_ID.set(Collections.unmodifiableMap(loaded));
-    }
-
-    public static void register(JSONArray rows) throws JSONException {
-        Map<String, ItemDefinition> loaded = new LinkedHashMap<>();
-        addRows(loaded, rows, "item rows",
-                row -> support(row.has(ItemDefinition.SECTION_COLUMN) ? ItemType.HULL_ITEM : ItemType.SUBROUTINE).parseDefinition(row));
         BY_ID.set(Collections.unmodifiableMap(loaded));
     }
 
@@ -136,14 +122,5 @@ public final class ItemDefinitions {
             return ownType.values();
         }
         return BY_ID.get().values().stream().filter(definition -> definition.type() == type).toList();
-    }
-
-    public static void clear() {
-        BY_ID.set(Map.of());
-        OWN_TYPES_BY_TYPE.clear();
-    }
-
-    public static void clearOwnType(ItemType type) {
-        OWN_TYPES_BY_TYPE.remove(type);
     }
 }

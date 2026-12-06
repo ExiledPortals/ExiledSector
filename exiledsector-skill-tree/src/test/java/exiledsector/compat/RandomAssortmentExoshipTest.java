@@ -101,7 +101,6 @@ class RandomAssortmentExoshipTest {
 
         assertFalse(RandomAssortmentCompat.exoshipConfirmedRecovered());
         assertTrue(SkillTypeUnlockStatus.isLocked(EXOSHIP, null));
-        RandomAssortmentCompat.clearCachedLookups();
         assertTrue(RandomAssortmentCompat.missingFeatures().stream().anyMatch(feature -> feature.contains("ExoData")));
     }
 

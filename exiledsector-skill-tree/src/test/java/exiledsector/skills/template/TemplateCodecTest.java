@@ -13,18 +13,18 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class TemplateCodecTest {
 
     private static final SkillTreeTemplate TEMPLATE = new SkillTreeTemplate("id-1", "Brawler \"v2\", =final= 装甲", "root_low_tech_1",
-            HullSize.CRUISER, List.of(new TemplateStep("armor_1", null), new TemplateStep("slot_3", "low_tech_affinity"), new TemplateStep("flux_2", null)));
+            HullSize.CRUISER, List.of(new TemplateStep("armor_1", null), new TemplateStep("slot_3", "low_tech_affinity"), new TemplateStep("flux_2", null)), Map.of(), Set.of());
 
     @Test
     void aTemplateSurvivesARoundTripWithItsNameOrderAndOptions() {
-        assertEquals(TEMPLATE, TemplateCodec.decode(TemplateCodec.encode(TEMPLATE)));
+        assertEquals(TEMPLATE, TemplateCodec.decode(TemplateCodec.toJson(TEMPLATE).toString()));
     }
 
     @Test
     void aTemplateWithNoHullSizeRoundTripsWithoutOne() {
-        SkillTreeTemplate noHull = new SkillTreeTemplate("id-2", "Any", "root_midline_1", null, List.of());
+        SkillTreeTemplate noHull = new SkillTreeTemplate("id-2", "Any", "root_midline_1", null, List.of(), Map.of(), Set.of());
 
-        assertEquals(noHull, TemplateCodec.decode(TemplateCodec.encode(noHull)));
+        assertEquals(noHull, TemplateCodec.decode(TemplateCodec.toJson(noHull).toString()));
     }
 
     @Test
@@ -48,10 +48,10 @@ class TemplateCodecTest {
     @Test
     void theAnchorEachSocketHeldSurvivesARoundTrip() {
         SkillTreeTemplate withAnchor = new SkillTreeTemplate("id-3", "Abyss", "root_midline_1", null, List.of(new TemplateStep("socket_1", null)),
-                Map.of("socket_1", "wormhole_anchor_abyss"));
+                Map.of("socket_1", "wormhole_anchor_abyss"), Set.of());
 
-        assertEquals(withAnchor, TemplateCodec.decode(TemplateCodec.encode(withAnchor)));
-        assertEquals(Map.of(), TemplateCodec.decode(TemplateCodec.encode(TEMPLATE)).anchorsBySocket());
+        assertEquals(withAnchor, TemplateCodec.decode(TemplateCodec.toJson(withAnchor).toString()));
+        assertEquals(Map.of(), TemplateCodec.decode(TemplateCodec.toJson(TEMPLATE).toString()).anchorsBySocket());
     }
 
     @Test
@@ -60,8 +60,8 @@ class TemplateCodecTest {
                 List.of(new TemplateStep("armor_1", null), new TemplateStep("flux_2", null)), Map.of(), Set.of("flux_2", "not_a_step"));
 
         assertEquals(Set.of("flux_2"), marked.integrationMarks());
-        assertEquals(marked, TemplateCodec.decode(TemplateCodec.encode(marked)));
-        assertEquals(Set.of(), TemplateCodec.decode(TemplateCodec.encode(TEMPLATE)).integrationMarks());
+        assertEquals(marked, TemplateCodec.decode(TemplateCodec.toJson(marked).toString()));
+        assertEquals(Set.of(), TemplateCodec.decode(TemplateCodec.toJson(TEMPLATE).toString()).integrationMarks());
     }
 
     @Test

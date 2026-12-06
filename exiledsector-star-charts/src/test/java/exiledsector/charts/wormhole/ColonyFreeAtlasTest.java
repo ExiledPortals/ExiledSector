@@ -46,7 +46,8 @@ class ColonyFreeAtlasTest {
         when(uiData.getAbilitySlotsAPI()).thenReturn(slots);
         when(game.sector().getUIData()).thenReturn(uiData);
         when(game.sector().getMemoryWithoutUpdate()).thenReturn(sectorMemory);
-        StarChartSettings.setNoColonyForTests(true);
+        game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, true);
+        StarChartSettings.reloadSettings();
     }
 
     @Test
@@ -76,7 +77,8 @@ class ColonyFreeAtlasTest {
         WormholeGateway.unlock(game.sector());
         ColonyFreeAtlas.syncAbility(game.sector());
         slots.bars.get(3).get(4).setInHyperAbilityId(ColonyFreeAtlas.ABILITY_ID);
-        StarChartSettings.setNoColonyForTests(false);
+        game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
 
         ColonyFreeAtlas.syncAbility(game.sector());
 
@@ -89,7 +91,8 @@ class ColonyFreeAtlasTest {
     void starChartsSwitchedOffAlsoTakeTheAbilityAway() {
         WormholeGateway.unlock(game.sector());
         ColonyFreeAtlas.syncAbility(game.sector());
-        StarChartSettings.setEnabledForTests(false);
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
         ColonyFreeAtlas.syncAbility(game.sector());
 
         assertFalse(abilities.contains(ColonyFreeAtlas.ABILITY_ID));

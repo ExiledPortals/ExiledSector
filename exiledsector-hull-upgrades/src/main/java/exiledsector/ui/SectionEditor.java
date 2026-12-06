@@ -96,10 +96,6 @@ final class SectionEditor {
         return shipEdit.hullSize();
     }
 
-    HullUpgradeRules.UnlockBlock unlockBlock(ShipSection section) {
-        return HullUpgradeRules.unlockBlock(data(), section, shipEdit.currentFit());
-    }
-
     String unmetRequirement(ShipSection section) {
         return ShipSections.unmetRequirement(section, shipEdit.currentFit());
     }
