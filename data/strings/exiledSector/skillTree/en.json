@@ -43,6 +43,7 @@
     "summary.separator": "  |  ",
     "summary.noNotables": "No notables or keystones.",
     "summary.notables": "Notables and keystones: {names}",
+    "summary.notableCount": "{name} ({count})",
     "summary.sockets": "Installed in Subroutine Sockets: {names}",
     "summary.bonuses": "Bonuses:",
     "summary.more.one": "...and {count} more bonus. Open the skill tree to see the full list.",

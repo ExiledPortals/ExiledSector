@@ -40,6 +40,7 @@
     "summary.separator": "  |  ",
     "summary.noNotables": "没有重要节点或基石节点。",
     "summary.notables": "重要节点与基石节点：{names}",
+    "summary.notableCount": "{name}（{count}）",
     "summary.sockets": "子程序插槽中的物品：{names}",
     "summary.bonuses": "加成：",
     "summary.more.other": "……另有{count}项加成。打开技能树查看完整列表。",

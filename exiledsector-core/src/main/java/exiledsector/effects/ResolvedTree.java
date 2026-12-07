@@ -16,6 +16,7 @@ import exiledsector.skills.ShipSkillData;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -79,9 +80,12 @@ public final class ResolvedTree {
         this.auraOverflow = resolution.overflow();
         List<Entry> resolvedEntries = new ArrayList<>();
         List<TemporaryNode> resolvedTemporaryNodes = new ArrayList<>();
+        Set<String> vanillaHullModIds = new HashSet<>();
         for (EffectContribution contribution : totals.contributions()) {
             if (contribution.vanillaHullModId() != null) {
-                addVanillaEntry(contribution.vanillaHullModId(), resolvedEntries);
+                if (vanillaHullModIds.add(contribution.vanillaHullModId())) {
+                    addVanillaEntry(contribution.vanillaHullModId(), resolvedEntries);
+                }
                 addEffects(contribution, resolvedEntries);
             } else if (!contribution.permanent()) {
                 addTemporaryNode(contribution, resolvedEntries, resolvedTemporaryNodes);

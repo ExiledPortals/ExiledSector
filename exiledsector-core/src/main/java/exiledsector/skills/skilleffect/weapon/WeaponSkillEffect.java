@@ -235,7 +235,7 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
 
         @Override
         public void applyAfterShipCreation(ShipAPI ship, String modId, float magnitude) {
-            MissilePrefabrication.stock(ship, magnitude);
+            MissilePrefabrication.stock(ship, modId, magnitude);
         }
     },
     MISSILE_PREFABRICATED_AMMO_REGEN_KEPT_PERCENT {

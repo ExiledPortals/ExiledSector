@@ -19,11 +19,9 @@ import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.DiminishedStat;
 import exiledsector.skills.DiminishingReturns;
 import exiledsector.skills.EffectContribution;
-import exiledsector.skills.IntegratedNodes;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.SkillTreeBonusSummary;
 import exiledsector.skills.SkillTreeBonusSummary.Summary;
-import exiledsector.skills.SkillType;
 import exiledsector.skills.skilleffect.aura.FluxReservation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
@@ -118,9 +116,11 @@ public final class ShipTreeSummaryRenderer {
             VanillaText.addPara(info, Translation.styled("summary.noNotables"), LINE_PAD, Misc.getGrayColor());
         } else {
             List<StyledText> notableNames = new ArrayList<>();
-            for (SkillType notable : bonusSummary.notables()) {
-                boolean integrated = IntegratedNodes.holdsIntegrated(shipTree.skillData(), notable);
-                notableNames.add(StyledText.styled(notable.getDisplayName(), integrated ? Style.BUILT_IN : Style.HIGHLIGHT));
+            for (SkillTreeBonusSummary.NotableCount notable : bonusSummary.notables()) {
+                String name = notable.count() > 1
+                        ? Translation.msg("summary.notableCount").arg("name", notable.type().getDisplayName()).arg("count", notable.count()).text()
+                        : notable.type().getDisplayName();
+                notableNames.add(StyledText.styled(name, notable.integrated() ? Style.BUILT_IN : Style.HIGHLIGHT));
             }
             VanillaText.addPara(info, Translation.msg("summary.notables").arg("names", Translation.list(notableNames)).styled(), LINE_PAD,
                     Misc.getTextColor());

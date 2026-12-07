@@ -4,6 +4,7 @@ import exiledsector.items.Item;
 import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.items.subroutine.SubroutineRadius;
+import exiledsector.skills.NodeReplacements;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -43,12 +44,13 @@ final class ChaoticCopies {
             }
         }
         List<String> sourceIds = sourceIds(data, radiusNodeIds);
+        List<String> frozenSourceIds = frozenSourceIds((Subroutine) chaotic, sourceIds);
         int revision = DoctrineRewriter.revision(chaotic.seed());
         Map<String, DoctrineRewrite> rewrites = new LinkedHashMap<>();
         Map<String, String> partners = new LinkedHashMap<>();
         Set<String> copiedTypeIds = new HashSet<>();
         for (SkillNode copy : copies) {
-            for (String sourceId : DoctrineRewriter.candidateOrder(chaotic.seed(), copy.getId(), sourceIds)) {
+            for (String sourceId : DoctrineRewriter.candidateOrder(chaotic.seed(), copy.getId(), frozenSourceIds, sourceIds)) {
                 SkillNode source = SkillTree.get(sourceId);
                 SkillType sourceType = source.getType();
                 boolean bothAllocated = data.isAllocated(copy.getId()) && data.isAllocated(sourceId);
@@ -64,6 +66,15 @@ final class ChaoticCopies {
             }
         }
         return new DoctrineLayer(socket.getId(), null, rewrites, partners, stamp, null);
+    }
+
+    private static List<String> frozenSourceIds(Subroutine chaotic, List<String> sourceIds) {
+        List<String> frozen = chaotic.frozenDoctrineNodes().copySourceNodeIds();
+        if (frozen == null) {
+            chaotic.writableFrozenDoctrineNodes().freezeCopySources(sourceIds);
+            return sourceIds;
+        }
+        return frozen.stream().map(NodeReplacements::current).distinct().toList();
     }
 
     private static List<String> sourceIds(ShipSkillData data, Set<String> radiusNodeIds) {

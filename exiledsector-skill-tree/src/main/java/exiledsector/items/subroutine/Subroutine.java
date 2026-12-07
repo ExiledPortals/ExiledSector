@@ -23,6 +23,7 @@ import exiledsector.items.subroutine.doctrine.DoctrineArchive;
 import exiledsector.items.subroutine.doctrine.DoctrineArchives;
 import exiledsector.items.subroutine.doctrine.DoctrineRewriter;
 import exiledsector.items.subroutine.doctrine.DoctrineText;
+import exiledsector.items.subroutine.doctrine.FrozenDoctrineNodes;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.skills.AffinitySteps;
@@ -119,6 +120,7 @@ public final class Subroutine extends Item implements NodeSocketable {
     }
 
     private List<String> rolledNodeIds;
+    private FrozenDoctrineNodes frozenDoctrineNodes;
 
     Subroutine(String id, String definitionId, long seed, List<RolledModifier> explicitModifiers) {
         super(id, definitionId, seed, explicitModifiers);
@@ -128,12 +130,16 @@ public final class Subroutine extends Item implements NodeSocketable {
     public Subroutine(Item source) {
         super(source);
         List<String> sourceNodeIds = null;
+        FrozenDoctrineNodes sourceFrozen = null;
         if (source instanceof Subroutine subroutine) {
             sourceNodeIds = subroutine.rolledNodeIds;
+            sourceFrozen = subroutine.frozenDoctrineNodes;
         } else if (source instanceof UnresolvedItem unresolved) {
             sourceNodeIds = unresolved.rolledNodeIds();
+            sourceFrozen = unresolved.frozenDoctrineNodes();
         }
         rolledNodeIds = sourceNodeIds == null || sourceNodeIds.isEmpty() ? null : new ArrayList<>(sourceNodeIds);
+        frozenDoctrineNodes = sourceFrozen == null ? null : sourceFrozen.copy();
         settleCreationRolls();
     }
 
@@ -166,14 +172,21 @@ public final class Subroutine extends Item implements NodeSocketable {
 
     @Override
     public void copyTraitsFrom(Item source) {
-        if (source instanceof Subroutine subroutine && subroutine.rolledNodeIds != null && subroutine.definitionId().equals(definitionId())) {
+        if (!(source instanceof Subroutine subroutine) || !subroutine.definitionId().equals(definitionId())) {
+            return;
+        }
+        if (subroutine.rolledNodeIds != null) {
             rolledNodeIds = new ArrayList<>(subroutine.rolledNodeIds);
+        }
+        if (subroutine.frozenDoctrineNodes != null && subroutine.seed() == seed()) {
+            frozenDoctrineNodes = subroutine.frozenDoctrineNodes.copy();
         }
     }
 
     @Override
     public void keepWhenUnresolved(UnresolvedItem unresolved) {
         unresolved.keepRolledNodeIds(rolledNodeIds());
+        unresolved.keepFrozenDoctrineNodes(frozenDoctrineNodes == null ? null : frozenDoctrineNodes.copy());
     }
 
     @Override
@@ -337,6 +350,17 @@ public final class Subroutine extends Item implements NodeSocketable {
         }
     }
 
+    public FrozenDoctrineNodes frozenDoctrineNodes() {
+        return frozenDoctrineNodes == null ? new FrozenDoctrineNodes() : frozenDoctrineNodes;
+    }
+
+    public FrozenDoctrineNodes writableFrozenDoctrineNodes() {
+        if (frozenDoctrineNodes == null) {
+            frozenDoctrineNodes = new FrozenDoctrineNodes();
+        }
+        return frozenDoctrineNodes;
+    }
+
     public int firmwareRevision() {
         return DoctrineRewriter.revision(seed());
     }
@@ -355,6 +379,7 @@ public final class Subroutine extends Item implements NodeSocketable {
         do {
             reseed(random.nextLong());
         } while (firmwareRevision() == revisionBefore);
+        frozenDoctrineNodes = null;
         return true;
     }
 

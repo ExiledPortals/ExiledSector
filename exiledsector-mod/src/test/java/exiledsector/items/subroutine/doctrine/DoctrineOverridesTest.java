@@ -2,15 +2,18 @@ package exiledsector.items.subroutine.doctrine;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.TestSaves;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
+import exiledsector.items.UnresolvedItem;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.modifier.ItemModifiers;
+import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.subroutine.SocketTreeFixture;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.items.subroutine.SubroutineKind;
@@ -163,11 +166,15 @@ class DoctrineOverridesTest {
     }
 
     @Test
-    void twoNotablesInRangeNeverTakeTheSameReplacement() {
-        for (long seed = 0; seed < 40; seed++) {
-            ShipSkillData data = shipWith(REWRITE, seed);
-            assertNotEquals(nearNotable.resolveEffectiveType(data).getId(), otherNearNotable.resolveEffectiveType(data).getId());
+    void twoNotablesInRangeCanTakeTheSameReplacement() {
+        long seed = 0;
+        while (!DoctrineRewriter.candidateOrder(seed, nearNotable.getId(), NOTABLE_POOL).get(0)
+                .equals(DoctrineRewriter.candidateOrder(seed, otherNearNotable.getId(), NOTABLE_POOL).get(0))) {
+            seed++;
         }
+        ShipSkillData data = shipWith(REWRITE, seed, nearNotable, otherNearNotable);
+
+        assertEquals(nearNotable.resolveEffectiveType(data).getId(), otherNearNotable.resolveEffectiveType(data).getId());
     }
 
     @Test
@@ -262,6 +269,121 @@ class DoctrineOverridesTest {
     }
 
     @Test
+    void replacementsSurviveANewTypeEnteringThePool() throws Exception {
+        registerType(type("faction_new", SkillTier.NOTABLE, "ARMOR_PERCENT", 13f).build());
+        List<String> widerPool = List.of("faction_a", "faction_b", "faction_c", "faction_new");
+        long seed = seedWhereFirstChoiceIs("faction_new", nearNotable, widerPool);
+        ShipSkillData data = shipWith(REWRITE, seed, nearNotable, otherNearNotable);
+        String nearPick = nearNotable.resolveEffectiveType(data).getId();
+        String otherPick = otherNearNotable.resolveEffectiveType(data).getId();
+
+        registerRewriteArchive(widerPool);
+
+        assertEquals(nearPick, nearNotable.resolveEffectiveType(data).getId());
+        assertEquals(otherPick, otherNearNotable.resolveEffectiveType(data).getId());
+        assertEquals("faction_new", nearNotable.resolveEffectiveType(shipWith(REWRITE, seed, nearNotable)).getId(),
+                "an archive first seen after the change takes the new type");
+    }
+
+    @Test
+    void aTypeAddedAfterThePoolWasFrozenIsStillUsedWhenNothingEarlierFits() throws Exception {
+        registerType(type("faction_new", SkillTier.NOTABLE, "ARMOR_PERCENT", 13f).build());
+        ShipSkillData data = shipWith(REWRITE, 31L, nearNotable);
+        nearNotable.resolveEffectiveType(data);
+        for (String typeId : NOTABLE_POOL) {
+            registerType(type(typeId, SkillTier.NOTABLE, "ARMOR_PERCENT", 10f).requiredHullSizes(EnumSet.of(HullSize.CAPITAL_SHIP)).build());
+        }
+        DoctrineOverrides.bindShipFacts(data, () -> ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build());
+
+        registerRewriteArchive(List.of("faction_a", "faction_b", "faction_c", "faction_new"));
+
+        assertEquals("faction_new", nearNotable.resolveEffectiveType(data).getId());
+    }
+
+    @Test
+    void aReplacementTakenOutOfThePoolIsPickedAgainFromWhatIsLeft() throws Exception {
+        ShipSkillData data = shipWith(REWRITE, 31L, nearNotable);
+        String firstPick = nearNotable.resolveEffectiveType(data).getId();
+        List<String> narrowedPool = NOTABLE_POOL.stream().filter(typeId -> !typeId.equals(firstPick)).toList();
+
+        registerRewriteArchive(narrowedPool);
+
+        assertEquals(DoctrineRewriter.candidateOrder(31L, nearNotable.getId(), narrowedPool).get(0), nearNotable.resolveEffectiveType(data).getId());
+        assertEquals(NOTABLE_POOL, doctrineOf(data).frozenDoctrineNodes().replacementPools().get(SkillTier.NOTABLE.name()));
+    }
+
+    @Test
+    void frozenAugmentLinesSurviveNewModifiersAndRollRangeChanges() throws Exception {
+        ShipSkillData data = shipWith(AUGMENT, 5L, nearNotable);
+        List<SkillTypeEffect> before = DoctrineOverrides.addedEffects(data, nearNotable, HullSize.CRUISER);
+
+        ItemModifiers.register(new JSONArray()
+                .put(HullItemRows.modifierRow("ARMOR_PERCENT_TEST_DOCTRINE", "prefix", "doctrine", "ARMOR_PERCENT:20:40", ""))
+                .put(HullItemRows.modifierRow("HULL_PERCENT_TEST_DOCTRINE", "prefix", "doctrine", "HULL_PERCENT:10:30", ""))
+                .put(HullItemRows.modifierRow("HULL_MULT_TEST_DOCTRINE", "prefix", "doctrine", "HULL_MULT:7:7", "")));
+        DoctrineArchives.register(new JSONArray().put(archiveRow(AUGMENT, "AUGMENT", "large")
+                .put("modifiers", "@HULL_MULT_TEST_DOCTRINE:1000; @ARMOR_PERCENT_TEST_DOCTRINE; @HULL_PERCENT_TEST_DOCTRINE")
+                .put("min_lines", "1").put("max_lines", "2")));
+
+        assertEquals(before, DoctrineOverrides.addedEffects(data, nearNotable, HullSize.CRUISER));
+        ShipSkillData fresh = shipWith(AUGMENT, 5L, nearNotable);
+        assertNotEquals(before, DoctrineOverrides.addedEffects(fresh, nearNotable, HullSize.CRUISER));
+    }
+
+    @Test
+    void frozenNodesSurviveASaveAMirrorAndTheSkillTreeBeingSwitchedOff() {
+        for (String definitionId : List.of(REWRITE, AUGMENT)) {
+            ShipSkillData data = shipWith(definitionId, 31L, nearNotable);
+            nearNotable.resolveEffectiveType(data);
+            DoctrineOverrides.addedEffects(data, nearNotable, HullSize.CRUISER);
+            Subroutine doctrine = doctrineOf(data);
+            assertFalse(doctrine.frozenDoctrineNodes().isEmpty(), definitionId);
+
+            String xml = TestSaves.withItemAliases().toXML(doctrine);
+            Subroutine loaded = (Subroutine) TestSaves.withItemAliases().fromXML(xml);
+            Subroutine mirror = (Subroutine) doctrine.mirrorAs("mirror");
+            Subroutine switchedBackOn = new Subroutine(new UnresolvedItem(doctrine));
+
+            assertFalse(xml.contains("exiledsector.items.subroutine.doctrine"), xml);
+            for (Subroutine copy : List.of(loaded, mirror, switchedBackOn)) {
+                assertEquals(doctrine.frozenDoctrineNodes().replacementPools(), copy.frozenDoctrineNodes().replacementPools(), definitionId);
+                assertEquals(RolledModifier.lines(doctrine.frozenDoctrineNodes().augmentModifiers().getOrDefault(nearNotable.getId(), List.of())),
+                        RolledModifier.lines(copy.frozenDoctrineNodes().augmentModifiers().getOrDefault(nearNotable.getId(), List.of())), definitionId);
+            }
+        }
+    }
+
+    @Test
+    void tuningForgetsTheFrozenNodes() {
+        ShipSkillData data = shipWith(REWRITE, 3L, nearNotable);
+        nearNotable.resolveEffectiveType(data);
+        Subroutine doctrine = doctrineOf(data);
+        assertFalse(doctrine.frozenDoctrineNodes().isEmpty());
+
+        assertSame(doctrine, ItemCrafting.tune(doctrine, new Random(5L), Set.of()));
+
+        assertTrue(doctrine.frozenDoctrineNodes().isEmpty());
+    }
+
+    private Subroutine doctrineOf(ShipSkillData data) {
+        return (Subroutine) ItemStore.lookup(data.getSocketedItems().get(socket.getId()));
+    }
+
+    private static long seedWhereFirstChoiceIs(String typeId, SkillNode node, List<String> pool) {
+        for (long seed = 0; seed < 1000; seed++) {
+            if (DoctrineRewriter.candidateOrder(seed, node.getId(), pool).get(0).equals(typeId)) {
+                return seed;
+            }
+        }
+        throw new AssertionError("no seed ranks " + typeId + " first");
+    }
+
+    private static void registerRewriteArchive(List<String> notablePool) throws Exception {
+        DoctrineArchives.register(new JSONArray().put(archiveRow(REWRITE, "REWRITE", "large").put("notables", String.join("; ", notablePool))
+                .put("keystones", "faction_keystone").put("small_nodes", "plain")));
+    }
+
+    @Test
     void aReplacementExclusiveWithAnAllocatedNodeElsewhereIsSkipped() {
         long seed = 31L;
         String firstChoice = DoctrineRewriter.candidateOrder(seed, nearNotable.getId(), NOTABLE_POOL).get(0);
@@ -273,22 +395,22 @@ class DoctrineOverridesTest {
     }
 
     @Test
-    void aReplacementTheShipAlreadyHasElsewhereIsSkipped() {
+    void aReplacementTheShipAlreadyHasElsewhereIsStillTaken() {
         long seed = 31L;
         String firstChoice = DoctrineRewriter.candidateOrder(seed, nearNotable.getId(), NOTABLE_POOL).get(0);
         SkillNode alreadyOwned = placed("owned_faction_node", firstChoice, 9000f, 0f);
         ShipSkillData data = shipWith(REWRITE, seed, nearNotable, alreadyOwned);
 
-        assertNotEquals(firstChoice, nearNotable.resolveEffectiveType(data).getId());
+        assertEquals(firstChoice, nearNotable.resolveEffectiveType(data).getId());
     }
 
     @Test
-    void aNodeThatKeepsItsOwnTypeReservesItSoNoOtherNodeDuplicatesIt() {
+    void aNodeIsNeverRewrittenIntoItsOwnTypeButOthersCanTakeIt() {
         ShipSkillData data = shipWith(NARROW, 8L, nearNotable, otherNearNotable);
 
-        assertEquals("original", nearNotable.resolveEffectiveType(data).getId());
+        assertEquals("original_two", nearNotable.resolveEffectiveType(data).getId());
         assertEquals("original_two", otherNearNotable.resolveEffectiveType(data).getId());
-        assertTrue(DoctrineOverrides.layer(data).rewrites().isEmpty());
+        assertNull(DoctrineOverrides.rewrite(data, otherNearNotable.getId()));
     }
 
     @Test

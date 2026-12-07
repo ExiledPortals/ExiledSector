@@ -620,6 +620,27 @@ class SkillTreeHullModTest {
     }
 
     @Test
+    void twoNodesOfTheSameVanillaHullModTypeRunTheHullModOnceButEachAddsItsOwnLines() {
+        SkillType shroudedLens = TestTrees.type("shrouded_lens", SkillTier.NOTABLE).vanillaHullModId("shrouded_lens")
+                .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 5f))).build();
+        allocateOnShipA(TestTrees.node("lens_1", shroudedLens));
+        allocateOnShipA(TestTrees.node("lens_2", shroudedLens));
+        HullModEffect vanillaEffect = mock(HullModEffect.class);
+        when(game.hullMod("shrouded_lens").getEffect()).thenReturn(vanillaEffect);
+        FleetMemberAPI member = memberWithId("ship-a");
+        ShipAPI ship = shipOf(member);
+
+        MutableShipStatsAPI stats = statsAfterBeforeShipCreation("ship-a", HullSize.FRIGATE);
+        new SkillTreeHullMod().applyEffectsAfterShipCreation(ship, "exiledSector_core");
+        new SkillTreeHullMod().advanceInCombat(ship, 0.1f);
+
+        verify(vanillaEffect, times(1)).applyEffectsAfterShipCreation(ship, "shrouded_lens");
+        verify(vanillaEffect, times(1)).advanceInCombat(ship, 0.1f);
+        assertEquals(5f, stats.getHullBonus().getPercentBonus("exiledSector_skill_lens_1_HULL_PERCENT").getValue());
+        assertEquals(5f, stats.getHullBonus().getPercentBonus("exiledSector_skill_lens_2_HULL_PERCENT").getValue());
+    }
+
+    @Test
     void afterShipCreationSkipsNodesWithoutAVanillaHullMod() {
         allocateOnShipA(TestTrees.node("hull_1", TestTrees.typeWithEffect("hull", "Reinforced Hull", SkillTier.SMALL, DefenseSkillEffect.HULL_PERCENT, 10f)));
         ShipAPI ship = shipOf(memberWithId("ship-a"));
